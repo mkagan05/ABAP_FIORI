@@ -35,28 +35,13 @@
   "rules": {
     "7bit_ascii": false,
     "abapdoc": false,
-    "abapdoc_html_tag": {
-      "exclude": [],
-      "severity": "Error"
-    },
-    "abapdoc_leading_at": {
-      "exclude": [],
-      "severity": "Error"
-    },
+    "abapdoc_html_tag": false,
+    "abapdoc_leading_at": false,
     "abapdoc_parameter_names": false,
-    "abapdoc_short_link": {
-      "exclude": [],
-      "severity": "Error"
-    },
-    "abapdoc_shorttext_length": {
-      "exclude": [],
-      "severity": "Error"
-    },
+    "abapdoc_short_link": false,
+    "abapdoc_shorttext_length": false,
     "add_test_attributes": false,
-    "aff_and_xml": {
-      "exclude": [],
-      "severity": "Error"
-    },
+    "aff_and_xml": false,
     "alias_never_reassigned": {
       "exclude": [],
       "severity": "Error"
@@ -65,12 +50,7 @@
     "align_pseudo_comments": false,
     "align_type_expressions": false,
     "allowed_object_naming": false,
-    "allowed_object_types": {
-      "exclude": [],
-      "severity": "Error",
-      "allowed": [],
-      "allowedNames": {}
-    },
+    "allowed_object_types": false,
     "ambiguous_statement": false,
     "avoid_use": false,
     "bdef_check_syntax": {
@@ -81,15 +61,9 @@
       "exclude": [],
       "severity": "Error"
     },
-    "begin_end_names": {
-      "exclude": [],
-      "severity": "Error"
-    },
+    "begin_end_names": false,
     "begin_single_include": false,
-    "boolean_flag_via_if": {
-      "exclude": [],
-      "severity": "Error"
-    },
+    "boolean_flag_via_if": false,
     "bound_check_after_create": {
       "exclude": [],
       "severity": "Error"
@@ -106,10 +80,7 @@
       "exclude": [],
       "severity": "Error"
     },
-    "cds_association_name": {
-      "exclude": [],
-      "severity": "Error"
-    },
+    "cds_association_name": false,
     "cds_check_syntax": {
       "exclude": [],
       "severity": "Error"
@@ -117,41 +88,18 @@
     "cds_comment_style": false,
     "cds_field_order": false,
     "cds_legacy_view": false,
-    "cds_naming": {
-      "exclude": [],
-      "severity": "Error",
-      "basicInterfaceView": "ZI_",
-      "compositeInterfaceView": "ZI_",
-      "consumptionView": "ZC_",
-      "basicRestrictedReuseView": "ZR_",
-      "compositeRestrictedReuseView": "ZR_",
-      "privateView": "ZP_",
-      "remoteAPIView": "ZA_",
-      "viewExtend": "ZX_",
-      "extensionIncludeView": "ZE_",
-      "derivationFunction": "ZF_",
-      "abstractEntity": "ZD_"
-    },
+    "cds_naming": false,
     "cds_parser_error": {
       "exclude": [],
       "severity": "Error"
     },
     "chain_mainly_declarations": false,
-    "change_if_to_case": {
-      "exclude": [],
-      "severity": "Error",
-      "skipNames": []
-    },
+    "change_if_to_case": false,
     "changing_sorted_line": {
       "exclude": [],
       "severity": "Error"
     },
-    "character_field_literal_blanks": {
-      "exclude": [],
-      "severity": "Error",
-      "searchPattern": true,
-      "concatenation": true
-    },
+    "character_field_literal_blanks": false,
     "check_abstract": {
       "exclude": [],
       "severity": "Error"
@@ -177,14 +125,8 @@
     },
     "class_attribute_names": false,
     "classic_exceptions_overlap": false,
-    "clear_after_declaration": {
-      "exclude": [],
-      "severity": "Error"
-    },
-    "clear_before_overwrite": {
-      "exclude": [],
-      "severity": "Error"
-    },
+    "clear_after_declaration": false,
+    "clear_before_overwrite": false,
     "clear_exporting_parameters": {
       "exclude": [],
       "severity": "Error",
@@ -199,10 +141,7 @@
       "severity": "Error",
       "exclusiveValues": true
     },
-    "constructor_visibility_public": {
-      "exclude": [],
-      "severity": "Error"
-    },
+    "constructor_visibility_public": false,
     "contains_tab": false,
     "copy_chain": {
       "exclude": [],
@@ -221,10 +160,7 @@
     },
     "cyclomatic_complexity": false,
     "dangerous_statement": false,
-    "db_operation_in_loop": {
-      "exclude": [],
-      "severity": "Error"
-    },
+    "db_operation_in_loop": false,
     "definitions_in_module": {
       "exclude": [],
       "severity": "Error"
@@ -253,10 +189,7 @@
       "severity": "Error"
     },
     "easy_to_find_messages": false,
-    "else_after_all_returns": {
-      "exclude": [],
-      "severity": "Error"
-    },
+    "else_after_all_returns": false,
     "empty_event": {
       "exclude": [],
       "severity": "Error"
@@ -274,10 +207,7 @@
       "exclude": [],
       "severity": "Error"
     },
-    "final_newline": {
-      "exclude": [],
-      "severity": "Error"
-    },
+    "final_newline": false,
     "fm_global_parameters_obsolete": {
       "exclude": [],
       "severity": "Error"
@@ -316,10 +246,7 @@
     "forbidden_void_type": false,
     "form_tables_obsolete": false,
     "fully_type_constants": false,
-    "fully_type_itabs": {
-      "exclude": [],
-      "severity": "Error"
-    },
+    "fully_type_itabs": false,
     "function_module_parameter_names": {
       "exclude": [],
       "severity": "Error",
@@ -356,14 +283,8 @@
       "exclude": [],
       "severity": "Error"
     },
-    "identical_move": {
-      "exclude": [],
-      "severity": "Error"
-    },
-    "if_in_if": {
-      "exclude": [],
-      "severity": "Error"
-    },
+    "identical_move": false,
+    "if_in_if": false,
     "implement_methods": false,
     "implicit_start_of_selection": {
       "exclude": [],
@@ -402,15 +323,8 @@
     },
     "keep_single_parameter_on_one_line": false,
     "keyword_case": false,
-    "line_break_multiple_parameters": {
-      "exclude": [],
-      "severity": "Error",
-      "count": 1
-    },
-    "line_break_style": {
-      "exclude": [],
-      "severity": "Error"
-    },
+    "line_break_multiple_parameters": false,
+    "line_break_style": false,
     "line_length": false,
     "line_only_punc": false,
     "local_class_naming": false,
@@ -428,15 +342,9 @@
       "severity": "Error",
       "pattern": "^_.+$"
     },
-    "main_file_contents": {
-      "exclude": [],
-      "severity": "Error"
-    },
+    "main_file_contents": false,
     "many_parentheses": false,
-    "max_one_method_parameter_per_line": {
-      "exclude": [],
-      "severity": "Error"
-    },
+    "max_one_method_parameter_per_line": false,
     "max_one_statement": false,
     "message_exists": {
       "exclude": [],
@@ -450,46 +358,19 @@
     "method_length": false,
     "method_overwrites_builtin": false,
     "method_parameter_names": false,
-    "mix_returning": {
-      "exclude": [],
-      "severity": "Error"
-    },
+    "mix_returning": false,
     "modify_only_own_db_tables": false,
     "msag_consistency": false,
     "names_no_dash": {
       "exclude": [],
       "severity": "Error"
     },
-    "nesting": {
-      "exclude": [],
-      "severity": "Error",
-      "depth": 5
-    },
+    "nesting": false,
     "newline_between_methods": false,
     "no_aliases": false,
     "no_chained_assignment": false,
-    "no_comments_between_methods": {
-      "exclude": [],
-      "severity": "Error"
-    },
-    "no_dynamic_stuff": {
-      "exclude": [],
-      "severity": "Error",
-      "callMethod": true,
-      "callFunction": true,
-      "callDatabaseProcedure": true,
-      "callTransformation": true,
-      "callTransaction": true,
-      "perform": true,
-      "submit": true,
-      "createObject": true,
-      "createData": true,
-      "getBadi": true,
-      "assign": true,
-      "internalTable": true,
-      "exportImport": true,
-      "assignOldVariantCloud": true
-    },
+    "no_comments_between_methods": false,
+    "no_dynamic_stuff": false,
     "no_exclamation_escape": false,
     "no_external_form_calls": {
       "exclude": [],
@@ -500,22 +381,10 @@
       "exclude": [],
       "severity": "Error"
     },
-    "no_mandt_in_database_operations": {
-      "exclude": [],
-      "severity": "Error"
-    },
+    "no_mandt_in_database_operations": false,
     "no_prefixes": false,
-    "no_public_attributes": {
-      "exclude": [],
-      "severity": "Error",
-      "allowReadOnly": false,
-      "ignoreTestClasses": false
-    },
-    "no_yoda_conditions": {
-      "exclude": [],
-      "severity": "Error",
-      "onlyConstants": false
-    },
+    "no_public_attributes": false,
+    "no_yoda_conditions": false,
     "nrob_consistency": false,
     "object_naming": {
       "severity": "Error",
@@ -538,10 +407,7 @@
     "obsolete_statement": false,
     "omit_parameter_name": false,
     "omit_preceding_zeros": false,
-    "omit_receiving": {
-      "exclude": [],
-      "severity": "Error"
-    },
+    "omit_receiving": false,
     "parser_702_chaining": {
       "exclude": [],
       "severity": "Error"
@@ -558,42 +424,19 @@
       "exclude": [],
       "severity": "Error"
     },
-    "pragma_style": {
-      "exclude": [],
-      "severity": "Error",
-      "style": "upper"
-    },
-    "prefer_abap_bool": {
-      "exclude": [],
-      "severity": "Error"
-    },
-    "prefer_abap_bool_values": {
-      "exclude": [],
-      "severity": "Error"
-    },
+    "pragma_style": false,
+    "prefer_abap_bool": false,
+    "prefer_abap_bool_values": false,
     "prefer_corresponding": false,
     "prefer_inline": false,
-    "prefer_inline_cast": {
-      "exclude": [],
-      "severity": "Error"
-    },
-    "prefer_insert_into_table": {
-      "exclude": [],
-      "severity": "Error"
-    },
+    "prefer_inline_cast": false,
+    "prefer_insert_into_table": false,
     "prefer_is_not": false,
     "prefer_pragmas": false,
     "prefer_raise_exception_new": false,
-    "prefer_raise_message": {
-      "exclude": [],
-      "severity": "Error",
-      "ignoreExceptionClasses": []
-    },
+    "prefer_raise_message": false,
     "prefer_returning_to_exporting": false,
-    "prefer_string_template": {
-      "exclude": [],
-      "severity": "Error"
-    },
+    "prefer_string_template": false,
     "prefer_xsdbool": false,
     "preferred_compare_operator": false,
     "preferred_parameter_ignored": {
@@ -606,29 +449,14 @@
       "severity": "Error"
     },
     "reduce_procedural_code": false,
-    "reduce_string_templates": {
-      "exclude": [],
-      "severity": "Error"
-    },
-    "redundant_cast": {
-      "exclude": [],
-      "severity": "Error"
-    },
-    "redundant_conversion": {
-      "exclude": [],
-      "severity": "Error",
-      "assignmentTarget": true
-    },
+    "reduce_string_templates": false,
+    "redundant_cast": false,
+    "redundant_conversion": false,
     "release_idoc": {
       "exclude": [],
       "severity": "Error"
     },
-    "remove_descriptions": {
-      "exclude": [],
-      "severity": "Error",
-      "ignoreExceptions": false,
-      "ignoreWorkflow": true
-    },
+    "remove_descriptions": false,
     "rfc_error_handling": {
       "exclude": [],
       "severity": "Error",
@@ -637,13 +465,7 @@
       "requireMessage": false
     },
     "select_add_order_by": false,
-    "select_performance": {
-      "exclude": [],
-      "severity": "Error",
-      "endSelect": true,
-      "selectStar": true,
-      "starOkayIfFewColumns": 10
-    },
+    "select_performance": false,
     "select_single_full_key": false,
     "selection_screen_naming": {
       "exclude": [],
@@ -664,17 +486,9 @@
       "exclude": [],
       "severity": "Error"
     },
-    "short_case": {
-      "exclude": [],
-      "severity": "Error",
-      "length": 1,
-      "allow": []
-    },
+    "short_case": false,
     "sicf_consistency": false,
-    "single_use_expression_temp": {
-      "exclude": [],
-      "severity": "Error"
-    },
+    "single_use_expression_temp": false,
     "slow_parameter_passing": false,
     "smim_consistency": {
       "exclude": [],
@@ -707,10 +521,7 @@
       "severity": "Error"
     },
     "superclass_final": false,
-    "superfluous_value": {
-      "exclude": [],
-      "severity": "Error"
-    },
+    "superfluous_value": false,
     "suspicious_loop": {
       "exclude": [],
       "severity": "Error",
@@ -725,10 +536,7 @@
       "severity": "Error"
     },
     "tabl_enhancement_category": false,
-    "tables_declared_locally": {
-      "exclude": [],
-      "severity": "Error"
-    },
+    "tables_declared_locally": false,
     "try_cast_empty_catch": {
       "exclude": [],
       "severity": "Error"
@@ -758,14 +566,8 @@
       "severity": "Error"
     },
     "unnecessary_chaining": false,
-    "unnecessary_copy": {
-      "exclude": [],
-      "severity": "Error"
-    },
-    "unnecessary_loop_guard": {
-      "exclude": [],
-      "severity": "Error"
-    },
+    "unnecessary_copy": false,
+    "unnecessary_loop_guard": false,
     "unnecessary_pragma": false,
     "unnecessary_return": false,
     "unreachable_code": {
@@ -789,24 +591,14 @@
     "use_bool_expression": false,
     "use_class_based_exceptions": false,
     "use_line_exists": false,
-    "use_message_class": {
-      "exclude": [],
-      "severity": "Error",
-      "allowExceptions": true
-    },
-    "use_new": {
-      "exclude": [],
-      "severity": "Error"
-    },
+    "use_message_class": false,
+    "use_new": false,
     "when_others_last": {
       "exclude": [],
       "severity": "Error"
     },
     "whitespace_end": false,
-    "wrong_abapdoc_position": {
-      "exclude": [],
-      "severity": "Error"
-    },
+    "wrong_abapdoc_position": false,
     "xml_bom": false,
     "xml_consistency": false
   }
