@@ -1,0 +1,40 @@
+projection;
+strict ( 2 );
+
+define behavior for ZC_DH_DocType alias DocType
+{
+  use create;
+  use update;
+  use delete;
+  use association _DocTypeField { create; }
+  use association _DocTypeDupKey { create; }
+  use association _DocTypeTx { create; }
+  use association _DocTypeFieldTx { create; }
+}
+
+define behavior for ZC_DH_DocTypeField alias DocTypeField
+{
+  use update;
+  use delete;
+  use association _DocType;
+}
+
+define behavior for ZC_DH_DocTypeDupKey alias DocTypeDupKey
+{
+  use delete;
+  use association _DocType;
+}
+
+define behavior for ZC_DH_DocTypeTx alias DocTypeTx
+{
+  use update;
+  use delete;
+  use association _DocType;
+}
+
+define behavior for ZC_DH_DocTypeFieldTx alias DocTypeFieldTx
+{
+  use update;
+  use delete;
+  use association _DocType;
+}

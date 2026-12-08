@@ -1,0 +1,20 @@
+managed implementation in class zbp_r_dh_config unique;
+strict ( 2 );
+
+define behavior for ZR_DH_Config alias Config
+persistent table zdh_config
+lock master
+authorization master ( global )
+{
+  create;
+  update;
+  delete;
+
+  field ( mandatory : create, readonly : update ) ConfKey;
+
+  mapping for zdh_config
+    {
+      ConfKey          = conf_key;
+      ConfValue        = conf_value;
+    }
+}

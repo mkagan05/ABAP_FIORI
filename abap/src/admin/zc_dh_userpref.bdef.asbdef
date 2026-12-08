@@ -1,0 +1,8 @@
+projection;
+strict ( 2 );
+
+define behavior for ZC_DH_UserPref alias UserPref
+{
+  use create;
+  use update;
+}

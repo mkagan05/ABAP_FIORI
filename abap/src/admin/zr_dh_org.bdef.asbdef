@@ -1,0 +1,44 @@
+managed implementation in class zbp_r_dh_org unique;
+strict ( 2 );
+
+define behavior for ZR_DH_Org alias Org
+with unmanaged save
+lock master
+authorization master ( global )
+{
+  create;
+  update;
+  delete;
+
+  field ( numbering : managed, readonly ) OrgId;
+  association _OrgTx { create; }
+  validation validateParent on save { create; update; field ParentId; }
+
+  mapping for zdh_org
+    {
+      OrgId            = org_id;
+      ParentId         = parent_id;
+      Code             = code;
+      Kind             = kind;
+    }
+}
+
+define behavior for ZR_DH_OrgTx alias OrgTx
+with unmanaged save
+lock dependent by _Org
+authorization dependent by _Org
+{
+  update;
+  delete;
+
+  field ( readonly ) OrgId;
+  field ( mandatory : create, readonly : update ) Lang;
+  association _Org;
+
+  mapping for zdh_orgt
+    {
+      OrgId            = org_id;
+      Lang             = lang;
+      Text             = text;
+    }
+}

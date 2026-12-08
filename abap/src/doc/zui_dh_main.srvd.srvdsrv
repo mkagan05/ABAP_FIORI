@@ -1,0 +1,44 @@
+@EndUserText.label: 'DocHub main service'
+define service ZUI_DH_MAIN {
+  expose ZC_DH_Document         as Document;
+  expose ZC_DH_DocVersion       as DocVersion;
+  expose ZC_DH_DocIndex         as DocIndex;
+  expose ZC_DH_DocFolder        as DocFolder;
+  expose ZC_DH_DocObject        as DocObject;
+  expose ZC_DH_VersionContent   as VersionContent;
+  expose ZC_DH_DocView          as DocView;
+  expose ZC_DH_SearchResult     as SearchResult;
+  expose ZC_DH_FacetCount       as FacetCount;
+  expose ZC_DH_Folder           as Folder;
+  expose ZC_DH_FolderAcl        as FolderAcl;
+  expose ZC_DH_FolderTx         as FolderText;
+  expose ZC_DH_FolderUsage      as FolderUsage;
+  expose ZC_DH_DocType          as DocType;
+  expose ZC_DH_DocTypeField     as DocTypeField;
+  expose ZC_DH_DocTypeDupKey    as DocTypeDupKey;
+  expose ZC_DH_DocTypeTx        as DocTypeText;
+  expose ZC_DH_DocTypeFieldTx   as DocTypeFieldText;
+  expose ZC_DH_CabinetTpl       as CabinetTpl;
+  expose ZC_DH_CabinetLevel     as CabinetLevel;
+  expose ZC_DH_Org              as Org;
+  expose ZC_DH_OrgTx            as OrgText;
+  expose ZC_DH_Role             as Role;
+  expose ZC_DH_RolePerm         as RolePerm;
+  expose ZC_DH_RoleTx           as RoleText;
+  expose ZC_DH_UserRole         as UserRole;
+  expose ZC_DH_ValueList        as ValueList;
+  expose ZC_DH_ValueListValue   as ValueListValue;
+  expose ZC_DH_ValueListTx      as ValueListText;
+  expose ZC_DH_Repo             as Repo;
+  expose ZC_DH_Config           as Config;
+  expose ZC_DH_UserPref         as UserPref;
+  expose ZC_DH_Audit            as Audit;
+  expose ZC_DH_AccessLog        as AccessLog;
+  expose ZI_DH_DocTypeText      as DocTypeName;
+  expose ZI_DH_FieldText        as FieldName;
+  expose ZI_DH_FolderText       as FolderName;
+  expose ZI_DH_OrgText          as OrgName;
+  expose ZI_DH_RoleText         as RoleName;
+  expose ZI_DH_VListText        as ValueName;
+  expose ZI_DH_UserLang         as UserLang;
+}

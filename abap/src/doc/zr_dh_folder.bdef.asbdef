@@ -1,0 +1,69 @@
+managed implementation in class zbp_r_dh_folder unique;
+strict ( 2 );
+
+define behavior for ZR_DH_Folder alias Folder
+with unmanaged save
+lock master
+authorization master ( global )
+{
+  create;
+  update;
+  delete ( precheck );
+
+  field ( numbering : managed, readonly ) FolderId;
+  field ( readonly : update ) ParentId;
+  association _FolderAcl { create; }
+  association _FolderTx { create; }
+  action move parameter ZA_DH_MoveFolder result [1] $self;
+
+  mapping for zdh_folder
+    {
+      FolderId         = folder_id;
+      ParentId         = parent_id;
+      TplId            = tpl_id;
+      OrgId            = org_id;
+      Code             = code;
+    }
+}
+
+define behavior for ZR_DH_FolderAcl alias FolderAcl
+with unmanaged save
+lock dependent by _Folder
+authorization dependent by _Folder
+{
+  update;
+  delete;
+
+  field ( readonly ) FolderId;
+  field ( mandatory : create, readonly : update ) PrincipalKind, Principal, Effect;
+  association _Folder;
+
+  mapping for zdh_folder_acl
+    {
+      FolderId         = folder_id;
+      PrincipalKind    = principal_kind;
+      Principal        = principal;
+      Effect           = effect;
+      Inherit          = inherit;
+    }
+}
+
+define behavior for ZR_DH_FolderTx alias FolderTx
+with unmanaged save
+lock dependent by _Folder
+authorization dependent by _Folder
+{
+  update;
+  delete;
+
+  field ( readonly ) FolderId;
+  field ( mandatory : create, readonly : update ) Lang;
+  association _Folder;
+
+  mapping for zdh_foldert
+    {
+      FolderId         = folder_id;
+      Lang             = lang;
+      Text             = text;
+    }
+}

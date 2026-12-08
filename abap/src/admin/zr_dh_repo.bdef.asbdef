@@ -1,0 +1,23 @@
+managed implementation in class zbp_r_dh_repo unique;
+strict ( 2 );
+
+define behavior for ZR_DH_Repo alias Repo
+persistent table zdh_repo
+lock master
+authorization master ( global )
+{
+  create;
+  update;
+  delete;
+
+  field ( mandatory : create, readonly : update ) RepoId;
+  validation validateStorage on save { create; update; field StorageKind; }
+
+  mapping for zdh_repo
+    {
+      RepoId           = repo_id;
+      Descr            = descr;
+      StorageKind      = storage_kind;
+      Active           = active;
+    }
+}

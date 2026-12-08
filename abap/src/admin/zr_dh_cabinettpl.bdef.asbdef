@@ -1,0 +1,42 @@
+managed implementation in class zbp_r_dh_cabinettpl unique;
+strict ( 2 );
+
+define behavior for ZR_DH_CabinetTpl alias CabinetTpl
+persistent table zdh_cab_tpl
+lock master
+authorization master ( global )
+{
+  create;
+  update;
+  delete;
+
+  field ( numbering : managed, readonly ) TplId;
+  association _CabinetLevel { create; }
+
+  mapping for zdh_cab_tpl
+    {
+      TplId            = tpl_id;
+      Code             = code;
+    }
+}
+
+define behavior for ZR_DH_CabinetLevel alias CabinetLevel
+persistent table zdh_cab_lvl
+lock dependent by _CabinetTpl
+authorization dependent by _CabinetTpl
+{
+  update;
+  delete;
+
+  field ( readonly ) TplId;
+  field ( mandatory : create, readonly : update ) Seq;
+  association _CabinetTpl;
+
+  mapping for zdh_cab_lvl
+    {
+      TplId            = tpl_id;
+      Seq              = seq;
+      NamePattern      = name_pattern;
+      Doctypes         = doctypes;
+    }
+}

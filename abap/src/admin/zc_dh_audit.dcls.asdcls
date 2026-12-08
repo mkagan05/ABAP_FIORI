@@ -1,0 +1,6 @@
+@EndUserText.label: 'DocHub audit log access'
+@MappingRole: true
+define role ZC_DH_AUDIT {
+  grant select on ZC_DH_Audit
+    where ( ) = aspect pfcg_auth( ZDH_APP, ACTVT = '02' );
+}

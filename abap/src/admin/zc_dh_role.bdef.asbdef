@@ -1,0 +1,24 @@
+projection;
+strict ( 2 );
+
+define behavior for ZC_DH_Role alias Role
+{
+  use create;
+  use update;
+  use delete;
+  use association _RolePerm { create; }
+  use association _RoleTx { create; }
+}
+
+define behavior for ZC_DH_RolePerm alias RolePerm
+{
+  use delete;
+  use association _Role;
+}
+
+define behavior for ZC_DH_RoleTx alias RoleTx
+{
+  use update;
+  use delete;
+  use association _Role;
+}

@@ -1,0 +1,35 @@
+@Metadata.layer: #CORE
+@UI.headerInfo: { typeName: 'Index field', typeNamePlural: 'Index field', title: { value: 'Ftype' } }
+annotate entity ZC_DH_DocTypeField with
+{
+  @UI.facet: [
+    { id: 'General', purpose: #STANDARD, type: #IDENTIFICATION_REFERENCE, label: 'General', position: 10 }
+  ]
+  @UI.hidden: true
+  Doctype;
+
+  @UI: { lineItem: [{ position: 10 }], identification: [{ position: 10 }] }
+  Fieldname;
+
+  @UI: { lineItem: [{ position: 20 }], identification: [{ position: 20 }] }
+  Ftype;
+
+  @UI: { lineItem: [{ position: 30 }], identification: [{ position: 30 }] }
+  Flen;
+
+  @UI: { lineItem: [{ position: 40 }], identification: [{ position: 40 }] }
+  Required;
+
+  @UI: { lineItem: [{ position: 50 }], identification: [{ position: 50 }] }
+  Searchable;
+
+  @UI: { lineItem: [{ position: 60 }], identification: [{ position: 60 }] }
+  Facet;
+
+  @UI: { lineItem: [{ position: 70 }], identification: [{ position: 70 }] }
+  Vlist;
+
+  @UI: { lineItem: [{ position: 80 }], identification: [{ position: 80 }] }
+  Seq;
+
+}

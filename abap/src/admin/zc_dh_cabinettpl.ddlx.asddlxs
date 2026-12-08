@@ -1,0 +1,15 @@
+@Metadata.layer: #CORE
+@UI.headerInfo: { typeName: 'Cabinet template', typeNamePlural: 'Cabinet template', title: { value: 'Code' } }
+annotate entity ZC_DH_CabinetTpl with
+{
+  @UI.facet: [
+    { id: 'General', purpose: #STANDARD, type: #IDENTIFICATION_REFERENCE, label: 'General', position: 10 },
+    { id: 'CabinetLevel', purpose: #STANDARD, type: #LINEITEM_REFERENCE, label: 'Cabinet level', position: 20, targetElement: '_CabinetLevel' }
+  ]
+  @UI.hidden: true
+  TplId;
+
+  @UI: { lineItem: [{ position: 10 }], identification: [{ position: 10 }] }
+  Code;
+
+}

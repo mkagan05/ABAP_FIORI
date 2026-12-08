@@ -1,0 +1,62 @@
+managed implementation in class zbp_r_dh_valuelist unique;
+strict ( 2 );
+
+define behavior for ZR_DH_ValueList alias ValueList
+persistent table zdh_vlist
+lock master
+authorization master ( global )
+{
+  create;
+  update;
+  delete;
+
+  field ( mandatory : create, readonly : update ) Vlist;
+  association _ValueListValue { create; }
+  association _ValueListTx { create; }
+
+  mapping for zdh_vlist
+    {
+      Vlist            = vlist;
+    }
+}
+
+define behavior for ZR_DH_ValueListValue alias ValueListValue
+persistent table zdh_vlistv
+lock dependent by _ValueList
+authorization dependent by _ValueList
+{
+  update;
+  delete;
+
+  field ( readonly ) Vlist;
+  field ( mandatory : create, readonly : update ) ValCode;
+  association _ValueList;
+
+  mapping for zdh_vlistv
+    {
+      Vlist            = vlist;
+      ValCode          = val_code;
+      Seq              = seq;
+    }
+}
+
+define behavior for ZR_DH_ValueListTx alias ValueListTx
+persistent table zdh_vlistt
+lock dependent by _ValueList
+authorization dependent by _ValueList
+{
+  update;
+  delete;
+
+  field ( readonly ) Vlist;
+  field ( mandatory : create, readonly : update ) ValCode, Lang;
+  association _ValueList;
+
+  mapping for zdh_vlistt
+    {
+      Vlist            = vlist;
+      ValCode          = val_code;
+      Lang             = lang;
+      Text             = text;
+    }
+}

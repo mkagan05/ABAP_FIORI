@@ -1,0 +1,14 @@
+@Metadata.layer: #CORE
+@UI.headerInfo: { typeName: 'Duplicate key field', typeNamePlural: 'Duplicate key field', title: { value: 'Doctype' } }
+annotate entity ZC_DH_DocTypeDupKey with
+{
+  @UI.facet: [
+    { id: 'General', purpose: #STANDARD, type: #IDENTIFICATION_REFERENCE, label: 'General', position: 10 }
+  ]
+  @UI.hidden: true
+  Doctype;
+
+  @UI: { lineItem: [{ position: 10 }], identification: [{ position: 10 }] }
+  Fieldname;
+
+}

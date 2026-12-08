@@ -119,6 +119,12 @@
     <T100>
      <SPRSL>E</SPRSL>
      <ARBGB>ZDH</ARBGB>
+     <MSGNR>044</MSGNR>
+     <TEXT>Value list &amp;1 does not exist</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
      <MSGNR>050</MSGNR>
      <TEXT>Only documents in the recycle bin can be restored</TEXT>
     </T100>
@@ -303,6 +309,16 @@
      <SPRSL>R</SPRSL>
      <MSGNR>043</MSGNR>
      <TEXT>Папку нельзя переместить в её собственную подпапку</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>044</MSGNR>
+     <TEXT>&amp;1 seçim listesi tanımlı değil</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>044</MSGNR>
+     <TEXT>Список значений &amp;1 не существует</TEXT>
     </item>
     <item>
      <SPRSL>T</SPRSL>

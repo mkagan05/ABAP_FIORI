@@ -1,0 +1,23 @@
+@Metadata.layer: #CORE
+@UI.headerInfo: { typeName: 'Folder access rule', typeNamePlural: 'Folder access rule', title: { value: 'Inherit' } }
+annotate entity ZC_DH_FolderAcl with
+{
+  @UI.facet: [
+    { id: 'General', purpose: #STANDARD, type: #IDENTIFICATION_REFERENCE, label: 'General', position: 10 }
+  ]
+  @UI.hidden: true
+  FolderId;
+
+  @UI: { lineItem: [{ position: 10 }], identification: [{ position: 10 }] }
+  PrincipalKind;
+
+  @UI: { lineItem: [{ position: 20 }], identification: [{ position: 20 }] }
+  Principal;
+
+  @UI: { lineItem: [{ position: 30 }], identification: [{ position: 30 }] }
+  Effect;
+
+  @UI: { lineItem: [{ position: 40 }], identification: [{ position: 40 }] }
+  Inherit;
+
+}

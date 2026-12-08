@@ -1,0 +1,17 @@
+projection;
+strict ( 2 );
+
+define behavior for ZC_DH_Org alias Org
+{
+  use create;
+  use update;
+  use delete;
+  use association _OrgTx { create; }
+}
+
+define behavior for ZC_DH_OrgTx alias OrgTx
+{
+  use update;
+  use delete;
+  use association _Org;
+}

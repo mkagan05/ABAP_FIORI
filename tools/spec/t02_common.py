@@ -22,6 +22,7 @@ MESSAGES = [
     ("041", "Folder is not empty", "Klasör boş değil", "Папка не пуста"),
     ("042", "Cycle in organization tree at &1", "Organizasyon ağacında döngü: &1", "Цикл в оргструктуре: &1"),
     ("043", "A folder cannot be moved into its own subfolder", "Klasör kendi alt klasörüne taşınamaz", "Папку нельзя переместить в её собственную подпапку"),
+    ("044", "Value list &1 does not exist", "&1 seçim listesi tanımlı değil", "Список значений &1 не существует"),
     ("050", "Only documents in the recycle bin can be restored", "Yalnız çöp kutusundaki belge geri alınabilir", "Восстановить можно только документы из корзины"),
 ]
 

@@ -1,0 +1,26 @@
+projection;
+strict ( 2 );
+
+define behavior for ZC_DH_Folder alias Folder
+{
+  use create;
+  use update;
+  use delete;
+  use action move;
+  use association _FolderAcl { create; }
+  use association _FolderTx { create; }
+}
+
+define behavior for ZC_DH_FolderAcl alias FolderAcl
+{
+  use update;
+  use delete;
+  use association _Folder;
+}
+
+define behavior for ZC_DH_FolderTx alias FolderTx
+{
+  use update;
+  use delete;
+  use association _Folder;
+}

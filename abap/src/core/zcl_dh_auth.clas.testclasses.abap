@@ -168,3 +168,22 @@ CLASS ltcl_action IMPLEMENTATION.
     ENDTRY.
   ENDMETHOD.
 ENDCLASS.
+
+CLASS ltcl_admin DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
+  PRIVATE SECTION.
+    METHODS teardown.
+    METHODS admin_double_wins FOR TESTING.
+ENDCLASS.
+
+CLASS ltcl_admin IMPLEMENTATION.
+  METHOD teardown.
+    zcl_dh_auth=>clear_admin_double( ).
+  ENDMETHOD.
+
+  METHOD admin_double_wins.
+    zcl_dh_auth=>set_admin_double( abap_true ).
+    cl_abap_unit_assert=>assert_true( zcl_dh_auth=>get( 'NOBODY' )->is_admin( ) ).
+    zcl_dh_auth=>set_admin_double( abap_false ).
+    cl_abap_unit_assert=>assert_false( zcl_dh_auth=>get( 'NOBODY' )->is_admin( ) ).
+  ENDMETHOD.
+ENDCLASS.

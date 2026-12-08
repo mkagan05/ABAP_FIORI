@@ -1,0 +1,61 @@
+managed implementation in class zbp_r_dh_role unique;
+strict ( 2 );
+
+define behavior for ZR_DH_Role alias Role
+persistent table zdh_role
+lock master
+authorization master ( global )
+{
+  create;
+  update;
+  delete;
+
+  field ( numbering : managed, readonly ) RoleId;
+  association _RolePerm { create; }
+  association _RoleTx { create; }
+
+  mapping for zdh_role
+    {
+      RoleId           = role_id;
+      Code             = code;
+    }
+}
+
+define behavior for ZR_DH_RolePerm alias RolePerm
+persistent table zdh_role_perm
+lock dependent by _Role
+authorization dependent by _Role
+{
+  delete;
+
+  field ( readonly ) RoleId;
+  field ( mandatory : create, readonly : update ) Doctype, Action;
+  association _Role;
+
+  mapping for zdh_role_perm
+    {
+      RoleId           = role_id;
+      Doctype          = doctype;
+      Action           = action;
+    }
+}
+
+define behavior for ZR_DH_RoleTx alias RoleTx
+persistent table zdh_rolet
+lock dependent by _Role
+authorization dependent by _Role
+{
+  update;
+  delete;
+
+  field ( readonly ) RoleId;
+  field ( mandatory : create, readonly : update ) Lang;
+  association _Role;
+
+  mapping for zdh_rolet
+    {
+      RoleId           = role_id;
+      Lang             = lang;
+      Text             = text;
+    }
+}

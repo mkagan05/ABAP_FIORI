@@ -1,0 +1,116 @@
+managed implementation in class zbp_r_dh_doctype unique;
+strict ( 2 );
+
+define behavior for ZR_DH_DocType alias DocType
+persistent table zdh_dtype
+lock master
+authorization master ( global )
+{
+  create;
+  update;
+  delete;
+
+  field ( mandatory : create, readonly : update ) Doctype;
+  association _DocTypeField { create; }
+  association _DocTypeDupKey { create; }
+  association _DocTypeTx { create; }
+  association _DocTypeFieldTx { create; }
+  validation validateRepo on save { create; update; field RepoId; }
+
+  mapping for zdh_dtype
+    {
+      Doctype          = doctype;
+      RepoId           = repo_id;
+      RetentionMonths  = retention_months;
+      Kvkk             = kvkk;
+      ConfDefault      = conf_default;
+      VersionMode      = version_mode;
+      Active           = active;
+    }
+}
+
+define behavior for ZR_DH_DocTypeField alias DocTypeField
+persistent table zdh_dtfld
+lock dependent by _DocType
+authorization dependent by _DocType
+{
+  update;
+  delete;
+
+  field ( readonly ) Doctype;
+  field ( mandatory : create, readonly : update ) Fieldname;
+  association _DocType;
+  validation validateVlist on save { create; update; field Vlist; }
+
+  mapping for zdh_dtfld
+    {
+      Doctype          = doctype;
+      Fieldname        = fieldname;
+      Ftype            = ftype;
+      Flen             = flen;
+      Required         = required;
+      Searchable       = searchable;
+      Facet            = facet;
+      Vlist            = vlist;
+      Seq              = seq;
+    }
+}
+
+define behavior for ZR_DH_DocTypeDupKey alias DocTypeDupKey
+persistent table zdh_dupkey
+lock dependent by _DocType
+authorization dependent by _DocType
+{
+  delete;
+
+  field ( readonly ) Doctype;
+  field ( mandatory : create, readonly : update ) Fieldname;
+  association _DocType;
+
+  mapping for zdh_dupkey
+    {
+      Doctype          = doctype;
+      Fieldname        = fieldname;
+    }
+}
+
+define behavior for ZR_DH_DocTypeTx alias DocTypeTx
+persistent table zdh_dtypet
+lock dependent by _DocType
+authorization dependent by _DocType
+{
+  update;
+  delete;
+
+  field ( readonly ) Doctype;
+  field ( mandatory : create, readonly : update ) Lang;
+  association _DocType;
+
+  mapping for zdh_dtypet
+    {
+      Doctype          = doctype;
+      Lang             = lang;
+      Text             = text;
+    }
+}
+
+define behavior for ZR_DH_DocTypeFieldTx alias DocTypeFieldTx
+persistent table zdh_dtfldt
+lock dependent by _DocType
+authorization dependent by _DocType
+{
+  update;
+  delete;
+
+  field ( readonly ) Doctype;
+  field ( mandatory : create, readonly : update ) Fieldname, Lang;
+  association _DocType;
+
+  mapping for zdh_dtfldt
+    {
+      Doctype          = doctype;
+      Fieldname        = fieldname;
+      Lang             = lang;
+      Text             = text;
+    }
+}

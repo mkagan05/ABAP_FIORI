@@ -1,0 +1,17 @@
+projection;
+strict ( 2 );
+
+define behavior for ZC_DH_CabinetTpl alias CabinetTpl
+{
+  use create;
+  use update;
+  use delete;
+  use association _CabinetLevel { create; }
+}
+
+define behavior for ZC_DH_CabinetLevel alias CabinetLevel
+{
+  use update;
+  use delete;
+  use association _CabinetTpl;
+}

@@ -20,9 +20,16 @@ CLASS zcl_dh_auth DEFINITION PUBLIC FINAL CREATE PRIVATE.
                 iv_doctype TYPE zdh_doctype
                 iv_org_id  TYPE zdh_uuid
       RAISING   zcx_dh.
+    "! ZDH_APP ACTVT 02. Birim testleri set_admin_double ile sabitleyebilir.
     METHODS is_admin RETURNING VALUE(rv) TYPE abap_bool.
     METHODS constructor IMPORTING iv_uname TYPE syuname.
+    "! Yalnız birim testleri için: is_admin sonucunu sabitler.
+    CLASS-METHODS set_admin_double IMPORTING iv_admin TYPE abap_bool.
+    "! Yalnız birim testleri için.
+    CLASS-METHODS clear_admin_double.
   PRIVATE SECTION.
+    CLASS-DATA gv_admin_double TYPE abap_bool.
+    CLASS-DATA gv_admin_double_set TYPE abap_bool.
     DATA mv_uname TYPE syuname.
 ENDCLASS.
 
@@ -56,7 +63,20 @@ CLASS zcl_dh_auth IMPLEMENTATION.
     ENDIF.
   ENDMETHOD.
 
+  METHOD set_admin_double.
+    gv_admin_double = iv_admin.
+    gv_admin_double_set = abap_true.
+  ENDMETHOD.
+
+  METHOD clear_admin_double.
+    CLEAR: gv_admin_double, gv_admin_double_set.
+  ENDMETHOD.
+
   METHOD is_admin.
+    IF gv_admin_double_set = abap_true.
+      rv = gv_admin_double.
+      RETURN.
+    ENDIF.
     AUTHORITY-CHECK OBJECT 'ZDH_APP' FOR USER mv_uname ID 'ACTVT' FIELD '02'.
     rv = xsdbool( sy-subrc = 0 ).
   ENDMETHOD.

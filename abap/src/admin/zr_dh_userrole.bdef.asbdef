@@ -1,0 +1,23 @@
+managed implementation in class zbp_r_dh_userrole unique;
+strict ( 2 );
+
+define behavior for ZR_DH_UserRole alias UserRole
+persistent table zdh_user_role
+lock master
+authorization master ( global )
+{
+  create;
+  update;
+  delete;
+
+  field ( mandatory : create, readonly : update ) Uname, RoleId, OrgId;
+
+  mapping for zdh_user_role
+    {
+      Uname            = uname;
+      RoleId           = role_id;
+      OrgId            = org_id;
+      InclSub          = incl_sub;
+      ConfLevel        = conf_level;
+    }
+}

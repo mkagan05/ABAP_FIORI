@@ -1,0 +1,33 @@
+@Metadata.layer: #CORE
+@UI.headerInfo: { typeName: 'Document type', typeNamePlural: 'Document type', title: { value: 'RepoId' } }
+annotate entity ZC_DH_DocType with
+{
+  @UI.facet: [
+    { id: 'General', purpose: #STANDARD, type: #IDENTIFICATION_REFERENCE, label: 'General', position: 10 },
+    { id: 'DocTypeField', purpose: #STANDARD, type: #LINEITEM_REFERENCE, label: 'Index field', position: 20, targetElement: '_DocTypeField' },
+    { id: 'DocTypeDupKey', purpose: #STANDARD, type: #LINEITEM_REFERENCE, label: 'Duplicate key field', position: 30, targetElement: '_DocTypeDupKey' },
+    { id: 'DocTypeTx', purpose: #STANDARD, type: #LINEITEM_REFERENCE, label: 'Document type text', position: 40, targetElement: '_DocTypeTx' },
+    { id: 'DocTypeFieldTx', purpose: #STANDARD, type: #LINEITEM_REFERENCE, label: 'Index field text', position: 50, targetElement: '_DocTypeFieldTx' }
+  ]
+  @UI: { lineItem: [{ position: 10 }], identification: [{ position: 10 }], selectionField: [{ position: 10 }] }
+  Doctype;
+
+  @UI: { lineItem: [{ position: 20 }], identification: [{ position: 20 }] }
+  RepoId;
+
+  @UI: { lineItem: [{ position: 30 }], identification: [{ position: 30 }] }
+  RetentionMonths;
+
+  @UI: { lineItem: [{ position: 40 }], identification: [{ position: 40 }] }
+  Kvkk;
+
+  @UI: { lineItem: [{ position: 50 }], identification: [{ position: 50 }] }
+  ConfDefault;
+
+  @UI: { lineItem: [{ position: 60 }], identification: [{ position: 60 }] }
+  VersionMode;
+
+  @UI: { lineItem: [{ position: 70 }], identification: [{ position: 70 }] }
+  Active;
+
+}

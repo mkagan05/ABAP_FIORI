@@ -1,0 +1,17 @@
+@Metadata.layer: #CORE
+@UI.headerInfo: { typeName: 'Org unit text', typeNamePlural: 'Org unit text', title: { value: 'Text' } }
+annotate entity ZC_DH_OrgTx with
+{
+  @UI.facet: [
+    { id: 'General', purpose: #STANDARD, type: #IDENTIFICATION_REFERENCE, label: 'General', position: 10 }
+  ]
+  @UI.hidden: true
+  OrgId;
+
+  @UI: { lineItem: [{ position: 10 }], identification: [{ position: 10 }] }
+  Lang;
+
+  @UI: { lineItem: [{ position: 20 }], identification: [{ position: 20 }] }
+  Text;
+
+}
