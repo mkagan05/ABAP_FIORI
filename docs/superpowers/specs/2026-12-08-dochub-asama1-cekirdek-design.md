@@ -107,6 +107,8 @@ Tümü arka uçta, istemci bağımlı. Anahtarlar UUID (RAW16) — RAP managed s
 | `ZDH_FOLDER`, `ZDH_FOLDERT` | Klasör ağacı (üst klasör, şablon, birim), metinleri |
 | `ZDH_FOLDER_ACL` | Klasöre özel izin/engel (rol veya kullanıcı), devralma bayrağı |
 | `ZDH_DOC` | Belge başlığı: tür, başlık, birim, gizlilik, durum, geçerli sürüm, oluşturan/değiştiren, silindi bayrağı |
+| `ZDH_DOC_OBJ` | Belge × SAP nesnesi (nesne türü, anahtar), çoktan çoğa; Aşama 2'de dolar |
+| `ZDH_ORG_FLAT`, `ZDH_FOLDER_EFF` | Önceden hesaplanmış ağaç tabloları (DCL için), her değişiklikte yeniden hesaplanır |
 | `ZDH_DOC_VER` | Sürüm: sürüm no, dosya adı, MIME türü, boyut, SHA-256, depo, saklama nesne kimliği, yükleyen, zaman |
 | `ZDH_FOLDER_DOC` | Belge × klasör (çoktan çoğa) |
 | `ZDH_INDEX` | İndeks değerleri (belge, alan, metin/sayı/tarih değeri) |
@@ -114,7 +116,7 @@ Tümü arka uçta, istemci bağımlı. Anahtarlar UUID (RAW16) — RAP managed s
 | `ZDH_AUDIT` | Denetim günlüğü: zaman, kullanıcı, nesne türü, nesne kimliği, eylem, eski/yeni değer özeti. Yalnız ekleme; silme/değiştirme kodu yok |
 | `ZDH_ACCESS_LOG` | KVKK erişim günlüğü: zaman, kullanıcı, belge, sürüm, eylem (görüntüle/indir) |
 
-Aşama 2 için öngörülen ama şimdi yazılmayacak: `ZDH_GOS_RULE`, `ZDH_GOS_MAP`, `ZDH_IDX_QUEUE`. `ZDH_DOC`'ta SAP nesne türü ve anahtarı alanları şimdiden yer alır (boş kalabilir).
+Aşama 2 için öngörülen ama şimdi yazılmayacak: `ZDH_GOS_RULE`, `ZDH_GOS_MAP`, `ZDH_IDX_QUEUE`. SAP nesne bağlantısı `ZDH_DOC_OBJ` ile şimdiden çoktan çoğa kurulur.
 
 ## 8. Servisler (arka uç, RAP)
 
@@ -194,3 +196,26 @@ Sınıf iç yapısı ve yöntem adları, CDS alan adları, birim testlerinin ayr
 | İndeks EAV (6.3 A) | Benim kararım (prototiple aynı) |
 | DocHub'ın kendi rol tabloları + DCL (6.4 A) | Benim kararım (prototiple aynı) |
 | Temel sürüm yönetimi Aşama 1'de | Benim kararım (veri modeli baştan sürümlü olmalı) |
+
+## 15. Ayrıntı kararları (inceleme sonrası)
+
+Bağımsız bir kurucu incelemesinde çıkan sorular ve verilen cevaplar. Hepsi benim kararım; değiştirmek isterseniz söyleyin.
+
+1. **Belgenin birimi:** Varsayılan olarak hedef klasörün birimi. Yükleyen kişi, yükleme yetkisi olan başka bir birim seçebilir. Belgenin birimi klasörün biriminden farklı olabilir; yetkiyi belgenin birimi belirler.
+2. **Klasör yetkisi yalnız daraltır.** Rol ve birim kapsamının vermediği bir erişimi klasör izni veremez.
+   - Aynı klasörde engel her zaman izinden önce gelir. Kullanıcıya özel kural, role özel kuraldan önce gelir.
+   - Devralma ağacın en altına kadar iner.
+   - Birden çok klasördeki belge, engellenmemiş en az bir klasörde duruyorsa ya da hiçbir klasörde değilse görünür.
+3. **Ağaç sorguları önceden hesaplanır.** DCL özyinelemeli ağacı izleyemez. Bu yüzden düzleştirilmiş iki tablo tutulur ve her değişiklikte yeniden hesaplanır:
+   - `ZDH_ORG_FLAT`: birim ve tüm alt birimleri
+   - `ZDH_FOLDER_EFF`: kullanıcı ya da rol bazında, klasörlerin geçerli engel durumu
+
+   DCL bu tabloları okur.
+4. **Mükerrer kontrolü:** Kontrol tüm belgelerde yapılır.
+   - Eşleşen belgeyi kullanıcı görebiliyorsa belgenin adı ve bağlantısı gösterilir.
+   - Göremiyorsa yalnız "erişiminiz olmayan benzer bir belge var" denir ve belgenin adı ya da kimliği verilmez.
+   - "Yine de devam et" gerekçesi sürüm kaydına ve denetim günlüğüne yazılır.
+5. **SAP nesne bağlantısı çoktan çoğa:** `ZDH_DOC`'taki tek alan yerine `ZDH_DOC_OBJ` tablosu (belge × SAP nesne türü × anahtar) şimdiden kurulur. Aşama 1'de boş kalır, Aşama 2'de GOS ile dolar.
+6. **KVKK erişim günlüğü:** İşaretli belge türlerinde belge sayfasının açılması, önizleme ve indirme günlüğe yazılır. Arama sonucunda görünmek yazılmaz.
+7. **Çöp kutusu:** Aşama 1'de hiçbir belge kalıcı olarak silinmez. Süresi dolan belgeler çöp kutusunda kalır; imha Aşama 3'teki onaylı süreçle yapılır.
+8. **OData sürümü:** V4 ile başlanır. İş planının ilk adımı, küçük bir deneme servisiyle Gateway üzerinden V4 yönlendirmesinin sizin sisteminizde denenmesidir. Çalışmazsa ekranlar yazılmadan önce V2'ye geçilir.
