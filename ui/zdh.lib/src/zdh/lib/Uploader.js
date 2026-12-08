@@ -107,7 +107,7 @@ sap.ui.define([
 			width: "100%",
 			hideUploadButton: true,
 			proudlyDisplayPoweredByUppy: false,
-			note: uploadRules.parseExtensions(this.getAllowedExtensions()).join(", ") + " · ≤ " + this.getMaxFileSizeMb() + " MB"
+			note: uploadRules.note(this.getAllowedExtensions(), this.getMaxFileSizeMb())
 		});
 	};
 
@@ -166,6 +166,26 @@ sap.ui.define([
 	Uploader.prototype.reset = function () {
 		if (this._oUppy) {
 			this._oUppy.cancelAll();
+		}
+	};
+
+	/** Ayarlar sunucudan sonradan gelebilir: Uppy notu güncellenir (kurallar her eklemede canlı okunur). */
+	Uploader.prototype.setMaxFileSizeMb = function (iMb) {
+		this.setProperty("maxFileSizeMb", iMb, true);
+		this._refreshNote();
+		return this;
+	};
+
+	Uploader.prototype.setAllowedExtensions = function (sExt) {
+		this.setProperty("allowedExtensions", sExt, true);
+		this._refreshNote();
+		return this;
+	};
+
+	Uploader.prototype._refreshNote = function () {
+		var oDashboard = this._oUppy && this._oUppy.getPlugin("Dashboard");
+		if (oDashboard) {
+			oDashboard.setOptions({ note: uploadRules.note(this.getAllowedExtensions(), this.getMaxFileSizeMb()) });
 		}
 	};
 

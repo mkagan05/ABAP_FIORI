@@ -107,5 +107,9 @@ export default {
 	"msg.confirmTrash": { tr: "Seçili belgeler çöp kutusuna taşınsın mı?", en: "Move the selected documents to the trash?", ru: "Переместить выбранные документы в корзину?", uz: "Tanlangan hujjatlar savatga ko'chirilsinmi?" },
 	"msg.folderNotEmpty": { tr: "Klasör boş değil.", en: "The folder is not empty.", ru: "Папка не пуста.", uz: "Papka bo'sh emas." },
 	"msg.requiredMissing": { tr: "Zorunlu alanları doldurun.", en: "Fill in the required fields.", ru: "Заполните обязательные поля.", uz: "Majburiy maydonlarni to'ldiring." },
-	"msg.uploadDone": { tr: "{0} belge yüklendi.", en: "{0} document(s) uploaded.", ru: "Загружено документов: {0}.", uz: "{0} ta hujjat yuklandi." }
+	"msg.uploadDone": { tr: "{0} belge yüklendi.", en: "{0} document(s) uploaded.", ru: "Загружено документов: {0}.", uz: "{0} ta hujjat yuklandi." },
+	"msg.dupFound": { tr: "Benzer belge bulundu.", en: "A similar document already exists.", ru: "Найден похожий документ.", uz: "O'xshash hujjat topildi." },
+	"msg.dupHidden": { tr: "Benzer bir belge var, ancak görme yetkiniz yok.", en: "A similar document exists, but you are not authorized to see it.", ru: "Похожий документ существует, но у вас нет прав на его просмотр.", uz: "O'xshash hujjat mavjud, lekin uni ko'rishga ruxsatingiz yo'q." },
+	"msg.dupReason": { tr: "Yine de yüklemek için gerekçe yazın.", en: "Enter a reason to upload anyway.", ru: "Укажите причину, чтобы всё равно загрузить.", uz: "Baribir yuklash uchun sababini yozing." },
+	"msg.uploadFailed": { tr: "{0} yüklenemedi: {1}", en: "{0} could not be uploaded: {1}", ru: "Не удалось загрузить {0}: {1}", uz: "{0} yuklanmadi: {1}" }
 };

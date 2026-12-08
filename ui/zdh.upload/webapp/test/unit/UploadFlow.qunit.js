@@ -1,0 +1,84 @@
+sap.ui.define(["zdh/upload/model/UploadFlow"], function (UploadFlow) {
+	"use strict";
+
+	function deps(aHits, oDecision) {
+		var o = {
+			created: [],
+			asked: 0,
+			service: {
+				checkDuplicate: function (sType, sSha, sJson) {
+					o.dupArgs = [sType, sSha, sJson];
+					return Promise.resolve(aHits);
+				},
+				createDocument: function (oPayload) {
+					o.created.push(oPayload);
+					return Promise.resolve({ DocId: "D1" });
+				}
+			},
+			askDuplicate: function (aH, sName) {
+				o.asked++;
+				o.askedWith = [aH, sName];
+				return Promise.resolve(oDecision);
+			}
+		};
+		return o;
+	}
+
+	var oForm = {
+		docType: "INVOICE",
+		title: "",
+		orgId: "00000000-0000-0000-0000-0000000000a1",
+		folderId: "00000000-0000-0000-0000-0000000000f1",
+		index: [{ Fieldname: "VENDOR", ValueC: "V100" }],
+		dupJson: '[{"field":"VENDOR","value":"V100"}]'
+	};
+	var oFile = { name: "fatura-001.pdf", type: "application/pdf", file: new Blob(["abc"]) };
+
+	QUnit.module("UploadFlow");
+
+	QUnit.test("no duplicate builds the deep payload", function (assert) {
+		var d = deps([], null);
+		return UploadFlow.uploadOne(oFile, oForm, d).then(function (oOut) {
+			assert.deepEqual(oOut, { docId: "D1" });
+			assert.strictEqual(d.asked, 0, "soru yok");
+			assert.deepEqual(d.dupArgs, ["INVOICE", "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", oForm.dupJson]);
+			assert.deepEqual(d.created[0], {
+				Doctype: "INVOICE",
+				Title: "fatura-001",
+				OrgId: oForm.orgId,
+				_Versions: [{ VerNo: 1, FileName: "fatura-001.pdf", Mime: "application/pdf", Content: "YWJj", DupReason: "" }],
+				_Index: [{ Fieldname: "VENDOR", ValueC: "V100" }],
+				_Folders: [{ FolderId: oForm.folderId }]
+			});
+		});
+	});
+
+	QUnit.test("duplicate with reason uploads and stores the reason", function (assert) {
+		var aHits = [{ Kind: "H", Visible: true, DocId: "X", Title: "T" }];
+		var d = deps(aHits, { proceed: true, reason: "ikinci nüsha" });
+		var oNoFolder = Object.assign({}, oForm, { folderId: "", orgId: "", title: "Özel başlık" });
+		return UploadFlow.uploadOne(oFile, oNoFolder, d).then(function () {
+			assert.deepEqual(d.askedWith, [aHits, "fatura-001.pdf"]);
+			assert.strictEqual(d.created[0]._Versions[0].DupReason, "ikinci nüsha");
+			assert.strictEqual(d.created[0].Title, "Özel başlık");
+			assert.deepEqual(d.created[0]._Folders, [], "klasör yok");
+			assert.notOk("OrgId" in d.created[0], "birim boşsa gönderilmez");
+		});
+	});
+
+	QUnit.test("duplicate cancelled skips the file", function (assert) {
+		var d = deps([{ Kind: "K", Visible: false, DocId: "", Title: "" }], { proceed: false, reason: "" });
+		return UploadFlow.uploadOne(oFile, oForm, d).then(function (oOut) {
+			assert.deepEqual(oOut, { skipped: true });
+			assert.strictEqual(d.created.length, 0, "oluşturma yok");
+		});
+	});
+
+	QUnit.test("missing mime falls back to octet-stream", function (assert) {
+		var d = deps([], null);
+		return UploadFlow.uploadOne({ name: "plan.dwg", type: "", file: new Blob(["abc"]) }, oForm, d).then(function () {
+			assert.strictEqual(d.created[0]._Versions[0].Mime, "application/octet-stream");
+			assert.strictEqual(d.created[0].Title, "plan");
+		});
+	});
+});

@@ -1,0 +1,62 @@
+<mvc:View controllerName="zdh.upload.controller.Upload"
+	xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:f="sap.ui.layout.form"
+	xmlns:l="sap.ui.layout" xmlns:lib="zdh.lib" displayBlock="true">
+	<App id="app">
+	<Page id="page" title="{dh>upload.title}" busy="{form>/busy}" busyIndicatorDelay="0">
+		<content>
+			<MessageStrip text="{dh>upload.hint}" showIcon="true" class="sapUiSmallMargin"/>
+			<l:Grid defaultSpan="XL6 L6 M12 S12" class="sapUiSmallMarginBeginEnd">
+				<VBox>
+					<lib:Uploader id="uploader" height="380px"
+						maxFileSizeMb="{form>/maxMb}" allowedExtensions="{form>/extensions}"
+						filesReady=".onFilesReady" fileRejected=".onFileRejected"/>
+				</VBox>
+				<VBox>
+					<f:SimpleForm id="headerForm" editable="true" layout="ResponsiveGridLayout"
+						title="{dh>upload.typeAndIndex}" labelSpanL="4" labelSpanM="4" columnsL="1" columnsM="1">
+						<Label text="{i18n>docType}" required="true"/>
+						<Select id="docType" forceSelection="false" selectedKey="{form>/docType}" change=".onDocTypeChange"
+							items="{ path: 'form>/docTypes', templateShareable: false }">
+							<core:Item key="{form>key}" text="{form>text}"/>
+						</Select>
+						<Label text="{i18n>title}"/>
+						<Input id="title" value="{form>/title}" placeholder="{i18n>titleHint}" maxLength="120"/>
+						<Label text="{i18n>org}"/>
+						<Select id="org" forceSelection="false" selectedKey="{form>/orgId}"
+							items="{ path: 'form>/orgs', templateShareable: false }">
+							<core:Item key="{form>key}" text="{form>text}"/>
+						</Select>
+						<Label text="{i18n>folder}"/>
+						<Select id="folder" forceSelection="false" selectedKey="{form>/folderId}"
+							items="{ path: 'form>/folders', templateShareable: false }">
+							<core:Item key="{form>key}" text="{form>text}"/>
+						</Select>
+					</f:SimpleForm>
+					<f:SimpleForm id="indexForm" editable="true" layout="ResponsiveGridLayout"
+						title="{i18n>indexFields}" labelSpanL="4" labelSpanM="4" columnsL="1" columnsM="1"
+						visible="{= !!${form>/docType} }"/>
+				</VBox>
+			</l:Grid>
+			<List id="results" headerText="{i18n>results}" visible="{= ${form>/results}.length > 0 }"
+				items="{ path: 'form>/results', templateShareable: false }" class="sapUiSmallMargin">
+				<CustomListItem>
+					<HBox alignItems="Center" class="sapUiTinyMargin">
+						<ObjectStatus text="{ path: 'form>status', formatter: '.statusText' }"
+							state="{ path: 'form>status', formatter: '.statusState' }" class="sapUiSmallMarginEnd"/>
+						<Text text="{form>name}" class="sapUiSmallMarginEnd"/>
+						<Link text="{i18n>openDoc}" visible="{= !!${form>docId} }"
+							href="{= '#DocHubDocument-display?DocId=' + ${form>docId} }"/>
+						<Text text="{form>message}"/>
+					</HBox>
+				</CustomListItem>
+			</List>
+		</content>
+		<footer>
+			<OverflowToolbar>
+				<ToolbarSpacer/>
+				<Button id="uploadButton" text="{dh>common.upload}" type="Emphasized" press=".onUpload"/>
+			</OverflowToolbar>
+		</footer>
+	</Page>
+	</App>
+</mvc:View>

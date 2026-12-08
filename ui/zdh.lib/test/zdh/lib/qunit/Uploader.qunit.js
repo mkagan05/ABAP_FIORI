@@ -34,6 +34,11 @@ sap.ui.define(["zdh/lib/uploadRules", "zdh/lib/Uploader"], function (uploadRules
 		assert.deepEqual(uploadRules.parseExtensions(""), []);
 	});
 
+	QUnit.test("not metni: uzantı yoksa ayraç yok", function (assert) {
+		assert.strictEqual(uploadRules.note("pdf, TIF", 20), "pdf, tif · ≤ 20 MB");
+		assert.strictEqual(uploadRules.note("", 100), "≤ 100 MB");
+	});
+
 	QUnit.module("Uploader", {
 		afterEach: function () {
 			this.oUploader.destroy();
@@ -65,6 +70,17 @@ sap.ui.define(["zdh/lib/uploadRules", "zdh/lib/Uploader"], function (uploadRules
 			assert.ok(aReady[0].file instanceof Blob, "ham dosya geçer");
 			oUploader.reset();
 			assert.strictEqual(oUploader.getFiles().length, 0);
+		});
+	});
+
+	QUnit.test("Uploader notu sonradan gelen ayarlarla güncellenir", function (assert) {
+		this.oUploader = new Uploader({ maxFileSizeMb: 100, allowedExtensions: "" });
+		var oUploader = this.oUploader;
+		oUploader.placeAt("qunit-fixture");
+		return oUploader.ready().then(function () {
+			oUploader.setAllowedExtensions("pdf");
+			oUploader.setMaxFileSizeMb(5);
+			assert.strictEqual(oUploader._oUppy.getPlugin("Dashboard").opts.note, "pdf · ≤ 5 MB");
 		});
 	});
 });

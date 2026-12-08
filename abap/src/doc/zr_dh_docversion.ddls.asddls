@@ -15,7 +15,7 @@ define view entity ZR_DH_DocVersion
       sha256      as Sha256,
       repo_id     as RepoId,
       storage_id  as StorageId,
-      @Semantics.largeObject: { mimeType: 'Mime', fileName: 'FileName', contentDispositionPreference: #INLINE }
+      // Edm.Binary (base64): ilk sürüm belgeyle aynı derin oluşturmada gelir; okuma ZC_DH_VersionContent akışıyla
       content     as Content,
       dup_reason  as DupReason,
       uploaded_by as UploadedBy,

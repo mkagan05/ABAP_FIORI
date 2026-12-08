@@ -23,6 +23,7 @@
   },
   "workspaces": [
     "zdh.lib",
-    "zdh.explorer"
+    "zdh.explorer",
+    "zdh.upload"
   ]
 }

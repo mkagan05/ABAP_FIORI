@@ -67,6 +67,17 @@ sap.ui.define(["./i18n"], function (i18n) {
 				default:
 					return i18n.getText("UPLOAD_EMPTY", [oRes.name]);
 			}
+		},
+
+		/**
+		 * Yükleme alanının alt notu: izin verilen uzantılar ve en büyük boyut.
+		 * @param {string|string[]} vAllowed izin verilen uzantılar
+		 * @param {number} iMaxMb en büyük boyut (MB)
+		 * @returns {string} not
+		 */
+		note: function (vAllowed, iMaxMb) {
+			var aExt = uploadRules.parseExtensions(vAllowed);
+			return (aExt.length ? aExt.join(", ") + " · " : "") + "≤ " + iMaxMb + " MB";
 		}
 	};
 
