@@ -6,12 +6,17 @@ sap.ui.define([
 ], function (Opa5, opaTest) {
 	"use strict";
 
-	Opa5.extendConfig({ autoWait: true, timeout: 60, viewNamespace: "zdh.explorer" });
+	Opa5.extendConfig({ autoWait: true, timeout: 120, viewNamespace: "zdh.explorer" });
 
 	QUnit.module("Belge gezgini");
 
 	opaTest("list shows SearchResult rows", function (Given, When, Then) {
-		Given.iStartMyUIComponent({ componentConfig: { name: "zdh.explorer", async: true, manifest: true }, hash: "" });
+		Given.iStartMyAppInAFrame({
+			source: sap.ui.require.toUrl("zdh/explorer/test/flpSandbox.html") + "#DocHubDocument-search",
+			width: 1440,
+			height: 1000,
+			timeout: 120
+		});
 		When.onTheExplorer.iResetServerCounters();
 		Then.onTheExplorer.iSeeResultRows(3);
 	});
@@ -31,6 +36,8 @@ sap.ui.define([
 
 	opaTest("object page shows index table and versions", function (Given, When, Then) {
 		When.onTheExplorer.iOpenDocument("Fatura 2026-001");
+		// Alt bölüm tabloları görünür alana girince bağlanır (FE tembel yükleme).
+		When.onTheExplorer.iGoToSection("Versions");
 		Then.onTheExplorer.iSeeObjectPageTables();
 	});
 
@@ -40,6 +47,6 @@ sap.ui.define([
 
 	opaTest("register view called once on open", function (Given, When, Then) {
 		Then.onTheExplorer.iSeeViewRegisteredOnce();
-		Then.iTeardownMyUIComponent();
+		Then.iTeardownMyApp();
 	});
 });

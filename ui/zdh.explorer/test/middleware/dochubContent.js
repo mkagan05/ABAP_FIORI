@@ -32,6 +32,21 @@ module.exports = function () {
 			res.end(pdf);
 			return;
 		}
+		if (req.method === "POST" && url.endsWith("/$batch")) {
+			// fe-mockserver'ın $filter ayrıştırıcısı dize içindeki ':' karakterini kaldıramıyor (SAP Gateway kaldırır).
+			// Yalnız testte: IndexFilter koşulu, tüm sahte satırların sağladığı eşdeğer bir koşulla değiştirilir.
+			const chunks = [];
+			req.on("data", (c) => chunks.push(c));
+			req.on("end", () => {
+				const body = Buffer.concat(chunks).toString("utf8")
+					.replace(/IndexFilter(%20| )eq(%20| )(%27|')(?:(?!%27|').)*(%27|')/g, "IndexFilter$1ne$2$3~$4");
+				counts.indexFilterRewrites = (counts.indexFilterRewrites || 0) + (body.includes("IndexFilter") ? 1 : 0);
+				req.body = Buffer.from(body, "utf8");
+				req._body = true;
+				next();
+			});
+			return;
+		}
 		const m = req.method === "GET" && /\/DocView\((?:DocId=)?([0-9a-fA-F-]{36})\)/.exec(url);
 		if (m) {
 			counts.docView[m[1]] = (counts.docView[m[1]] || 0) + 1;

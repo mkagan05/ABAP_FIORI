@@ -1,5 +1,41 @@
 [
- {"DocId":"00000000-0000-0000-0000-0000000000d1","DocType":"INVOICE","DocTypeText":"Gelen fatura","Title":"Fatura 2026-001","OrgId":"00000000-0000-0000-0000-0000000000a1","OrgText":"Muhasebe","FolderId":null,"CurVer":2,"ChangedAt":"2026-12-01T09:00:00.0000000Z","Status":"A","IndexFilter":""},
- {"DocId":"00000000-0000-0000-0000-0000000000d2","DocType":"INVOICE","DocTypeText":"Gelen fatura","Title":"Fatura 2026-002","OrgId":"00000000-0000-0000-0000-0000000000a1","OrgText":"Muhasebe","FolderId":null,"CurVer":1,"ChangedAt":"2026-12-02T09:00:00.0000000Z","Status":"A","IndexFilter":""},
- {"DocId":"00000000-0000-0000-0000-0000000000d3","DocType":"CONTRACT","DocTypeText":"Satış sözleşmesi","Title":"Sözleşme S-17","OrgId":"00000000-0000-0000-0000-0000000000a1","OrgText":"Muhasebe","FolderId":null,"CurVer":1,"ChangedAt":"2026-12-03T09:00:00.0000000Z","Status":"A","IndexFilter":""}
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d1",
+  "DocType": "INVOICE",
+  "DocTypeText": "Gelen fatura",
+  "Title": "Fatura 2026-001",
+  "OrgId": "00000000-0000-0000-0000-0000000000a1",
+  "OrgText": "Muhasebe",
+  "FolderId": null,
+  "CurVer": 2,
+  "ChangedAt": "2026-12-01T09:00:00.0000000Z",
+  "Status": "A",
+  "IndexFilter": ""
+ },
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d2",
+  "DocType": "INVOICE",
+  "DocTypeText": "Gelen fatura",
+  "Title": "Fatura 2026-002",
+  "OrgId": "00000000-0000-0000-0000-0000000000a1",
+  "OrgText": "Muhasebe",
+  "FolderId": null,
+  "CurVer": 1,
+  "ChangedAt": "2026-12-02T09:00:00.0000000Z",
+  "Status": "A",
+  "IndexFilter": ""
+ },
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d3",
+  "DocType": "CONTRACT",
+  "DocTypeText": "Satış sözleşmesi",
+  "Title": "Sözleşme S-17",
+  "OrgId": "00000000-0000-0000-0000-0000000000a1",
+  "OrgText": "Muhasebe",
+  "FolderId": null,
+  "CurVer": 1,
+  "ChangedAt": "2026-12-03T09:00:00.0000000Z",
+  "Status": "A",
+  "IndexFilter": ""
+ }
 ]

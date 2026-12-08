@@ -119,6 +119,7 @@
 					"options": {
 						"settings": {
 							"contextPath": "/Document",
+							"fullContextPath": "/Document/",
 							"editableHeaderContent": false,
 							"content": {
 								"body": {

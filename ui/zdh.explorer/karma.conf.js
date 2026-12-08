@@ -13,7 +13,11 @@ module.exports = function (config) {
 			ChromeHeadlessCI: { base: "ChromeHeadless", flags: ["--no-sandbox", "--window-size=1440,1000"] }
 		},
 		reporters: ["progress"],
+		// SAPUI5 kaynakları önbelleksiz, tek tek yüklenir: nesne sayfası ilk açılışta ana iş parçacığını ~30 sn meşgul eder.
 		browserNoActivityTimeout: 300000,
+		browserDisconnectTimeout: 180000,
+		browserDisconnectTolerance: 1,
+		pingTimeout: 180000,
 		captureTimeout: 120000,
 		singleRun: true
 	});

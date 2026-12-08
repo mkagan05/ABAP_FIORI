@@ -40,6 +40,19 @@ sap.ui.define([
 						errorMessage: "faset grafiği yok: " + sField
 					});
 				},
+				iGoToSection: function (sKey) {
+					return this.waitFor({
+						controlType: "sap.uxap.ObjectPageLayout",
+						matchers: function (oLayout) {
+							return oLayout.getSections().some(function (o) { return /FacetSection::/.test(o.getId()) && o.getId().indexOf("::" + sKey) > 0; });
+						},
+						success: function (aLayouts) {
+							var oSection = aLayouts[0].getSections().filter(function (o) { return o.getId().indexOf("FacetSection::" + sKey) > 0; })[0];
+							aLayouts[0].scrollToSection(oSection.getId(), 0);
+						},
+						errorMessage: "bölüm yok: " + sKey
+					});
+				},
 				iOpenDocument: function (sTitle) {
 					return this.waitFor({
 						controlType: "sap.m.ColumnListItem",

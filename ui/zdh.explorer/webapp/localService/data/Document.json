@@ -1,5 +1,53 @@
 [
- {"DocId":"00000000-0000-0000-0000-0000000000d1","Doctype":"INVOICE","DocTypeText":"Gelen fatura","Title":"Fatura 2026-001","OrgId":"00000000-0000-0000-0000-0000000000a1","OrgText":"Muhasebe","ConfLevel":1,"Status":"A","CurVer":2,"CreatedBy":"KAGAN","CreatedAt":"2026-11-30T09:00:00.0000000Z","ChangedBy":"KAGAN","ChangedAt":"2026-12-01T09:00:00.0000000Z","LocalLastChanged":"2026-12-01T09:00:00.0000000Z"},
- {"DocId":"00000000-0000-0000-0000-0000000000d2","Doctype":"INVOICE","DocTypeText":"Gelen fatura","Title":"Fatura 2026-002","OrgId":"00000000-0000-0000-0000-0000000000a1","OrgText":"Muhasebe","ConfLevel":1,"Status":"A","CurVer":1,"CreatedBy":"KAGAN","CreatedAt":"2026-12-02T09:00:00.0000000Z","ChangedBy":"KAGAN","ChangedAt":"2026-12-02T09:00:00.0000000Z","LocalLastChanged":"2026-12-02T09:00:00.0000000Z"},
- {"DocId":"00000000-0000-0000-0000-0000000000d3","Doctype":"CONTRACT","DocTypeText":"Satış sözleşmesi","Title":"Sözleşme S-17","OrgId":"00000000-0000-0000-0000-0000000000a1","OrgText":"Muhasebe","ConfLevel":2,"Status":"A","CurVer":1,"CreatedBy":"KAGAN","CreatedAt":"2026-12-03T09:00:00.0000000Z","ChangedBy":"KAGAN","ChangedAt":"2026-12-03T09:00:00.0000000Z","LocalLastChanged":"2026-12-03T09:00:00.0000000Z"}
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d1",
+  "Doctype": "INVOICE",
+  "DocTypeText": "Gelen fatura",
+  "Title": "Fatura 2026-001",
+  "OrgId": "00000000-0000-0000-0000-0000000000a1",
+  "OrgText": "Muhasebe",
+  "ConfLevel": 1,
+  "Status": "A",
+  "CurVer": 2,
+  "CreatedBy": "KAGAN",
+  "CreatedAt": "2026-11-30T09:00:00.0000000Z",
+  "ChangedBy": "KAGAN",
+  "ChangedAt": "2026-12-01T09:00:00.0000000Z",
+  "LocalLastChanged": "2026-12-01T09:00:00.0000000Z",
+  "TrashedAt": null
+ },
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d2",
+  "Doctype": "INVOICE",
+  "DocTypeText": "Gelen fatura",
+  "Title": "Fatura 2026-002",
+  "OrgId": "00000000-0000-0000-0000-0000000000a1",
+  "OrgText": "Muhasebe",
+  "ConfLevel": 1,
+  "Status": "A",
+  "CurVer": 1,
+  "CreatedBy": "KAGAN",
+  "CreatedAt": "2026-12-02T09:00:00.0000000Z",
+  "ChangedBy": "KAGAN",
+  "ChangedAt": "2026-12-02T09:00:00.0000000Z",
+  "LocalLastChanged": "2026-12-02T09:00:00.0000000Z",
+  "TrashedAt": null
+ },
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d3",
+  "Doctype": "CONTRACT",
+  "DocTypeText": "Satış sözleşmesi",
+  "Title": "Sözleşme S-17",
+  "OrgId": "00000000-0000-0000-0000-0000000000a1",
+  "OrgText": "Muhasebe",
+  "ConfLevel": 2,
+  "Status": "A",
+  "CurVer": 1,
+  "CreatedBy": "KAGAN",
+  "CreatedAt": "2026-12-03T09:00:00.0000000Z",
+  "ChangedBy": "KAGAN",
+  "ChangedAt": "2026-12-03T09:00:00.0000000Z",
+  "LocalLastChanged": "2026-12-03T09:00:00.0000000Z",
+  "TrashedAt": null
+ }
 ]
