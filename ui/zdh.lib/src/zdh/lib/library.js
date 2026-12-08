@@ -40,7 +40,7 @@ sap.ui.define([
 		interfaces: [],
 		controls: ["zdh.lib.EChart", "zdh.lib.DocPreview", "zdh.lib.Uploader"],
 		elements: [],
-		noLibraryCSS: true
+		noLibraryCSS: false
 	});
 
 	return thisLib;

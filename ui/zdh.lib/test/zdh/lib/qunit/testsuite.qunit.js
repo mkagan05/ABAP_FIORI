@@ -14,7 +14,9 @@ sap.ui.define(function () {
 			EChart: { title: "EChart" },
 			DocPreview: { title: "DocPreview" },
 			DocPreviewFiles: { title: "DocPreview gerçek dosyalar" },
-			Uploader: { title: "Uploader" }
+			Uploader: { title: "Uploader" },
+			i18n: { title: "i18n" },
+			style: { title: "MAKİ stili" }
 		}
 	};
 });

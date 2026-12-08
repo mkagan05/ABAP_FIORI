@@ -1,0 +1,159 @@
+/*!
+ * DocHub MAKİ stili (tasarım prototipi index.html'den), SAP Horizon üzerine.
+ * Sınıflar: zdhCard, zdhPill zdhPill--good|warn|bad|info|neutral|violet, zdhChip, zdhKpi, zdhTabs.
+ */
+@import "../../../../sap/ui/core/themes/base/base.less";
+@import "../../../../sap/ui/core/themes/base/global.less";
+
+/* Prototip :root renkleri; tema klasörleri yüzey/metin/çizgiyi Horizon parametrelerine bağlar. */
+@zdhSurface: #FFFFFF;
+@zdhInk: #1D2D3E;
+@zdhMuted: #556B82;
+@zdhLine: #E5E9ED;
+@zdhAccent: #0064D9;
+@zdhAccentSoft: #EBF8FF;
+@zdhAccentInk: #0040B0;
+@zdhGood: #256F3A;
+@zdhGoodSoft: #F5FAE5;
+@zdhWarn: #A93E00;
+@zdhWarnSoft: #FFF8D6;
+@zdhBad: #AA0808;
+@zdhBadSoft: #FFEAF4;
+@zdhNeutral: #475E75;
+@zdhNeutralSoft: #EFF1F2;
+@zdhViolet: #5D36FF;
+@zdhVioletSoft: #F1ECFF;
+@zdhShadow: 0 0 2px rgba(34, 53, 72, 0.18), 0 2px 6px rgba(34, 53, 72, 0.06);
+
+.zdhCard {
+	background: @zdhSurface;
+	color: @zdhInk;
+	border-radius: 14px;
+	box-shadow: @zdhShadow;
+	padding: 18px;
+	min-width: 0;
+
+	&.zdhCard--flush {
+		padding: 0;
+		overflow: hidden;
+	}
+
+	.zdhCardTitle {
+		margin: 0 0 4px;
+		font-size: 15px;
+		font-weight: 600;
+	}
+}
+
+.zdhPill {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	border-radius: 10px;
+	padding: 2px 9px;
+	font-size: 12px;
+	font-weight: 600;
+	white-space: nowrap;
+
+	/* Renk tek başına anlam taşımasın: nokta + metin birlikte (erişilebilirlik). */
+	&::before {
+		content: "";
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		background: currentColor;
+	}
+}
+
+.zdhPill--good { background: @zdhGoodSoft; color: @zdhGood; }
+.zdhPill--warn { background: @zdhWarnSoft; color: @zdhWarn; }
+.zdhPill--bad { background: @zdhBadSoft; color: @zdhBad; }
+.zdhPill--info { background: @zdhAccentSoft; color: @zdhAccentInk; }
+.zdhPill--neutral { background: @zdhNeutralSoft; color: @zdhNeutral; }
+.zdhPill--violet { background: @zdhVioletSoft; color: @zdhViolet; }
+
+.zdhChip {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	border: 1px solid @zdhLine;
+	border-radius: 12px;
+	padding: 2px 9px;
+	font-size: 12px;
+	color: @zdhInk;
+	background: @zdhSurface;
+	white-space: nowrap;
+
+	&.zdhChip--accent {
+		border-color: #B8D8FF;
+		background: @zdhAccentSoft;
+		color: @zdhAccentInk;
+	}
+}
+
+.zdhChips {
+	display: flex;
+	gap: 6px;
+	flex-wrap: wrap;
+}
+
+.zdhKpi {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+	padding: 14px 16px 6px;
+	color: @zdhInk;
+
+	.zdhKpiLabel { color: @zdhMuted; font-size: 13px; }
+	.zdhKpiValue { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+	.zdhKpiNote { font-size: 12px; color: @zdhMuted; }
+}
+
+.zdhTabs {
+	display: flex;
+	gap: 4px;
+	border-bottom: 1px solid @zdhLine;
+	overflow-x: auto;
+
+	button {
+		border: 0;
+		background: none;
+		padding: 11px 12px;
+		color: @zdhMuted;
+		cursor: pointer;
+		border-bottom: 3px solid transparent;
+		white-space: nowrap;
+		font: inherit;
+	}
+
+	button[aria-selected="true"] {
+		color: @zdhAccentInk;
+		border-bottom-color: @zdhAccent;
+		font-weight: 600;
+	}
+}
+
+/* Kütüphane kontrolleri */
+.zdhPreviewNone {
+	padding: 2rem;
+	text-align: center;
+	color: @zdhMuted;
+}
+
+.zdhPreviewBar {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 6px 0;
+}
+
+.zdhPreviewThumbs {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding-right: 8px;
+	flex-shrink: 0;
+
+	canvas { box-shadow: @zdhShadow; cursor: pointer; }
+	canvas:focus-visible { outline: 2px solid @zdhAccent; outline-offset: 2px; }
+}

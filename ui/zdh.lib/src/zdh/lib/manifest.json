@@ -30,7 +30,7 @@
 				"supportedLocales": ["en", "tr", "ru", "uz"],
 				"fallbackLocale": "en"
 			},
-			"css": false
+			"css": true
 		}
 	}
 }

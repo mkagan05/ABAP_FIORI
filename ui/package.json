@@ -5,7 +5,8 @@
   "scripts": {
     "thirdparty": "node scripts/copy-thirdparty.mjs",
     "lint": "cd zdh.lib && ui5lint",
-    "test": "karma start karma.conf.js --single-run"
+    "test": "karma start karma.conf.js --single-run",
+    "i18n": "node scripts/port-i18n.mjs"
   },
   "devDependencies": {
     "@ui5/cli": "^4.0.0",
