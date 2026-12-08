@@ -1,0 +1,332 @@
+# DocHub Aşama 1 — Kurulum ve kabul testi
+
+Bu belge, kodu sisteme almaktan iki kullanıcıyla kabul testine kadar sırayla izlenir. Her adımın sonunda "Tamam sayılır" satırı vardır. O satır sağlanmadan bir sonraki adıma geçmeyin.
+
+**Mimari.** İki sistem vardır:
+- **Arka uç:** S/4HANA 2022, SAP_BASIS 7.57. ABAP kodu, CDS, RAP ve OData V4 servis bağlaması burada durur.
+- **Ön uç:** Fiori/Gateway hub, SAP_UI 7.57. UI5 uygulamaları, Launchpad içeriği ve OData V4 servis grubu yayını burada durur.
+
+Sistem bilgileri `docs/sistem-bilgileri.md` içindedir.
+
+**Güvenlik kuralı.** Parola, kullanıcı şifresi ve sertifika anahtarı bu depoya ve bu belgeye yazılmaz. RFC hedefleri SM59'da, sertifikalar STRUST'ta, dağıtım kullanıcısının parolası dağıtım anında girilir.
+
+| # | Adım | Sistem | Kim |
+| --- | --- | --- | --- |
+| 1 | abapGit ile kodu çekme | Arka uç | Geliştirici |
+| 2 | Etkinleştirme | Arka uç | Geliştirici |
+| 3 | İlk değerler: `ZDH_SETUP` | Arka uç | Geliştirici |
+| 4 | Servis bağlaması ve yayın | Arka uç + ön uç | Geliştirici / Basis |
+| 5 | Yetki rolleri (PFCG) | Arka uç + ön uç | Yetki yöneticisi |
+| 6 | UI dağıtımı | Ön uç | Geliştirici |
+| 7 | Launchpad içeriği | Ön uç | Geliştirici / Basis |
+| 8 | Content Server deposu (bilgiler gelince) | Arka uç | Basis |
+| 9 | Kabul testi | Ön uç (tarayıcı) | İki test kullanıcısı |
+
+---
+
+## 1. abapGit ile kodu çekme (arka uç)
+
+1. Paket `ZDOCHUB` yoksa SE80 ya da SE21'de oluşturun:
+   - Yazılım bileşeni `HOME`.
+   - Taşıma katmanı: sisteminizin Z katmanı.
+2. abapGit'i açın (ZABAPGIT raporu ya da abapGit for SAP BTP/ADT eklentisi) ve **New Online** seçin:
+   - Repository: `https://github.com/mkagan05/ABAP_FIORI`
+   - Branch: `claude/asama1-cekirdek` (birleştirildiyse `main`)
+   - Package: `ZDOCHUB`
+   - Folder logic: `PREFIX`. Alt paketler `abap/src/core`, `abap/src/doc` ve `abap/src/admin` klasörlerinden gelir.
+3. **Pull** ile nesneleri alın ve taşıma isteğini seçin.
+
+Depo özel ise abapGit kimlik doğrulaması sorar. GitHub kişisel erişim belirtecini yalnız o pencereye girin; hiçbir yere kaydetmeyin.
+
+**Tamam sayılır:** abapGit listesinde kırmızı (eksik) nesne yok.
+
+## 2. Etkinleştirme
+
+abapGit çekerken toplu etkinleştirme yapar. Kalan etkin olmayan nesneler için SE80'de `ZDOCHUB` → **Etkin olmayan nesneler** (`Ctrl+F3`) ile hepsini birlikte etkinleştirin.
+
+Bağımlılıklar şu sırayı gerektirir. abapGit genelde kendisi halleder; takılırsa aynı sırayla elle etkinleştirin:
+
+1. Etki alanları ve veri öğeleri (`ZDH_*` DOMA/DTEL)
+2. Tablolar. **Draft tabloları** (`ZDH_*_D`) etkin tablolarla birlikte gelir. `SYCH_BDL_DRAFT_ADMIN_INC` standarttır.
+3. Mesaj sınıfı `ZDH` ve yetki nesnesi `ZDH_APP`
+4. CDS görünümleri: `ZI_` → `ZR_` → `ZC_`, sonra DCL, sonra DDLX
+5. Davranış tanımları (BDEF): `ZR_` → `ZC_`, sonra davranış havuzları (`ZBP_R_DH_*`)
+6. Servis tanımı `ZUI_DH_MAIN`
+
+Draft ve büyük nesne (LOB) özellikleri SP 0001'de SAP notu isteyebilir (spec §12). Bir BDEF "draft" ya da "total etag" hatası verirse hata metnini not edin. Hata SAP notuyla mı, kodla mı çözülecek, birlikte bakarız.
+
+**ABAP Unit:** SE80'de `ZDOCHUB` → sağ tık → **Çalıştır → Birim testleri** (`Ctrl+Shift+F10`).
+
+**Tamam sayılır:**
+- Etkin olmayan nesne yok.
+- ABAP Unit testlerinin hepsi yeşil. Content Server sınıfı `ZCL_DH_STORAGE_CS` birim testi içermez; o 8. adımda denenir.
+
+## 3. İlk değerler: `ZDH_SETUP` (arka uç)
+
+SE38 → `ZDH_SETUP`. Rapor yalnız eksik olanı yazar ve var olan değeri değiştirmez. Tekrar çalıştırmak güvenlidir.
+
+1. Önce **Test run** işaretli çalıştırın. Rapor yazacaklarını listeler, kaydetmez.
+2. İşareti kaldırıp yeniden çalıştırın.
+
+| Ne | Değer |
+| --- | --- |
+| `ZDH_CONFIG` `MAX_FILE_MB` | `100` |
+| `ZDH_CONFIG` `ALLOWED_EXTENSIONS` | `pdf,tif,tiff,jpg,jpeg,png,docx,xlsx,dwg` |
+| `ZDH_CONFIG` `TRASH_DAYS` | `30` |
+| `ZDH_REPO` `ZD` | Veritabanı saklama (`DB`). Yalnız üretim dışı istemcide açılır. |
+
+Raporu çalıştırmak için `ZDH_APP` ACTVT `02` yetkisi gerekir.
+
+İstemci SCC4'te üretim (`P`) olarak işaretliyse `ZD` deposu açılmaz. Üretimde yalnız Content Server deposu kullanılır (8. adım).
+
+**Tamam sayılır:** SE16'da `ZDH_CONFIG` tablosunda 3 satır var; geliştirme istemcisinde `ZDH_REPO` tablosunda `ZD` satırı var.
+
+## 4. Servis bağlaması ve yayın
+
+### 4.1 Arka uç: servis bağlaması
+
+ADT (Eclipse) ile yapın:
+
+1. `ZUI_DH_MAIN` servis tanımında sağ tık → **New Service Binding**.
+2. Alanları doldurun:
+   - Ad: `ZUI_DH_MAIN_O4`
+   - Tür: **OData V4 - UI**
+   - Paket: `ZDOCHUB`
+3. Bağlamayı etkinleştirin.
+4. Hub mimarisinde servis ön uçta yayınlanır (4.2). Arka uçta **Publish** yalnız yerel denemeyi açar.
+
+Uygulamaların beklediği adres şudur:
+
+```
+/sap/opu/odata4/sap/zui_dh_main_o4/srvd/sap/zui_dh_main/0001/
+```
+
+### 4.2 Ön uç (hub): servis grubu yayını
+
+1. **Sistem takma adı.** `/IWFND/V4_ADMIN` → **Routing Configuration** ile arka uca giden bir takma ad oluşturun (ör. `S4_DOCHUB`).
+   - Takma ad, SM59'daki arka uç RFC hedefini kullanır.
+   - Hedefin kimlik bilgileri SM59'da durur, bu depoda değil.
+   - Takma ad zaten varsa onu kullanın.
+2. **Yayın.** `/IWFND/V4_ADMIN` → **Publish Service Groups** adımlarını izleyin:
+   1. Takma adı seçin.
+   2. `ZUI_DH_MAIN_O4` grubunu bulun ve yayınlayın.
+   3. Taşıma isteğini ve paketi (`ZDOCHUB` ya da ön uç Z paketi) seçin.
+3. **Deneme.** Tarayıcıda şu adresi açın:
+
+   ```
+   https://<ön-uç>/sap/opu/odata4/sap/zui_dh_main_o4/srvd/sap/zui_dh_main/0001/$metadata
+   ```
+
+**Tamam sayılır:**
+- `$metadata` açılıyor.
+- İçinde `Document`, `SearchResult`, `DocType` ve `Repo` varlık kümeleri var.
+- Yönetim varlıklarında `IsActiveEntity` alanı var. Bu, draft'ın çalıştığını gösterir.
+
+**Kontrol noktası C notu:** Bu `$metadata` dosyasını bana gönderin. Sahte servislerle karşılaştırırım:
+- `ui/zdh.explorer/webapp/localService/metadata.xml`
+- `ui/zdh.admin/webapp/localService/metadata.xml`
+
+## 5. Yetki rolleri (PFCG)
+
+DocHub'da iki rol vardır: `ZDH_USER` (kullanıcı) ve `ZDH_ADMIN` (yönetici). Her rol hem arka uçta hem ön uçta aynı adla oluşturulur.
+
+**Yetki nesnesi `ZDH_APP`.** Tek alanı vardır: `ACTVT`.
+
+| ACTVT | Anlamı |
+| --- | --- |
+| `16` | DocHub'ı kullan (arama, yükleme, kabinet) |
+| `02` | Yönet: yönetim ekranları, denetim ve KVKK günlükleri, `ZDH_SETUP` |
+
+**Belge erişimi PFCG'den gelmez.** Bir kullanıcının hangi belgeyi göreceğini DocHub'ın kendi tabloları belirler:
+- Yönetim → **Rol atamaları**: kullanıcı × rol × birim
+- Belge türü izinleri
+- Klasör kuralları
+
+DCL bu tabloları okur. PFCG yalnız "uygulamaya girebilir mi" sorusunu yanıtlar.
+
+### 5.1 Arka uç rolleri
+
+| Rol | Menü (Yetki varsayılanı) | Yetkiler |
+| --- | --- | --- |
+| `ZDH_USER` | **SAP Gateway OData V4 Backend Service Group and Assignments** (`G4BA`) → `ZUI_DH_MAIN_O4` | `ZDH_APP` ACTVT `16` |
+| `ZDH_ADMIN` | `ZDH_USER` ile aynı | `ZDH_APP` ACTVT `02`, `16` |
+
+Menüdeki öğe `S_SERVICE` yetkisini kendisi üretir.
+
+### 5.2 Ön uç rolleri
+
+| Rol | Menü | Ek |
+| --- | --- | --- |
+| `ZDH_USER` | Katalog `ZDH_CATALOG_USER` ve grup `ZDH_GROUP_USER` | Hub'da V4 servis grubu için `S_SERVICE` (menüde **SAP Gateway: Service Groups Metadata**, `IWSG`, `ZUI_DH_MAIN_O4`) |
+| `ZDH_ADMIN` | Ek olarak katalog `ZDH_CATALOG_ADMIN` ve grup `ZDH_GROUP_ADMIN` | Aynı |
+
+Hub'daki `IWSG` menü öğesinin V4 grubu için adı sürüme göre değişebilir. PFCG listede `ZUI_DH_MAIN_O4` göstermiyorsa SU53 çıktısını bana iletin.
+
+**Test kullanıcıları:**
+
+| Kullanıcı | Arka uç ve ön uç rolü | DocHub rol ataması |
+| --- | --- | --- |
+| `DH_TEST_A` (yetkili) | Her iki sistemde `ZDH_ADMIN` | Kendi birimine bir DocHub rol ataması (Yönetim → Rol atamaları) |
+| `DH_TEST_B` (yetkisiz) | Her iki sistemde `ZDH_USER` | Yok |
+
+**Tamam sayılır:** Rollerin kullanıcı karşılaştırması yeşil (PFCG → **User Comparison**).
+
+## 6. UI dağıtımı (ön uç)
+
+Ön uca beş UI5 projesi dağıtılır. Kütüphane önce gelir.
+
+| Proje | BSP uygulaması (UI5 deposu) | Uygulama kimliği |
+| --- | --- | --- |
+| `ui/zdh.lib` | `ZDH_LIB` | `zdh.lib` (kütüphane) |
+| `ui/zdh.explorer` | `ZDH_EXPLORER` | `zdh.explorer` |
+| `ui/zdh.upload` | `ZDH_UPLOAD` | `zdh.upload` |
+| `ui/zdh.cabinet` | `ZDH_CABINET` | `zdh.cabinet` |
+| `ui/zdh.admin` | `ZDH_ADMIN` | `zdh.admin` |
+
+### Yol A: `npm run deploy` (Fiori araçlarının dağıtıcısı)
+
+Ayarlar her projenin `ui5-deploy.yaml` dosyasındadır. Ortam değişkenleri dağıtımı yapan kişinin terminalinde ayarlanır. Kullanıcı adı ve parolayı araç dağıtım sırasında sorar.
+
+```bash
+cd ui
+npm ci
+npm i -D @sap/ux-ui5-tooling            # bir kez
+export DOCHUB_ABAP_URL=https://<ön-uç>:<port>
+export DOCHUB_ABAP_CLIENT=<istemci>
+export DOCHUB_TRANSPORT=<taşıma isteği>
+for p in zdh.lib zdh.explorer zdh.upload zdh.cabinet zdh.admin; do (cd $p && npm run deploy); done
+```
+
+### Yol B: `/UI5/UI5_REPOSITORY_LOAD` (ek araç gerekmez)
+
+1. Her proje için derleme yapın:
+
+   ```bash
+   cd ui/<proje>
+   npx ui5 build --clean-dest
+   ```
+
+2. Oluşan `dist` klasörünü ZIP'leyin.
+3. Ön uçta SE38 → `/UI5/UI5_REPOSITORY_LOAD` raporunu çalıştırın:
+   - Ad: tablodaki BSP adı
+   - Paket: `ZDOCHUB`
+   - Taşıma isteğinizi seçin
+   - Yükleme kaynağı: ZIP dosyası
+4. Her yüklemeden sonra `/UI5/APP_INDEX_CALCULATE` raporunu çalıştırın. Uygulamaların `zdh.lib`'i bulması bu indekse bağlıdır.
+
+**Tamam sayılır:**
+- SICF'te `/sap/bc/ui5_ui5/sap/zdh_explorer` (ve diğer dördü) etkin.
+- `https://<ön-uç>/sap/bc/ui5_ui5/sap/zdh_lib/library.js` dosyası açılıyor.
+
+## 7. Launchpad içeriği (ön uç)
+
+### 7.1 Anlamsal nesneler
+
+`/UI2/SEMOBJ` ile dört anlamsal nesne oluşturun:
+- `DocHubDocument`
+- `DocHubCabinet`
+- `DocHubAdmin`
+- `DocHubUserPref`
+
+### 7.2 Kataloglar
+
+`/UI2/FLPD_CUST` → **Catalogs** → yeni katalog. Her katalogda önce **Target Mapping**, sonra **Tile** oluşturun.
+
+**Target Mapping alanları:**
+- Application Type: **SAPUI5 Fiori App**
+- URL: `/sap/bc/ui5_ui5/sap/<bsp küçük harf>`
+- ID: uygulama kimliği
+- Device types: hepsi
+
+**`ZDH_CATALOG_USER` — DocHub:**
+
+| Anlamsal nesne - eylem | Uygulama kimliği / BSP | Döşeme başlığı |
+| --- | --- | --- |
+| `DocHubDocument-search` | `zdh.explorer` / `ZDH_EXPLORER` | Belge Gezgini |
+| `DocHubDocument-display` | `zdh.explorer` / `ZDH_EXPLORER` | Döşeme yok. Parametre `DocId`; **Allow additional parameters** işaretli. |
+| `DocHubDocument-upload` | `zdh.upload` / `ZDH_UPLOAD` | Belge Yükle. Parametre `Folder` isteğe bağlı. |
+| `DocHubCabinet-display` | `zdh.cabinet` / `ZDH_CABINET` | Kabinet. Parametre `Folder` isteğe bağlı. |
+| `DocHubUserPref-manage` | `zdh.admin` / `ZDH_ADMIN` | Dilim. Parametre `page=UserPref` (varsayılan değer). |
+
+**`ZDH_CATALOG_ADMIN` — DocHub yönetim:**
+
+| Anlamsal nesne - eylem | Uygulama kimliği / BSP | Döşeme başlığı |
+| --- | --- | --- |
+| `DocHubAdmin-manage` | `zdh.admin` / `ZDH_ADMIN` | DocHub Yapılandırma |
+
+Döşeme başlıkları Launchpad'de katalog dilinde görünür. Uygulamanın içi kullanıcının DocHub dil tercihiyle açılır.
+
+### 7.3 Gruplar
+
+`/UI2/FLPD_CUST` → **Groups**:
+- `ZDH_GROUP_USER`: kullanıcı kataloğundaki dört döşeme
+- `ZDH_GROUP_ADMIN`: yönetim döşemesi
+
+SAP_UI 7.57'de alanlar ve sayfalar (`/UI2/FLP_CUS_CONF` → Spaces and Pages) da kullanılabilir. Gruplar plana uygun olan yoldur. Hangisini seçeceğinize kurum standardınız karar verir.
+
+### 7.4 Rollere bağlama
+
+PFCG'de ön uç rollerinin menüsüne katalog ve grubu ekleyin (5.2).
+
+**Tamam sayılır:** `DH_TEST_A` ile Launchpad'de beş döşeme görünüyor; `DH_TEST_B` ile dört döşeme görünüyor (yönetim yok).
+
+## 8. Content Server deposu (bilgiler gelince)
+
+Content Server adresi, sürümü ve OAC0 depo kimliği henüz verilmedi. Bu adım o bilgiler gelince yapılır. Kod hazırdır ve parametriktir.
+
+1. **Basis, arka uçta:** OAC0'da HTTP Content Server deposu tanımlanır.
+   - Depo kimliği 2 karakterdir (ör. `CS`).
+   - Sunucu adresi ve portu girilir.
+   - Gerekiyorsa sertifika STRUST'a eklenir.
+   - CSADMIN ile bağlantı sınanır.
+2. **DocHub Yapılandırma → Depolar:**
+   - Yeni depo oluşturun. **Depo kimliği OAC0'daki kimlikle aynı olmalı.**
+   - Saklama türü: `CS`. Etkin: evet.
+3. **DocHub Yapılandırma → Belge türleri:**
+   - Kullanılacak türlerde **Depo** alanını bu depo yapın.
+   - Düzenle → Kaydet.
+4. 9. adımdaki kabul testini bu depoya bağlı bir belge türüyle tekrarlayın.
+
+Üretim istemcisinde `DB` saklamalı depo kaydedilemez (mesaj `022`). Yönetim ekranı DB seçildiğinde bunu zaten uyarı olarak gösterir.
+
+## 9. Kabul testi (spec §11)
+
+Hazırlık için `DH_TEST_A` ile DocHub Yapılandırma'da şunları yapın. Her kaydı **Düzenle → Kaydet** ile tamamlayın; yönetim ekranları taslaklıdır.
+
+1. **Birimler:** bir birim (ör. `MERKEZ`).
+2. **Roller:** bir rol. `FATURA` türü için **görüntüle, yükle, sürüm, sil** izinlerini verin.
+3. **Rol atamaları:** `DH_TEST_A` × bu rol × `MERKEZ`.
+4. **Belge türleri:** `FATURA`.
+   - Depo: `ZD` (ya da `CS`).
+   - İndeks alanları: `VENDOR` (zorunlu, aranabilir, faset) ve `CITY`.
+   - Mükerrer anahtarı: `VENDOR`.
+   - Metinler: TR/EN/RU/UZ.
+5. **Kabinet:** bir klasör.
+
+**Yetkili kullanıcı `DH_TEST_A`:**
+
+| # | Adım | Beklenen |
+| --- | --- | --- |
+| A1 | **Belge Yükle**: `FATURA`, klasör seçili, iki PDF, `VENDOR=ACME` | İki satır "yüklendi". Belge kimlikleri bağlantılı. |
+| A2 | Aynı dosyayı aynı `VENDOR` ile tekrar yükle | Mükerrer penceresi açılır, eşleşen belge bağlantıyla görünür. Gerekçe yazmadan devam edilemez. Gerekçeyle devam edince yüklenir. |
+| A3 | **Kabinet**: klasörü seç | Belgeler tabloda görünür. Ağaç haritası klasör boyutunu gösterir. |
+| A4 | **Belge Gezgini**: `ACME` ile ara | Sonuçlar gelir. Faset panelinde `FATURA` ve `VENDOR` sayıları doğrudur. Faset tıklanınca süzülür. |
+| A5 | Bir belgeyi aç | Önizleme (PDF) görünür. Sürüm 1 listelenir. |
+| A6 | **Yeni sürüm** yükle | Sürüm 2 güncel olur. Önizleme yeni dosyayı gösterir. |
+| A7 | Belgeyi **çöp kutusuna** taşı, sonra geri al | Arama sonucundan çıkar. Gezginde **Filtreleri uyarla → Durum = T** ile çöp kutusunda görünür. Geri alınca geri gelir. |
+| A8 | DocHub Yapılandırma → **Denetim günlüğü** | A1–A7 adımları (yükleme, mükerrer gerekçesi, sürüm, çöp kutusu) zaman sırasıyla listelenir. |
+| A9 | (Tür KVKK işaretliyse) **KVKK erişim günlüğü** | A5'teki açma ve önizleme satırları var. |
+| A10 | **Dilim** döşemesi: dili `ru` yap, uygulamaları yeniden aç | Arayüz Rusça. Belge türü adları RU metinle görünür. |
+
+**Yetkisiz kullanıcı `DH_TEST_B`** (aynı adımlar):
+
+| # | Adım | Beklenen |
+| --- | --- | --- |
+| B1 | Launchpad | DocHub Yapılandırma döşemesi yok. |
+| B2 | Belge Gezgini: `ACME` ile ara | Sonuç yok (DCL). Faset sayıları 0. |
+| B3 | A1'deki belgenin bağlantısını doğrudan aç (`#DocHubDocument-display?DocId=…`) | Belge açılmaz ("bulunamadı" ya da yetki mesajı). Önizleme ve indirme yok. |
+| B4 | Belge Yükle: `FATURA` | Yükleme reddedilir (mesaj `040`, yetki yok). |
+| B5 | A2'deki dosyayla mükerrer kontrolü | "Erişiminiz olmayan benzer bir belge var." Ad ve kimlik gösterilmez. |
+| B6 | Yönetim adresini elle aç (`#DocHubAdmin-manage`) | Listeler boş ya da yetki mesajı. Kaydetme `040` ile reddedilir. |
+
+Kabul sonucunu bu iki tabloya ✔/✘ yazarak bana iletin. ✘ olan satırlar için ekran görüntüsü ile `/IWFND/ERROR_LOG` (ön uç) ya da `/IWBEP/ERROR_LOG` (arka uç) kaydını ekleyin.

@@ -233,6 +233,18 @@ def suso(name, text, fields, actvts, oclss="AAAB"):
     return f"{name.lower()}.suso.xml", _wrap("LCL_OBJECT_SUSO", body)
 
 
+def prog_xml(name, text, selection_texts=None):
+    """Çalıştırılabilir rapor (SUBC 1). selection_texts: [(parametre, metin)]"""
+    body = "   <PROGDIR>\n" + _el("NAME", name, 4) + _el("SUBC", "1", 4) + _el("RLOAD", "E", 4)
+    body += _el("FIXPT", "X", 4) + _el("UCCHECK", "X", 4) + "   </PROGDIR>\n   <TPOOL>\n"
+    body += "    <item>\n" + _el("ID", "R", 5) + _el("ENTRY", text, 5) + _el("LENGTH", str(len(text)), 5) + "    </item>\n"
+    for key, t in selection_texts or []:
+        body += "    <item>\n" + _el("ID", "S", 5) + _el("KEY", key, 5) + _el("ENTRY", "        " + t, 5)
+        body += _el("LENGTH", str(8 + len(t)), 5) + "    </item>\n"
+    body += "   </TPOOL>\n"
+    return f"{name.lower()}.prog.xml", _wrap("LCL_OBJECT_PROG", body)
+
+
 def raw(fname, content):
     """Elle yazılmış kaynak (ör. .ddls.asddls) — generator yalnız taşır."""
     return fname, content
