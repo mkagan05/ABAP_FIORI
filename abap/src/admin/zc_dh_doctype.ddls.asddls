@@ -12,6 +12,8 @@ define root view entity ZC_DH_DocType
       ConfDefault,
       VersionMode,
       Active,
+      LocalLastChanged,
+      LastChanged,
       _DocTypeField : redirected to composition child ZC_DH_DocTypeField,
       _DocTypeDupKey : redirected to composition child ZC_DH_DocTypeDupKey,
       _DocTypeTx : redirected to composition child ZC_DH_DocTypeTx,

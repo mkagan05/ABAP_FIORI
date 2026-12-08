@@ -6,5 +6,9 @@ define root view entity ZR_DH_CabinetTpl
 {
   key tpl_id             as TplId,
       code               as Code,
+      @Semantics.systemDateTime.localInstanceLastChangedAt: true
+      local_last_changed as LocalLastChanged,
+      @Semantics.systemDateTime.lastChangedAt: true
+      last_changed       as LastChanged,
       _CabinetLevel
 }

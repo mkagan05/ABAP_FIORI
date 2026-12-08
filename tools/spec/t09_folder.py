@@ -1,6 +1,6 @@
 import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-from abapgit_gen import tabl, clas_xml, doma, dtel  # noqa: E402
+from abapgit_gen import DRAFT_ETAG, tabl, clas_xml, doma, dtel  # noqa: E402
 D = "doc"
 OBJECTS = [
     (D, doma("ZDH_PRINCIPAL_KIND", "DocHub ACL principal kind", "CHAR", 1,
@@ -11,7 +11,7 @@ OBJECTS = [
     (D, dtel("ZDH_ACL_EFFECT", "DocHub ACL effect", domain="ZDH_ACL_EFFECT")),
     (D, dtel("ZDH_PRINCIPAL", "DocHub ACL principal", dtype="CHAR", length=40)),
     (D, tabl("ZDH_CAB_TPL", "DocHub cabinet template", [
-        ("CLIENT", "MANDT", True), ("TPL_ID", "ZDH_UUID", True), ("CODE", "CHAR(20)", False)])),
+        ("CLIENT", "MANDT", True), ("TPL_ID", "ZDH_UUID", True), ("CODE", "CHAR(20)", False)] + DRAFT_ETAG)),
     (D, tabl("ZDH_CAB_LVL", "DocHub cabinet template level", [
         ("CLIENT", "MANDT", True), ("TPL_ID", "ZDH_UUID", True), ("SEQ", "INT4", True),
         ("NAME_PATTERN", "CHAR(80)", False), ("DOCTYPES", "STRING", False)])),

@@ -1,21 +1,31 @@
 managed implementation in class zbp_r_dh_doctype unique;
 strict ( 2 );
+with draft;
 
 define behavior for ZR_DH_DocType alias DocType
 persistent table zdh_dtype
-lock master
+draft table zdh_dtype_d
+lock master total etag LocalLastChanged
 authorization master ( global )
+etag master LocalLastChanged
 {
   create;
   update;
   delete;
 
+  field ( readonly ) LocalLastChanged, LastChanged;
   field ( mandatory : create, readonly : update ) Doctype;
-  association _DocTypeField { create; }
-  association _DocTypeDupKey { create; }
-  association _DocTypeTx { create; }
-  association _DocTypeFieldTx { create; }
+  association _DocTypeField { create; with draft; }
+  association _DocTypeDupKey { create; with draft; }
+  association _DocTypeTx { create; with draft; }
+  association _DocTypeFieldTx { create; with draft; }
   validation validateRepo on save { create; update; field RepoId; }
+
+  draft action Edit;
+  draft action Activate optimized;
+  draft action Discard;
+  draft action Resume;
+  draft determine action Prepare { validation validateRepo; validation DocTypeField~validateVlist; }
 
   mapping for zdh_dtype
     {
@@ -26,20 +36,24 @@ authorization master ( global )
       ConfDefault      = conf_default;
       VersionMode      = version_mode;
       Active           = active;
+      LocalLastChanged = local_last_changed;
+      LastChanged      = last_changed;
     }
 }
 
 define behavior for ZR_DH_DocTypeField alias DocTypeField
 persistent table zdh_dtfld
+draft table zdh_dtfld_d
 lock dependent by _DocType
 authorization dependent by _DocType
+etag dependent by _DocType
 {
   update;
   delete;
 
   field ( readonly ) Doctype;
   field ( mandatory : create, readonly : update ) Fieldname;
-  association _DocType;
+  association _DocType { with draft; }
   validation validateVlist on save { create; update; field Vlist; }
 
   mapping for zdh_dtfld
@@ -58,14 +72,16 @@ authorization dependent by _DocType
 
 define behavior for ZR_DH_DocTypeDupKey alias DocTypeDupKey
 persistent table zdh_dupkey
+draft table zdh_dupkey_d
 lock dependent by _DocType
 authorization dependent by _DocType
+etag dependent by _DocType
 {
   delete;
 
   field ( readonly ) Doctype;
   field ( mandatory : create, readonly : update ) Fieldname;
-  association _DocType;
+  association _DocType { with draft; }
 
   mapping for zdh_dupkey
     {
@@ -76,15 +92,17 @@ authorization dependent by _DocType
 
 define behavior for ZR_DH_DocTypeTx alias DocTypeTx
 persistent table zdh_dtypet
+draft table zdh_dtypet_d
 lock dependent by _DocType
 authorization dependent by _DocType
+etag dependent by _DocType
 {
   update;
   delete;
 
   field ( readonly ) Doctype;
   field ( mandatory : create, readonly : update ) Lang;
-  association _DocType;
+  association _DocType { with draft; }
 
   mapping for zdh_dtypet
     {
@@ -96,15 +114,17 @@ authorization dependent by _DocType
 
 define behavior for ZR_DH_DocTypeFieldTx alias DocTypeFieldTx
 persistent table zdh_dtfldt
+draft table zdh_dtfldt_d
 lock dependent by _DocType
 authorization dependent by _DocType
+etag dependent by _DocType
 {
   update;
   delete;
 
   field ( readonly ) Doctype;
   field ( mandatory : create, readonly : update ) Fieldname, Lang;
-  association _DocType;
+  association _DocType { with draft; }
 
   mapping for zdh_dtfldt
     {

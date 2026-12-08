@@ -1,5 +1,5 @@
 @Metadata.layer: #CORE
-@UI.headerInfo: { typeName: 'User preference', typeNamePlural: 'User preference', title: { value: 'Lang' } }
+@UI.headerInfo: { typeName: 'User preference', typeNamePlural: 'User preference', title: { value: 'Uname' } }
 annotate entity ZC_DH_UserPref with
 {
   @UI.facet: [
@@ -13,5 +13,11 @@ annotate entity ZC_DH_UserPref with
 
   @UI: { lineItem: [{ position: 30 }], identification: [{ position: 30 }] }
   DefaultFolder;
+
+  @UI.hidden: true
+  LocalLastChanged;
+
+  @UI.hidden: true
+  LastChanged;
 
 }

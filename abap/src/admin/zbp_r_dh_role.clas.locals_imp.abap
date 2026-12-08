@@ -25,6 +25,7 @@ CLASS lhc_role IMPLEMENTATION.
     result-%create = lv_auth.
     result-%update = lv_auth.
     result-%delete = lv_auth.
+    result-%action-Edit = lv_auth.
   ENDMETHOD.
 
 

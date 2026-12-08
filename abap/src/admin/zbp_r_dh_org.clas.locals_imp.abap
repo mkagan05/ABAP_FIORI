@@ -26,6 +26,7 @@ CLASS lhc_org IMPLEMENTATION.
     result-%create = lv_auth.
     result-%update = lv_auth.
     result-%delete = lv_auth.
+    result-%action-Edit = lv_auth.
   ENDMETHOD.
 
   METHOD validate_parent.
@@ -91,7 +92,7 @@ CLASS lsc_org IMPLEMENTATION.
 
   METHOD save_org.
     LOOP AT create-org INTO DATA(ls_new).
-      INSERT zdh_org FROM @( VALUE zdh_org( org_id = ls_new-OrgId parent_id = ls_new-ParentId code = ls_new-Code kind = ls_new-Kind ) ).
+      INSERT zdh_org FROM @( VALUE zdh_org( org_id = ls_new-OrgId parent_id = ls_new-ParentId code = ls_new-Code kind = ls_new-Kind local_last_changed = ls_new-LocalLastChanged last_changed = ls_new-LastChanged ) ).
     ENDLOOP.
     LOOP AT update-org INTO DATA(ls_upd).
       SELECT SINGLE * FROM zdh_org WHERE org_id = @ls_upd-OrgId INTO @DATA(ls_row).
@@ -103,6 +104,12 @@ CLASS lsc_org IMPLEMENTATION.
       ENDIF.
       IF ls_upd-%control-Kind = if_abap_behv=>mk-on.
         ls_row-kind = ls_upd-Kind.
+      ENDIF.
+      IF ls_upd-%control-LocalLastChanged = if_abap_behv=>mk-on.
+        ls_row-local_last_changed = ls_upd-LocalLastChanged.
+      ENDIF.
+      IF ls_upd-%control-LastChanged = if_abap_behv=>mk-on.
+        ls_row-last_changed = ls_upd-LastChanged.
       ENDIF.
       UPDATE zdh_org FROM @ls_row.
     ENDLOOP.

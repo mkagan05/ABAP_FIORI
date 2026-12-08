@@ -1,0 +1,30 @@
+[
+ {
+  "Doctype": "INVOICE",
+  "Fieldname": "VENDOR",
+  "Ftype": "C",
+  "Flen": 10,
+  "Required": true,
+  "Searchable": true,
+  "Facet": true,
+  "Vlist": "",
+  "Seq": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "INVOICE",
+  "Fieldname": "CITY",
+  "Ftype": "C",
+  "Flen": 60,
+  "Required": false,
+  "Searchable": true,
+  "Facet": true,
+  "Vlist": "CITIES",
+  "Seq": 2,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ }
+]

@@ -8,5 +8,7 @@ define root view entity ZC_DH_Repo
   key RepoId,
       Descr,
       StorageKind,
-      Active
+      Active,
+      LocalLastChanged,
+      LastChanged
 }

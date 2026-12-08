@@ -7,6 +7,10 @@ define root view entity ZR_DH_Role
 {
   key role_id            as RoleId,
       code               as Code,
+      @Semantics.systemDateTime.localInstanceLastChangedAt: true
+      local_last_changed as LocalLastChanged,
+      @Semantics.systemDateTime.lastChangedAt: true
+      last_changed       as LastChanged,
       _RolePerm,
       _RoleTx
 }

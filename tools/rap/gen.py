@@ -10,7 +10,12 @@ from typing import List, Optional, Tuple
 
 import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-from abapgit_gen import ddls_xml, bdef_xml, ddlx_xml, clas_xml, raw, dcls_xml  # noqa: E402
+import re
+import abapgit_gen  # noqa: E402
+from abapgit_gen import ddls_xml, bdef_xml, ddlx_xml, clas_xml, raw, dcls_xml, tabl, DRAFT_ADMIN  # noqa: E402
+
+ETAG_FIELDS = [("local_last_changed", "LocalLastChanged"), ("last_changed", "LastChanged")]
+DRAFT_ACTIONS = ["Edit", "Activate", "Discard", "Resume", "Prepare"]
 
 
 @dataclass
@@ -27,6 +32,8 @@ class Ent:
     ops: str = "update; delete;"
     extra_bdef: str = ""
     hidden: List[str] = field(default_factory=list)
+    title: str = ""                 # UI.headerInfo başlığı (CDS adı); boşsa ilk anahtar dışı alan
+    value_helps: dict = field(default_factory=dict)  # CDS adı → (değer yardımı varlığı, öğe)
 
     def name(self, cat): return f"Z{cat}_DH_{self.view}"
     def cds(self, col): return dict(self.fields)[col]
@@ -48,6 +55,31 @@ class Bo:
     child_handlers: str = ""        # tam local sınıflar (tanım + uygulama)
     auth_actions: List[str] = field(default_factory=list)
     dcl: str = ""                   # ZC kökü için DCL koşulu (boşsa #NOT_REQUIRED)
+    draft: bool = False             # RAP draft (FE V4 Düzenle düğmesi için gerekli)
+
+    def __post_init__(self):
+        if self.draft:
+            # Kök tabloda DRAFT_ETAG sütunları olmalı; CDS'te salt okunur ve gizli.
+            self.root.fields = self.root.fields + [f for f in ETAG_FIELDS if f not in self.root.fields]
+            self.root.readonly = self.root.readonly + [n for _, n in ETAG_FIELDS if n not in self.root.readonly]
+            self.root.hidden = self.root.hidden + [n for _, n in ETAG_FIELDS if n not in self.root.hidden]
+
+
+def draft_table(e: Ent) -> str:
+    return f"{e.table}_d"
+
+
+def _draft_tabl(e: Ent):
+    """Draft tablosu: CDS öğe adlarıyla aynı alanlar + %ADMIN (SYCH_BDL_DRAFT_ADMIN_INC)."""
+    active = {f[0].upper(): f[1] for f in abapgit_gen.TABLES[e.table.upper()]}
+    fields = [("CLIENT", "MANDT", True)]
+    fields += [(name.upper(), active[col.upper()], col in e.keys) for col, name in e.fields]
+    fields.append(DRAFT_ADMIN)
+    return tabl(draft_table(e).upper(), f"Draft: {e.label}"[:60], fields)
+
+
+def _validations(e: Ent) -> List[str]:
+    return re.findall(r"validation\s+(\w+)", e.extra_bdef)
 
 
 def _r_view(bo: Bo, e: Ent, is_root: bool) -> str:
@@ -66,8 +98,11 @@ def _r_view(bo: Bo, e: Ent, is_root: bool) -> str:
         lines.append(f"  association to parent {r.name('R')} as _{r.alias} on {on}")
     lines.append("{")
     body = []
+    sem = {"local_last_changed": "@Semantics.systemDateTime.localInstanceLastChangedAt: true",
+           "last_changed": "@Semantics.systemDateTime.lastChangedAt: true"}
     for col, name in e.fields:
-        body.append(f"  {'key ' if col in e.keys else '    '}{col:<18} as {name}")
+        pre = f"      {sem[col]}\n" if is_root and bo.draft and col in sem else ""
+        body.append(f"{pre}  {'key ' if col in e.keys else '    '}{col:<18} as {name}")
     assocs = [f"_{c.alias}" for c in bo.children] if is_root else [f"_{bo.root.alias}"]
     body += [f"      {a}" for a in assocs]
     lines.append(",\n".join(body))
@@ -119,28 +154,47 @@ def _mapping(e: Ent) -> str:
 
 def _bdef(bo: Bo) -> str:
     r = bo.root
-    out = [f"managed implementation in class {bo.pool.lower()} unique;", "strict ( 2 );", ""]
+    out = [f"managed implementation in class {bo.pool.lower()} unique;", "strict ( 2 );"]
+    if bo.draft:
+        out.append("with draft;")
+    out.append("")
     out.append(f"define behavior for {r.name('R')} alias {r.alias}")
     out.append("with unmanaged save" if bo.unmanaged else f"persistent table {r.table}")
-    out += ["lock master", "authorization master ( global )", "{"]
+    if bo.draft:
+        out += [f"draft table {draft_table(r)}", "lock master total etag LocalLastChanged",
+                "authorization master ( global )", "etag master LocalLastChanged", "{"]
+    else:
+        out += ["lock master", "authorization master ( global )", "{"]
     out += [f"  {op.strip()};" for op in bo.root_ops.split(";") if op.strip()]
     out.append("")
     out += _field_rules(r, None)
+    wd = " with draft;" if bo.draft else ""
     for c in bo.children:
-        out.append(f"  association _{c.alias} {{ create; }}")
+        out.append(f"  association _{c.alias} {{ create;{wd} }}")
     if r.extra_bdef:
         out.append(r.extra_bdef.rstrip())
+    if bo.draft:
+        out.append("")
+        out += ["  draft action Edit;", "  draft action Activate optimized;", "  draft action Discard;",
+                "  draft action Resume;"]
+        vals = _validations(r) + [f"{c.alias}~{v}" for c in bo.children for v in _validations(c)]
+        out.append("  draft determine action Prepare" + (" { " + " ".join(f"validation {v};" for v in vals) + " }" if vals else ";"))
     out.append("")
     out.append(_mapping(r))
     out.append("}")
     for c in bo.children:
         out += ["", f"define behavior for {c.name('R')} alias {c.alias}"]
         out.append("with unmanaged save" if bo.unmanaged else f"persistent table {c.table}")
-        out += [f"lock dependent by _{r.alias}", f"authorization dependent by _{r.alias}", "{"]
+        if bo.draft:
+            out.append(f"draft table {draft_table(c)}")
+        out += [f"lock dependent by _{r.alias}", f"authorization dependent by _{r.alias}"]
+        if bo.draft:
+            out.append(f"etag dependent by _{r.alias}")
+        out.append("{")
         out += [f"  {op.strip()};" for op in c.ops.split(";") if op.strip()]
         out.append("")
         out += _field_rules(c, r)
-        out.append(f"  association _{r.alias};")
+        out.append(f"  association _{r.alias} {{ with draft; }}" if bo.draft else f"  association _{r.alias};")
         if c.extra_bdef:
             out.append(c.extra_bdef.rstrip())
         out.append("")
@@ -151,23 +205,27 @@ def _bdef(bo: Bo) -> str:
 
 def _proj_bdef(bo: Bo) -> str:
     r = bo.root
-    out = ["projection;", "strict ( 2 );", "", f"define behavior for {r.name('C')} alias {r.alias}", "{"]
+    out = ["projection;", "strict ( 2 );"] + (["use draft;"] if bo.draft else [])
+    out += ["", f"define behavior for {r.name('C')} alias {r.alias}", "{"]
     out += [f"  use {op.split('(')[0].strip()};" for op in bo.root_ops.split(";") if op.strip()]
+    if bo.draft:
+        out += [f"  use action {a};" for a in DRAFT_ACTIONS]
     if bo.proj_extra:
         out.append(bo.proj_extra.rstrip())
+    wd = " with draft;" if bo.draft else ""
     for c in bo.children:
-        out.append(f"  use association _{c.alias} {{ create; }}")
+        out.append(f"  use association _{c.alias} {{ create;{wd} }}")
     out.append("}")
     for c in bo.children:
         out += ["", f"define behavior for {c.name('C')} alias {c.alias}", "{"]
         out += [f"  use {op.split('(')[0].strip()};" for op in c.ops.split(";") if op.strip()]
-        out.append(f"  use association _{r.alias};")
+        out.append(f"  use association _{r.alias} {{ with draft; }}" if bo.draft else f"  use association _{r.alias};")
         out.append("}")
     return "\n".join(out) + "\n"
 
 
 def _ddlx(bo: Bo, e: Ent, is_root: bool) -> str:
-    title = next((n for c, n in e.fields if c not in e.keys), e.fields[0][1])
+    title = e.title or next((n for c, n in e.fields if c not in e.keys), e.fields[0][1])
     lines = ["@Metadata.layer: #CORE",
              f"@UI.headerInfo: {{ typeName: '{e.label}', typeNamePlural: '{e.label}', "
              f"title: {{ value: '{title}' }} }}",
@@ -185,6 +243,9 @@ def _ddlx(bo: Bo, e: Ent, is_root: bool) -> str:
         if first:
             ann.append("  @UI.facet: [\n" + ",\n".join(facets) + "\n  ]")
             first = False
+        if name in e.value_helps:
+            vh_entity, vh_element = e.value_helps[name]
+            ann.append(f"  @Consumption.valueHelpDefinition: [{{ entity: {{ name: '{vh_entity}', element: '{vh_element}' }} }}]")
         if col == e.uuid_key or name in parent_keys or name in e.hidden:
             ann.append("  @UI.hidden: true")
         else:
@@ -199,6 +260,8 @@ def _ddlx(bo: Bo, e: Ent, is_root: bool) -> str:
 def _auth_handler(bo: Bo) -> str:
     r = bo.root
     acts = "".join(f"    result-%action-{a} = lv_auth.\n" for a in bo.auth_actions)
+    if bo.draft and "update" in bo.root_ops:
+        acts += "    result-%action-Edit = lv_auth.\n"
     defined = [op.split("(")[0].strip() for op in bo.root_ops.split(";") if op.strip()]
     ops = "".join(f"    result-%{op} = lv_auth.\n" for op in ("create", "update", "delete") if op in defined)
     if bo.auth == "admin":
@@ -304,6 +367,9 @@ def build(bo: Bo, tests: bool = False):
         objs.append((f, ddlx_xml(e.name("C"), e.label + " UI")))
         objs.append((f, raw(f"{e.name('C').lower()}.ddlx.asddlxs", _ddlx(bo, e, is_root))))
     r = bo.root
+    if bo.draft:
+        for e in [r] + bo.children:
+            objs.append((f, _draft_tabl(e)))
     objs.append((f, bdef_xml(r.name("R"), r.label)))
     objs.append((f, raw(f"{r.name('R').lower()}.bdef.asbdef", _bdef(bo))))
     objs.append((f, bdef_xml(r.name("C"), r.label + " projection")))

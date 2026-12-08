@@ -7,5 +7,9 @@ define root view entity ZR_DH_UserRole
   key role_id            as RoleId,
   key org_id             as OrgId,
       incl_sub           as InclSub,
-      conf_level         as ConfLevel
+      conf_level         as ConfLevel,
+      @Semantics.systemDateTime.localInstanceLastChangedAt: true
+      local_last_changed as LocalLastChanged,
+      @Semantics.systemDateTime.lastChangedAt: true
+      last_changed       as LastChanged
 }

@@ -1,5 +1,5 @@
 @Metadata.layer: #CORE
-@UI.headerInfo: { typeName: 'Organization unit', typeNamePlural: 'Organization unit', title: { value: 'ParentId' } }
+@UI.headerInfo: { typeName: 'Organization unit', typeNamePlural: 'Organization unit', title: { value: 'Code' } }
 annotate entity ZC_DH_Org with
 {
   @UI.facet: [
@@ -9,6 +9,7 @@ annotate entity ZC_DH_Org with
   @UI.hidden: true
   OrgId;
 
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZC_DH_Org', element: 'OrgId' } }]
   @UI: { lineItem: [{ position: 10 }], identification: [{ position: 10 }] }
   ParentId;
 
@@ -17,5 +18,11 @@ annotate entity ZC_DH_Org with
 
   @UI: { lineItem: [{ position: 30 }], identification: [{ position: 30 }] }
   Kind;
+
+  @UI.hidden: true
+  LocalLastChanged;
+
+  @UI.hidden: true
+  LastChanged;
 
 }

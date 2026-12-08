@@ -6,5 +6,7 @@ define root view entity ZC_DH_Config
   as projection on ZR_DH_Config
 {
   key ConfKey,
-      ConfValue
+      ConfValue,
+      LocalLastChanged,
+      LastChanged
 }

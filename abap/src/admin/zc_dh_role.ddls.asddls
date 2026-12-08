@@ -7,6 +7,8 @@ define root view entity ZC_DH_Role
 {
   key RoleId,
       Code,
+      LocalLastChanged,
+      LastChanged,
       _RolePerm : redirected to composition child ZC_DH_RolePerm,
       _RoleTx : redirected to composition child ZC_DH_RoleTx
 }

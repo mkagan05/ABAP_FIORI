@@ -1,36 +1,50 @@
 managed implementation in class zbp_r_dh_role unique;
 strict ( 2 );
+with draft;
 
 define behavior for ZR_DH_Role alias Role
 persistent table zdh_role
-lock master
+draft table zdh_role_d
+lock master total etag LocalLastChanged
 authorization master ( global )
+etag master LocalLastChanged
 {
   create;
   update;
   delete;
 
   field ( numbering : managed, readonly ) RoleId;
-  association _RolePerm { create; }
-  association _RoleTx { create; }
+  field ( readonly ) LocalLastChanged, LastChanged;
+  association _RolePerm { create; with draft; }
+  association _RoleTx { create; with draft; }
+
+  draft action Edit;
+  draft action Activate optimized;
+  draft action Discard;
+  draft action Resume;
+  draft determine action Prepare;
 
   mapping for zdh_role
     {
       RoleId           = role_id;
       Code             = code;
+      LocalLastChanged = local_last_changed;
+      LastChanged      = last_changed;
     }
 }
 
 define behavior for ZR_DH_RolePerm alias RolePerm
 persistent table zdh_role_perm
+draft table zdh_role_perm_d
 lock dependent by _Role
 authorization dependent by _Role
+etag dependent by _Role
 {
   delete;
 
   field ( readonly ) RoleId;
   field ( mandatory : create, readonly : update ) Doctype, Action;
-  association _Role;
+  association _Role { with draft; }
 
   mapping for zdh_role_perm
     {
@@ -42,15 +56,17 @@ authorization dependent by _Role
 
 define behavior for ZR_DH_RoleTx alias RoleTx
 persistent table zdh_rolet
+draft table zdh_rolet_d
 lock dependent by _Role
 authorization dependent by _Role
+etag dependent by _Role
 {
   update;
   delete;
 
   field ( readonly ) RoleId;
   field ( mandatory : create, readonly : update ) Lang;
-  association _Role;
+  association _Role { with draft; }
 
   mapping for zdh_rolet
     {

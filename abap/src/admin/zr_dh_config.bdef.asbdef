@@ -1,20 +1,32 @@
 managed implementation in class zbp_r_dh_config unique;
 strict ( 2 );
+with draft;
 
 define behavior for ZR_DH_Config alias Config
 persistent table zdh_config
-lock master
+draft table zdh_config_d
+lock master total etag LocalLastChanged
 authorization master ( global )
+etag master LocalLastChanged
 {
   create;
   update;
   delete;
 
+  field ( readonly ) LocalLastChanged, LastChanged;
   field ( mandatory : create, readonly : update ) ConfKey;
+
+  draft action Edit;
+  draft action Activate optimized;
+  draft action Discard;
+  draft action Resume;
+  draft determine action Prepare;
 
   mapping for zdh_config
     {
       ConfKey          = conf_key;
       ConfValue        = conf_value;
+      LocalLastChanged = local_last_changed;
+      LastChanged      = last_changed;
     }
 }

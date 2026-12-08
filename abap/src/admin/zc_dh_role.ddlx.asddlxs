@@ -13,4 +13,10 @@ annotate entity ZC_DH_Role with
   @UI: { lineItem: [{ position: 10 }], identification: [{ position: 10 }] }
   Code;
 
+  @UI.hidden: true
+  LocalLastChanged;
+
+  @UI.hidden: true
+  LastChanged;
+
 }

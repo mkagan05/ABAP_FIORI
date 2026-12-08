@@ -14,6 +14,10 @@ define root view entity ZR_DH_DocType
       conf_default       as ConfDefault,
       version_mode       as VersionMode,
       active             as Active,
+      @Semantics.systemDateTime.localInstanceLastChangedAt: true
+      local_last_changed as LocalLastChanged,
+      @Semantics.systemDateTime.lastChangedAt: true
+      last_changed       as LastChanged,
       _DocTypeField,
       _DocTypeDupKey,
       _DocTypeTx,

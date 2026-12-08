@@ -25,6 +25,7 @@
     "zdh.lib",
     "zdh.explorer",
     "zdh.upload",
-    "zdh.cabinet"
+    "zdh.cabinet",
+    "zdh.admin"
   ]
 }

@@ -1,6 +1,6 @@
 import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-from abapgit_gen import tabl, clas_xml, intf_xml, doma, dtel  # noqa: E402
+from abapgit_gen import DRAFT_ETAG, tabl, clas_xml, intf_xml, doma, dtel  # noqa: E402
 C, D = "core", "doc"
 OBJECTS = [
     (C, intf_xml("ZIF_DH_TYPES", "DocHub shared types")),
@@ -16,7 +16,7 @@ OBJECTS = [
         ("CLIENT", "MANDT", True), ("DOCTYPE", "ZDH_DOCTYPE", True), ("REPO_ID", "ZDH_REPO_ID", False),
         ("RETENTION_MONTHS", "INT4", False), ("KVKK", "ABAP_BOOLEAN", False),
         ("CONF_DEFAULT", "ZDH_CONF_LEVEL", False), ("VERSION_MODE", "ZDH_VERSION_MODE", False),
-        ("ACTIVE", "ABAP_BOOLEAN", False)])),
+        ("ACTIVE", "ABAP_BOOLEAN", False)] + DRAFT_ETAG)),
     (D, tabl("ZDH_DTYPET", "DocHub document type text", [
         ("CLIENT", "MANDT", True), ("DOCTYPE", "ZDH_DOCTYPE", True), ("LANG", "ZDH_LANG", True),
         ("TEXT", "ZDH_TEXT", False)])),
@@ -31,7 +31,7 @@ OBJECTS = [
     (D, tabl("ZDH_DUPKEY", "DocHub duplicate key fields", [
         ("CLIENT", "MANDT", True), ("DOCTYPE", "ZDH_DOCTYPE", True), ("FIELDNAME", "ZDH_TECHNAME", True)])),
     (D, tabl("ZDH_VLIST", "DocHub value list", [
-        ("CLIENT", "MANDT", True), ("VLIST", "ZDH_VLIST", True)])),
+        ("CLIENT", "MANDT", True), ("VLIST", "ZDH_VLIST", True)] + DRAFT_ETAG)),
     (D, tabl("ZDH_VLISTV", "DocHub value list entries", [
         ("CLIENT", "MANDT", True), ("VLIST", "ZDH_VLIST", True), ("VAL_CODE", "ZDH_VLIST_VALUE", True),
         ("SEQ", "INT4", False)])),

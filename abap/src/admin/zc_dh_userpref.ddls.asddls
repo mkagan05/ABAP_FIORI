@@ -7,5 +7,7 @@ define root view entity ZC_DH_UserPref
 {
   key Uname,
       Lang,
-      DefaultFolder
+      DefaultFolder,
+      LocalLastChanged,
+      LastChanged
 }

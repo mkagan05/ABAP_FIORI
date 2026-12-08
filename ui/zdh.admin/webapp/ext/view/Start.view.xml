@@ -1,0 +1,65 @@
+<mvc:View controllerName="zdh.admin.ext.controller.Start"
+	xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" displayBlock="true">
+	<Page id="startPage" title="{dh>common.navAdmin}">
+		<content>
+			<MessageStrip text="{i18n>startHint}" showIcon="true" class="sapUiSmallMargin"/>
+			<FlexBox id="cards" wrap="Wrap" class="sapUiSmallMarginBeginEnd">
+				<GenericTile class="sapUiTinyMarginBegin sapUiTinyMarginTop" header="{dh>admin.doctypesTitle}" subheader="{i18n>cardDocTypeSub}"
+					frameType="TwoByOne" press=".onCardPress">
+					<customData><core:CustomData key="route" value="DocTypeList"/></customData>
+					<TileContent><ImageContent src="sap-icon://document-text"/></TileContent>
+				</GenericTile>
+				<GenericTile class="sapUiTinyMarginBegin sapUiTinyMarginTop" header="{i18n>cardCabinet}" subheader="{i18n>cardCabinetSub}"
+					frameType="TwoByOne" press=".onCardPress">
+					<customData><core:CustomData key="route" value="CabinetTplList"/></customData>
+					<TileContent><ImageContent src="sap-icon://folder-full"/></TileContent>
+				</GenericTile>
+				<GenericTile class="sapUiTinyMarginBegin sapUiTinyMarginTop" header="{dh>admin.org}" subheader="{i18n>cardOrgSub}"
+					frameType="TwoByOne" press=".onCardPress">
+					<customData><core:CustomData key="route" value="OrgList"/></customData>
+					<TileContent><ImageContent src="sap-icon://org-chart"/></TileContent>
+				</GenericTile>
+				<GenericTile class="sapUiTinyMarginBegin sapUiTinyMarginTop" header="{dh>admin.roles}" subheader="{i18n>cardRoleSub}"
+					frameType="TwoByOne" press=".onCardPress">
+					<customData><core:CustomData key="route" value="RoleList"/></customData>
+					<TileContent><ImageContent src="sap-icon://role"/></TileContent>
+				</GenericTile>
+				<GenericTile class="sapUiTinyMarginBegin sapUiTinyMarginTop" header="{dh>admin.roleAssignments}" subheader="{i18n>cardUserRoleSub}"
+					frameType="TwoByOne" press=".onCardPress">
+					<customData><core:CustomData key="route" value="UserRoleList"/></customData>
+					<TileContent><ImageContent src="sap-icon://group"/></TileContent>
+				</GenericTile>
+				<GenericTile class="sapUiTinyMarginBegin sapUiTinyMarginTop" header="{i18n>cardValueList}" subheader="{i18n>cardValueListSub}"
+					frameType="TwoByOne" press=".onCardPress">
+					<customData><core:CustomData key="route" value="ValueListList"/></customData>
+					<TileContent><ImageContent src="sap-icon://list"/></TileContent>
+				</GenericTile>
+				<GenericTile class="sapUiTinyMarginBegin sapUiTinyMarginTop" header="{dh>admin.repositories}" subheader="{i18n>cardRepoSub}"
+					frameType="TwoByOne" press=".onCardPress">
+					<customData><core:CustomData key="route" value="RepoList"/></customData>
+					<TileContent><ImageContent src="sap-icon://database"/></TileContent>
+				</GenericTile>
+				<GenericTile class="sapUiTinyMarginBegin sapUiTinyMarginTop" header="{dh>admin.settings}" subheader="{i18n>cardConfigSub}"
+					frameType="TwoByOne" press=".onCardPress">
+					<customData><core:CustomData key="route" value="ConfigList"/></customData>
+					<TileContent><ImageContent src="sap-icon://action-settings"/></TileContent>
+				</GenericTile>
+				<GenericTile class="sapUiTinyMarginBegin sapUiTinyMarginTop" header="{dh>admin.audit}" subheader="{i18n>cardAuditSub}"
+					frameType="TwoByOne" press=".onCardPress">
+					<customData><core:CustomData key="route" value="AuditList"/></customData>
+					<TileContent><ImageContent src="sap-icon://history"/></TileContent>
+				</GenericTile>
+				<GenericTile class="sapUiTinyMarginBegin sapUiTinyMarginTop" header="{i18n>cardAccessLog}" subheader="{i18n>cardAccessLogSub}"
+					frameType="TwoByOne" press=".onCardPress">
+					<customData><core:CustomData key="route" value="AccessLogList"/></customData>
+					<TileContent><ImageContent src="sap-icon://shield"/></TileContent>
+				</GenericTile>
+				<GenericTile class="sapUiTinyMarginBegin sapUiTinyMarginTop" header="{i18n>userPrefTitle}" subheader="{i18n>cardUserPrefSub}"
+					frameType="TwoByOne" press=".onCardPress">
+					<customData><core:CustomData key="route" value="UserPrefList"/></customData>
+					<TileContent><ImageContent src="sap-icon://globe"/></TileContent>
+				</GenericTile>
+			</FlexBox>
+		</content>
+	</Page>
+</mvc:View>

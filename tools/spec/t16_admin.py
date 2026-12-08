@@ -95,19 +95,21 @@ FOLDER = Bo(
 
 # ---------------------------------------------------------------- DocType
 DOCTYPE = Bo(
-    folder=A, pool="ZBP_R_DH_DOCTYPE",
+    folder=A, draft=True, pool="ZBP_R_DH_DOCTYPE",
     root=Ent("DocType", "DocType", "zdh_dtype",
              [("doctype", "Doctype"), ("repo_id", "RepoId"), ("retention_months", "RetentionMonths"),
               ("kvkk", "Kvkk"), ("conf_default", "ConfDefault"), ("version_mode", "VersionMode"),
               ("active", "Active")],
-             ["doctype"], "Document type",
+             ["doctype"], "Document type", title="Doctype",
+             value_helps={"RepoId": ("ZC_DH_Repo", "RepoId")},
              extra_bdef="  validation validateRepo on save { create; update; field RepoId; }"),
     children=[
         Ent("DocTypeField", "DocTypeField", "zdh_dtfld",
             [("doctype", "Doctype"), ("fieldname", "Fieldname"), ("ftype", "Ftype"), ("flen", "Flen"),
              ("required", "Required"), ("searchable", "Searchable"), ("facet", "Facet"),
              ("vlist", "Vlist"), ("seq", "Seq")],
-            ["doctype", "fieldname"], "Index field",
+            ["doctype", "fieldname"], "Index field", title="Fieldname",
+            value_helps={"Vlist": ("ZC_DH_ValueList", "Vlist")},
             extra_bdef="  validation validateVlist on save { create; update; field Vlist; }"),
         Ent("DocTypeDupKey", "DocTypeDupKey", "zdh_dupkey",
             [("doctype", "Doctype"), ("fieldname", "Fieldname")],
@@ -166,7 +168,7 @@ ENDCLASS.
 
 # ---------------------------------------------------------------- Cabinet template
 CABINET = Bo(
-    folder=A, pool="ZBP_R_DH_CABINETTPL",
+    folder=A, draft=True, pool="ZBP_R_DH_CABINETTPL",
     root=Ent("CabinetTpl", "CabinetTpl", "zdh_cab_tpl",
              [("tpl_id", "TplId"), ("code", "Code")], ["tpl_id"], "Cabinet template", uuid_key="tpl_id"),
     children=[Ent("CabinetLevel", "CabinetLevel", "zdh_cab_lvl",
@@ -175,7 +177,7 @@ CABINET = Bo(
 
 # ---------------------------------------------------------------- Org
 ORG = Bo(
-    folder=A, pool="ZBP_R_DH_ORG", unmanaged=True,
+    folder=A, draft=True, pool="ZBP_R_DH_ORG", unmanaged=True,
     after_save="""    TRY.
         zcl_dh_org_flatten=>rebuild( ).
       CATCH zcx_dh.
@@ -184,7 +186,8 @@ ORG = Bo(
     ENDTRY.""",
     root=Ent("Org", "Org", "zdh_org",
              [("org_id", "OrgId"), ("parent_id", "ParentId"), ("code", "Code"), ("kind", "Kind")],
-             ["org_id"], "Organization unit", uuid_key="org_id",
+             ["org_id"], "Organization unit", uuid_key="org_id", title="Code",
+             value_helps={"ParentId": ("ZC_DH_Org", "OrgId")},
              extra_bdef="  validation validateParent on save { create; update; field ParentId; }"),
     children=[Ent("OrgTx", "OrgTx", "zdh_orgt",
                   [("org_id", "OrgId"), ("lang", "Lang"), ("text", "Text")], ["org_id", "lang"], "Org unit text")],
@@ -225,30 +228,32 @@ ORG = Bo(
 
 # ---------------------------------------------------------------- Role
 ROLE = Bo(
-    folder=A, pool="ZBP_R_DH_ROLE",
+    folder=A, draft=True, pool="ZBP_R_DH_ROLE",
     root=Ent("Role", "Role", "zdh_role", [("role_id", "RoleId"), ("code", "Code")], ["role_id"], "Role",
              uuid_key="role_id"),
     children=[
         Ent("RolePerm", "RolePerm", "zdh_role_perm",
             [("role_id", "RoleId"), ("doctype", "Doctype"), ("action", "Action")],
-            ["role_id", "doctype", "action"], "Role permission", ops="delete;"),
+            ["role_id", "doctype", "action"], "Role permission", ops="delete;",
+            value_helps={"Doctype": ("ZC_DH_DocType", "Doctype")}),
         Ent("RoleTx", "RoleTx", "zdh_rolet",
             [("role_id", "RoleId"), ("lang", "Lang"), ("text", "Text")], ["role_id", "lang"], "Role text"),
     ])
 
 # ---------------------------------------------------------------- User role assignment
 USERROLE = Bo(
-    folder=A, pool="ZBP_R_DH_USERROLE", dcl="( ) = aspect pfcg_auth( ZDH_APP, ACTVT = '02' )",
+    folder=A, draft=True, pool="ZBP_R_DH_USERROLE", dcl="( ) = aspect pfcg_auth( ZDH_APP, ACTVT = '02' )",
     root=Ent("UserRole", "UserRole", "zdh_user_role",
              [("uname", "Uname"), ("role_id", "RoleId"), ("org_id", "OrgId"), ("incl_sub", "InclSub"),
               ("conf_level", "ConfLevel")],
-             ["uname", "role_id", "org_id"], "User role assignment"),
+             ["uname", "role_id", "org_id"], "User role assignment", title="Uname",
+             value_helps={"RoleId": ("ZC_DH_Role", "RoleId"), "OrgId": ("ZC_DH_Org", "OrgId")}),
     children=[])
 
 # ---------------------------------------------------------------- Value list
 VLIST = Bo(
-    folder=A, pool="ZBP_R_DH_VALUELIST",
-    root=Ent("ValueList", "ValueList", "zdh_vlist", [("vlist", "Vlist")], ["vlist"], "Value list"),
+    folder=A, draft=True, pool="ZBP_R_DH_VALUELIST",
+    root=Ent("ValueList", "ValueList", "zdh_vlist", [("vlist", "Vlist")], ["vlist"], "Value list", title="Vlist"),
     children=[
         Ent("ValueListValue", "ValueListValue", "zdh_vlistv",
             [("vlist", "Vlist"), ("val_code", "ValCode"), ("seq", "Seq")], ["vlist", "val_code"], "Value"),
@@ -259,10 +264,10 @@ VLIST = Bo(
 
 # ---------------------------------------------------------------- Repository
 REPO = Bo(
-    folder=A, pool="ZBP_R_DH_REPO",
+    folder=A, draft=True, pool="ZBP_R_DH_REPO",
     root=Ent("Repo", "Repo", "zdh_repo",
              [("repo_id", "RepoId"), ("descr", "Descr"), ("storage_kind", "StorageKind"), ("active", "Active")],
-             ["repo_id"], "Repository",
+             ["repo_id"], "Repository", title="RepoId",
              extra_bdef="  validation validateStorage on save { create; update; field StorageKind; }"),
     children=[],
     handler_defs="""    METHODS validate_storage FOR VALIDATE ON SAVE
@@ -287,18 +292,18 @@ REPO = Bo(
 
 # ---------------------------------------------------------------- Config
 CONFIG = Bo(
-    folder=A, pool="ZBP_R_DH_CONFIG",
+    folder=A, draft=True, pool="ZBP_R_DH_CONFIG",
     root=Ent("Config", "Config", "zdh_config", [("conf_key", "ConfKey"), ("conf_value", "ConfValue")],
-             ["conf_key"], "Setting"),
+             ["conf_key"], "Setting", title="ConfKey"),
     children=[])
 
 # ---------------------------------------------------------------- User preference (kendi satırı)
 USERPREF = Bo(
-    folder=A, pool="ZBP_R_DH_USERPREF", auth="self", root_ops="create; update;",
+    folder=A, draft=True, pool="ZBP_R_DH_USERPREF", auth="self", root_ops="create; update;",
     dcl="Uname = aspect user",
     root=Ent("UserPref", "UserPref", "zdh_user_pref",
              [("uname", "Uname"), ("lang", "Lang"), ("default_folder", "DefaultFolder")],
-             ["uname"], "User preference",
+             ["uname"], "User preference", title="Uname",
              extra_bdef="  validation validateOwner on save { create; update; }"),
     children=[],
     handler_defs="""    METHODS validate_owner FOR VALIDATE ON SAVE

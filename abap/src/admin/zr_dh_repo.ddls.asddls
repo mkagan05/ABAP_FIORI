@@ -6,5 +6,9 @@ define root view entity ZR_DH_Repo
   key repo_id            as RepoId,
       descr              as Descr,
       storage_kind       as StorageKind,
-      active             as Active
+      active             as Active,
+      @Semantics.systemDateTime.localInstanceLastChangedAt: true
+      local_last_changed as LocalLastChanged,
+      @Semantics.systemDateTime.lastChangedAt: true
+      last_changed       as LastChanged
 }

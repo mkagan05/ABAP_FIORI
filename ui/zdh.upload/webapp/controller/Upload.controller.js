@@ -19,6 +19,8 @@ sap.ui.define([
 	MessageToast, IndexForm, DocService, DupDialog, UploadFlow, UploadRunner) {
 	"use strict";
 
+	var ACTIVE_ONLY = new Filter("IsActiveEntity", FilterOperator.EQ, true);
+
 	function rows(oModel, sPath, aFilters) {
 		return oModel.bindList(sPath, null, null, aFilters || []).requestContexts(0, 1000).then(function (aCtx) {
 			return aCtx.map(function (o) {
@@ -53,11 +55,12 @@ sap.ui.define([
 				};
 			};
 			Promise.all([
-				rows(oModel, "/DocType", [new Filter("Active", FilterOperator.EQ, true)]),
+				// Yönetim nesneleri draftlı: yalnız etkin örnekler (açık taslaklar değil).
+				rows(oModel, "/DocType", [new Filter("Active", FilterOperator.EQ, true), ACTIVE_ONLY]),
 				rows(oModel, "/DocTypeName"),
 				rows(oModel, "/OrgName"),
 				rows(oModel, "/FolderName"),
-				rows(oModel, "/Config")
+				rows(oModel, "/Config", [ACTIVE_ONLY])
 			]).then(function (a) {
 				var mNames = {};
 				a[1].forEach(function (o) {
@@ -89,7 +92,7 @@ sap.ui.define([
 				this._renderIndexForm();
 				return;
 			}
-			Promise.all([rows(oModel, "/DocTypeField", [oByType]), rows(oModel, "/FieldName", [oByType])]).then(function (a) {
+			Promise.all([rows(oModel, "/DocTypeField", [oByType, ACTIVE_ONLY]), rows(oModel, "/FieldName", [oByType])]).then(function (a) {
 				var mText = {};
 				a[1].forEach(function (o) {
 					mText[o.Fieldname] = o.Text;

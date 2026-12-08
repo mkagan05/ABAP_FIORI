@@ -1,5 +1,5 @@
 @Metadata.layer: #CORE
-@UI.headerInfo: { typeName: 'Index field', typeNamePlural: 'Index field', title: { value: 'Ftype' } }
+@UI.headerInfo: { typeName: 'Index field', typeNamePlural: 'Index field', title: { value: 'Fieldname' } }
 annotate entity ZC_DH_DocTypeField with
 {
   @UI.facet: [
@@ -26,6 +26,7 @@ annotate entity ZC_DH_DocTypeField with
   @UI: { lineItem: [{ position: 60 }], identification: [{ position: 60 }] }
   Facet;
 
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZC_DH_ValueList', element: 'Vlist' } }]
   @UI: { lineItem: [{ position: 70 }], identification: [{ position: 70 }] }
   Vlist;
 

@@ -1,6 +1,6 @@
 import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-from abapgit_gen import tabl, clas_xml, doma, dtel  # noqa: E402
+from abapgit_gen import DRAFT_ETAG, tabl, clas_xml, doma, dtel  # noqa: E402
 C = "core"
 OBJECTS = [
     (C, doma("ZDH_ORG_KIND", "DocHub org unit kind", "CHAR", 1,
@@ -8,7 +8,7 @@ OBJECTS = [
     (C, dtel("ZDH_ORG_KIND", "DocHub org unit kind", domain="ZDH_ORG_KIND")),
     (C, tabl("ZDH_ORG", "DocHub organization unit", [
         ("CLIENT", "MANDT", True), ("ORG_ID", "ZDH_UUID", True), ("PARENT_ID", "ZDH_UUID", False),
-        ("CODE", "CHAR(20)", False), ("KIND", "ZDH_ORG_KIND", False)])),
+        ("CODE", "CHAR(20)", False), ("KIND", "ZDH_ORG_KIND", False)] + DRAFT_ETAG)),
     (C, tabl("ZDH_ORGT", "DocHub organization unit text", [
         ("CLIENT", "MANDT", True), ("ORG_ID", "ZDH_UUID", True), ("LANG", "ZDH_LANG", True),
         ("TEXT", "ZDH_TEXT", False)])),
@@ -17,7 +17,7 @@ OBJECTS = [
         ("DEPTH", "INT4", False)],
         indexes=[("ORG", ["CLIENT", "ORG_ID"])])),
     (C, tabl("ZDH_ROLE", "DocHub role", [
-        ("CLIENT", "MANDT", True), ("ROLE_ID", "ZDH_UUID", True), ("CODE", "CHAR(20)", False)])),
+        ("CLIENT", "MANDT", True), ("ROLE_ID", "ZDH_UUID", True), ("CODE", "CHAR(20)", False)] + DRAFT_ETAG)),
     (C, tabl("ZDH_ROLET", "DocHub role text", [
         ("CLIENT", "MANDT", True), ("ROLE_ID", "ZDH_UUID", True), ("LANG", "ZDH_LANG", True),
         ("TEXT", "ZDH_TEXT", False)])),
@@ -27,6 +27,6 @@ OBJECTS = [
     (C, tabl("ZDH_USER_ROLE", "DocHub user role assignment", [
         ("CLIENT", "MANDT", True), ("UNAME", "SYUNAME", True), ("ROLE_ID", "ZDH_UUID", True),
         ("ORG_ID", "ZDH_UUID", True), ("INCL_SUB", "ABAP_BOOLEAN", False),
-        ("CONF_LEVEL", "ZDH_CONF_LEVEL", False)])),
+        ("CONF_LEVEL", "ZDH_CONF_LEVEL", False)] + DRAFT_ETAG)),
     (C, clas_xml("ZCL_DH_ORG_FLATTEN", "DocHub org tree flattening", tests=True)),
 ]

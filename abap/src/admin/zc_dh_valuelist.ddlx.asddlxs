@@ -10,4 +10,10 @@ annotate entity ZC_DH_ValueList with
   @UI: { lineItem: [{ position: 10 }], identification: [{ position: 10 }], selectionField: [{ position: 10 }] }
   Vlist;
 
+  @UI.hidden: true
+  LocalLastChanged;
+
+  @UI.hidden: true
+  LastChanged;
+
 }

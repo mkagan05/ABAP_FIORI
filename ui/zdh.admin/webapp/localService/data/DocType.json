@@ -1,0 +1,26 @@
+[
+ {
+  "Doctype": "INVOICE",
+  "RepoId": "CS",
+  "RetentionMonths": 120,
+  "Kvkk": false,
+  "ConfDefault": 1,
+  "VersionMode": "KEEP",
+  "Active": true,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "HRFILE",
+  "RepoId": "CS",
+  "RetentionMonths": 600,
+  "Kvkk": true,
+  "ConfDefault": 3,
+  "VersionMode": "KEEP",
+  "Active": true,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ }
+]

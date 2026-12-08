@@ -1,5 +1,5 @@
 @Metadata.layer: #CORE
-@UI.headerInfo: { typeName: 'Repository', typeNamePlural: 'Repository', title: { value: 'Descr' } }
+@UI.headerInfo: { typeName: 'Repository', typeNamePlural: 'Repository', title: { value: 'RepoId' } }
 annotate entity ZC_DH_Repo with
 {
   @UI.facet: [
@@ -16,5 +16,11 @@ annotate entity ZC_DH_Repo with
 
   @UI: { lineItem: [{ position: 40 }], identification: [{ position: 40 }] }
   Active;
+
+  @UI.hidden: true
+  LocalLastChanged;
+
+  @UI.hidden: true
+  LastChanged;
 
 }

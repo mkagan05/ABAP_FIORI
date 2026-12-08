@@ -93,8 +93,17 @@ def dtel(name, text, domain=None, dtype=None, length=0, decimals=0):
     return f"{name.lower()}.dtel.xml", _wrap("LCL_OBJECT_DTEL", body)
 
 
+# Draft kök tablolarının etag/zaman damgası sütunları (RAP: total etag + etag master).
+DRAFT_ETAG = [("LOCAL_LAST_CHANGED", "ABP_LOCINST_LASTCHANGE_TSTMPL", False),
+              ("LAST_CHANGED", "ABP_LASTCHANGE_TSTMPL", False)]
+DRAFT_ADMIN = (".INCLUDE", "SYCH_BDL_DRAFT_ADMIN_INC", False)
+TABLES = {}  # tablo adı → alan listesi (draft tablosu üretimi için)
+
+
 def tabl(name, text, fields, indexes=None):
-    """fields: list of (fieldname, type, key?) ; type = data element name or 'CHAR(30)' / 'STRING' ..."""
+    """fields: list of (fieldname, type, key?) ; type = data element name or 'CHAR(30)' / 'STRING' ...
+    (".INCLUDE", yapı, False) → %ADMIN grubuyla yapı dahil etme (draft yönetim alanları)."""
+    TABLES[name.upper()] = list(fields)
     body = "   <DD02V>\n" + _el("TABNAME", name, 4) + _el("DDLANGUAGE", "E", 4)
     body += _el("TABCLASS", "TRANSP", 4) + _el("CLIDEP", "X", 4) + _el("DDTEXT", text, 4)
     body += _el("MASTERLANG", "E", 4) + _el("CONTFLAG", "A", 4) + _el("EXCLASS", "1", 4)
@@ -102,6 +111,12 @@ def tabl(name, text, fields, indexes=None):
     body += _el("TABKAT", "0", 4) + _el("TABART", "APPL1", 4) + _el("BUFALLOW", "N", 4)
     body += "   </DD09L>\n   <DD03P_TABLE>\n"
     for fname, ftype, key in fields:
+        if fname == ".INCLUDE":
+            body += "    <DD03P>\n" + _el("FIELDNAME", ".INCLUDE", 5) + _el("ADMINFIELD", "0", 5)
+            body += _el("PRECFIELD", ftype.upper(), 5) + _el("MASK", "      S", 5)
+            body += _el("DDTEXT", "Standard Include for Draft Administration (BDL Syntax Check)", 5)
+            body += _el("COMPTYPE", "S", 5) + _el("GROUPNAME", "%ADMIN", 5) + "    </DD03P>\n"
+            continue
         body += "    <DD03P>\n" + _el("FIELDNAME", fname.upper(), 5)
         if key:
             body += _el("KEYFLAG", "X", 5)

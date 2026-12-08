@@ -1,36 +1,50 @@
 managed implementation in class zbp_r_dh_cabinettpl unique;
 strict ( 2 );
+with draft;
 
 define behavior for ZR_DH_CabinetTpl alias CabinetTpl
 persistent table zdh_cab_tpl
-lock master
+draft table zdh_cab_tpl_d
+lock master total etag LocalLastChanged
 authorization master ( global )
+etag master LocalLastChanged
 {
   create;
   update;
   delete;
 
   field ( numbering : managed, readonly ) TplId;
-  association _CabinetLevel { create; }
+  field ( readonly ) LocalLastChanged, LastChanged;
+  association _CabinetLevel { create; with draft; }
+
+  draft action Edit;
+  draft action Activate optimized;
+  draft action Discard;
+  draft action Resume;
+  draft determine action Prepare;
 
   mapping for zdh_cab_tpl
     {
       TplId            = tpl_id;
       Code             = code;
+      LocalLastChanged = local_last_changed;
+      LastChanged      = last_changed;
     }
 }
 
 define behavior for ZR_DH_CabinetLevel alias CabinetLevel
 persistent table zdh_cab_lvl
+draft table zdh_cab_lvl_d
 lock dependent by _CabinetTpl
 authorization dependent by _CabinetTpl
+etag dependent by _CabinetTpl
 {
   update;
   delete;
 
   field ( readonly ) TplId;
   field ( mandatory : create, readonly : update ) Seq;
-  association _CabinetTpl;
+  association _CabinetTpl { with draft; }
 
   mapping for zdh_cab_lvl
     {

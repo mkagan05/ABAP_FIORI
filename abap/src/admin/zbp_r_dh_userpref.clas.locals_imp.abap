@@ -19,6 +19,7 @@ CLASS lhc_userpref IMPLEMENTATION.
     lv_auth = if_abap_behv=>auth-allowed.
     result-%create = lv_auth.
     result-%update = lv_auth.
+    result-%action-Edit = lv_auth.
   ENDMETHOD.
 
   METHOD validate_owner.

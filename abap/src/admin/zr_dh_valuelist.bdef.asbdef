@@ -1,36 +1,50 @@
 managed implementation in class zbp_r_dh_valuelist unique;
 strict ( 2 );
+with draft;
 
 define behavior for ZR_DH_ValueList alias ValueList
 persistent table zdh_vlist
-lock master
+draft table zdh_vlist_d
+lock master total etag LocalLastChanged
 authorization master ( global )
+etag master LocalLastChanged
 {
   create;
   update;
   delete;
 
+  field ( readonly ) LocalLastChanged, LastChanged;
   field ( mandatory : create, readonly : update ) Vlist;
-  association _ValueListValue { create; }
-  association _ValueListTx { create; }
+  association _ValueListValue { create; with draft; }
+  association _ValueListTx { create; with draft; }
+
+  draft action Edit;
+  draft action Activate optimized;
+  draft action Discard;
+  draft action Resume;
+  draft determine action Prepare;
 
   mapping for zdh_vlist
     {
       Vlist            = vlist;
+      LocalLastChanged = local_last_changed;
+      LastChanged      = last_changed;
     }
 }
 
 define behavior for ZR_DH_ValueListValue alias ValueListValue
 persistent table zdh_vlistv
+draft table zdh_vlistv_d
 lock dependent by _ValueList
 authorization dependent by _ValueList
+etag dependent by _ValueList
 {
   update;
   delete;
 
   field ( readonly ) Vlist;
   field ( mandatory : create, readonly : update ) ValCode;
-  association _ValueList;
+  association _ValueList { with draft; }
 
   mapping for zdh_vlistv
     {
@@ -42,15 +56,17 @@ authorization dependent by _ValueList
 
 define behavior for ZR_DH_ValueListTx alias ValueListTx
 persistent table zdh_vlistt
+draft table zdh_vlistt_d
 lock dependent by _ValueList
 authorization dependent by _ValueList
+etag dependent by _ValueList
 {
   update;
   delete;
 
   field ( readonly ) Vlist;
   field ( mandatory : create, readonly : update ) ValCode, Lang;
-  association _ValueList;
+  association _ValueList { with draft; }
 
   mapping for zdh_vlistt
     {

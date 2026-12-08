@@ -1,5 +1,5 @@
 @Metadata.layer: #CORE
-@UI.headerInfo: { typeName: 'User role assignment', typeNamePlural: 'User role assignment', title: { value: 'InclSub' } }
+@UI.headerInfo: { typeName: 'User role assignment', typeNamePlural: 'User role assignment', title: { value: 'Uname' } }
 annotate entity ZC_DH_UserRole with
 {
   @UI.facet: [
@@ -8,9 +8,11 @@ annotate entity ZC_DH_UserRole with
   @UI: { lineItem: [{ position: 10 }], identification: [{ position: 10 }], selectionField: [{ position: 10 }] }
   Uname;
 
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZC_DH_Role', element: 'RoleId' } }]
   @UI: { lineItem: [{ position: 20 }], identification: [{ position: 20 }], selectionField: [{ position: 20 }] }
   RoleId;
 
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZC_DH_Org', element: 'OrgId' } }]
   @UI: { lineItem: [{ position: 30 }], identification: [{ position: 30 }], selectionField: [{ position: 30 }] }
   OrgId;
 
@@ -19,5 +21,11 @@ annotate entity ZC_DH_UserRole with
 
   @UI: { lineItem: [{ position: 50 }], identification: [{ position: 50 }] }
   ConfLevel;
+
+  @UI.hidden: true
+  LocalLastChanged;
+
+  @UI.hidden: true
+  LastChanged;
 
 }
