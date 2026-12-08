@@ -113,5 +113,22 @@ sap.ui.define(["sap/ui/base/Object"], function (BaseObject) {
 		return encodeURIComponent("'" + String(s).replace(/'/g, "''") + "'");
 	};
 
+	/**
+	 * Edm.Binary alanları için dosya içeriği (yükleme ve yeni sürüm aynı kodlamayı kullanır).
+	 * @param {Blob} oBlob dosya
+	 * @returns {Promise<string>} içeriğin base64 kodu
+	 */
+	ODataHttp.base64 = function (oBlob) {
+		var pBuffer = oBlob.arrayBuffer ? oBlob.arrayBuffer() : new Response(oBlob).arrayBuffer();
+		return pBuffer.then(function (oBuffer) {
+			var aBytes = new Uint8Array(oBuffer);
+			var sBinary = "";
+			for (var i = 0; i < aBytes.length; i += 0x8000) {
+				sBinary += String.fromCharCode.apply(null, aBytes.subarray(i, i + 0x8000));
+			}
+			return window.btoa(sBinary);
+		});
+	};
+
 	return ODataHttp;
 });

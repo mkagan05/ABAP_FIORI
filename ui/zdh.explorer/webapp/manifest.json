@@ -4,14 +4,19 @@
 		"id": "zdh.explorer",
 		"type": "application",
 		"i18n": "i18n/i18n.properties",
-		"applicationVersion": { "version": "1.0.0" },
+		"applicationVersion": {
+			"version": "1.0.0"
+		},
 		"title": "{{appTitle}}",
 		"description": "{{appDescription}}",
 		"dataSources": {
 			"mainService": {
 				"uri": "/sap/opu/odata4/sap/zui_dh_main_o4/srvd/sap/zui_dh_main/0001/",
 				"type": "OData",
-				"settings": { "odataVersion": "4.0", "localUri": "localService/metadata.xml" }
+				"settings": {
+					"odataVersion": "4.0",
+					"localUri": "localService/metadata.xml"
+				}
 			}
 		},
 		"crossNavigation": {
@@ -20,14 +25,21 @@
 					"semanticObject": "DocHubDocument",
 					"action": "search",
 					"title": "{{appTitle}}",
-					"signature": { "parameters": {}, "additionalParameters": "allowed" }
+					"signature": {
+						"parameters": {},
+						"additionalParameters": "allowed"
+					}
 				},
 				"display": {
 					"semanticObject": "DocHubDocument",
 					"action": "display",
 					"title": "{{displayTitle}}",
 					"signature": {
-						"parameters": { "DocId": { "required": true } },
+						"parameters": {
+							"DocId": {
+								"required": true
+							}
+						},
 						"additionalParameters": "ignored"
 					}
 				}
@@ -37,8 +49,15 @@
 	"sap.ui": {
 		"technology": "UI5",
 		"icon": "sap-icon://documents",
-		"deviceTypes": { "desktop": true, "tablet": true, "phone": true },
-		"supportedThemes": ["sap_horizon", "sap_horizon_dark"]
+		"deviceTypes": {
+			"desktop": true,
+			"tablet": true,
+			"phone": true
+		},
+		"supportedThemes": [
+			"sap_horizon",
+			"sap_horizon_dark"
+		]
 	},
 	"sap.ui5": {
 		"flexEnabled": true,
@@ -51,13 +70,21 @@
 				"zdh.lib": {}
 			}
 		},
-		"contentDensities": { "compact": true, "cozy": true },
+		"contentDensities": {
+			"compact": true,
+			"cozy": true
+		},
 		"models": {
 			"i18n": {
 				"type": "sap.ui.model.resource.ResourceModel",
 				"settings": {
 					"bundleName": "zdh.explorer.i18n.i18n",
-					"supportedLocales": ["en", "tr", "ru", "uz"],
+					"supportedLocales": [
+						"en",
+						"tr",
+						"ru",
+						"uz"
+					],
 					"fallbackLocale": "en"
 				}
 			},
@@ -65,7 +92,12 @@
 				"type": "sap.ui.model.resource.ResourceModel",
 				"settings": {
 					"bundleName": "zdh.lib.i18n.i18n",
-					"supportedLocales": ["en", "tr", "ru", "uz"],
+					"supportedLocales": [
+						"en",
+						"tr",
+						"ru",
+						"uz"
+					],
 					"fallbackLocale": "en"
 				}
 			},
@@ -83,8 +115,16 @@
 		"routing": {
 			"config": {},
 			"routes": [
-				{ "pattern": ":?query:", "name": "SearchResultList", "target": "SearchResultList" },
-				{ "pattern": "Document({key}):?query:", "name": "DocumentObjectPage", "target": "DocumentObjectPage" }
+				{
+					"pattern": ":?query:",
+					"name": "SearchResultList",
+					"target": "SearchResultList"
+				},
+				{
+					"pattern": "Document({key}):?query:",
+					"name": "DocumentObjectPage",
+					"target": "DocumentObjectPage"
+				}
 			],
 			"targets": {
 				"SearchResultList": {
@@ -97,16 +137,25 @@
 							"variantManagement": "Page",
 							"initialLoad": "Enabled",
 							"navigation": {
-								"SearchResult": { "detail": { "route": "DocumentObjectPage" } }
+								"SearchResult": {
+									"detail": {
+										"route": "DocumentObjectPage"
+									}
+								}
 							},
 							"controlConfiguration": {
 								"@com.sap.vocabularies.UI.v1.SelectionFields": {
 									"filterFields": {
-										"IndexFilter": { "availability": "Hidden" }
+										"IndexFilter": {
+											"availability": "Hidden"
+										}
 									}
 								},
 								"@com.sap.vocabularies.UI.v1.LineItem": {
-									"tableSettings": { "type": "ResponsiveTable", "selectionMode": "None" }
+									"tableSettings": {
+										"type": "ResponsiveTable",
+										"selectionMode": "None"
+									}
 								}
 							}
 						}
@@ -127,7 +176,20 @@
 										"Preview": {
 											"template": "zdh.explorer.ext.fragment.Preview",
 											"title": "{i18n>previewSection}",
-											"position": { "placement": "After", "anchor": "General" }
+											"position": {
+												"placement": "After",
+												"anchor": "General"
+											}
+										}
+									}
+								},
+								"header": {
+									"actions": {
+										"newVersion": {
+											"press": "zdh.explorer.ext.controller.NewVersion.onPress",
+											"text": "{i18n>newVersion}",
+											"visible": true,
+											"enabled": true
 										}
 									}
 								}

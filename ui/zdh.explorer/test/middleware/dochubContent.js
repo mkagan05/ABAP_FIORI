@@ -2,14 +2,16 @@
 // - GET .../VersionContent(...)/Content → örnek PDF (application/pdf)
 // - GET .../DocView(DocId=...)          → { DocId, Logged: true }, istek sayılır
 // - /test-resources/zdh/explorer/* → /test/* (UI5 1.108 test başlatıcısı)
-// - GET /__dochub_test/counts           → { docView: { <DocId>: n } }; POST /__dochub_test/reset sayaçları sıfırlar
+// - POST .../Document(DocId=...)/...uploadNewVersion → son gövde kaydedilir; FileName "dup" içerir ve
+//   gerekçe boşsa ZDH/033 döner (sunucunun mükerrer kuralı)
+// - GET /__dochub_test/counts           → { docView: { <DocId>: n }, newVersion: [gövdeler] }; POST /__dochub_test/reset sayaçları sıfırlar
 "use strict";
 const fs = require("fs");
 const path = require("path");
 
 module.exports = function () {
 	const pdf = fs.readFileSync(path.join(__dirname, "../../../zdh.lib/test/zdh/lib/qunit/fixtures/two-pages.pdf"));
-	let counts = { docView: {} };
+	let counts = { docView: {}, newVersion: [] };
 	return function (req, res, next) {
 		// UI5 1.108 test başlatıcısı test modüllerini /test-resources/<ad alanı>/ altında arar;
 		// uygulama projelerinde bu yol webapp/test'tir.
@@ -18,7 +20,7 @@ module.exports = function () {
 		}
 		const url = decodeURIComponent(req.url);
 		if (url.startsWith("/__dochub_test/reset")) {
-			counts = { docView: {} };
+			counts = { docView: {}, newVersion: [] };
 			res.end("{}");
 			return;
 		}
@@ -30,6 +32,24 @@ module.exports = function () {
 		if (req.method === "GET" && /\/VersionContent\([^)]*\)\/Content/.test(url)) {
 			res.setHeader("Content-Type", "application/pdf");
 			res.end(pdf);
+			return;
+		}
+		const nv = req.method === "POST" && /\/Document\(DocId=([0-9a-fA-F-]{36})\)\/[\w.]*uploadNewVersion$/.exec(url);
+		if (nv) {
+			const chunks = [];
+			req.on("data", (c) => chunks.push(c));
+			req.on("end", () => {
+				const body = JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
+				counts.newVersion.push(Object.assign({ DocId: nv[1] }, body));
+				res.setHeader("Content-Type", "application/json;odata.metadata=minimal");
+				res.setHeader("OData-Version", "4.0");
+				if (/dup/i.test(body.FileName || "") && !body.DupReason) {
+					res.statusCode = 400;
+					res.end(JSON.stringify({ error: { code: "ZDH/033", message: "Duplicate reason is required" } }));
+					return;
+				}
+				res.end(JSON.stringify({ "@odata.context": "$metadata#Document/$entity", DocId: nv[1] }));
+			});
 			return;
 		}
 		if (req.method === "POST" && url.endsWith("/$batch")) {

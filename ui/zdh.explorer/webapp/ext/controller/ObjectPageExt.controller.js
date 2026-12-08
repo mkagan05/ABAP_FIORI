@@ -19,17 +19,33 @@ sap.ui.define([
 					this._oLogged = oContext;
 					var oView = this.base.getView();
 					var oModel = oView.getModel();
-					Promise.all([oContext.requestProperty("DocId"), oContext.requestProperty("CurVer")]).then(function (aVal) {
-						var oPreview = this._findPreview(oView);
-						if (oPreview) {
-							oPreview.setSrc(Preview.src(oModel.getServiceUrl(), aVal[0], aVal[1]));
-						}
-						return oModel.bindContext("/DocView(" + aVal[0] + ")", null, { $$groupId: "$direct" }).requestObject();
-					}.bind(this)).catch(function () {
+					// Önizleme güncel sürümü izler: "Yeni sürüm" sonrası bağlam yenilenince CurVer değişir.
+					if (this._oCurVer) {
+						this._oCurVer.destroy();
+					}
+					this._oCurVer = oModel.bindProperty("CurVer", oContext);
+					this._oCurVer.attachChange(function () {
+						this._updatePreview(oView, oContext);
+					}.bind(this));
+					this._oCurVer.initialize();
+					oContext.requestProperty("DocId").then(function (sDocId) {
+						return oModel.bindContext("/DocView(" + sDocId + ")", null, { $$groupId: "$direct" }).requestObject();
+					}).catch(function () {
 						// Günlük okuması başarısızsa sayfa yine açılır; sunucu tarafı yetkiyi zaten denetler.
 					});
 				}
 			}
+		},
+
+		_updatePreview: function (oView, oContext) {
+			Promise.all([oContext.requestProperty("DocId"), oContext.requestProperty("CurVer")]).then(function (aVal) {
+				var oPreview = this._findPreview(oView);
+				if (oPreview && aVal[0] && aVal[1]) {
+					oPreview.setSrc(Preview.src(oView.getModel().getServiceUrl(), aVal[0], aVal[1]));
+				}
+			}.bind(this)).catch(function () {
+				// Bağlam bu arada değiştiyse önizleme yeni bağlamla güncellenir.
+			});
 		},
 
 		_findPreview: function (oView) {

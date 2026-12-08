@@ -49,16 +49,7 @@ sap.ui.define(["sap/ui/base/Object", "zdh/lib/ODataHttp"], function (BaseObject,
 	};
 
 	/** @returns {Promise<string>} içeriğin base64 kodu */
-	DocService.base64 = function (oBlob) {
-		return readBytes(oBlob).then(function (oBuffer) {
-			var aBytes = new Uint8Array(oBuffer);
-			var sBinary = "";
-			for (var i = 0; i < aBytes.length; i += 0x8000) {
-				sBinary += String.fromCharCode.apply(null, aBytes.subarray(i, i + 0x8000));
-			}
-			return window.btoa(sBinary);
-		});
-	};
+	DocService.base64 = ODataHttp.base64;
 
 	return DocService;
 });

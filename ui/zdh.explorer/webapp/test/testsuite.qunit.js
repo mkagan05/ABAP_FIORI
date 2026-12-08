@@ -11,6 +11,7 @@ sap.ui.define(function () {
 			autostart: true
 		},
 		tests: {
+			"unit/NewVersionFlow": { title: "Yeni sürüm akışı" },
 			"integration/opaTests": { title: "Belge gezgini OPA", timeout: 240 }
 		}
 	};

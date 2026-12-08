@@ -47,6 +47,20 @@ sap.ui.define([
 
 	opaTest("register view called once on open", function (Given, When, Then) {
 		Then.onTheExplorer.iSeeViewRegisteredOnce();
+	});
+
+	opaTest("new version uploads the picked file; duplicate asks for a reason", function (Given, When, Then) {
+		var D1 = "00000000-0000-0000-0000-0000000000d1";
+		When.onTheExplorer.iPickFileForNewVersion("fatura-v2.pdf");
+		When.onTheExplorer.iPressNewVersion();
+		When.onTheExplorer.iPickFileForNewVersion("fatura-dup.pdf");
+		When.onTheExplorer.iPressNewVersion();
+		When.onTheExplorer.iGiveDuplicateReason("imzalı kopya");
+		Then.onTheExplorer.iSeeNewVersionPosts([
+			[D1, "fatura-v2.pdf", "application/pdf", true, ""],
+			[D1, "fatura-dup.pdf", "application/pdf", true, ""],
+			[D1, "fatura-dup.pdf", "application/pdf", true, "imzalı kopya"]
+		]);
 		Then.iTeardownMyApp();
 	});
 });

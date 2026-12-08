@@ -83,6 +83,13 @@ sap.ui.define(["zdh/lib/ODataHttp"], function (ODataHttp) {
 		});
 	});
 
+	QUnit.test("base64 encodes file bytes", function (assert) {
+		var oBlob = new Blob([new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x00, 0xff])]);
+		return ODataHttp.base64(oBlob).then(function (s) {
+			assert.strictEqual(s, "JVBERgD/");
+		});
+	});
+
 	QUnit.test("string literal escapes quotes", function (assert) {
 		assert.strictEqual(ODataHttp.literal("it's"), encodeURIComponent("'it''s'"));
 	});

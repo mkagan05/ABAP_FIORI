@@ -1,7 +1,8 @@
 sap.ui.define([
 	"sap/ui/test/Opa5",
-	"sap/ui/test/actions/Press"
-], function (Opa5, Press) {
+	"sap/ui/test/actions/Press",
+	"sap/ui/test/actions/EnterText"
+], function (Opa5, Press, EnterText) {
 	"use strict";
 
 	var D1 = "00000000-0000-0000-0000-0000000000d1";
@@ -27,6 +28,53 @@ sap.ui.define([
 			actions: {
 				iResetServerCounters: function () {
 					return this.iWaitForPromise(fetchJson("/__dochub_test/reset", "POST"));
+				},
+				iPickFileForNewVersion: function (sName) {
+					// Yerel dosya penceresi testte açılamaz: uygulama çerçevesindeki seçici değiştirilir
+					// (FE işleyici modülünü ilk basışta yükler; burada önceden yüklenir, aynı örnek kullanılır).
+					// Sözün sırayla (önceki adımlardan sonra) oluşması için kuyruktaki bir adımın içinde kurulur.
+					return this.waitFor({
+						success: function () {
+							var oFrame = Opa5.getWindow();
+							this.iWaitForPromise(new Promise(function (resolve) {
+								oFrame.sap.ui.require(["zdh/explorer/ext/controller/NewVersion"], function (NewVersion) {
+									NewVersion.pickFile = function () {
+										return Promise.resolve(new oFrame.File(["%PDF-1.4 v2"], sName, { type: "application/pdf" }));
+									};
+									resolve();
+								});
+							}));
+						}
+					});
+				},
+				iPressNewVersion: function () {
+					return this.waitFor({
+						controlType: "sap.m.Button",
+						matchers: function (oButton) {
+							return /CustomAction::newVersion$/.test(oButton.getId());
+						},
+						actions: new Press(),
+						errorMessage: "Yeni sürüm düğmesi yok"
+					});
+				},
+				iGiveDuplicateReason: function (sReason) {
+					return this.waitFor({
+						controlType: "sap.m.TextArea",
+						searchOpenDialogs: true,
+						actions: new EnterText({ text: sReason }),
+						success: function () {
+							this.waitFor({
+								controlType: "sap.m.Button",
+								searchOpenDialogs: true,
+								matchers: function (oButton) {
+									return oButton.getType() === "Emphasized" && oButton.getEnabled();
+								},
+								actions: new Press(),
+								errorMessage: "gerekçe onay düğmesi yok"
+							});
+						},
+						errorMessage: "gerekçe penceresi yok"
+					});
 				},
 				iClickFacet: function (sField, sKey) {
 					return this.waitFor({
@@ -129,6 +177,21 @@ sap.ui.define([
 							Opa5.assert.ok(true, "PDF önizleme çizildi");
 						},
 						errorMessage: "PDF önizleme çizilmedi"
+					});
+				},
+				iSeeNewVersionPosts: function (aExpected) {
+					var that = this;
+					return this.waitFor({
+						success: function () {
+							return that.iWaitForPromise(new Promise(function (r) { setTimeout(r, 1000); })
+								.then(function () { return fetchJson("/__dochub_test/counts"); })
+								.then(function (m) {
+									var aGot = m.newVersion.map(function (o) {
+										return [o.DocId, o.FileName, o.Mime, !!o.Content, o.DupReason];
+									});
+									Opa5.assert.deepEqual(aGot, aExpected, "uploadNewVersion çağrıları");
+								}));
+						}
 					});
 				},
 				iSeeViewRegisteredOnce: function () {
