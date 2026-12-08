@@ -1,0 +1,117 @@
+sap.ui.define(["sap/ui/base/Object"], function (BaseObject) {
+	"use strict";
+
+	/**
+	 * ZUI_DH_MAIN için ince HTTP istemcisi (JSON). UI5 1.108 V4 modelinin yapamadığı işler için:
+	 * ilişkili koleksiyonlarla derin oluşturma ve hata kodlarına göre ileti seçimi.
+	 * CSRF belirteci ilk yazmada bir kez alınır; sunucu "Required" derse bir kez yenilenir.
+	 * Hata nesnesi: message (sunucu iletisi), code (ör. "ZDH/041"), status.
+	 * @public
+	 */
+	var ODataHttp = BaseObject.extend("zdh.lib.ODataHttp", {
+		/**
+		 * @param {string} sServiceUrl hizmet kökü ("/" ile biter)
+		 * @param {function} [fnFetch] test için fetch yerine geçen işlev
+		 */
+		constructor: function (sServiceUrl, fnFetch) {
+			BaseObject.call(this);
+			this._sUrl = sServiceUrl;
+			this._fnFetch = fnFetch || window.fetch.bind(window);
+			this._pToken = null;
+		},
+
+		/** @returns {string} hizmet kökü */
+		getServiceUrl: function () {
+			return this._sUrl;
+		},
+
+		/** @returns {Promise<object>} JSON gövde */
+		get: function (sPath) {
+			return this._fnFetch(this._sUrl + sPath, {
+				method: "GET",
+				credentials: "same-origin",
+				headers: { "Accept": "application/json" }
+			}).then(ODataHttp.json);
+		},
+
+		post: function (sPath, oBody) {
+			return this._write("POST", sPath, oBody, true);
+		},
+
+		patch: function (sPath, oBody) {
+			return this._write("PATCH", sPath, oBody, true);
+		},
+
+		del: function (sPath) {
+			return this._write("DELETE", sPath, undefined, true);
+		},
+
+		_write: function (sMethod, sPath, oBody, bRetry) {
+			var that = this;
+			return this._token().then(function (sToken) {
+				var mHeaders = { "Accept": "application/json", "X-CSRF-Token": sToken };
+				if (oBody !== undefined) {
+					mHeaders["Content-Type"] = "application/json";
+				}
+				if (sMethod !== "POST") {
+					mHeaders["If-Match"] = "*";
+				}
+				return that._fnFetch(that._sUrl + sPath, {
+					method: sMethod,
+					credentials: "same-origin",
+					headers: mHeaders,
+					body: oBody === undefined ? undefined : JSON.stringify(oBody)
+				});
+			}).then(function (oResponse) {
+				if (bRetry && oResponse.status === 403 && /required/i.test(oResponse.headers.get("x-csrf-token") || "")) {
+					that._pToken = null;
+					return that._write(sMethod, sPath, oBody, false);
+				}
+				return ODataHttp.json(oResponse);
+			});
+		},
+
+		_token: function () {
+			if (!this._pToken) {
+				this._pToken = this._fnFetch(this._sUrl, {
+					method: "GET",
+					credentials: "same-origin",
+					headers: { "X-CSRF-Token": "Fetch", "Accept": "application/json" }
+				}).then(function (oResponse) {
+					return oResponse.headers.get("x-csrf-token") || "";
+				});
+			}
+			return this._pToken;
+		}
+	});
+
+	/**
+	 * Yanıtı JSON'a çevirir; başarısızsa sunucu iletisiyle reddeder. Boş gövde (204) → {}.
+	 * @param {Response} oResponse fetch yanıtı
+	 * @returns {Promise<object>} gövde
+	 */
+	ODataHttp.json = function (oResponse) {
+		return oResponse.json().catch(function () {
+			return {};
+		}).then(function (oBody) {
+			if (!oResponse.ok) {
+				var oErr = (oBody && oBody.error) || {};
+				var oError = new Error(oErr.message || ("HTTP " + oResponse.status));
+				oError.code = oErr.code || "";
+				oError.status = oResponse.status;
+				throw oError;
+			}
+			return oBody || {};
+		});
+	};
+
+	/**
+	 * @param {string} s değer
+	 * @returns {string} URL'de kullanılmaya hazır OData dize sabiti ('…', tek tırnak ikilenmiş)
+	 */
+	ODataHttp.literal = function (s) {
+		return encodeURIComponent("'" + String(s).replace(/'/g, "''") + "'");
+	};
+
+	return ODataHttp;
+});

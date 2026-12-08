@@ -15,6 +15,7 @@ sap.ui.define(function () {
 			DocPreview: { title: "DocPreview" },
 			DocPreviewFiles: { title: "DocPreview gerçek dosyalar" },
 			Uploader: { title: "Uploader" },
+			ODataHttp: { title: "ODataHttp" },
 			i18n: { title: "i18n" },
 			style: { title: "MAKİ stili" }
 		}

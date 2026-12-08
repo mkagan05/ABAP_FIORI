@@ -24,6 +24,7 @@
   "workspaces": [
     "zdh.lib",
     "zdh.explorer",
-    "zdh.upload"
+    "zdh.upload",
+    "zdh.cabinet"
   ]
 }

@@ -1,0 +1,45 @@
+<mvc:View controllerName="zdh.cabinet.controller.Cabinet"
+	xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:l="sap.ui.layout" xmlns:lib="zdh.lib" displayBlock="true">
+	<App id="app">
+		<Page id="page" title="{dh>common.navCabinets}" busy="{state>/busy}" busyIndicatorDelay="0">
+			<content>
+				<l:Splitter id="splitter" height="100%">
+					<VBox id="left" height="100%">
+						<layoutData><l:SplitterLayoutData size="30%" minSize="260"/></layoutData>
+						<OverflowToolbar>
+							<Title text="{i18n>folders}" level="H2"/>
+							<ToolbarSpacer/>
+							<Button id="btnNew" icon="sap-icon://add-folder" tooltip="{i18n>newFolder}" press=".onNewFolder"/>
+							<Button id="btnRename" icon="sap-icon://edit" tooltip="{dh>common.edit}" press=".onRename"
+								enabled="{= !!${state>/selectedId} }"/>
+							<Button id="btnMove" icon="sap-icon://move" tooltip="{dh>common.move}" press=".onMove"
+								enabled="{= !!${state>/selectedId} }"/>
+							<Button id="btnDelete" icon="sap-icon://delete" tooltip="{dh>common.delete}" press=".onDelete"
+								enabled="{= !!${state>/selectedId} }"/>
+						</OverflowToolbar>
+						<Tree id="tree" mode="SingleSelectMaster" items="{ path: 'tree>/nodes' }"
+							toggleOpenState=".onToggleOpenState" selectionChange=".onTreeSelect">
+							<StandardTreeItem title="{tree>text}" icon="{= ${tree>placeholder} ? '' : 'sap-icon://folder-blank' }"/>
+						</Tree>
+					</VBox>
+					<VBox id="right" height="100%">
+						<Panel headerText="{i18n>usage}">
+							<lib:EChart id="treemap" height="300px" chartClick=".onTreemapClick"/>
+							<Text text="{i18n>noUsage}" visible="{= !${state>/hasUsage} }"/>
+						</Panel>
+						<Table id="docs" growing="true" growingThreshold="30"
+							headerText="{= ${state>/selectedText} ? ${state>/selectedText} : ${i18n>selectFolder} }"
+							noDataText="{i18n>selectFolder}">
+							<columns>
+								<Column><Text text="{i18n>colTitle}"/></Column>
+								<Column><Text text="{i18n>colType}"/></Column>
+								<Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colOrg}"/></Column>
+								<Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colChanged}"/></Column>
+							</columns>
+						</Table>
+					</VBox>
+				</l:Splitter>
+			</content>
+		</Page>
+	</App>
+</mvc:View>

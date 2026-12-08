@@ -1,0 +1,89 @@
+/* global QUnit */
+sap.ui.define(["zdh/lib/ODataHttp"], function (ODataHttp) {
+	"use strict";
+
+	var URL = "/sap/opu/odata4/x/0001/";
+
+	function fakeFetch(aResponses) {
+		var aCalls = [];
+		var fn = function (sUrl, oInit) {
+			aCalls.push({ url: sUrl, init: oInit || {} });
+			var o = aResponses.shift();
+			return Promise.resolve({
+				ok: o.status < 400,
+				status: o.status,
+				headers: { get: function (s) { return (o.headers || {})[s.toLowerCase()] || null; } },
+				json: function () { return o.body === undefined ? Promise.reject(new Error("no body")) : Promise.resolve(o.body); }
+			});
+		};
+		fn.calls = aCalls;
+		return fn;
+	}
+
+	QUnit.module("ODataHttp");
+
+	QUnit.test("token fetched once for writes, not for reads", function (assert) {
+		var fnFetch = fakeFetch([
+			{ status: 200, body: { value: [1] } },
+			{ status: 200, headers: { "x-csrf-token": "T1" }, body: {} },
+			{ status: 201, body: { id: 1 } },
+			{ status: 204 },
+			{ status: 200, body: { id: 2 } }
+		]);
+		var oHttp = new ODataHttp(URL, fnFetch);
+		return oHttp.get("Folder?$top=1").then(function (o) {
+			assert.deepEqual(o, { value: [1] });
+			return oHttp.post("Folder", { a: 1 });
+		}).then(function (o) {
+			assert.deepEqual(o, { id: 1 });
+			return oHttp.del("Folder(X)");
+		}).then(function (o) {
+			assert.deepEqual(o, {}, "204 boş gövde");
+			return oHttp.patch("Folder(X)", { b: 2 });
+		}).then(function () {
+			var c = fnFetch.calls;
+			assert.strictEqual(c.length, 5);
+			assert.strictEqual(c[0].init.method, "GET");
+			assert.notOk(c[0].init.headers["X-CSRF-Token"], "okumada belirteç yok");
+			assert.strictEqual(c[1].init.headers["X-CSRF-Token"], "Fetch");
+			assert.strictEqual(c[2].url, URL + "Folder");
+			assert.strictEqual(c[2].init.headers["X-CSRF-Token"], "T1");
+			assert.strictEqual(c[2].init.body, '{"a":1}');
+			assert.strictEqual(c[3].init.method, "DELETE");
+			assert.strictEqual(c[3].init.headers["If-Match"], "*");
+			assert.strictEqual(c[4].init.method, "PATCH");
+			assert.strictEqual(c[4].init.headers["X-CSRF-Token"], "T1", "belirteç yeniden kullanılır");
+		});
+	});
+
+	QUnit.test("error carries server message, code and status", function (assert) {
+		var fnFetch = fakeFetch([
+			{ status: 200, headers: { "x-csrf-token": "T1" }, body: {} },
+			{ status: 400, body: { error: { code: "ZDH/041", message: "Folder is not empty" } } }
+		]);
+		return new ODataHttp(URL, fnFetch).del("Folder(X)").then(function () {
+			assert.ok(false);
+		}, function (oError) {
+			assert.strictEqual(oError.message, "Folder is not empty");
+			assert.strictEqual(oError.code, "ZDH/041");
+			assert.strictEqual(oError.status, 400);
+		});
+	});
+
+	QUnit.test("expired token is refetched once", function (assert) {
+		var fnFetch = fakeFetch([
+			{ status: 200, headers: { "x-csrf-token": "T1" }, body: {} },
+			{ status: 403, headers: { "x-csrf-token": "Required" }, body: {} },
+			{ status: 200, headers: { "x-csrf-token": "T2" }, body: {} },
+			{ status: 201, body: { ok: true } }
+		]);
+		return new ODataHttp(URL, fnFetch).post("Folder", {}).then(function (o) {
+			assert.deepEqual(o, { ok: true });
+			assert.strictEqual(fnFetch.calls[3].init.headers["X-CSRF-Token"], "T2");
+		});
+	});
+
+	QUnit.test("string literal escapes quotes", function (assert) {
+		assert.strictEqual(ODataHttp.literal("it's"), encodeURIComponent("'it''s'"));
+	});
+});
