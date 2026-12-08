@@ -1,0 +1,298 @@
+sap.ui.define([
+	"sap/ui/core/Control",
+	"./i18n"
+], function (Control, i18n) {
+	"use strict";
+
+	var pPdfJs = null;
+	var MAX_THUMBS = 200;
+	var THUMB_WIDTH = 96;
+
+	// pdf.js 4 yalnız ESM olarak gelir; UI5 yükleyicisi yerine dinamik import kullanılır.
+	function loadPdfJs() {
+		if (!pPdfJs) {
+			var sBase = document.baseURI;
+			var sLib = new URL(sap.ui.require.toUrl("zdh/lib/thirdparty/pdfjs/pdf.min.js"), sBase).href;
+			var sWorker = new URL(sap.ui.require.toUrl("zdh/lib/thirdparty/pdfjs/pdf.worker.min.js"), sBase).href;
+			pPdfJs = import(sLib).then(function (pdfjs) {
+				pdfjs.GlobalWorkerOptions.workerSrc = sWorker;
+				return pdfjs;
+			});
+		}
+		return pPdfJs;
+	}
+
+	function loadUtif() {
+		return new Promise(function (resolve, reject) {
+			sap.ui.require(["zdh/lib/thirdparty/utif/UTIF"], resolve, reject);
+		});
+	}
+
+	function fetchBytes(sSrc) {
+		return fetch(sSrc, { credentials: "same-origin" }).then(function (oResp) {
+			if (!oResp.ok) {
+				throw new Error("HTTP " + oResp.status);
+			}
+			return oResp.arrayBuffer();
+		});
+	}
+
+	function el(sTag, sClass, sText) {
+		var o = document.createElement(sTag);
+		if (sClass) {
+			o.className = sClass;
+		}
+		if (sText) {
+			o.textContent = sText;
+		}
+		return o;
+	}
+
+	/**
+	 * Belge önizleme: PDF (pdf.js, küçük resimler + yakınlaştırma), TIFF (UTIF.js, çok sayfa),
+	 * resim (img) ve diğer türler için indirme bağlantısı. Yetkisiz/404 → "Önizleme yok".
+	 * @class
+	 * @extends sap.ui.core.Control
+	 * @alias zdh.lib.DocPreview
+	 * @public
+	 */
+	var DocPreview = Control.extend("zdh.lib.DocPreview", {
+		metadata: {
+			library: "zdh.lib",
+			properties: {
+				src: { type: "string" },
+				mime: { type: "string" },
+				height: { type: "sap.ui.core.CSSSize", defaultValue: "600px" }
+			},
+			events: {
+				/** Önizleme hazır veya başarısız: kind, ok, pages */
+				loaded: {
+					parameters: { kind: { type: "string" }, ok: { type: "boolean" }, pages: { type: "int" } }
+				}
+			}
+		},
+
+		renderer: {
+			apiVersion: 2,
+			render: function (oRm, oControl) {
+				oRm.openStart("div", oControl);
+				oRm.class("zdhPreview");
+				oRm.style("height", oControl.getHeight());
+				oRm.style("overflow", "auto");
+				oRm.openEnd();
+				oRm.close("div");
+			}
+		}
+	});
+
+	/**
+	 * MIME türünden önizleme yolu.
+	 * @param {string} sMime MIME türü
+	 * @returns {string} pdf | tiff | image | download
+	 * @public
+	 */
+	DocPreview.kindOf = function (sMime) {
+		var s = String(sMime || "").toLowerCase().split(";")[0].trim();
+		if (s === "application/pdf") {
+			return "pdf";
+		}
+		if (s === "image/tiff" || s === "image/tif") {
+			return "tiff";
+		}
+		if (/^image\/(png|jpe?g|gif|webp|bmp|svg\+xml)$/.test(s)) {
+			return "image";
+		}
+		return "download";
+	};
+
+	DocPreview.prototype.onAfterRendering = function () {
+		this._iToken = (this._iToken || 0) + 1;
+		this._load(this._iToken);
+	};
+
+	DocPreview.prototype._isCurrent = function (iToken) {
+		return !this.isDestroyed() && iToken === this._iToken && this.getDomRef();
+	};
+
+	DocPreview.prototype._load = function (iToken) {
+		var sKind = DocPreview.kindOf(this.getMime());
+		var sSrc = this.getSrc();
+		var that = this;
+		var fnFail = function () {
+			if (that._isCurrent(iToken)) {
+				that._showNone(sKind);
+			}
+		};
+		if (!sSrc) {
+			fnFail();
+			return;
+		}
+		switch (sKind) {
+			case "image":
+				this._renderImage(sSrc, iToken);
+				break;
+			case "pdf":
+				fetchBytes(sSrc).then(function (oBuf) {
+					return loadPdfJs().then(function (pdfjs) {
+						return that._renderPdf(pdfjs, oBuf, iToken);
+					});
+				}).catch(fnFail);
+				break;
+			case "tiff":
+				fetchBytes(sSrc).then(function (oBuf) {
+					return loadUtif().then(function (UTIF) {
+						that._renderTiff(UTIF, oBuf, iToken);
+					});
+				}).catch(fnFail);
+				break;
+			default:
+				this._renderDownload(sSrc);
+		}
+	};
+
+	DocPreview.prototype._reset = function () {
+		var oDom = this.getDomRef();
+		oDom.textContent = "";
+		return oDom;
+	};
+
+	DocPreview.prototype._showNone = function (sKind) {
+		var oDom = this._reset();
+		var oMsg = el("div", "zdhPreviewNone", i18n.getText("PREVIEW_NONE"));
+		oMsg.setAttribute("role", "status");
+		oDom.appendChild(oMsg);
+		this.fireLoaded({ kind: sKind, ok: false, pages: 0 });
+	};
+
+	DocPreview.prototype._renderImage = function (sSrc, iToken) {
+		var that = this;
+		var oImg = el("img", "zdhPreviewImage");
+		oImg.alt = "";
+		oImg.style.maxWidth = "100%";
+		oImg.onload = function () {
+			if (that._isCurrent(iToken)) {
+				that.fireLoaded({ kind: "image", ok: true, pages: 1 });
+			}
+		};
+		oImg.onerror = function () {
+			if (that._isCurrent(iToken)) {
+				that._showNone("image");
+			}
+		};
+		this._reset().appendChild(oImg);
+		oImg.src = sSrc;
+	};
+
+	DocPreview.prototype._renderDownload = function (sSrc) {
+		var oLink = el("a", "zdhPreviewDownload", i18n.getText("PREVIEW_DOWNLOAD"));
+		oLink.setAttribute("href", sSrc);
+		oLink.setAttribute("download", "");
+		this._reset().appendChild(oLink);
+		this.fireLoaded({ kind: "download", ok: true, pages: 0 });
+	};
+
+	DocPreview.prototype._renderPdf = function (pdfjs, oBuf, iToken) {
+		var that = this;
+		return pdfjs.getDocument({ data: new Uint8Array(oBuf), isEvalSupported: false }).promise.then(function (oPdf) {
+			if (!that._isCurrent(iToken)) {
+				return null;
+			}
+			var oDom = that._reset();
+			var oBar = el("div", "zdhPreviewBar");
+			var oThumbs = el("div", "zdhPreviewThumbs");
+			var oPage = el("canvas", "zdhPreviewPage");
+			var oLabel = el("span", "zdhPreviewPageLabel");
+			var mState = { page: 1, scale: 1.25 };
+			var fnShow = function () {
+				return oPdf.getPage(mState.page).then(function (oP) {
+					var oView = oP.getViewport({ scale: mState.scale });
+					oPage.width = oView.width;
+					oPage.height = oView.height;
+					oLabel.textContent = i18n.getText("PREVIEW_PAGE", [mState.page, oPdf.numPages]);
+					return oP.render({ canvasContext: oPage.getContext("2d"), viewport: oView }).promise;
+				});
+			};
+			[["PREVIEW_ZOOM_OUT", "−", 1 / 1.25], ["PREVIEW_ZOOM_IN", "+", 1.25]].forEach(function (a) {
+				var oBtn = el("button", "zdhPreviewZoom", a[1]);
+				oBtn.type = "button";
+				oBtn.setAttribute("aria-label", i18n.getText(a[0]));
+				oBtn.title = i18n.getText(a[0]);
+				oBtn.onclick = function () {
+					mState.scale = Math.min(5, Math.max(0.25, mState.scale * a[2]));
+					fnShow();
+				};
+				oBar.appendChild(oBtn);
+			});
+			oBar.appendChild(oLabel);
+			oDom.appendChild(oBar);
+			var oBody = el("div", "zdhPreviewBody");
+			oBody.style.display = "flex";
+			oBody.appendChild(oThumbs);
+			oBody.appendChild(oPage);
+			oDom.appendChild(oBody);
+
+			var iThumbs = Math.min(oPdf.numPages, MAX_THUMBS);
+			var pThumbs = Promise.resolve();
+			for (var i = 1; i <= iThumbs; i++) {
+				pThumbs = pThumbs.then(that._pdfThumb.bind(that, oPdf, i, oThumbs, mState, fnShow, iToken));
+			}
+			return fnShow().then(function () {
+				that.fireLoaded({ kind: "pdf", ok: true, pages: oPdf.numPages });
+				return pThumbs;
+			});
+		});
+	};
+
+	DocPreview.prototype._pdfThumb = function (oPdf, iPage, oThumbs, mState, fnShow, iToken) {
+		if (!this._isCurrent(iToken)) {
+			return null;
+		}
+		return oPdf.getPage(iPage).then(function (oP) {
+			var oView0 = oP.getViewport({ scale: 1 });
+			var oView = oP.getViewport({ scale: THUMB_WIDTH / oView0.width });
+			var oCanvas = el("canvas", "zdhPreviewThumb");
+			oCanvas.width = oView.width;
+			oCanvas.height = oView.height;
+			oCanvas.tabIndex = 0;
+			oCanvas.setAttribute("role", "button");
+			oCanvas.setAttribute("aria-label", i18n.getText("PREVIEW_PAGE", [iPage, oPdf.numPages]));
+			oCanvas.onclick = oCanvas.onkeydown = function (oEvt) {
+				if (oEvt.type === "keydown" && oEvt.key !== "Enter" && oEvt.key !== " ") {
+					return;
+				}
+				mState.page = iPage;
+				fnShow();
+			};
+			oThumbs.appendChild(oCanvas);
+			return oP.render({ canvasContext: oCanvas.getContext("2d"), viewport: oView }).promise;
+		});
+	};
+
+	DocPreview.prototype._renderTiff = function (UTIF, oBuf, iToken) {
+		if (!this._isCurrent(iToken)) {
+			return;
+		}
+		var aIfds = UTIF.decode(oBuf);
+		if (!aIfds.length) {
+			throw new Error("empty tiff");
+		}
+		var oDom = this._reset();
+		aIfds.forEach(function (oIfd, i) {
+			UTIF.decodeImage(oBuf, oIfd, aIfds);
+			var aRgba = UTIF.toRGBA8(oIfd);
+			var oCanvas = el("canvas", "zdhPreviewPage");
+			oCanvas.width = oIfd.width;
+			oCanvas.height = oIfd.height;
+			oCanvas.style.maxWidth = "100%";
+			oCanvas.setAttribute("aria-label", i18n.getText("PREVIEW_PAGE", [i + 1, aIfds.length]));
+			var oCtx = oCanvas.getContext("2d");
+			var oImg = oCtx.createImageData(oIfd.width, oIfd.height);
+			oImg.data.set(aRgba);
+			oCtx.putImageData(oImg, 0, 0);
+			oDom.appendChild(oCanvas);
+		});
+		this.fireLoaded({ kind: "tiff", ok: true, pages: aIfds.length });
+	};
+
+	return DocPreview;
+});

@@ -1,0 +1,22 @@
+{
+  "name": "dochub-ui",
+  "private": true,
+  "description": "DocHub Fiori uygulamaları ve ortak zdh.lib kütüphanesi",
+  "scripts": {
+    "thirdparty": "node scripts/copy-thirdparty.mjs",
+    "lint": "cd zdh.lib && ui5lint",
+    "test": "karma start karma.conf.js --single-run"
+  },
+  "devDependencies": {
+    "@ui5/cli": "^4.0.0",
+    "@ui5/linter": "^1.23.0",
+    "echarts": "^6.1.0",
+    "karma": "^6.4.4",
+    "karma-chrome-launcher": "^3.2.0",
+    "karma-ui5": "^4.1.0",
+    "pako": "^2.2.0",
+    "pdfjs-dist": "^4.10.38",
+    "uppy": "^4.18.3",
+    "utif": "^3.1.0"
+  }
+}
