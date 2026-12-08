@@ -1,0 +1,10 @@
+{
+  "name": "dochub",
+  "private": true,
+  "scripts": {
+    "lint:abap": "abaplint && node scripts/check-audit-insert-only.mjs"
+  },
+  "devDependencies": {
+    "@abaplint/cli": "^2.120.137"
+  }
+}
