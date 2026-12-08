@@ -1,0 +1,103 @@
+"! <p class="shorttext synchronized">DocHub storage: SAP Content Server</p>
+"! KPro HTTP Content Server arayüzü (SCMS_HTTP_*). Belge kimliği DocHub tarafından
+"! üretilir (UUID); bileşen adı 'data'. Depo kimliği ZDH_REPO'dan (OAC0) gelir.
+"! Bu sınıf yalnız gerçek Content Server ile test edilebilir (kurulum kabul testi).
+CLASS zcl_dh_storage_cs DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    INTERFACES zif_dh_storage.
+    METHODS constructor IMPORTING iv_repo_id TYPE zdh_repo_id.
+  PRIVATE SECTION.
+    CONSTANTS gc_comp_id TYPE c LENGTH 4 VALUE 'data'.
+    DATA mv_repo_id TYPE zdh_repo_id.
+    METHODS raise_storage_error
+      IMPORTING iv_step TYPE string
+      RAISING   zcx_dh.
+ENDCLASS.
+
+
+CLASS zcl_dh_storage_cs IMPLEMENTATION.
+
+  METHOD constructor.
+    mv_repo_id = iv_repo_id.
+  ENDMETHOD.
+
+  METHOD raise_storage_error.
+    DATA(lv_detail) = |{ iv_step } { mv_repo_id }: { sy-msgid } { sy-msgno } { sy-msgv1 }|.
+    RAISE EXCEPTION zcx_dh=>create( iv_msgno = '021' iv_v1 = lv_detail ).
+  ENDMETHOD.
+
+  METHOD zif_dh_storage~create.
+    DATA lt_bin TYPE STANDARD TABLE OF sdokcntbin WITH EMPTY KEY.
+    DATA lv_length TYPE i.
+    DATA lv_doc_id TYPE c LENGTH 32.
+    DATA lv_mime TYPE c LENGTH 128.
+
+    TRY.
+        lv_doc_id = cl_system_uuid=>create_uuid_c32_static( ).
+      CATCH cx_uuid_error.
+        raise_storage_error( `UUID` ).
+    ENDTRY.
+
+    CALL FUNCTION 'SCMS_XSTRING_TO_BINARY'
+      EXPORTING buffer        = iv_content
+      IMPORTING output_length = lv_length
+      TABLES    binary_tab    = lt_bin.
+
+    lv_mime = iv_mime.
+    CALL FUNCTION 'SCMS_HTTP_CREATE_TABLE'
+      EXPORTING  mandt    = sy-mandt
+                 crep_id  = mv_repo_id
+                 doc_id   = lv_doc_id
+                 comp_id  = gc_comp_id
+                 mimetype = lv_mime
+                 length   = lv_length
+      TABLES     data     = lt_bin
+      EXCEPTIONS OTHERS   = 1.
+    IF sy-subrc <> 0.
+      raise_storage_error( `CREATE` ).
+    ENDIF.
+    rv_storage_id = lv_doc_id.
+  ENDMETHOD.
+
+  METHOD zif_dh_storage~read.
+    DATA lt_bin TYPE STANDARD TABLE OF sdokcntbin WITH EMPTY KEY.
+    DATA lv_length TYPE i.
+    DATA lv_doc_id TYPE c LENGTH 32.
+
+    lv_doc_id = iv_storage_id.
+    CALL FUNCTION 'SCMS_HTTP_GET'
+      EXPORTING  mandt   = sy-mandt
+                 crep_id = mv_repo_id
+                 doc_id  = lv_doc_id
+                 comp_id = gc_comp_id
+      IMPORTING  length  = lv_length
+      TABLES     data    = lt_bin
+      EXCEPTIONS OTHERS  = 1.
+    IF sy-subrc <> 0.
+      raise_storage_error( `READ` ).
+    ENDIF.
+
+    CALL FUNCTION 'SCMS_BINARY_TO_XSTRING'
+      EXPORTING  input_length = lv_length
+      IMPORTING  buffer       = rv_content
+      TABLES     binary_tab   = lt_bin
+      EXCEPTIONS OTHERS       = 1.
+    IF sy-subrc <> 0.
+      raise_storage_error( `CONVERT` ).
+    ENDIF.
+  ENDMETHOD.
+
+  METHOD zif_dh_storage~delete.
+    DATA lv_doc_id TYPE c LENGTH 32.
+    lv_doc_id = iv_storage_id.
+    CALL FUNCTION 'SCMS_HTTP_DELETE'
+      EXPORTING  mandt   = sy-mandt
+                 crep_id = mv_repo_id
+                 doc_id  = lv_doc_id
+      EXCEPTIONS OTHERS  = 1.
+    IF sy-subrc <> 0.
+      raise_storage_error( `DELETE` ).
+    ENDIF.
+  ENDMETHOD.
+
+ENDCLASS.
