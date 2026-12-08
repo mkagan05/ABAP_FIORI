@@ -1,0 +1,320 @@
+<?xml version="1.0" encoding="utf-8"?>
+<abapGit version="v1.0.0" serializer="LCL_OBJECT_MSAG" serializer_version="v1.0.0">
+ <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
+  <asx:values>
+   <T100A>
+    <ARBGB>ZDH</ARBGB>
+    <MASTERLANG>E</MASTERLANG>
+    <STEXT>DocHub messages</STEXT>
+   </T100A>
+   <T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>001</MSGNR>
+     <TEXT>File is empty</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>002</MSGNR>
+     <TEXT>File extension not allowed: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>003</MSGNR>
+     <TEXT>File exceeds the limit of &amp;1 MB</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>010</MSGNR>
+     <TEXT>Required index missing: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>011</MSGNR>
+     <TEXT>Invalid value for field &amp;1: &amp;2</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>012</MSGNR>
+     <TEXT>Field &amp;1 exceeds &amp;2 characters</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>013</MSGNR>
+     <TEXT>Value &amp;1 is not in the value list</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>020</MSGNR>
+     <TEXT>No repository defined for document type &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>021</MSGNR>
+     <TEXT>Storage error: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>022</MSGNR>
+     <TEXT>Database storage cannot be used in a production system</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>030</MSGNR>
+     <TEXT>Same content already exists: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>031</MSGNR>
+     <TEXT>Same index key already exists: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>032</MSGNR>
+     <TEXT>A similar document exists that you cannot access</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>033</MSGNR>
+     <TEXT>A reason is required to save a duplicate</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>040</MSGNR>
+     <TEXT>You are not authorized for this action</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>041</MSGNR>
+     <TEXT>Folder is not empty</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>042</MSGNR>
+     <TEXT>Cycle in organization tree at &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>043</MSGNR>
+     <TEXT>A folder cannot be moved into its own subfolder</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>050</MSGNR>
+     <TEXT>Only documents in the recycle bin can be restored</TEXT>
+    </T100>
+   </T100>
+   <T100_TEXTS>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>001</MSGNR>
+     <TEXT>Dosya boş</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>001</MSGNR>
+     <TEXT>Файл пуст</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>002</MSGNR>
+     <TEXT>Dosya uzantısına izin verilmiyor: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>002</MSGNR>
+     <TEXT>Расширение файла не разрешено: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>003</MSGNR>
+     <TEXT>Dosya &amp;1 MB sınırını aşıyor</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>003</MSGNR>
+     <TEXT>Файл превышает лимит &amp;1 МБ</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>010</MSGNR>
+     <TEXT>Zorunlu indeks eksik: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>010</MSGNR>
+     <TEXT>Отсутствует обязательный индекс: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>011</MSGNR>
+     <TEXT>&amp;1 alanı için geçersiz değer: &amp;2</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>011</MSGNR>
+     <TEXT>Недопустимое значение поля &amp;1: &amp;2</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>012</MSGNR>
+     <TEXT>&amp;1 alanı &amp;2 karakteri aşıyor</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>012</MSGNR>
+     <TEXT>Поле &amp;1 превышает &amp;2 символов</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>013</MSGNR>
+     <TEXT>&amp;1 değeri seçim listesinde yok</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>013</MSGNR>
+     <TEXT>Значения &amp;1 нет в списке значений</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>020</MSGNR>
+     <TEXT>Belge türü &amp;1 için depo tanımlı değil</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>020</MSGNR>
+     <TEXT>Для типа документа &amp;1 не задано хранилище</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>021</MSGNR>
+     <TEXT>Saklama yeri hatası: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>021</MSGNR>
+     <TEXT>Ошибка хранилища: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>022</MSGNR>
+     <TEXT>Üretim sisteminde veritabanı saklama seçilemez</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>022</MSGNR>
+     <TEXT>Хранение в базе данных нельзя использовать в продуктивной системе</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>030</MSGNR>
+     <TEXT>Aynı içerik zaten var: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>030</MSGNR>
+     <TEXT>Такое же содержимое уже существует: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>031</MSGNR>
+     <TEXT>Aynı indeks anahtarı zaten var: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>031</MSGNR>
+     <TEXT>Такой же ключ индекса уже существует: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>032</MSGNR>
+     <TEXT>Erişiminiz olmayan benzer bir belge var</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>032</MSGNR>
+     <TEXT>Существует похожий документ, к которому у вас нет доступа</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>033</MSGNR>
+     <TEXT>Mükerrer kayıt için gerekçe zorunlu</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>033</MSGNR>
+     <TEXT>Для сохранения дубликата требуется обоснование</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>040</MSGNR>
+     <TEXT>Bu işlem için yetkiniz yok</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>040</MSGNR>
+     <TEXT>У вас нет полномочий для этого действия</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>041</MSGNR>
+     <TEXT>Klasör boş değil</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>041</MSGNR>
+     <TEXT>Папка не пуста</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>042</MSGNR>
+     <TEXT>Organizasyon ağacında döngü: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>042</MSGNR>
+     <TEXT>Цикл в оргструктуре: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>043</MSGNR>
+     <TEXT>Klasör kendi alt klasörüne taşınamaz</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>043</MSGNR>
+     <TEXT>Папку нельзя переместить в её собственную подпапку</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>050</MSGNR>
+     <TEXT>Yalnız çöp kutusundaki belge geri alınabilir</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>050</MSGNR>
+     <TEXT>Восстановить можно только документы из корзины</TEXT>
+    </item>
+   </T100_TEXTS>
+  </asx:values>
+ </asx:abap>
+</abapGit>

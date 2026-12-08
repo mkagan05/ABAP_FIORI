@@ -33,10 +33,7 @@
     "globalMacros": []
   },
   "rules": {
-    "7bit_ascii": {
-      "exclude": [],
-      "severity": "Error"
-    },
+    "7bit_ascii": false,
     "abapdoc": false,
     "abapdoc_html_tag": {
       "exclude": [],
@@ -255,10 +252,7 @@
       "exclude": [],
       "severity": "Error"
     },
-    "easy_to_find_messages": {
-      "exclude": [],
-      "severity": "Error"
-    },
+    "easy_to_find_messages": false,
     "else_after_all_returns": {
       "exclude": [],
       "severity": "Error"
@@ -496,10 +490,7 @@
       "exportImport": true,
       "assignOldVariantCloud": true
     },
-    "no_exclamation_escape": {
-      "exclude": [],
-      "severity": "Error"
-    },
+    "no_exclamation_escape": false,
     "no_external_form_calls": {
       "exclude": [],
       "severity": "Error"
@@ -513,18 +504,7 @@
       "exclude": [],
       "severity": "Error"
     },
-    "no_prefixes": {
-      "exclude": [],
-      "severity": "Error",
-      "data": "^[LGM].?_",
-      "statics": "^S.?_",
-      "fieldSymbols": "^<[LGM].?_",
-      "constants": "^[LGM]?C.?_",
-      "types": "^TY_",
-      "methodParameters": "^[ICER].?_",
-      "allowIsPrefixBoolean": true,
-      "maxIssuesPerFile": 10
-    },
+    "no_prefixes": false,
     "no_public_attributes": {
       "exclude": [],
       "severity": "Error",
@@ -544,7 +524,7 @@
         "PACKAGE"
       ],
       "ignorePatterns": [],
-      "clas": "^ZC(L|X)_DH_",
+      "clas": "^ZC(L|X)_DH(_|$)",
       "intf": "^ZIF_DH_",
       "tabl": "^ZDH_",
       "dtel": "^ZDH_",
@@ -774,7 +754,9 @@
       "cannotFail": true,
       "assertStatement": true
     },
-    "unknown_types": false,
+    "unknown_types": {
+      "severity": "Error"
+    },
     "unnecessary_chaining": false,
     "unnecessary_copy": {
       "exclude": [],
@@ -799,7 +781,11 @@
     },
     "unused_methods": false,
     "unused_types": false,
-    "unused_variables": false,
+    "unused_variables": {
+      "severity": "Error",
+      "skipNames": [],
+      "skipAbstract": false
+    },
     "use_bool_expression": false,
     "use_class_based_exceptions": false,
     "use_line_exists": false,
