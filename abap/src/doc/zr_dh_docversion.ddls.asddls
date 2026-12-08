@@ -1,0 +1,24 @@
+@AccessControl.authorizationCheck: #NOT_REQUIRED
+@EndUserText.label: 'DocHub document version'
+// Content yalnız yükleme aktarımı içindir: kaydetmede saklama yerine yazılır ve boşaltılır
+// (saklama hatasında geçici olarak tabloda kalır, StorageId boş).
+define view entity ZR_DH_DocVersion
+  as select from zdh_doc_ver
+  association to parent ZR_DH_Document as _Document on $projection.DocId = _Document.DocId
+{
+  key doc_id      as DocId,
+  key ver_no      as VerNo,
+      file_name   as FileName,
+      @Semantics.mimeType: true
+      mime        as Mime,
+      file_size   as FileSize,
+      sha256      as Sha256,
+      repo_id     as RepoId,
+      storage_id  as StorageId,
+      @Semantics.largeObject: { mimeType: 'Mime', fileName: 'FileName', contentDispositionPreference: #INLINE }
+      content     as Content,
+      dup_reason  as DupReason,
+      uploaded_by as UploadedBy,
+      uploaded_at as UploadedAt,
+      _Document
+}

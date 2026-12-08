@@ -1,0 +1,140 @@
+managed implementation in class zbp_r_dh_document unique;
+strict ( 2 );
+
+define behavior for ZR_DH_Document alias Document
+persistent table zdh_doc
+with additional save
+lock master
+authorization master ( instance, global )
+etag master LocalLastChanged
+{
+  create;
+  update;
+
+  field ( numbering : managed, readonly ) DocId;
+  field ( readonly ) Status, CurVer, TrashedAt, CreatedBy, CreatedAt, ChangedBy, ChangedAt,
+                     LocalLastChanged, LastChanged;
+  field ( mandatory : create, readonly : update ) Doctype;
+  field ( mandatory ) Title;
+
+  association _Versions { create; }
+  association _Index { create; }
+  association _Folders { create; }
+  association _Objects { create; }
+
+  action uploadNewVersion parameter ZA_DH_NewVersion result [1] $self;
+  action moveToTrash result [1] $self;
+  action restore result [1] $self;
+  static function checkDuplicate parameter ZA_DH_DupCheck result [0..*] ZA_DH_DupHit;
+
+  determination setDefaults on modify { create; }
+  validation validateRepo on save { create; }
+  validation validateAuth on save { create; }
+  validation validateIndex on save { create; }
+
+  mapping for zdh_doc
+    {
+      DocId            = doc_id;
+      Doctype          = doctype;
+      Title            = title;
+      OrgId            = org_id;
+      ConfLevel        = conf_level;
+      Status           = status;
+      CurVer           = cur_ver;
+      TrashedAt        = trashed_at;
+      CreatedBy        = created_by;
+      CreatedAt        = created_at;
+      ChangedBy        = changed_by;
+      ChangedAt        = changed_at;
+      LocalLastChanged = local_last_changed;
+      LastChanged      = last_changed;
+    }
+}
+
+define behavior for ZR_DH_DocVersion alias Version
+with unmanaged save
+lock dependent by _Document
+authorization dependent by _Document
+etag dependent by _Document
+{
+  internal update;
+
+  field ( readonly ) DocId, Sha256, FileSize, RepoId, StorageId, UploadedBy, UploadedAt;
+  field ( mandatory : create, readonly : update ) VerNo;
+  field ( mandatory : create ) FileName;
+
+  association _Document;
+
+  determination setHash on modify { create; }
+  validation validateFile on save { create; }
+  validation validateDuplicate on save { create; }
+}
+
+define behavior for ZR_DH_DocIndex alias IndexValue
+persistent table zdh_index
+lock dependent by _Document
+authorization dependent by _Document
+etag dependent by _Document
+{
+  update;
+  delete;
+
+  field ( readonly ) DocId, Doctype, ValueS, ValueN, ValueD;
+  field ( mandatory : create, readonly : update ) Fieldname;
+
+  association _Document;
+
+  determination setSearchValue on modify { create; field ValueC; }
+  validation validateIndexValue on save { create; update; }
+
+  mapping for zdh_index
+    {
+      DocId     = doc_id;
+      Fieldname = fieldname;
+      ValueC    = value_c;
+      ValueN    = value_n;
+      ValueD    = value_d;
+      ValueS    = value_s;
+    }
+}
+
+define behavior for ZR_DH_DocFolder alias DocFolder
+persistent table zdh_folder_doc
+lock dependent by _Document
+authorization dependent by _Document
+etag dependent by _Document
+{
+  delete;
+
+  field ( readonly ) DocId;
+  field ( mandatory : create, readonly : update ) FolderId;
+
+  association _Document;
+
+  mapping for zdh_folder_doc
+    {
+      DocId    = doc_id;
+      FolderId = folder_id;
+    }
+}
+
+define behavior for ZR_DH_DocObject alias DocObject
+persistent table zdh_doc_obj
+lock dependent by _Document
+authorization dependent by _Document
+etag dependent by _Document
+{
+  delete;
+
+  field ( readonly ) DocId;
+  field ( mandatory : create, readonly : update ) BoType, BoKey;
+
+  association _Document;
+
+  mapping for zdh_doc_obj
+    {
+      DocId  = doc_id;
+      BoType = bo_type;
+      BoKey  = bo_key;
+    }
+}

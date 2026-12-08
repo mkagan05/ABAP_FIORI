@@ -1,0 +1,292 @@
+CLASS ltd_storage DEFINITION FINAL FOR TESTING.
+  PUBLIC SECTION.
+    INTERFACES zif_dh_storage.
+    DATA mv_creates TYPE i.
+ENDCLASS.
+
+CLASS ltd_storage IMPLEMENTATION.
+  METHOD zif_dh_storage~create.
+    mv_creates = mv_creates + 1.
+    rv_storage_id = |TEST{ mv_creates }|.
+  ENDMETHOD.
+
+  METHOD zif_dh_storage~read.
+    CLEAR rv_content.
+  ENDMETHOD.
+
+  METHOD zif_dh_storage~delete.
+    RETURN.
+  ENDMETHOD.
+ENDCLASS.
+
+"! Belge iş nesnesi: EML ile oluştur/eylem + COMMIT; tablolar ve yetki CDS'leri OSQL dublörü.
+CLASS ltcl_document DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
+  PRIVATE SECTION.
+    TYPES: BEGIN OF ty_result,
+             ok     TYPE abap_bool,
+             doc_id TYPE zdh_uuid,
+             msgnos TYPE string_table,
+           END OF ty_result.
+    CONSTANTS: c_org     TYPE zdh_uuid VALUE '000000000000000000000000000000A1',
+               c_folder  TYPE zdh_uuid VALUE '000000000000000000000000000000F1',
+               c_old_doc TYPE zdh_uuid VALUE '000000000000000000000000000000D0',
+               c_hash    TYPE zdh_sha256 VALUE 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'.
+    CLASS-DATA go_env TYPE REF TO if_osql_test_environment.
+    DATA mo_storage TYPE REF TO ltd_storage.
+    CLASS-METHODS class_setup.
+    CLASS-METHODS class_teardown.
+    METHODS setup.
+    METHODS teardown.
+    METHODS given_scope IMPORTING iv_with_upload TYPE abap_bool DEFAULT abap_true.
+    METHODS create_doc
+      IMPORTING iv_doctype TYPE zdh_doctype DEFAULT 'INVOICE'
+                iv_vendor  TYPE string DEFAULT `V1`
+                iv_content TYPE xstring DEFAULT 'CAFE'
+                iv_reason  TYPE string OPTIONAL
+      RETURNING VALUE(rs)  TYPE ty_result.
+    METHODS run_action
+      IMPORTING iv_doc_id TYPE zdh_uuid
+                iv_action TYPE string
+      RETURNING VALUE(rs) TYPE ty_result.
+    METHODS doc_count RETURNING VALUE(rv) TYPE i.
+    METHODS create_with_index_folder_ok FOR TESTING.
+    METHODS missing_required_index_010 FOR TESTING.
+    METHODS duplicate_without_reason_033 FOR TESTING.
+    METHODS duplicate_with_reason_saved FOR TESTING.
+    METHODS repo_missing_020_nothing_saved FOR TESTING.
+    METHODS new_version_increments_cur_ver FOR TESTING.
+    METHODS trash_then_restore FOR TESTING.
+    METHODS restore_active_doc_fails_050 FOR TESTING.
+    METHODS no_up_permission_fails_040 FOR TESTING.
+ENDCLASS.
+
+CLASS ltcl_document IMPLEMENTATION.
+  METHOD class_setup.
+    go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #(
+      ( 'ZDH_DOC' ) ( 'ZDH_DOC_VER' ) ( 'ZDH_INDEX' ) ( 'ZDH_FOLDER_DOC' ) ( 'ZDH_DOC_OBJ' )
+      ( 'ZDH_DTYPE' ) ( 'ZDH_DTFLD' ) ( 'ZDH_VLISTV' ) ( 'ZDH_DUPKEY' ) ( 'ZDH_REPO' ) ( 'ZDH_CONFIG' )
+      ( 'ZDH_FOLDER' ) ( 'ZDH_AUDIT' ) ( 'T000' ) ( 'ZI_DH_USERSCOPE' ) ( 'ZI_DH_DOCVISIBLE' ) ) ).
+  ENDMETHOD.
+
+  METHOD class_teardown.
+    go_env->destroy( ).
+  ENDMETHOD.
+
+  METHOD setup.
+    DATA lt_repo TYPE STANDARD TABLE OF zdh_repo WITH EMPTY KEY.
+    DATA lt_dtype TYPE STANDARD TABLE OF zdh_dtype WITH EMPTY KEY.
+    DATA lt_fld TYPE STANDARD TABLE OF zdh_dtfld WITH EMPTY KEY.
+    DATA lt_folder TYPE STANDARD TABLE OF zdh_folder WITH EMPTY KEY.
+    DATA lt_doc TYPE STANDARD TABLE OF zdh_doc WITH EMPTY KEY.
+    DATA lt_ver TYPE STANDARD TABLE OF zdh_doc_ver WITH EMPTY KEY.
+    DATA lt_vis TYPE STANDARD TABLE OF zi_dh_docvisible WITH EMPTY KEY.
+
+    go_env->clear_doubles( ).
+    mo_storage = NEW #( ).
+    zcl_dh_storage_factory=>set_test_double( iv_repo_id = 'CS' io_storage = mo_storage ).
+
+    lt_repo = VALUE #( ( repo_id = 'CS' storage_kind = 'CS' active = abap_true ) ).
+    lt_dtype = VALUE #( ( doctype = 'INVOICE' repo_id = 'CS' conf_default = '1' version_mode = 'M' active = abap_true )
+                        ( doctype = 'NOREPO' repo_id = 'XX' active = abap_true ) ).
+    lt_fld = VALUE #( ( doctype = 'INVOICE' fieldname = 'VENDOR' ftype = 'C' flen = 10 required = abap_true seq = 1 ) ).
+    lt_folder = VALUE #( ( folder_id = c_folder org_id = c_org code = 'F1' ) ).
+    " Aynı içerik (SHA-256 'abc') daha önce yüklenmiş bir belge:
+    lt_doc = VALUE #( ( doc_id = c_old_doc doctype = 'INVOICE' title = 'Old' org_id = c_org status = 'A' cur_ver = 1 ) ).
+    lt_ver = VALUE #( ( doc_id = c_old_doc ver_no = 1 sha256 = c_hash storage_id = 'OLD' ) ).
+    lt_vis = VALUE #( ( docid = c_old_doc uname = sy-uname ) ).
+    go_env->insert_test_data( lt_repo ).
+    go_env->insert_test_data( lt_dtype ).
+    go_env->insert_test_data( lt_fld ).
+    go_env->insert_test_data( lt_folder ).
+    go_env->insert_test_data( lt_doc ).
+    go_env->insert_test_data( lt_ver ).
+    go_env->insert_test_data( lt_vis ).
+  ENDMETHOD.
+
+  METHOD teardown.
+    ROLLBACK ENTITIES.                                 "#EC CI_ROLLBACK
+    zcl_dh_storage_factory=>clear_test_doubles( ).
+  ENDMETHOD.
+
+  METHOD given_scope.
+    DATA lt_scope TYPE STANDARD TABLE OF zi_dh_userscope WITH EMPTY KEY.
+    lt_scope = VALUE #( uname = sy-uname orgid = c_org conflevel = '4'
+                        ( doctype = '*' action = 'RD' ) ( doctype = '*' action = 'CH' ) ( doctype = '*' action = 'DL' ) ).
+    IF iv_with_upload = abap_true.
+      APPEND VALUE #( uname = sy-uname orgid = c_org conflevel = '4' doctype = '*' action = 'UP' ) TO lt_scope.
+    ENDIF.
+    go_env->insert_test_data( lt_scope ).
+  ENDMETHOD.
+
+  METHOD create_doc.
+    MODIFY ENTITIES OF zr_dh_document
+      ENTITY Document
+        CREATE FIELDS ( Doctype Title )
+          WITH VALUE #( ( %cid = 'D' Doctype = iv_doctype Title = 'Test' ) )
+        CREATE BY \_Versions FIELDS ( VerNo FileName Mime Content DupReason )
+          WITH VALUE #( ( %cid_ref = 'D'
+                          %target  = VALUE #( ( %cid = 'V' VerNo = 1 FileName = 'a.pdf' Mime = 'application/pdf'
+                                                Content = iv_content DupReason = iv_reason ) ) ) )
+        CREATE BY \_Index FIELDS ( Fieldname ValueC )
+          WITH VALUE #( ( %cid_ref = 'D' %target = VALUE #( ( %cid = 'I' Fieldname = 'VENDOR' ValueC = iv_vendor ) ) ) )
+        CREATE BY \_Folders FIELDS ( FolderId )
+          WITH VALUE #( ( %cid_ref = 'D' %target = VALUE #( ( %cid = 'F' FolderId = c_folder ) ) ) )
+      MAPPED DATA(ls_mapped)
+      FAILED DATA(ls_failed)
+      REPORTED DATA(ls_reported).
+
+    LOOP AT ls_reported-document INTO DATA(ls_rd) WHERE %msg IS BOUND.
+      APPEND CAST if_t100_message( ls_rd-%msg )->t100key-msgno TO rs-msgnos.
+    ENDLOOP.
+    IF ls_failed IS NOT INITIAL.
+      RETURN.
+    ENDIF.
+
+    COMMIT ENTITIES RESPONSE OF zr_dh_document FAILED DATA(ls_cf) REPORTED DATA(ls_cr).
+    LOOP AT ls_cr-document INTO DATA(ls_d) WHERE %msg IS BOUND.
+      APPEND CAST if_t100_message( ls_d-%msg )->t100key-msgno TO rs-msgnos.
+    ENDLOOP.
+    LOOP AT ls_cr-version INTO DATA(ls_v) WHERE %msg IS BOUND.
+      APPEND CAST if_t100_message( ls_v-%msg )->t100key-msgno TO rs-msgnos.
+    ENDLOOP.
+    LOOP AT ls_cr-indexvalue INTO DATA(ls_i) WHERE %msg IS BOUND.
+      APPEND CAST if_t100_message( ls_i-%msg )->t100key-msgno TO rs-msgnos.
+    ENDLOOP.
+    rs-ok = xsdbool( ls_cf IS INITIAL ).
+    IF rs-ok = abap_true.
+      rs-doc_id = ls_mapped-document[ 1 ]-DocId.
+    ELSE.
+      ROLLBACK ENTITIES.                               "#EC CI_ROLLBACK
+    ENDIF.
+  ENDMETHOD.
+
+  METHOD run_action.
+    DATA ls_failed TYPE RESPONSE FOR FAILED EARLY zr_dh_document.
+    DATA ls_reported TYPE RESPONSE FOR REPORTED EARLY zr_dh_document.
+    CASE iv_action.
+      WHEN 'NEWVER'.
+        MODIFY ENTITIES OF zr_dh_document ENTITY Document
+          EXECUTE uploadNewVersion FROM VALUE #( ( DocId = iv_doc_id
+            %param = VALUE #( FileName = 'b.pdf' Mime = 'application/pdf' Content = 'BEEF' ) ) )
+          FAILED ls_failed REPORTED ls_reported.
+      WHEN 'TRASH'.
+        MODIFY ENTITIES OF zr_dh_document ENTITY Document
+          EXECUTE moveToTrash FROM VALUE #( ( DocId = iv_doc_id ) )
+          FAILED ls_failed REPORTED ls_reported.
+      WHEN 'RESTORE'.
+        MODIFY ENTITIES OF zr_dh_document ENTITY Document
+          EXECUTE restore FROM VALUE #( ( DocId = iv_doc_id ) )
+          FAILED ls_failed REPORTED ls_reported.
+    ENDCASE.
+    LOOP AT ls_reported-document INTO DATA(ls_rd) WHERE %msg IS BOUND.
+      APPEND CAST if_t100_message( ls_rd-%msg )->t100key-msgno TO rs-msgnos.
+    ENDLOOP.
+    IF ls_failed IS NOT INITIAL.
+      ROLLBACK ENTITIES.                               "#EC CI_ROLLBACK
+      RETURN.
+    ENDIF.
+    COMMIT ENTITIES RESPONSE OF zr_dh_document FAILED DATA(ls_cf) REPORTED DATA(ls_cr).
+    LOOP AT ls_cr-document INTO DATA(ls_d) WHERE %msg IS BOUND.
+      APPEND CAST if_t100_message( ls_d-%msg )->t100key-msgno TO rs-msgnos.
+    ENDLOOP.
+    rs-ok = xsdbool( ls_cf IS INITIAL ).
+    rs-doc_id = iv_doc_id.
+  ENDMETHOD.
+
+  METHOD doc_count.
+    SELECT COUNT(*) FROM zdh_doc INTO @rv.
+  ENDMETHOD.
+
+  METHOD create_with_index_folder_ok.
+    given_scope( ).
+    DATA(ls_res) = create_doc( ).
+    cl_abap_unit_assert=>assert_true( act = ls_res-ok msg = concat_lines_of( table = ls_res-msgnos sep = `,` ) ).
+    SELECT SINGLE * FROM zdh_doc WHERE doc_id = @ls_res-doc_id INTO @DATA(ls_doc).
+    cl_abap_unit_assert=>assert_equals( act = ls_doc-status exp = 'A' ).
+    cl_abap_unit_assert=>assert_equals( act = ls_doc-cur_ver exp = 1 ).
+    cl_abap_unit_assert=>assert_equals( act = ls_doc-org_id exp = c_org ).
+    cl_abap_unit_assert=>assert_equals( act = ls_doc-conf_level exp = '1' ).
+    SELECT SINGLE * FROM zdh_doc_ver WHERE doc_id = @ls_res-doc_id INTO @DATA(ls_ver).
+    cl_abap_unit_assert=>assert_equals( act = ls_ver-storage_id exp = 'TEST1' ).
+    cl_abap_unit_assert=>assert_initial( ls_ver-content ).
+    cl_abap_unit_assert=>assert_equals( act = ls_ver-file_size exp = 2 ).
+    cl_abap_unit_assert=>assert_not_initial( ls_ver-sha256 ).
+    SELECT SINGLE value_s FROM zdh_index WHERE doc_id = @ls_res-doc_id AND fieldname = 'VENDOR' INTO @DATA(lv_value_s).
+    cl_abap_unit_assert=>assert_equals( act = lv_value_s exp = 'V1' ).
+    SELECT COUNT(*) FROM zdh_folder_doc WHERE doc_id = @ls_res-doc_id INTO @DATA(lv_links).
+    cl_abap_unit_assert=>assert_equals( act = lv_links exp = 1 ).
+    SELECT COUNT(*) FROM zdh_audit WHERE obj_id = @ls_res-doc_id AND action = 'CREATE' INTO @DATA(lv_audit).
+    cl_abap_unit_assert=>assert_equals( act = lv_audit exp = 1 ).
+  ENDMETHOD.
+
+  METHOD missing_required_index_010.
+    given_scope( ).
+    DATA(ls_res) = create_doc( iv_vendor = `` ).
+    cl_abap_unit_assert=>assert_false( ls_res-ok ).
+    cl_abap_unit_assert=>assert_table_contains( line = `010` table = ls_res-msgnos ).
+  ENDMETHOD.
+
+  METHOD duplicate_without_reason_033.
+    given_scope( ).
+    DATA(ls_res) = create_doc( iv_content = '616263' ).
+    cl_abap_unit_assert=>assert_false( ls_res-ok ).
+    cl_abap_unit_assert=>assert_table_contains( line = `033` table = ls_res-msgnos ).
+  ENDMETHOD.
+
+  METHOD duplicate_with_reason_saved.
+    given_scope( ).
+    DATA(ls_res) = create_doc( iv_content = '616263' iv_reason = `Yeniden taranmış nüsha` ).
+    cl_abap_unit_assert=>assert_true( ls_res-ok ).
+    SELECT SINGLE dup_reason FROM zdh_doc_ver WHERE doc_id = @ls_res-doc_id INTO @DATA(lv_reason).
+    cl_abap_unit_assert=>assert_equals( act = lv_reason exp = `Yeniden taranmış nüsha` ).
+  ENDMETHOD.
+
+  METHOD repo_missing_020_nothing_saved.
+    given_scope( ).
+    DATA(lv_before) = doc_count( ).
+    DATA(ls_res) = create_doc( iv_doctype = 'NOREPO' ).
+    cl_abap_unit_assert=>assert_false( ls_res-ok ).
+    cl_abap_unit_assert=>assert_table_contains( line = `020` table = ls_res-msgnos ).
+    cl_abap_unit_assert=>assert_equals( act = doc_count( ) exp = lv_before ).
+    cl_abap_unit_assert=>assert_equals( act = mo_storage->mv_creates exp = 0 ).
+  ENDMETHOD.
+
+  METHOD new_version_increments_cur_ver.
+    given_scope( ).
+    DATA(ls_res) = create_doc( ).
+    DATA(ls_act) = run_action( iv_doc_id = ls_res-doc_id iv_action = 'NEWVER' ).
+    cl_abap_unit_assert=>assert_true( act = ls_act-ok msg = concat_lines_of( table = ls_act-msgnos sep = `,` ) ).
+    SELECT SINGLE cur_ver FROM zdh_doc WHERE doc_id = @ls_res-doc_id INTO @DATA(lv_cur).
+    cl_abap_unit_assert=>assert_equals( act = lv_cur exp = 2 ).
+    SELECT COUNT(*) FROM zdh_doc_ver WHERE doc_id = @ls_res-doc_id INTO @DATA(lv_versions).
+    cl_abap_unit_assert=>assert_equals( act = lv_versions exp = 2 ).
+    cl_abap_unit_assert=>assert_equals( act = mo_storage->mv_creates exp = 2 ).
+  ENDMETHOD.
+
+  METHOD trash_then_restore.
+    given_scope( ).
+    DATA(ls_res) = create_doc( ).
+    cl_abap_unit_assert=>assert_true( run_action( iv_doc_id = ls_res-doc_id iv_action = 'TRASH' )-ok ).
+    SELECT SINGLE status, trashed_at FROM zdh_doc WHERE doc_id = @ls_res-doc_id INTO @DATA(ls_trashed).
+    cl_abap_unit_assert=>assert_equals( act = ls_trashed-status exp = 'T' ).
+    cl_abap_unit_assert=>assert_not_initial( ls_trashed-trashed_at ).
+    cl_abap_unit_assert=>assert_true( run_action( iv_doc_id = ls_res-doc_id iv_action = 'RESTORE' )-ok ).
+    SELECT SINGLE status FROM zdh_doc WHERE doc_id = @ls_res-doc_id INTO @DATA(lv_status).
+    cl_abap_unit_assert=>assert_equals( act = lv_status exp = 'A' ).
+  ENDMETHOD.
+
+  METHOD restore_active_doc_fails_050.
+    given_scope( ).
+    DATA(ls_res) = create_doc( ).
+    DATA(ls_act) = run_action( iv_doc_id = ls_res-doc_id iv_action = 'RESTORE' ).
+    cl_abap_unit_assert=>assert_false( ls_act-ok ).
+    cl_abap_unit_assert=>assert_table_contains( line = `050` table = ls_act-msgnos ).
+  ENDMETHOD.
+
+  METHOD no_up_permission_fails_040.
+    given_scope( iv_with_upload = abap_false ).
+    DATA(ls_res) = create_doc( ).
+    cl_abap_unit_assert=>assert_false( ls_res-ok ).
+    cl_abap_unit_assert=>assert_table_contains( line = `040` table = ls_res-msgnos ).
+  ENDMETHOD.
+ENDCLASS.

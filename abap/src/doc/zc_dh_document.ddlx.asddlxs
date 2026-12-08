@@ -1,0 +1,48 @@
+@Metadata.layer: #CORE
+@UI: {
+  headerInfo: { typeName: 'Document', typeNamePlural: 'Documents',
+                title: { type: #STANDARD, value: 'Title' },
+                description: { type: #STANDARD, value: 'DocTypeText' } },
+  presentationVariant: [{ sortOrder: [{ by: 'ChangedAt', direction: #DESC }] }]
+}
+annotate entity ZC_DH_Document with
+{
+  @UI.facet: [
+    { id: 'General',  purpose: #STANDARD, type: #IDENTIFICATION_REFERENCE, label: 'General', position: 10 },
+    { id: 'Index',    purpose: #STANDARD, type: #LINEITEM_REFERENCE, label: 'Index',    position: 20, targetElement: '_Index' },
+    { id: 'Versions', purpose: #STANDARD, type: #LINEITEM_REFERENCE, label: 'Versions', position: 30, targetElement: '_Versions' },
+    { id: 'Folders',  purpose: #STANDARD, type: #LINEITEM_REFERENCE, label: 'Folders',  position: 40, targetElement: '_Folders' }
+  ]
+  @UI.hidden: true
+  DocId;
+
+  @UI: { lineItem: [{ position: 20 }], selectionField: [{ position: 10 }], identification: [{ position: 20 }] }
+  Doctype;
+
+  @UI: { lineItem: [{ position: 10 }], identification: [{ position: 10 }] }
+  Title;
+
+  @UI: { lineItem: [{ position: 30 }], selectionField: [{ position: 20 }], identification: [{ position: 30 }] }
+  OrgId;
+
+  @UI: { identification: [{ position: 40 }] }
+  ConfLevel;
+
+  @UI: { lineItem: [{ position: 40 },
+                    { type: #FOR_ACTION, dataAction: 'moveToTrash', label: 'Move to Recycle Bin' },
+                    { type: #FOR_ACTION, dataAction: 'restore', label: 'Restore' }],
+         selectionField: [{ position: 30 }],
+         identification: [{ position: 50 },
+                          { type: #FOR_ACTION, dataAction: 'moveToTrash', label: 'Move to Recycle Bin' },
+                          { type: #FOR_ACTION, dataAction: 'restore', label: 'Restore' }] }
+  Status;
+
+  @UI: { lineItem: [{ position: 50 }], identification: [{ position: 60 }] }
+  CurVer;
+
+  @UI: { lineItem: [{ position: 60 }] }
+  ChangedAt;
+
+  @UI.hidden: true
+  LocalLastChanged;
+}

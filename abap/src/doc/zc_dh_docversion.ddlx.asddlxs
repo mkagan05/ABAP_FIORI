@@ -1,0 +1,23 @@
+@Metadata.layer: #CORE
+@UI.headerInfo: { typeName: 'Version', typeNamePlural: 'Versions', title: { value: 'FileName' } }
+annotate entity ZC_DH_DocVersion with
+{
+  @UI.hidden: true
+  DocId;
+  @UI.lineItem: [{ position: 10 }]
+  VerNo;
+  @UI.lineItem: [{ position: 20 }]
+  FileName;
+  @UI.lineItem: [{ position: 30 }]
+  FileSize;
+  @UI.lineItem: [{ position: 40 }]
+  UploadedBy;
+  @UI.lineItem: [{ position: 50 }]
+  UploadedAt;
+  @UI.lineItem: [{ position: 60 }]
+  DupReason;
+  @UI.hidden: true
+  Content;
+  @UI.hidden: true
+  StorageId;
+}

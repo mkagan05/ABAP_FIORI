@@ -1,0 +1,6 @@
+@EndUserText.label: 'DocHub document folder access'
+@MappingRole: true
+define role ZC_DH_DOCFOLDER {
+  grant select on ZC_DH_DocFolder
+    where _Document._Visible.Uname = aspect user;
+}

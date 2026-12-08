@@ -101,7 +101,9 @@
     },
     "character_field_literal_blanks": false,
     "check_abstract": {
-      "exclude": [],
+      "exclude": [
+        "zbp_.*\\.clas\\.abap$"
+      ],
       "severity": "Error"
     },
     "check_comments": false,
@@ -393,7 +395,7 @@
         "PACKAGE"
       ],
       "ignorePatterns": [],
-      "clas": "^ZC(L|X)_DH(_|$)",
+      "clas": "^(ZC(L|X)_DH(_|$)|ZBP_(R|C)_DH_)",
       "intf": "^ZIF_DH_",
       "tabl": "^ZDH_",
       "dtel": "^ZDH_",
@@ -402,7 +404,12 @@
       "ddls": "^Z(I|C|R|A)_DH_",
       "devc": "^ZDOCHUB",
       "suso": "^ZDH_",
-      "prog": "^ZDH_"
+      "prog": "^ZDH_",
+      "bdef": "^Z(R|C)_DH_",
+      "dcls": "^Z(R|C|I)_DH_",
+      "ddlx": "^Z(R|C)_DH_",
+      "srvd": "^ZUI_DH_",
+      "srvb": "^ZUI_DH_"
     },
     "obsolete_statement": false,
     "omit_parameter_name": false,

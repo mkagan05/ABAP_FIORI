@@ -179,10 +179,28 @@ def ddls_xml(name, text, source_type="W"):
     return f"{name.lower()}.ddls.xml", _wrap("LCL_OBJECT_DDLS", body)
 
 
-def dcls_xml(name):
+def dcls_xml(name, text=""):
     """DCL kaynağı ayrı dosyadadır (<name>.dcls.asdcls)."""
-    body = "   <DCLS>\n" + _el("DCLNAME", name.upper(), 4) + "   </DCLS>\n"
+    body = "   <DCLS>\n" + _el("DCLNAME", name.upper(), 4) + _el("DDLANGUAGE", "E", 4)
+    body += _el("DDTEXT", text, 4) + "   </DCLS>\n"
     return f"{name.lower()}.dcls.xml", _wrap("LCL_OBJECT_DCLS", body)
+
+
+def _aff_meta(tag, name, objtype, text):
+    """BDEF/DDLX/SRVD gibi ADT nesnelerinin ortak başlığı."""
+    return (f"   <{tag}>\n" + _el("NAME", name.upper(), 4) + _el("TYPE", objtype, 4)
+            + _el("DESCRIPTION", text, 4) + _el("DESCRIPTION_TEXT_LIMIT", "60", 4)
+            + _el("LANGUAGE", "EN", 4) + f"   </{tag}>\n")
+
+
+def bdef_xml(name, text):
+    """Davranış tanımı; kaynak <name>.bdef.asbdef."""
+    return f"{name.lower()}.bdef.xml", _wrap("LCL_OBJECT_BDEF", _aff_meta("BDEF", name, "BDEF/BDO", text))
+
+
+def ddlx_xml(name, text):
+    """Metadata uzantısı; kaynak <name>.ddlx.asddlxs."""
+    return f"{name.lower()}.ddlx.xml", _wrap("LCL_OBJECT_DDLX", _aff_meta("DDLX", name, "DDLX/EX", text))
 
 
 def suso(name, text, fields, actvts, oclss="AAAB"):

@@ -1,0 +1,19 @@
+@Metadata.layer: #CORE
+@UI.headerInfo: { typeName: 'Index Value', typeNamePlural: 'Index Values', title: { value: 'Fieldname' } }
+annotate entity ZC_DH_DocIndex with
+{
+  @UI.hidden: true
+  DocId;
+  @UI.lineItem: [{ position: 10 }]
+  Fieldname;
+  @UI.lineItem: [{ position: 20 }]
+  ValueC;
+  @UI.hidden: true
+  ValueS;
+  @UI.hidden: true
+  ValueN;
+  @UI.hidden: true
+  ValueD;
+  @UI.hidden: true
+  Doctype;
+}

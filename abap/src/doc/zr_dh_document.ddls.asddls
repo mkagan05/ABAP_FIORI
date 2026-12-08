@@ -1,0 +1,39 @@
+@AccessControl.authorizationCheck: #NOT_REQUIRED
+@EndUserText.label: 'DocHub document'
+define root view entity ZR_DH_Document
+  as select from zdh_doc
+  composition [0..*] of ZR_DH_DocVersion  as _Versions
+  composition [0..*] of ZR_DH_DocIndex    as _Index
+  composition [0..*] of ZR_DH_DocFolder   as _Folders
+  composition [0..*] of ZR_DH_DocObject   as _Objects
+  association [0..*] to ZI_DH_DocVisible  as _Visible     on $projection.DocId = _Visible.DocId
+  association [0..1] to ZI_DH_DocTypeText as _DocTypeText on $projection.Doctype = _DocTypeText.Doctype
+  association [0..1] to ZI_DH_OrgText     as _OrgText     on $projection.OrgId = _OrgText.OrgId
+{
+  key doc_id             as DocId,
+      doctype            as Doctype,
+      title              as Title,
+      org_id             as OrgId,
+      conf_level         as ConfLevel,
+      status             as Status,
+      cur_ver            as CurVer,
+      trashed_at         as TrashedAt,
+      @Semantics.user.createdBy: true
+      created_by         as CreatedBy,
+      @Semantics.systemDateTime.createdAt: true
+      created_at         as CreatedAt,
+      @Semantics.user.localInstanceLastChangedBy: true
+      changed_by         as ChangedBy,
+      @Semantics.systemDateTime.lastChangedAt: true
+      changed_at         as ChangedAt,
+      @Semantics.systemDateTime.localInstanceLastChangedAt: true
+      local_last_changed as LocalLastChanged,
+      last_changed       as LastChanged,
+      _Versions,
+      _Index,
+      _Folders,
+      _Objects,
+      _Visible,
+      _DocTypeText,
+      _OrgText
+}

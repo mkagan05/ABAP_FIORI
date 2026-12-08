@@ -1,0 +1,45 @@
+projection;
+strict ( 2 );
+
+define behavior for ZC_DH_Document alias Document
+{
+  use create;
+  use update;
+
+  use action uploadNewVersion;
+  use action moveToTrash;
+  use action restore;
+  use function checkDuplicate;
+
+  use association _Versions { create; }
+  use association _Index { create; }
+  use association _Folders { create; }
+  use association _Objects { create; }
+}
+
+define behavior for ZC_DH_DocVersion alias Version
+{
+  use association _Document;
+}
+
+define behavior for ZC_DH_DocIndex alias IndexValue
+{
+  use update;
+  use delete;
+
+  use association _Document;
+}
+
+define behavior for ZC_DH_DocFolder alias DocFolder
+{
+  use delete;
+
+  use association _Document;
+}
+
+define behavior for ZC_DH_DocObject alias DocObject
+{
+  use delete;
+
+  use association _Document;
+}
