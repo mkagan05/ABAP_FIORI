@@ -14,6 +14,11 @@ CLASS zcl_dh_file_rules DEFINITION PUBLIC FINAL CREATE PRIVATE.
     CLASS-METHODS extension
       IMPORTING iv_file_name TYPE string
       RETURNING VALUE(rv)    TYPE string.
+    "! İçeriğin sunulacağı MIME türü, yalnız uzantıdan (istemcinin bildirdiği tür kullanılmaz: XSS).
+    "! Bilinmeyen uzantı application/octet-stream olur; tarayıcı onu çalıştırmaz, indirir.
+    CLASS-METHODS mime_for
+      IMPORTING iv_file_name TYPE string
+      RETURNING VALUE(rv)    TYPE string.
 ENDCLASS.
 
 
@@ -57,6 +62,19 @@ CLASS zcl_dh_file_rules IMPLEMENTATION.
       RETURN.
     ENDIF.
     rv = to_lower( substring( val = iv_file_name off = lv_pos + 1 ) ).
+  ENDMETHOD.
+
+
+  METHOD mime_for.
+    rv = SWITCH #( extension( iv_file_name )
+                   WHEN `pdf`  THEN `application/pdf`
+                   WHEN `tif` OR `tiff` THEN `image/tiff`
+                   WHEN `jpg` OR `jpeg` THEN `image/jpeg`
+                   WHEN `png`  THEN `image/png`
+                   WHEN `docx` THEN `application/vnd.openxmlformats-officedocument.wordprocessingml.document`
+                   WHEN `xlsx` THEN `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`
+                   WHEN `dwg`  THEN `image/vnd.dwg`
+                   ELSE `application/octet-stream` ).
   ENDMETHOD.
 
 ENDCLASS.

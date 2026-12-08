@@ -16,6 +16,9 @@ CLASS ltcl_file_rules DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HAR
     METHODS at_limit_allowed FOR TESTING RAISING zcx_dh.
     METHODS sha256_known_value FOR TESTING.
     METHODS extension_lowercase FOR TESTING.
+    "! Güvenlik (XSS): MIME türü istemciden alınmaz, uzantıdan sunucuda belirlenir.
+    METHODS mime_from_known_extension FOR TESTING.
+    METHODS unknown_ext_is_octet_stream FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_file_rules IMPLEMENTATION.
@@ -75,5 +78,21 @@ CLASS ltcl_file_rules IMPLEMENTATION.
 
   METHOD extension_lowercase.
     cl_abap_unit_assert=>assert_equals( act = zcl_dh_file_rules=>extension( `Scan.TIFF` ) exp = `tiff` ).
+  ENDMETHOD.
+
+  METHOD mime_from_known_extension.
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_file_rules=>mime_for( `RAPOR.PDF` ) exp = `application/pdf` ).
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_file_rules=>mime_for( `scan.tif` ) exp = `image/tiff` ).
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_file_rules=>mime_for( `foto.JPEG` ) exp = `image/jpeg` ).
+    cl_abap_unit_assert=>assert_equals(
+      act = zcl_dh_file_rules=>mime_for( `tablo.xlsx` )
+      exp = `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet` ).
+  ENDMETHOD.
+
+  METHOD unknown_ext_is_octet_stream.
+    " Yönetici uzantı listesine html/svg eklese bile tarayıcıda çalıştırılabilir tür dönmez.
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_file_rules=>mime_for( `x.html` ) exp = `application/octet-stream` ).
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_file_rules=>mime_for( `x.svg` ) exp = `application/octet-stream` ).
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_file_rules=>mime_for( `noext` ) exp = `application/octet-stream` ).
   ENDMETHOD.
 ENDCLASS.

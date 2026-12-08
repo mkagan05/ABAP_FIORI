@@ -71,7 +71,6 @@ CLASS zcl_dh_search DEFINITION PUBLIC FINAL CREATE PUBLIC.
     DATA mt_folder_range TYPE RANGE OF zdh_uuid.
     DATA mt_doc_range TYPE RANGE OF zdh_uuid.
     DATA mv_pattern_norm TYPE string.
-    DATA mv_pattern_plain TYPE string.
     "! İndeks filtreleri hiçbir belgeyle eşleşmedi: sorgu yapılmadan boş sonuç.
     DATA mv_empty TYPE abap_bool.
     METHODS collect_subfolders.
@@ -100,7 +99,6 @@ CLASS zcl_dh_search IMPLEMENTATION.
     DATA(lv_search) = condense( is_request-search ).
     IF lv_search IS NOT INITIAL.
       mv_pattern_norm  = like_pattern( zcl_dh_index_validator=>normalize_for_search( lv_search ) ).
-      mv_pattern_plain = like_pattern( to_upper( lv_search ) ).
     ENDIF.
     IF is_request-index_filters IS NOT INITIAL.
       resolve_index_filters( ).
@@ -117,8 +115,7 @@ CLASS zcl_dh_search IMPLEMENTATION.
     ENDIF.
     IF mv_pattern_norm IS NOT INITIAL.
       rv_where = rv_where
-        && ` AND ( upper( d~title ) LIKE @mv_pattern_plain ESCAPE '#'`
-        && ` OR upper( d~title ) LIKE @mv_pattern_norm ESCAPE '#'`
+        && ` AND ( d~title_s LIKE @mv_pattern_norm ESCAPE '#'`
         && ` OR d~doc_id IN ( SELECT si~doc_id FROM zdh_index AS si`
         && ` INNER JOIN zdh_doc AS sd ON sd~doc_id = si~doc_id`
         && ` INNER JOIN zdh_dtfld AS sf ON sf~doctype = sd~doctype AND sf~fieldname = si~fieldname`

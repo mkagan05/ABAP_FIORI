@@ -12,10 +12,12 @@ etag master LocalLastChanged
   update;
 
   field ( numbering : managed, readonly ) DocId;
-  field ( readonly ) Status, CurVer, TrashedAt, CreatedBy, CreatedAt, ChangedBy, ChangedAt,
+  field ( readonly ) TitleSearch, Status, CurVer, TrashedAt, CreatedBy, CreatedAt, ChangedBy, ChangedAt,
                      LocalLastChanged, LastChanged;
   field ( mandatory : create, readonly : update ) Doctype;
   field ( mandatory ) Title;
+  // Birim ve gizlilik yalnız oluştururken (setDefaults); sonradan değişirse görünürlük kayar.
+  field ( readonly : update ) OrgId, ConfLevel;
 
   association _Versions { create; }
   association _Index { create; }
@@ -28,6 +30,7 @@ etag master LocalLastChanged
   static function checkDuplicate parameter ZA_DH_DupCheck result [0..*] ZA_DH_DupHit;
 
   determination setDefaults on modify { create; }
+  determination setTitleSearch on modify { create; field Title; }
   validation validateRepo on save { create; }
   validation validateAuth on save { create; }
   validation validateIndex on save { create; }
@@ -37,6 +40,7 @@ etag master LocalLastChanged
       DocId            = doc_id;
       Doctype          = doctype;
       Title            = title;
+      TitleSearch      = title_s;
       OrgId            = org_id;
       ConfLevel        = conf_level;
       Status           = status;
@@ -67,6 +71,7 @@ etag dependent by _Document
 
   determination setHash on modify { create; }
   validation validateFile on save { create; }
+  validation validateVerNo on save { create; }
   validation validateDuplicate on save { create; }
 }
 

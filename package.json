@@ -2,7 +2,7 @@
   "name": "dochub",
   "private": true,
   "scripts": {
-    "lint:abap": "abaplint && node scripts/check-audit-insert-only.mjs"
+    "lint:abap": "abaplint && node scripts/check-audit-insert-only.mjs && node scripts/check-draft-etag.mjs && node scripts/check-dcl.mjs"
   },
   "devDependencies": {
     "@abaplint/cli": "^2.120.137"

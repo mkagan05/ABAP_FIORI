@@ -17,7 +17,7 @@ CLASS ltcl_folder IMPLEMENTATION.
   METHOD class_setup.
     go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #(
       ( 'ZDH_FOLDER' ) ( 'ZDH_FOLDER_ACL' ) ( 'ZDH_FOLDERT' ) ( 'ZDH_FOLDER_DOC' ) ( 'ZDH_FOLDER_EFF' )
-      ( 'ZDH_ROLE' ) ( 'ZDH_USER_ROLE' ) ) ).
+      ( 'ZDH_ROLE' ) ( 'ZDH_USER_ROLE' ) ( 'ZDH_AUDIT' ) ) ).
   ENDMETHOD.
 
   METHOD class_teardown.
@@ -80,5 +80,10 @@ CLASS ltcl_folder IMPLEMENTATION.
       WHERE folder_id = @lv_new AND principal_kind = 'R' AND principal = 'CLERK'
       INTO @DATA(lv_blocked).
     cl_abap_unit_assert=>assert_equals( act = lv_blocked exp = abap_true ).
+    " Erişim kuralı değişikliği denetlenir (kim, hangi klasöre, hangi kural).
+    SELECT COUNT(*) FROM zdh_audit
+      WHERE obj_type = 'CFG' AND action = 'CREATE' AND obj_id = @lv_new AND detail LIKE 'FolderAcl %'
+      INTO @DATA(lv_acl_logs).
+    cl_abap_unit_assert=>assert_equals( act = lv_acl_logs exp = 1 ).
   ENDMETHOD.
 ENDCLASS.

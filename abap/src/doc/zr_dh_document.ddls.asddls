@@ -13,6 +13,7 @@ define root view entity ZR_DH_Document
   key doc_id             as DocId,
       doctype            as Doctype,
       title              as Title,
+      title_s            as TitleSearch,
       org_id             as OrgId,
       conf_level         as ConfLevel,
       status             as Status,

@@ -24,6 +24,7 @@ CLASS ltcl_search DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLES
     METHODS no_role_returns_empty FOR TESTING.
     METHODS facet_counts_exclude_invisible FOR TESTING.
     METHODS search_turkish_case FOR TESTING.
+    METHODS title_search_turkish_i FOR TESTING.
     METHODS index_filter_bt_numeric FOR TESTING.
     METHODS index_filter_injection_quoted FOR TESTING.
     METHODS trashed_excluded_by_default FOR TESTING.
@@ -57,6 +58,7 @@ CLASS ltcl_search IMPLEMENTATION.
 
   METHOD given_doc.
     DATA(lt_doc) = VALUE tt_doc( ( doc_id = id( iv_n ) doctype = 'INVOICE' title = iv_title
+                                   title_s = zcl_dh_index_validator=>normalize_for_search( iv_title )
                                    status = iv_status cur_ver = 1 ) ).
     go_env->insert_test_data( lt_doc ).
     IF iv_visible = abap_true.
@@ -100,6 +102,16 @@ CLASS ltcl_search IMPLEMENTATION.
     given_doc( 2 ).
     given_index( iv_n = 2 iv_field = 'CITY' iv_value = `Ankara` ).
     DATA(lt_hits) = search( VALUE #( search = `istanbul` ) ).
+    cl_abap_unit_assert=>assert_equals( act = lines( lt_hits ) exp = 1 ).
+    cl_abap_unit_assert=>assert_equals( act = lt_hits[ 1 ]-doc_id exp = id( 1 ) ).
+  ENDMETHOD.
+
+  METHOD title_search_turkish_i.
+    " Başlık veritabanının upper( ) işleviyle değil, indeksle aynı Türkçe kurala göre aranır:
+    " küçük 'istanbul' başlığı 'İstanbul' aramasıyla bulunmalı.
+    given_doc( iv_n = 1 iv_title = `istanbul ofisi kira sözleşmesi` ).
+    given_doc( iv_n = 2 iv_title = `Ankara` ).
+    DATA(lt_hits) = search( VALUE #( search = `İstanbul` ) ).
     cl_abap_unit_assert=>assert_equals( act = lines( lt_hits ) exp = 1 ).
     cl_abap_unit_assert=>assert_equals( act = lt_hits[ 1 ]-doc_id exp = id( 1 ) ).
   ENDMETHOD.

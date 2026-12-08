@@ -4,8 +4,9 @@ with draft;
 
 define behavior for ZR_DH_DocType alias DocType
 persistent table zdh_dtype
+with additional save
 draft table zdh_dtype_d
-lock master total etag LocalLastChanged
+lock master total etag LastChanged
 authorization master ( global )
 etag master LocalLastChanged
 {
@@ -43,6 +44,7 @@ etag master LocalLastChanged
 
 define behavior for ZR_DH_DocTypeField alias DocTypeField
 persistent table zdh_dtfld
+with additional save
 draft table zdh_dtfld_d
 lock dependent by _DocType
 authorization dependent by _DocType
@@ -72,6 +74,7 @@ etag dependent by _DocType
 
 define behavior for ZR_DH_DocTypeDupKey alias DocTypeDupKey
 persistent table zdh_dupkey
+with additional save
 draft table zdh_dupkey_d
 lock dependent by _DocType
 authorization dependent by _DocType
@@ -92,6 +95,7 @@ etag dependent by _DocType
 
 define behavior for ZR_DH_DocTypeTx alias DocTypeTx
 persistent table zdh_dtypet
+with additional save
 draft table zdh_dtypet_d
 lock dependent by _DocType
 authorization dependent by _DocType
@@ -114,6 +118,7 @@ etag dependent by _DocType
 
 define behavior for ZR_DH_DocTypeFieldTx alias DocTypeFieldTx
 persistent table zdh_dtfldt
+with additional save
 draft table zdh_dtfldt_d
 lock dependent by _DocType
 authorization dependent by _DocType

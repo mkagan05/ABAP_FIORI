@@ -30,3 +30,42 @@ CLASS lhc_config IMPLEMENTATION.
 
 
 ENDCLASS.
+
+CLASS lsc_config DEFINITION INHERITING FROM cl_abap_behavior_saver.
+  PROTECTED SECTION.
+    METHODS save_modified REDEFINITION.
+  PRIVATE SECTION.
+    METHODS audit_config
+      IMPORTING create TYPE REQUEST FOR CHANGE ZR_DH_Config
+                update TYPE REQUEST FOR CHANGE ZR_DH_Config
+                delete TYPE REQUEST FOR DELETE ZR_DH_Config.
+ENDCLASS.
+
+CLASS lsc_config IMPLEMENTATION.
+
+  METHOD save_modified.
+    " Yönetim değişiklikleri denetim günlüğüne (spec: değişiklik izi).
+    audit_config( create = create update = update delete = delete ).
+  ENDMETHOD.
+
+  METHOD audit_config.
+    DATA lv_fields TYPE string.
+    LOOP AT create-config INTO DATA(ls_new).
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
+                         iv_action   = 'CREATE' iv_detail = |Config { ls_new-ConfKey }| ).
+    ENDLOOP.
+    LOOP AT update-config INTO DATA(ls_upd).
+      CLEAR lv_fields.
+      IF ls_upd-%control-ConfValue = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` ConfValue`.
+      ENDIF.
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
+                         iv_action   = 'UPDATE' iv_detail = |Config { ls_upd-ConfKey }:{ lv_fields }| ).
+    ENDLOOP.
+    LOOP AT delete-config INTO DATA(ls_del).
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
+                         iv_action   = 'DELETE' iv_detail = |Config { ls_del-ConfKey }| ).
+    ENDLOOP.
+  ENDMETHOD.
+
+ENDCLASS.

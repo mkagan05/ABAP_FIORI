@@ -18,6 +18,7 @@ MESSAGES = [
     ("031", "Same index key already exists: &1", "Aynı indeks anahtarı zaten var: &1", "Такой же ключ индекса уже существует: &1"),
     ("032", "A similar document exists that you cannot access", "Erişiminiz olmayan benzer bir belge var", "Существует похожий документ, к которому у вас нет доступа"),
     ("033", "A reason is required to save a duplicate", "Mükerrer kayıt için gerekçe zorunlu", "Для сохранения дубликата требуется обоснование"),
+    ("034", "Version number must be &1", "Sürüm numarası &1 olmalı", "Номер версии должен быть &1"),
     ("040", "You are not authorized for this action", "Bu işlem için yetkiniz yok", "У вас нет полномочий для этого действия"),
     ("041", "Folder is not empty", "Klasör boş değil", "Папка не пуста"),
     ("042", "Cycle in organization tree at &1", "Organizasyon ağacında döngü: &1", "Цикл в оргструктуре: &1"),

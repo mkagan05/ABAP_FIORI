@@ -43,6 +43,8 @@ CLASS ltcl_document DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARML
                 iv_vendor  TYPE string DEFAULT `V1`
                 iv_content TYPE xstring DEFAULT 'CAFE'
                 iv_reason  TYPE string OPTIONAL
+                iv_mime    TYPE string DEFAULT `application/pdf`
+                iv_ver_no  TYPE i DEFAULT 1
       RETURNING VALUE(rs)  TYPE ty_result.
     METHODS run_action
       IMPORTING iv_doc_id TYPE zdh_uuid
@@ -58,6 +60,11 @@ CLASS ltcl_document DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARML
     METHODS trash_then_restore FOR TESTING.
     METHODS restore_active_doc_fails_050 FOR TESTING.
     METHODS no_up_permission_fails_040 FOR TESTING.
+    METHODS client_mime_is_ignored FOR TESTING.
+    METHODS org_and_conf_fixed_on_update FOR TESTING.
+    METHODS version_by_assoc_unauthorized FOR TESTING.
+    METHODS wrong_first_ver_no_fails_034 FOR TESTING.
+    METHODS dup_reason_and_title_audited FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_document IMPLEMENTATION.
@@ -125,7 +132,7 @@ CLASS ltcl_document IMPLEMENTATION.
           WITH VALUE #( ( %cid = 'D' Doctype = iv_doctype Title = 'Test' ) )
         CREATE BY \_Versions FIELDS ( VerNo FileName Mime Content DupReason )
           WITH VALUE #( ( %cid_ref = 'D'
-                          %target  = VALUE #( ( %cid = 'V' VerNo = 1 FileName = 'a.pdf' Mime = 'application/pdf'
+                          %target  = VALUE #( ( %cid = 'V' VerNo = iv_ver_no FileName = 'a.pdf' Mime = iv_mime
                                                 Content = iv_content DupReason = iv_reason ) ) ) )
         CREATE BY \_Index FIELDS ( Fieldname ValueC )
           WITH VALUE #( ( %cid_ref = 'D' %target = VALUE #( ( %cid = 'I' Fieldname = 'VENDOR' ValueC = iv_vendor ) ) ) )
@@ -288,5 +295,69 @@ CLASS ltcl_document IMPLEMENTATION.
     DATA(ls_res) = create_doc( ).
     cl_abap_unit_assert=>assert_false( ls_res-ok ).
     cl_abap_unit_assert=>assert_table_contains( line = `040` table = ls_res-msgnos ).
+  ENDMETHOD.
+
+  METHOD client_mime_is_ignored.
+    " Saklı XSS: istemcinin bildirdiği MIME değil, uzantıdan türetilen tip saklanır.
+    given_scope( ).
+    DATA(ls_res) = create_doc( iv_mime = `text/html` ).
+    cl_abap_unit_assert=>assert_true( ls_res-ok ).
+    SELECT SINGLE mime FROM zdh_doc_ver WHERE doc_id = @ls_res-doc_id INTO @DATA(lv_mime).
+    cl_abap_unit_assert=>assert_equals( act = lv_mime exp = `application/pdf` ).
+  ENDMETHOD.
+
+  METHOD org_and_conf_fixed_on_update.
+    " Birim ve gizlilik düzeyi yalnız oluştururken belirlenir; değişiklik yetkisi
+    " olan kullanıcı belgeyi başka birime/düzeye taşıyamaz.
+    CONSTANTS c_other_org TYPE zdh_uuid VALUE '000000000000000000000000000000A2'.
+    given_scope( ).
+    DATA(ls_res) = create_doc( ).
+    MODIFY ENTITIES OF zr_dh_document ENTITY Document
+      UPDATE FIELDS ( OrgId ConfLevel )
+      WITH VALUE #( ( DocId = ls_res-doc_id OrgId = c_other_org ConfLevel = '0' ) )
+      FAILED DATA(ls_failed).
+    IF ls_failed IS INITIAL.
+      COMMIT ENTITIES.
+    ELSE.
+      ROLLBACK ENTITIES.                               "#EC CI_ROLLBACK
+    ENDIF.
+    SELECT SINGLE org_id, conf_level FROM zdh_doc WHERE doc_id = @ls_res-doc_id INTO @DATA(ls_doc).
+    cl_abap_unit_assert=>assert_equals( act = ls_doc-org_id exp = c_org ).
+    cl_abap_unit_assert=>assert_equals( act = ls_doc-conf_level exp = '1' ).
+  ENDMETHOD.
+
+  METHOD version_by_assoc_unauthorized.
+    " Var olan belgeye sürüm yalnız uploadNewVersion ile eklenir (CurVer ile uyumlu).
+    given_scope( ).
+    DATA(ls_res) = create_doc( ).
+    MODIFY ENTITIES OF zr_dh_document ENTITY Document
+      CREATE BY \_Versions FIELDS ( VerNo FileName Content )
+      WITH VALUE #( ( DocId = ls_res-doc_id
+                      %target = VALUE #( ( %cid = 'X' VerNo = 5 FileName = 'x.pdf' Content = 'BEEF' ) ) ) )
+      FAILED DATA(ls_failed).
+    cl_abap_unit_assert=>assert_not_initial( ls_failed ).
+    ROLLBACK ENTITIES.                                 "#EC CI_ROLLBACK
+    SELECT COUNT(*) FROM zdh_doc_ver WHERE doc_id = @ls_res-doc_id INTO @DATA(lv_versions).
+    cl_abap_unit_assert=>assert_equals( act = lv_versions exp = 1 ).
+  ENDMETHOD.
+
+  METHOD wrong_first_ver_no_fails_034.
+    given_scope( ).
+    DATA(ls_res) = create_doc( iv_ver_no = 7 ).
+    cl_abap_unit_assert=>assert_false( ls_res-ok ).
+    cl_abap_unit_assert=>assert_table_contains( line = `034` table = ls_res-msgnos ).
+  ENDMETHOD.
+
+  METHOD dup_reason_and_title_audited.
+    given_scope( ).
+    DATA(ls_res) = create_doc( iv_content = '616263' iv_reason = `Yeniden taranmış nüsha` ).
+    cl_abap_unit_assert=>assert_true( ls_res-ok ).
+    SELECT SINGLE detail FROM zdh_audit WHERE obj_id = @ls_res-doc_id AND action = 'CREATE' INTO @DATA(lv_detail).
+    cl_abap_unit_assert=>assert_char_cp( act = lv_detail exp = `*Yeniden taranmış nüsha*` ).
+    MODIFY ENTITIES OF zr_dh_document ENTITY Document
+      UPDATE FIELDS ( Title ) WITH VALUE #( ( DocId = ls_res-doc_id Title = 'Yeni başlık' ) ).
+    COMMIT ENTITIES.
+    SELECT COUNT(*) FROM zdh_audit WHERE obj_id = @ls_res-doc_id AND action = 'UPDATE' INTO @DATA(lv_updates).
+    cl_abap_unit_assert=>assert_equals( act = lv_updates exp = 1 ).
   ENDMETHOD.
 ENDCLASS.

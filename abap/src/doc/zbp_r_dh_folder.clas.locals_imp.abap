@@ -116,8 +116,11 @@ CLASS lsc_folder IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD save_folder.
+    DATA lv_fields TYPE string.
     LOOP AT create-folder INTO DATA(ls_new).
       INSERT zdh_folder FROM @( VALUE zdh_folder( folder_id = ls_new-FolderId parent_id = ls_new-ParentId tpl_id = ls_new-TplId org_id = ls_new-OrgId code = ls_new-Code ) ).
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_new-FolderId
+                         iv_action   = 'CREATE' iv_detail = |Folder { ls_new-FolderId }| ).
     ENDLOOP.
     LOOP AT update-folder INTO DATA(ls_upd).
       SELECT SINGLE * FROM zdh_folder WHERE folder_id = @ls_upd-FolderId INTO @DATA(ls_row).
@@ -134,17 +137,37 @@ CLASS lsc_folder IMPLEMENTATION.
         ls_row-code = ls_upd-Code.
       ENDIF.
       UPDATE zdh_folder FROM @ls_row.
+      CLEAR lv_fields.
+      IF ls_upd-%control-ParentId = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` ParentId`.
+      ENDIF.
+      IF ls_upd-%control-TplId = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` TplId`.
+      ENDIF.
+      IF ls_upd-%control-OrgId = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` OrgId`.
+      ENDIF.
+      IF ls_upd-%control-Code = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` Code`.
+      ENDIF.
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_upd-FolderId
+                         iv_action   = 'UPDATE' iv_detail = |Folder { ls_upd-FolderId }:{ lv_fields }| ).
     ENDLOOP.
     LOOP AT delete-folder INTO DATA(ls_del).
       DELETE FROM zdh_folder WHERE folder_id = @ls_del-FolderId.
       DELETE FROM zdh_folder_acl WHERE folder_id = @ls_del-FolderId.
       DELETE FROM zdh_foldert WHERE folder_id = @ls_del-FolderId.
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_del-FolderId
+                         iv_action   = 'DELETE' iv_detail = |Folder { ls_del-FolderId }| ).
     ENDLOOP.
   ENDMETHOD.
 
   METHOD save_folderacl.
+    DATA lv_fields TYPE string.
     LOOP AT create-folderacl INTO DATA(ls_new).
       INSERT zdh_folder_acl FROM @( VALUE zdh_folder_acl( folder_id = ls_new-FolderId principal_kind = ls_new-PrincipalKind principal = ls_new-Principal effect = ls_new-Effect inherit = ls_new-Inherit ) ).
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_new-FolderId
+                         iv_action   = 'CREATE' iv_detail = |FolderAcl { ls_new-FolderId }/{ ls_new-PrincipalKind }/{ ls_new-Principal }/{ ls_new-Effect }| ).
     ENDLOOP.
     LOOP AT update-folderacl INTO DATA(ls_upd).
       SELECT SINGLE * FROM zdh_folder_acl WHERE folder_id = @ls_upd-FolderId AND principal_kind = @ls_upd-PrincipalKind AND principal = @ls_upd-Principal AND effect = @ls_upd-Effect INTO @DATA(ls_row).
@@ -152,15 +175,26 @@ CLASS lsc_folder IMPLEMENTATION.
         ls_row-inherit = ls_upd-Inherit.
       ENDIF.
       UPDATE zdh_folder_acl FROM @ls_row.
+      CLEAR lv_fields.
+      IF ls_upd-%control-Inherit = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` Inherit`.
+      ENDIF.
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_upd-FolderId
+                         iv_action   = 'UPDATE' iv_detail = |FolderAcl { ls_upd-FolderId }/{ ls_upd-PrincipalKind }/{ ls_upd-Principal }/{ ls_upd-Effect }:{ lv_fields }| ).
     ENDLOOP.
     LOOP AT delete-folderacl INTO DATA(ls_del).
       DELETE FROM zdh_folder_acl WHERE folder_id = @ls_del-FolderId AND principal_kind = @ls_del-PrincipalKind AND principal = @ls_del-Principal AND effect = @ls_del-Effect.
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_del-FolderId
+                         iv_action   = 'DELETE' iv_detail = |FolderAcl { ls_del-FolderId }/{ ls_del-PrincipalKind }/{ ls_del-Principal }/{ ls_del-Effect }| ).
     ENDLOOP.
   ENDMETHOD.
 
   METHOD save_foldertx.
+    DATA lv_fields TYPE string.
     LOOP AT create-foldertx INTO DATA(ls_new).
       INSERT zdh_foldert FROM @( VALUE zdh_foldert( folder_id = ls_new-FolderId lang = ls_new-Lang text = ls_new-Text ) ).
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_new-FolderId
+                         iv_action   = 'CREATE' iv_detail = |FolderTx { ls_new-FolderId }/{ ls_new-Lang }| ).
     ENDLOOP.
     LOOP AT update-foldertx INTO DATA(ls_upd).
       SELECT SINGLE * FROM zdh_foldert WHERE folder_id = @ls_upd-FolderId AND lang = @ls_upd-Lang INTO @DATA(ls_row).
@@ -168,9 +202,17 @@ CLASS lsc_folder IMPLEMENTATION.
         ls_row-text = ls_upd-Text.
       ENDIF.
       UPDATE zdh_foldert FROM @ls_row.
+      CLEAR lv_fields.
+      IF ls_upd-%control-Text = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` Text`.
+      ENDIF.
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_upd-FolderId
+                         iv_action   = 'UPDATE' iv_detail = |FolderTx { ls_upd-FolderId }/{ ls_upd-Lang }:{ lv_fields }| ).
     ENDLOOP.
     LOOP AT delete-foldertx INTO DATA(ls_del).
       DELETE FROM zdh_foldert WHERE folder_id = @ls_del-FolderId AND lang = @ls_del-Lang.
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_del-FolderId
+                         iv_action   = 'DELETE' iv_detail = |FolderTx { ls_del-FolderId }/{ ls_del-Lang }| ).
     ENDLOOP.
   ENDMETHOD.
 

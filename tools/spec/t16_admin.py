@@ -15,6 +15,8 @@ def _fail(entity, msg, extra=""):
 # ---------------------------------------------------------------- Folder (doc)
 FOLDER = Bo(
     folder=D, pool="ZBP_R_DH_FOLDER", unmanaged=True,
+    # Klasör ve erişim kuralları yalnız yöneticiye; diğer ekranlar ZI_DH_FolderText/FolderUsage okur.
+    dcl="( ) = aspect pfcg_auth( ZDH_APP, ACTVT = '02' )", child_dcl=True,
     root_ops="create; update; delete ( precheck );",
     after_save="    zcl_dh_folder_acl_calc=>rebuild( ).",
     auth_actions=["move"],
@@ -299,7 +301,7 @@ CONFIG = Bo(
 
 # ---------------------------------------------------------------- User preference (kendi satırı)
 USERPREF = Bo(
-    folder=A, draft=True, pool="ZBP_R_DH_USERPREF", auth="self", root_ops="create; update;",
+    folder=A, draft=True, pool="ZBP_R_DH_USERPREF", auth="self", root_ops="create; update;", audit=False,
     dcl="Uname = aspect user",
     root=Ent("UserPref", "UserPref", "zdh_user_pref",
              [("uname", "Uname"), ("lang", "Lang"), ("default_folder", "DefaultFolder")],

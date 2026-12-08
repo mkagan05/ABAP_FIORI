@@ -30,3 +30,70 @@ CLASS lhc_cabinettpl IMPLEMENTATION.
 
 
 ENDCLASS.
+
+CLASS lsc_cabinettpl DEFINITION INHERITING FROM cl_abap_behavior_saver.
+  PROTECTED SECTION.
+    METHODS save_modified REDEFINITION.
+  PRIVATE SECTION.
+    METHODS audit_cabinettpl
+      IMPORTING create TYPE REQUEST FOR CHANGE ZR_DH_CabinetTpl
+                update TYPE REQUEST FOR CHANGE ZR_DH_CabinetTpl
+                delete TYPE REQUEST FOR DELETE ZR_DH_CabinetTpl.
+    METHODS audit_cabinetlevel
+      IMPORTING create TYPE REQUEST FOR CHANGE ZR_DH_CabinetTpl
+                update TYPE REQUEST FOR CHANGE ZR_DH_CabinetTpl
+                delete TYPE REQUEST FOR DELETE ZR_DH_CabinetTpl.
+ENDCLASS.
+
+CLASS lsc_cabinettpl IMPLEMENTATION.
+
+  METHOD save_modified.
+    " Yönetim değişiklikleri denetim günlüğüne (spec: değişiklik izi).
+    audit_cabinettpl( create = create update = update delete = delete ).
+    audit_cabinetlevel( create = create update = update delete = delete ).
+  ENDMETHOD.
+
+  METHOD audit_cabinettpl.
+    DATA lv_fields TYPE string.
+    LOOP AT create-cabinettpl INTO DATA(ls_new).
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_new-TplId
+                         iv_action   = 'CREATE' iv_detail = |CabinetTpl { ls_new-TplId }| ).
+    ENDLOOP.
+    LOOP AT update-cabinettpl INTO DATA(ls_upd).
+      CLEAR lv_fields.
+      IF ls_upd-%control-Code = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` Code`.
+      ENDIF.
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_upd-TplId
+                         iv_action   = 'UPDATE' iv_detail = |CabinetTpl { ls_upd-TplId }:{ lv_fields }| ).
+    ENDLOOP.
+    LOOP AT delete-cabinettpl INTO DATA(ls_del).
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_del-TplId
+                         iv_action   = 'DELETE' iv_detail = |CabinetTpl { ls_del-TplId }| ).
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD audit_cabinetlevel.
+    DATA lv_fields TYPE string.
+    LOOP AT create-cabinetlevel INTO DATA(ls_new).
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_new-TplId
+                         iv_action   = 'CREATE' iv_detail = |CabinetLevel { ls_new-TplId }/{ ls_new-Seq }| ).
+    ENDLOOP.
+    LOOP AT update-cabinetlevel INTO DATA(ls_upd).
+      CLEAR lv_fields.
+      IF ls_upd-%control-NamePattern = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` NamePattern`.
+      ENDIF.
+      IF ls_upd-%control-Doctypes = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` Doctypes`.
+      ENDIF.
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_upd-TplId
+                         iv_action   = 'UPDATE' iv_detail = |CabinetLevel { ls_upd-TplId }/{ ls_upd-Seq }:{ lv_fields }| ).
+    ENDLOOP.
+    LOOP AT delete-cabinetlevel INTO DATA(ls_del).
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_del-TplId
+                         iv_action   = 'DELETE' iv_detail = |CabinetLevel { ls_del-TplId }/{ ls_del-Seq }| ).
+    ENDLOOP.
+  ENDMETHOD.
+
+ENDCLASS.

@@ -4,8 +4,9 @@ with draft;
 
 define behavior for ZR_DH_UserRole alias UserRole
 persistent table zdh_user_role
+with additional save
 draft table zdh_user_role_d
-lock master total etag LocalLastChanged
+lock master total etag LastChanged
 authorization master ( global )
 etag master LocalLastChanged
 {

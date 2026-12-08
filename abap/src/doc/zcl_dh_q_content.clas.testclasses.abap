@@ -57,6 +57,7 @@ CLASS ltcl_content IMPLEMENTATION.
     DATA lt_doc TYPE STANDARD TABLE OF zdh_doc WITH EMPTY KEY.
     DATA lt_ver TYPE STANDARD TABLE OF zdh_doc_ver WITH EMPTY KEY.
     go_env->clear_doubles( ).
+    zcl_dh_audit=>set_access_log_inline_for_test( abap_true ).
     mo_storage = NEW #( ).
     zcl_dh_storage_factory=>set_test_double( iv_repo_id = 'CS' io_storage = mo_storage ).
     lt_dtype = VALUE #( ( doctype = 'HR' repo_id = 'CS' kvkk = abap_true active = abap_true )
@@ -76,6 +77,7 @@ CLASS ltcl_content IMPLEMENTATION.
 
   METHOD teardown.
     zcl_dh_storage_factory=>clear_test_doubles( ).
+    zcl_dh_audit=>set_access_log_inline_for_test( abap_false ).
   ENDMETHOD.
 
   METHOD make_visible.

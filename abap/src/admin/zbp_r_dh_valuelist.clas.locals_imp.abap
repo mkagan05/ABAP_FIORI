@@ -30,3 +30,89 @@ CLASS lhc_valuelist IMPLEMENTATION.
 
 
 ENDCLASS.
+
+CLASS lsc_valuelist DEFINITION INHERITING FROM cl_abap_behavior_saver.
+  PROTECTED SECTION.
+    METHODS save_modified REDEFINITION.
+  PRIVATE SECTION.
+    METHODS audit_valuelist
+      IMPORTING create TYPE REQUEST FOR CHANGE ZR_DH_ValueList
+                update TYPE REQUEST FOR CHANGE ZR_DH_ValueList
+                delete TYPE REQUEST FOR DELETE ZR_DH_ValueList.
+    METHODS audit_valuelistvalue
+      IMPORTING create TYPE REQUEST FOR CHANGE ZR_DH_ValueList
+                update TYPE REQUEST FOR CHANGE ZR_DH_ValueList
+                delete TYPE REQUEST FOR DELETE ZR_DH_ValueList.
+    METHODS audit_valuelisttx
+      IMPORTING create TYPE REQUEST FOR CHANGE ZR_DH_ValueList
+                update TYPE REQUEST FOR CHANGE ZR_DH_ValueList
+                delete TYPE REQUEST FOR DELETE ZR_DH_ValueList.
+ENDCLASS.
+
+CLASS lsc_valuelist IMPLEMENTATION.
+
+  METHOD save_modified.
+    " Yönetim değişiklikleri denetim günlüğüne (spec: değişiklik izi).
+    audit_valuelist( create = create update = update delete = delete ).
+    audit_valuelistvalue( create = create update = update delete = delete ).
+    audit_valuelisttx( create = create update = update delete = delete ).
+  ENDMETHOD.
+
+  METHOD audit_valuelist.
+    DATA lv_fields TYPE string.
+    LOOP AT create-valuelist INTO DATA(ls_new).
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
+                         iv_action   = 'CREATE' iv_detail = |ValueList { ls_new-Vlist }| ).
+    ENDLOOP.
+    LOOP AT update-valuelist INTO DATA(ls_upd).
+      CLEAR lv_fields.
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
+                         iv_action   = 'UPDATE' iv_detail = |ValueList { ls_upd-Vlist }:{ lv_fields }| ).
+    ENDLOOP.
+    LOOP AT delete-valuelist INTO DATA(ls_del).
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
+                         iv_action   = 'DELETE' iv_detail = |ValueList { ls_del-Vlist }| ).
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD audit_valuelistvalue.
+    DATA lv_fields TYPE string.
+    LOOP AT create-valuelistvalue INTO DATA(ls_new).
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
+                         iv_action   = 'CREATE' iv_detail = |ValueListValue { ls_new-Vlist }/{ ls_new-ValCode }| ).
+    ENDLOOP.
+    LOOP AT update-valuelistvalue INTO DATA(ls_upd).
+      CLEAR lv_fields.
+      IF ls_upd-%control-Seq = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` Seq`.
+      ENDIF.
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
+                         iv_action   = 'UPDATE' iv_detail = |ValueListValue { ls_upd-Vlist }/{ ls_upd-ValCode }:{ lv_fields }| ).
+    ENDLOOP.
+    LOOP AT delete-valuelistvalue INTO DATA(ls_del).
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
+                         iv_action   = 'DELETE' iv_detail = |ValueListValue { ls_del-Vlist }/{ ls_del-ValCode }| ).
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD audit_valuelisttx.
+    DATA lv_fields TYPE string.
+    LOOP AT create-valuelisttx INTO DATA(ls_new).
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
+                         iv_action   = 'CREATE' iv_detail = |ValueListTx { ls_new-Vlist }/{ ls_new-ValCode }/{ ls_new-Lang }| ).
+    ENDLOOP.
+    LOOP AT update-valuelisttx INTO DATA(ls_upd).
+      CLEAR lv_fields.
+      IF ls_upd-%control-Text = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` Text`.
+      ENDIF.
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
+                         iv_action   = 'UPDATE' iv_detail = |ValueListTx { ls_upd-Vlist }/{ ls_upd-ValCode }/{ ls_upd-Lang }:{ lv_fields }| ).
+    ENDLOOP.
+    LOOP AT delete-valuelisttx INTO DATA(ls_del).
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
+                         iv_action   = 'DELETE' iv_detail = |ValueListTx { ls_del-Vlist }/{ ls_del-ValCode }/{ ls_del-Lang }| ).
+    ENDLOOP.
+  ENDMETHOD.
+
+ENDCLASS.

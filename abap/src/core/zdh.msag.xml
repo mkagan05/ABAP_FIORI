@@ -95,6 +95,12 @@
     <T100>
      <SPRSL>E</SPRSL>
      <ARBGB>ZDH</ARBGB>
+     <MSGNR>034</MSGNR>
+     <TEXT>Version number must be &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
      <MSGNR>040</MSGNR>
      <TEXT>You are not authorized for this action</TEXT>
     </T100>
@@ -269,6 +275,16 @@
      <SPRSL>R</SPRSL>
      <MSGNR>033</MSGNR>
      <TEXT>Для сохранения дубликата требуется обоснование</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>034</MSGNR>
+     <TEXT>Sürüm numarası &amp;1 olmalı</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>034</MSGNR>
+     <TEXT>Номер версии должен быть &amp;1</TEXT>
     </item>
     <item>
      <SPRSL>T</SPRSL>

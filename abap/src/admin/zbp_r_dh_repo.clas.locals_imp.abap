@@ -46,3 +46,48 @@ CLASS lhc_repo IMPLEMENTATION.
   ENDMETHOD.
 
 ENDCLASS.
+
+CLASS lsc_repo DEFINITION INHERITING FROM cl_abap_behavior_saver.
+  PROTECTED SECTION.
+    METHODS save_modified REDEFINITION.
+  PRIVATE SECTION.
+    METHODS audit_repo
+      IMPORTING create TYPE REQUEST FOR CHANGE ZR_DH_Repo
+                update TYPE REQUEST FOR CHANGE ZR_DH_Repo
+                delete TYPE REQUEST FOR DELETE ZR_DH_Repo.
+ENDCLASS.
+
+CLASS lsc_repo IMPLEMENTATION.
+
+  METHOD save_modified.
+    " Yönetim değişiklikleri denetim günlüğüne (spec: değişiklik izi).
+    audit_repo( create = create update = update delete = delete ).
+  ENDMETHOD.
+
+  METHOD audit_repo.
+    DATA lv_fields TYPE string.
+    LOOP AT create-repo INTO DATA(ls_new).
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
+                         iv_action   = 'CREATE' iv_detail = |Repo { ls_new-RepoId }| ).
+    ENDLOOP.
+    LOOP AT update-repo INTO DATA(ls_upd).
+      CLEAR lv_fields.
+      IF ls_upd-%control-Descr = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` Descr`.
+      ENDIF.
+      IF ls_upd-%control-StorageKind = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` StorageKind`.
+      ENDIF.
+      IF ls_upd-%control-Active = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` Active`.
+      ENDIF.
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
+                         iv_action   = 'UPDATE' iv_detail = |Repo { ls_upd-RepoId }:{ lv_fields }| ).
+    ENDLOOP.
+    LOOP AT delete-repo INTO DATA(ls_del).
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
+                         iv_action   = 'DELETE' iv_detail = |Repo { ls_del-RepoId }| ).
+    ENDLOOP.
+  ENDMETHOD.
+
+ENDCLASS.

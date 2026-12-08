@@ -47,7 +47,8 @@ CLASS zcl_dh_q_content IMPLEMENTATION.
     ENDIF.
 
     rs-file_name = ls_ver-file_name.
-    rs-mime      = ls_ver-mime.
+    " MIME her zaman uzantıdan (kayıtlı değer istemciden gelmiş olabilir — XSS).
+    rs-mime      = zcl_dh_file_rules=>mime_for( CONV #( ls_ver-file_name ) ).
     IF ls_ver-storage_id IS INITIAL.
       " Saklama yerine henüz yazılamamış içerik (bkz. ZBP_R_DH_DOCUMENT save_modified).
       rs-content = ls_ver-content.
@@ -61,7 +62,7 @@ CLASS zcl_dh_q_content IMPLEMENTATION.
     rs-found = abap_true.
 
     IF is_kvkk( iv_doc_id ) = abap_true.
-      zcl_dh_audit=>log_access( iv_doc_id = iv_doc_id
+      zcl_dh_audit=>log_access_committed( iv_doc_id = iv_doc_id
                                 iv_ver_no = iv_ver_no
                                 iv_action = COND string( WHEN iv_download = abap_true THEN `DOWN` ELSE `PREV` ) ).
     ENDIF.
@@ -72,7 +73,7 @@ CLASS zcl_dh_q_content IMPLEMENTATION.
       RETURN.
     ENDIF.
     SELECT SINGLE cur_ver FROM zdh_doc WHERE doc_id = @iv_doc_id INTO @DATA(lv_cur_ver).
-    zcl_dh_audit=>log_access( iv_doc_id = iv_doc_id iv_ver_no = lv_cur_ver iv_action = 'VIEW' ).
+    zcl_dh_audit=>log_access_committed( iv_doc_id = iv_doc_id iv_ver_no = lv_cur_ver iv_action = 'VIEW' ).
     rv = abap_true.
   ENDMETHOD.
 

@@ -13,13 +13,14 @@ CLASS ltcl_doctype DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLE
     METHODS doctype_field_vlist_must_exist FOR TESTING.
     METHODS doctype_field_known_vlist_ok FOR TESTING.
     METHODS non_admin_cannot_change_040 FOR TESTING.
+    METHODS config_change_is_audited FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_doctype IMPLEMENTATION.
   METHOD class_setup.
     go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #(
       ( 'ZDH_DTYPE' ) ( 'ZDH_DTFLD' ) ( 'ZDH_DUPKEY' ) ( 'ZDH_DTYPET' ) ( 'ZDH_DTFLDT' )
-      ( 'ZDH_REPO' ) ( 'ZDH_VLIST' ) ) ).
+      ( 'ZDH_REPO' ) ( 'ZDH_VLIST' ) ( 'ZDH_AUDIT' ) ) ).
   ENDMETHOD.
 
   METHOD class_teardown.
@@ -86,5 +87,16 @@ CLASS ltcl_doctype IMPLEMENTATION.
     create_type( EXPORTING iv_vlist = 'CITIES' IMPORTING ev_ok = DATA(lv_ok) et_msgnos = DATA(lt_msgnos) ).
     cl_abap_unit_assert=>assert_false( lv_ok ).
     cl_abap_unit_assert=>assert_table_contains( line = `040` table = lt_msgnos ).
+  ENDMETHOD.
+
+  METHOD config_change_is_audited.
+    " Yönetim değişiklikleri denetim günlüğüne: nesne türü CFG, ayrıntıda varlık ve anahtar.
+    DATA lv_ok TYPE abap_bool.
+    DATA lt_msgnos TYPE string_table.
+    create_type( EXPORTING iv_vlist = '' IMPORTING ev_ok = lv_ok et_msgnos = lt_msgnos ).
+    cl_abap_unit_assert=>assert_true( lv_ok ).
+    SELECT detail FROM zdh_audit WHERE obj_type = 'CFG' AND action = 'CREATE' INTO TABLE @DATA(lt_detail).
+    cl_abap_unit_assert=>assert_table_contains( line = `DocType INVOICE2` table = lt_detail ).
+    cl_abap_unit_assert=>assert_table_contains( line = `DocTypeField INVOICE2/CITY` table = lt_detail ).
   ENDMETHOD.
 ENDCLASS.

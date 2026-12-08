@@ -4,8 +4,9 @@ with draft;
 
 define behavior for ZR_DH_CabinetTpl alias CabinetTpl
 persistent table zdh_cab_tpl
+with additional save
 draft table zdh_cab_tpl_d
-lock master total etag LocalLastChanged
+lock master total etag LastChanged
 authorization master ( global )
 etag master LocalLastChanged
 {
@@ -34,6 +35,7 @@ etag master LocalLastChanged
 
 define behavior for ZR_DH_CabinetLevel alias CabinetLevel
 persistent table zdh_cab_lvl
+with additional save
 draft table zdh_cab_lvl_d
 lock dependent by _CabinetTpl
 authorization dependent by _CabinetTpl

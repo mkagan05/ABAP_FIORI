@@ -4,8 +4,9 @@ with draft;
 
 define behavior for ZR_DH_Role alias Role
 persistent table zdh_role
+with additional save
 draft table zdh_role_d
-lock master total etag LocalLastChanged
+lock master total etag LastChanged
 authorization master ( global )
 etag master LocalLastChanged
 {
@@ -35,6 +36,7 @@ etag master LocalLastChanged
 
 define behavior for ZR_DH_RolePerm alias RolePerm
 persistent table zdh_role_perm
+with additional save
 draft table zdh_role_perm_d
 lock dependent by _Role
 authorization dependent by _Role
@@ -56,6 +58,7 @@ etag dependent by _Role
 
 define behavior for ZR_DH_RoleTx alias RoleTx
 persistent table zdh_rolet
+with additional save
 draft table zdh_rolet_d
 lock dependent by _Role
 authorization dependent by _Role

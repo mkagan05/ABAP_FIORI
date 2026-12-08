@@ -4,8 +4,9 @@ with draft;
 
 define behavior for ZR_DH_ValueList alias ValueList
 persistent table zdh_vlist
+with additional save
 draft table zdh_vlist_d
-lock master total etag LocalLastChanged
+lock master total etag LastChanged
 authorization master ( global )
 etag master LocalLastChanged
 {
@@ -34,6 +35,7 @@ etag master LocalLastChanged
 
 define behavior for ZR_DH_ValueListValue alias ValueListValue
 persistent table zdh_vlistv
+with additional save
 draft table zdh_vlistv_d
 lock dependent by _ValueList
 authorization dependent by _ValueList
@@ -56,6 +58,7 @@ etag dependent by _ValueList
 
 define behavior for ZR_DH_ValueListTx alias ValueListTx
 persistent table zdh_vlistt
+with additional save
 draft table zdh_vlistt_d
 lock dependent by _ValueList
 authorization dependent by _ValueList

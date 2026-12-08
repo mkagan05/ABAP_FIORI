@@ -1,4 +1,4 @@
-@AccessControl.authorizationCheck: #NOT_REQUIRED
+@AccessControl.authorizationCheck: #MANDATORY
 @EndUserText.label: 'Folder text'
 @Metadata.allowExtensions: true
 define view entity ZC_DH_FolderTx

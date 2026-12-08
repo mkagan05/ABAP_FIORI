@@ -5,7 +5,7 @@ with draft;
 define behavior for ZR_DH_UserPref alias UserPref
 persistent table zdh_user_pref
 draft table zdh_user_pref_d
-lock master total etag LocalLastChanged
+lock master total etag LastChanged
 authorization master ( global )
 etag master LocalLastChanged
 {

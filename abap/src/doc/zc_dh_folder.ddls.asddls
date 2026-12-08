@@ -1,4 +1,4 @@
-@AccessControl.authorizationCheck: #NOT_REQUIRED
+@AccessControl.authorizationCheck: #MANDATORY
 @EndUserText.label: 'Folder'
 @Metadata.allowExtensions: true
 define root view entity ZC_DH_Folder

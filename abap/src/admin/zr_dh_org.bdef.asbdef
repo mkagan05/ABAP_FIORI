@@ -5,7 +5,7 @@ with draft;
 define behavior for ZR_DH_Org alias Org
 with unmanaged save
 draft table zdh_org_d
-lock master total etag LocalLastChanged
+lock master total etag LastChanged
 authorization master ( global )
 etag master LocalLastChanged
 {

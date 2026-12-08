@@ -19,6 +19,8 @@ CLASS ltcl_acl DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
     METHODS no_inherit_stops_at_folder FOR TESTING.
     METHODS deep_tree_10_levels FOR TESTING.
     METHODS no_rules_not_blocked FOR TESTING.
+    "! Spec §15.2: engel izinden önce gelir — başka bir rolün izni engeli kaldırmaz.
+    METHODS block_of_one_role_wins FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_acl IMPLEMENTATION.
@@ -112,5 +114,19 @@ CLASS ltcl_acl IMPLEMENTATION.
   METHOD no_rules_not_blocked.
     given_tree_and_acl( VALUE #( ) ).
     cl_abap_unit_assert=>assert_false( zcl_dh_folder_acl_calc=>is_blocked( iv_folder_id = c_grand iv_uname = c_user ) ).
+  ENDMETHOD.
+
+  METHOD block_of_one_role_wins.
+    DATA lt_role TYPE STANDARD TABLE OF zdh_role WITH EMPTY KEY.
+    DATA lt_user_role TYPE STANDARD TABLE OF zdh_user_role WITH EMPTY KEY.
+    lt_role = VALUE #( ( role_id = '000000000000000000000000000000E2' code = 'HR' ) ).
+    lt_user_role = VALUE #( ( uname = c_user role_id = '000000000000000000000000000000E2' ) ).
+    go_env->insert_test_data( lt_role ).
+    go_env->insert_test_data( lt_user_role ).
+    given_tree_and_acl( VALUE #(
+      ( folder_id = c_root principal_kind = 'R' principal = 'HR' effect = 'A' inherit = abap_true )
+      ( folder_id = c_child principal_kind = 'R' principal = 'CLERK' effect = 'D' inherit = abap_true ) ) ).
+    cl_abap_unit_assert=>assert_true( zcl_dh_folder_acl_calc=>is_blocked( iv_folder_id = c_child iv_uname = c_user ) ).
+    cl_abap_unit_assert=>assert_false( zcl_dh_folder_acl_calc=>is_blocked( iv_folder_id = c_root iv_uname = c_user ) ).
   ENDMETHOD.
 ENDCLASS.

@@ -4,8 +4,9 @@ with draft;
 
 define behavior for ZR_DH_Config alias Config
 persistent table zdh_config
+with additional save
 draft table zdh_config_d
-lock master total etag LocalLastChanged
+lock master total etag LastChanged
 authorization master ( global )
 etag master LocalLastChanged
 {

@@ -42,12 +42,14 @@ def edm(name):
 
 def load_spec():
     # t16 draft tablolarını üretirken önceki spec'lerin tablo tanımlarına bakar: hepsi sırayla yüklenir.
-    mod = None
+    admin = None
     for path in sorted((ROOT / "tools" / "spec").glob("*.py")):
         spec = importlib.util.spec_from_file_location(path.stem, path)
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
-    return mod
+        if hasattr(mod, "EXPOSE") and hasattr(mod, "BOS"):
+            admin = mod   # yönetim BO'larını tanımlayan spec (t16)
+    return admin
 
 
 DRAFT_PROPS = ('<Property Name="HasActiveEntity" Type="Edm.Boolean" Nullable="false"/>'

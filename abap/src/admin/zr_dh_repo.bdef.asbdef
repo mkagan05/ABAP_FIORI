@@ -4,8 +4,9 @@ with draft;
 
 define behavior for ZR_DH_Repo alias Repo
 persistent table zdh_repo
+with additional save
 draft table zdh_repo_d
-lock master total etag LocalLastChanged
+lock master total etag LastChanged
 authorization master ( global )
 etag master LocalLastChanged
 {

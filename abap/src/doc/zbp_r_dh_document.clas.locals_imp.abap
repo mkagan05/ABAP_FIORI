@@ -8,6 +8,8 @@ CLASS lhc_document DEFINITION INHERITING FROM cl_abap_behavior_handler.
       IMPORTING keys REQUEST requested_authorizations FOR Document RESULT result.
     METHODS set_defaults FOR DETERMINE ON MODIFY
       IMPORTING keys FOR Document~setDefaults.
+    METHODS set_title_search FOR DETERMINE ON MODIFY
+      IMPORTING keys FOR Document~setTitleSearch.
     METHODS validate_repo FOR VALIDATE ON SAVE
       IMPORTING keys FOR Document~validateRepo.
     METHODS validate_auth FOR VALIDATE ON SAVE
@@ -68,8 +70,8 @@ CLASS lhc_document IMPLEMENTATION.
                                            ELSE if_abap_behv=>auth-unauthorized )
         %assoc-_Objects          = COND #( WHEN lv_change = abap_true THEN if_abap_behv=>auth-allowed
                                            ELSE if_abap_behv=>auth-unauthorized )
-        %assoc-_Versions         = COND #( WHEN lv_upload = abap_true THEN if_abap_behv=>auth-allowed
-                                           ELSE if_abap_behv=>auth-unauthorized )
+        " Var olan belgeye sürüm yalnız uploadNewVersion ile (CurVer ile birlikte) eklenir.
+        %assoc-_Versions         = if_abap_behv=>auth-unauthorized
         %action-uploadNewVersion = COND #( WHEN lv_upload = abap_true THEN if_abap_behv=>auth-allowed
                                            ELSE if_abap_behv=>auth-unauthorized )
         %action-moveToTrash      = COND #( WHEN lv_delete = abap_true THEN if_abap_behv=>auth-allowed
@@ -111,6 +113,19 @@ CLASS lhc_document IMPLEMENTATION.
 
     MODIFY ENTITIES OF zr_dh_document IN LOCAL MODE
       ENTITY Document UPDATE FIELDS ( Status CurVer ConfLevel OrgId ) WITH lt_update.
+  ENDMETHOD.
+
+  METHOD set_title_search.
+    " Başlık araması indeksle aynı Türkçe büyük harf kuralıyla (veritabanı upper( ) i/İ'yi bilmez).
+    READ ENTITIES OF zr_dh_document IN LOCAL MODE
+      ENTITY Document FIELDS ( Title ) WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_docs).
+
+    MODIFY ENTITIES OF zr_dh_document IN LOCAL MODE
+      ENTITY Document UPDATE FIELDS ( TitleSearch )
+      WITH VALUE #( FOR ls_doc IN lt_docs
+                    ( %tky        = ls_doc-%tky
+                      TitleSearch = zcl_dh_index_validator=>normalize_for_search( CONV #( ls_doc-Title ) ) ) ).
   ENDMETHOD.
 
   METHOD validate_repo.
@@ -288,6 +303,8 @@ CLASS lhc_version DEFINITION INHERITING FROM cl_abap_behavior_handler.
       IMPORTING keys FOR Version~validateFile.
     METHODS validate_duplicate FOR VALIDATE ON SAVE
       IMPORTING keys FOR Version~validateDuplicate.
+    METHODS validate_ver_no FOR VALIDATE ON SAVE
+      IMPORTING keys FOR Version~validateVerNo.
 ENDCLASS.
 
 CLASS lhc_version IMPLEMENTATION.
@@ -298,7 +315,7 @@ CLASS lhc_version IMPLEMENTATION.
     GET TIME STAMP FIELD lv_now.
 
     READ ENTITIES OF zr_dh_document IN LOCAL MODE
-      ENTITY Version FIELDS ( Content ) WITH CORRESPONDING #( keys )
+      ENTITY Version FIELDS ( FileName Content ) WITH CORRESPONDING #( keys )
       RESULT DATA(lt_versions)
       ENTITY Version BY \_Document FIELDS ( Doctype ) WITH CORRESPONDING #( keys )
       RESULT DATA(lt_docs).
@@ -306,7 +323,9 @@ CLASS lhc_version IMPLEMENTATION.
     LOOP AT lt_versions INTO DATA(ls_version).
       READ TABLE lt_docs INTO DATA(ls_doc) WITH KEY DocId = ls_version-DocId.
       SELECT SINGLE repo_id FROM zdh_dtype WHERE doctype = @ls_doc-Doctype INTO @DATA(lv_repo_id).
+      " MIME istemciden alınmaz: içerik indirilirken bu tipte sunulur (saklı XSS).
       APPEND VALUE #( %tky       = ls_version-%tky
+                      Mime       = zcl_dh_file_rules=>mime_for( CONV #( ls_version-FileName ) )
                       Sha256     = zcl_dh_file_rules=>sha256( ls_version-Content )
                       FileSize   = xstrlen( ls_version-Content )
                       RepoId     = lv_repo_id
@@ -315,7 +334,7 @@ CLASS lhc_version IMPLEMENTATION.
     ENDLOOP.
 
     MODIFY ENTITIES OF zr_dh_document IN LOCAL MODE
-      ENTITY Version UPDATE FIELDS ( Sha256 FileSize RepoId UploadedBy UploadedAt ) WITH lt_update.
+      ENTITY Version UPDATE FIELDS ( Mime Sha256 FileSize RepoId UploadedBy UploadedAt ) WITH lt_update.
   ENDMETHOD.
 
   METHOD validate_file.
@@ -333,6 +352,27 @@ CLASS lhc_version IMPLEMENTATION.
                           %msg              = lx_error
                           %element-FileName = if_abap_behv=>mk-on ) TO reported-version.
       ENDTRY.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD validate_ver_no.
+    " Beklenen numara: yeni belgede 1, var olanda veritabanındaki CurVer + 1
+    " (kaydetme fazından önce tablo henüz eski değeri taşır).
+    DATA lv_expected TYPE i.
+    READ ENTITIES OF zr_dh_document IN LOCAL MODE
+      ENTITY Version FIELDS ( VerNo ) WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_versions).
+
+    LOOP AT lt_versions INTO DATA(ls_version).
+      SELECT SINGLE cur_ver FROM zdh_doc WHERE doc_id = @ls_version-DocId INTO @DATA(lv_db_ver).
+      lv_expected = COND #( WHEN sy-subrc = 0 THEN lv_db_ver + 1 ELSE 1 ).
+      IF ls_version-VerNo = lv_expected.
+        CONTINUE.
+      ENDIF.
+      APPEND VALUE #( %tky = ls_version-%tky ) TO failed-version.
+      APPEND VALUE #( %tky           = ls_version-%tky
+                      %msg           = zcx_dh=>create( iv_msgno = '034' iv_v1 = lv_expected )
+                      %element-VerNo = if_abap_behv=>mk-on ) TO reported-version.
     ENDLOOP.
   ENDMETHOD.
 
@@ -459,6 +499,11 @@ ENDCLASS.
 CLASS lsc_document DEFINITION INHERITING FROM cl_abap_behavior_saver.
   PROTECTED SECTION.
     METHODS save_modified REDEFINITION.
+  PRIVATE SECTION.
+    METHODS dup_detail
+      IMPORTING iv_text          TYPE string
+                iv_reason        TYPE csequence
+      RETURNING VALUE(rv_detail) TYPE string.
 ENDCLASS.
 
 CLASS lsc_document IMPLEMENTATION.
@@ -493,7 +538,8 @@ CLASS lsc_document IMPLEMENTATION.
       APPEND ls_row TO lt_rows.
       IF NOT line_exists( create-document[ DocId = ls_version-DocId ] ).
         zcl_dh_audit=>log( iv_obj_type = 'DOC' iv_obj_id = ls_version-DocId
-                           iv_action   = 'NEWVER' iv_detail = |{ ls_version-VerNo }| ).
+                           iv_action   = 'NEWVER'
+                           iv_detail   = dup_detail( iv_text = |{ ls_version-VerNo }| iv_reason = ls_version-DupReason ) ).
       ENDIF.
     ENDLOOP.
     IF lt_rows IS NOT INITIAL.
@@ -501,13 +547,58 @@ CLASS lsc_document IMPLEMENTATION.
     ENDIF.
 
     LOOP AT create-document INTO DATA(ls_created).
-      zcl_dh_audit=>log( iv_obj_type = 'DOC' iv_obj_id = ls_created-DocId iv_action = 'CREATE' ).
+      " Mükerrer gerekçesi denetim kaydında da durur (sürüm satırı silinse bile iz kalır).
+      DATA(lv_reason) = VALUE #( create-version[ DocId = ls_created-DocId ]-DupReason OPTIONAL ).
+      zcl_dh_audit=>log( iv_obj_type = 'DOC' iv_obj_id = ls_created-DocId iv_action = 'CREATE'
+                         iv_detail   = dup_detail( iv_text = `` iv_reason = lv_reason ) ).
     ENDLOOP.
 
-    LOOP AT update-document INTO DATA(ls_updated) WHERE %control-Status = if_abap_behv=>mk-on.
-      zcl_dh_audit=>log( iv_obj_type = 'DOC' iv_obj_id = ls_updated-DocId
-                         iv_action   = COND string( WHEN ls_updated-Status = 'T' THEN `TRASH` ELSE `RESTORE` ) ).
+    LOOP AT update-document INTO DATA(ls_updated).
+      IF ls_updated-%control-Status = if_abap_behv=>mk-on.
+        zcl_dh_audit=>log( iv_obj_type = 'DOC' iv_obj_id = ls_updated-DocId
+                           iv_action   = COND string( WHEN ls_updated-Status = 'T' THEN `TRASH` ELSE `RESTORE` ) ).
+      ENDIF.
+      " Kullanıcı düzenlemesi (başlık). CurVer/TrashedAt eylemlerin kendi kaydıyla gider.
+      IF ls_updated-%control-Title = if_abap_behv=>mk-on.
+        zcl_dh_audit=>log( iv_obj_type = 'DOC' iv_obj_id = ls_updated-DocId
+                           iv_action   = 'UPDATE' iv_detail = |Title={ ls_updated-Title }| ).
+      ENDIF.
     ENDLOOP.
+
+    " İndeks ve klasör bağı değişiklikleri (yeni belgeninkiler CREATE kaydına dahildir).
+    LOOP AT create-indexvalue INTO DATA(ls_idx_c).
+      IF line_exists( create-document[ DocId = ls_idx_c-DocId ] ).
+        CONTINUE.
+      ENDIF.
+      zcl_dh_audit=>log( iv_obj_type = 'DOC' iv_obj_id = ls_idx_c-DocId
+                         iv_action   = 'INDEX_ADD' iv_detail = |{ ls_idx_c-Fieldname }={ ls_idx_c-ValueC }| ).
+    ENDLOOP.
+    LOOP AT update-indexvalue INTO DATA(ls_idx_u).
+      zcl_dh_audit=>log( iv_obj_type = 'DOC' iv_obj_id = ls_idx_u-DocId
+                         iv_action   = 'INDEX_CHG' iv_detail = |{ ls_idx_u-Fieldname }={ ls_idx_u-ValueC }| ).
+    ENDLOOP.
+    LOOP AT delete-indexvalue INTO DATA(ls_idx_d).
+      zcl_dh_audit=>log( iv_obj_type = 'DOC' iv_obj_id = ls_idx_d-DocId
+                         iv_action   = 'INDEX_DEL' iv_detail = |{ ls_idx_d-Fieldname }| ).
+    ENDLOOP.
+    LOOP AT create-docfolder INTO DATA(ls_fld_c).
+      IF line_exists( create-document[ DocId = ls_fld_c-DocId ] ).
+        CONTINUE.
+      ENDIF.
+      zcl_dh_audit=>log( iv_obj_type = 'DOC' iv_obj_id = ls_fld_c-DocId
+                         iv_action   = 'FOLDER_ADD' iv_detail = |{ ls_fld_c-FolderId }| ).
+    ENDLOOP.
+    LOOP AT delete-docfolder INTO DATA(ls_fld_d).
+      zcl_dh_audit=>log( iv_obj_type = 'DOC' iv_obj_id = ls_fld_d-DocId
+                         iv_action   = 'FOLDER_DEL' iv_detail = |{ ls_fld_d-FolderId }| ).
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD dup_detail.
+    rv_detail = iv_text.
+    IF iv_reason IS NOT INITIAL.
+      rv_detail = condense( |{ rv_detail } DupReason={ iv_reason }| ).
+    ENDIF.
   ENDMETHOD.
 
 ENDCLASS.

@@ -91,8 +91,11 @@ CLASS lsc_org IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD save_org.
+    DATA lv_fields TYPE string.
     LOOP AT create-org INTO DATA(ls_new).
       INSERT zdh_org FROM @( VALUE zdh_org( org_id = ls_new-OrgId parent_id = ls_new-ParentId code = ls_new-Code kind = ls_new-Kind local_last_changed = ls_new-LocalLastChanged last_changed = ls_new-LastChanged ) ).
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_new-OrgId
+                         iv_action   = 'CREATE' iv_detail = |Org { ls_new-OrgId }| ).
     ENDLOOP.
     LOOP AT update-org INTO DATA(ls_upd).
       SELECT SINGLE * FROM zdh_org WHERE org_id = @ls_upd-OrgId INTO @DATA(ls_row).
@@ -112,16 +115,33 @@ CLASS lsc_org IMPLEMENTATION.
         ls_row-last_changed = ls_upd-LastChanged.
       ENDIF.
       UPDATE zdh_org FROM @ls_row.
+      CLEAR lv_fields.
+      IF ls_upd-%control-ParentId = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` ParentId`.
+      ENDIF.
+      IF ls_upd-%control-Code = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` Code`.
+      ENDIF.
+      IF ls_upd-%control-Kind = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` Kind`.
+      ENDIF.
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_upd-OrgId
+                         iv_action   = 'UPDATE' iv_detail = |Org { ls_upd-OrgId }:{ lv_fields }| ).
     ENDLOOP.
     LOOP AT delete-org INTO DATA(ls_del).
       DELETE FROM zdh_org WHERE org_id = @ls_del-OrgId.
       DELETE FROM zdh_orgt WHERE org_id = @ls_del-OrgId.
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_del-OrgId
+                         iv_action   = 'DELETE' iv_detail = |Org { ls_del-OrgId }| ).
     ENDLOOP.
   ENDMETHOD.
 
   METHOD save_orgtx.
+    DATA lv_fields TYPE string.
     LOOP AT create-orgtx INTO DATA(ls_new).
       INSERT zdh_orgt FROM @( VALUE zdh_orgt( org_id = ls_new-OrgId lang = ls_new-Lang text = ls_new-Text ) ).
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_new-OrgId
+                         iv_action   = 'CREATE' iv_detail = |OrgTx { ls_new-OrgId }/{ ls_new-Lang }| ).
     ENDLOOP.
     LOOP AT update-orgtx INTO DATA(ls_upd).
       SELECT SINGLE * FROM zdh_orgt WHERE org_id = @ls_upd-OrgId AND lang = @ls_upd-Lang INTO @DATA(ls_row).
@@ -129,9 +149,17 @@ CLASS lsc_org IMPLEMENTATION.
         ls_row-text = ls_upd-Text.
       ENDIF.
       UPDATE zdh_orgt FROM @ls_row.
+      CLEAR lv_fields.
+      IF ls_upd-%control-Text = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` Text`.
+      ENDIF.
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_upd-OrgId
+                         iv_action   = 'UPDATE' iv_detail = |OrgTx { ls_upd-OrgId }/{ ls_upd-Lang }:{ lv_fields }| ).
     ENDLOOP.
     LOOP AT delete-orgtx INTO DATA(ls_del).
       DELETE FROM zdh_orgt WHERE org_id = @ls_del-OrgId AND lang = @ls_del-Lang.
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_del-OrgId
+                         iv_action   = 'DELETE' iv_detail = |OrgTx { ls_del-OrgId }/{ ls_del-Lang }| ).
     ENDLOOP.
   ENDMETHOD.
 

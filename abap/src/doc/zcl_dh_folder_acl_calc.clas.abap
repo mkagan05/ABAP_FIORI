@@ -129,10 +129,8 @@ CLASS zcl_dh_folder_acl_calc IMPLEMENTATION.
       WHERE e~folder_id = @iv_folder_id AND e~principal_kind = 'R' AND u~uname = @iv_uname
       INTO TABLE @DATA(lt_role_states).
 
-    IF line_exists( lt_role_states[ blocked = abap_false ] ).
-      rv = abap_false.
-    ELSE.
-      rv = xsdbool( line_exists( lt_role_states[ blocked = abap_true ] ) ).
-    ENDIF.
+    " Spec §15.2: engel izinden önce gelir. Kullanıcının rollerinden biri bu klasörde engelliyse
+    " (aynı rolün kendi izinleri ZDH_FOLDER_EFF'te zaten çözülmüştür) başka rolün izni engeli kaldırmaz.
+    rv = xsdbool( line_exists( lt_role_states[ blocked = abap_true ] ) ).
   ENDMETHOD.
 ENDCLASS.

@@ -55,7 +55,9 @@ class Bo:
     child_handlers: str = ""        # tam local sınıflar (tanım + uygulama)
     auth_actions: List[str] = field(default_factory=list)
     dcl: str = ""                   # ZC kökü için DCL koşulu (boşsa #NOT_REQUIRED)
+    child_dcl: bool = False         # aynı koşul alt varlıklara da (yalnız alan içermeyen koşul)
     draft: bool = False             # RAP draft (FE V4 Düzenle düğmesi için gerekli)
+    audit: bool = True              # yönetim değişikliklerini ZDH_AUDIT'e (CFG) yaz
 
     def __post_init__(self):
         if self.draft:
@@ -111,7 +113,7 @@ def _r_view(bo: Bo, e: Ent, is_root: bool) -> str:
 
 
 def _c_view(bo: Bo, e: Ent, is_root: bool) -> str:
-    check = "#MANDATORY" if (is_root and bo.dcl) else "#NOT_REQUIRED"
+    check = "#MANDATORY" if bo.dcl and (is_root or bo.child_dcl) else "#NOT_REQUIRED"
     lines = [f"@AccessControl.authorizationCheck: {check}", f"@EndUserText.label: '{e.label}'",
              "@Metadata.allowExtensions: true"]
     if is_root:
@@ -160,8 +162,10 @@ def _bdef(bo: Bo) -> str:
     out.append("")
     out.append(f"define behavior for {r.name('R')} alias {r.alias}")
     out.append("with unmanaged save" if bo.unmanaged else f"persistent table {r.table}")
+    if bo.audit and not bo.unmanaged:
+        out.append("with additional save")
     if bo.draft:
-        out += [f"draft table {draft_table(r)}", "lock master total etag LocalLastChanged",
+        out += [f"draft table {draft_table(r)}", "lock master total etag LastChanged",
                 "authorization master ( global )", "etag master LocalLastChanged", "{"]
     else:
         out += ["lock master", "authorization master ( global )", "{"]
@@ -185,6 +189,8 @@ def _bdef(bo: Bo) -> str:
     for c in bo.children:
         out += ["", f"define behavior for {c.name('R')} alias {c.alias}"]
         out.append("with unmanaged save" if bo.unmanaged else f"persistent table {c.table}")
+        if bo.audit and not bo.unmanaged:
+            out.append("with additional save")
         if bo.draft:
             out.append(f"draft table {draft_table(c)}")
         out += [f"lock dependent by _{r.alias}", f"authorization dependent by _{r.alias}"]
@@ -299,7 +305,58 @@ ENDCLASS.
 """
 
 
-def _save_entity(e: Ent, alias: str, cascade: List[Ent]) -> str:
+def _audit_call(e: Ent, root: Ent, var: str, action: str, fields: bool = False) -> str:
+    """ZDH_AUDIT satırı: CFG, kökün UUID anahtarı (varsa), ayrıntıda varlık + anahtar (+ değişen alanlar)."""
+    obj = f"{var}-{e.cds(root.uuid_key)}" if root.uuid_key and root.uuid_key in e.keys else "VALUE #( )"
+    key = "/".join(f"{{ {var}-{e.cds(k)} }}" for k in e.keys)
+    pre = ""
+    detail = f"|{e.alias} {key}|"
+    if fields:
+        pre = "".join(f"      IF {var}-%control-{n} = if_abap_behv=>mk-on.\n        lv_fields = lv_fields && ` {n}`.\n      ENDIF.\n"
+                      for c, n in e.fields if c not in e.keys and (c, n) not in ETAG_FIELDS)
+        pre = "      CLEAR lv_fields.\n" + pre
+        detail = f"|{e.alias} {key}:{{ lv_fields }}|"
+    return (f"{pre}      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = {obj}\n"
+            f"                         iv_action   = '{action}' iv_detail = {detail} ).\n")
+
+
+def _audit_saver(bo: Bo) -> str:
+    """Yönetilen (managed) BO için ek kaydetme: yalnız denetim kaydı."""
+    ents = [bo.root] + bo.children
+    rq = bo.root.name("R")
+    defs = "\n".join(f"    METHODS audit_{e.alias.lower()}\n      IMPORTING create TYPE REQUEST FOR CHANGE {rq}\n"
+                     f"                update TYPE REQUEST FOR CHANGE {rq}\n"
+                     f"                delete TYPE REQUEST FOR DELETE {rq}." for e in ents)
+    calls = "\n".join(f"    audit_{e.alias.lower()}( create = create update = update delete = delete )." for e in ents)
+    impls = ""
+    for e in ents:
+        a = e.alias.lower()
+        impls += (f"  METHOD audit_{a}.\n    DATA lv_fields TYPE string.\n"
+                  f"    LOOP AT create-{a} INTO DATA(ls_new).\n{_audit_call(e, bo.root, 'ls_new', 'CREATE')}    ENDLOOP.\n"
+                  f"    LOOP AT update-{a} INTO DATA(ls_upd).\n{_audit_call(e, bo.root, 'ls_upd', 'UPDATE', True)}    ENDLOOP.\n"
+                  f"    LOOP AT delete-{a} INTO DATA(ls_del).\n{_audit_call(e, bo.root, 'ls_del', 'DELETE')}    ENDLOOP.\n"
+                  f"  ENDMETHOD.\n\n")
+    return f"""CLASS lsc_{bo.root.alias.lower()} DEFINITION INHERITING FROM cl_abap_behavior_saver.
+  PROTECTED SECTION.
+    METHODS save_modified REDEFINITION.
+  PRIVATE SECTION.
+{defs}
+ENDCLASS.
+
+CLASS lsc_{bo.root.alias.lower()} IMPLEMENTATION.
+
+  METHOD save_modified.
+    " Yönetim değişiklikleri denetim günlüğüne (spec: değişiklik izi).
+{calls}
+  ENDMETHOD.
+
+{impls.rstrip()}
+
+ENDCLASS.
+"""
+
+
+def _save_entity(e: Ent, alias: str, cascade: List[Ent], root: Optional[Ent] = None, audit: bool = False) -> str:
     key_cond = " AND ".join(f"{k} = @ls_del-{e.cds(k)}" for k in e.keys)
     key_cond_u = " AND ".join(f"{k} = @ls_upd-{e.cds(k)}" for k in e.keys)
     values = " ".join(f"{col} = ls_new-{name}" for col, name in e.fields)
@@ -311,18 +368,20 @@ def _save_entity(e: Ent, alias: str, cascade: List[Ent]) -> str:
         cc = " AND ".join(f"{k} = @ls_del-{e.cds(k)}" for k in e.keys)
         casc += f"\n      DELETE FROM {c.table} WHERE {cc}."
     a = alias.lower()
-    return f"""
+    au = (lambda v, act, fl=False: _audit_call(e, root, v, act, fl)) if audit else (lambda *x: "")
+    decl = "\n    DATA lv_fields TYPE string." if audit else ""
+    return f"""{decl}
     LOOP AT create-{a} INTO DATA(ls_new).
       INSERT {e.table} FROM @( VALUE {e.table}( {values} ) ).
-    ENDLOOP.
+{au('ls_new', 'CREATE')}    ENDLOOP.
     LOOP AT update-{a} INTO DATA(ls_upd).
       SELECT SINGLE * FROM {e.table} WHERE {key_cond_u} INTO @DATA(ls_row).
 {upd if upd else '      " yalnız anahtar alanları var'}
       UPDATE {e.table} FROM @ls_row.
-    ENDLOOP.
+{au('ls_upd', 'UPDATE', True)}    ENDLOOP.
     LOOP AT delete-{a} INTO DATA(ls_del).
       DELETE FROM {e.table} WHERE {key_cond}.{casc}
-    ENDLOOP.
+{au('ls_del', 'DELETE')}    ENDLOOP.
 """
 
 
@@ -334,7 +393,8 @@ def _saver(bo: Bo) -> str:
                      f"                delete TYPE REQUEST FOR DELETE {bo.root.name('R')}."
                      for e, _ in ents)
     calls = "\n".join(f"    save_{e.alias.lower()}( create = create update = update delete = delete )." for e, _ in ents)
-    impls = "\n".join(f"  METHOD save_{e.alias.lower()}.{_save_entity(e, e.alias, casc)}  ENDMETHOD.\n" for e, casc in ents)
+    impls = "\n".join(f"  METHOD save_{e.alias.lower()}.{_save_entity(e, e.alias, casc, bo.root, bo.audit)}  ENDMETHOD.\n"
+                      for e, casc in ents)
     return f"""CLASS lsc_{bo.root.alias.lower()} DEFINITION INHERITING FROM cl_abap_behavior_saver.
   PROTECTED SECTION.
     METHODS save_modified REDEFINITION.
@@ -374,11 +434,11 @@ def build(bo: Bo, tests: bool = False):
     objs.append((f, raw(f"{r.name('R').lower()}.bdef.asbdef", _bdef(bo))))
     objs.append((f, bdef_xml(r.name("C"), r.label + " projection")))
     objs.append((f, raw(f"{r.name('C').lower()}.bdef.asbdef", _proj_bdef(bo))))
-    if bo.dcl:
-        objs.append((f, dcls_xml(r.name("C"), r.label + " access")))
-        objs.append((f, raw(f"{r.name('C').lower()}.dcls.asdcls",
-                            f"@EndUserText.label: '{r.label} access'\n@MappingRole: true\n"
-                            f"define role {r.name('C').upper()} {{\n  grant select on {r.name('C')}\n"
+    for e in ([r] + (bo.children if bo.child_dcl else [])) if bo.dcl else []:
+        objs.append((f, dcls_xml(e.name("C"), e.label + " access")))
+        objs.append((f, raw(f"{e.name('C').lower()}.dcls.asdcls",
+                            f"@EndUserText.label: '{e.label} access'\n@MappingRole: true\n"
+                            f"define role {e.name('C').upper()} {{\n  grant select on {e.name('C')}\n"
                             f"    where {bo.dcl};\n}}\n")))
     pool = bo.pool.lower()
     objs.append((f, clas_xml(bo.pool.upper(), r.label + " behavior", tests=tests)))
@@ -391,5 +451,7 @@ def build(bo: Bo, tests: bool = False):
         locals_src += "\n" + bo.child_handlers.strip() + "\n"
     if bo.unmanaged:
         locals_src += "\n" + _saver(bo)
+    elif bo.audit:
+        locals_src += "\n" + _audit_saver(bo)
     objs.append((f, raw(f"{pool}.clas.locals_imp.abap", locals_src)))
     return objs
