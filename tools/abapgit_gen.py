@@ -172,6 +172,39 @@ def intf_xml(name, text):
     return f"{name.lower()}.intf.xml", _wrap("LCL_OBJECT_INTF", body)
 
 
+def ddls_xml(name, text, source_type="W"):
+    """CDS kaynağı ayrı dosyadadır (<name>.ddls.asddls); bu yalnız başlık. W = view entity."""
+    body = "   <DDLS>\n" + _el("DDLNAME", name.upper(), 4) + _el("DDLANGUAGE", "E", 4)
+    body += _el("DDTEXT", text, 4) + _el("SOURCE_TYPE", source_type, 4) + "   </DDLS>\n"
+    return f"{name.lower()}.ddls.xml", _wrap("LCL_OBJECT_DDLS", body)
+
+
+def dcls_xml(name):
+    """DCL kaynağı ayrı dosyadadır (<name>.dcls.asdcls)."""
+    body = "   <DCLS>\n" + _el("DCLNAME", name.upper(), 4) + "   </DCLS>\n"
+    return f"{name.lower()}.dcls.xml", _wrap("LCL_OBJECT_DCLS", body)
+
+
+def suso(name, text, fields, actvts, oclss="AAAB"):
+    """Yetki nesnesi. fields: en çok 10 alan adı; actvts: ACTVT değerleri."""
+    body = "   <TOBJ>\n" + _el("OBJCT", name, 4)
+    for i, f in enumerate(fields, 1):
+        body += _el(f"FIEL{i}", f, 4)
+    body += _el("OCLSS", oclss, 4) + "   </TOBJ>\n"
+    body += "   <TOBJT>\n" + _el("LANGU", "E", 4) + _el("OBJECT", name, 4) + _el("TTEXT", text, 4) + "   </TOBJT>\n"
+    body += "   <TOBJVORFLG>\n" + _el("OBJCT", name, 4) + "   </TOBJVORFLG>\n"
+    body += "   <TACTZ>\n"
+    for a in actvts:
+        body += "    <TACTZ>\n" + _el("BROBJ", name, 5) + _el("ACTVT", a, 5) + "    </TACTZ>\n"
+    body += "   </TACTZ>\n"
+    return f"{name.lower()}.suso.xml", _wrap("LCL_OBJECT_SUSO", body)
+
+
+def raw(fname, content):
+    """Elle yazılmış kaynak (ör. .ddls.asddls) — generator yalnız taşır."""
+    return fname, content
+
+
 def main():
     for spec in sorted((ROOT / "tools" / "spec").glob("*.py")):
         mod_spec = importlib.util.spec_from_file_location(spec.stem, spec)

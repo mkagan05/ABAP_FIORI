@@ -1,0 +1,170 @@
+"! Görünürlük: ZI_DH_DocVisible üzerinden, alttaki tablolar CDS test ortamında taklit edilir.
+CLASS ltcl_visibility DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
+  PRIVATE SECTION.
+    TYPES: tt_user_role  TYPE STANDARD TABLE OF zdh_user_role WITH EMPTY KEY,
+           tt_perm       TYPE STANDARD TABLE OF zdh_role_perm WITH EMPTY KEY,
+           tt_flat       TYPE STANDARD TABLE OF zdh_org_flat WITH EMPTY KEY,
+           tt_doc        TYPE STANDARD TABLE OF zdh_doc WITH EMPTY KEY,
+           tt_folder_doc TYPE STANDARD TABLE OF zdh_folder_doc WITH EMPTY KEY,
+           tt_eff        TYPE STANDARD TABLE OF zdh_folder_eff WITH EMPTY KEY,
+           tt_role       TYPE STANDARD TABLE OF zdh_role WITH EMPTY KEY.
+    CONSTANTS: c_user   TYPE syuname VALUE 'DH_TESTER',
+               c_role   TYPE zdh_uuid VALUE '000000000000000000000000000000E1',
+               c_org_a  TYPE zdh_uuid VALUE '000000000000000000000000000000A1',
+               c_org_b  TYPE zdh_uuid VALUE '000000000000000000000000000000B2',
+               c_doc    TYPE zdh_uuid VALUE '000000000000000000000000000000D1',
+               c_fold1  TYPE zdh_uuid VALUE '000000000000000000000000000000F1',
+               c_fold2  TYPE zdh_uuid VALUE '000000000000000000000000000000F2'.
+    CLASS-DATA go_env TYPE REF TO if_cds_test_environment.
+    CLASS-METHODS class_setup.
+    CLASS-METHODS class_teardown.
+    METHODS setup.
+    "! Birim ağacı A > B; belge B biriminde, INVOICE, gizlilik 1. Kullanıcıya rol atanmaz.
+    METHODS given_doc_in_unit_b.
+    METHODS given_role_at
+      IMPORTING iv_org      TYPE zdh_uuid
+                iv_incl_sub TYPE abap_boolean
+                iv_conf     TYPE zdh_conf_level DEFAULT '4'
+                iv_doctype  TYPE zdh_doctype DEFAULT 'INVOICE'.
+    METHODS can_read RETURNING VALUE(rv) TYPE abap_bool.
+    METHODS no_role_sees_nothing FOR TESTING.
+    METHODS incl_sub_sees_child_unit FOR TESTING.
+    METHODS no_incl_sub_misses_child FOR TESTING.
+    METHODS conf_level_above_user_hidden FOR TESTING.
+    METHODS blocked_plus_open_visible FOR TESTING.
+    METHODS only_blocked_folder_hidden FOR TESTING.
+    METHODS wildcard_doctype_perm FOR TESTING.
+ENDCLASS.
+
+CLASS ltcl_visibility IMPLEMENTATION.
+  METHOD class_setup.
+    go_env = cl_cds_test_environment=>create( i_for_entity = 'ZI_DH_DOCVISIBLE'
+                                              i_select_base_dependencies = abap_true ).
+  ENDMETHOD.
+
+  METHOD class_teardown.
+    go_env->destroy( ).
+  ENDMETHOD.
+
+  METHOD setup.
+    go_env->clear_doubles( ).
+    given_doc_in_unit_b( ).
+  ENDMETHOD.
+
+  METHOD given_doc_in_unit_b.
+    DATA(lt_flat) = VALUE tt_flat( ( ancestor_id = c_org_a org_id = c_org_a depth = 0 )
+                                   ( ancestor_id = c_org_a org_id = c_org_b depth = 1 )
+                                   ( ancestor_id = c_org_b org_id = c_org_b depth = 0 ) ).
+    DATA(lt_doc) = VALUE tt_doc( ( doc_id = c_doc doctype = 'INVOICE' org_id = c_org_b conf_level = '1' status = 'A' ) ).
+    DATA(lt_role) = VALUE tt_role( ( role_id = c_role code = 'CLERK' ) ).
+    go_env->insert_test_data( i_data = lt_flat ).
+    go_env->insert_test_data( i_data = lt_doc ).
+    go_env->insert_test_data( i_data = lt_role ).
+  ENDMETHOD.
+
+  METHOD given_role_at.
+    DATA(lt_ur) = VALUE tt_user_role( ( uname = c_user role_id = c_role org_id = iv_org
+                                        incl_sub = iv_incl_sub conf_level = iv_conf ) ).
+    DATA(lt_perm) = VALUE tt_perm( ( role_id = c_role doctype = iv_doctype action = 'RD' ) ).
+    go_env->insert_test_data( i_data = lt_ur ).
+    go_env->insert_test_data( i_data = lt_perm ).
+  ENDMETHOD.
+
+  METHOD can_read.
+    rv = zcl_dh_auth=>get( c_user )->can_read( c_doc ).
+  ENDMETHOD.
+
+  METHOD no_role_sees_nothing.
+    cl_abap_unit_assert=>assert_false( can_read( ) ).
+  ENDMETHOD.
+
+  METHOD incl_sub_sees_child_unit.
+    given_role_at( iv_org = c_org_a iv_incl_sub = abap_true ).
+    cl_abap_unit_assert=>assert_true( can_read( ) ).
+  ENDMETHOD.
+
+  METHOD no_incl_sub_misses_child.
+    given_role_at( iv_org = c_org_a iv_incl_sub = abap_false ).
+    cl_abap_unit_assert=>assert_false( can_read( ) ).
+  ENDMETHOD.
+
+  METHOD conf_level_above_user_hidden.
+    given_role_at( iv_org = c_org_b iv_incl_sub = abap_false iv_conf = '0' ).
+    cl_abap_unit_assert=>assert_false( can_read( ) ).
+  ENDMETHOD.
+
+  METHOD blocked_plus_open_visible.
+    given_role_at( iv_org = c_org_b iv_incl_sub = abap_false ).
+    DATA(lt_fd) = VALUE tt_folder_doc( ( folder_id = c_fold1 doc_id = c_doc ) ( folder_id = c_fold2 doc_id = c_doc ) ).
+    DATA(lt_eff) = VALUE tt_eff( ( folder_id = c_fold1 principal_kind = 'R' principal = 'CLERK' blocked = abap_true ) ).
+    go_env->insert_test_data( i_data = lt_fd ).
+    go_env->insert_test_data( i_data = lt_eff ).
+    cl_abap_unit_assert=>assert_true( can_read( ) ).
+  ENDMETHOD.
+
+  METHOD only_blocked_folder_hidden.
+    given_role_at( iv_org = c_org_b iv_incl_sub = abap_false ).
+    DATA(lt_fd) = VALUE tt_folder_doc( ( folder_id = c_fold1 doc_id = c_doc ) ).
+    DATA(lt_eff) = VALUE tt_eff( ( folder_id = c_fold1 principal_kind = 'R' principal = 'CLERK' blocked = abap_true ) ).
+    go_env->insert_test_data( i_data = lt_fd ).
+    go_env->insert_test_data( i_data = lt_eff ).
+    cl_abap_unit_assert=>assert_false( can_read( ) ).
+  ENDMETHOD.
+
+  METHOD wildcard_doctype_perm.
+    given_role_at( iv_org = c_org_b iv_incl_sub = abap_false iv_doctype = '*' ).
+    cl_abap_unit_assert=>assert_true( can_read( ) ).
+  ENDMETHOD.
+ENDCLASS.
+
+"! İşlem yetkisi: ZI_DH_UserScope doğrudan taklit edilir.
+CLASS ltcl_action DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
+  PRIVATE SECTION.
+    CONSTANTS: c_user TYPE syuname VALUE 'DH_TESTER',
+               c_org  TYPE zdh_uuid VALUE '000000000000000000000000000000A1'.
+    CLASS-DATA go_env TYPE REF TO if_osql_test_environment.
+    CLASS-METHODS class_setup.
+    CLASS-METHODS class_teardown.
+    METHODS setup.
+    METHODS can_upload_with_perm FOR TESTING.
+    METHODS wildcard_allows_any_doctype FOR TESTING.
+    METHODS check_raises_040 FOR TESTING.
+ENDCLASS.
+
+CLASS ltcl_action IMPLEMENTATION.
+  METHOD class_setup.
+    go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #( ( 'ZI_DH_USERSCOPE' ) ) ).
+  ENDMETHOD.
+
+  METHOD class_teardown.
+    go_env->destroy( ).
+  ENDMETHOD.
+
+  METHOD setup.
+    DATA lt_scope TYPE STANDARD TABLE OF zi_dh_userscope WITH EMPTY KEY.
+    go_env->clear_doubles( ).
+    lt_scope = VALUE #( ( uname = c_user doctype = 'INVOICE' action = 'UP' orgid = c_org conflevel = '4' )
+                        ( uname = c_user doctype = '*' action = 'RD' orgid = c_org conflevel = '4' ) ).
+    go_env->insert_test_data( lt_scope ).
+  ENDMETHOD.
+
+  METHOD can_upload_with_perm.
+    DATA(lo_auth) = zcl_dh_auth=>get( c_user ).
+    cl_abap_unit_assert=>assert_true( lo_auth->can( iv_action = 'UP' iv_doctype = 'INVOICE' iv_org_id = c_org ) ).
+    cl_abap_unit_assert=>assert_false( lo_auth->can( iv_action = 'UP' iv_doctype = 'CONTRACT' iv_org_id = c_org ) ).
+  ENDMETHOD.
+
+  METHOD wildcard_allows_any_doctype.
+    cl_abap_unit_assert=>assert_true(
+      zcl_dh_auth=>get( c_user )->can( iv_action = 'RD' iv_doctype = 'CONTRACT' iv_org_id = c_org ) ).
+  ENDMETHOD.
+
+  METHOD check_raises_040.
+    TRY.
+        zcl_dh_auth=>get( c_user )->check( iv_action = 'DL' iv_doctype = 'INVOICE' iv_org_id = c_org ).
+        cl_abap_unit_assert=>fail( 'expected 040' ).
+      CATCH zcx_dh INTO DATA(lx).
+        cl_abap_unit_assert=>assert_equals( act = lx->if_t100_message~t100key-msgno exp = '040' ).
+    ENDTRY.
+  ENDMETHOD.
+ENDCLASS.
