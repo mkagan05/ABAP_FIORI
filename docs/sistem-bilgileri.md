@@ -30,16 +30,21 @@ Rapor: https://claude.ai/artifact/9Jg5ucM1ndenoaYJ8xio8D
 - Mimari: ayrı Fiori ön uç (hub). UI uygulamaları ön uçta, servis kodu arka uçta.
 - Arka uç ABAP Platform 2022 (7.57): RAP kullanılır — CDS, BDEF, managed senaryo, draft.
 - Yetki: CDS erişim kontrolü (DCL).
-- OData: V4 hedef; hub üzerinden V4 yönlendirmesi doğrulanacak, gerekirse aynı servis V2 olarak yayınlanır.
+- OData: V4 (kullanıcı teyit etti: Fiori sunucusunda V4 çalışıyor).
 - Ön uç SAP_UI 7.57: kesin UI5 sürümü `/sap/public/bc/ui5_ui5/1/resources/sap-ui-version.json` ile doğrulanacak.
 - Kod denetimi (abaplint) hedefi: v757 söz dizimi.
 - Arka uç SP 0001: bazı RAP özelliklerinde SAP notu gerekebilir.
+
+## Kullanıcı tarafından teyit edilenler (2026-12-08)
+
+- SAP oturum dilleri: EN, TR, RU. Özbekçe kurulu değil (DocHub kendi dil tercihiyle çözer).
+- Namespace: `Z`, paket `ZDOCHUB`.
+- Fiori uygulamaları Fiori (Gateway) sunucusundaki Launchpad'de; OData V4 çalışıyor.
 
 ## Açık sorular
 
 - Content Server: MaxDB sürümü, sunucu adresi ve portu, HTTP/HTTPS.
 - OAC0 depo kimlikleri.
-- Fiori yayını: gömülü mü, ayrı Gateway mi; Launchpad mi, BTP mi.
-- Paket adı, namespace (Z veya /XYZ/), abapGit kullanımı.
+- abapGit arka uçta kurulu mu (kurulu değilse kod elle veya abapGit tek program sürümüyle aktarılır).
 
 Not: Şifre, parola ve sertifika anahtarları bu depoya yazılmaz; SAP'de SM59 ve STRUST'ta tutulur.

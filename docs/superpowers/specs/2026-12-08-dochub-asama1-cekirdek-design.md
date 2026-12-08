@@ -1,6 +1,6 @@
 # DocHub — Aşama 1: Çekirdek katman — Tasarım
 
-Tarih: 2026-12-08 · Durum: onay bekliyor
+Tarih: 2026-12-08 · Durum: onaylandı (kullanıcı cevapları işlendi)
 Üst belge (rapor): https://claude.ai/artifact/9Jg5ucM1ndenoaYJ8xio8D
 Prototip (ekran tasarımı): https://claude.ai/artifact/Lsqmgkn65dagARnPXehUwj
 Sistem bilgileri: `docs/sistem-bilgileri.md` · Kütüphaneler: `docs/gorsellestirme.md`
@@ -94,6 +94,7 @@ Tümü arka uçta, istemci bağımlı. Anahtarlar UUID (RAW16) — RAP managed s
 
 | Tablo | İçerik |
 | --- | --- |
+| `ZDH_USER_PREF` | Kullanıcı tercihleri: DocHub dili (en/tr/ru/uz), varsayılan klasör |
 | `ZDH_CONFIG` | Anahtar–değer ayarlar (saklama yeri, varsayılan depo, en büyük dosya, izin verilen uzantılar, çöp kutusu süresi) |
 | `ZDH_REPO` | Depo kaydı: depo kimliği (OAC0), açıklama, saklama yeri türü (CS / DB), etkin |
 | `ZDH_ORG`, `ZDH_ORGT` | Organizasyon ağacı (sektör/birim), metinleri |
@@ -174,7 +175,6 @@ Aktarım: ABAP nesneleri abapGit ile arka uca çekilir. abapGit kullanılmazsa a
 
 ## 12. Riskler ve doğrulanacaklar
 
-- Gateway hub (7.52) üzerinden OData V4 yönlendirmesi; çalışmazsa V2 bağlaması.
 - Arka uç SP 0001: RAP büyük nesne ve draft özelliklerinde SAP notu gerekebilir.
 - Ön uçtaki kesin UI5 sürümü (`sap-ui-version.json`); Fiori Elements V4 yapı taşlarının bu sürümde bulunması.
 - Content Server bilgileri geldiğinde Content Server saklama uygulamasının gerçek sunucuyla denenmesi.
@@ -190,7 +190,7 @@ Sınıf iç yapısı ve yöntem adları, CDS alan adları, birim testlerinin ayr
 | Ortam bilgileri parametrik olacak, sonradan girilecek | Kullanıcı |
 | Grafikler Apache ECharts 6; uyumlu açık lisanslı kütüphaneler | Kullanıcı (kütüphane seçimi: öneri) |
 | Faset arama, mükerrer kontrolü, KVKK Aşama 1'de | Kullanıcı (rapordaki öneri onaylandı) |
-| `Z` namespace, `ZDOCHUB` paketi, `ZDH_` önekleri | Benim kararım — kendi namespace'iniz varsa değişir |
+| `Z` namespace, `ZDOCHUB` paketi, `ZDH_` önekleri | Kullanıcı bana bıraktı; kesin |
 | İçerik RAP LOB alanıyla (6.1 A) | Benim kararım |
 | Saklama arayüzü + geliştirme için veritabanı saklama (6.2 A) | Benim kararım |
 | İndeks EAV (6.3 A) | Benim kararım (prototiple aynı) |
@@ -218,4 +218,19 @@ Bağımsız bir kurucu incelemesinde çıkan sorular ve verilen cevaplar. Hepsi 
 5. **SAP nesne bağlantısı çoktan çoğa:** `ZDH_DOC`'taki tek alan yerine `ZDH_DOC_OBJ` tablosu (belge × SAP nesne türü × anahtar) şimdiden kurulur. Aşama 1'de boş kalır, Aşama 2'de GOS ile dolar.
 6. **KVKK erişim günlüğü:** İşaretli belge türlerinde belge sayfasının açılması, önizleme ve indirme günlüğe yazılır. Arama sonucunda görünmek yazılmaz.
 7. **Çöp kutusu:** Aşama 1'de hiçbir belge kalıcı olarak silinmez. Süresi dolan belgeler çöp kutusunda kalır; imha Aşama 3'teki onaylı süreçle yapılır.
-8. **OData sürümü:** V4 ile başlanır. İş planının ilk adımı, küçük bir deneme servisiyle Gateway üzerinden V4 yönlendirmesinin sizin sisteminizde denenmesidir. Çalışmazsa ekranlar yazılmadan önce V2'ye geçilir.
+8. **OData sürümü:** V4. Kullanıcı, Fiori sunucusunda OData V4'ün çalıştığını teyit etti.
+
+## 16. Kullanıcı cevapları (2026-12-08)
+
+- **SAP oturum dilleri:** EN, TR, RU. Özbekçe SAP'de kurulu değil.
+- **Namespace:** Bana bırakıldı → `Z`, paket `ZDOCHUB`, önek `ZDH_` (kesin).
+- **Yayın:** Fiori uygulamaları Fiori (Gateway) sunucusundaki Launchpad'de. OData V4 çalışıyor.
+
+### Dil tasarımı (bu cevaba göre)
+
+- **Arayüz metinleri** UI5 çeviri dosyalarında dört dilde (`i18n_en`, `_tr`, `_ru`, `_uz`). Özbekçe SAP'de kurulu olmasa da arayüz Özbekçe gösterilebilir.
+- **DocHub dili kullanıcı tercihidir.** `ZDH_USER_PREF` tablosunda (kullanıcı → `en` / `tr` / `ru` / `uz`) tutulur. Boşsa oturum dili kullanılır. Arayüz açılırken bu tercih okunur.
+- **Veri çevirileri** (belge türü, alan, klasör, rol, seçim listesi adları) `*T` tablolarında SAP dil anahtarıyla değil, **ISO dil koduyla** (`CHAR 2`: en, tr, ru, uz) tutulur.
+  - CDS metin ilişkisi, kullanıcının DocHub dilini `$session.user` üzerinden `ZDH_USER_PREF`'ten okur.
+  - O dilde metin yoksa İngilizce gösterilir, o da yoksa teknik ad.
+- **ABAP mesajları** (mesaj sınıfı `ZDH`) EN, TR ve RU olarak çevrilir. Özbekçe arayüzde sunucudan gelen mesajlar, kullanıcının oturum dilinde görünür. Arayüzün kendi ürettiği mesajlar dört dilde olur.
