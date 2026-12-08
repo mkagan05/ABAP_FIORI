@@ -1,0 +1,116 @@
+CLASS ltcl_acl DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
+  PRIVATE SECTION.
+    TYPES tt_folder TYPE STANDARD TABLE OF zdh_folder WITH EMPTY KEY.
+    TYPES tt_acl TYPE STANDARD TABLE OF zdh_folder_acl WITH EMPTY KEY.
+    CLASS-DATA go_env TYPE REF TO if_osql_test_environment.
+    CONSTANTS: c_root  TYPE zdh_uuid VALUE '000000000000000000000000000000F1',
+               c_child TYPE zdh_uuid VALUE '000000000000000000000000000000F2',
+               c_grand TYPE zdh_uuid VALUE '000000000000000000000000000000F3',
+               c_role  TYPE zdh_uuid VALUE '000000000000000000000000000000E1',
+               c_user  TYPE syuname VALUE 'DH_TESTER'.
+    CLASS-METHODS class_setup.
+    CLASS-METHODS class_teardown.
+    METHODS setup.
+    METHODS given_tree_and_acl IMPORTING it_acl TYPE tt_acl.
+    METHODS deny_on_parent_blocks_child FOR TESTING.
+    METHODS allow_on_child_overrides_deny FOR TESTING.
+    METHODS deny_and_allow_same_folder FOR TESTING.
+    METHODS user_rule_beats_role_rule FOR TESTING.
+    METHODS no_inherit_stops_at_folder FOR TESTING.
+    METHODS deep_tree_10_levels FOR TESTING.
+    METHODS no_rules_not_blocked FOR TESTING.
+ENDCLASS.
+
+CLASS ltcl_acl IMPLEMENTATION.
+  METHOD class_setup.
+    go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #(
+      ( 'ZDH_FOLDER' ) ( 'ZDH_FOLDER_ACL' ) ( 'ZDH_FOLDER_EFF' ) ( 'ZDH_USER_ROLE' ) ( 'ZDH_ROLE' ) ) ).
+  ENDMETHOD.
+
+  METHOD class_teardown.
+    go_env->destroy( ).
+  ENDMETHOD.
+
+  METHOD setup.
+    DATA lt_role TYPE STANDARD TABLE OF zdh_role WITH EMPTY KEY.
+    DATA lt_user_role TYPE STANDARD TABLE OF zdh_user_role WITH EMPTY KEY.
+    go_env->clear_doubles( ).
+    lt_role = VALUE #( ( role_id = c_role code = 'CLERK' ) ).
+    lt_user_role = VALUE #( ( uname = c_user role_id = c_role ) ).
+    go_env->insert_test_data( lt_role ).
+    go_env->insert_test_data( lt_user_role ).
+  ENDMETHOD.
+
+  METHOD given_tree_and_acl.
+    DATA(lt_folder) = VALUE tt_folder( ( folder_id = c_root code = 'ROOT' )
+                                       ( folder_id = c_child parent_id = c_root code = 'CHILD' )
+                                       ( folder_id = c_grand parent_id = c_child code = 'GRAND' ) ).
+    go_env->insert_test_data( lt_folder ).
+    IF it_acl IS NOT INITIAL.
+      go_env->insert_test_data( it_acl ).
+    ENDIF.
+    zcl_dh_folder_acl_calc=>rebuild( ).
+  ENDMETHOD.
+
+  METHOD deny_on_parent_blocks_child.
+    given_tree_and_acl( VALUE #( ( folder_id = c_root principal_kind = 'R' principal = 'CLERK'
+                                   effect = 'D' inherit = abap_true ) ) ).
+    cl_abap_unit_assert=>assert_true( zcl_dh_folder_acl_calc=>is_blocked( iv_folder_id = c_child iv_uname = c_user ) ).
+    cl_abap_unit_assert=>assert_true( zcl_dh_folder_acl_calc=>is_blocked( iv_folder_id = c_grand iv_uname = c_user ) ).
+  ENDMETHOD.
+
+  METHOD allow_on_child_overrides_deny.
+    given_tree_and_acl( VALUE #(
+      ( folder_id = c_root principal_kind = 'R' principal = 'CLERK' effect = 'D' inherit = abap_true )
+      ( folder_id = c_child principal_kind = 'R' principal = 'CLERK' effect = 'A' inherit = abap_true ) ) ).
+    cl_abap_unit_assert=>assert_true( zcl_dh_folder_acl_calc=>is_blocked( iv_folder_id = c_root iv_uname = c_user ) ).
+    cl_abap_unit_assert=>assert_false( zcl_dh_folder_acl_calc=>is_blocked( iv_folder_id = c_child iv_uname = c_user ) ).
+    cl_abap_unit_assert=>assert_false( zcl_dh_folder_acl_calc=>is_blocked( iv_folder_id = c_grand iv_uname = c_user ) ).
+  ENDMETHOD.
+
+  METHOD deny_and_allow_same_folder.
+    given_tree_and_acl( VALUE #(
+      ( folder_id = c_child principal_kind = 'R' principal = 'CLERK' effect = 'A' inherit = abap_true )
+      ( folder_id = c_child principal_kind = 'R' principal = 'CLERK' effect = 'D' inherit = abap_true ) ) ).
+    cl_abap_unit_assert=>assert_true( zcl_dh_folder_acl_calc=>is_blocked( iv_folder_id = c_child iv_uname = c_user ) ).
+  ENDMETHOD.
+
+  METHOD user_rule_beats_role_rule.
+    given_tree_and_acl( VALUE #(
+      ( folder_id = c_child principal_kind = 'R' principal = 'CLERK' effect = 'D' inherit = abap_true )
+      ( folder_id = c_child principal_kind = 'U' principal = c_user effect = 'A' inherit = abap_true ) ) ).
+    cl_abap_unit_assert=>assert_false( zcl_dh_folder_acl_calc=>is_blocked( iv_folder_id = c_child iv_uname = c_user ) ).
+    cl_abap_unit_assert=>assert_false( zcl_dh_folder_acl_calc=>is_blocked( iv_folder_id = c_child iv_uname = 'OTHER' ) ).
+  ENDMETHOD.
+
+  METHOD no_inherit_stops_at_folder.
+    given_tree_and_acl( VALUE #(
+      ( folder_id = c_child principal_kind = 'R' principal = 'CLERK' effect = 'D' inherit = abap_false ) ) ).
+    cl_abap_unit_assert=>assert_true( zcl_dh_folder_acl_calc=>is_blocked( iv_folder_id = c_child iv_uname = c_user ) ).
+    cl_abap_unit_assert=>assert_false( zcl_dh_folder_acl_calc=>is_blocked( iv_folder_id = c_grand iv_uname = c_user ) ).
+  ENDMETHOD.
+
+  METHOD deep_tree_10_levels.
+    DATA lt_folder TYPE tt_folder.
+    DATA lv_parent TYPE zdh_uuid.
+    DATA lv_id TYPE zdh_uuid.
+    DO 10 TIMES.
+      lv_id = |{ sy-index WIDTH = 32 ALIGN = RIGHT PAD = '0' }|.
+      APPEND VALUE #( folder_id = lv_id parent_id = lv_parent code = |L{ sy-index }| ) TO lt_folder.
+      lv_parent = lv_id.
+    ENDDO.
+    go_env->insert_test_data( lt_folder ).
+    DATA(lt_acl) = VALUE tt_acl( ( folder_id = lt_folder[ 1 ]-folder_id principal_kind = 'R'
+                                   principal = 'CLERK' effect = 'D' inherit = abap_true ) ).
+    go_env->insert_test_data( lt_acl ).
+    zcl_dh_folder_acl_calc=>rebuild( ).
+    cl_abap_unit_assert=>assert_true( zcl_dh_folder_acl_calc=>is_blocked( iv_folder_id = lv_id iv_uname = c_user ) ).
+    SELECT COUNT(*) FROM zdh_folder_eff WHERE blocked = @abap_true INTO @DATA(lv_count).
+    cl_abap_unit_assert=>assert_equals( act = lv_count exp = 10 ).
+  ENDMETHOD.
+
+  METHOD no_rules_not_blocked.
+    given_tree_and_acl( VALUE #( ) ).
+    cl_abap_unit_assert=>assert_false( zcl_dh_folder_acl_calc=>is_blocked( iv_folder_id = c_grand iv_uname = c_user ) ).
+  ENDMETHOD.
+ENDCLASS.
