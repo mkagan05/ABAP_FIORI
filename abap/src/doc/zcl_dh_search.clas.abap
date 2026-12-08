@@ -57,7 +57,7 @@ CLASS zcl_dh_search DEFINITION PUBLIC FINAL CREATE PUBLIC.
     CLASS-METHODS parse_index_filter
       IMPORTING iv_json   TYPE string
       RETURNING VALUE(rt) TYPE tt_index_filters.
-    "! OData sorgu isteğinden: DocType, FolderId, Status filtreleri, $search, IndexFilter parametresi.
+    "! OData sorgu isteğinden: DocType, FolderId, Status, IndexFilter (JSON) filtreleri ve $search.
     CLASS-METHODS from_query
       IMPORTING io_request TYPE REF TO if_rap_query_request
       RETURNING VALUE(rs)  TYPE ty_request
@@ -366,19 +366,14 @@ CLASS zcl_dh_search IMPLEMENTATION.
           rs-folder_id = lv_low.
         WHEN 'STATUS'.
           rs-status = lv_low.
+        WHEN 'INDEXFILTER'.
+          rs-index_filters = parse_index_filter( CONV #( lv_low ) ).
       ENDCASE.
     ENDLOOP.
 
     rs-search = io_request->get_search_expression( ).
     REPLACE ALL OCCURRENCES OF `"` IN rs-search WITH ``.
 
-    TRY.
-        LOOP AT io_request->get_parameters( ) INTO DATA(ls_param) WHERE parameter_name = 'INDEXFILTER'.
-          rs-index_filters = parse_index_filter( CONV #( ls_param-value ) ).
-        ENDLOOP.
-      CATCH cx_rap_query_provider.
-        CLEAR rs-index_filters.
-    ENDTRY.
   ENDMETHOD.
 
 ENDCLASS.

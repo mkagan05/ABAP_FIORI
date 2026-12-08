@@ -28,12 +28,16 @@ sap.ui.define([
 		});
 	}
 
+	// { buffer, type }: type = Content-Type'ın MIME kısmı
 	function fetchBytes(sSrc) {
 		return fetch(sSrc, { credentials: "same-origin" }).then(function (oResp) {
 			if (!oResp.ok) {
 				throw new Error("HTTP " + oResp.status);
 			}
-			return oResp.arrayBuffer();
+			var sType = (oResp.headers.get("Content-Type") || "").split(";")[0].trim();
+			return oResp.arrayBuffer().then(function (oBuf) {
+				return { buffer: oBuf, type: sType };
+			});
 		});
 	}
 
@@ -115,39 +119,64 @@ sap.ui.define([
 	};
 
 	DocPreview.prototype._load = function (iToken) {
-		var sKind = DocPreview.kindOf(this.getMime());
+		var sMime = this.getMime();
 		var sSrc = this.getSrc();
 		var that = this;
-		var fnFail = function () {
-			if (that._isCurrent(iToken)) {
-				that._showNone(sKind);
-			}
-		};
 		if (!sSrc) {
-			fnFail();
+			this._showNone(DocPreview.kindOf(sMime));
 			return;
 		}
-		switch (sKind) {
-			case "image":
-				this._renderImage(sSrc, iToken);
-				break;
-			case "pdf":
-				fetchBytes(sSrc).then(function (oBuf) {
-					return loadPdfJs().then(function (pdfjs) {
-						return that._renderPdf(pdfjs, oBuf, iToken);
-					});
-				}).catch(fnFail);
-				break;
-			case "tiff":
-				fetchBytes(sSrc).then(function (oBuf) {
-					return loadUtif().then(function (UTIF) {
-						that._renderTiff(UTIF, oBuf, iToken);
-					});
-				}).catch(fnFail);
-				break;
-			default:
-				this._renderDownload(sSrc);
+		if (!sMime) {
+			// MIME bilinmiyorsa içerik bir kez okunur, tür Content-Type başlığından seçilir.
+			this._fetch(sSrc).then(function (oResp) {
+				var sKind = DocPreview.kindOf(oResp.type);
+				if (sKind === "image") {
+					that._renderImage(URL.createObjectURL(new Blob([oResp.buffer], { type: oResp.type })), iToken);
+					return null;
+				}
+				return that._renderBytes(sKind, sSrc, oResp.buffer, iToken);
+			}).catch(this._fail.bind(this, "download", iToken));
+			return;
 		}
+		var sKind = DocPreview.kindOf(sMime);
+		if (sKind === "image") {
+			this._renderImage(sSrc, iToken);
+		} else if (sKind === "download") {
+			this._renderDownload(sSrc);
+		} else {
+			this._fetch(sSrc).then(function (oResp) {
+				return that._renderBytes(sKind, sSrc, oResp.buffer, iToken);
+			}).catch(this._fail.bind(this, sKind, iToken));
+		}
+	};
+
+	DocPreview.prototype._fetch = function (sSrc) {
+		return fetchBytes(sSrc);
+	};
+
+	DocPreview.prototype._fail = function (sKind, iToken) {
+		if (this._isCurrent(iToken)) {
+			this._showNone(sKind);
+		}
+	};
+
+	DocPreview.prototype._renderBytes = function (sKind, sSrc, oBuf, iToken) {
+		var that = this;
+		if (!this._isCurrent(iToken)) {
+			return null;
+		}
+		if (sKind === "pdf") {
+			return loadPdfJs().then(function (pdfjs) {
+				return that._renderPdf(pdfjs, oBuf, iToken);
+			});
+		}
+		if (sKind === "tiff") {
+			return loadUtif().then(function (UTIF) {
+				that._renderTiff(UTIF, oBuf, iToken);
+			});
+		}
+		this._renderDownload(sSrc);
+		return null;
 	};
 
 	DocPreview.prototype._reset = function () {

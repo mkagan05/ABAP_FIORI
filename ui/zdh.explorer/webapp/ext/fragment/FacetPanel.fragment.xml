@@ -1,0 +1,12 @@
+<core:FragmentDefinition xmlns:core="sap.ui.core" xmlns="sap.m"
+	xmlns:app="http://schemas.sap.com/sapui5/extension/sap.ui.core.CustomData/1">
+	<Panel id="facetPanel" headerText="{i18n>facetTitle}" expandable="true" expanded="true" class="zdhCard sapUiSmallMarginTop">
+		<FlexBox id="facetConditions" wrap="Wrap" items="{facets>/conditions}" class="zdhChips sapUiTinyMarginBottom">
+			<Button text="{facets>text} ✕" type="Transparent" class="zdhChip zdhChip--accent"
+				core:require="{ formatMessage: 'sap/base/strings/formatMessage' }"
+				tooltip="{parts: ['i18n>removeCondition', 'facets>text'], formatter: 'formatMessage'}"
+				press=".onRemoveCondition" app:field="{facets>field}"/>
+		</FlexBox>
+		<FlexBox id="facetCharts" wrap="Wrap" class="zdhFacetCharts"/>
+	</Panel>
+</core:FragmentDefinition>

@@ -43,4 +43,12 @@ sap.ui.define(["zdh/lib/DocPreview"], function (DocPreview) {
 			assert.strictEqual(aCanvas[0].width, 4);
 		});
 	});
+	QUnit.test("mime boşsa tür yanıtın Content-Type başlığından seçilir", function (assert) {
+		this.oPreview = new DocPreview({ src: sFixtures + "two-pages.pdf" });
+		return rendered(this.oPreview).then(function (mParams) {
+			assert.strictEqual(mParams.kind, "pdf", "Content-Type: application/pdf");
+			assert.strictEqual(mParams.ok, true);
+			assert.strictEqual(mParams.pages, 2);
+		});
+	});
 });

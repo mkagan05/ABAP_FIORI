@@ -1,0 +1,32 @@
+[
+ {
+  "Field": "DOCTYPE",
+  "Value": "INVOICE",
+  "ValueText": "Gelen fatura",
+  "Cnt": 2,
+  "DocType": "",
+  "FolderId": null,
+  "Status": "A",
+  "IndexFilter": ""
+ },
+ {
+  "Field": "DOCTYPE",
+  "Value": "CONTRACT",
+  "ValueText": "Satış sözleşmesi",
+  "Cnt": 1,
+  "DocType": "",
+  "FolderId": null,
+  "Status": "A",
+  "IndexFilter": ""
+ },
+ {
+  "Field": "VENDOR",
+  "Value": "ACME",
+  "ValueText": "ACME Ltd.",
+  "Cnt": 2,
+  "DocType": "INVOICE",
+  "FolderId": null,
+  "Status": "A",
+  "IndexFilter": "x"
+ }
+]

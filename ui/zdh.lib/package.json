@@ -2,5 +2,9 @@
   "name": "zdh.lib",
   "version": "1.0.0",
   "private": true,
-  "description": "DocHub ortak UI5 kütüphanesi (UI5 araçları proje kökü)"
+  "description": "DocHub ortak UI5 kütüphanesi (UI5 araçları proje kökü)",
+  "scripts": {
+    "lint": "ui5lint",
+    "test": "karma start karma.conf.js --single-run"
+  }
 }

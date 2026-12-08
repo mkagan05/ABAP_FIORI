@@ -1,0 +1,17 @@
+{
+  "name": "zdh.explorer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DocHub belge gezgini ve belge sayfas\u0131 (Fiori Elements V4)",
+  "scripts": {
+    "lint": "ui5lint",
+    "test": "karma start karma.conf.js --single-run",
+    "start": "ui5 serve --open index.html"
+  },
+  "dependencies": {
+    "zdh.lib": "1.0.0"
+  },
+  "devDependencies": {
+    "@sap-ux/ui5-middleware-fe-mockserver": "^2.4.19"
+  }
+}

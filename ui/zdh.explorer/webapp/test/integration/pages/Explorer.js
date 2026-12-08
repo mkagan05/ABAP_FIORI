@@ -1,0 +1,138 @@
+sap.ui.define([
+	"sap/ui/test/Opa5",
+	"sap/ui/test/actions/Press"
+], function (Opa5, Press) {
+	"use strict";
+
+	var D1 = "00000000-0000-0000-0000-0000000000d1";
+
+	function rowsOf(sPage, iRows) {
+		return function (oTable) {
+			return oTable.getId().indexOf(sPage) >= 0 && oTable.getItems().length === iRows;
+		};
+	}
+
+	function chartsShown() {
+		return Opa5.getPlugin().getMatchingControls({ controlType: "zdh.lib.EChart" }).filter(function (o) {
+			return o.data("facetField") && o.getChartInstance();
+		});
+	}
+
+	function fetchJson(sUrl, sMethod) {
+		return fetch(sUrl, { method: sMethod || "GET" }).then(function (r) { return r.json(); });
+	}
+
+	Opa5.createPageObjects({
+		onTheExplorer: {
+			actions: {
+				iResetServerCounters: function () {
+					return this.iWaitForPromise(fetchJson("/__dochub_test/reset", "POST"));
+				},
+				iClickFacet: function (sField, sKey) {
+					return this.waitFor({
+						check: function () {
+							return chartsShown().some(function (o) { return o.data("facetField") === sField; });
+						},
+						success: function () {
+							var oChart = chartsShown().filter(function (o) { return o.data("facetField") === sField; })[0];
+							oChart.getChartInstance().trigger("click", { name: sKey, value: 2, data: { field: sField, key: sKey } });
+						},
+						errorMessage: "faset grafiği yok: " + sField
+					});
+				},
+				iOpenDocument: function (sTitle) {
+					return this.waitFor({
+						controlType: "sap.m.ColumnListItem",
+						matchers: function (oItem) {
+							return oItem.getId().indexOf("SearchResultList") >= 0 &&
+								oItem.getCells().some(function (c) {
+									return c.getDomRef() && c.getDomRef().textContent.indexOf(sTitle) >= 0;
+								});
+						},
+						actions: new Press(),
+						errorMessage: "satır yok: " + sTitle
+					});
+				}
+			},
+			assertions: {
+				iSeeResultRows: function (iRows) {
+					return this.waitFor({
+						controlType: "sap.m.Table",
+						matchers: rowsOf("SearchResultList", iRows),
+						success: function () {
+							Opa5.assert.ok(true, iRows + " sonuç satırı");
+						},
+						errorMessage: iRows + " sonuç satırı görünmedi"
+					});
+				},
+				iSeeFacetFields: function (aFields) {
+					return this.waitFor({
+						check: function () {
+							var a = chartsShown().map(function (o) { return o.data("facetField"); });
+							return JSON.stringify(a) === JSON.stringify(aFields);
+						},
+						success: function () {
+							Opa5.assert.ok(true, "faset alanları: " + aFields.join(","));
+						},
+						errorMessage: "faset alanları beklenen değil: " + aFields.join(",")
+					});
+				},
+				iSeeFilterCondition: function (sProperty, sValue) {
+					return this.waitFor({
+						id: /fe::FilterBar::SearchResult$/,
+						check: function (aBars) {
+							var a = (aBars[0].getConditions() || {})[sProperty] || [];
+							return a.some(function (c) { return c.values[0] === sValue; });
+						},
+						success: function () {
+							Opa5.assert.ok(true, sProperty + " = " + sValue);
+						},
+						errorMessage: "filtre koşulu yok: " + sProperty
+					});
+				},
+				iSeeObjectPageTables: function () {
+					return this.waitFor({
+						controlType: "sap.m.Table",
+						check: function (aTables) {
+							var oIndex = aTables.filter(function (t) { return t.getId().indexOf("_Index") >= 0; })[0];
+							var oVer = aTables.filter(function (t) { return t.getId().indexOf("_Versions") >= 0; })[0];
+							return oIndex && oVer && oIndex.getItems().length === 2 && oVer.getItems().length === 2;
+						},
+						success: function () {
+							Opa5.assert.ok(true, "indeks tablosu 2, sürüm tablosu 2 satır");
+						},
+						errorMessage: "nesne sayfası tabloları yok"
+					});
+				},
+				iSeePdfPreview: function () {
+					return this.waitFor({
+						controlType: "zdh.lib.DocPreview",
+						check: function (aPreviews) {
+							var oDom = aPreviews[0].getDomRef();
+							return oDom && oDom.querySelector("canvas.zdhPreviewPage") &&
+								oDom.querySelector(".zdhPreviewPageLabel").textContent === "Page 1 of 2";
+						},
+						success: function () {
+							Opa5.assert.ok(true, "PDF önizleme çizildi");
+						},
+						errorMessage: "PDF önizleme çizilmedi"
+					});
+				},
+				iSeeViewRegisteredOnce: function () {
+					var that = this;
+					return this.waitFor({
+						controlType: "zdh.lib.DocPreview",
+						success: function () {
+							// Olası ikinci (yinelenen) isteğe zaman tanı, sonra say.
+							return that.iWaitForPromise(new Promise(function (r) { setTimeout(r, 1500); })
+								.then(function () { return fetchJson("/__dochub_test/counts"); })
+								.then(function (m) {
+									Opa5.assert.strictEqual(m.docView[D1], 1, "DocView tam bir kez okundu");
+								}));
+						}
+					});
+				}
+			}
+		}
+	});
+});

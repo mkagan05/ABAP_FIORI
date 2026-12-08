@@ -3,7 +3,7 @@ module.exports = function (config) {
 	"use strict";
 	process.env.CHROME_BIN = process.env.CHROME_BIN || "/opt/pw-browsers/chromium";
 	config.set({
-		basePath: "zdh.lib",
+		basePath: ".",
 		frameworks: ["ui5"],
 		ui5: {
 			configPath: "ui5.yaml",

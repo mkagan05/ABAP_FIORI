@@ -1,0 +1,5 @@
+[
+ {"DocId":"00000000-0000-0000-0000-0000000000d1","VerNo":1,"FileName":"fatura-001.pdf","Mime":"application/pdf","FileSize":120400,"Sha256":"aa","RepoId":"CS","DupReason":"","UploadedBy":"KAGAN","UploadedAt":"2026-11-30T09:00:00.0000000Z"},
+ {"DocId":"00000000-0000-0000-0000-0000000000d1","VerNo":2,"FileName":"fatura-001-v2.pdf","Mime":"application/pdf","FileSize":1288490,"Sha256":"bb","RepoId":"CS","DupReason":"","UploadedBy":"KAGAN","UploadedAt":"2026-12-01T09:00:00.0000000Z"},
+ {"DocId":"00000000-0000-0000-0000-0000000000d2","VerNo":1,"FileName":"fatura-002.pdf","Mime":"application/pdf","FileSize":99000,"Sha256":"cc","RepoId":"CS","DupReason":"","UploadedBy":"KAGAN","UploadedAt":"2026-12-02T09:00:00.0000000Z"}
+]
