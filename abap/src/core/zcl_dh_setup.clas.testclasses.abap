@@ -9,6 +9,10 @@ CLASS ltcl_setup DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS
     METHODS no_db_repo_in_production FOR TESTING.
     METHODS dev_client_gets_db_repo FOR TESTING.
     METHODS existing_value_is_kept FOR TESTING.
+    "! Plan adı seed_registry_creates_types_flows_folder (ABAP'ta en fazla 30 karakter)
+    METHODS registry_types_flows_folder FOR TESTING.
+    METHODS seed_registry_idempotent FOR TESTING.
+    METHODS registry_repo_from_config FOR TESTING.
     METHODS client_category IMPORTING iv_category TYPE t000-cccategory.
     METHODS config_count RETURNING VALUE(rv) TYPE i.
 ENDCLASS.
@@ -16,7 +20,10 @@ ENDCLASS.
 CLASS ltcl_setup IMPLEMENTATION.
   METHOD class_setup.
     go_env = cl_osql_test_environment=>create(
-      i_dependency_list = VALUE #( ( 'ZDH_CONFIG' ) ( 'ZDH_REPO' ) ( 'T000' ) ) ).
+      i_dependency_list = VALUE #( ( 'ZDH_CONFIG' ) ( 'ZDH_REPO' ) ( 'T000' )
+                                   ( 'ZDH_DTYPE' ) ( 'ZDH_DTYPET' ) ( 'ZDH_DTFLD' ) ( 'ZDH_DTFLDT' )
+                                   ( 'ZDH_WF' ) ( 'ZDH_WFT' ) ( 'ZDH_WF_STEP' ) ( 'ZDH_WF_EDGE' )
+                                   ( 'ZDH_FOLDER' ) ( 'ZDH_FOLDERT' ) ) ).
   ENDMETHOD.
 
   METHOD class_teardown.
@@ -43,8 +50,8 @@ CLASS ltcl_setup IMPLEMENTATION.
     DATA(lv_after_first) = config_count( ).
     DATA(lt_second) = zcl_dh_setup=>seed( ).
 
-    cl_abap_unit_assert=>assert_equals( act = lv_after_first exp = 3 ).
-    cl_abap_unit_assert=>assert_equals( act = config_count( ) exp = 3 ).
+    cl_abap_unit_assert=>assert_equals( act = lv_after_first exp = 4 ).
+    cl_abap_unit_assert=>assert_equals( act = config_count( ) exp = 4 ).
     SELECT COUNT(*) FROM zdh_repo WHERE repo_id = @zcl_dh_setup=>gc_dev_repo INTO @DATA(lv_repos).
     cl_abap_unit_assert=>assert_equals( act = lv_repos exp = 1 ).
     cl_abap_unit_assert=>assert_not_initial( lt_first ).
@@ -56,7 +63,7 @@ CLASS ltcl_setup IMPLEMENTATION.
     zcl_dh_setup=>seed( ).
     SELECT COUNT(*) FROM zdh_repo WHERE storage_kind = 'DB' INTO @DATA(lv_db).
     cl_abap_unit_assert=>assert_equals( act = lv_db exp = 0 ).
-    cl_abap_unit_assert=>assert_equals( act = config_count( ) exp = 3 ).
+    cl_abap_unit_assert=>assert_equals( act = config_count( ) exp = 4 ).
   ENDMETHOD.
 
   METHOD dev_client_gets_db_repo.
@@ -75,5 +82,61 @@ CLASS ltcl_setup IMPLEMENTATION.
     go_env->insert_test_data( lt_conf ).
     zcl_dh_setup=>seed( ).
     cl_abap_unit_assert=>assert_equals( act = zcl_dh_config=>get_instance( )->get_max_file_mb( ) exp = 25 ).
+  ENDMETHOD.
+
+  METHOD registry_types_flows_folder.
+    client_category( 'T' ).
+    zcl_dh_setup=>seed( ).
+
+    SELECT * FROM zdh_dtype WHERE doctype = 'ZEV_IN' OR doctype = 'ZEV_OUT' ORDER BY doctype INTO TABLE @DATA(lt_types).
+    cl_abap_unit_assert=>assert_equals( act = lines( lt_types ) exp = 2 ).
+    cl_abap_unit_assert=>assert_equals( act = lt_types[ 1 ]-wf_id exp = 'WF05' ).
+    cl_abap_unit_assert=>assert_equals( act = lt_types[ 2 ]-wf_id exp = 'WF06' ).
+    cl_abap_unit_assert=>assert_equals( act = lt_types[ 1 ]-repo_id exp = zcl_dh_setup=>gc_dev_repo ).
+    cl_abap_unit_assert=>assert_equals( act = lt_types[ 1 ]-retention_months exp = 120 ).
+    cl_abap_unit_assert=>assert_equals( act = lt_types[ 1 ]-active exp = abap_true ).
+    SELECT SINGLE text FROM zdh_dtypet WHERE doctype = 'ZEV_IN' AND lang = 'tr' INTO @DATA(lv_type_text).
+    cl_abap_unit_assert=>assert_equals( act = lv_type_text exp = 'Gelen evrak' ).
+    SELECT COUNT(*) FROM zdh_dtfld WHERE doctype = 'ZEV_IN' INTO @DATA(lv_in_fields).
+    SELECT COUNT(*) FROM zdh_dtfld WHERE doctype = 'ZEV_OUT' INTO @DATA(lv_out_fields).
+    cl_abap_unit_assert=>assert_equals( act = lv_in_fields exp = 6 ).
+    cl_abap_unit_assert=>assert_equals( act = lv_out_fields exp = 4 ).
+
+    SELECT SINGLE status FROM zdh_wf WHERE flow_id = 'WF05' AND ver = 1 INTO @DATA(lv_wf05).
+    cl_abap_unit_assert=>assert_equals( act = lv_wf05 exp = 'D' ).
+    SELECT SINGLE * FROM zdh_wf_step WHERE flow_id = 'WF06' AND ver = 1 AND kind = 'task' INTO @DATA(ls_task).
+    cl_abap_unit_assert=>assert_equals( act = ls_task-assign exp = 'unitmgr' ).
+    cl_abap_unit_assert=>assert_equals( act = ls_task-sla_h exp = 24 ).
+    SELECT COUNT(*) FROM zdh_wf_edge WHERE flow_id = 'WF05' AND ver = 1 INTO @DATA(lv_edges).
+    cl_abap_unit_assert=>assert_equals( act = lv_edges exp = 2 ).
+
+    DATA(lv_root) = zcl_dh_config=>get_instance( )->get_value( 'REG_FOLDER' ).
+    cl_abap_unit_assert=>assert_not_initial( lv_root ).
+    SELECT SINGLE text FROM zdh_foldert
+      WHERE folder_id = @( CONV zdh_uuid( lv_root ) ) AND lang = 'tr' INTO @DATA(lv_folder_text).
+    cl_abap_unit_assert=>assert_equals( act = lv_folder_text exp = 'Gelen-giden evrak' ).
+  ENDMETHOD.
+
+  METHOD seed_registry_idempotent.
+    client_category( 'T' ).
+    zcl_dh_setup=>seed( ).
+    DATA(lt_second) = zcl_dh_setup=>seed( ).
+    cl_abap_unit_assert=>assert_initial( lt_second ).
+    SELECT COUNT(*) FROM zdh_folder INTO @DATA(lv_folders).
+    SELECT COUNT(*) FROM zdh_wf INTO @DATA(lv_flows).
+    SELECT COUNT(*) FROM zdh_dtfld INTO @DATA(lv_fields).
+    cl_abap_unit_assert=>assert_equals( act = lv_folders exp = 1 ).
+    cl_abap_unit_assert=>assert_equals( act = lv_flows exp = 2 ).
+    cl_abap_unit_assert=>assert_equals( act = lv_fields exp = 10 ).
+  ENDMETHOD.
+
+  METHOD registry_repo_from_config.
+    DATA lt_conf TYPE STANDARD TABLE OF zdh_config WITH EMPTY KEY.
+    client_category( 'P' ).
+    lt_conf = VALUE #( ( conf_key = 'REG_REPO' conf_value = 'Z9' ) ).
+    go_env->insert_test_data( lt_conf ).
+    zcl_dh_setup=>seed( ).
+    SELECT SINGLE repo_id FROM zdh_dtype WHERE doctype = 'ZEV_OUT' INTO @DATA(lv_repo).
+    cl_abap_unit_assert=>assert_equals( act = lv_repo exp = 'Z9' ).
   ENDMETHOD.
 ENDCLASS.
