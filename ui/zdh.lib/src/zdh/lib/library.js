@@ -18,6 +18,7 @@ sap.ui.define([
 				amd: false, exports: "UTIF", deps: ["zdh/lib/thirdparty/pako/pako_inflate.min"]
 			},
 			"zdh/lib/thirdparty/uppy/uppy.min": { amd: false, exports: "Uppy" },
+			"zdh/lib/thirdparty/pdflib/pdf-lib.min": { amd: false, exports: "PDFLib" },
 			"zdh/lib/thirdparty/uppy/locales/en_US.min": { amd: false, deps: ["zdh/lib/thirdparty/uppy/uppy.min"] },
 			"zdh/lib/thirdparty/uppy/locales/tr_TR.min": { amd: false, deps: ["zdh/lib/thirdparty/uppy/uppy.min"] },
 			"zdh/lib/thirdparty/uppy/locales/ru_RU.min": { amd: false, deps: ["zdh/lib/thirdparty/uppy/uppy.min"] },
@@ -38,7 +39,8 @@ sap.ui.define([
 		dependencies: ["sap.ui.core", "sap.m"],
 		types: [],
 		interfaces: [],
-		controls: ["zdh.lib.EChart", "zdh.lib.DocPreview", "zdh.lib.Uploader", "zdh.lib.KpiTile", "zdh.lib.Timeline"],
+		controls: ["zdh.lib.EChart", "zdh.lib.DocPreview", "zdh.lib.Uploader", "zdh.lib.KpiTile", "zdh.lib.Timeline",
+			"zdh.lib.MarkupLayer"],
 		elements: ["zdh.lib.TimelineItem"],
 		noLibraryCSS: false
 	});

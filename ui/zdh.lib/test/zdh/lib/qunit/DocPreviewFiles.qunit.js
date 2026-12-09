@@ -1,5 +1,5 @@
 /* global QUnit */
-sap.ui.define(["zdh/lib/DocPreview"], function (DocPreview) {
+sap.ui.define(["zdh/lib/DocPreview", "zdh/lib/MarkupLayer"], function (DocPreview, MarkupLayer) {
 	"use strict";
 
 	var sFixtures = sap.ui.require.toUrl("zdh/lib/test/fixtures/");
@@ -29,6 +29,24 @@ sap.ui.define(["zdh/lib/DocPreview"], function (DocPreview) {
 			assert.ok(oDom.querySelector("canvas.zdhPreviewPage"), "ana sayfa tuvali");
 			assert.strictEqual(oDom.querySelectorAll(".zdhPreviewZoom").length, 2, "yakınlaştırma düğmeleri");
 			assert.strictEqual(oDom.querySelector(".zdhPreviewPageLabel").textContent, "Page 1 of 2");
+		});
+	});
+
+	QUnit.test("PDF: pageRendered sayfa ve boyutu bildirir; işaret katmanı sayfanın üstüne oturur", function (assert) {
+		var oLayer = new MarkupLayer({ editable: false });
+		this.oPreview = new DocPreview({ src: sFixtures + "two-pages.pdf", mime: "application/pdf", overlay: oLayer });
+		var that = this;
+		var pPage = new Promise(function (resolve) {
+			that.oPreview.attachEventOnce("pageRendered", function (oEvt) { resolve(oEvt.getParameters()); });
+		});
+		this.oPreview.placeAt("qunit-fixture");
+		return pPage.then(function (m) {
+			assert.strictEqual(m.page, 1);
+			assert.ok(m.width > 0 && m.height > 0, m.width + "x" + m.height);
+			var oWrap = that.oPreview.getDomRef().querySelector(".zdhPreviewPageWrap");
+			assert.ok(oWrap.querySelector("canvas.zdhPreviewPage"), "sayfa tuvali kapta");
+			assert.ok(oWrap.contains(oLayer.getDomRef()), "katman sayfa kabında");
+			assert.strictEqual(oLayer.getPage(), 1, "katman sayfası güncellendi");
 		});
 	});
 

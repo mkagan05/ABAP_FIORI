@@ -4,5 +4,6 @@
   "utif": "3.1.0",
   "pako": "2.2.0",
   "uppy": "4.18.3",
-  "@uppy/locales": "4.8.4"
+  "@uppy/locales": "4.8.4",
+  "pdf-lib": "1.17.1"
 }

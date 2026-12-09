@@ -27,7 +27,10 @@ const files = [
   ["@uppy/locales/dist/tr_TR.min.js", "uppy/locales/tr_TR.min.js"],
   ["@uppy/locales/dist/ru_RU.min.js", "uppy/locales/ru_RU.min.js"],
   ["@uppy/locales/dist/uz_UZ.min.js", "uppy/locales/uz_UZ.min.js"],
-  ["uppy/LICENSE", "uppy/LICENSE"]
+  ["uppy/LICENSE", "uppy/LICENSE"],
+  // İşaretli PDF (M4 Ruling 2): UMD, global PDFLib
+  ["pdf-lib/dist/pdf-lib.min.js", "pdflib/pdf-lib.min.js"],
+  ["pdf-lib/LICENSE.md", "pdflib/LICENSE.md"]
 ];
 
 rmSync(out, { recursive: true, force: true });
@@ -48,7 +51,7 @@ for (const lang of ["TR", "RU"]) {
     `sap.ui.define([], function () {\n\t"use strict";\n\treturn ${JSON.stringify(obj, null, "\t").replace(/\n/g, "\n\t")};\n});\n`);
 }
 
-const versions = Object.fromEntries(["echarts", "pdfjs-dist", "utif", "pako", "uppy", "@uppy/locales"].map(
+const versions = Object.fromEntries(["echarts", "pdfjs-dist", "utif", "pako", "uppy", "@uppy/locales", "pdf-lib"].map(
   (p) => [p, JSON.parse(readFileSync(join(nm, p, "package.json"), "utf8")).version]));
 writeFileSync(join(out, "VERSIONS.json"), JSON.stringify(versions, null, 2) + "\n");
 console.log("thirdparty:", versions);

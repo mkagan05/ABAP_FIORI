@@ -24,7 +24,10 @@ sap.ui.define(function () {
 			KpiTile: { title: "KpiTile" },
 			Timeline: { title: "Timeline" },
 			ShareDialog: { title: "ShareDialog" },
-			flowTimeline: { title: "flowTimeline" }
+			flowTimeline: { title: "flowTimeline" },
+			markupGeom: { title: "markupGeom" },
+			MarkupLayer: { title: "MarkupLayer" },
+			markupPdf: { title: "markupPdf (pdf-lib)" }
 		}
 	};
 });

@@ -68,7 +68,15 @@ sap.ui.define([
 				mime: { type: "string" },
 				height: { type: "sap.ui.core.CSSSize", defaultValue: "600px" }
 			},
+			aggregations: {
+				/** Görüntülenen sayfanın üstüne oturan katman (ör. zdh.lib.MarkupLayer); page özelliği güncellenir */
+				overlay: { type: "sap.ui.core.Control", multiple: false }
+			},
 			events: {
+				/** Bir sayfa çizildi: page (1'den), width, height (piksel) */
+				pageRendered: {
+					parameters: { page: { type: "int" }, width: { type: "int" }, height: { type: "int" } }
+				},
 				/** Önizleme hazır veya başarısız: kind, ok, pages */
 				loaded: {
 					parameters: { kind: { type: "string" }, ok: { type: "boolean" }, pages: { type: "int" } }
@@ -84,6 +92,10 @@ sap.ui.define([
 				oRm.style("height", oControl.getHeight());
 				oRm.style("overflow", "auto");
 				oRm.openEnd();
+				// Katman burada çizilir; içerik yüklenince sayfa kabına taşınır.
+				if (oControl.getOverlay()) {
+					oRm.renderControl(oControl.getOverlay());
+				}
 				oRm.close("div");
 			}
 		}
@@ -110,6 +122,8 @@ sap.ui.define([
 	};
 
 	DocPreview.prototype.onAfterRendering = function () {
+		var oOverlay = this.getOverlay();
+		this._oOverlayDom = oOverlay ? oOverlay.getDomRef() : null;
 		this._iToken = (this._iToken || 0) + 1;
 		this._load(this._iToken);
 	};
@@ -181,8 +195,33 @@ sap.ui.define([
 
 	DocPreview.prototype._reset = function () {
 		var oDom = this.getDomRef();
+		if (this._oOverlayDom && this._oOverlayDom.parentNode) {
+			this._oOverlayDom.parentNode.removeChild(this._oOverlayDom);
+		}
 		oDom.textContent = "";
 		return oDom;
+	};
+
+	/** Sayfa öğesini konumlu bir kaba sarar. */
+	DocPreview.prototype._wrap = function (oPageEl) {
+		var oWrap = el("div", "zdhPreviewPageWrap");
+		oWrap.style.position = "relative";
+		oWrap.style.display = "inline-block";
+		oWrap.style.maxWidth = "100%";
+		oWrap.appendChild(oPageEl);
+		return oWrap;
+	};
+
+	/** Katmanı sayfa kabına taşır, sayfasını günceller ve pageRendered yayar. */
+	DocPreview.prototype._pageShown = function (oWrap, iPage, iWidth, iHeight) {
+		var oOverlay = this.getOverlay();
+		if (oOverlay && this._oOverlayDom) {
+			oWrap.appendChild(this._oOverlayDom);
+			if (oOverlay.setPage) {
+				oOverlay.setPage(iPage);
+			}
+		}
+		this.firePageRendered({ page: iPage, width: Math.round(iWidth), height: Math.round(iHeight) });
 	};
 
 	DocPreview.prototype._showNone = function (sKind) {
@@ -198,8 +237,10 @@ sap.ui.define([
 		var oImg = el("img", "zdhPreviewImage");
 		oImg.alt = "";
 		oImg.style.maxWidth = "100%";
+		var oWrap = this._wrap(oImg);
 		oImg.onload = function () {
 			if (that._isCurrent(iToken)) {
+				that._pageShown(oWrap, 1, oImg.naturalWidth, oImg.naturalHeight);
 				that.fireLoaded({ kind: "image", ok: true, pages: 1 });
 			}
 		};
@@ -208,7 +249,7 @@ sap.ui.define([
 				that._showNone("image");
 			}
 		};
-		this._reset().appendChild(oImg);
+		this._reset().appendChild(oWrap);
 		oImg.src = sSrc;
 	};
 
@@ -231,6 +272,7 @@ sap.ui.define([
 			var oThumbs = el("div", "zdhPreviewThumbs");
 			var oPage = el("canvas", "zdhPreviewPage");
 			var oLabel = el("span", "zdhPreviewPageLabel");
+			var oWrap = that._wrap(oPage);
 			var mState = { page: 1, scale: 1.25 };
 			var fnShow = function () {
 				return oPdf.getPage(mState.page).then(function (oP) {
@@ -238,7 +280,12 @@ sap.ui.define([
 					oPage.width = oView.width;
 					oPage.height = oView.height;
 					oLabel.textContent = i18n.getText("PREVIEW_PAGE", [mState.page, oPdf.numPages]);
-					return oP.render({ canvasContext: oPage.getContext("2d"), viewport: oView }).promise;
+					var iShown = mState.page;
+					return oP.render({ canvasContext: oPage.getContext("2d"), viewport: oView }).promise.then(function () {
+						if (that._isCurrent(iToken)) {
+							that._pageShown(oWrap, iShown, oView.width, oView.height);
+						}
+					});
 				});
 			};
 			[["PREVIEW_ZOOM_OUT", "−", 1 / 1.25], ["PREVIEW_ZOOM_IN", "+", 1.25]].forEach(function (a) {
@@ -257,7 +304,7 @@ sap.ui.define([
 			var oBody = el("div", "zdhPreviewBody");
 			oBody.style.display = "flex";
 			oBody.appendChild(oThumbs);
-			oBody.appendChild(oPage);
+			oBody.appendChild(oWrap);
 			oDom.appendChild(oBody);
 
 			var iThumbs = Math.min(oPdf.numPages, MAX_THUMBS);
@@ -306,6 +353,8 @@ sap.ui.define([
 			throw new Error("empty tiff");
 		}
 		var oDom = this._reset();
+		var that = this;
+		var oFirst = null;
 		aIfds.forEach(function (oIfd, i) {
 			UTIF.decodeImage(oBuf, oIfd, aIfds);
 			var aRgba = UTIF.toRGBA8(oIfd);
@@ -318,8 +367,15 @@ sap.ui.define([
 			var oImg = oCtx.createImageData(oIfd.width, oIfd.height);
 			oImg.data.set(aRgba);
 			oCtx.putImageData(oImg, 0, 0);
-			oDom.appendChild(oCanvas);
+			// Katman yalnız ilk sayfaya oturur (M4 Ruling: TIFF işareti 1. sayfa).
+			if (i === 0) {
+				oFirst = that._wrap(oCanvas);
+				oDom.appendChild(oFirst);
+			} else {
+				oDom.appendChild(oCanvas);
+			}
 		});
+		this._pageShown(oFirst, 1, aIfds[0].width, aIfds[0].height);
 		this.fireLoaded({ kind: "tiff", ok: true, pages: aIfds.length });
 	};
 
