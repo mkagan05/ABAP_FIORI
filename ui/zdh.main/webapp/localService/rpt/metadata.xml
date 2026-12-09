@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Üretildi: ui/scripts/rpt-mock.mjs. Yalnız yerel test. -->
 <edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
-<edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Common.xml"><edmx:Include Namespace="com.sap.vocabularies.Common.v1" Alias="Common"/></edmx:Reference>
 <edmx:DataServices><Schema Namespace="com.sap.gateway.srvd.zui_dh_rpt.v0001" Alias="SAP__self" xmlns="http://docs.oasis-open.org/odata/ns/edm">
 <EntityType Name="KpiSnapType"><Key><PropertyRef Name="SnapDate"/><PropertyRef Name="Kpi"/></Key><Property Name="SnapDate" Type="Edm.Date" Nullable="false"/><Property Name="Kpi" Type="Edm.String" MaxLength="10" Nullable="false"/><Property Name="Value" Type="Edm.Decimal" Precision="31" Scale="4"/></EntityType>
 <EntityType Name="RecentActivityType"><Key><PropertyRef Name="LogId"/><PropertyRef Name="Uname"/></Key><Property Name="LogId" Type="Edm.Guid" Nullable="false"/><Property Name="Uname" Type="Edm.String" MaxLength="12" Nullable="false"/><Property Name="Ts" Type="Edm.DateTimeOffset"/><Property Name="Actor" Type="Edm.String" MaxLength="12"/><Property Name="ActorName" Type="Edm.String" MaxLength="80"/><Property Name="Action" Type="Edm.String" MaxLength="10"/><Property Name="DocId" Type="Edm.Guid"/><Property Name="Title" Type="Edm.String" MaxLength="120"/><Property Name="Doctype" Type="Edm.String" MaxLength="20"/></EntityType>
@@ -14,35 +13,27 @@
 <EntityType Name="RptQualityType"><Key><PropertyRef Name="Doctype"/></Key><Property Name="Doctype" Type="Edm.String" MaxLength="20" Nullable="false"/><Property Name="DocCount" Type="Edm.Int32"/><Property Name="Missing" Type="Edm.Int32"/><Property Name="Ratio" Type="Edm.Decimal" Precision="7" Scale="2"/><Property Name="FromMonth" Type="Edm.String" MaxLength="6"/><Property Name="ToMonth" Type="Edm.String" MaxLength="6"/><Property Name="SectorId" Type="Edm.Guid"/><Property Name="RepoId" Type="Edm.String" MaxLength="2"/></EntityType>
 <EntityType Name="RptRetentionType"><Key><PropertyRef Name="Year"/><PropertyRef Name="Doctype"/></Key><Property Name="Year" Type="Edm.String" MaxLength="4" Nullable="false"/><Property Name="Doctype" Type="Edm.String" MaxLength="20" Nullable="false"/><Property Name="Destroy" Type="Edm.Int32"/><Property Name="Review" Type="Edm.Int32"/><Property Name="FromMonth" Type="Edm.String" MaxLength="6"/><Property Name="ToMonth" Type="Edm.String" MaxLength="6"/><Property Name="SectorId" Type="Edm.Guid"/><Property Name="RepoId" Type="Edm.String" MaxLength="2"/></EntityType>
 <EntityType Name="RptSecurityType"><Key><PropertyRef Name="Month"/></Key><Property Name="Month" Type="Edm.String" MaxLength="6" Nullable="false"/><Property Name="Denied" Type="Edm.Int32"/><Property Name="FromMonth" Type="Edm.String" MaxLength="6"/><Property Name="ToMonth" Type="Edm.String" MaxLength="6"/><Property Name="SectorId" Type="Edm.Guid"/><Property Name="RepoId" Type="Edm.String" MaxLength="2"/><Property Name="Doctype" Type="Edm.String" MaxLength="20"/></EntityType>
-<EntityType Name="DashType"><Key><PropertyRef Name="Uname"/><PropertyRef Name="IsActiveEntity"/></Key><Property Name="Uname" Type="Edm.String" MaxLength="12" Nullable="false"/><Property Name="Hidden" Type="Edm.String"/><Property Name="IsActiveEntity" Type="Edm.Boolean" Nullable="false"/><Property Name="HasActiveEntity" Type="Edm.Boolean"/><Property Name="HasDraftEntity" Type="Edm.Boolean"/><NavigationProperty Name="SiblingEntity" Type="com.sap.gateway.srvd.zui_dh_rpt.v0001.DashType"/></EntityType>
-<EntityType Name="ReportSubType"><Key><PropertyRef Name="SubId"/><PropertyRef Name="IsActiveEntity"/></Key><Property Name="SubId" Type="Edm.Guid" Nullable="false"/><Property Name="Uname" Type="Edm.String" MaxLength="12"/><Property Name="Report" Type="Edm.String" MaxLength="10"/><Property Name="Filter" Type="Edm.String"/><Property Name="Weekday" Type="Edm.Byte"/><Property Name="Hour" Type="Edm.Byte"/><Property Name="Active" Type="Edm.Boolean"/><Property Name="IsActiveEntity" Type="Edm.Boolean" Nullable="false"/><Property Name="HasActiveEntity" Type="Edm.Boolean"/><Property Name="HasDraftEntity" Type="Edm.Boolean"/><NavigationProperty Name="SiblingEntity" Type="com.sap.gateway.srvd.zui_dh_rpt.v0001.ReportSubType"/></EntityType>
+<EntityType Name="DashType"><Key><PropertyRef Name="Uname"/></Key><Property Name="Uname" Type="Edm.String" MaxLength="12" Nullable="false"/><Property Name="Hidden" Type="Edm.String"/></EntityType>
+<EntityType Name="ReportSubType"><Key><PropertyRef Name="SubId"/></Key><Property Name="SubId" Type="Edm.Guid" Nullable="false"/><Property Name="Uname" Type="Edm.String" MaxLength="12"/><Property Name="Report" Type="Edm.String" MaxLength="10"/><Property Name="Filter" Type="Edm.String"/><Property Name="Weekday" Type="Edm.Byte"/><Property Name="Hour" Type="Edm.Byte"/><Property Name="Active" Type="Edm.Boolean"/></EntityType>
 <EntityType Name="OrgNameType"><Key><PropertyRef Name="OrgId"/></Key><Property Name="OrgId" Type="Edm.Guid" Nullable="false"/><Property Name="Text" Type="Edm.String" MaxLength="80"/></EntityType>
 <EntityType Name="DocTypeNameType"><Key><PropertyRef Name="Doctype"/></Key><Property Name="Doctype" Type="Edm.String" MaxLength="20" Nullable="false"/><Property Name="Text" Type="Edm.String" MaxLength="80"/></EntityType>
 <EntityType Name="RepoType"><Key><PropertyRef Name="RepoId"/></Key><Property Name="RepoId" Type="Edm.String" MaxLength="2" Nullable="false"/><Property Name="Descr" Type="Edm.String" MaxLength="60"/><Property Name="StorageKind" Type="Edm.String" MaxLength="2"/><Property Name="Active" Type="Edm.Boolean"/></EntityType>
-<Action Name="draftEdit" IsBound="true" EntitySetPath="_it"><Parameter Name="_it" Type="com.sap.gateway.srvd.zui_dh_rpt.v0001.DashType" Nullable="false"/><Parameter Name="PreserveChanges" Type="Edm.Boolean"/><ReturnType Type="com.sap.gateway.srvd.zui_dh_rpt.v0001.DashType" Nullable="false"/></Action>
-<Action Name="draftActivate" IsBound="true" EntitySetPath="_it"><Parameter Name="_it" Type="com.sap.gateway.srvd.zui_dh_rpt.v0001.DashType" Nullable="false"/><ReturnType Type="com.sap.gateway.srvd.zui_dh_rpt.v0001.DashType" Nullable="false"/></Action>
-<Action Name="draftPrepare" IsBound="true" EntitySetPath="_it"><Parameter Name="_it" Type="com.sap.gateway.srvd.zui_dh_rpt.v0001.DashType" Nullable="false"/><ReturnType Type="com.sap.gateway.srvd.zui_dh_rpt.v0001.DashType" Nullable="false"/></Action>
-<Action Name="draftEdit" IsBound="true" EntitySetPath="_it"><Parameter Name="_it" Type="com.sap.gateway.srvd.zui_dh_rpt.v0001.ReportSubType" Nullable="false"/><Parameter Name="PreserveChanges" Type="Edm.Boolean"/><ReturnType Type="com.sap.gateway.srvd.zui_dh_rpt.v0001.ReportSubType" Nullable="false"/></Action>
-<Action Name="draftActivate" IsBound="true" EntitySetPath="_it"><Parameter Name="_it" Type="com.sap.gateway.srvd.zui_dh_rpt.v0001.ReportSubType" Nullable="false"/><ReturnType Type="com.sap.gateway.srvd.zui_dh_rpt.v0001.ReportSubType" Nullable="false"/></Action>
-<Action Name="draftPrepare" IsBound="true" EntitySetPath="_it"><Parameter Name="_it" Type="com.sap.gateway.srvd.zui_dh_rpt.v0001.ReportSubType" Nullable="false"/><ReturnType Type="com.sap.gateway.srvd.zui_dh_rpt.v0001.ReportSubType" Nullable="false"/></Action>
 <EntityContainer Name="Container">
-<EntitySet Name="KpiSnap" EntityType="com.sap.gateway.srvd.zui_dh_rpt.v0001.KpiSnapType"></EntitySet>
-<EntitySet Name="RecentActivity" EntityType="com.sap.gateway.srvd.zui_dh_rpt.v0001.RecentActivityType"></EntitySet>
-<EntitySet Name="RptVolume" EntityType="com.sap.gateway.srvd.zui_dh_rpt.v0001.RptVolumeType"></EntitySet>
-<EntitySet Name="RptRepo" EntityType="com.sap.gateway.srvd.zui_dh_rpt.v0001.RptRepoType"></EntitySet>
-<EntitySet Name="RptSector" EntityType="com.sap.gateway.srvd.zui_dh_rpt.v0001.RptSectorType"></EntitySet>
-<EntitySet Name="RptUnit" EntityType="com.sap.gateway.srvd.zui_dh_rpt.v0001.RptUnitType"></EntitySet>
-<EntitySet Name="RptActivity" EntityType="com.sap.gateway.srvd.zui_dh_rpt.v0001.RptActivityType"></EntitySet>
-<EntitySet Name="RptActivityUser" EntityType="com.sap.gateway.srvd.zui_dh_rpt.v0001.RptActivityUserType"></EntitySet>
-<EntitySet Name="RptQuality" EntityType="com.sap.gateway.srvd.zui_dh_rpt.v0001.RptQualityType"></EntitySet>
-<EntitySet Name="RptRetention" EntityType="com.sap.gateway.srvd.zui_dh_rpt.v0001.RptRetentionType"></EntitySet>
-<EntitySet Name="RptSecurity" EntityType="com.sap.gateway.srvd.zui_dh_rpt.v0001.RptSecurityType"></EntitySet>
-<EntitySet Name="Dash" EntityType="com.sap.gateway.srvd.zui_dh_rpt.v0001.DashType"><NavigationPropertyBinding Path="SiblingEntity" Target="Dash"/></EntitySet>
-<EntitySet Name="ReportSub" EntityType="com.sap.gateway.srvd.zui_dh_rpt.v0001.ReportSubType"><NavigationPropertyBinding Path="SiblingEntity" Target="ReportSub"/></EntitySet>
-<EntitySet Name="OrgName" EntityType="com.sap.gateway.srvd.zui_dh_rpt.v0001.OrgNameType"></EntitySet>
-<EntitySet Name="DocTypeName" EntityType="com.sap.gateway.srvd.zui_dh_rpt.v0001.DocTypeNameType"></EntitySet>
-<EntitySet Name="Repo" EntityType="com.sap.gateway.srvd.zui_dh_rpt.v0001.RepoType"></EntitySet>
+<EntitySet Name="KpiSnap" EntityType="com.sap.gateway.srvd.zui_dh_rpt.v0001.KpiSnapType"/>
+<EntitySet Name="RecentActivity" EntityType="com.sap.gateway.srvd.zui_dh_rpt.v0001.RecentActivityType"/>
+<EntitySet Name="RptVolume" EntityType="com.sap.gateway.srvd.zui_dh_rpt.v0001.RptVolumeType"/>
+<EntitySet Name="RptRepo" EntityType="com.sap.gateway.srvd.zui_dh_rpt.v0001.RptRepoType"/>
+<EntitySet Name="RptSector" EntityType="com.sap.gateway.srvd.zui_dh_rpt.v0001.RptSectorType"/>
+<EntitySet Name="RptUnit" EntityType="com.sap.gateway.srvd.zui_dh_rpt.v0001.RptUnitType"/>
+<EntitySet Name="RptActivity" EntityType="com.sap.gateway.srvd.zui_dh_rpt.v0001.RptActivityType"/>
+<EntitySet Name="RptActivityUser" EntityType="com.sap.gateway.srvd.zui_dh_rpt.v0001.RptActivityUserType"/>
+<EntitySet Name="RptQuality" EntityType="com.sap.gateway.srvd.zui_dh_rpt.v0001.RptQualityType"/>
+<EntitySet Name="RptRetention" EntityType="com.sap.gateway.srvd.zui_dh_rpt.v0001.RptRetentionType"/>
+<EntitySet Name="RptSecurity" EntityType="com.sap.gateway.srvd.zui_dh_rpt.v0001.RptSecurityType"/>
+<EntitySet Name="Dash" EntityType="com.sap.gateway.srvd.zui_dh_rpt.v0001.DashType"/>
+<EntitySet Name="ReportSub" EntityType="com.sap.gateway.srvd.zui_dh_rpt.v0001.ReportSubType"/>
+<EntitySet Name="OrgName" EntityType="com.sap.gateway.srvd.zui_dh_rpt.v0001.OrgNameType"/>
+<EntitySet Name="DocTypeName" EntityType="com.sap.gateway.srvd.zui_dh_rpt.v0001.DocTypeNameType"/>
+<EntitySet Name="Repo" EntityType="com.sap.gateway.srvd.zui_dh_rpt.v0001.RepoType"/>
 </EntityContainer>
-<Annotations Target="SAP__self.Container/Dash"><Annotation Term="Common.DraftRoot"><Record><PropertyValue Property="ActivationAction" String="SAP__self.draftActivate"/><PropertyValue Property="EditAction" String="SAP__self.draftEdit"/><PropertyValue Property="PreparationAction" String="SAP__self.draftPrepare"/></Record></Annotation></Annotations>
-<Annotations Target="SAP__self.Container/ReportSub"><Annotation Term="Common.DraftRoot"><Record><PropertyValue Property="ActivationAction" String="SAP__self.draftActivate"/><PropertyValue Property="EditAction" String="SAP__self.draftEdit"/><PropertyValue Property="PreparationAction" String="SAP__self.draftPrepare"/></Record></Annotation></Annotations>
 </Schema></edmx:DataServices></edmx:Edmx>

@@ -9,9 +9,5 @@ define root view entity ZR_DH_ReportSub
       filter             as Filter,
       weekday            as Weekday,
       hour               as Hour,
-      active             as Active,
-      @Semantics.systemDateTime.localInstanceLastChangedAt: true
-      local_last_changed as LocalLastChanged,
-      @Semantics.systemDateTime.lastChangedAt: true
-      last_changed       as LastChanged
+      active             as Active
 }

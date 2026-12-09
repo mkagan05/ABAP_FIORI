@@ -15,6 +15,7 @@ sap.ui.define(function () {
 			"unit/AppPaths": { title: "Uygulama yolları" },
 			"unit/LanguagePref": { title: "Dil tercihi" },
 			"unit/RptMock": { title: "Rapor servisi" },
+			"unit/DashModel": { title: "Gösterge paneli modeli" },
 			"integration/opaTests": { title: "DocHub kabuğu OPA", timeout: 400 }
 		}
 	};

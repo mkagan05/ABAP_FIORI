@@ -1,0 +1,202 @@
+sap.ui.define([
+	"sap/ui/core/format/NumberFormat",
+	"sap/ui/core/format/DateFormat"
+], function (NumberFormat, DateFormat) {
+	"use strict";
+
+	var GB = Math.pow(1024, 3);
+	var TILES = [
+		{ key: "DOCS", label: "dashKpiDocs", target: "explorer", color: "" },
+		{ key: "BYTES", label: "dashKpiBytes", target: "repos", color: "#7858FF" },
+		{ key: "UPLM", label: "dashKpiUplm", target: "reports", color: "" },
+		{ key: "MISS", label: "dashKpiMiss", target: "doctypes", color: "#D20A0A" }
+	];
+	var ICONS = { CREATE: "sap-icon://upload", NEWVER: "sap-icon://upload", UPDATE: "sap-icon://edit",
+		TRASH: "sap-icon://delete", DELETE: "sap-icon://delete", RESTORE: "sap-icon://undo" };
+
+	function integer(n) {
+		return NumberFormat.getIntegerInstance({ groupingEnabled: true }).format(Math.round(n));
+	}
+	function decimal(n, iDigits) {
+		return NumberFormat.getFloatInstance({ groupingEnabled: true, minFractionDigits: iDigits,
+			maxFractionDigits: iDigits }).format(n);
+	}
+	function percentChange(nNow, nBefore) {
+		var n = (nNow - nBefore) / nBefore * 100;
+		return (n >= 0 ? "+" : "") + decimal(n, 1) + "%";
+	}
+	function round1(n) {
+		return Math.round(n * 10) / 10;
+	}
+	function sumBy(aRows, fnKey, sField) {
+		var m = {};
+		aRows.forEach(function (o) {
+			var k = fnKey(o);
+			m[k] = (m[k] || 0) + Number(o[sField] || 0);
+		});
+		return m;
+	}
+
+	/**
+	 * Gösterge paneli verisinin ekrana hazırlanması (saf işlevler; OData'dan bağımsız).
+	 * Metinler fnText(anahtar, [değişkenler]) ile alınır.
+	 */
+	var DashModel = {
+		/**
+		 * KPI kutucukları. Her KPI'nın son görüntüsü değer, tarihe göre son 12 görüntüsü kıvılcım grafiktir.
+		 * @param {object[]} aSnap ZC_DH_KpiSnap satırları {SnapDate, Kpi, Value}
+		 * @param {function} fnText i18n
+		 * @returns {object[]} {key, label, value, note, tone, spark, sparkColor, target}; veri yoksa value "" ve spark null
+		 */
+		kpiTiles: function (aSnap, fnText) {
+			var mSeries = {};
+			(aSnap || []).slice().sort(function (a, b) {
+				return a.SnapDate < b.SnapDate ? -1 : 1;
+			}).forEach(function (o) {
+				(mSeries[o.Kpi] = mSeries[o.Kpi] || []).push({ date: o.SnapDate, value: Number(o.Value) });
+			});
+			function last(sKpi) {
+				var a = mSeries[sKpi];
+				return a ? a[a.length - 1].value : undefined;
+			}
+			function previous(sKpi) {
+				// Geçen ayın son görüntüsü (son görüntüden önceki aydaki en son satır).
+				var a = mSeries[sKpi] || [], sMonth, i;
+				if (!a.length) {
+					return undefined;
+				}
+				sMonth = a[a.length - 1].date.slice(0, 7);
+				for (i = a.length - 1; i >= 0; i--) {
+					if (a[i].date.slice(0, 7) < sMonth) {
+						return a[i].value;
+					}
+				}
+				return undefined;
+			}
+			return TILES.map(function (t) {
+				var n = last(t.key), nPrev = previous(t.key), sValue = "", sNote = "", sTone = "None";
+				if (n !== undefined) {
+					switch (t.key) {
+						case "BYTES":
+							sValue = n >= 1024 * GB ? decimal(n / (1024 * GB), 2) + " TB" : integer(n / GB) + " GB";
+							sNote = nPrev ? fnText("dashNoteBytes", [percentChange(n, nPrev)]) : "";
+							break;
+						case "UPLM":
+							sValue = integer(n);
+							sNote = nPrev !== undefined ? fnText("dashNoteUplm", [integer(nPrev)]) : "";
+							break;
+						case "MISS":
+							sValue = integer(n);
+							sNote = last("DOCS") ? fnText("dashNoteMiss", [decimal(n / last("DOCS") * 100, 2)]) : "";
+							sTone = n > 0 ? "Error" : "Success";
+							break;
+						default:
+							sValue = integer(n);
+							sNote = last("UPLM") !== undefined ? fnText("dashNoteDocs", [integer(last("UPLM"))]) : "";
+					}
+				}
+				return {
+					key: t.key, label: fnText(t.label), value: sValue, note: sNote, tone: sTone, target: t.target,
+					sparkColor: t.color,
+					spark: n === undefined ? null : mSeries[t.key].slice(-12).map(function (o) { return o.value; })
+				};
+			});
+		},
+
+		/**
+		 * @param {string} sToday YYYY-MM-DD (kullanıcının bugünü)
+		 * @returns {object[]} bu ay dahil son 12 ay {key: "YYYYMM", label: kısa ay adı (arayüz dili)}
+		 */
+		months: function (sToday) {
+			var oFormat = DateFormat.getDateInstance({ pattern: "MMM" }),
+				iYear = Number(sToday.slice(0, 4)), iMonth = Number(sToday.slice(5, 7)) - 1, a = [], i, d;
+			for (i = 11; i >= 0; i--) {
+				d = new Date(iYear, iMonth - i, 1);
+				a.push({ key: String(d.getFullYear()) + String(d.getMonth() + 1).padStart(2, "0"), label: oFormat.format(d) });
+			}
+			return a;
+		},
+
+		/**
+		 * Aylık giriş, depo kırılımı (bin belge, bir ondalık); seriler toplama göre azalan.
+		 * @param {object[]} aRows ZC_DH_RptVolume {Month, RepoId, Doctype, DocCount}
+		 * @param {object[]} aMonths months() sonucu
+		 * @returns {{categories: string[], series: object[]}} chartOptions.stackedBar girdisi
+		 */
+		monthly: function (aRows, aMonths) {
+			var mCell = sumBy(aRows, function (o) { return o.RepoId + "|" + o.Month; }, "DocCount"),
+				mTotal = sumBy(aRows, function (o) { return o.RepoId; }, "DocCount");
+			return {
+				categories: aMonths.map(function (m) { return m.label; }),
+				series: Object.keys(mTotal).sort(function (a, b) {
+					return mTotal[b] - mTotal[a];
+				}).map(function (sRepo) {
+					return { name: sRepo, data: aMonths.map(function (m) {
+						return round1((mCell[sRepo + "|" + m.key] || 0) / 1000);
+					}) };
+				})
+			};
+		},
+
+		/**
+		 * @param {object[]} aRows ZC_DH_RptRepo {RepoId, Bytes}
+		 * @param {object} mNames depo kodu → ad
+		 * @returns {{items: object[], totalTb: string}} chartOptions.donut girdisi (GB) ve toplam (TB)
+		 */
+		repoDonut: function (aRows, mNames) {
+			var nTotal = 0;
+			var aItems = aRows.map(function (o) {
+				nTotal += Number(o.Bytes || 0);
+				return { name: o.RepoId + (mNames && mNames[o.RepoId] ? " · " + mNames[o.RepoId] : ""),
+					value: Math.round(Number(o.Bytes || 0) / GB) };
+			});
+			return { items: aItems, totalTb: decimal(nTotal / (1024 * GB), 2) };
+		},
+
+		/**
+		 * Sektör × belge türü (bin belge); sektörler ada göre, türler toplama göre azalan.
+		 * @param {object[]} aRows ZC_DH_RptSector {SectorId, SectorText, Doctype, DocCount}
+		 * @param {object} mTypeNames tür kodu → ad
+		 * @returns {{categories: string[], series: object[]}} yatay chartOptions.stackedBar girdisi
+		 */
+		sectorMatrix: function (aRows, mTypeNames) {
+			var mSector = {}, mCell = sumBy(aRows, function (o) { return o.SectorId + "|" + o.Doctype; }, "DocCount"),
+				mType = sumBy(aRows, function (o) { return o.Doctype; }, "DocCount");
+			aRows.forEach(function (o) {
+				mSector[o.SectorId] = o.SectorText || o.SectorId;
+			});
+			var aSectors = Object.keys(mSector).sort(function (a, b) {
+				return mSector[a].localeCompare(mSector[b]);
+			});
+			return {
+				categories: aSectors.map(function (s) { return mSector[s]; }),
+				series: Object.keys(mType).sort(function (a, b) {
+					return mType[b] - mType[a];
+				}).map(function (sType) {
+					return { name: (mTypeNames && mTypeNames[sType]) || sType, data: aSectors.map(function (s) {
+						return round1((mCell[s + "|" + sType] || 0) / 1000);
+					}) };
+				})
+			};
+		},
+
+		/**
+		 * Son etkinlik listesi: en yeni 6 kayıt.
+		 * @param {object[]} aRows ZC_DH_RecentActivity
+		 * @param {function} fnText i18n (act_<EYLEM>; bilinmeyen eylem kodun kendisi)
+		 * @returns {object[]} {id, icon, title, sub, time}
+		 */
+		activity: function (aRows, fnText) {
+			var oTime = DateFormat.getTimeInstance({ pattern: "HH:mm" });
+			return (aRows || []).slice().sort(function (a, b) {
+				return a.Ts < b.Ts ? 1 : -1;
+			}).slice(0, 6).map(function (o) {
+				var sAction = ICONS[o.Action] ? fnText("act_" + o.Action) : o.Action;
+				return { id: o.LogId, docId: o.DocId, icon: ICONS[o.Action] || "sap-icon://show",
+					title: (o.ActorName || o.Actor) + " · " + sAction, sub: o.Title || "",
+					time: oTime.format(new Date(o.Ts)) };
+			});
+		}
+	};
+	return DashModel;
+});

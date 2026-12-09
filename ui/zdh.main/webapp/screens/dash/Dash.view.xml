@@ -1,0 +1,92 @@
+<mvc:View controllerName="zdh.main.screens.dash.Dash" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:f="sap.f"
+	xmlns:card="sap.f.cards" xmlns:grid="sap.ui.layout.cssgrid" xmlns:zdh="zdh.lib" xmlns:core="sap.ui.core"
+	displayBlock="true" height="100%">
+	<Page id="dashPage" showHeader="false" class="zdhScreen">
+		<VBox id="dashBox" class="zdhScreenBody">
+			<HBox id="dashHead" justifyContent="SpaceBetween" alignItems="Start" wrap="Wrap" class="zdhScreenHead">
+				<VBox id="dashHeadText" class="zdhScreenHeadText">
+					<Title id="dashTitle" text="{i18n>navDash}" level="H2" titleStyle="H3"/>
+					<Text id="dashLead" text="{i18n>lead_dash}" class="zdhLead"/>
+				</VBox>
+				<HBox id="dashActions" alignItems="Center" class="zdhScreenActions">
+					<MenuButton id="dashCards" text="{i18n>dashCards}" icon="sap-icon://grid" type="Transparent">
+						<menu>
+							<Menu id="dashCardsMenu" itemSelected=".onToggleCard">
+								<MenuItem id="dashCardInflow" key="inflow" text="{i18n>dashInflow}"
+									icon="{= ${dash>/hidden/inflow} ? '' : 'sap-icon://accept' }"/>
+								<MenuItem id="dashCardRepo" key="repo" text="{i18n>dashRepo}"
+									icon="{= ${dash>/hidden/repo} ? '' : 'sap-icon://accept' }"/>
+								<MenuItem id="dashCardSector" key="sector" text="{i18n>dashSector}"
+									icon="{= ${dash>/hidden/sector} ? '' : 'sap-icon://accept' }"/>
+								<MenuItem id="dashCardActivity" key="activity" text="{i18n>dashActivity}"
+									icon="{= ${dash>/hidden/activity} ? '' : 'sap-icon://accept' }"/>
+							</Menu>
+						</menu>
+					</MenuButton>
+					<Button id="dashSave" text="{i18n>dashSaveLayout}" icon="sap-icon://save" type="Transparent" press=".onSaveLayout"
+						class="sapUiTinyMarginBegin"/>
+					<Button id="dashUpload" text="{i18n>dashUpload}" icon="sap-icon://upload" type="Emphasized" press=".onUpload"
+						class="sapUiTinyMarginBegin"/>
+				</HBox>
+			</HBox>
+
+			<grid:CSSGrid id="dashKpis" gridTemplateColumns="repeat(auto-fit, minmax(13rem, 1fr))" gridGap="1rem"
+				class="zdhGridRow"/>
+
+			<grid:CSSGrid id="dashRow2" gridTemplateColumns="2fr 1fr" gridGap="1rem" class="zdhGridRow zdhGridStack">
+				<f:Card id="dashCardInflowCard" visible="{= !${dash>/hidden/inflow} }">
+					<f:header>
+						<card:Header id="dashInflowHeader" title="{i18n>dashInflow}" subtitle="{i18n>dashInflowHint}"/>
+					</f:header>
+					<f:content>
+						<zdh:EChart id="dashChartInflow" option="{dash>/charts/inflow}" height="300px"/>
+					</f:content>
+				</f:Card>
+				<f:Card id="dashCardRepoCard" visible="{= !${dash>/hidden/repo} }">
+					<f:header>
+						<card:Header id="dashRepoHeader" title="{i18n>dashRepo}" subtitle="{dash>/repoHint}"/>
+					</f:header>
+					<f:content>
+						<zdh:EChart id="dashChartRepo" option="{dash>/charts/repo}" height="300px"/>
+					</f:content>
+				</f:Card>
+			</grid:CSSGrid>
+
+			<grid:CSSGrid id="dashRow3" gridTemplateColumns="2fr 1fr" gridGap="1rem" class="zdhGridRow zdhGridStack">
+				<f:Card id="dashCardSectorCard" visible="{= !${dash>/hidden/sector} }">
+					<f:header>
+						<card:Header id="dashSectorHeader" title="{i18n>dashSector}" subtitle="{i18n>dashSectorHint}"/>
+					</f:header>
+					<f:content>
+						<zdh:EChart id="dashChartSector" option="{dash>/charts/sector}" height="320px"/>
+					</f:content>
+				</f:Card>
+				<f:Card id="dashCardActivityCard" visible="{= !${dash>/hidden/activity} }">
+					<f:header>
+						<card:Header id="dashActivityHeader" title="{i18n>dashActivity}">
+							<card:toolbar>
+								<Button id="dashAudit" text="{i18n>dashAuditLog}" type="Transparent" press=".onAudit"
+									visible="{view>/admin}"/>
+							</card:toolbar>
+						</card:Header>
+					</f:header>
+					<f:content>
+						<List id="dashActivityList" items="{dash>/activity}" showSeparators="Inner"
+							noDataText="{i18n>dashNoActivity}" width="100%">
+							<CustomListItem type="Navigation" press=".onActivity">
+								<HBox alignItems="Center" class="zdhActivityItem">
+									<core:Icon src="{dash>icon}" class="zdhActivityIcon"/>
+									<VBox class="zdhActivityText">
+										<Text text="{dash>title}" class="zdhActivityTitle" wrapping="false"/>
+										<Text text="{dash>sub}" class="zdhActivitySub" wrapping="false"/>
+									</VBox>
+									<Text text="{dash>time}" class="zdhActivityTime"/>
+								</HBox>
+							</CustomListItem>
+						</List>
+					</f:content>
+				</f:Card>
+			</grid:CSSGrid>
+		</VBox>
+	</Page>
+</mvc:View>

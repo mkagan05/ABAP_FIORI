@@ -1,50 +1,50 @@
 [
  {
-  "Month": "202512",
+  "Month": "202601",
   "Denied": 41
  },
  {
-  "Month": "202601",
+  "Month": "202602",
   "Denied": 38
  },
  {
-  "Month": "202602",
+  "Month": "202603",
   "Denied": 52
  },
  {
-  "Month": "202603",
+  "Month": "202604",
   "Denied": 47
  },
  {
-  "Month": "202604",
+  "Month": "202605",
   "Denied": 33
  },
  {
-  "Month": "202605",
+  "Month": "202606",
   "Denied": 29
  },
  {
-  "Month": "202606",
+  "Month": "202607",
   "Denied": 36
  },
  {
-  "Month": "202607",
+  "Month": "202608",
   "Denied": 61
  },
  {
-  "Month": "202608",
+  "Month": "202609",
   "Denied": 44
  },
  {
-  "Month": "202609",
+  "Month": "202610",
   "Denied": 39
  },
  {
-  "Month": "202610",
+  "Month": "202611",
   "Denied": 35
  },
  {
-  "Month": "202611",
+  "Month": "202612",
   "Denied": 28
  }
 ]

@@ -11,7 +11,5 @@ define root view entity ZC_DH_ReportSub
       Filter,
       Weekday,
       Hour,
-      Active,
-      LocalLastChanged,
-      LastChanged
+      Active
 }

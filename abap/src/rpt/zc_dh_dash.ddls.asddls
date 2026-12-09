@@ -6,7 +6,5 @@ define root view entity ZC_DH_Dash
   as projection on ZR_DH_Dash
 {
   key Uname,
-      Hidden,
-      LocalLastChanged,
-      LastChanged
+      Hidden
 }

@@ -54,7 +54,8 @@ sap.ui.define(["./echartsTheme"], function (echartsTheme) {
 				tooltip: { trigger: "item", formatter: "{b} {c}" + sUnit + " · %{d}" },
 				series: [{
 					type: "pie", radius: ["48%", "72%"], avoidLabelOverlap: true,
-					label: { formatter: "{b}\n{c}" + sUnit },
+					// Dar kartta yalnız kod (" · " öncesi) etikette; tam ad ipucunda.
+					label: { formatter: function (p) { return String(p.name).split(" · ")[0] + "\n" + p.value + sUnit; } },
 					data: aItems.map(function (x) { return { name: x.name, value: x.value }; })
 				}]
 			};

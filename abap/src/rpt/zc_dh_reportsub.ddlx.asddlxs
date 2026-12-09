@@ -26,10 +26,4 @@ annotate entity ZC_DH_ReportSub with
   @UI: { lineItem: [{ position: 60 }], identification: [{ position: 60 }] }
   Active;
 
-  @UI.hidden: true
-  LocalLastChanged;
-
-  @UI.hidden: true
-  LastChanged;
-
 }

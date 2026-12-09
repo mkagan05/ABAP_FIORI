@@ -1,27 +1,17 @@
 managed implementation in class zbp_r_dh_reportsub unique;
 strict ( 2 );
-with draft;
 
 define behavior for ZR_DH_ReportSub alias ReportSub
 persistent table zdh_rpt_sub
-draft table zdh_rpt_sub_d
-lock master total etag LastChanged
+lock master
 authorization master ( global )
-etag master LocalLastChanged
 {
   create;
   update;
   delete;
 
   field ( numbering : managed, readonly ) SubId;
-  field ( readonly ) LocalLastChanged, LastChanged;
   validation validateOwner on save { create; update; }
-
-  draft action Edit;
-  draft action Activate optimized;
-  draft action Discard;
-  draft action Resume;
-  draft determine action Prepare { validation validateOwner; }
 
   mapping for zdh_rpt_sub
     {
@@ -32,7 +22,5 @@ etag master LocalLastChanged
       Weekday          = weekday;
       Hour             = hour;
       Active           = active;
-      LocalLastChanged = local_last_changed;
-      LastChanged      = last_changed;
     }
 }

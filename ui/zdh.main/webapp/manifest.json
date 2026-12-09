@@ -65,6 +65,8 @@
 				"sap.m": {},
 				"sap.ui.core": {},
 				"sap.tnt": {},
+				"sap.f": {},
+				"sap.ui.layout": {},
 				"sap.fe.templates": {
 					"lazy": true
 				},
@@ -169,10 +171,12 @@
 				{
 					"name": "home",
 					"pattern": "",
-					"target": {
-						"name": "explorer",
-						"prefix": "d"
-					}
+					"target": "dash"
+				},
+				{
+					"name": "dash",
+					"pattern": "dash",
+					"target": "dash"
 				},
 				{
 					"name": "docs",
@@ -252,6 +256,12 @@
 					"options": {
 						"manifest": true
 					}
+				},
+				"dash": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.dash.Dash",
+					"id": "dash"
 				},
 				"soon": {
 					"type": "View",

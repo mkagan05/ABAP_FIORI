@@ -26,11 +26,17 @@ sap.ui.define(["zdh/lib/chartOptions"], function (chartOptions) {
 		assert.strictEqual(o.xAxis.type, "value");
 	});
 
+	QUnit.test("donut etiketi ' · ' öncesini (kodu) gösterir, ipucu tam adı", function (assert) {
+		var o = chartOptions.donut([{ name: "Z1 · Finans belgeleri", value: 812 }], { unit: "GB" });
+		assert.equal(o.series[0].label.formatter({ name: "Z1 · Finans belgeleri", value: 812 }), "Z1\n812 GB");
+		assert.equal(o.tooltip.formatter, "{b} {c} GB · %{d}");
+	});
+
 	QUnit.test("donut toplam sıfırken de çizilir", function (assert) {
 		var o = chartOptions.donut([{ name: "Z1", value: 0 }], { unit: "GB" });
 		assert.deepEqual(o.series[0].radius, ["48%", "72%"]);
 		assert.strictEqual(o.series[0].data[0].value, 0);
-		assert.strictEqual(o.series[0].label.formatter, "{b}\n{c} GB");
+		assert.strictEqual(o.series[0].label.formatter({ name: "Z1", value: 0 }), "Z1\n0 GB");
 	});
 
 	QUnit.test("line kesikli ve alanlı seri", function (assert) {

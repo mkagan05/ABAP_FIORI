@@ -2,7 +2,8 @@
 sap.ui.define([
 	"sap/ui/test/Opa5",
 	"sap/ui/test/opaQunit",
-	"./pages/Shell"
+	"./pages/Shell",
+	"./pages/Dash"
 ], function (Opa5, opaTest) {
 	"use strict";
 
@@ -12,7 +13,7 @@ sap.ui.define([
 
 	QUnit.module("DocHub kabuğu");
 
-	opaTest("sol menü ve açılışta belge gezgini", function (Given, When, Then) {
+	opaTest("sol menü ve açılışta gösterge paneli", function (Given, When, Then) {
 		Given.iStartMyAppInAFrame({
 			source: sap.ui.require.toUrl("zdh/main/test/flpSandbox.html") + "#DocHub-manage",
 			width: 1440,
@@ -21,6 +22,21 @@ sap.ui.define([
 		});
 		Then.onTheShell.iSeeMenuGroups(["grp:general", "grp:content", "grp:quality", "grp:config", "grp:workflow",
 			"grp:auth", "grp:system"]);
+		Then.onTheShell.iSeeMenuSelected("dash");
+		Then.onTheDashboard.iSeeDashboard();
+		Then.onTheDashboard.iSeeKpiTilesWithValues(4);
+		Then.onTheDashboard.iSeeCharts(3);
+		Then.onTheDashboard.iSeeActivityItems(1);
+	});
+
+	opaTest("panel düzeni kaydedilir", function (Given, When, Then) {
+		When.onTheDashboard.iSaveLayout();
+		Then.onTheDashboard.iSeeToast("Dashboard layout saved");
+	});
+
+	opaTest("toplam belge kutucuğu belge gezginini açar", function (Given, When, Then) {
+		When.onTheDashboard.iPressKpi("DOCS");
+		Then.onTheShell.iSeeHash(/#DocHub-manage&\/docs/);
 		Then.onTheShell.iSeeTableWithRows("SearchResult", 3);
 		Then.onTheShell.iSeeStatusFilter("A");
 	});

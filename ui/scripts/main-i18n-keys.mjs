@@ -1,0 +1,32 @@
+// zdh.main ekran metinleri (main-i18n.mjs). Yalnız ekran görevlerinin eklediği anahtarlar.
+export default {
+	// Gösterge paneli
+	dashKpiDocs: "Toplam belge",
+	dashKpiBytes: "Depolama",
+	dashKpiUplm: "Bu ay yüklenen",
+	dashKpiMiss: "İndeksi eksik",
+	dashNoteDocs: { tr: "+{0} bu ay", en: "+{0} this month", ru: "+{0} в этом месяце", uz: "+{0} bu oy" },
+	dashNoteBytes: { tr: "Geçen aya göre: {0}", en: "vs last month: {0}", ru: "К прошлому месяцу: {0}", uz: "O'tgan oyga nisbatan: {0}" },
+	dashNoteUplm: { tr: "Geçen ay: {0}", en: "Last month: {0}", ru: "В прошлом месяце: {0}", uz: "O'tgan oy: {0}" },
+	dashNoteMiss: { tr: "Oran: %{0}", en: "Rate: {0}%", ru: "Доля: {0}%", uz: "Ulush: {0}%" },
+	dashInflow: "Aylık belge girişi",
+	dashInflowHint: "Depo kırılımı · son 12 ay · bin belge",
+	dashRepo: "Depo bazında doluluk",
+	dashRepoHint: { tr: "GB · toplam {0} TB", en: "GB · total {0} TB", ru: "ГБ · всего {0} ТБ", uz: "GB · jami {0} TB" },
+	dashSector: "Sektör ve belge türü",
+	dashSectorHint: "Bin belge",
+	dashActivity: "Son etkinlik",
+	dashAuditLog: "Denetim günlüğü",
+	dashSaveLayout: "Düzeni kaydet",
+	dashLayoutSaved: "Panel düzeni kaydedildi",
+	dashCards: { tr: "Kartlar", en: "Cards", ru: "Карточки", uz: "Kartalar" },
+	dashUpload: "Belge yükle",
+	dashNoActivity: { tr: "Henüz etkinlik yok", en: "No activity yet", ru: "Пока нет действий", uz: "Hozircha faollik yo'q" },
+	dashNoData: { tr: "Veri yok", en: "No data", ru: "Нет данных", uz: "Ma'lumot yo'q" },
+	act_CREATE: { tr: "Yeni belge", en: "New document", ru: "Новый документ", uz: "Yangi hujjat" },
+	act_NEWVER: { tr: "Yeni sürüm", en: "New version", ru: "Новая версия", uz: "Yangi versiya" },
+	act_UPDATE: { tr: "İndeks değişti", en: "Index changed", ru: "Индекс изменён", uz: "Indeks o'zgardi" },
+	act_TRASH: { tr: "Çöp kutusuna taşındı", en: "Moved to recycle bin", ru: "Перемещён в корзину", uz: "Savatga o'tkazildi" },
+	act_RESTORE: { tr: "Geri alındı", en: "Restored", ru: "Восстановлен", uz: "Tiklandi" },
+	act_DELETE: { tr: "Silindi", en: "Deleted", ru: "Удалён", uz: "O'chirildi" }
+};

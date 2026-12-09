@@ -47,7 +47,8 @@ sap.ui.define(["zdh/main/model/Menu"], function (Menu) {
 		assert.deepEqual(Menu.item("trash").target, { route: "trash" });
 		assert.deepEqual(Menu.item("doctypes").target, { route: "admin", path: "DocType" });
 		assert.deepEqual(Menu.item("config").target, { route: "admin", path: "Config" });
-		assert.deepEqual(Menu.item("dash").target, { route: "soon", key: "dash" });
+		assert.deepEqual(Menu.item("dash").target, { route: "dash" });
+		assert.deepEqual(Menu.item("tasks").target, { route: "soon", key: "tasks" });
 	});
 
 	QUnit.test("alt sekmeler: belge türleri + seçim listeleri, denetim + KVKK erişim günlüğü", function (assert) {
@@ -58,7 +59,8 @@ sap.ui.define(["zdh/main/model/Menu"], function (Menu) {
 
 	QUnit.test("karmadan seçili menü öğesi bulunur", function (assert) {
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/docs&/d/Document(DocId=1)"), "explorer");
-		assert.strictEqual(Menu.keyFromHash("#DocHub-manage"), "explorer");
+		assert.strictEqual(Menu.keyFromHash("#DocHub-manage"), "dash", "boş karma: gösterge paneli");
+		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/dash"), "dash");
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/trash"), "trash");
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/cabinet"), "cabinets");
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/admin&/a/DocType(Doctype='X',IsActiveEntity=true)"), "doctypes");

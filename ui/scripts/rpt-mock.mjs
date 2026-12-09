@@ -9,7 +9,7 @@ const G = "Edm.Guid", I = "Edm.Int32", L = "Edm.Int64", B = "Edm.Boolean", T = "
 const S = (n) => `Edm.String" MaxLength="${n}`;
 const D = (p, s) => `Edm.Decimal" Precision="${p}" Scale="${s}`;
 const FILTERS = [["FromMonth", S(6)], ["ToMonth", S(6)], ["SectorId", G], ["RepoId", S(2)], ["Doctype", S(20)]];
-// [ad, alanlar([ad, tür, anahtar?]), süzgeç alanları?, taslak?]
+// [ad, alanlar([ad, tür, anahtar?]), süzgeç alanları?]
 const SETS = [
 	["KpiSnap", [["SnapDate", "Edm.Date", 1], ["Kpi", S(10), 1], ["Value", D(31, 4)]]],
 	["RecentActivity", [["LogId", G, 1], ["Uname", S(12), 1], ["Ts", T], ["Actor", S(12)], ["ActorName", S(80)],
@@ -24,50 +24,35 @@ const SETS = [
 	["RptQuality", [["Doctype", S(20), 1], ["DocCount", I], ["Missing", I], ["Ratio", D(7, 2)]], true],
 	["RptRetention", [["Year", S(4), 1], ["Doctype", S(20), 1], ["Destroy", I], ["Review", I]], true],
 	["RptSecurity", [["Month", S(6), 1], ["Denied", I]], true],
-	["Dash", [["Uname", S(12), 1], ["Hidden", "Edm.String"]], false, true],
+	["Dash", [["Uname", S(12), 1], ["Hidden", "Edm.String"]]],
 	["ReportSub", [["SubId", G, 1], ["Uname", S(12)], ["Report", S(10)], ["Filter", "Edm.String"], ["Weekday", "Edm.Byte"],
-		["Hour", "Edm.Byte"], ["Active", B]], false, true],
+		["Hour", "Edm.Byte"], ["Active", B]]],
 	["OrgName", [["OrgId", G, 1], ["Text", S(80)]]],
 	["DocTypeName", [["Doctype", S(20), 1], ["Text", S(80)]]],
 	["Repo", [["RepoId", S(2), 1], ["Descr", S(60)], ["StorageKind", S(2)], ["Active", B]]]
 ];
-const DRAFT = [["IsActiveEntity", B, 1], ["HasActiveEntity", B], ["HasDraftEntity", B]];
-
-let types = "", sets = "", actions = "";
-for (const [name, props0, filters, draft] of SETS) {
+let types = "", sets = "";
+for (const [name, props0, filters] of SETS) {
 	const own = new Set(props0.map((p) => p[0]));
-	const props = props0.concat(filters ? FILTERS.filter((f) => !own.has(f[0])) : [], draft ? DRAFT : []);
+	const props = props0.concat(filters ? FILTERS.filter((f) => !own.has(f[0])) : []);
 	const keys = props.filter((p) => p[2]).map((p) => `<PropertyRef Name="${p[0]}"/>`).join("");
 	const body = props.map((p) => `<Property Name="${p[0]}" Type="${p[1]}"${p[2] ? ' Nullable="false"' : ""}/>`).join("");
-	types += `<EntityType Name="${name}Type"><Key>${keys}</Key>${body}` +
-		(draft ? `<NavigationProperty Name="SiblingEntity" Type="${NS}.${name}Type"/>` : "") + "</EntityType>\n";
-	sets += `<EntitySet Name="${name}" EntityType="${NS}.${name}Type">` +
-		(draft ? `<NavigationPropertyBinding Path="SiblingEntity" Target="${name}"/>` : "") + "</EntitySet>\n";
-	if (draft) {
-		const it = `<Parameter Name="_it" Type="${NS}.${name}Type" Nullable="false"/>`;
-		const ret = `<ReturnType Type="${NS}.${name}Type" Nullable="false"/>`;
-		actions += `<Action Name="draftEdit" IsBound="true" EntitySetPath="_it">${it}<Parameter Name="PreserveChanges" Type="Edm.Boolean"/>${ret}</Action>\n` +
-			`<Action Name="draftActivate" IsBound="true" EntitySetPath="_it">${it}${ret}</Action>\n` +
-			`<Action Name="draftPrepare" IsBound="true" EntitySetPath="_it">${it}${ret}</Action>\n`;
-		types += `<Annotations Target="SAP__self.Container/${name}"><Annotation Term="Common.DraftRoot">` +
-			`<Record><PropertyValue Property="ActivationAction" String="SAP__self.draftActivate"/>` +
-			`<PropertyValue Property="EditAction" String="SAP__self.draftEdit"/>` +
-			`<PropertyValue Property="PreparationAction" String="SAP__self.draftPrepare"/></Record></Annotation></Annotations>\n`;
-	}
+	types += `<EntityType Name="${name}Type"><Key>${keys}</Key>${body}</EntityType>\n`;
+	sets += `<EntitySet Name="${name}" EntityType="${NS}.${name}Type"/>\n`;
 }
 const metadata = '<?xml version="1.0" encoding="utf-8"?>\n' +
 	"<!-- Üretildi: ui/scripts/rpt-mock.mjs. Yalnız yerel test. -->\n" +
 	'<edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">\n' +
-	'<edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Common.xml"><edmx:Include Namespace="com.sap.vocabularies.Common.v1" Alias="Common"/></edmx:Reference>\n' +
 	`<edmx:DataServices><Schema Namespace="${NS}" Alias="SAP__self" xmlns="http://docs.oasis-open.org/odata/ns/edm">\n` +
-	types.replace(/<Annotations[\s\S]*?<\/Annotations>\n/g, "") + actions +
-	'<EntityContainer Name="Container">\n' + sets + "</EntityContainer>\n" +
-	(types.match(/<Annotations[\s\S]*?<\/Annotations>\n/g) || []).join("") +
+	types + '<EntityContainer Name="Container">\n' + sets + "</EntityContainer>\n" +
 	"</Schema></edmx:DataServices></edmx:Edmx>\n";
 
 // ---------------------------------------------------------------- veri (prototip)
 const guid = (n) => `00000000-0000-0000-0000-${n.toString(16).padStart(12, "0")}`;
-const MONTHS = ["202512", "202601", "202602", "202603", "202604", "202605", "202606", "202607", "202608", "202609", "202610", "202611"];
+// Hacim ve güvenlik: bu yılın 12 ayı (rapor varsayılanı: bugün dahil son 12 ay).
+const MONTHS = ["202601", "202602", "202603", "202604", "202605", "202606", "202607", "202608", "202609", "202610", "202611", "202612"];
+// KPI görüntüleri: önceki 12 ay sonu + bugün.
+const SNAP_MONTHS = ["202512", "202601", "202602", "202603", "202604", "202605", "202606", "202607", "202608", "202609", "202610", "202611"];
 const SECTORS = [["EN", "Enerji"], ["IN", "İnşaat"], ["TX", "Tekstil"], ["LG", "Lojistik"], ["HQ", "Merkez"]]
 	.map(([code, text], i) => ({ id: guid(0xa0 + i), code, text }));
 const UNITS = [["EN", "Muhasebe"], ["EN", "Satınalma"], ["EN", "Hukuk"], ["IN", "Satış"], ["IN", "İnsan kaynakları"],
@@ -101,8 +86,8 @@ const SP = {
 const monthEnd = (m) => new Date(Date.UTC(+m.slice(0, 4), +m.slice(4), 0)).toISOString().slice(0, 10);
 const KpiSnap = [];
 for (const [kpi, values] of Object.entries(SP)) {
-	MONTHS.forEach((m, i) => KpiSnap.push({ SnapDate: monthEnd(m), Kpi: kpi, Value: values[i] }));
-	const today = { DOCS: 1284530, BYTES: Math.round(2.41 * 1024 * GB), UPLM: 3120, MISS: 1203 }[kpi];
+	SNAP_MONTHS.forEach((m, i) => KpiSnap.push({ SnapDate: monthEnd(m), Kpi: kpi, Value: values[i] }));
+	const today = { DOCS: 1284530, BYTES: Math.round(2.42 * 1024 * GB), UPLM: 9840, MISS: 1203 }[kpi];
 	KpiSnap.push({ SnapDate: "2026-12-08", Kpi: kpi, Value: today });
 }
 

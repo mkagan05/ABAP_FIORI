@@ -25,7 +25,7 @@ sap.ui.define([
 			UIComponent.prototype.init.apply(this, arguments);
 			this._oHttp = new ODataHttp(this.getManifestEntry("/sap.app/dataSources/mainService/uri"));
 			this.getModel("view").setData({
-				expanded: true, selectedKey: "explorer", tabs: [], tab: "", soon: {},
+				expanded: true, selectedKey: "dash", tabs: [], tab: "", soon: {}, admin: false,
 				language: LanguagePref.normalize(this._uiLanguage()), initials: "", uname: ""
 			});
 			this._setMenu(false);
@@ -118,6 +118,7 @@ sap.ui.define([
 			return this.getModel().bindList("/AdminCheck").requestContexts(0, 1).then(function (aContexts) {
 				var bAdmin = aContexts.length > 0;
 				that._setMenu(bAdmin);
+				that.getModel("view").setProperty("/admin", bAdmin);
 				return bAdmin;
 			}, function () {
 				return false;

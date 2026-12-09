@@ -18,7 +18,7 @@ OBJECTS = [
 ]
 
 # ---------------------------------------------------------------- Rapor custom entity'leri
-from abapgit_gen import ddls_xml, dcls_xml, tabl as _tabl, DRAFT_ETAG, _aff_meta  # noqa: E402,F811
+from abapgit_gen import ddls_xml, dcls_xml, tabl as _tabl, _aff_meta  # noqa: E402,F811
 from rap.gen import Ent, Bo, build  # noqa: E402
 
 FILTER_FIELDS = """      @Consumption.filter: { selectionType: #SINGLE, multipleSelections: false }
@@ -148,14 +148,15 @@ where Audit.obj_type = 'DOC'
 ]
 
 # ---------------------------------------------------------------- Kendi satırı: panel düzeni, rapor aboneliği
+# Taslaksız: özel ekranlar doğrudan oluşturur/günceller (Fiori Elements düzenleme sayfası yok).
 OBJECTS += [
     (R, dtel("ZDH_RPT_CODE", "DocHub report code", dtype="CHAR", length=10)),
     (R, _tabl("ZDH_DASH", "DocHub dashboard layout per user", [
-        ("CLIENT", "MANDT", True), ("UNAME", "SYUNAME", True), ("HIDDEN", "STRING", False)] + DRAFT_ETAG)),
+        ("CLIENT", "MANDT", True), ("UNAME", "SYUNAME", True), ("HIDDEN", "STRING", False)])),
     (R, _tabl("ZDH_RPT_SUB", "DocHub report subscription", [
         ("CLIENT", "MANDT", True), ("SUB_ID", "ZDH_UUID", True), ("UNAME", "SYUNAME", False),
         ("REPORT", "ZDH_RPT_CODE", False), ("FILTER", "STRING", False), ("WEEKDAY", "INT1", False),
-        ("HOUR", "INT1", False), ("ACTIVE", "ABAP_BOOLEAN", False)] + DRAFT_ETAG)),
+        ("HOUR", "INT1", False), ("ACTIVE", "ABAP_BOOLEAN", False)])),
 ]
 
 
@@ -178,7 +179,7 @@ def _owner_check(alias):
 
 _d, _i = _owner_check("Dash")
 DASH = Bo(
-    folder=R, draft=True, pool="ZBP_R_DH_DASH", auth="self", root_ops="create; update;", audit=False,
+    folder=R, pool="ZBP_R_DH_DASH", auth="self", root_ops="create; update;", audit=False,
     dcl="Uname = aspect user",
     root=Ent("Dash", "Dash", "zdh_dash", [("uname", "Uname"), ("hidden", "Hidden")],
              ["uname"], "Dashboard layout", title="Uname",
@@ -187,7 +188,7 @@ DASH = Bo(
 
 _d, _i = _owner_check("ReportSub")
 REPORTSUB = Bo(
-    folder=R, draft=True, pool="ZBP_R_DH_REPORTSUB", auth="self", audit=False,
+    folder=R, pool="ZBP_R_DH_REPORTSUB", auth="self", audit=False,
     dcl="Uname = aspect user",
     root=Ent("ReportSub", "ReportSub", "zdh_rpt_sub",
              [("sub_id", "SubId"), ("uname", "Uname"), ("report", "Report"), ("filter", "Filter"),
