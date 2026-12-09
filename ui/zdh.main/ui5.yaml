@@ -41,6 +41,10 @@ server:
             metadataPath: ./webapp/localService/wf/metadata.xml
             mockdataPath: ./webapp/localService/wf/data
             generateMockData: false
+          - urlPath: /sap/opu/odata4/sap/zui_dh_reg_o4/srvd/sap/zui_dh_reg/0001
+            metadataPath: ./webapp/localService/reg/metadata.xml
+            mockdataPath: ./webapp/localService/reg/data
+            generateMockData: false
           # alias: belge eylemleri (decideChanges, editOnline) işbirliği kümelerini günceller (M4)
           - urlPath: /sap/opu/odata4/sap/zui_dh_collab_o4/srvd/sap/zui_dh_collab/0001
             alias: collab

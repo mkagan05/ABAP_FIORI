@@ -47,6 +47,13 @@
 				"settings": {
 					"odataVersion": "4.0"
 				}
+			},
+			"regService": {
+				"uri": "/sap/opu/odata4/sap/zui_dh_reg_o4/srvd/sap/zui_dh_reg/0001/",
+				"type": "OData",
+				"settings": {
+					"odataVersion": "4.0"
+				}
 			}
 		},
 		"crossNavigation": {
@@ -153,6 +160,15 @@
 			},
 			"collab": {
 				"dataSource": "collabService",
+				"preload": false,
+				"settings": {
+					"synchronizationMode": "None",
+					"operationMode": "Server",
+					"autoExpandSelect": true
+				}
+			},
+			"reg": {
+				"dataSource": "regService",
 				"preload": false,
 				"settings": {
 					"synchronizationMode": "None",

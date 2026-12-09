@@ -5,4 +5,6 @@ define service ZUI_DH_REG {
   expose ZC_DH_RegLog           as RegLog;
   expose ZC_DH_RegKpi           as RegKpi;
   expose ZI_DH_WfUserVH         as UserName;
+  expose ZI_DH_OrgText          as OrgName;
+  expose ZI_DH_FolderText       as FolderName;
 }
