@@ -337,7 +337,7 @@ export default {
 	dsEdgeLabel: { tr: "Etiket", en: "Label", ru: "Метка", uz: "Yorliq" },
 	dsEdgeRet: { tr: "İade bağlantısı", en: "Return connection", ru: "Связь возврата", uz: "Qaytarish bog'lanishi" },
 	dsCondField: { tr: "Alan", en: "Field", ru: "Поле", uz: "Maydon" },
-	dsCondFieldHint: { tr: "İndeks alanı adı ya da DOCTYPE, SECTOR, UNIT, DECISION", en: "Index field name or DOCTYPE, SECTOR, UNIT, DECISION", ru: "Имя поля индекса или DOCTYPE, SECTOR, UNIT, DECISION", uz: "Indeks maydoni nomi yoki DOCTYPE, SECTOR, UNIT, DECISION" },
+	dsCondFieldHint: { tr: "İndeks alanı adı ya da DOCTYPE, SECTOR, UNIT, DECISION, PENDING_CHANGES", en: "Index field name or DOCTYPE, SECTOR, UNIT, DECISION, PENDING_CHANGES", ru: "Имя поля индекса или DOCTYPE, SECTOR, UNIT, DECISION, PENDING_CHANGES", uz: "Indeks maydoni nomi yoki DOCTYPE, SECTOR, UNIT, DECISION, PENDING_CHANGES" },
 	dsCondOp: { tr: "İşleç", en: "Operator", ru: "Оператор", uz: "Operator" },
 	dsCondLow: { tr: "Değer", en: "Value", ru: "Значение", uz: "Qiymat" },
 	dsCondHigh: { tr: "Üst değer", en: "Upper value", ru: "Верхнее значение", uz: "Yuqori qiymat" },

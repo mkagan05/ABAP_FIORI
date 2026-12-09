@@ -109,6 +109,9 @@ sap.ui.define([
 				},
 				iSeeToast: function (sText) {
 					return this.waitFor({
+						// Bildirim 3 sn görünür: otomatik bekleme (grafik zamanlayıcıları) onu kaçırmasın.
+						autoWait: false,
+						pollingInterval: 100,
 						check: function () {
 							return Opa5.getJQuery()(".sapMMessageToast").text().indexOf(sText) >= 0;
 						},

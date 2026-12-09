@@ -565,3 +565,110 @@ UI dağıtımını (6. adım) yeniden yapın: `zdh.main` (Paylaşımlar ekranı,
 4. “Kuruma özel” bir belgeyi e-postayla paylaşın → paylaşım “Onay bekliyor”; birim yöneticisi Paylaşımlar ekranında **Onayla** → alıcıya e-posta gider, bağlantı kod ister.
 5. Paylaşımlar ekranında bir bağlantıyı **İptal et** → bağlantı “This link was revoked” sayfasını gösterir.
 6. “Gizli” bir belgeyi dışarı paylaşmayı deneyin → izin verilmez (ileti 102 ya da paylaşım iletişim kutusunda seçenek kapalı).
+
+## 13. İşaretleme, tarayıcıda Office düzenleme ve belge inceleme (M4)
+
+Kod `ZDOCHUB_COLLAB` (işaretler, OnlyOffice, nihai sürüm) ve `ZDOCHUB_DOC` (sürüm etiketi, nihai kilit, belge eylemleri) paketlerindedir. Belge üzerinde işaretleme (PDF ve görseller), işaretli PDF indirme, DOCX/XLSX/PPTX'i tarayıcıda OnlyOffice ile düzenleme, değişiklik izleme (kabul/ret), belge inceleme ekranı ve akışın nihai sürüm adımı bu adımlarla açılır.
+
+> **Gizli bilgiler.** OnlyOffice JWT anahtarı depoya, belgelere ya da sohbete yazılmaz. Yalnız iki yere girilir: Document Server'ın `local.json` dosyası ve SAP'de `ZDH_OO_SECRET` raporu (13.5). ICF hizmet kullanıcısının parolası yalnız SICF ekranında girilir.
+
+### 13.1 Etkinleştirme ve birim testleri (arka uç)
+
+1. `ZDOCHUB_CORE` içinde `ZDH` ileti sınıfını (125–136), `ZDH_ACTION_LOG` alan adını (yeni değer `MPDF`: işaretli PDF indirme) etkinleştirin.
+2. `ZDOCHUB_DOC` içinde `ZDH_DOC` (nihai kilit) ve `ZDH_DOC_VER` (sürüm etiketi, ara sürüm, not) tablolarını etkinleştirin. Tablolar dolu olduğu için SE14 → **Activate and adjust database** (verileri koruyarak) gerekir. Sonra `ZR_DH_DocVersion`, `ZC_DH_DocVersion` (ve DCL, meta veri uzantısı), `ZR_DH_Document`, `ZC_DH_Document`, `ZI_DH_DocEditor`, soyut varlıklar `ZA_DH_DecideChanges`, `ZA_DH_EditOnline`, `ZA_DH_MarkedPdf`, `ZA_DH_OoConfig`, davranış tanımları ve `ZCL_DH_VERSION`.
+3. `ZDOCHUB_COLLAB` içinde önce tablolar (`ZDH_MARKUP`, `ZDH_OO_SESS`, `ZDH_SECRET`, `ZDH_FINAL_REQ`), sonra `ZR_DH_Markup` / `ZC_DH_Markup` (ve DCL, uzantı, davranış tanımları), özel varlıklar `ZC_DH_DocChange`, `ZC_DH_DocText`, `ZC_DH_CollabVersion`, `ZC_DH_DocWork`, sınıflar (`ZCL_DH_SECRET`, `ZCL_DH_JWT`, `ZCL_DH_DOCX`, `ZCL_DH_MARKUP`, `ZCL_DH_OO`, `ZCL_DH_OO_FETCH`, `ZCL_DH_OO_HTTP`, `ZCL_DH_FINAL`, `ZCL_DH_Q_COLLAB`), raporlar `ZDH_OO_SECRET` ve `ZDH_FINAL_JOB`, son olarak servis tanımı `ZUI_DH_COLLAB`.
+4. `ZDOCHUB_WF` içinde `ZDH_WF_EVENT` alan adını (yeni değerler `WAIT`, `RESUME`), `ZCL_DH_WF_ENGINE` ve `ZCL_DH_WF_COND`'u; `ZDOCHUB_RPT` içinde `ZCL_DH_REPORT`'u (işaretli PDF indirme sayılır) yeniden etkinleştirin.
+5. SE54 → `ZDH_SECRET` → **Authorization Group** = `ZDHS` (yoksa SE54'te oluşturun). Böylece tablo SE16'da yalnız `S_TABU_DIS` / `ZDHS` yetkisi olanlara açılır. abapGit bu ayarı taşımaz. İçerik zaten SSF zarfıyla şifrelidir; bu ikinci bir kilittir.
+6. ABAP Unit çalıştırın: `ZCL_DH_JWT`, `ZCL_DH_DOCX`, `ZCL_DH_MARKUP`, `ZCL_DH_OO`, `ZCL_DH_OO_HTTP`, `ZCL_DH_FINAL`, `ZCL_DH_VERSION`, `ZBP_R_DH_MARKUP`, `ZBP_R_DH_DOCUMENT`, `ZCL_DH_WF_ENGINE`, `ZCL_DH_REPORT`.
+
+> Bu testler geliştirme ortamında çalıştırılamadı (yalnız abaplint denetimi yapıldı). Sistemde ilk kez burada çalışacaklar; kırmızı test çıkarsa bildirin.
+
+**Tamam sayılır:** tüm testler yeşil.
+
+### 13.2 Servis yayını
+
+`ZUI_DH_COLLAB_O4` bağlaması (12.2) yeni varlıkları alır: bağlamayı açıp **Publish**'i yeniden yapın, `/IWFND/V4_ADMIN`'de grubun önbelleğini temizleyin (`/IWFND/CACHE_CLEANUP` da olur). `ZUI_DH_MAIN_O4` için de aynısını yapın (yeni belge eylemleri).
+
+**Tamam sayılır:** collab `$metadata` içinde `Markup`, `DocChange`, `DocText`, `CollabVersion`, `DocWork`; main `$metadata` içinde `editOnline`, `forceSave`, `decideChanges`, `logMarkedPdf` eylemleri var.
+
+### 13.3 OnlyOffice Document Server (kurucu)
+
+Document Server (Community ya da Enterprise, 7.x ve üstü) SAP'den ayrı bir sunucuya kurulur; kurulumu kurumun BT ekibi yapar.
+
+1. Sunucuya HTTPS sertifikası takın; tarayıcılar ve SAP bu adrese HTTPS ile ulaşmalı.
+2. JWT'yi açın: `/etc/onlyoffice/documentserver/local.json` içinde
+   - `services.CoAuthoring.token.enable.browser = true`
+   - `services.CoAuthoring.token.enable.request.inbox = true`
+   - `services.CoAuthoring.token.enable.request.outbox = true`
+   - `services.CoAuthoring.secret.inbox/outbox/session.string` = en az 32 karakterlik rastgele bir anahtar (üçü aynı).
+   Anahtarı başka bir yere yazmayın; 13.5'te SAP'ye aynısını girersiniz. Sonra `supervisorctl restart all`.
+3. Document Server'dan SAP'nin `/sap/bc/zdh_oo` adresine (13.6) HTTPS çıkışı açık olmalı (dosya indirme ve kayıt geri çağırması bu yoldan gelir).
+4. PDF/A dönüştürme: nihai sürüm adımı ConvertService'e `pdf.pdfa = true` gönderir. Kurulu sürümün PDF/A ürettiğini 13.10'daki kontrolle doğrulayın; desteklemiyorsa çıktı sıradan PDF olur (kararlar: M4).
+
+### 13.4 SSL ve SSF uygulaması `ZDHOO`
+
+1. STRUST → **SSL client (Standard)** PSE'sine Document Server sertifikasının kök/ara sertifikalarını ekleyin, kaydedin.
+2. SSFA → yeni uygulama **`ZDHOO`** (SE16'da `SSFAPPLIC`'e yoksa önce SM30 `V_SSFAPPLIC` ile ekleyin). Ayar: **SSF Format** PKCS#7, **Private Address Book** sistem PSE'si (`SAPSYS.pse` ya da STRUST'ta bu iş için oluşturulan PSE), **Encryption Algorithm** AES256-CBC. `ZCL_DH_SECRET` anahtarı bu PSE'ye zarflar; yalnız bu sistem açabilir.
+
+### 13.5 JWT anahtarını girin (`ZDH_OO_SECRET`)
+
+SE38 → `ZDH_OO_SECRET` → **Key** `OO_JWT` (varsayılan) → **Value**: 13.3'teki anahtarın aynısı (yazarken görünmez). Çalıştırın → "OO_JWT: saved (SSF enveloped)." Rapor `ZDH_APP` ACTVT 02 ister, 32 karakterden kısa anahtarı reddeder (127), denetim kaydına yalnız anahtarın adını yazar. Anahtar değişirse aynı raporu yeniden çalıştırın.
+
+### 13.6 SM59 hedefi `ZDH_ONLYOFFICE`
+
+SM59 → **HTTP Connections to External Server** (tür G):
+
+| Alan | Değer |
+| --- | --- |
+| Hedef | `ZDH_ONLYOFFICE` |
+| Target Host | Document Server adı (ör. `oo.ornek.uz`) |
+| Service No. | `443` |
+| Path Prefix | boş |
+| Logon & Security | **No Logon**, **SSL Active**, SSL Certificate: **DEFAULT** (13.4'teki istemci PSE) |
+| Vekil | gerekiyorsa **Special Options** → HTTP proxy |
+
+**Connection Test** → HTTP 200 (ya da Document Server'ın karşılama sayfası). SAP'den Document Server'a giden tüm çağrılar (komut, dönüştürme, kaydedilmiş dosyanın indirilmesi) bu hedefle yapılır; geri çağırmadaki dosya adresi ayrıca `OO_URL` sunucusuna ait olmalıdır.
+
+### 13.7 Document Server'ın SAP'ye girişi (SICF `/sap/bc/zdh_oo`)
+
+Document Server belgeyi bu düğümden indirir ve kaydı buraya bildirir. Kullanıcıyla girmez; her istek imzalı JWT ve tek seferlik oturum jetonu taşır (jetonlar yalnız SHA-256 özeti olarak saklanır).
+
+1. SICF → `default_host/sap/bc` altında yeni alt düğüm **`zdh_oo`** → **Handler List**: `ZCL_DH_OO_HTTP`.
+2. **Logon Data**: anonim giriş için ayrı bir **sistem kullanıcısı** (ör. `ZDH_OO_SRV`, tür *System*). Parolasını yalnız SICF ekranında girin.
+   - Yetkiler: `ZDH_OO_SESS`, `ZDH_DOC`, `ZDH_DOC_VER`, `ZDH_CONFIG`, `ZDH_SECRET` (okuma), `ZDH_AUDIT` yazma ve içerik deposuna (OAC0) okuma/yazma. DocHub uygulama rolü **verilmez**. `ZDH_SECRET` için `S_TABU_DIS` / `ZDHS` gerekmez (sınıf tabloyu doğrudan okur), SSF için `S_RFC` / `SSFG` ve PSE erişimi gerekir.
+3. **Security Requirement**: SSL (yalnız HTTPS).
+4. Düğümü etkinleştirin. Web Dispatcher / güvenlik duvarında `/sap/bc/zdh_oo/` yolunu **yalnız Document Server'ın ağından** açın; internete açmayın.
+
+Kontrol: tarayıcıda `https://<sap>/sap/bc/zdh_oo/deneme` → 404; `/sap/bc/zdh_oo/file?t=x` → 403 (imza yok). Yanıtlarda `Cache-Control: no-store`.
+
+### 13.8 Yapılandırma (`ZDH_CONFIG`)
+
+| Anahtar | Örnek | Anlamı |
+| --- | --- | --- |
+| `OO_URL` | `https://oo.ornek.uz/` | Document Server'ın tarayıcıdan görünen adresi. Tarayıcı `…/web-apps/apps/api/documents/api.js`'i buradan yükler. **Boşsa tarayıcıda düzenleme kapalıdır** (ileti 126). |
+| `OO_SAP_URL` | `https://sap.ornek.uz/sap/bc/zdh_oo` | Document Server'ın SAP'ye ulaştığı adres (13.7). |
+| `OO_SESSION_HOURS` | `8` | Düzenleme oturumunun geçerlilik süresi (saat). Süresi dolan oturumun bağlantıları reddedilir. |
+
+Fiori Launchpad'in içerik güvenliği ilkesi (CSP) kullanılıyorsa `OO_URL` sunucusunu `script-src` ve `frame-src`'e ekleyin.
+
+### 13.9 Nihai sürüm işi (SM36)
+
+`ZDH_FINAL_JOB` raporu akışların **Nihai sürüm** adımında bekleyen istekleri işler: değişiklik işaretlerini kaldırır, Office belgesini PDF/A'ya dönüştürür (PDF ve görseller olduğu gibi kopyalanır), kilitli v1.0'ı yazar, belgeyi kilitler ve akışı sürdürür.
+
+SM36 → iş `ZDH_FINAL_JOB` → adım: rapor `ZDH_FINAL_JOB`, varyantsız (P_TEST boş), `ZDH_APP` 02 yetkili bir arka plan kullanıcısıyla → **Periodic** her **5 dakika**.
+
+- Açık düzenleyici oturumu olan belge bir sonraki çalışmaya kalır.
+- Hata alan istek `X` durumuna geçer ve kendiliğinden yeniden denenmez. SE16 `ZDH_FINAL_REQ`'te iletiyi (`MSG`) okuyup nedeni giderin, sonra satırın durumunu `W` yapın (SE16N ya da küçük bir düzeltme raporu) → bir sonraki çalışmada işlenir.
+- Elle deneme: SE38 → `ZDH_FINAL_JOB` → **P_TEST** işaretli → yalnız listeler, bir şey yazmaz.
+
+### 13.10 Ön uç
+
+UI dağıtımını (6. adım) yeniden yapın: `zdh.lib` (işaret katmanı, işaretli PDF, OnlyOffice düzenleyici, metin karşılaştırma; yeni üçüncü taraf `pdf-lib`, MIT), `zdh.explorer` (belge sayfasında **İşaretle**, **Tarayıcıda düzenle**, sürümlerde **Değişiklikleri incele** / **Karşılaştır**) ve `zdh.main` (**İş akışları → Belge inceleme** ekranı).
+
+### 13.11 Kontrol
+
+1. Bir PDF açın → **İşaretle** → vurgu, kalem, not ve damga ekleyin → **İşaretli PDF** → indirilen dosyada işaretler görünür; **Raporlar → Erişim** etkinliğinde indirme sayılır. Başka bir kullanıcı sizin işaretinizi silemez (ileti 131).
+2. Bir DOCX'te **Tarayıcıda düzenle** → OnlyOffice açılır (değişiklik izleme açık) → metni değiştirin → **Ara sürüm kaydet** ya da pencereyi kapatın → birkaç saniye sonra yeni ara sürüm (v0.x) görünür.
+3. WF02 benzeri bir sözleşme akışında inceleme görevini **Belge inceleme** ekranında açın → değişiklikler yazar renkleriyle listelenir → birini **Kabul et**, sayaç azalır → iki sürümü **Karşılaştır** → **Turu tamamla**: açık değişiklik varsa akış yeni tura döner, yoksa onaya geçer.
+4. Onaylar bittikten sonra 5 dakika içinde belge **v1.0 (Nihai)** olur ve kilitlenir; yeni sürüm yükleme ve düzenleme 129 iletisiyle reddedilir. Office belgesinde v1.0 dosyasının PDF/A olduğunu doğrulayın (ör. Acrobat **Standartlar** paneli ya da veraPDF).
+5. `OO_URL` boşken **Tarayıcıda düzenle** → ileti 126 (düzenleme kapalı) — kurulum bitmeden kullanıcıya açılmaz.
