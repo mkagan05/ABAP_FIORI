@@ -338,6 +338,24 @@
      <MSGNR>093</MSGNR>
      <TEXT>Due: &amp;1</TEXT>
     </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>094</MSGNR>
+     <TEXT>Flow &amp;1 already exists</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>095</MSGNR>
+     <TEXT>Flow &amp;1 has no draft to publish</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>096</MSGNR>
+     <TEXT>Flow &amp;1 does not exist</TEXT>
+    </T100>
    </T100>
    <T100_TEXTS>
     <item>
@@ -889,6 +907,36 @@
      <SPRSL>R</SPRSL>
      <MSGNR>093</MSGNR>
      <TEXT>Срок: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>094</MSGNR>
+     <TEXT>Akış &amp;1 zaten var</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>094</MSGNR>
+     <TEXT>Процесс &amp;1 уже существует</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>095</MSGNR>
+     <TEXT>Akış &amp;1 için yayınlanacak taslak yok</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>095</MSGNR>
+     <TEXT>У процесса &amp;1 нет черновика для публикации</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>096</MSGNR>
+     <TEXT>Akış &amp;1 tanımlı değil</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>096</MSGNR>
+     <TEXT>Процесс &amp;1 не существует</TEXT>
     </item>
    </T100_TEXTS>
   </asx:values>

@@ -93,3 +93,4 @@ OBJECTS += [(W, intf_xml("ZIF_DH_WF_NOTIFY", "DocHub flow notifications")),
             (W, clas_xml("ZCL_DH_WF_ENGINE", "DocHub flow engine", tests=True))]
 OBJECTS += [(W, clas_xml("ZCL_DH_WF_NOTIFY", "DocHub flow notification mails", tests=True))]
 OBJECTS += [(W, prog_xml("ZDH_WF_JOB", "DocHub flow SLA escalation (hourly)", [("P_TEST", "Test run (rolled back)")]))]
+OBJECTS += [(W, clas_xml("ZCL_DH_WF_DESIGN", "DocHub flow design operations", tests=True))]

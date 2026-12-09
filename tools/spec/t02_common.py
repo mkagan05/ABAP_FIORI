@@ -59,6 +59,9 @@ MESSAGES = [
     ("091", "Task reminder: &1", "Görev hatırlatması: &1", "Напоминание о задаче: &1"),
     ("092", "Document: &1", "Belge: &1", "Документ: &1"),
     ("093", "Due: &1", "Son tarih: &1", "Срок: &1"),
+    ("094", "Flow &1 already exists", "Akış &1 zaten var", "Процесс &1 уже существует"),
+    ("095", "Flow &1 has no draft to publish", "Akış &1 için yayınlanacak taslak yok", "У процесса &1 нет черновика для публикации"),
+    ("096", "Flow &1 does not exist", "Akış &1 tanımlı değil", "Процесс &1 не существует"),
 ]
 
 OBJECTS = [
