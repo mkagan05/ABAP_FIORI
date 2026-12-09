@@ -45,8 +45,10 @@ BUILTIN = {
     "INT8": ("INT8", "8", lambda l: 8),
     "DATS": ("DATS", "D", lambda l: 16),
     "DEC": ("DEC", "P", lambda l: l // 2 + 1),
+    "RAW": ("RAW", "X", lambda l: l),
+    "INT1": ("INT1", "b", lambda l: 1),
 }
-DEFAULT_LEN = {"STRING": 0, "RAWSTRING": 0, "INT4": 10, "INT8": 19, "DATS": 8}
+DEFAULT_LEN = {"STRING": 0, "RAWSTRING": 0, "INT4": 10, "INT8": 19, "DATS": 8, "INT1": 3}
 
 
 def doma(name, text, dtype, length, values=None, lowercase=False, decimals=0):

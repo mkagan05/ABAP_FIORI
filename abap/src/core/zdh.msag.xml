@@ -356,6 +356,102 @@
      <MSGNR>096</MSGNR>
      <TEXT>Flow &amp;1 does not exist</TEXT>
     </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>097</MSGNR>
+     <TEXT>&amp;1 has checked out the document</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>098</MSGNR>
+     <TEXT>The document is already checked out</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>099</MSGNR>
+     <TEXT>The document is not checked out</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>100</MSGNR>
+     <TEXT>You are not allowed to share this document</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>101</MSGNR>
+     <TEXT>External share address is not set (SHARE_BASE_URL)</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>102</MSGNR>
+     <TEXT>Documents of this confidentiality cannot be shared externally</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>103</MSGNR>
+     <TEXT>Domain not allowed: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>104</MSGNR>
+     <TEXT>A share may last at most &amp;1 days</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>105</MSGNR>
+     <TEXT>A password is required for this confidentiality</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>106</MSGNR>
+     <TEXT>Enter a valid e-mail address: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>107</MSGNR>
+     <TEXT>The share is waiting for approval</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>108</MSGNR>
+     <TEXT>Only the unit manager can approve</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>109</MSGNR>
+     <TEXT>The comment is empty</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>110</MSGNR>
+     <TEXT>Tag limit: &amp;1 per document</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>111</MSGNR>
+     <TEXT>A document cannot be related to itself</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>112</MSGNR>
+     <TEXT>Shared link: &amp;1</TEXT>
+    </T100>
    </T100>
    <T100_TEXTS>
     <item>
@@ -937,6 +1033,166 @@
      <SPRSL>R</SPRSL>
      <MSGNR>096</MSGNR>
      <TEXT>Процесс &amp;1 не существует</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>097</MSGNR>
+     <TEXT>&amp;1 belgeyi teslim aldı</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>097</MSGNR>
+     <TEXT>&amp;1 взял(а) документ на редактирование</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>098</MSGNR>
+     <TEXT>Belge zaten teslim alındı</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>098</MSGNR>
+     <TEXT>Документ уже взят на редактирование</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>099</MSGNR>
+     <TEXT>Belge teslim alınmamış</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>099</MSGNR>
+     <TEXT>Документ не взят на редактирование</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>100</MSGNR>
+     <TEXT>Belgeyi paylaşma izniniz yok</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>100</MSGNR>
+     <TEXT>У вас нет права делиться этим документом</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>101</MSGNR>
+     <TEXT>Dış paylaşım adresi tanımlı değil (SHARE_BASE_URL)</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>101</MSGNR>
+     <TEXT>Внешний адрес для ссылок не задан (SHARE_BASE_URL)</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>102</MSGNR>
+     <TEXT>Bu gizlilikteki belge dışarı paylaşılamaz</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>102</MSGNR>
+     <TEXT>Документы с этим грифом нельзя передавать вовне</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>103</MSGNR>
+     <TEXT>Alan adı izinli değil: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>103</MSGNR>
+     <TEXT>Домен не разрешён: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>104</MSGNR>
+     <TEXT>Paylaşım süresi en çok &amp;1 gün</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>104</MSGNR>
+     <TEXT>Срок доступа не более &amp;1 дн.</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>105</MSGNR>
+     <TEXT>Bu gizlilikte parola zorunlu</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>105</MSGNR>
+     <TEXT>Для этого грифа нужен пароль</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>106</MSGNR>
+     <TEXT>Geçerli bir e-posta adresi yazın: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>106</MSGNR>
+     <TEXT>Введите корректный адрес эл. почты: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>107</MSGNR>
+     <TEXT>Paylaşım onay bekliyor</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>107</MSGNR>
+     <TEXT>Доступ ожидает утверждения</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>108</MSGNR>
+     <TEXT>Yalnız birim yöneticisi onaylayabilir</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>108</MSGNR>
+     <TEXT>Утвердить может только руководитель подразделения</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>109</MSGNR>
+     <TEXT>Yorum boş olamaz</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>109</MSGNR>
+     <TEXT>Комментарий пуст</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>110</MSGNR>
+     <TEXT>Etiket sınırı: belge başına &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>110</MSGNR>
+     <TEXT>Лимит меток: &amp;1 на документ</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>111</MSGNR>
+     <TEXT>Belge kendisiyle ilişkilendirilemez</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>111</MSGNR>
+     <TEXT>Документ нельзя связать с самим собой</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>112</MSGNR>
+     <TEXT>Paylaşım bağlantısı: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>112</MSGNR>
+     <TEXT>Ссылка для доступа: &amp;1</TEXT>
     </item>
    </T100_TEXTS>
   </asx:values>

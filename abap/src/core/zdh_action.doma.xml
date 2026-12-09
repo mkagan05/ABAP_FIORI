@@ -41,6 +41,13 @@
      <DOMVALUE_L>DL</DOMVALUE_L>
      <DDTEXT>Delete</DDTEXT>
     </DD07V>
+    <DD07V>
+     <DOMNAME>ZDH_ACTION</DOMNAME>
+     <VALPOS>0005</VALPOS>
+     <DDLANGUAGE>E</DDLANGUAGE>
+     <DOMVALUE_L>SH</DOMVALUE_L>
+     <DDTEXT>Share</DDTEXT>
+    </DD07V>
    </DD07V_TAB>
   </asx:values>
  </asx:abap>

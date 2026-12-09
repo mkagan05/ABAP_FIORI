@@ -11,6 +11,7 @@ OBJECTS = [
         ("CLIENT", "MANDT", True), ("DOC_ID", "ZDH_UUID", True), ("DOCTYPE", "ZDH_DOCTYPE", False),
         ("TITLE", "CHAR(120)", False), ("TITLE_S", "CHAR(120)", False), ("ORG_ID", "ZDH_UUID", False), ("CONF_LEVEL", "ZDH_CONF_LEVEL", False),
         ("STATUS", "ZDH_DOC_STATUS", False), ("CUR_VER", "INT4", False), ("TRASHED_AT", "TIMESTAMPL", False),
+        ("CO_BY", "SYUNAME", False), ("CO_AT", "TIMESTAMPL", False),
         ("CREATED_BY", "SYUNAME", False), ("CREATED_AT", "TIMESTAMPL", False),
         ("CHANGED_BY", "SYUNAME", False), ("CHANGED_AT", "TIMESTAMPL", False),
         ("LOCAL_LAST_CHANGED", "TIMESTAMPL", False), ("LAST_CHANGED", "TIMESTAMPL", False)],
