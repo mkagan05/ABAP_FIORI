@@ -1,0 +1,586 @@
+"! <p class="shorttext synchronized">DocHub flow engine</p>
+"! Akış motoru (plan M2 Task 6). Durum makinesi: bir adım tamamlanınca çıkan kenarlar değerlendirilir,
+"! sonraki adım açılır. Görev olmayan adımlar (başlangıç, koşul, bildirim, atlanan adımlar) ardışık işlenir;
+"! bir çağrıda en çok gc_max_auto adım (Review Focus 5).
+"! Yalnız veritabanına yazar, COMMIT yapmaz: RAP kayıt aşamasından (save_modified) ya da işten çağrılır.
+"! Kararlar: A onay, R red, B iade, F devredildi (Ruling 6, 7, 11).
+CLASS zcl_dh_wf_engine DEFINITION PUBLIC FINAL CREATE PRIVATE.
+  PUBLIC SECTION.
+    TYPES tt_task TYPE STANDARD TABLE OF zdh_wf_task WITH EMPTY KEY.
+    CONSTANTS gc_max_auto TYPE i VALUE 50.
+
+    "! Belgede akışın son yayındaki sürümünü başlatır.
+    "! Hatalar: 076 belge türü bağlı değil, 075 yayında sürüm yok, 089 belgenin açık akışı var.
+    CLASS-METHODS start
+      IMPORTING iv_doc         TYPE zdh_uuid
+                iv_flow        TYPE zdh_wf_id
+                iv_user        TYPE syuname DEFAULT sy-uname
+      RETURNING VALUE(rv_inst) TYPE zdh_uuid
+      RAISING   zcx_dh.
+    "! Görev kararı. Hatalar: 073 görev kapalı, 074 size atanmadı, 072 red/iade açıklamasız.
+    CLASS-METHODS decide
+      IMPORTING iv_task     TYPE zdh_uuid
+                iv_decision TYPE zdh_wf_decision
+                iv_note     TYPE string OPTIONAL
+                iv_user     TYPE syuname DEFAULT sy-uname
+      RAISING   zcx_dh.
+    "! Görevi başka kişiye devreder; asıl atanan korunur, son tarih değişmez.
+    CLASS-METHODS forward
+      IMPORTING iv_task TYPE zdh_uuid
+                iv_to   TYPE syuname
+                iv_user TYPE syuname DEFAULT sy-uname
+      RAISING   zcx_dh.
+    "! Yönetici ya da akış sahibi açık görevi başkasına verir (yetki RAP'te denetlenir).
+    CLASS-METHODS reassign
+      IMPORTING iv_task TYPE zdh_uuid
+                iv_to   TYPE syuname
+                iv_user TYPE syuname DEFAULT sy-uname
+      RAISING   zcx_dh.
+    "! Örneğin açık görevlerine hatırlatma; gönderilen sayı.
+    CLASS-METHODS remind
+      IMPORTING iv_inst         TYPE zdh_uuid
+                iv_user         TYPE syuname DEFAULT sy-uname
+      RETURNING VALUE(rv_count) TYPE i.
+    "! Süresi geçmiş görevlere adımın SLA işlemi (n bildir, d yöneticiye devret, a otomatik onay), görev başına bir kez.
+    CLASS-METHODS escalate
+      IMPORTING iv_now          TYPE timestampl OPTIONAL
+      RETURNING VALUE(rv_count) TYPE i.
+    "! Kişi görevin atananı ya da atananın bugünkü vekili mi?
+    CLASS-METHODS can_decide
+      IMPORTING is_task      TYPE zdh_wf_task
+                iv_user      TYPE syuname
+      RETURNING VALUE(rv_ok) TYPE abap_bool.
+    CLASS-METHODS now RETURNING VALUE(rv_now) TYPE timestampl.
+    "! Testler için: bildirim çifti ve sabit zaman (iv_now = 0 ve io_notify boş → kapalı).
+    CLASS-METHODS set_test_seams
+      IMPORTING io_notify TYPE REF TO zif_dh_wf_notify
+                iv_now    TYPE timestampl.
+  PRIVATE SECTION.
+    CLASS-DATA go_notify TYPE REF TO zif_dh_wf_notify.
+    CLASS-DATA gv_seams TYPE abap_bool.
+    CLASS-DATA gv_test_now TYPE timestampl.
+    DATA ms_inst TYPE zdh_wf_inst.
+    DATA ms_doc TYPE zdh_doc.
+    DATA mv_owner TYPE syuname.
+    DATA mo_graph TYPE REF TO zcl_dh_wf_graph.
+    DATA mv_auto TYPE i.
+    DATA mv_last_decision TYPE zdh_wf_decision.
+
+    METHODS constructor IMPORTING is_inst TYPE zdh_wf_inst.
+    METHODS enter
+      IMPORTING iv_step  TYPE zdh_wf_step_id
+                iv_actor TYPE syuname
+      RAISING   zcx_dh.
+    METHODS proceed
+      IMPORTING iv_step     TYPE zdh_wf_step_id
+                iv_decision TYPE zdh_wf_decision
+                iv_actor    TYPE syuname
+      RAISING   zcx_dh.
+    METHODS go_back
+      IMPORTING iv_target TYPE zdh_wf_step_id
+                iv_actor  TYPE syuname
+      RAISING   zcx_dh.
+    METHODS complete_step
+      IMPORTING is_task     TYPE zdh_wf_task
+                iv_decision TYPE zdh_wf_decision
+                iv_actor    TYPE syuname
+      RAISING   zcx_dh.
+    METHODS open_tasks
+      IMPORTING is_step  TYPE zdh_wf_step
+                iv_actor TYPE syuname
+      RAISING   zcx_dh.
+    METHODS finish IMPORTING iv_status TYPE zdh_wf_inst_status.
+    METHODS fail
+      IMPORTING iv_msgno TYPE symsgno
+                iv_step  TYPE zdh_wf_step_id.
+    METHODS ctx RETURNING VALUE(rs) TYPE zcl_dh_wf_cond=>ty_ctx.
+    METHODS previous_task_step
+      IMPORTING iv_current   TYPE zdh_wf_step_id
+      RETURNING VALUE(rv_id) TYPE zdh_wf_step_id.
+    METHODS log
+      IMPORTING iv_step   TYPE zdh_wf_step_id OPTIONAL
+                iv_event  TYPE zdh_wf_event
+                iv_user   TYPE syuname OPTIONAL
+                iv_detail TYPE string OPTIONAL.
+    CLASS-METHODS notifier RETURNING VALUE(ro) TYPE REF TO zif_dh_wf_notify.
+    CLASS-METHODS uuid
+      RETURNING VALUE(rv_id) TYPE zdh_uuid
+      RAISING   zcx_dh.
+    CLASS-METHODS today RETURNING VALUE(rv_date) TYPE d.
+    CLASS-METHODS open_task
+      IMPORTING iv_task   TYPE zdh_uuid
+                iv_user   TYPE syuname
+      RETURNING VALUE(rs) TYPE zdh_wf_task
+      RAISING   zcx_dh.
+    CLASS-METHODS for_inst
+      IMPORTING iv_inst   TYPE zdh_uuid
+      RETURNING VALUE(ro) TYPE REF TO zcl_dh_wf_engine
+      RAISING   zcx_dh.
+ENDCLASS.
+
+CLASS zcl_dh_wf_engine IMPLEMENTATION.
+  METHOD start.
+    DATA lt_types TYPE STANDARD TABLE OF string WITH EMPTY KEY.
+    DATA lv_ver TYPE i.
+
+    SELECT SINGLE * FROM zdh_doc WHERE doc_id = @iv_doc INTO @DATA(ls_doc).
+    IF sy-subrc <> 0.
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '076' iv_v1 = space iv_v2 = iv_flow ).
+    ENDIF.
+    SELECT SINGLE @abap_true FROM zdh_wf_inst WHERE doc_id = @iv_doc AND status = 'R' INTO @DATA(lv_open).
+    IF lv_open = abap_true.
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '089' ).
+    ENDIF.
+    SELECT MAX( ver ) FROM zdh_wf WHERE flow_id = @iv_flow AND status = 'P' INTO @lv_ver.
+    IF lv_ver = 0.
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '075' iv_v1 = iv_flow ).
+    ENDIF.
+    SELECT SINGLE doctypes FROM zdh_wf WHERE flow_id = @iv_flow AND ver = @lv_ver INTO @DATA(lv_doctypes).
+    IF lv_doctypes IS NOT INITIAL.
+      SPLIT lv_doctypes AT ',' INTO TABLE lt_types.
+      DATA(lv_linked) = abap_false.
+      LOOP AT lt_types INTO DATA(lv_type).
+        IF to_upper( condense( lv_type ) ) = ls_doc-doctype.
+          lv_linked = abap_true.
+        ENDIF.
+      ENDLOOP.
+      IF lv_linked = abap_false.
+        RAISE EXCEPTION zcx_dh=>create( iv_msgno = '076' iv_v1 = ls_doc-doctype iv_v2 = iv_flow ).
+      ENDIF.
+    ENDIF.
+
+    DATA(ls_inst) = VALUE zdh_wf_inst( inst_id    = uuid( )
+                                       flow_id    = iv_flow
+                                       ver        = lv_ver
+                                       doc_id     = iv_doc
+                                       status     = 'R'
+                                       started_by = iv_user
+                                       started_at = now( )
+                                       round      = 1 ).
+    INSERT zdh_wf_inst FROM @ls_inst.
+    DATA(lo_engine) = NEW zcl_dh_wf_engine( ls_inst ).
+    lo_engine->log( iv_event = 'START' iv_user = iv_user iv_detail = |v{ lv_ver }| ).
+    DATA(ls_start) = lo_engine->mo_graph->start( ).
+    IF ls_start IS INITIAL.
+      lo_engine->fail( iv_msgno = '079' iv_step = space ).
+    ELSE.
+      lo_engine->enter( iv_step = ls_start-step_id iv_actor = iv_user ).
+    ENDIF.
+    rv_inst = ls_inst-inst_id.
+  ENDMETHOD.
+
+  METHOD decide.
+    IF iv_decision <> 'A' AND iv_decision <> 'R' AND iv_decision <> 'B'.
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '073' ).
+    ENDIF.
+    DATA(ls_task) = open_task( iv_task = iv_task iv_user = iv_user ).
+    DATA(lv_note) = condense( iv_note ).
+    IF iv_decision <> 'A' AND lv_note IS INITIAL.
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '072' ).
+    ENDIF.
+    DATA(lo_engine) = for_inst( ls_task-inst_id ).
+    ls_task-status = 'D'.
+    ls_task-decision = iv_decision.
+    ls_task-note = iv_note.
+    ls_task-decided_at = now( ).
+    ls_task-decided_by = iv_user.
+    UPDATE zdh_wf_task FROM @ls_task.
+    lo_engine->log( iv_step = ls_task-step_id iv_event = 'DECIDE' iv_user = iv_user
+                    iv_detail = condense( |{ iv_decision } { iv_note }| ) ).
+    lo_engine->complete_step( is_task = ls_task iv_decision = iv_decision iv_actor = iv_user ).
+  ENDMETHOD.
+
+  METHOD forward.
+    DATA(ls_old) = open_task( iv_task = iv_task iv_user = iv_user ).
+    DATA(lo_engine) = for_inst( ls_old-inst_id ).
+    DATA(ls_new) = ls_old.
+    ls_old-status = 'D'.
+    ls_old-decision = 'F'.
+    ls_old-decided_at = now( ).
+    ls_old-decided_by = iv_user.
+    UPDATE zdh_wf_task FROM @ls_old.
+    ls_new-task_id = uuid( ).
+    ls_new-assignee = zcl_dh_wf_assign=>substitute( iv_uname = iv_to iv_date = today( ) ).
+    INSERT zdh_wf_task FROM @ls_new.
+    lo_engine->log( iv_step = ls_old-step_id iv_event = 'FORWARD' iv_user = iv_user
+                    iv_detail = |{ ls_old-assignee }>{ ls_new-assignee }| ).
+    DATA(lo_notify) = notifier( ).
+    IF lo_notify IS BOUND.
+      lo_notify->task_opened( ls_new ).
+    ENDIF.
+  ENDMETHOD.
+
+  METHOD reassign.
+    SELECT SINGLE * FROM zdh_wf_task WHERE task_id = @iv_task INTO @DATA(ls_task).
+    IF sy-subrc <> 0 OR ls_task-status <> 'O'.
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '073' ).
+    ENDIF.
+    DATA(lo_engine) = for_inst( ls_task-inst_id ).
+    DATA(lv_from) = ls_task-assignee.
+    ls_task-assignee = zcl_dh_wf_assign=>substitute( iv_uname = iv_to iv_date = today( ) ).
+    UPDATE zdh_wf_task FROM @ls_task.
+    lo_engine->log( iv_step = ls_task-step_id iv_event = 'FORWARD' iv_user = iv_user
+                    iv_detail = |{ lv_from }>{ ls_task-assignee }| ).
+    DATA(lo_notify) = notifier( ).
+    IF lo_notify IS BOUND.
+      lo_notify->task_opened( ls_task ).
+    ENDIF.
+  ENDMETHOD.
+
+  METHOD remind.
+    SELECT * FROM zdh_wf_task WHERE inst_id = @iv_inst AND status = 'O' INTO TABLE @DATA(lt_open).
+    IF lt_open IS INITIAL.
+      RETURN.
+    ENDIF.
+    SELECT SINGLE * FROM zdh_wf_inst WHERE inst_id = @iv_inst INTO @DATA(ls_inst).
+    DATA(lo_engine) = NEW zcl_dh_wf_engine( ls_inst ).
+    DATA(lo_notify) = notifier( ).
+    LOOP AT lt_open INTO DATA(ls_task).
+      IF lo_notify IS BOUND.
+        lo_notify->task_reminder( ls_task ).
+      ENDIF.
+      lo_engine->log( iv_step = ls_task-step_id iv_event = 'REMIND' iv_user = iv_user
+                      iv_detail = CONV #( ls_task-assignee ) ).
+      rv_count = rv_count + 1.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD escalate.
+    DATA(lv_now) = COND timestampl( WHEN iv_now IS INITIAL THEN now( ) ELSE iv_now ).
+    SELECT * FROM zdh_wf_task
+      WHERE status = 'O' AND escalated = @abap_false AND due_at <> 0 AND due_at < @lv_now
+      ORDER BY due_at
+      INTO TABLE @DATA(lt_late).
+    DATA(lo_notify) = notifier( ).
+    LOOP AT lt_late INTO DATA(ls_task).
+      TRY.
+          DATA(lo_engine) = for_inst( ls_task-inst_id ).
+        CATCH zcx_dh.
+          CONTINUE.
+      ENDTRY.
+      DATA(ls_step) = lo_engine->mo_graph->step( ls_task-step_id ).
+      DATA(lv_act) = COND char1( WHEN ls_step-sla_act IS INITIAL THEN 'n' ELSE ls_step-sla_act ).
+      DATA(lv_mgr) = zcl_dh_wf_assign=>manager_of( zcl_dh_wf_assign=>unit_of( ls_task-assignee ) ).
+      IF lv_mgr IS INITIAL OR lv_mgr = ls_task-assignee.
+        lv_mgr = lo_engine->mv_owner.
+      ENDIF.
+      ls_task-escalated = abap_true.
+      UPDATE zdh_wf_task FROM @ls_task.
+      lo_engine->log( iv_step = ls_task-step_id iv_event = 'ESCALATE' iv_detail = |{ lv_act } { lv_mgr }| ).
+      TRY.
+          CASE lv_act.
+            WHEN 'd'.
+              IF lv_mgr IS NOT INITIAL AND lv_mgr <> ls_task-assignee.
+                reassign( iv_task = ls_task-task_id iv_to = lv_mgr iv_user = sy-uname ).
+              ENDIF.
+            WHEN 'a'.
+              ls_task-status = 'D'.
+              ls_task-decision = 'A'.
+              ls_task-decided_at = lv_now.
+              ls_task-decided_by = sy-uname.
+              UPDATE zdh_wf_task FROM @ls_task.
+              lo_engine->log( iv_step = ls_task-step_id iv_event = 'DECIDE' iv_user = sy-uname iv_detail = `A SLA` ).
+              lo_engine->complete_step( is_task = ls_task iv_decision = 'A' iv_actor = ls_task-assignee ).
+            WHEN OTHERS.
+              IF lo_notify IS BOUND AND lv_mgr IS NOT INITIAL.
+                lo_notify->task_overdue( is_task = ls_task iv_to = lv_mgr ).
+              ENDIF.
+          ENDCASE.
+        CATCH zcx_dh INTO DATA(lx_error).
+          lo_engine->log( iv_step = ls_task-step_id iv_event = 'ERROR' iv_detail = lx_error->get_text( ) ).
+      ENDTRY.
+      rv_count = rv_count + 1.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD can_decide.
+    rv_ok = xsdbool( iv_user = is_task-assignee
+                     OR zcl_dh_wf_assign=>substitute( iv_uname = is_task-assignee iv_date = today( ) ) = iv_user ).
+  ENDMETHOD.
+
+  METHOD now.
+    IF gv_seams = abap_true AND gv_test_now IS NOT INITIAL.
+      rv_now = gv_test_now.
+      RETURN.
+    ENDIF.
+    GET TIME STAMP FIELD rv_now.
+  ENDMETHOD.
+
+  METHOD set_test_seams.
+    go_notify = io_notify.
+    gv_test_now = iv_now.
+    gv_seams = xsdbool( io_notify IS BOUND OR iv_now IS NOT INITIAL ).
+  ENDMETHOD.
+
+  METHOD constructor.
+    ms_inst = is_inst.
+    mo_graph = zcl_dh_wf_graph=>load( iv_flow = is_inst-flow_id iv_ver = is_inst-ver ).
+    SELECT SINGLE * FROM zdh_doc WHERE doc_id = @is_inst-doc_id INTO @ms_doc.
+    SELECT SINGLE owner FROM zdh_wf WHERE flow_id = @is_inst-flow_id AND ver = @is_inst-ver INTO @mv_owner.
+  ENDMETHOD.
+
+  METHOD enter.
+    CHECK ms_inst-status = 'R'.
+    mv_auto = mv_auto + 1.
+    IF mv_auto > gc_max_auto.
+      fail( iv_msgno = '078' iv_step = iv_step ).
+      RETURN.
+    ENDIF.
+    DATA(ls_step) = mo_graph->step( iv_step ).
+    IF ls_step IS INITIAL.
+      fail( iv_msgno = '077' iv_step = iv_step ).
+      RETURN.
+    ENDIF.
+    CASE ls_step-kind.
+      WHEN 'end'.
+        finish( 'C' ).
+      WHEN 'task' OR 'review' OR 'parallel'.
+        open_tasks( is_step = ls_step iv_actor = iv_actor ).
+      WHEN 'start' OR 'gateway'.
+        proceed( iv_step = iv_step iv_decision = 'A' iv_actor = iv_actor ).
+      WHEN 'mail'.
+        DATA(lo_notify) = notifier( ).
+        IF lo_notify IS BOUND.
+          lo_notify->step_mail( is_inst = ms_inst is_step = ls_step ).
+        ENDIF.
+        log( iv_step = iv_step iv_event = 'SKIP' iv_detail = `mail` ).
+        proceed( iv_step = iv_step iv_decision = 'A' iv_actor = iv_actor ).
+      WHEN OTHERS.
+        " esign: sağlayıcı bağlanana kadar atlanır; sap, timer, sub, final: M2'de çalışmaz (Ruling 2).
+        log( iv_step = iv_step iv_event = 'SKIP' iv_detail = CONV #( ls_step-kind ) ).
+        proceed( iv_step = iv_step iv_decision = 'A' iv_actor = iv_actor ).
+    ENDCASE.
+  ENDMETHOD.
+
+  METHOD proceed.
+    DATA lv_target TYPE zdh_wf_step_id.
+    CHECK ms_inst-status = 'R'.
+    DATA(lt_out) = mo_graph->outgoing( iv_step ).
+    DATA(ls_ctx) = ctx( ).
+
+    CASE iv_decision.
+      WHEN 'B'.
+        LOOP AT lt_out INTO DATA(ls_edge) WHERE is_return = abap_true.
+          lv_target = ls_edge-tgt.
+          EXIT.
+        ENDLOOP.
+        IF lv_target IS INITIAL.
+          lv_target = previous_task_step( iv_step ).
+        ENDIF.
+        IF lv_target IS INITIAL.
+          fail( iv_msgno = '077' iv_step = iv_step ).
+          RETURN.
+        ENDIF.
+        go_back( iv_target = lv_target iv_actor = iv_actor ).
+        RETURN.
+
+      WHEN 'R'.
+        ls_ctx-last_decision = 'R'.
+        LOOP AT lt_out INTO ls_edge WHERE is_return = abap_false AND c_field = 'DECISION'.
+          IF zcl_dh_wf_cond=>eval( is_edge = ls_edge is_ctx = ls_ctx ) = abap_true.
+            lv_target = ls_edge-tgt.
+            EXIT.
+          ENDIF.
+        ENDLOOP.
+        IF lv_target IS NOT INITIAL.
+          enter( iv_step = lv_target iv_actor = iv_actor ).
+          RETURN.
+        ENDIF.
+        " İade kararı olmayan adımda (ör. WF02 "Reddet: revizyon") red, iade kenarını izler.
+        DATA(ls_step) = mo_graph->step( iv_step ).
+        IF ls_step-decisions NS 'B'.
+          LOOP AT lt_out INTO ls_edge WHERE is_return = abap_true.
+            go_back( iv_target = ls_edge-tgt iv_actor = iv_actor ).
+            RETURN.
+          ENDLOOP.
+        ENDIF.
+        finish( 'J' ).
+        RETURN.
+
+      WHEN OTHERS.
+        " Koşulu sağlayan ilk kenar; yoksa koşulsuz (varsayılan) kenar.
+        LOOP AT lt_out INTO ls_edge WHERE is_return = abap_false AND c_field IS NOT INITIAL.
+          IF zcl_dh_wf_cond=>eval( is_edge = ls_edge is_ctx = ls_ctx ) = abap_true.
+            lv_target = ls_edge-tgt.
+            EXIT.
+          ENDIF.
+        ENDLOOP.
+        IF lv_target IS INITIAL.
+          LOOP AT lt_out INTO ls_edge WHERE is_return = abap_false AND c_field IS INITIAL.
+            lv_target = ls_edge-tgt.
+            EXIT.
+          ENDLOOP.
+        ENDIF.
+        IF lv_target IS INITIAL.
+          fail( iv_msgno = '077' iv_step = iv_step ).
+          RETURN.
+        ENDIF.
+        enter( iv_step = lv_target iv_actor = iv_actor ).
+    ENDCASE.
+  ENDMETHOD.
+
+  METHOD go_back.
+    ms_inst-round = ms_inst-round + 1.
+    UPDATE zdh_wf_inst SET round = @ms_inst-round WHERE inst_id = @ms_inst-inst_id.
+    enter( iv_step = iv_target iv_actor = iv_actor ).
+  ENDMETHOD.
+
+  METHOD complete_step.
+    DATA lv_outcome TYPE zdh_wf_decision.
+    " Aynı anda açılan kardeş görevler (paralel adım ya da birden çok atanan); devredilenler sayılmaz.
+    SELECT * FROM zdh_wf_task
+      WHERE inst_id = @is_task-inst_id AND step_id = @is_task-step_id AND opened_at = @is_task-opened_at
+      INTO TABLE @DATA(lt_sib).
+    DELETE lt_sib WHERE decision = 'F'.
+    DATA(lv_all) = lines( lt_sib ).
+    DATA(lv_yes) = REDUCE i( INIT n = 0 FOR t IN lt_sib WHERE ( decision = 'A' ) NEXT n = n + 1 ).
+    DATA(lv_no) = REDUCE i( INIT n = 0 FOR t IN lt_sib WHERE ( decision = 'R' ) NEXT n = n + 1 ).
+    DATA(lv_open) = REDUCE i( INIT n = 0 FOR t IN lt_sib WHERE ( status = 'O' ) NEXT n = n + 1 ).
+
+    DATA(ls_step) = mo_graph->step( is_task-step_id ).
+    DATA(lv_rule) = COND string( WHEN ls_step-kind <> 'parallel' THEN `any`
+                                 WHEN ls_step-rule IS INITIAL THEN `all`
+                                 ELSE to_lower( ls_step-rule ) ).
+    IF iv_decision = 'B'.
+      lv_outcome = 'B'.
+    ELSE.
+      CASE lv_rule.
+        WHEN `all`.
+          lv_outcome = COND #( WHEN lv_no > 0 THEN 'R' WHEN lv_open = 0 THEN 'A' ).
+        WHEN `maj`.
+          lv_outcome = COND #( WHEN lv_yes * 2 > lv_all THEN 'A' WHEN lv_no * 2 >= lv_all THEN 'R' ).
+        WHEN OTHERS.
+          lv_outcome = COND #( WHEN lv_yes > 0 THEN 'A' WHEN lv_open = 0 THEN 'R' ).
+      ENDCASE.
+    ENDIF.
+    IF lv_outcome IS INITIAL.
+      RETURN.
+    ENDIF.
+    UPDATE zdh_wf_task SET status = 'C'
+      WHERE inst_id = @is_task-inst_id AND step_id = @is_task-step_id AND opened_at = @is_task-opened_at
+        AND status = 'O'.
+    mv_last_decision = lv_outcome.
+    proceed( iv_step = is_task-step_id iv_decision = lv_outcome iv_actor = iv_actor ).
+  ENDMETHOD.
+
+  METHOD open_tasks.
+    DATA(lv_opened) = now( ).
+    DATA(lt_who) = zcl_dh_wf_assign=>resolve( is_step       = is_step
+                                              iv_org        = ms_doc-org_id
+                                              iv_prev_actor = iv_actor
+                                              iv_owner      = mv_owner
+                                              iv_date       = today( ) ).
+    IF lt_who IS INITIAL.
+      fail( iv_msgno = '084' iv_step = is_step-step_id ).
+      RETURN.
+    ENDIF.
+    DATA(lo_notify) = notifier( ).
+    LOOP AT lt_who INTO DATA(ls_who).
+      DATA(ls_task) = VALUE zdh_wf_task( task_id       = uuid( )
+                                         inst_id       = ms_inst-inst_id
+                                         step_id       = is_step-step_id
+                                         assignee      = ls_who-assignee
+                                         orig_assignee = ls_who-orig_assignee
+                                         status        = 'O'
+                                         prio          = 'N'
+                                         opened_at     = lv_opened
+                                         due_at        = zcl_dh_wf_sla=>due( iv_opened = lv_opened
+                                                                             iv_hours  = is_step-sla_h ) ).
+      INSERT zdh_wf_task FROM @ls_task.
+      log( iv_step = is_step-step_id iv_event = 'ASSIGN' iv_user = ls_who-assignee
+           iv_detail = condense( |{ ls_who-orig_assignee } { ls_who-note }| ) ).
+      IF lo_notify IS BOUND.
+        lo_notify->task_opened( ls_task ).
+      ENDIF.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD finish.
+    ms_inst-status = iv_status.
+    ms_inst-ended_at = now( ).
+    UPDATE zdh_wf_inst SET status = @ms_inst-status, ended_at = @ms_inst-ended_at
+      WHERE inst_id = @ms_inst-inst_id.
+    UPDATE zdh_wf_task SET status = 'C' WHERE inst_id = @ms_inst-inst_id AND status = 'O'.
+    log( iv_event = 'END' iv_detail = CONV #( iv_status ) ).
+  ENDMETHOD.
+
+  METHOD fail.
+    MESSAGE ID 'ZDH' TYPE 'S' NUMBER iv_msgno WITH iv_step INTO DATA(lv_text).
+    log( iv_step = iv_step iv_event = 'ERROR' iv_detail = |{ iv_msgno } { lv_text }| ).
+    finish( 'X' ).
+  ENDMETHOD.
+
+  METHOD ctx.
+    rs = VALUE #( doctype       = ms_doc-doctype
+                  org_id        = ms_doc-org_id
+                  sector_id     = zcl_dh_wf_assign=>sector_of( ms_doc-org_id )
+                  last_decision = mv_last_decision ).
+    SELECT fieldname, value_c, value_n, value_d FROM zdh_index
+      WHERE doc_id = @ms_doc-doc_id
+      INTO TABLE @DATA(lt_index).
+    LOOP AT lt_index INTO DATA(ls_index).
+      DATA(lv_value) = COND string( WHEN ls_index-value_c IS NOT INITIAL THEN condense( CONV string( ls_index-value_c ) )
+                                    WHEN ls_index-value_d IS NOT INITIAL THEN CONV string( ls_index-value_d )
+                                    ELSE condense( |{ ls_index-value_n }| ) ).
+      INSERT VALUE #( fieldname = to_upper( ls_index-fieldname ) value = lv_value ) INTO TABLE rs-index.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD previous_task_step.
+    SELECT step_id FROM zdh_wf_log
+      WHERE inst_id = @ms_inst-inst_id AND event = 'DECIDE' AND step_id <> @iv_current
+      ORDER BY log_no DESCENDING
+      INTO @rv_id UP TO 1 ROWS.
+    ENDSELECT.
+  ENDMETHOD.
+
+  METHOD log.
+    DATA lv_no TYPE i.
+    SELECT MAX( log_no ) FROM zdh_wf_log WHERE inst_id = @ms_inst-inst_id INTO @lv_no.
+    DATA(ls_log) = VALUE zdh_wf_log( inst_id = ms_inst-inst_id
+                                     log_no  = lv_no + 1
+                                     at      = now( )
+                                     step_id = iv_step
+                                     event   = iv_event
+                                     uname   = iv_user
+                                     detail  = iv_detail ).
+    INSERT zdh_wf_log FROM @ls_log.
+  ENDMETHOD.
+
+  METHOD notifier.
+    IF gv_seams = abap_false AND go_notify IS NOT BOUND.
+      go_notify = zcl_dh_wf_notify=>create( ).
+    ENDIF.
+    ro = go_notify.
+  ENDMETHOD.
+
+  METHOD uuid.
+    TRY.
+        rv_id = cl_system_uuid=>create_uuid_x16_static( ).
+      CATCH cx_uuid_error INTO DATA(lx_uuid).
+        RAISE EXCEPTION NEW zcx_dh( previous = lx_uuid ).
+    ENDTRY.
+  ENDMETHOD.
+
+  METHOD today.
+    CONVERT TIME STAMP now( ) TIME ZONE sy-zonlo INTO DATE rv_date.
+  ENDMETHOD.
+
+  METHOD open_task.
+    SELECT SINGLE * FROM zdh_wf_task WHERE task_id = @iv_task INTO @rs.
+    IF sy-subrc <> 0 OR rs-status <> 'O'.
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '073' ).
+    ENDIF.
+    IF can_decide( is_task = rs iv_user = iv_user ) = abap_false.
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '074' ).
+    ENDIF.
+  ENDMETHOD.
+
+  METHOD for_inst.
+    SELECT SINGLE * FROM zdh_wf_inst WHERE inst_id = @iv_inst INTO @DATA(ls_inst).
+    IF sy-subrc <> 0 OR ls_inst-status <> 'R'.
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '073' ).
+    ENDIF.
+    ro = NEW #( ls_inst ).
+  ENDMETHOD.
+ENDCLASS.

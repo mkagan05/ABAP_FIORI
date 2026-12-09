@@ -88,3 +88,7 @@ OBJECTS += [
 OBJECTS += [(W, clas_xml("ZCL_DH_WF_ASSIGN", "DocHub flow assignment and substitution", tests=True))]
 OBJECTS += [(W, clas_xml("ZCL_DH_WF_SLA", "DocHub flow SLA", tests=True)),
             (W, clas_xml("ZCL_DH_WF_VALIDATE", "DocHub flow design validation", tests=True))]
+from abapgit_gen import intf_xml  # noqa: E402
+OBJECTS += [(W, intf_xml("ZIF_DH_WF_NOTIFY", "DocHub flow notifications")),
+            (W, clas_xml("ZCL_DH_WF_ENGINE", "DocHub flow engine", tests=True))]
+OBJECTS += [(W, clas_xml("ZCL_DH_WF_NOTIFY", "DocHub flow notification mails", tests=True))]
