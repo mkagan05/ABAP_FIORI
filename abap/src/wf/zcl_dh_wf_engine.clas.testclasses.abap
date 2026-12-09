@@ -89,13 +89,17 @@ CLASS ltcl_engine DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLES
     METHODS escalate_delegate_to_manager FOR TESTING RAISING zcx_dh.
     METHODS escalate_auto_approve FOR TESTING RAISING zcx_dh.
     METHODS remind_open_tasks FOR TESTING RAISING zcx_dh.
+    METHODS auto_start_for_auto_type FOR TESTING RAISING zcx_dh.
+    METHODS manual_type_not_started FOR TESTING RAISING zcx_dh.
+    METHODS start_with_unsaved_doc FOR TESTING RAISING zcx_dh.
+    METHODS check_decide_validates FOR TESTING RAISING zcx_dh.
 ENDCLASS.
 
 CLASS ltcl_engine IMPLEMENTATION.
   METHOD class_setup.
     go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #(
       ( 'ZDH_DOC' ) ( 'ZDH_INDEX' ) ( 'ZDH_ORG' ) ( 'ZDH_ORG_FLAT' ) ( 'ZDH_USER_ROLE' ) ( 'ZDH_SUBST' )
-      ( 'ZDH_WF' ) ( 'ZDH_WF_STEP' ) ( 'ZDH_WF_EDGE' ) ( 'ZDH_WF_INST' ) ( 'ZDH_WF_TASK' ) ( 'ZDH_WF_LOG' ) ) ).
+      ( 'ZDH_DTYPE' ) ( 'ZDH_WF' ) ( 'ZDH_WF_STEP' ) ( 'ZDH_WF_EDGE' ) ( 'ZDH_WF_INST' ) ( 'ZDH_WF_TASK' ) ( 'ZDH_WF_LOG' ) ) ).
   ENDMETHOD.
 
   METHOD class_teardown.
@@ -487,5 +491,58 @@ CLASS ltcl_engine IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = zcl_dh_wf_engine=>remind( iv_inst = lv_inst iv_user = 'FLOWOWNER' ) exp = 2 ).
     cl_abap_unit_assert=>assert_table_contains( line = `REMIND FINDIR` table = mo_notify->mt_events ).
     cl_abap_unit_assert=>assert_table_contains( line = `REMIND MGR2` table = mo_notify->mt_events ).
+  ENDMETHOD.
+  METHOD auto_start_for_auto_type.
+    DATA lt_type TYPE STANDARD TABLE OF zdh_dtype WITH EMPTY KEY.
+    lt_type = VALUE #( ( doctype = 'ZFI_INV' wf_id = 'WF01' wf_start = 'A' ) ).
+    go_env->insert_test_data( lt_type ).
+    put_flow( ).
+    SELECT SINGLE * FROM zdh_doc WHERE doc_id = @c_d2 INTO @DATA(ls_doc).
+    DATA(lv_inst) = zcl_dh_wf_engine=>auto_start( is_doc = ls_doc iv_user = 'UPLOADER' ).
+    cl_abap_unit_assert=>assert_not_initial( lv_inst ).
+    cl_abap_unit_assert=>assert_equals( act = only_task( lv_inst )-assignee exp = 'CHECKER' ).
+  ENDMETHOD.
+
+  METHOD manual_type_not_started.
+    DATA lt_type TYPE STANDARD TABLE OF zdh_dtype WITH EMPTY KEY.
+    lt_type = VALUE #( ( doctype = 'ZFI_INV' wf_id = 'WF01' wf_start = 'M' ) ).
+    go_env->insert_test_data( lt_type ).
+    put_flow( ).
+    SELECT SINGLE * FROM zdh_doc WHERE doc_id = @c_d2 INTO @DATA(ls_doc).
+    cl_abap_unit_assert=>assert_initial( zcl_dh_wf_engine=>auto_start( is_doc = ls_doc iv_user = 'UPLOADER' ) ).
+    SELECT COUNT(*) FROM zdh_wf_inst INTO @DATA(lv_count).
+    cl_abap_unit_assert=>assert_equals( act = lv_count exp = 0 ).
+  ENDMETHOD.
+
+  METHOD start_with_unsaved_doc.
+    " Belge kaydı aynı LUW'da henüz tabloda değil: belge ve indeks değerleri çağırandan gelir;
+    " başlangıçtan hemen sonraki koşul bu değerlerle değerlendirilir.
+    put_flow( iv_flow = 'G2' iv_ver = 1 iv_json =
+      `{"steps":[{"id":"a","kind":"start"},{"id":"g","kind":"gateway"},` &&
+      `{"id":"big","kind":"task","assign":"user","user":"FINDIR"},{"id":"small","kind":"task","assign":"user","user":"CHECKER"},` &&
+      `{"id":"e","kind":"end"}],"edges":[{"src":"a","tgt":"g"},` &&
+      `{"src":"g","tgt":"big","cond":{"field":"WRBTR","op":"GT","low":"50000000"}},{"src":"g","tgt":"small"},` &&
+      `{"src":"big","tgt":"e"},{"src":"small","tgt":"e"}]}` ).
+    DATA(lv_inst) = zcl_dh_wf_engine=>start(
+      iv_doc   = 'FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF1'
+      iv_flow  = 'G2'
+      iv_user  = 'UPLOADER'
+      is_doc   = VALUE #( doc_id = 'FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF1' doctype = 'ZFI_INV' org_id = c_u1 )
+      it_index = VALUE #( ( doc_id = 'FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF1' fieldname = 'WRBTR' value_n = 120000000 ) ) ).
+    cl_abap_unit_assert=>assert_equals( act = only_task( lv_inst )-step_id exp = 'big' msg = 'verilen indeksle koşul' ).
+  ENDMETHOD.
+
+  METHOD check_decide_validates.
+    put_flow( ).
+    DATA(lv_inst) = zcl_dh_wf_engine=>start( iv_doc = c_d2 iv_flow = 'WF01' iv_user = 'UPLOADER' ).
+    DATA(lv_task) = only_task( lv_inst )-task_id.
+    TRY.
+        zcl_dh_wf_engine=>check_decide( iv_task = lv_task iv_decision = 'R' iv_user = 'CHECKER' ).
+        cl_abap_unit_assert=>fail( 'açıklamasız red' ).
+      CATCH zcx_dh INTO DATA(lx).
+        cl_abap_unit_assert=>assert_equals( act = msgno( lx ) exp = '072' ).
+    ENDTRY.
+    zcl_dh_wf_engine=>check_decide( iv_task = lv_task iv_decision = 'A' iv_user = 'CHECKER' ).
+    cl_abap_unit_assert=>assert_equals( act = only_task( lv_inst )-status exp = 'O' msg = 'denetim yazmaz' ).
   ENDMETHOD.
 ENDCLASS.

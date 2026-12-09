@@ -7,15 +7,41 @@
 CLASS zcl_dh_wf_engine DEFINITION PUBLIC FINAL CREATE PRIVATE.
   PUBLIC SECTION.
     TYPES tt_task TYPE STANDARD TABLE OF zdh_wf_task WITH EMPTY KEY.
+    TYPES tt_index TYPE STANDARD TABLE OF zdh_index WITH EMPTY KEY.
     CONSTANTS gc_max_auto TYPE i VALUE 50.
 
-    "! Belgede akışın son yayındaki sürümünü başlatır.
+    "! Belgede akışın son yayındaki sürümünü başlatır. is_doc/it_index verilirse belge ve indeks
+    "! tablodan okunmaz (belge aynı LUW'da oluşturuluyor).
     "! Hatalar: 076 belge türü bağlı değil, 075 yayında sürüm yok, 089 belgenin açık akışı var.
     CLASS-METHODS start
       IMPORTING iv_doc         TYPE zdh_uuid
                 iv_flow        TYPE zdh_wf_id
                 iv_user        TYPE syuname DEFAULT sy-uname
+                is_doc         TYPE zdh_doc OPTIONAL
+                it_index       TYPE tt_index OPTIONAL
       RETURNING VALUE(rv_inst) TYPE zdh_uuid
+      RAISING   zcx_dh.
+    "! start'ın denetimleri, yazmadan; başlatılacak sürüm.
+    CLASS-METHODS check_start
+      IMPORTING iv_doc        TYPE zdh_uuid
+                iv_flow       TYPE zdh_wf_id
+                is_doc        TYPE zdh_doc OPTIONAL
+      RETURNING VALUE(rv_ver) TYPE i
+      RAISING   zcx_dh.
+    "! Belge türünün akışı otomatik başlıyorsa (WF_START = A) başlatır; değilse boş.
+    CLASS-METHODS auto_start
+      IMPORTING is_doc         TYPE zdh_doc
+                it_index       TYPE tt_index OPTIONAL
+                iv_user        TYPE syuname DEFAULT sy-uname
+      RETURNING VALUE(rv_inst) TYPE zdh_uuid
+      RAISING   zcx_dh.
+    "! decide'ın denetimleri, yazmadan.
+    CLASS-METHODS check_decide
+      IMPORTING iv_task       TYPE zdh_uuid
+                iv_decision   TYPE zdh_wf_decision
+                iv_note       TYPE string OPTIONAL
+                iv_user       TYPE syuname DEFAULT sy-uname
+      RETURNING VALUE(rs)     TYPE zdh_wf_task
       RAISING   zcx_dh.
     "! Görev kararı. Hatalar: 073 görev kapalı, 074 size atanmadı, 072 red/iade açıklamasız.
     CLASS-METHODS decide
@@ -66,7 +92,14 @@ CLASS zcl_dh_wf_engine DEFINITION PUBLIC FINAL CREATE PRIVATE.
     DATA mv_auto TYPE i.
     DATA mv_last_decision TYPE zdh_wf_decision.
 
-    METHODS constructor IMPORTING is_inst TYPE zdh_wf_inst.
+    DATA mt_index TYPE tt_index.
+    DATA mv_index_given TYPE abap_bool.
+
+    METHODS constructor
+      IMPORTING is_inst  TYPE zdh_wf_inst
+                is_doc   TYPE zdh_doc OPTIONAL
+                it_index TYPE tt_index OPTIONAL
+                iv_given TYPE abap_bool DEFAULT abap_false.
     METHODS enter
       IMPORTING iv_step  TYPE zdh_wf_step_id
                 iv_actor TYPE syuname
@@ -119,23 +152,24 @@ CLASS zcl_dh_wf_engine DEFINITION PUBLIC FINAL CREATE PRIVATE.
 ENDCLASS.
 
 CLASS zcl_dh_wf_engine IMPLEMENTATION.
-  METHOD start.
+  METHOD check_start.
     DATA lt_types TYPE STANDARD TABLE OF string WITH EMPTY KEY.
-    DATA lv_ver TYPE i.
-
-    SELECT SINGLE * FROM zdh_doc WHERE doc_id = @iv_doc INTO @DATA(ls_doc).
-    IF sy-subrc <> 0.
-      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '076' iv_v1 = space iv_v2 = iv_flow ).
+    DATA(ls_doc) = is_doc.
+    IF ls_doc IS INITIAL.
+      SELECT SINGLE * FROM zdh_doc WHERE doc_id = @iv_doc INTO @ls_doc.
+      IF sy-subrc <> 0.
+        RAISE EXCEPTION zcx_dh=>create( iv_msgno = '076' iv_v1 = space iv_v2 = iv_flow ).
+      ENDIF.
     ENDIF.
     SELECT SINGLE @abap_true FROM zdh_wf_inst WHERE doc_id = @iv_doc AND status = 'R' INTO @DATA(lv_open).
     IF lv_open = abap_true.
       RAISE EXCEPTION zcx_dh=>create( iv_msgno = '089' ).
     ENDIF.
-    SELECT MAX( ver ) FROM zdh_wf WHERE flow_id = @iv_flow AND status = 'P' INTO @lv_ver.
-    IF lv_ver = 0.
+    SELECT MAX( ver ) FROM zdh_wf WHERE flow_id = @iv_flow AND status = 'P' INTO @rv_ver.
+    IF rv_ver = 0.
       RAISE EXCEPTION zcx_dh=>create( iv_msgno = '075' iv_v1 = iv_flow ).
     ENDIF.
-    SELECT SINGLE doctypes FROM zdh_wf WHERE flow_id = @iv_flow AND ver = @lv_ver INTO @DATA(lv_doctypes).
+    SELECT SINGLE doctypes FROM zdh_wf WHERE flow_id = @iv_flow AND ver = @rv_ver INTO @DATA(lv_doctypes).
     IF lv_doctypes IS NOT INITIAL.
       SPLIT lv_doctypes AT ',' INTO TABLE lt_types.
       DATA(lv_linked) = abap_false.
@@ -148,7 +182,10 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
         RAISE EXCEPTION zcx_dh=>create( iv_msgno = '076' iv_v1 = ls_doc-doctype iv_v2 = iv_flow ).
       ENDIF.
     ENDIF.
+  ENDMETHOD.
 
+  METHOD start.
+    DATA(lv_ver) = check_start( iv_doc = iv_doc iv_flow = iv_flow is_doc = is_doc ).
     DATA(ls_inst) = VALUE zdh_wf_inst( inst_id    = uuid( )
                                        flow_id    = iv_flow
                                        ver        = lv_ver
@@ -158,7 +195,10 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
                                        started_at = now( )
                                        round      = 1 ).
     INSERT zdh_wf_inst FROM @ls_inst.
-    DATA(lo_engine) = NEW zcl_dh_wf_engine( ls_inst ).
+    DATA(lo_engine) = NEW zcl_dh_wf_engine( is_inst  = ls_inst
+                                            is_doc   = is_doc
+                                            it_index = it_index
+                                            iv_given = xsdbool( is_doc IS NOT INITIAL ) ).
     lo_engine->log( iv_event = 'START' iv_user = iv_user iv_detail = |v{ lv_ver }| ).
     DATA(ls_start) = lo_engine->mo_graph->start( ).
     IF ls_start IS INITIAL.
@@ -169,15 +209,31 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
     rv_inst = ls_inst-inst_id.
   ENDMETHOD.
 
-  METHOD decide.
+  METHOD auto_start.
+    SELECT SINGLE wf_id, wf_start FROM zdh_dtype WHERE doctype = @is_doc-doctype INTO @DATA(ls_type).
+    IF ls_type-wf_start <> 'A' OR ls_type-wf_id IS INITIAL.
+      RETURN.
+    ENDIF.
+    rv_inst = start( iv_doc    = is_doc-doc_id
+                     iv_flow   = ls_type-wf_id
+                     iv_user   = iv_user
+                     is_doc    = is_doc
+                     it_index  = it_index ).
+  ENDMETHOD.
+
+  METHOD check_decide.
     IF iv_decision <> 'A' AND iv_decision <> 'R' AND iv_decision <> 'B'.
       RAISE EXCEPTION zcx_dh=>create( iv_msgno = '073' ).
     ENDIF.
-    DATA(ls_task) = open_task( iv_task = iv_task iv_user = iv_user ).
+    rs = open_task( iv_task = iv_task iv_user = iv_user ).
     DATA(lv_note) = condense( iv_note ).
     IF iv_decision <> 'A' AND lv_note IS INITIAL.
       RAISE EXCEPTION zcx_dh=>create( iv_msgno = '072' ).
     ENDIF.
+  ENDMETHOD.
+
+  METHOD decide.
+    DATA(ls_task) = check_decide( iv_task = iv_task iv_decision = iv_decision iv_note = iv_note iv_user = iv_user ).
     DATA(lo_engine) = for_inst( ls_task-inst_id ).
     ls_task-status = 'D'.
     ls_task-decision = iv_decision.
@@ -315,7 +371,13 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
   METHOD constructor.
     ms_inst = is_inst.
     mo_graph = zcl_dh_wf_graph=>load( iv_flow = is_inst-flow_id iv_ver = is_inst-ver ).
-    SELECT SINGLE * FROM zdh_doc WHERE doc_id = @is_inst-doc_id INTO @ms_doc.
+    IF iv_given = abap_true.
+      ms_doc = is_doc.
+      mt_index = it_index.
+      mv_index_given = abap_true.
+    ELSE.
+      SELECT SINGLE * FROM zdh_doc WHERE doc_id = @is_inst-doc_id INTO @ms_doc.
+    ENDIF.
     SELECT SINGLE owner FROM zdh_wf WHERE flow_id = @is_inst-flow_id AND ver = @is_inst-ver INTO @mv_owner.
   ENDMETHOD.
 
@@ -515,9 +577,10 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
                   org_id        = ms_doc-org_id
                   sector_id     = zcl_dh_wf_assign=>sector_of( ms_doc-org_id )
                   last_decision = mv_last_decision ).
-    SELECT fieldname, value_c, value_n, value_d FROM zdh_index
-      WHERE doc_id = @ms_doc-doc_id
-      INTO TABLE @DATA(lt_index).
+    DATA(lt_index) = mt_index.
+    IF mv_index_given = abap_false.
+      SELECT * FROM zdh_index WHERE doc_id = @ms_doc-doc_id INTO TABLE @lt_index.
+    ENDIF.
     LOOP AT lt_index INTO DATA(ls_index).
       DATA(lv_value) = COND string( WHEN ls_index-value_c IS NOT INITIAL THEN condense( CONV string( ls_index-value_c ) )
                                     WHEN ls_index-value_d IS NOT INITIAL THEN CONV string( ls_index-value_d )
