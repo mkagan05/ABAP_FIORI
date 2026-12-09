@@ -34,6 +34,13 @@
      <DOMVALUE_L>DOWN</DOMVALUE_L>
      <DDTEXT>Download</DDTEXT>
     </DD07V>
+    <DD07V>
+     <DOMNAME>ZDH_ACTION_LOG</DOMNAME>
+     <VALPOS>0004</VALPOS>
+     <DDLANGUAGE>E</DDLANGUAGE>
+     <DOMVALUE_L>MPDF</DOMVALUE_L>
+     <DDTEXT>Marked PDF download</DDTEXT>
+    </DD07V>
    </DD07V_TAB>
   </asx:values>
  </asx:abap>

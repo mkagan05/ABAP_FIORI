@@ -73,6 +73,26 @@ OBJECTS = [
     (K, tabl("ZDH_SHARE_PASS", "DocHub share access pass", [
         ("CLIENT", "MANDT", True), ("PASS_HASH", "RAW(32)", True), ("SHARE_ID", "ZDH_UUID", False),
         ("EXPIRES_AT", "TIMESTAMPL", False)])),
+    # ---------------------------------------------------------------- M4: işaret, OnlyOffice, nihai sürüm
+    (K, tabl("ZDH_MARKUP", "DocHub document markup", [
+        ("CLIENT", "MANDT", True), ("MARK_ID", "ZDH_UUID", True), ("DOC_ID", "ZDH_UUID", False),
+        ("VER_NO", "INT4", False), ("PAGE", "INT4", False), ("KIND", "CHAR(1)", False), ("GEOM", "STRING", False),
+        ("COLOR", "CHAR(7)", False), ("TEXT", "STRING", False), ("STAMP", "CHAR(10)", False),
+        ("CREATED_BY", "SYUNAME", False), ("CREATED_AT", "TIMESTAMPL", False)],
+        indexes=[("DOC", ["CLIENT", "DOC_ID", "VER_NO"])])),
+    (K, tabl("ZDH_OO_SESS", "DocHub OnlyOffice editing session", [
+        ("CLIENT", "MANDT", True), ("SESS_ID", "ZDH_UUID", True), ("DOC_ID", "ZDH_UUID", False),
+        ("VER_NO", "INT4", False), ("DOC_KEY", "CHAR(128)", False), ("UNAME", "SYUNAME", False),
+        ("MODE", "CHAR(1)", False), ("TOKEN_HASH", "RAW(32)", False), ("TOKEN_USED", "ABAP_BOOLEAN", False),
+        ("EXPIRES_AT", "TIMESTAMPL", False), ("STATUS", "CHAR(1)", False), ("CREATED_AT", "TIMESTAMPL", False)],
+        indexes=[("KEY", ["CLIENT", "DOC_KEY"]), ("TOK", ["CLIENT", "TOKEN_HASH"]), ("DOC", ["CLIENT", "DOC_ID", "STATUS"])])),
+    (K, tabl("ZDH_SECRET", "DocHub secret (SSF enveloped)", [
+        ("CLIENT", "MANDT", True), ("SECRET_KEY", "CHAR(30)", True), ("VALUE", "RAWSTRING", False),
+        ("CHANGED_BY", "SYUNAME", False), ("CHANGED_AT", "TIMESTAMPL", False)])),
+    (K, tabl("ZDH_FINAL_REQ", "DocHub final version request", [
+        ("CLIENT", "MANDT", True), ("INST_ID", "ZDH_UUID", True), ("DOC_ID", "ZDH_UUID", False),
+        ("STEP_ID", "CHAR(10)", False), ("REQ_AT", "TIMESTAMPL", False), ("STATUS", "CHAR(1)", False),
+        ("MSG", "CHAR(255)", False)])),
     # ---------------------------------------------------------------- Bildirim
     (K, tabl("ZDH_NOTIF", "DocHub notification", [
         ("CLIENT", "MANDT", True), ("NOTIF_ID", "ZDH_UUID", True), ("UNAME", "SYUNAME", False),

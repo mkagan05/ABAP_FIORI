@@ -524,6 +524,72 @@
      <MSGNR>124</MSGNR>
      <TEXT>Too many code requests; try again later</TEXT>
     </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>125</MSGNR>
+     <TEXT>This file type cannot be edited in the browser</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>126</MSGNR>
+     <TEXT>OnlyOffice address is not set (OO_URL)</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>127</MSGNR>
+     <TEXT>OnlyOffice secret key is not set</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>128</MSGNR>
+     <TEXT>The document is being edited in the browser</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>129</MSGNR>
+     <TEXT>The final version is locked; a change needs a new flow (amendment)</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>130</MSGNR>
+     <TEXT>Invalid markup: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>131</MSGNR>
+     <TEXT>Only the author or an administrator can delete the markup</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>132</MSGNR>
+     <TEXT>Open changes remain: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>133</MSGNR>
+     <TEXT>Change not found: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>134</MSGNR>
+     <TEXT>This file has no change tracking</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>135</MSGNR>
+     <TEXT>Markup limit: &amp;1 per page</TEXT>
+    </T100>
    </T100>
    <T100_TEXTS>
     <item>
@@ -1385,6 +1451,116 @@
      <SPRSL>R</SPRSL>
      <MSGNR>124</MSGNR>
      <TEXT>Слишком много запросов кода; повторите позже</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>125</MSGNR>
+     <TEXT>Bu dosya türü tarayıcıda düzenlenemez</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>125</MSGNR>
+     <TEXT>Этот тип файла нельзя редактировать в браузере</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>126</MSGNR>
+     <TEXT>OnlyOffice adresi tanımlı değil (OO_URL)</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>126</MSGNR>
+     <TEXT>Адрес OnlyOffice не задан (OO_URL)</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>127</MSGNR>
+     <TEXT>OnlyOffice gizli anahtarı tanımlı değil</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>127</MSGNR>
+     <TEXT>Секретный ключ OnlyOffice не задан</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>128</MSGNR>
+     <TEXT>Belge şu an tarayıcıda düzenleniyor</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>128</MSGNR>
+     <TEXT>Документ сейчас редактируется в браузере</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>129</MSGNR>
+     <TEXT>Nihai sürüm kilitli; değişiklik için yeni akış (zeyilname) gerekir</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>129</MSGNR>
+     <TEXT>Окончательная версия заблокирована; для изменения нужен новый процесс (дополнение)</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>130</MSGNR>
+     <TEXT>İşaret geçersiz: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>130</MSGNR>
+     <TEXT>Недопустимая пометка: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>131</MSGNR>
+     <TEXT>Yalnız işareti ekleyen ya da yönetici silebilir</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>131</MSGNR>
+     <TEXT>Удалить пометку может только автор или администратор</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>132</MSGNR>
+     <TEXT>Açık değişiklik var: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>132</MSGNR>
+     <TEXT>Остались открытые изменения: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>133</MSGNR>
+     <TEXT>Değişiklik bulunamadı: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>133</MSGNR>
+     <TEXT>Изменение не найдено: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>134</MSGNR>
+     <TEXT>Bu dosyada değişiklik izleme yok</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>134</MSGNR>
+     <TEXT>В этом файле нет отслеживания изменений</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>135</MSGNR>
+     <TEXT>İşaret sınırı: sayfa başına &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>135</MSGNR>
+     <TEXT>Лимит пометок: &amp;1 на страницу</TEXT>
     </item>
    </T100_TEXTS>
   </asx:values>

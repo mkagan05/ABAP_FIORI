@@ -90,6 +90,17 @@ MESSAGES = [
     ("122", "Invalid share type or permission", "Geçersiz paylaşım türü ya da izin", "Недопустимый тип доступа или разрешение"),
     ("123", "User &1 does not exist", "Kullanıcı &1 tanımlı değil", "Пользователь &1 не существует"),
     ("124", "Too many code requests; try again later", "Çok fazla kod istendi; daha sonra deneyin", "Слишком много запросов кода; повторите позже"),
+    ("125", "This file type cannot be edited in the browser", "Bu dosya türü tarayıcıda düzenlenemez", "Этот тип файла нельзя редактировать в браузере"),
+    ("126", "OnlyOffice address is not set (OO_URL)", "OnlyOffice adresi tanımlı değil (OO_URL)", "Адрес OnlyOffice не задан (OO_URL)"),
+    ("127", "OnlyOffice secret key is not set", "OnlyOffice gizli anahtarı tanımlı değil", "Секретный ключ OnlyOffice не задан"),
+    ("128", "The document is being edited in the browser", "Belge şu an tarayıcıda düzenleniyor", "Документ сейчас редактируется в браузере"),
+    ("129", "The final version is locked; a change needs a new flow (amendment)", "Nihai sürüm kilitli; değişiklik için yeni akış (zeyilname) gerekir", "Окончательная версия заблокирована; для изменения нужен новый процесс (дополнение)"),
+    ("130", "Invalid markup: &1", "İşaret geçersiz: &1", "Недопустимая пометка: &1"),
+    ("131", "Only the author or an administrator can delete the markup", "Yalnız işareti ekleyen ya da yönetici silebilir", "Удалить пометку может только автор или администратор"),
+    ("132", "Open changes remain: &1", "Açık değişiklik var: &1", "Остались открытые изменения: &1"),
+    ("133", "Change not found: &1", "Değişiklik bulunamadı: &1", "Изменение не найдено: &1"),
+    ("134", "This file has no change tracking", "Bu dosyada değişiklik izleme yok", "В этом файле нет отслеживания изменений"),
+    ("135", "Markup limit: &1 per page", "İşaret sınırı: sayfa başına &1", "Лимит пометок: &1 на страницу"),
 ]
 
 OBJECTS = [

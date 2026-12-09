@@ -4,7 +4,7 @@ from abapgit_gen import tabl, clas_xml, doma, dtel  # noqa: E402
 C = "core"
 OBJECTS = [
     (C, doma("ZDH_ACTION_LOG", "DocHub access log action", "CHAR", 4,
-             values=[("VIEW", "Detail view"), ("PREV", "Preview"), ("DOWN", "Download")])),
+             values=[("VIEW", "Detail view"), ("PREV", "Preview"), ("DOWN", "Download"), ("MPDF", "Marked PDF download")])),
     (C, dtel("ZDH_ACTION_LOG", "DocHub access action", domain="ZDH_ACTION_LOG")),
     (C, tabl("ZDH_AUDIT", "DocHub audit log (insert only)", [
         ("CLIENT", "MANDT", True), ("LOG_ID", "ZDH_UUID", True), ("TS", "TIMESTAMPL", False),
