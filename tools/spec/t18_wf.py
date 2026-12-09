@@ -86,3 +86,5 @@ OBJECTS += [
     (W, clas_xml("ZCL_DH_WF_COND", "DocHub flow condition", tests=True)),
 ]
 OBJECTS += [(W, clas_xml("ZCL_DH_WF_ASSIGN", "DocHub flow assignment and substitution", tests=True))]
+OBJECTS += [(W, clas_xml("ZCL_DH_WF_SLA", "DocHub flow SLA", tests=True)),
+            (W, clas_xml("ZCL_DH_WF_VALIDATE", "DocHub flow design validation", tests=True))]
