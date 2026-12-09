@@ -179,3 +179,20 @@
 .zdhKpiBad { color: @zdhBad; }
 .zdhKpiNote { color: @zdhMuted; font-size: 0.75rem; min-height: 1rem; }
 .zdhKpiSpark { margin-top: 0.25rem; }
+
+/* Zaman çizelgesi (zdh.lib.Timeline, prototip .tl) */
+.zdhTl { display: flex; flex-direction: column; }
+.zdhTlStep { display: grid; grid-template-columns: 1.375rem 1fr; gap: 0.625rem; }
+.zdhTlRail { display: flex; flex-direction: column; align-items: center; }
+.zdhTlDot {
+	width: 0.75rem; height: 0.75rem; border-radius: 50%; margin-top: 0.25rem; flex-shrink: 0;
+	background: @zdhGood; box-sizing: border-box;
+}
+.zdhTlLine { flex: 1; width: 2px; background: @zdhLine; }
+.zdhTlCurrent .zdhTlDot { background: @zdhWarn; box-shadow: 0 0 0 4px @zdhWarnSoft; }
+.zdhTlBad .zdhTlDot { background: @zdhBad; box-shadow: 0 0 0 4px @zdhBadSoft; }
+.zdhTlTodo .zdhTlDot { background: @zdhSurface; border: 2px solid @zdhMuted; }
+.zdhTlBody { padding-bottom: 0.875rem; display: flex; flex-direction: column; gap: 0.125rem; min-width: 0; color: @zdhInk; }
+.zdhTlTitle { font-weight: 700; font-size: 0.875rem; }
+.zdhTlText { font-size: 0.75rem; color: @zdhMuted; }
+.zdhTlTodo .zdhTlTitle { font-weight: 400; color: @zdhMuted; }

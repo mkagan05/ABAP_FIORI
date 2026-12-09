@@ -38,8 +38,8 @@ sap.ui.define([
 		dependencies: ["sap.ui.core", "sap.m"],
 		types: [],
 		interfaces: [],
-		controls: ["zdh.lib.EChart", "zdh.lib.DocPreview", "zdh.lib.Uploader", "zdh.lib.KpiTile"],
-		elements: [],
+		controls: ["zdh.lib.EChart", "zdh.lib.DocPreview", "zdh.lib.Uploader", "zdh.lib.KpiTile", "zdh.lib.Timeline"],
+		elements: ["zdh.lib.TimelineItem"],
 		noLibraryCSS: false
 	});
 

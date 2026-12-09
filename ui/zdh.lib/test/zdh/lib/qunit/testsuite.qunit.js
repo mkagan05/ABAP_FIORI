@@ -21,7 +21,8 @@ sap.ui.define(function () {
 			style: { title: "MAKİ stili" },
 			pill: { title: "pill" },
 			chartOptions: { title: "chartOptions" },
-			KpiTile: { title: "KpiTile" }
+			KpiTile: { title: "KpiTile" },
+			Timeline: { title: "Timeline" }
 		}
 	};
 });
