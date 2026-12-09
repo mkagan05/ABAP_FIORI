@@ -27,7 +27,9 @@ sap.ui.define(function () {
 			flowTimeline: { title: "flowTimeline" },
 			markupGeom: { title: "markupGeom" },
 			MarkupLayer: { title: "MarkupLayer" },
-			markupPdf: { title: "markupPdf (pdf-lib)" }
+			markupPdf: { title: "markupPdf (pdf-lib)" },
+			OfficeEditor: { title: "OfficeEditor" },
+			textDiff: { title: "textDiff" }
 		}
 	};
 });

@@ -40,7 +40,7 @@ sap.ui.define([
 		types: [],
 		interfaces: [],
 		controls: ["zdh.lib.EChart", "zdh.lib.DocPreview", "zdh.lib.Uploader", "zdh.lib.KpiTile", "zdh.lib.Timeline",
-			"zdh.lib.MarkupLayer"],
+			"zdh.lib.MarkupLayer", "zdh.lib.OfficeEditor"],
 		elements: ["zdh.lib.TimelineItem"],
 		noLibraryCSS: false
 	});
