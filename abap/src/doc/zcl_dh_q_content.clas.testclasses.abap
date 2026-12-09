@@ -39,13 +39,15 @@ CLASS ltcl_content DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLE
     METHODS pending_content_read_from_db FOR TESTING.
     METHODS register_view_logs_view FOR TESTING.
     METHODS register_view_non_kvkk_no_log FOR TESTING.
+    METHODS denied_read_is_audited FOR TESTING.
+    METHODS allowed_read_not_denied FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_content IMPLEMENTATION.
   METHOD class_setup.
     go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #(
       ( 'ZDH_DOC' ) ( 'ZDH_DOC_VER' ) ( 'ZDH_DTYPE' ) ( 'ZDH_ACCESS_LOG' ) ( 'ZDH_REPO' ) ( 'T000' )
-      ( 'ZI_DH_DOCVISIBLE' ) ) ).
+      ( 'ZI_DH_DOCVISIBLE' ) ( 'ZDH_AUDIT' ) ) ).
   ENDMETHOD.
 
   METHOD class_teardown.
@@ -137,5 +139,21 @@ CLASS ltcl_content IMPLEMENTATION.
     make_visible( c_plain_doc ).
     cl_abap_unit_assert=>assert_false( zcl_dh_q_content=>register_view( c_plain_doc ) ).
     cl_abap_unit_assert=>assert_initial( log_actions( c_plain_doc ) ).
+  ENDMETHOD.
+
+  METHOD denied_read_is_audited.
+    " Görünmeyen belgeyi okuma denemesi güvenlik raporu için DENY olarak kaydedilir.
+    zcl_dh_q_content=>read_content( iv_doc_id = c_plain_doc iv_ver_no = 1 ).
+    SELECT action, obj_type FROM zdh_audit WHERE obj_id = @c_plain_doc INTO TABLE @DATA(lt_audit).
+    cl_abap_unit_assert=>assert_equals( act = lines( lt_audit ) exp = 1 ).
+    cl_abap_unit_assert=>assert_equals( act = lt_audit[ 1 ]-action exp = 'DENY' ).
+    cl_abap_unit_assert=>assert_equals( act = lt_audit[ 1 ]-obj_type exp = 'DOC' ).
+  ENDMETHOD.
+
+  METHOD allowed_read_not_denied.
+    make_visible( c_plain_doc ).
+    zcl_dh_q_content=>read_content( iv_doc_id = c_plain_doc iv_ver_no = 1 ).
+    SELECT COUNT(*) FROM zdh_audit WHERE obj_id = @c_plain_doc AND action = 'DENY' INTO @DATA(lv_cnt).
+    cl_abap_unit_assert=>assert_equals( act = lv_cnt exp = 0 ).
   ENDMETHOD.
 ENDCLASS.

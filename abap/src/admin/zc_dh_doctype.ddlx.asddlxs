@@ -31,6 +31,9 @@ annotate entity ZC_DH_DocType with
   @UI: { lineItem: [{ position: 70 }], identification: [{ position: 70 }] }
   Active;
 
+  @UI: { lineItem: [{ position: 80 }], identification: [{ position: 80 }] }
+  RetAction;
+
   @UI.hidden: true
   LocalLastChanged;
 

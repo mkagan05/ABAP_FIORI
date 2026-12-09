@@ -37,6 +37,7 @@ etag master LocalLastChanged
       ConfDefault      = conf_default;
       VersionMode      = version_mode;
       Active           = active;
+      RetAction        = ret_action;
       LocalLastChanged = local_last_changed;
       LastChanged      = last_changed;
     }

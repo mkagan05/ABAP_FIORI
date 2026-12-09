@@ -36,6 +36,8 @@ CLASS zcl_dh_q_content IMPLEMENTATION.
 
   METHOD read_content.
     IF zcl_dh_auth=>get( )->can_read( iv_doc_id ) = abap_false.
+      " Güvenlik raporu (erişim reddi) için kaydedilir.
+      zcl_dh_audit=>log_committed( iv_obj_type = 'DOC' iv_obj_id = iv_doc_id iv_action = 'DENY' ).
       RETURN.
     ENDIF.
 

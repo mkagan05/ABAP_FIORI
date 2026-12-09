@@ -10,13 +10,16 @@ OBJECTS = [
     (D, doma("ZDH_VERSION_MODE", "DocHub version mode", "CHAR", 1,
              values=[("A", "Automatic"), ("M", "Manual")])),
     (D, dtel("ZDH_VERSION_MODE", "DocHub version mode", domain="ZDH_VERSION_MODE")),
+    (D, doma("ZDH_RET_ACTION", "DocHub action at retention end", "CHAR", 1,
+             values=[("R", "Approved destruction"), ("K", "Keep and review"), ("M", "Move to cold storage")])),
+    (D, dtel("ZDH_RET_ACTION", "DocHub action at retention end", domain="ZDH_RET_ACTION")),
     (D, dtel("ZDH_VLIST", "DocHub value list", dtype="CHAR", length=20)),
     (D, dtel("ZDH_VLIST_VALUE", "DocHub value list entry", dtype="CHAR", length=60)),
     (D, tabl("ZDH_DTYPE", "DocHub document type", [
         ("CLIENT", "MANDT", True), ("DOCTYPE", "ZDH_DOCTYPE", True), ("REPO_ID", "ZDH_REPO_ID", False),
         ("RETENTION_MONTHS", "INT4", False), ("KVKK", "ABAP_BOOLEAN", False),
         ("CONF_DEFAULT", "ZDH_CONF_LEVEL", False), ("VERSION_MODE", "ZDH_VERSION_MODE", False),
-        ("ACTIVE", "ABAP_BOOLEAN", False)] + DRAFT_ETAG)),
+        ("ACTIVE", "ABAP_BOOLEAN", False), ("RET_ACTION", "ZDH_RET_ACTION", False)] + DRAFT_ETAG)),
     (D, tabl("ZDH_DTYPET", "DocHub document type text", [
         ("CLIENT", "MANDT", True), ("DOCTYPE", "ZDH_DOCTYPE", True), ("LANG", "ZDH_LANG", True),
         ("TEXT", "ZDH_TEXT", False)])),

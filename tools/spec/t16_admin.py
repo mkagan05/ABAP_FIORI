@@ -101,7 +101,7 @@ DOCTYPE = Bo(
     root=Ent("DocType", "DocType", "zdh_dtype",
              [("doctype", "Doctype"), ("repo_id", "RepoId"), ("retention_months", "RetentionMonths"),
               ("kvkk", "Kvkk"), ("conf_default", "ConfDefault"), ("version_mode", "VersionMode"),
-              ("active", "Active")],
+              ("active", "Active"), ("ret_action", "RetAction")],
              ["doctype"], "Document type", title="Doctype",
              value_helps={"RepoId": ("ZC_DH_Repo", "RepoId")},
              extra_bdef="  validation validateRepo on save { create; update; field RepoId; }"),

@@ -18,6 +18,12 @@ CLASS zcl_dh_audit DEFINITION PUBLIC FINAL CREATE PRIVATE.
       IMPORTING iv_doc_id TYPE zdh_uuid
                 iv_ver_no TYPE i
                 iv_action TYPE csequence.
+    "! Denetim satırını ayrı bağlantıda yazar ve hemen kaydeder (okuma yolunda, ör. erişim reddi).
+    CLASS-METHODS log_committed
+      IMPORTING iv_obj_type TYPE csequence
+                iv_obj_id   TYPE zdh_uuid
+                iv_action   TYPE csequence
+                iv_detail   TYPE string OPTIONAL.
     "! Birim testleri: KVKK satırını ana bağlantıya yazar (OSQL test ortamı ikizini görsün).
     CLASS-METHODS set_access_log_inline_for_test
       IMPORTING iv_inline TYPE abap_bool.
@@ -64,6 +70,23 @@ CLASS zcl_dh_audit IMPLEMENTATION.
       RETURN.
     ENDIF.
     INSERT zdh_access_log CONNECTION (gc_log_connection) FROM @ls_row.
+    COMMIT CONNECTION (gc_log_connection).
+  ENDMETHOD.
+
+  METHOD log_committed.
+    DATA ls_row TYPE zdh_audit.
+    ls_row-log_id   = new_id( ).
+    GET TIME STAMP FIELD ls_row-ts.
+    ls_row-uname    = sy-uname.
+    ls_row-obj_type = iv_obj_type.
+    ls_row-obj_id   = iv_obj_id.
+    ls_row-action   = iv_action.
+    ls_row-detail   = iv_detail.
+    IF gv_inline = abap_true.
+      INSERT zdh_audit FROM @ls_row.
+      RETURN.
+    ENDIF.
+    INSERT zdh_audit CONNECTION (gc_log_connection) FROM @ls_row.
     COMMIT CONNECTION (gc_log_connection).
   ENDMETHOD.
 
