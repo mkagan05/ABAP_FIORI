@@ -18,7 +18,9 @@ sap.ui.define(function () {
 			ODataHttp: { title: "ODataHttp" },
 			AppNav: { title: "AppNav" },
 			i18n: { title: "i18n" },
-			style: { title: "MAKİ stili" }
+			style: { title: "MAKİ stili" },
+			pill: { title: "pill" },
+			chartOptions: { title: "chartOptions" }
 		}
 	};
 });
