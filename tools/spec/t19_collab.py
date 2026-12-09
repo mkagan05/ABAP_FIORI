@@ -82,3 +82,6 @@ OBJECTS = [
 
 from abapgit_gen import clas_xml  # noqa: E402
 OBJECTS += [(K, clas_xml("ZCL_DH_CHECKOUT", "DocHub document check-out rules", tests=True))]
+OBJECTS += [(K, clas_xml("ZCL_DH_PBKDF2", "DocHub PBKDF2-HMAC-SHA256", tests=True)),
+            (K, clas_xml("ZCL_DH_NOTIF", "DocHub in-app notifications", tests=True)),
+            (K, clas_xml("ZCL_DH_SHARE", "DocHub sharing rules and access", tests=True))]
