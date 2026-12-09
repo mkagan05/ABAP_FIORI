@@ -15,6 +15,8 @@ CLASS ltcl_label DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS
     METHODS legacy_rows_without_label FOR TESTING.
     METHODS ended_flow_is_major FOR TESTING.
     METHODS after_final_interim_v1_1 FOR TESTING.
+    METHODS file_kinds FOR TESTING.
+    METHODS display_label_falls_back FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_label IMPLEMENTATION.
@@ -85,6 +87,22 @@ CLASS ltcl_label IMPLEMENTATION.
     versions( VALUE #( ( `v1.0` ) ( `v0.1:I` ) ) ).
     final_flow( 'C' ).
     cl_abap_unit_assert=>assert_equals( act = zcl_dh_version=>next_label( c_doc )-label exp = 'v2.0' ).
+  ENDMETHOD.
+
+  METHOD file_kinds.
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_version=>file_kind( `Sözleşme.DOCX` ) exp = 'DOCX' ).
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_version=>file_kind( `a.xlsx` ) exp = 'XLSX' ).
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_version=>file_kind( `a.pptx` ) exp = 'PPTX' ).
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_version=>file_kind( `a.pdf` ) exp = 'PDF' ).
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_version=>file_kind( `scan.TIFF` ) exp = 'IMAGE' ).
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_version=>file_kind( `foto.jpeg` ) exp = 'IMAGE' ).
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_version=>file_kind( `plan.dwg` ) exp = 'OTHER' ).
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_version=>file_kind( `adsiz` ) exp = 'OTHER' ).
+  ENDMETHOD.
+
+  METHOD display_label_falls_back.
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_version=>display_label( iv_label = '' iv_ver = 3 ) exp = 'v3' ).
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_version=>display_label( iv_label = 'v0.4' iv_ver = 5 ) exp = 'v0.4' ).
   ENDMETHOD.
 
   METHOD after_final_interim_v1_1.

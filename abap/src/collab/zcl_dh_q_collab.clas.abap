@@ -2,7 +2,8 @@
 "! ZC_DH_DocTrack / DocTrackSummary / DocAccess / DocRelated (plan M3 Ruling 9, 10, 12): DocId
 "! süzgeciyle okunur; belgeyi göremeyen kişiye boş döner. ZC_DH_ShareKpi / ShareOpenDaily: kişinin
 "! paylaşımları (yönetici hepsi); ZC_DH_ShareRules: herkese (kurallar kartı). Hesap ZCL_DH_DOC_TRACK ve ZCL_DH_DOC_ACCESS'te
-"! (birim testli); burada yalnız eşleme, adlar, sıralama ve sayfalama.
+"! (birim testli); burada yalnız eşleme, adlar, sıralama ve sayfalama. ZC_DH_DocChange / DocText /
+"! CollabVersion / DocWork (plan M4 Task 4): hesap ZCL_DH_DOCX ve ZCL_DH_VERSION'da.
 CLASS zcl_dh_q_collab DEFINITION PUBLIC FINAL CREATE PUBLIC.
   PUBLIC SECTION.
     INTERFACES if_rap_query_provider.
@@ -18,6 +19,16 @@ CLASS zcl_dh_q_collab DEFINITION PUBLIC FINAL CREATE PUBLIC.
     METHODS user_name
       IMPORTING iv_uname  TYPE syuname
       RETURNING VALUE(rv) TYPE string.
+    "! VerNo süzgeci; yoksa güncel sürüm. Ara sürüm CH hakkı olmayana 0 (boş sonuç).
+    METHODS ver_filter
+      IMPORTING io_request TYPE REF TO if_rap_query_request
+                iv_doc     TYPE zdh_uuid
+      RETURNING VALUE(rv)  TYPE i.
+    "! Sürüm DOCX ise içeriği; değilse ya da okunamazsa boş.
+    METHODS docx_content
+      IMPORTING iv_doc    TYPE zdh_uuid
+                iv_ver    TYPE i
+      RETURNING VALUE(rv) TYPE xstring.
     DATA mt_names TYPE HASHED TABLE OF zi_dh_wfuservh WITH UNIQUE KEY uname.
 ENDCLASS.
 
@@ -30,6 +41,10 @@ CLASS zcl_dh_q_collab IMPLEMENTATION.
     DATA lt_kpi TYPE STANDARD TABLE OF zc_dh_sharekpi WITH EMPTY KEY.
     DATA lt_daily TYPE STANDARD TABLE OF zc_dh_shareopendaily WITH EMPTY KEY.
     DATA lt_rules TYPE STANDARD TABLE OF zc_dh_sharerules WITH EMPTY KEY.
+    DATA lt_change TYPE STANDARD TABLE OF zc_dh_docchange WITH EMPTY KEY.
+    DATA lt_text TYPE STANDARD TABLE OF zc_dh_doctext WITH EMPTY KEY.
+    DATA lt_versions TYPE STANDARD TABLE OF zc_dh_collabversion WITH EMPTY KEY.
+    DATA lt_work TYPE STANDARD TABLE OF zc_dh_docwork WITH EMPTY KEY.
     DATA lv_now TYPE timestampl.
 
     DATA(lv_doc) = doc_filter( io_request ).
@@ -89,6 +104,77 @@ CLASS zcl_dh_q_collab IMPLEMENTATION.
           ENDLOOP.
         ENDIF.
         respond( EXPORTING io_request = io_request io_response = io_response CHANGING ct_rows = lt_access ).
+
+      WHEN 'ZC_DH_DOCCHANGE'.
+        IF lv_visible = abap_true.
+          DATA(lv_ver) = ver_filter( io_request = io_request iv_doc = lv_doc ).
+          LOOP AT zcl_dh_docx=>revisions( docx_content( iv_doc = lv_doc iv_ver = lv_ver ) ) INTO DATA(ls_rev).
+            APPEND VALUE #( docid     = lv_doc
+                            verno     = lv_ver
+                            changeid  = ls_rev-id
+                            kind      = ls_rev-kind
+                            author    = ls_rev-author
+                            changedat = ls_rev-date
+                            text      = ls_rev-text
+                            para      = ls_rev-para ) TO lt_change.
+          ENDLOOP.
+        ENDIF.
+        respond( EXPORTING io_request = io_request io_response = io_response CHANGING ct_rows = lt_change ).
+
+      WHEN 'ZC_DH_DOCTEXT'.
+        IF lv_visible = abap_true.
+          lv_ver = ver_filter( io_request = io_request iv_doc = lv_doc ).
+          LOOP AT zcl_dh_docx=>paragraphs( docx_content( iv_doc = lv_doc iv_ver = lv_ver ) ) INTO DATA(lv_para).
+            APPEND VALUE #( docid = lv_doc verno = lv_ver parano = sy-tabix text = lv_para ) TO lt_text.
+          ENDLOOP.
+        ENDIF.
+        respond( EXPORTING io_request = io_request io_response = io_response CHANGING ct_rows = lt_text ).
+
+      WHEN 'ZC_DH_COLLABVERSION'.
+        IF lv_visible = abap_true.
+          DATA(lv_editor) = zcl_dh_auth=>get( )->can_doc( iv_doc_id = lv_doc iv_action = 'CH' ).
+          SELECT SINGLE cur_ver FROM zdh_doc WHERE doc_id = @lv_doc INTO @DATA(lv_cur).
+          SELECT ver_no, ver_label, is_interim, is_locked, note, file_name, uploaded_by, uploaded_at
+            FROM zdh_doc_ver WHERE doc_id = @lv_doc ORDER BY ver_no DESCENDING INTO TABLE @DATA(lt_ver).
+          LOOP AT lt_ver INTO DATA(ls_ver) WHERE is_interim = abap_false OR is_interim = lv_editor.
+            APPEND VALUE #( docid          = lv_doc
+                            verno          = ls_ver-ver_no
+                            verlabel       = zcl_dh_version=>display_label( iv_label = ls_ver-ver_label iv_ver = ls_ver-ver_no )
+                            isinterim      = ls_ver-is_interim
+                            islocked       = ls_ver-is_locked
+                            iscurrent      = xsdbool( ls_ver-ver_no = lv_cur )
+                            note           = ls_ver-note
+                            filename       = ls_ver-file_name
+                            uploadedby     = ls_ver-uploaded_by
+                            uploadedbyname = user_name( ls_ver-uploaded_by )
+                            uploadedat     = ls_ver-uploaded_at ) TO lt_versions.
+          ENDLOOP.
+        ENDIF.
+        respond( EXPORTING io_request = io_request io_response = io_response CHANGING ct_rows = lt_versions ).
+
+      WHEN 'ZC_DH_DOCWORK'.
+        IF lv_visible = abap_true.
+          GET TIME STAMP FIELD lv_now.
+          SELECT SINGLE cur_ver, co_by, final_lock FROM zdh_doc WHERE doc_id = @lv_doc INTO @DATA(ls_work).
+          SELECT SINGLE ver_label, file_name FROM zdh_doc_ver
+            WHERE doc_id = @lv_doc AND ver_no = @ls_work-cur_ver INTO @DATA(ls_cur).
+          DATA(lv_kind) = zcl_dh_version=>file_kind( ls_cur-file_name ).
+          lt_work = VALUE #( ( docid            = lv_doc
+                               curver           = ls_work-cur_ver
+                               verlabel         = zcl_dh_version=>display_label( iv_label = ls_cur-ver_label
+                                                                                 iv_ver   = ls_work-cur_ver )
+                               checkedoutby     = ls_work-co_by
+                               checkedoutbyname = user_name( ls_work-co_by )
+                               finallocked      = ls_work-final_lock
+                               editsession      = zcl_dh_version=>is_editing( iv_doc = lv_doc iv_now = lv_now )
+                               filekind         = lv_kind
+                               pendingchanges   = COND #( WHEN lv_kind = 'DOCX'
+                                                          THEN zcl_dh_docx=>count( docx_content( iv_doc = lv_doc
+                                                                                                 iv_ver = ls_work-cur_ver ) ) )
+                               canedit          = zcl_dh_auth=>get( )->can_doc( iv_doc_id = lv_doc iv_action = 'CH' )
+                               infinalflow      = zcl_dh_version=>in_final_flow( lv_doc ) ) ).
+        ENDIF.
+        respond( EXPORTING io_request = io_request io_response = io_response CHANGING ct_rows = lt_work ).
 
       WHEN 'ZC_DH_DOCRELATED'.
         IF lv_visible = abap_true.
@@ -151,6 +237,40 @@ CLASS zcl_dh_q_collab IMPLEMENTATION.
     IF sy-subrc = 0 AND lines( ls_pair-range ) = 1 AND ls_pair-range[ 1 ]-option = 'EQ'.
       rv = ls_pair-range[ 1 ]-low.
     ENDIF.
+  ENDMETHOD.
+
+  METHOD ver_filter.
+    TRY.
+        DATA(lt_ranges) = io_request->get_filter( )->get_as_ranges( ).
+      CATCH cx_rap_query_filter_no_range.
+        CLEAR lt_ranges.
+    ENDTRY.
+    READ TABLE lt_ranges INTO DATA(ls_pair) WITH KEY name = `VERNO`.
+    IF sy-subrc = 0 AND lines( ls_pair-range ) = 1 AND ls_pair-range[ 1 ]-option = 'EQ'.
+      rv = ls_pair-range[ 1 ]-low.
+    ELSE.
+      SELECT SINGLE cur_ver FROM zdh_doc WHERE doc_id = @iv_doc INTO @rv.
+    ENDIF.
+    SELECT SINGLE is_interim FROM zdh_doc_ver WHERE doc_id = @iv_doc AND ver_no = @rv INTO @DATA(lv_interim).
+    IF sy-subrc <> 0 OR ( lv_interim = abap_true
+                          AND zcl_dh_auth=>get( )->can_doc( iv_doc_id = iv_doc iv_action = 'CH' ) = abap_false ).
+      rv = 0.
+    ENDIF.
+  ENDMETHOD.
+
+  METHOD docx_content.
+    IF iv_ver = 0.
+      RETURN.
+    ENDIF.
+    SELECT SINGLE file_name FROM zdh_doc_ver WHERE doc_id = @iv_doc AND ver_no = @iv_ver INTO @DATA(lv_name).
+    IF zcl_dh_version=>file_kind( lv_name ) <> 'DOCX'.
+      RETURN.
+    ENDIF.
+    TRY.
+        rv = zcl_dh_version=>content( iv_doc = iv_doc iv_ver = iv_ver ).
+      CATCH zcx_dh.
+        CLEAR rv.
+    ENDTRY.
   ENDMETHOD.
 
   METHOD user_name.

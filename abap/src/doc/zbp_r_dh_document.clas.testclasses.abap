@@ -2,16 +2,18 @@ CLASS ltd_storage DEFINITION FINAL FOR TESTING.
   PUBLIC SECTION.
     INTERFACES zif_dh_storage.
     DATA mv_creates TYPE i.
+    DATA mt_store TYPE HASHED TABLE OF zdh_content_dev WITH UNIQUE KEY storage_id.
 ENDCLASS.
 
 CLASS ltd_storage IMPLEMENTATION.
   METHOD zif_dh_storage~create.
     mv_creates = mv_creates + 1.
     rv_storage_id = |TEST{ mv_creates }|.
+    INSERT VALUE #( storage_id = rv_storage_id content = iv_content ) INTO TABLE mt_store.
   ENDMETHOD.
 
   METHOD zif_dh_storage~read.
-    CLEAR rv_content.
+    rv_content = VALUE #( mt_store[ storage_id = iv_storage_id ]-content OPTIONAL ).
   ENDMETHOD.
 
   METHOD zif_dh_storage~delete.
@@ -68,6 +70,7 @@ CLASS ltcl_document DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARML
                 iv_reason  TYPE string OPTIONAL
                 iv_mime    TYPE string DEFAULT `application/pdf`
                 iv_ver_no  TYPE i DEFAULT 1
+                iv_file    TYPE string DEFAULT `a.pdf`
       RETURNING VALUE(rs)  TYPE ty_result.
     METHODS run_action
       IMPORTING iv_doc_id TYPE zdh_uuid
@@ -104,6 +107,16 @@ CLASS ltcl_document DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARML
     METHODS versions_get_major_labels FOR TESTING.
     METHODS locked_upload_129 FOR TESTING.
     METHODS locked_index_129 FOR TESTING.
+    " DOCX değişiklik kararı (plan M4 Ruling 8).
+    METHODS tracked_docx RETURNING VALUE(rv) TYPE xstring.
+    METHODS decide
+      IMPORTING iv_doc_id TYPE zdh_uuid
+                iv_ids    TYPE string DEFAULT ``
+      RETURNING VALUE(rs) TYPE ty_result.
+    METHODS decide_writes_interim_version FOR TESTING.
+    METHODS decide_while_editing_128 FOR TESTING.
+    METHODS decide_xlsx_134 FOR TESTING.
+    METHODS decide_unknown_id_133 FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_document IMPLEMENTATION.
@@ -113,7 +126,7 @@ CLASS ltcl_document IMPLEMENTATION.
       ( 'ZDH_DTYPE' ) ( 'ZDH_DTFLD' ) ( 'ZDH_VLISTV' ) ( 'ZDH_DUPKEY' ) ( 'ZDH_REPO' ) ( 'ZDH_CONFIG' )
       ( 'ZDH_FOLDER' ) ( 'ZDH_AUDIT' ) ( 'T000' ) ( 'ZI_DH_USERSCOPE' ) ( 'ZI_DH_DOCVISIBLE' ) ( 'ZDH_DOC_GRANT' ) ( 'ZDH_NOTIF' )
       ( 'ZDH_WF' ) ( 'ZDH_WF_STEP' ) ( 'ZDH_WF_EDGE' ) ( 'ZDH_WF_INST' ) ( 'ZDH_WF_TASK' ) ( 'ZDH_WF_LOG' )
-      ( 'ZDH_ORG' ) ( 'ZDH_ORG_FLAT' ) ( 'ZDH_USER_ROLE' ) ( 'ZDH_SUBST' ) ) ).
+      ( 'ZDH_ORG' ) ( 'ZDH_ORG_FLAT' ) ( 'ZDH_USER_ROLE' ) ( 'ZDH_SUBST' ) ( 'ZDH_OO_SESS' ) ) ).
   ENDMETHOD.
 
   METHOD class_teardown.
@@ -174,7 +187,7 @@ CLASS ltcl_document IMPLEMENTATION.
           WITH VALUE #( ( %cid = 'D' Doctype = iv_doctype Title = 'Test' ) )
         CREATE BY \_Versions FIELDS ( VerNo FileName Mime Content DupReason )
           WITH VALUE #( ( %cid_ref = 'D'
-                          %target  = VALUE #( ( %cid = 'V' VerNo = iv_ver_no FileName = 'a.pdf' Mime = iv_mime
+                          %target  = VALUE #( ( %cid = 'V' VerNo = iv_ver_no FileName = iv_file Mime = iv_mime
                                                 Content = iv_content DupReason = iv_reason ) ) ) )
         CREATE BY \_Index FIELDS ( Fieldname ValueC )
           WITH VALUE #( ( %cid_ref = 'D' %target = VALUE #( ( %cid = 'I' Fieldname = 'VENDOR' ValueC = iv_vendor ) ) ) )
@@ -494,6 +507,98 @@ CLASS ltcl_document IMPLEMENTATION.
     ENDLOOP.
     cl_abap_unit_assert=>assert_true( lv_129 ).
     ROLLBACK ENTITIES.                                 "#EC CI_ROLLBACK
+  ENDMETHOD.
+
+  METHOD tracked_docx.
+    DATA(lo_zip) = NEW cl_abap_zip( ).
+    lo_zip->add( name = `word/document.xml` content = cl_abap_codepage=>convert_to(
+      `<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p>` &&
+      `<w:r><w:t xml:space="preserve">Ödeme </w:t></w:r>` &&
+      `<w:del w:id="1" w:author="Zeynep Koç"><w:r><w:delText>30 (otuz)</w:delText></w:r></w:del>` &&
+      `<w:ins w:id="2" w:author="Zeynep Koç"><w:r><w:t>45 (kırk beş)</w:t></w:r></w:ins>` &&
+      `<w:r><w:t xml:space="preserve"> gün.</w:t></w:r></w:p></w:body></w:document>` ) ).
+    rv = lo_zip->save( ).
+  ENDMETHOD.
+
+  METHOD decide.
+    DATA ls_reported TYPE RESPONSE FOR REPORTED EARLY zr_dh_document.
+    MODIFY ENTITIES OF zr_dh_document ENTITY Document
+      EXECUTE decideChanges FROM VALUE #( ( DocId = iv_doc_id
+                                            %param = VALUE #( Ids = iv_ids Accept = abap_true Note = `Hukuk turu 2` ) ) )
+      FAILED DATA(ls_failed) REPORTED ls_reported.
+    LOOP AT ls_reported-document INTO DATA(ls_rd) WHERE %msg IS BOUND.
+      APPEND CAST if_t100_message( ls_rd-%msg )->t100key-msgno TO rs-msgnos.
+    ENDLOOP.
+    IF ls_failed IS NOT INITIAL.
+      ROLLBACK ENTITIES.                               "#EC CI_ROLLBACK
+      RETURN.
+    ENDIF.
+    COMMIT ENTITIES RESPONSE OF zr_dh_document FAILED DATA(ls_cf) REPORTED DATA(ls_cr).
+    LOOP AT ls_cr-document INTO DATA(ls_d) WHERE %msg IS BOUND.
+      APPEND CAST if_t100_message( ls_d-%msg )->t100key-msgno TO rs-msgnos.
+    ENDLOOP.
+    rs-ok = xsdbool( ls_cf IS INITIAL ).
+  ENDMETHOD.
+
+  METHOD decide_writes_interim_version.
+    DATA lt_inst TYPE STANDARD TABLE OF zdh_wf_inst WITH EMPTY KEY.
+    DATA lt_step TYPE STANDARD TABLE OF zdh_wf_step WITH EMPTY KEY.
+    given_scope( ).
+    DATA(ls_res) = create_doc( iv_file = `sozlesme.docx` iv_content = tracked_docx( )
+                               iv_mime = `application/vnd.openxmlformats-officedocument.wordprocessingml.document` ).
+    cl_abap_unit_assert=>assert_true( act = ls_res-ok msg = concat_lines_of( table = ls_res-msgnos sep = `,` ) ).
+    UPDATE zdh_doc_ver SET ver_label = 'v0.4', is_interim = @abap_true WHERE doc_id = @ls_res-doc_id.
+    lt_inst = VALUE #( ( inst_id = '000000000000000000000000000000A9' flow_id = 'WF02' ver = 1
+                         doc_id = ls_res-doc_id status = 'R' ) ).
+    lt_step = VALUE #( ( flow_id = 'WF02' ver = 1 step_id = 's6' kind = 'final' ) ).
+    go_env->insert_test_data( lt_inst ).
+    go_env->insert_test_data( lt_step ).
+
+    DATA(ls_act) = decide( ls_res-doc_id ).
+    cl_abap_unit_assert=>assert_true( act = ls_act-ok msg = concat_lines_of( table = ls_act-msgnos sep = `,` ) ).
+    SELECT SINGLE ver_label, is_interim, note FROM zdh_doc_ver WHERE doc_id = @ls_res-doc_id AND ver_no = 2
+      INTO @DATA(ls_ver).
+    cl_abap_unit_assert=>assert_equals( act = ls_ver-ver_label exp = 'v0.5' ).
+    cl_abap_unit_assert=>assert_true( ls_ver-is_interim ).
+    cl_abap_unit_assert=>assert_char_cp( act = ls_ver-note exp = '2 *Hukuk turu 2*' ).
+    SELECT SINGLE cur_ver FROM zdh_doc WHERE doc_id = @ls_res-doc_id INTO @DATA(lv_cur).
+    cl_abap_unit_assert=>assert_equals( act = lv_cur exp = 2 ).
+    DATA(lv_new) = zcl_dh_version=>content( iv_doc = ls_res-doc_id iv_ver = 2 ).
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_docx=>count( lv_new ) exp = 0 ).
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_docx=>paragraphs( lv_new ) exp = VALUE string_table( ( `Ödeme 45 (kırk beş) gün.` ) ) ).
+  ENDMETHOD.
+
+  METHOD decide_while_editing_128.
+    DATA lt_sess TYPE STANDARD TABLE OF zdh_oo_sess WITH EMPTY KEY.
+    given_scope( ).
+    DATA(ls_res) = create_doc( iv_file = `sozlesme.docx` iv_content = tracked_docx( )
+                               iv_mime = `application/vnd.openxmlformats-officedocument.wordprocessingml.document` ).
+    lt_sess = VALUE #( ( sess_id = '000000000000000000000000000000B1' doc_id = ls_res-doc_id ver_no = 1
+                         uname = 'OTHER' mode = 'E' status = 'O' expires_at = '99991231235959' ) ).
+    go_env->insert_test_data( lt_sess ).
+    DATA(ls_act) = decide( ls_res-doc_id ).
+    cl_abap_unit_assert=>assert_false( ls_act-ok ).
+    cl_abap_unit_assert=>assert_table_contains( line = `128` table = ls_act-msgnos ).
+    SELECT COUNT(*) FROM zdh_doc_ver WHERE doc_id = @ls_res-doc_id INTO @DATA(lv_rows).
+    cl_abap_unit_assert=>assert_equals( act = lv_rows exp = 1 ).
+  ENDMETHOD.
+
+  METHOD decide_xlsx_134.
+    given_scope( ).
+    DATA(ls_res) = create_doc( iv_file = `tablo.xlsx`
+                               iv_mime = `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet` ).
+    DATA(ls_act) = decide( ls_res-doc_id ).
+    cl_abap_unit_assert=>assert_false( ls_act-ok ).
+    cl_abap_unit_assert=>assert_table_contains( line = `134` table = ls_act-msgnos ).
+  ENDMETHOD.
+
+  METHOD decide_unknown_id_133.
+    given_scope( ).
+    DATA(ls_res) = create_doc( iv_file = `sozlesme.docx` iv_content = tracked_docx( )
+                               iv_mime = `application/vnd.openxmlformats-officedocument.wordprocessingml.document` ).
+    DATA(ls_act) = decide( iv_doc_id = ls_res-doc_id iv_ids = `2,77` ).
+    cl_abap_unit_assert=>assert_false( ls_act-ok ).
+    cl_abap_unit_assert=>assert_table_contains( line = `133` table = ls_act-msgnos ).
   ENDMETHOD.
 
   METHOD checked_out_by_other.

@@ -18,6 +18,26 @@ CLASS zcl_dh_version DEFINITION PUBLIC FINAL CREATE PUBLIC.
     CLASS-METHODS in_final_flow
       IMPORTING iv_doc      TYPE zdh_uuid
       RETURNING VALUE(rv)   TYPE abap_bool.
+    "! Sürümün içeriği (yetki denetimi çağıranda; KVKK erişim kaydı yazılmaz: sunucu içi işlem).
+    CLASS-METHODS content
+      IMPORTING iv_doc      TYPE zdh_uuid
+                iv_ver      TYPE i
+      RETURNING VALUE(rv)   TYPE xstring
+      RAISING   zcx_dh.
+    "! Belgede süresi dolmamış açık OnlyOffice oturumu var mı (plan M4 Ruling 4, 10: 128).
+    CLASS-METHODS is_editing
+      IMPORTING iv_doc      TYPE zdh_uuid
+                iv_now      TYPE timestampl
+      RETURNING VALUE(rv)   TYPE abap_bool.
+    "! DOCX XLSX PPTX PDF IMAGE OTHER (uzantıdan; inceleme ekranı ve OnlyOffice kipi için).
+    CLASS-METHODS file_kind
+      IMPORTING iv_file_name TYPE csequence
+      RETURNING VALUE(rv)    TYPE char5.
+    "! Etiketsiz eski sürüm v<n> görünür.
+    CLASS-METHODS display_label
+      IMPORTING iv_label    TYPE zdh_doc_ver-ver_label
+                iv_ver      TYPE i
+      RETURNING VALUE(rv)   TYPE zdh_doc_ver-ver_label.
   PRIVATE SECTION.
     TYPES: BEGIN OF ty_stat,
              max_major    TYPE i,
@@ -52,6 +72,36 @@ CLASS zcl_dh_version IMPLEMENTATION.
       INNER JOIN zdh_wf_step AS step ON step~flow_id = inst~flow_id AND step~ver = inst~ver
       WHERE inst~doc_id = @iv_doc AND inst~status = 'R' AND step~kind = 'final'
       INTO @rv.
+  ENDMETHOD.
+
+  METHOD content.
+    SELECT SINGLE repo_id, storage_id, content FROM zdh_doc_ver
+      WHERE doc_id = @iv_doc AND ver_no = @iv_ver INTO @DATA(ls_ver).
+    IF sy-subrc <> 0.
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '133' iv_v1 = |{ iv_ver }| ).
+    ENDIF.
+    IF ls_ver-storage_id IS INITIAL.
+      rv = ls_ver-content.
+    ELSE.
+      rv = zcl_dh_storage_factory=>get( ls_ver-repo_id )->read( CONV #( ls_ver-storage_id ) ).
+    ENDIF.
+  ENDMETHOD.
+
+  METHOD is_editing.
+    SELECT SINGLE @abap_true FROM zdh_oo_sess
+      WHERE doc_id = @iv_doc AND status = 'O' AND expires_at > @iv_now INTO @rv.
+  ENDMETHOD.
+
+  METHOD file_kind.
+    DATA(lv_ext) = to_upper( zcl_dh_file_rules=>extension( CONV #( iv_file_name ) ) ).
+    rv = SWITCH #( lv_ext
+                   WHEN `DOCX` OR `XLSX` OR `PPTX` OR `PDF` THEN lv_ext
+                   WHEN `PNG` OR `JPG` OR `JPEG` OR `TIF` OR `TIFF` OR `GIF` OR `BMP` THEN `IMAGE`
+                   ELSE `OTHER` ).
+  ENDMETHOD.
+
+  METHOD display_label.
+    rv = COND #( WHEN iv_label IS NOT INITIAL THEN iv_label ELSE |v{ iv_ver }| ).
   ENDMETHOD.
 
   METHOD stats.

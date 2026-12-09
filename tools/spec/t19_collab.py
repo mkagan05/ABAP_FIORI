@@ -113,6 +113,10 @@ OBJECTS += [(K, ddls_xml("ZC_DH_DocTrack", "DocHub document tracking event", "Q"
             (K, ddls_xml("ZC_DH_DocTrackSummary", "DocHub document tracking summary", "Q")),
             (K, ddls_xml("ZC_DH_DocAccess", "DocHub who can access a document", "Q")),
             (K, ddls_xml("ZC_DH_DocRelated", "DocHub related documents", "Q")),
+            (K, ddls_xml("ZC_DH_DocChange", "DocHub tracked change", "Q")),
+            (K, ddls_xml("ZC_DH_DocText", "DocHub document paragraph text", "Q")),
+            (K, ddls_xml("ZC_DH_CollabVersion", "DocHub review version list", "Q")),
+            (K, ddls_xml("ZC_DH_DocWork", "DocHub document work status", "Q")),
             (K, clas_xml("ZCL_DH_Q_COLLAB", "DocHub document collaboration queries"))]
 
 # ---------------------------------------------------------------- RAP: yorum, etiket, favori, takip, ilişki (plan M3 Task 6)
@@ -354,7 +358,8 @@ MARKUP = Bo(
                  "AND requested_authorizations-%update <> if_abap_behv=>mk-on )",
                  ops=("update", "delete"), msgno="131"))
 
-OBJECTS += [(K, clas_xml("ZCL_DH_MARKUP", "DocHub document markup rules", tests=True))]
+OBJECTS += [(K, clas_xml("ZCL_DH_MARKUP", "DocHub document markup rules", tests=True)),
+            (K, clas_xml("ZCL_DH_DOCX", "DocHub DOCX tracked changes", tests=True))]
 
 for _bo in (COMMENT, TAG, FAVORITE, FOLLOW, DOCREL, MARKUP):
     OBJECTS += build(_bo, tests=True)
@@ -399,6 +404,8 @@ COLLAB_EXPOSE = [
     ("ZC_DH_Notification", "Notification"), ("ZC_DH_NotifCount", "NotifCount"),
     ("ZC_DH_DocTrack", "DocTrack"), ("ZC_DH_DocTrackSummary", "DocTrackSummary"), ("ZC_DH_DocAccess", "DocAccess"),
     ("ZC_DH_DocAccessLog", "DocAccessLog"), ("ZI_DH_WfUserVH", "UserName"),
+    ("ZC_DH_DocChange", "DocChange"), ("ZC_DH_DocText", "DocText"), ("ZC_DH_CollabVersion", "CollabVersion"),
+    ("ZC_DH_DocWork", "DocWork"),
 ]
 OBJECTS += [
     (K, ("zui_dh_collab.srvd.xml", _wrap("LCL_OBJECT_SRVD", _aff_meta("SRVD", "ZUI_DH_COLLAB", "SRVD/SRV",

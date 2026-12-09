@@ -20,4 +20,8 @@ define service ZUI_DH_COLLAB {
   expose ZC_DH_DocAccess        as DocAccess;
   expose ZC_DH_DocAccessLog     as DocAccessLog;
   expose ZI_DH_WfUserVH         as UserName;
+  expose ZC_DH_DocChange        as DocChange;
+  expose ZC_DH_DocText          as DocText;
+  expose ZC_DH_CollabVersion    as CollabVersion;
+  expose ZC_DH_DocWork          as DocWork;
 }

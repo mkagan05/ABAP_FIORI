@@ -34,6 +34,8 @@ CLASS lhc_document DEFINITION INHERITING FROM cl_abap_behavior_handler.
       IMPORTING keys FOR ACTION Document~checkOut RESULT result.
     METHODS check_in FOR MODIFY
       IMPORTING keys FOR ACTION Document~checkIn RESULT result.
+    METHODS decide_changes FOR MODIFY
+      IMPORTING keys FOR ACTION Document~decideChanges RESULT result.
 ENDCLASS.
 
 CLASS lhc_document IMPLEMENTATION.
@@ -107,6 +109,8 @@ CLASS lhc_document IMPLEMENTATION.
         %action-restore          = COND #( WHEN lv_delete = abap_true THEN if_abap_behv=>auth-allowed
                                            ELSE if_abap_behv=>auth-unauthorized )
         %action-checkOut         = COND #( WHEN lv_change = abap_true THEN if_abap_behv=>auth-allowed
+                                           ELSE if_abap_behv=>auth-unauthorized )
+        %action-decideChanges    = COND #( WHEN lv_change = abap_true THEN if_abap_behv=>auth-allowed
                                            ELSE if_abap_behv=>auth-unauthorized )
         " Teslim et kuralları (sahibi ya da yönetici) eylemde denetlenir.
         %action-checkIn          = if_abap_behv=>auth-allowed ) TO result.
@@ -248,6 +252,69 @@ CLASS lhc_document IMPLEMENTATION.
                                                  Mime      = ls_key-%param-Mime
                                                  Content   = ls_key-%param-Content
                                                  DupReason = ls_key-%param-DupReason ) ) ) )
+          UPDATE FIELDS ( CurVer ) WITH VALUE #( ( %tky = ls_key-%tky CurVer = lv_new_ver ) )
+        FAILED DATA(ls_failed)
+        REPORTED DATA(ls_reported).
+      APPEND LINES OF ls_failed-document TO failed-document.
+      APPEND LINES OF ls_reported-document TO reported-document.
+    ENDLOOP.
+
+    READ ENTITIES OF zr_dh_document IN LOCAL MODE
+      ENTITY Document ALL FIELDS WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_result).
+    result = VALUE #( FOR ls_res IN lt_result ( %tky = ls_res-%tky %param = ls_res ) ).
+  ENDMETHOD.
+
+  METHOD decide_changes.
+    DATA lv_now TYPE timestampl.
+    DATA lt_ids TYPE string_table.
+    GET TIME STAMP FIELD lv_now.
+    READ ENTITIES OF zr_dh_document IN LOCAL MODE
+      ENTITY Document FIELDS ( CurVer ) WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_docs).
+
+    LOOP AT keys INTO DATA(ls_key).
+      READ TABLE lt_docs INTO DATA(ls_doc) WITH KEY DocId = ls_key-DocId.
+      IF sy-subrc <> 0.
+        CONTINUE.
+      ENDIF.
+      SPLIT ls_key-%param-Ids AT ',' INTO TABLE lt_ids.
+      lt_ids = VALUE #( FOR lv_raw IN lt_ids ( condense( lv_raw ) ) ).
+      DELETE lt_ids WHERE table_line IS INITIAL.
+      TRY.
+          SELECT SINGLE file_name, mime FROM zdh_doc_ver
+            WHERE doc_id = @ls_doc-DocId AND ver_no = @ls_doc-CurVer INTO @DATA(ls_ver).
+          IF ls_ver-file_name NP '*.docx'.
+            RAISE EXCEPTION zcx_dh=>create( iv_msgno = '134' ).
+          ENDIF.
+          IF zcl_dh_version=>is_editing( iv_doc = ls_doc-DocId iv_now = lv_now ) = abap_true.
+            RAISE EXCEPTION zcx_dh=>create( iv_msgno = '128' ).
+          ENDIF.
+          DATA(lv_file) = zcl_dh_version=>content( iv_doc = ls_doc-DocId iv_ver = ls_doc-CurVer ).
+          DATA(lv_count) = COND i( WHEN lt_ids IS INITIAL THEN zcl_dh_docx=>count( lv_file ) ELSE lines( lt_ids ) ).
+          DATA(lv_new) = zcl_dh_docx=>decide( iv_file = lv_file it_ids = lt_ids iv_accept = ls_key-%param-Accept ).
+        CATCH zcx_dh INTO DATA(lx).
+          APPEND VALUE #( %tky = ls_key-%tky ) TO failed-document.
+          APPEND VALUE #( %tky = ls_key-%tky %msg = lx ) TO reported-document.
+          CONTINUE.
+      ENDTRY.
+      " Not: "<n> değişiklik kabul edildi" + kullanıcının notu; etiket kaydetmede (zcl_dh_version).
+      DATA(lv_note) = |{ lv_count } değişiklik { COND string( WHEN ls_key-%param-Accept = abap_true
+                                                               THEN `kabul edildi` ELSE `reddedildi` ) }|.
+      IF ls_key-%param-Note IS NOT INITIAL.
+        lv_note = |{ lv_note } · { ls_key-%param-Note }|.
+      ENDIF.
+      DATA(lv_new_ver) = ls_doc-CurVer + 1.
+      MODIFY ENTITIES OF zr_dh_document IN LOCAL MODE
+        ENTITY Document
+          CREATE BY \_Versions FIELDS ( VerNo FileName Mime Content Note )
+            WITH VALUE #( ( %tky    = ls_key-%tky
+                            %target = VALUE #( ( %cid     = |DECIDE{ sy-tabix }|
+                                                 VerNo    = lv_new_ver
+                                                 FileName = ls_ver-file_name
+                                                 Mime     = ls_ver-mime
+                                                 Content  = lv_new
+                                                 Note     = lv_note ) ) ) )
           UPDATE FIELDS ( CurVer ) WITH VALUE #( ( %tky = ls_key-%tky CurVer = lv_new_ver ) )
         FAILED DATA(ls_failed)
         REPORTED DATA(ls_reported).

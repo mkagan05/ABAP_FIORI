@@ -9,6 +9,7 @@ OBJECTS = [
     (D, ddls_xml("ZR_DH_DocFolder", "DocHub document folder link")),
     (D, ddls_xml("ZR_DH_DocObject", "DocHub document business object link")),
     (D, ddls_xml("ZA_DH_NewVersion", "DocHub new version parameter", "A")),
+    (D, ddls_xml("ZA_DH_DecideChanges", "DocHub decide tracked changes parameter", "A")),
     (D, ddls_xml("ZA_DH_DupCheck", "DocHub duplicate check parameter", "A")),
     (D, ddls_xml("ZA_DH_DupHit", "DocHub duplicate hit", "A")),
     (D, bdef_xml("ZR_DH_Document", "DocHub document")),
