@@ -1,0 +1,11 @@
+[
+ {
+  "Doctype": "INVOICE",
+  "Fieldname": "VENDOR",
+  "Lang": "en",
+  "Text": "Vendor",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ }
+]

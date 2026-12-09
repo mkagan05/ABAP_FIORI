@@ -1,0 +1,10 @@
+[
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b1",
+  "Lang": "en",
+  "Text": "Reader",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ }
+]

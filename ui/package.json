@@ -1,7 +1,7 @@
 {
   "name": "dochub-ui",
   "private": true,
-  "description": "DocHub Fiori uygulamaları ve ortak zdh.lib kütüphanesi",
+  "description": "DocHub Fiori uygulamalar\u0131 ve ortak zdh.lib k\u00fct\u00fcphanesi",
   "scripts": {
     "thirdparty": "node scripts/copy-thirdparty.mjs",
     "i18n": "node scripts/port-i18n.mjs",
@@ -26,6 +26,7 @@
     "zdh.explorer",
     "zdh.upload",
     "zdh.cabinet",
-    "zdh.admin"
+    "zdh.admin",
+    "zdh.main"
   ]
 }

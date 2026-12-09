@@ -1,0 +1,23 @@
+[
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d1",
+  "Fieldname": "VENDOR",
+  "FieldText": "Satıcı",
+  "Doctype": "INVOICE",
+  "ValueC": "ACME"
+ },
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d1",
+  "Fieldname": "INVNO",
+  "FieldText": "Fatura no",
+  "Doctype": "INVOICE",
+  "ValueC": "2026-001"
+ },
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d2",
+  "Fieldname": "VENDOR",
+  "FieldText": "Satıcı",
+  "Doctype": "INVOICE",
+  "ValueC": "ACME"
+ }
+]

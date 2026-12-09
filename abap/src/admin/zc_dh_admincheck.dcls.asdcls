@@ -1,0 +1,6 @@
+@EndUserText.label: 'DocHub administrator check access'
+@MappingRole: true
+define role ZC_DH_ADMINCHECK {
+  grant select on ZC_DH_AdminCheck
+    where ( ) = aspect pfcg_auth( ZDH_APP, ACTVT = '02' );
+}

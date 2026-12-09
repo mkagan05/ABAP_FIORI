@@ -1,0 +1,14 @@
+[
+ {
+  "Vlist": "CITIES",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Vlist": "CURRENCY",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ }
+]

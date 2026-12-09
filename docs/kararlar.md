@@ -138,3 +138,14 @@ Plan yürütme defterinden (ledger) aynen aktarıldı. Her satır: karar — ger
 - I6 KVKK log lost on GET (no COMMIT) — zcl_dh_audit=>log_access_committed on service connection R/3*ZDH_ACCESS_LOG + COMMIT CONNECTION; existing q_content tests use the inline seam.
 - I8 client VerNo via association — %assoc-_Versions always unauthorized + validation validateVerNo (DB CurVer+1 or 1, msg ZDH/034); tests version_by_assoc_unauthorized, wrong_first_ver_no_fails_034 (runtime in checkpoint C).
 - I9 total etag — generator lock master total etag LastChanged; scripts/check-draft-etag.mjs RED (9 BOs) → GREEN.
+
+## Tek ana uygulama (zdh.main, sol menü)
+
+- Shell: Ruling: one FLP tile (`DocHub-manage`, app `zdh.main`) with a sap.tnt ToolPage left menu; explorer, cabinet, upload and admin open nested as component targets (componentUsages, prefixes d/c/u/a) — cost if wrong: deep links of the old per-app intents still work but are no longer the main entry.
+- Shell: Ruling: admin menu groups are shown only when the `AdminCheck` CDS view (T000 row, DCL `ZDH_APP` ACTVT 02) returns a row; real authorization stays in the backend — cost if wrong: a non-admin sees an empty admin group until the check resolves.
+- Shell: Ruling: admin screens are opened by deep-link hash (`…&/admin&/a/<EntitySet>`), not `navTo` with componentTargetInfo — on the first load of the FE admin component componentTargetInfo breaks FE routing init (`getHash().indexOf`, `sHash.split`) and in the OPA frame the child router never matched — cost if wrong: an extra hashchange per admin click.
+- Shell: Ruling: Recycle bin is the same explorer instance with `Status = T` (a second FE instance of zdh.explorer collides on view ids `zdh.explorer::SearchResultList`); the shell publishes the wanted status via `zdh.lib.AppNav` list-status, the explorer list extension swaps the default `A` for `T` and back (`StatusFilter`) — cost if wrong: a user's own Status filter is replaced when switching between explorer and recycle bin.
+- Shell: Ruling: nested apps are declared as lazy `sap.ui5/dependencies/components` so the ABAP app index reports their paths; if not reported, `AppPaths` registers `/sap/bc/ui5_ui5/sap/zdh_<name>` — cost if wrong: renamed BSPs need the app index.
+- Shell: Ruling: local mock for the shell merges admin + explorer metadata/data (`ui/scripts/merge-main-mock.mjs`) plus the cabinet/upload sets they need — cost if wrong: mock drift; regenerate after changing either source.
+- Shell: minor (deferred): leaving a nested app can leave its stale sub-hash in the URL (e.g. `admin&/a/Org…&/d/…`); harmless for routing.
+- Prototype: the full prototype the user sent on 2026-12-09 (7 menu groups, 27 screens) is stored in `ui/prototype/`; the user chose to build all of it now, in Fiori (Horizon) with the prototype's layout.

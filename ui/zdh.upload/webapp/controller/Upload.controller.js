@@ -14,9 +14,10 @@ sap.ui.define([
 	"zdh/upload/model/DocService",
 	"zdh/upload/model/DupDialog",
 	"zdh/upload/model/UploadFlow",
-	"zdh/upload/model/UploadRunner"
+	"zdh/upload/model/UploadRunner",
+	"zdh/lib/AppNav"
 ], function (Controller, JSONModel, Filter, FilterOperator, Input, Label, Select, DatePicker, Item, MessageBox,
-	MessageToast, IndexForm, DocService, DupDialog, UploadFlow, UploadRunner) {
+	MessageToast, IndexForm, DocService, DupDialog, UploadFlow, UploadRunner, AppNav) {
 	"use strict";
 
 	var ACTIVE_ONLY = new Filter("IsActiveEntity", FilterOperator.EQ, true);
@@ -225,6 +226,11 @@ sap.ui.define([
 					oControl.setValueState(aMissing.indexOf(sField) >= 0 ? "Error" : "None");
 				}
 			});
+		},
+
+		/** Belge sayfası bağlantısı (ana uygulamada kabuğun içinde kalır). */
+		docHref: function (sDocId) {
+			return sDocId ? AppNav.documentHref(sDocId) : "";
 		},
 
 		statusText: function (sStatus) {

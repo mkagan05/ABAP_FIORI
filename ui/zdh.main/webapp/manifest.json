@@ -1,0 +1,235 @@
+{
+	"_version": "1.49.0",
+	"sap.app": {
+		"id": "zdh.main",
+		"type": "application",
+		"i18n": {
+			"bundleUrl": "i18n/i18n.properties",
+			"supportedLocales": [
+				"",
+				"en",
+				"tr",
+				"ru",
+				"uz"
+			],
+			"fallbackLocale": "en"
+		},
+		"applicationVersion": {
+			"version": "1.0.0"
+		},
+		"title": "{{appTitle}}",
+		"description": "{{appDescription}}",
+		"dataSources": {
+			"mainService": {
+				"uri": "/sap/opu/odata4/sap/zui_dh_main_o4/srvd/sap/zui_dh_main/0001/",
+				"type": "OData",
+				"settings": {
+					"odataVersion": "4.0"
+				}
+			}
+		},
+		"crossNavigation": {
+			"inbounds": {
+				"main": {
+					"semanticObject": "DocHub",
+					"action": "manage",
+					"title": "{{appTitle}}",
+					"signature": {
+						"parameters": {},
+						"additionalParameters": "allowed"
+					}
+				}
+			}
+		}
+	},
+	"sap.ui": {
+		"technology": "UI5",
+		"deviceTypes": {
+			"desktop": true,
+			"tablet": true,
+			"phone": true
+		}
+	},
+	"sap.ui5": {
+		"flexEnabled": false,
+		"dependencies": {
+			"minUI5Version": "1.108.0",
+			"libs": {
+				"sap.m": {},
+				"sap.ui.core": {},
+				"sap.tnt": {},
+				"sap.fe.templates": {
+					"lazy": true
+				},
+				"zdh.lib": {}
+			},
+			"components": {
+				"zdh.explorer": {
+					"lazy": true
+				},
+				"zdh.cabinet": {
+					"lazy": true
+				},
+				"zdh.upload": {
+					"lazy": true
+				},
+				"zdh.admin": {
+					"lazy": true
+				}
+			}
+		},
+		"contentDensities": {
+			"compact": true,
+			"cozy": true
+		},
+		"models": {
+			"i18n": {
+				"type": "sap.ui.model.resource.ResourceModel",
+				"settings": {
+					"bundleName": "zdh.main.i18n.i18n",
+					"supportedLocales": [
+						"",
+						"en",
+						"tr",
+						"ru",
+						"uz"
+					],
+					"fallbackLocale": "en"
+				}
+			},
+			"": {
+				"dataSource": "mainService",
+				"preload": true,
+				"settings": {
+					"synchronizationMode": "None",
+					"operationMode": "Server",
+					"autoExpandSelect": true,
+					"earlyRequests": true
+				}
+			},
+			"menu": {
+				"type": "sap.ui.model.json.JSONModel"
+			},
+			"view": {
+				"type": "sap.ui.model.json.JSONModel"
+			}
+		},
+		"rootView": {
+			"viewName": "zdh.main.view.Shell",
+			"type": "XML",
+			"id": "shell",
+			"async": true
+		},
+		"componentUsages": {
+			"explorer": {
+				"name": "zdh.explorer",
+				"lazy": true
+			},
+			"cabinet": {
+				"name": "zdh.cabinet",
+				"lazy": true
+			},
+			"upload": {
+				"name": "zdh.upload",
+				"lazy": true
+			},
+			"admin": {
+				"name": "zdh.admin",
+				"lazy": true
+			}
+		},
+		"routing": {
+			"config": {
+				"routerClass": "sap.m.routing.Router",
+				"controlId": "toolPage",
+				"controlAggregation": "mainContents",
+				"async": true,
+				"clearControlAggregation": true
+			},
+			"routes": [
+				{
+					"name": "home",
+					"pattern": "",
+					"target": {
+						"name": "explorer",
+						"prefix": "d"
+					}
+				},
+				{
+					"name": "docs",
+					"pattern": "docs",
+					"target": {
+						"name": "explorer",
+						"prefix": "d"
+					}
+				},
+				{
+					"name": "trash",
+					"pattern": "trash",
+					"target": {
+						"name": "explorer",
+						"prefix": "d"
+					}
+				},
+				{
+					"name": "cabinet",
+					"pattern": "cabinet",
+					"target": {
+						"name": "cabinet",
+						"prefix": "c"
+					}
+				},
+				{
+					"name": "upload",
+					"pattern": "upload",
+					"target": {
+						"name": "upload",
+						"prefix": "u"
+					}
+				},
+				{
+					"name": "admin",
+					"pattern": "admin",
+					"target": {
+						"name": "admin",
+						"prefix": "a"
+					}
+				}
+			],
+			"targets": {
+				"explorer": {
+					"type": "Component",
+					"usage": "explorer",
+					"id": "explorer",
+					"options": {
+						"manifest": true
+					}
+				},
+				"cabinet": {
+					"type": "Component",
+					"usage": "cabinet",
+					"id": "cabinet",
+					"options": {
+						"manifest": true
+					}
+				},
+				"upload": {
+					"type": "Component",
+					"usage": "upload",
+					"id": "upload",
+					"options": {
+						"manifest": true
+					}
+				},
+				"admin": {
+					"type": "Component",
+					"usage": "admin",
+					"id": "admin",
+					"options": {
+						"manifest": true
+					}
+				}
+			}
+		}
+	}
+}

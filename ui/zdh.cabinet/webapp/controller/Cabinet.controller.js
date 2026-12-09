@@ -13,16 +13,16 @@ sap.ui.define([
 	"sap/ui/core/Item",
 	"sap/m/MessageBox",
 	"sap/m/MessageToast",
-	"sap/m/library",
 	"sap/ui/core/format/DateFormat",
 	"zdh/lib/ODataHttp",
+	"zdh/lib/AppNav",
 	"zdh/lib/i18n",
 	"zdh/cabinet/model/FolderTree",
 	"zdh/cabinet/model/Treemap",
 	"zdh/cabinet/model/CabinetState",
 	"zdh/cabinet/model/FolderActions"
 ], function (Controller, Filter, FilterOperator, ColumnListItem, Text, Dialog, Button, Input, Label, Select, VBox, Item,
-	MessageBox, MessageToast, mobileLibrary, DateFormat, ODataHttp, libI18n, FolderTree, Treemap, CabinetState, FolderActions) {
+	MessageBox, MessageToast, DateFormat, ODataHttp, AppNav, libI18n, FolderTree, Treemap, CabinetState, FolderActions) {
 	"use strict";
 
 	var oDateFormat = DateFormat.getDateTimeInstance({ style: "medium" });
@@ -167,7 +167,7 @@ sap.ui.define([
 
 		onDocPress: function (oEvent) {
 			var sDocId = oEvent.getSource().getBindingContext().getProperty("DocId");
-			mobileLibrary.URLHelper.redirect("#DocHubDocument-display?DocId=" + sDocId, false);
+			AppNav.toDocument(sDocId);
 		},
 
 		// --- değişiklik --------------------------------------------------------------

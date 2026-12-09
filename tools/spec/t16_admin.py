@@ -388,6 +388,26 @@ group by FolderDoc.folder_id, Visible.Uname
             "define role ZC_DH_FOLDERUSAGE {\n  grant select on ZC_DH_FolderUsage\n    where Uname = aspect user;\n}\n")),
 ]
 
+# Yönetici denetimi: tek satır, yalnız ZDH_APP 02 yetkilisi görür. Ana uygulama (zdh.main)
+# yönetim menüsünü buna göre gösterir; asıl yetki denetimi davranışlarda kalır.
+OBJECTS += [
+    (A, ddls_xml("ZC_DH_AdminCheck", "DocHub administrator check")),
+    (A, raw("zc_dh_admincheck.ddls.asddls", """@AccessControl.authorizationCheck: #MANDATORY
+@EndUserText.label: 'DocHub administrator check'
+define view entity ZC_DH_AdminCheck
+  as select from t000
+{
+  key mandt as Client
+}
+where mandt = $session.client
+""")),
+    (A, dcls_xml("ZC_DH_AdminCheck", "DocHub administrator check access")),
+    (A, raw("zc_dh_admincheck.dcls.asdcls",
+            "@EndUserText.label: 'DocHub administrator check access'\n@MappingRole: true\n"
+            "define role ZC_DH_ADMINCHECK {\n  grant select on ZC_DH_AdminCheck\n"
+            "    where ( ) = aspect pfcg_auth( ZDH_APP, ACTVT = '02' );\n}\n")),
+]
+
 # Servis tanımı
 EXPOSE = [
     ("ZC_DH_Document", "Document"), ("ZC_DH_DocVersion", "DocVersion"), ("ZC_DH_DocIndex", "DocIndex"),
@@ -407,7 +427,7 @@ EXPOSE = [
     ("ZC_DH_Audit", "Audit"), ("ZC_DH_AccessLog", "AccessLog"),
     ("ZI_DH_DocTypeText", "DocTypeName"), ("ZI_DH_FieldText", "FieldName"), ("ZI_DH_FolderText", "FolderName"),
     ("ZI_DH_OrgText", "OrgName"), ("ZI_DH_RoleText", "RoleName"), ("ZI_DH_VListText", "ValueName"),
-    ("ZI_DH_UserLang", "UserLang"),
+    ("ZI_DH_UserLang", "UserLang"), ("ZC_DH_AdminCheck", "AdminCheck"),
 ]
 srvd = "@EndUserText.label: 'DocHub main service'\ndefine service ZUI_DH_MAIN {\n" + "\n".join(
     f"  expose {v:<22} as {n};" for v, n in EXPOSE) + "\n}\n"

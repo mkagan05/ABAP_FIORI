@@ -173,7 +173,7 @@ Hub'daki `IWSG` menü öğesinin V4 grubu için adı sürüme göre değişebili
 
 ## 6. UI dağıtımı (ön uç)
 
-Ön uca beş UI5 projesi dağıtılır. Kütüphane önce gelir.
+Ön uca altı UI5 projesi dağıtılır. Kütüphane önce gelir. Kullanıcılar yalnız **DocHub ana uygulamasını** (`zdh.main`) açar: sol menüdeki her ekran (belge gezgini, kabinet, yükleme, yapılandırma, yetkilendirme, çöp kutusu, ayarlar) bu uygulamanın içinde açılır; diğer beş proje ona iç içe bileşen olarak yüklenir.
 
 | Proje | BSP uygulaması (UI5 deposu) | Uygulama kimliği |
 | --- | --- | --- |
@@ -182,6 +182,7 @@ Hub'daki `IWSG` menü öğesinin V4 grubu için adı sürüme göre değişebili
 | `ui/zdh.upload` | `ZDH_UPLOAD` | `zdh.upload` |
 | `ui/zdh.cabinet` | `ZDH_CABINET` | `zdh.cabinet` |
 | `ui/zdh.admin` | `ZDH_ADMIN` | `zdh.admin` |
+| `ui/zdh.main` | `ZDH_MAIN` | `zdh.main` (ana uygulama, sol menü) |
 
 ### Yol A: `npm run deploy` (Fiori araçlarının dağıtıcısı)
 
@@ -194,7 +195,7 @@ npm i -D @sap/ux-ui5-tooling            # bir kez
 export DOCHUB_ABAP_URL=https://<ön-uç>:<port>
 export DOCHUB_ABAP_CLIENT=<istemci>
 export DOCHUB_TRANSPORT=<taşıma isteği>
-for p in zdh.lib zdh.explorer zdh.upload zdh.cabinet zdh.admin; do (cd $p && npm run deploy); done
+for p in zdh.lib zdh.explorer zdh.upload zdh.cabinet zdh.admin zdh.main; do (cd $p && npm run deploy); done
 ```
 
 ### Yol B: `/UI5/UI5_REPOSITORY_LOAD` (ek araç gerekmez)
@@ -212,17 +213,18 @@ for p in zdh.lib zdh.explorer zdh.upload zdh.cabinet zdh.admin; do (cd $p && npm
    - Paket: `ZDOCHUB`
    - Taşıma isteğinizi seçin
    - Yükleme kaynağı: ZIP dosyası
-4. Her yüklemeden sonra `/UI5/APP_INDEX_CALCULATE` raporunu çalıştırın. Uygulamaların `zdh.lib`'i bulması bu indekse bağlıdır.
+4. Her yüklemeden sonra `/UI5/APP_INDEX_CALCULATE` raporunu çalıştırın. Uygulamaların `zdh.lib`'i, ana uygulamanın da iç içe açtığı dört uygulamayı bulması bu indekse bağlıdır. (İndeks bulamazsa ana uygulama `/sap/bc/ui5_ui5/sap/zdh_<ad>` yollarını kendisi dener; BSP adlarını değiştirmeyin.)
 
 **Tamam sayılır:**
-- SICF'te `/sap/bc/ui5_ui5/sap/zdh_explorer` (ve diğer dördü) etkin.
+- SICF'te `/sap/bc/ui5_ui5/sap/zdh_main`, `/sap/bc/ui5_ui5/sap/zdh_explorer` (ve diğer dördü) etkin.
 - `https://<ön-uç>/sap/bc/ui5_ui5/sap/zdh_lib/library.js` dosyası açılıyor.
 
 ## 7. Launchpad içeriği (ön uç)
 
 ### 7.1 Anlamsal nesneler
 
-`/UI2/SEMOBJ` ile dört anlamsal nesne oluşturun:
+`/UI2/SEMOBJ` ile beş anlamsal nesne oluşturun:
+- `DocHub` (ana uygulama — kullanıcıların açtığı tek döşeme)
 - `DocHubDocument`
 - `DocHubCabinet`
 - `DocHubAdmin`
@@ -240,8 +242,11 @@ for p in zdh.lib zdh.explorer zdh.upload zdh.cabinet zdh.admin; do (cd $p && npm
 
 **`ZDH_CATALOG_USER` — DocHub:**
 
+Kullanıcıya görünen **tek döşeme** `DocHub-manage`'dir. Aşağıdaki diğer eşlemeler döşemesiz bırakılabilir: eski bağlantılar (`#DocHubDocument-display?DocId=…`) ve tek başına açılış için durur. Yönetim menüsü ana uygulamada yalnız `ZDH_APP` ACTVT 02 yetkisi olanlara görünür (`AdminCheck` görünümü); asıl yetki yine arka uçta denetlenir.
+
 | Anlamsal nesne - eylem | Uygulama kimliği / BSP | Döşeme başlığı |
 | --- | --- | --- |
+| `DocHub-manage` | `zdh.main` / `ZDH_MAIN` | **DocHub** (alt başlık: İçerik yönetimi) |
 | `DocHubDocument-search` | `zdh.explorer` / `ZDH_EXPLORER` | Belge Gezgini |
 | `DocHubDocument-display` | `zdh.explorer` / `ZDH_EXPLORER` | Döşeme yok. Parametre `DocId`; **Allow additional parameters** işaretli. |
 | `DocHubDocument-upload` | `zdh.upload` / `ZDH_UPLOAD` | Belge Yükle. Parametre `Folder` isteğe bağlı. |

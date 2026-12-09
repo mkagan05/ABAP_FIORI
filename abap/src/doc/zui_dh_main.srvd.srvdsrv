@@ -41,4 +41,5 @@ define service ZUI_DH_MAIN {
   expose ZI_DH_RoleText         as RoleName;
   expose ZI_DH_VListText        as ValueName;
   expose ZI_DH_UserLang         as UserLang;
+  expose ZC_DH_AdminCheck       as AdminCheck;
 }

@@ -1,0 +1,82 @@
+// zdh.main sahte servisi: belge gezgini + yönetim sahte $metadata'larının birleşimi (aynı ad alanı,
+// ayrık varlık kümeleri) ve AdminCheck. Üretilir; elle düzenlemeyin. Çalıştır: node scripts/merge-main-mock.mjs
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, copyFileSync, rmSync } from "node:fs";
+import { join } from "node:path";
+const SRC = ["zdh.admin", "zdh.explorer"];
+const OUT = "zdh.main/webapp/localService";
+const part = (xml, re, name) => {
+	const m = re.exec(xml);
+	if (!m) { throw new Error(`${name} bulunamadı`); }
+	return m[1];
+};
+const refs = new Map();
+let types = "";
+let sets = "";
+let annos = "";
+for (const app of SRC) {
+	const xml = readFileSync(join(app, "webapp/localService/metadata.xml"), "utf8");
+	for (const r of xml.matchAll(/<edmx:Reference[\s\S]*?<\/edmx:Reference>/g)) {
+		const ns = /Namespace="([^"]+)"/.exec(r[0])[1];
+		refs.set(ns, r[0].replace(/\s+/g, " "));
+	}
+	const schema = part(xml, /<Schema[^>]*>([\s\S]*)<\/Schema>/, `${app} Schema`);
+	const container = part(schema, /<EntityContainer Name="Container">([\s\S]*?)<\/EntityContainer>/, `${app} Container`);
+	const rest = schema.replace(/<EntityContainer Name="Container">[\s\S]*?<\/EntityContainer>/, "");
+	const annoStart = rest.indexOf("<Annotations");
+	types += annoStart < 0 ? rest : rest.slice(0, annoStart);
+	annos += annoStart < 0 ? "" : rest.slice(annoStart);
+	sets += container;
+}
+// Ana uygulamanın kendi kümesi (AdminCheck) ve dolap/yükleme ekranlarının okuduğu kümeler
+// (bu uygulamalar sahte sunucu kullanmaz; kabukta açılınca boş kalmasınlar diye).
+const G = "Edm.Guid";
+const S = (n) => `Edm.String" MaxLength="${n}`;
+const EXTRA = {
+	AdminCheck: [["Client", S(3)]],
+	UserLang: [["Uname", S(12)], ["Lang", S(2), true]],
+	Folder: [["FolderId", G], ["ParentId", G, true], ["TplId", G, true], ["OrgId", G, true], ["Code", S(20), true]],
+	FolderName: [["FolderId", G], ["Text", S(80), true]],
+	FolderUsage: [["FolderId", G], ["Uname", S(12)], ["DocCount", "Edm.Int32", true], ["TotalSize", "Edm.Int64", true]],
+	DocTypeName: [["Doctype", S(20)], ["Text", S(80), true]],
+	OrgName: [["OrgId", G], ["Text", S(80), true]],
+	FieldName: [["Doctype", S(20)], ["Fieldname", S(30)], ["Text", S(80), true]]
+};
+for (const [name, props] of Object.entries(EXTRA)) {
+	if (sets.includes(`EntitySet Name="${name}"`)) { continue; }
+	const keys = props.filter((p) => !p[2]).map((p) => `<PropertyRef Name="${p[0]}"/>`).join("");
+	const body = props.map((p) => `<Property Name="${p[0]}" Type="${p[1]}"${p[2] ? "" : ' Nullable="false"'}/>`).join("");
+	types += `<EntityType Name="${name}Type"><Key>${keys}</Key>${body}</EntityType>\n`;
+	sets += `<EntitySet Name="${name}" EntityType="SAP__self.${name}Type"/>\n`;
+}
+const out = '<?xml version="1.0" encoding="utf-8"?>\n' +
+	"<!-- Üretildi: ui/scripts/merge-main-mock.mjs (zdh.admin + zdh.explorer). Yalnız yerel test. -->\n" +
+	'<edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">\n' +
+	[...refs.values()].join("\n") + "\n" +
+	'<edmx:DataServices><Schema Namespace="com.sap.gateway.srvd.zui_dh_main.v0001" Alias="SAP__self" xmlns="http://docs.oasis-open.org/odata/ns/edm">\n' +
+	types + '<EntityContainer Name="Container">\n' + sets + "</EntityContainer>\n" + annos +
+	"</Schema></edmx:DataServices></edmx:Edmx>\n";
+rmSync(OUT, { recursive: true, force: true });
+mkdirSync(join(OUT, "data"), { recursive: true });
+writeFileSync(join(OUT, "metadata.xml"), out);
+for (const app of SRC) {
+	const dir = join(app, "webapp/localService/data");
+	for (const f of readdirSync(dir)) { copyFileSync(join(dir, f), join(OUT, "data", f)); }
+}
+const F1 = "00000000-0000-0000-0000-0000000000f1";
+const F2 = "00000000-0000-0000-0000-0000000000f2";
+const ORG = "00000000-0000-0000-0000-0000000000a1";
+const DATA = {
+	AdminCheck: [{ Client: "100" }],
+	UserLang: [{ Uname: "TESTUSER", Lang: "en" }],
+	Folder: [{ FolderId: F1, ParentId: null, TplId: null, OrgId: ORG, Code: "MUH" },
+		{ FolderId: F2, ParentId: F1, TplId: null, OrgId: ORG, Code: "FAT" }],
+	FolderName: [{ FolderId: F1, Text: "Muhasebe" }, { FolderId: F2, Text: "Faturalar" }],
+	FolderUsage: [{ FolderId: F2, Uname: "TESTUSER", DocCount: 2, TotalSize: 245760 }],
+	DocTypeName: [{ Doctype: "INVOICE", Text: "Gelen fatura" }, { Doctype: "CONTRACT", Text: "Satış sözleşmesi" }],
+	OrgName: [{ OrgId: ORG, Text: "Muhasebe" }],
+	FieldName: [{ Doctype: "INVOICE", Fieldname: "VENDOR", Text: "Vendor" }]
+};
+for (const [name, rows] of Object.entries(DATA)) {
+	writeFileSync(join(OUT, "data", `${name}.json`), JSON.stringify(rows, null, 2) + "\n");
+}
+console.log(`${OUT}/metadata.xml yazıldı`);

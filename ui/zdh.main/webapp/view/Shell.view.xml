@@ -1,0 +1,25 @@
+<mvc:View controllerName="zdh.main.controller.Shell" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:tnt="sap.tnt"
+	displayBlock="true" height="100%">
+	<tnt:ToolPage id="toolPage" sideExpanded="{view>/expanded}">
+		<tnt:header>
+			<tnt:ToolHeader id="header">
+				<Button id="menuToggle" icon="sap-icon://menu2" type="Transparent" press=".onToggleMenu" tooltip="{i18n>toggleMenu}"/>
+				<core:Icon xmlns:core="sap.ui.core" src="sap-icon://document" size="1.25rem" class="sapUiTinyMarginEnd"/>
+				<Title id="brand" text="{i18n>appTitle}" level="H1" wrapping="false"/>
+				<Text text="{i18n>appSubtitle}" wrapping="false"/>
+			</tnt:ToolHeader>
+		</tnt:header>
+		<tnt:sideContent>
+			<tnt:SideNavigation id="sideNav" selectedKey="{view>/selectedKey}" itemSelect=".onItemSelect"
+				ariaLabel="{i18n>mainMenu}">
+				<tnt:NavigationList id="navList" items="{ path: 'menu>/groups', templateShareable: false }">
+					<tnt:NavigationListItem text="{ path: 'menu>textKey', formatter: '.text' }" key="grp:{menu>key}"
+						icon="{ path: 'menu>key', formatter: '.groupIcon' }" hasExpander="false" expanded="true"
+						items="{ path: 'menu>items', templateShareable: false }">
+						<tnt:NavigationListItem text="{ path: 'menu>textKey', formatter: '.text' }" icon="{menu>icon}" key="{menu>key}"/>
+					</tnt:NavigationListItem>
+				</tnt:NavigationList>
+			</tnt:SideNavigation>
+		</tnt:sideContent>
+	</tnt:ToolPage>
+</mvc:View>

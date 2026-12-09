@@ -12,6 +12,7 @@ sap.ui.define(function () {
 		},
 		tests: {
 			"unit/NewVersionFlow": { title: "Yeni sürüm akışı" },
+			"unit/StatusFilter": { title: "Çöp kutusu süzgeci" },
 			"integration/opaTests": { title: "Belge gezgini OPA", timeout: 240 }
 		}
 	};

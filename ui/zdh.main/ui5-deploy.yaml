@@ -1,0 +1,43 @@
+# Fiori ön uç sunucusuna (Gateway hub) dağıtım: npm run deploy  (ayrıntı: docs/kurulum.md §6)
+# ui5.yaml'ın derleme bölümü + deploy-to-abap görevi; sahte sunucu ara yazılımları yok.
+# Gereken araç (bir kez): npm i -D @sap/ux-ui5-tooling
+# Ortam değişkenleri (dağıtımı yapan kişinin oturumunda):
+#   DOCHUB_ABAP_URL    ör. https://fiori.sirket.local:44300
+#   DOCHUB_ABAP_CLIENT ör. 100
+#   DOCHUB_TRANSPORT   ör. DEVK900123
+# Kullanıcı adı ve parola bu dosyaya YAZILMAZ: araç dağıtım sırasında sorar.
+specVersion: '3.0'
+metadata:
+  name: zdh.main
+type: application
+framework:
+  name: SAPUI5
+  version: 1.108.43
+  libraries:
+  - name: sap.m
+  - name: sap.ui.core
+  - name: sap.tnt
+  - name: sap.fe.templates
+  - name: sap.ushell
+    development: true
+  - name: themelib_sap_horizon
+builder:
+  resources:
+    excludes:
+    - /test/**
+    - /localService/**
+  customTasks:
+  - name: deploy-to-abap
+    afterTask: generateCachebusterInfo
+    configuration:
+      target:
+        url: env:DOCHUB_ABAP_URL
+        client: env:DOCHUB_ABAP_CLIENT
+      app:
+        name: ZDH_MAIN
+        description: DocHub main application (left menu shell)
+        package: ZDOCHUB
+        transport: env:DOCHUB_TRANSPORT
+      exclude:
+      - /test/
+      - /test-resources/

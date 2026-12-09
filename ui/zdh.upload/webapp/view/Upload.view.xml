@@ -45,7 +45,7 @@
 							state="{ path: 'form>status', formatter: '.statusState' }" class="sapUiSmallMarginEnd"/>
 						<Text text="{form>name}" class="sapUiSmallMarginEnd"/>
 						<Link text="{i18n>openDoc}" visible="{= !!${form>docId} }"
-							href="{= '#DocHubDocument-display?DocId=' + ${form>docId} }"/>
+							href="{ path: 'form>docId', formatter: '.docHref' }"/>
 						<Text text="{form>message}"/>
 					</HBox>
 				</CustomListItem>

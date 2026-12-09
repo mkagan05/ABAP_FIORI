@@ -5,8 +5,9 @@ sap.ui.define([
 	"sap/m/Text",
 	"sap/m/TextArea",
 	"sap/m/VBox",
-	"sap/m/library"
-], function (Dialog, Button, Link, Text, TextArea, VBox, mobileLibrary) {
+	"sap/m/library",
+	"zdh/lib/AppNav"
+], function (Dialog, Button, Link, Text, TextArea, VBox, mobileLibrary, AppNav) {
 	"use strict";
 
 	/**
@@ -30,7 +31,7 @@ sap.ui.define([
 			var bHidden = false;
 			aHits.forEach(function (oHit) {
 				if (oHit.Visible && oHit.DocId) {
-					aItems.push(new Link({ text: oHit.Title || oHit.DocId, href: "#DocHubDocument-display?DocId=" + oHit.DocId, target: "_blank" }));
+					aItems.push(new Link({ text: oHit.Title || oHit.DocId, href: AppNav.documentHref(oHit.DocId), target: "_blank" }));
 				} else {
 					bHidden = true;
 				}

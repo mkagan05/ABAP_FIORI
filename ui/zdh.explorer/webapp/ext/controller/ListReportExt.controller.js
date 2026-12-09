@@ -1,19 +1,29 @@
 sap.ui.define([
 	"sap/ui/core/mvc/ControllerExtension",
-	"./FacetPanel.controller"
-], function (ControllerExtension, FacetPanel) {
+	"sap/ui/mdc/p13n/StateUtil",
+	"zdh/lib/AppNav",
+	"./FacetPanel.controller",
+	"./StatusFilter"
+], function (ControllerExtension, StateUtil, AppNav, FacetPanel, StatusFilter) {
 	"use strict";
+
+	/** SearchResult.Status için Common.FilterDefaultValue (ZC_DH_SearchResult meta verisi) */
+	var DEFAULT_STATUS = "A";
 
 	/**
 	 * Liste raporu uzantısı:
 	 * - SearchResult satırı Document nesne sayfasını açar (farklı varlık kümesi olduğu için yönlendirme elle yapılır),
 	 * - DocId başlangıç parametresiyle (DocHubDocument-display) doğrudan belgeyi açar,
-	 * - filtre çubuğunun altına faset panelini ekler.
+	 * - filtre çubuğunun altına faset panelini ekler,
+	 * - DocHub kabuğunun "Çöp kutusu" menüsünden gelen durum süzgecini (AppNav liste durumu) uygular.
 	 */
 	return ControllerExtension.extend("zdh.explorer.ext.controller.ListReportExt", {
 		override: {
 			onInit: function () {
 				this._oFacets = new FacetPanel(this.base);
+				this._sStatus = "";
+				this._fnStatus = this.applyStatus.bind(this);
+				AppNav.onListStatus(this._fnStatus);
 			},
 
 			onAfterRendering: function () {
@@ -28,11 +38,13 @@ sap.ui.define([
 					if (aDocId && aDocId[0]) {
 						this.openDocument(aDocId[0]);
 					}
+					this.applyStatus(AppNav.listStatus());
 				}
 			},
 
 			onExit: function () {
 				this._oFacets.destroy();
+				AppNav.offListStatus(this._fnStatus);
 			},
 
 			routing: {
@@ -45,6 +57,30 @@ sap.ui.define([
 					return false;
 				}
 			}
+		},
+
+		/**
+		 * Durum süzgecini filtre çubuğuna uygular.
+		 * @param {string} sStatus istenen durum ("T" = çöp kutusu, "" = süzgeç yok)
+		 * @returns {Promise} uygulandıktan sonra çözülür
+		 */
+		applyStatus: function (sStatus) {
+			var sPrevious = this._sStatus,
+				oFilterBar = this.base.getView().byId("fe::FilterBar::SearchResult");
+			this._sStatus = sStatus || "";
+			if (!oFilterBar) {
+				return Promise.resolve();
+			}
+			return oFilterBar.initialized().then(function () {
+				return StatusFilter.apply({
+					setConditions: function (oFilter) {
+						return StateUtil.applyExternalState(oFilterBar, { filter: oFilter });
+					},
+					search: function () {
+						oFilterBar.triggerSearch();
+					}
+				}, sStatus, sPrevious, DEFAULT_STATUS);
+			});
 		},
 
 		/**

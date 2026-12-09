@@ -1,0 +1,10 @@
+[
+  {
+    "Doctype": "INVOICE",
+    "Text": "Gelen fatura"
+  },
+  {
+    "Doctype": "CONTRACT",
+    "Text": "Satış sözleşmesi"
+  }
+]
