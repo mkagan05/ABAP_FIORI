@@ -11,6 +11,7 @@ framework:
     - name: sap.ui.core
     - name: sap.f
     - name: sap.tnt
+    - name: sap.ui.export
     - name: sap.fe.templates
     - name: sap.ushell
       development: true
@@ -30,6 +31,10 @@ server:
           - urlPath: /sap/opu/odata4/sap/zui_dh_main_o4/srvd/sap/zui_dh_main/0001
             metadataPath: ./webapp/localService/metadata.xml
             mockdataPath: ./webapp/localService/data
+            generateMockData: false
+          - urlPath: /sap/opu/odata4/sap/zui_dh_rpt_o4/srvd/sap/zui_dh_rpt/0001
+            metadataPath: ./webapp/localService/rpt/metadata.xml
+            mockdataPath: ./webapp/localService/rpt/data
             generateMockData: false
     # Test kancası: içerik (VersionContent/Content) ve DocView isteklerini karşılar, sayar
     - name: dochub-sibling-apps

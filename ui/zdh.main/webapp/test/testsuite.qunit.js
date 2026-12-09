@@ -5,7 +5,7 @@ sap.ui.define(function () {
 		defaults: {
 			qunit: { version: 2 },
 			sinon: false,
-			ui5: { libs: "sap.m,sap.tnt,sap.fe.templates,zdh.lib", theme: "sap_horizon", language: "en" },
+			ui5: { libs: "sap.m,sap.tnt,sap.fe.templates,sap.ui.export,zdh.lib", theme: "sap_horizon", language: "en" },
 			loader: { paths: { "zdh/main": "../../../" } },
 			page: "test-resources/zdh/main/Test.qunit.html?testsuite={suite}&test={name}",
 			autostart: true
@@ -14,6 +14,7 @@ sap.ui.define(function () {
 			"unit/Menu": { title: "Menü" },
 			"unit/AppPaths": { title: "Uygulama yolları" },
 			"unit/LanguagePref": { title: "Dil tercihi" },
+			"unit/RptMock": { title: "Rapor servisi" },
 			"integration/opaTests": { title: "DocHub kabuğu OPA", timeout: 400 }
 		}
 	};

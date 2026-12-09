@@ -1,0 +1,106 @@
+[
+ {
+  "SectorId": "00000000-0000-0000-0000-0000000000a0",
+  "OrgId": "00000000-0000-0000-0000-0000000000b0",
+  "SectorText": "Enerji",
+  "OrgText": "Muhasebe",
+  "DocCount": 42000,
+  "MonthCount": 900
+ },
+ {
+  "SectorId": "00000000-0000-0000-0000-0000000000a0",
+  "OrgId": "00000000-0000-0000-0000-0000000000b1",
+  "SectorText": "Enerji",
+  "OrgText": "Satınalma",
+  "DocCount": 55711,
+  "MonthCount": 1277
+ },
+ {
+  "SectorId": "00000000-0000-0000-0000-0000000000a0",
+  "OrgId": "00000000-0000-0000-0000-0000000000b2",
+  "SectorText": "Enerji",
+  "OrgText": "Hukuk",
+  "DocCount": 69422,
+  "MonthCount": 1654
+ },
+ {
+  "SectorId": "00000000-0000-0000-0000-0000000000a1",
+  "OrgId": "00000000-0000-0000-0000-0000000000b3",
+  "SectorText": "İnşaat",
+  "OrgText": "Satış",
+  "DocCount": 83133,
+  "MonthCount": 2031
+ },
+ {
+  "SectorId": "00000000-0000-0000-0000-0000000000a1",
+  "OrgId": "00000000-0000-0000-0000-0000000000b4",
+  "SectorText": "İnşaat",
+  "OrgText": "İnsan kaynakları",
+  "DocCount": 96844,
+  "MonthCount": 2408
+ },
+ {
+  "SectorId": "00000000-0000-0000-0000-0000000000a1",
+  "OrgId": "00000000-0000-0000-0000-0000000000b5",
+  "SectorText": "İnşaat",
+  "OrgText": "Proje ve teknik",
+  "DocCount": 110555,
+  "MonthCount": 2785
+ },
+ {
+  "SectorId": "00000000-0000-0000-0000-0000000000a2",
+  "OrgId": "00000000-0000-0000-0000-0000000000b6",
+  "SectorText": "Tekstil",
+  "OrgText": "Muhasebe",
+  "DocCount": 124266,
+  "MonthCount": 3162
+ },
+ {
+  "SectorId": "00000000-0000-0000-0000-0000000000a2",
+  "OrgId": "00000000-0000-0000-0000-0000000000b7",
+  "SectorText": "Tekstil",
+  "OrgText": "Hukuk",
+  "DocCount": 47977,
+  "MonthCount": 1139
+ },
+ {
+  "SectorId": "00000000-0000-0000-0000-0000000000a3",
+  "OrgId": "00000000-0000-0000-0000-0000000000b8",
+  "SectorText": "Lojistik",
+  "OrgText": "Satınalma",
+  "DocCount": 61688,
+  "MonthCount": 1516
+ },
+ {
+  "SectorId": "00000000-0000-0000-0000-0000000000a3",
+  "OrgId": "00000000-0000-0000-0000-0000000000b9",
+  "SectorText": "Lojistik",
+  "OrgText": "İnsan kaynakları",
+  "DocCount": 75399,
+  "MonthCount": 1893
+ },
+ {
+  "SectorId": "00000000-0000-0000-0000-0000000000a4",
+  "OrgId": "00000000-0000-0000-0000-0000000000ba",
+  "SectorText": "Merkez",
+  "OrgText": "Finans",
+  "DocCount": 89110,
+  "MonthCount": 2270
+ },
+ {
+  "SectorId": "00000000-0000-0000-0000-0000000000a4",
+  "OrgId": "00000000-0000-0000-0000-0000000000bb",
+  "SectorText": "Merkez",
+  "OrgText": "Bilgi teknolojileri",
+  "DocCount": 102821,
+  "MonthCount": 2647
+ },
+ {
+  "SectorId": "00000000-0000-0000-0000-0000000000a4",
+  "OrgId": "00000000-0000-0000-0000-0000000000bc",
+  "SectorText": "Merkez",
+  "OrgText": "İç denetim",
+  "DocCount": 116532,
+  "MonthCount": 3024
+ }
+]

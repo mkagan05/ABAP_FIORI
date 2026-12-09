@@ -1,0 +1,38 @@
+[
+ {
+  "RepoId": "Z1",
+  "DocCount": 482300,
+  "Bytes": 871878361088,
+  "GrowthPct": 3.1
+ },
+ {
+  "RepoId": "Z2",
+  "DocCount": 126900,
+  "Bytes": 229780750336,
+  "GrowthPct": 2.2
+ },
+ {
+  "RepoId": "Z3",
+  "DocCount": 211400,
+  "Bytes": 319975063552,
+  "GrowthPct": 2.6
+ },
+ {
+  "RepoId": "Z4",
+  "DocCount": 98200,
+  "Bytes": 188978561024,
+  "GrowthPct": 1.4
+ },
+ {
+  "RepoId": "Z5",
+  "DocCount": 18730,
+  "Bytes": 68719476736,
+  "GrowthPct": 0.9
+ },
+ {
+  "RepoId": "DM",
+  "DocCount": 347000,
+  "Bytes": 974957576192,
+  "GrowthPct": 4
+ }
+]

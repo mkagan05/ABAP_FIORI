@@ -7,6 +7,8 @@ sap.ui.define([
 
 	function place(oTile) {
 		oTile.placeAt("qunit-fixture");
+		// UI5 1.108'de nextUIUpdate yok; eşzamanlı çizim için tek yol.
+		// ui5lint-disable-next-line no-deprecated-api
 		Core.applyChanges();
 		return oTile.getDomRef();
 	}

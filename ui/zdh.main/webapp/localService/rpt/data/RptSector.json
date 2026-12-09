@@ -1,0 +1,176 @@
+[
+ {
+  "SectorId": "00000000-0000-0000-0000-0000000000a0",
+  "Doctype": "ZFI_INV",
+  "SectorText": "Enerji",
+  "DocCount": 10000
+ },
+ {
+  "SectorId": "00000000-0000-0000-0000-0000000000a0",
+  "Doctype": "ZFI_PAY",
+  "SectorText": "Enerji",
+  "DocCount": 2000
+ },
+ {
+  "SectorId": "00000000-0000-0000-0000-0000000000a0",
+  "Doctype": "ZSD_CTR",
+  "SectorText": "Enerji",
+  "DocCount": 49000
+ },
+ {
+  "SectorId": "00000000-0000-0000-0000-0000000000a0",
+  "Doctype": "ZMM_PO",
+  "SectorText": "Enerji",
+  "DocCount": 54000
+ },
+ {
+  "SectorId": "00000000-0000-0000-0000-0000000000a0",
+  "Doctype": "ZHR_PER",
+  "SectorText": "Enerji",
+  "DocCount": 12000
+ },
+ {
+  "SectorId": "00000000-0000-0000-0000-0000000000a0",
+  "Doctype": "ZLG_CTR",
+  "SectorText": "Enerji",
+  "DocCount": 4000
+ },
+ {
+  "SectorId": "00000000-0000-0000-0000-0000000000a1",
+  "Doctype": "ZFI_INV",
+  "SectorText": "İnşaat",
+  "DocCount": 9000
+ },
+ {
+  "SectorId": "00000000-0000-0000-0000-0000000000a1",
+  "Doctype": "ZFI_PAY",
+  "SectorText": "İnşaat",
+  "DocCount": 3000
+ },
+ {
+  "SectorId": "00000000-0000-0000-0000-0000000000a1",
+  "Doctype": "ZSD_CTR",
+  "SectorText": "İnşaat",
+  "DocCount": 70000
+ },
+ {
+  "SectorId": "00000000-0000-0000-0000-0000000000a1",
+  "Doctype": "ZMM_PO",
+  "SectorText": "İnşaat",
+  "DocCount": 22000
+ },
+ {
+  "SectorId": "00000000-0000-0000-0000-0000000000a1",
+  "Doctype": "ZHR_PER",
+  "SectorText": "İnşaat",
+  "DocCount": 32000
+ },
+ {
+  "SectorId": "00000000-0000-0000-0000-0000000000a1",
+  "Doctype": "ZLG_CTR",
+  "SectorText": "İnşaat",
+  "DocCount": 2000
+ },
+ {
+  "SectorId": "00000000-0000-0000-0000-0000000000a1",
+  "Doctype": "ZDM_DRW",
+  "SectorText": "İnşaat",
+  "DocCount": 347000
+ },
+ {
+  "SectorId": "00000000-0000-0000-0000-0000000000a2",
+  "Doctype": "ZFI_INV",
+  "SectorText": "Tekstil",
+  "DocCount": 5000
+ },
+ {
+  "SectorId": "00000000-0000-0000-0000-0000000000a2",
+  "Doctype": "ZFI_PAY",
+  "SectorText": "Tekstil",
+  "DocCount": 9000
+ },
+ {
+  "SectorId": "00000000-0000-0000-0000-0000000000a2",
+  "Doctype": "ZSD_CTR",
+  "SectorText": "Tekstil",
+  "DocCount": 14000
+ },
+ {
+  "SectorId": "00000000-0000-0000-0000-0000000000a2",
+  "Doctype": "ZMM_PO",
+  "SectorText": "Tekstil",
+  "DocCount": 66000
+ },
+ {
+  "SectorId": "00000000-0000-0000-0000-0000000000a2",
+  "Doctype": "ZHR_PER",
+  "SectorText": "Tekstil",
+  "DocCount": 3000
+ },
+ {
+  "SectorId": "00000000-0000-0000-0000-0000000000a2",
+  "Doctype": "ZLG_CTR",
+  "SectorText": "Tekstil",
+  "DocCount": 5000
+ },
+ {
+  "SectorId": "00000000-0000-0000-0000-0000000000a3",
+  "Doctype": "ZFI_INV",
+  "SectorText": "Lojistik",
+  "DocCount": 8000
+ },
+ {
+  "SectorId": "00000000-0000-0000-0000-0000000000a3",
+  "Doctype": "ZFI_PAY",
+  "SectorText": "Lojistik",
+  "DocCount": 2000
+ },
+ {
+  "SectorId": "00000000-0000-0000-0000-0000000000a3",
+  "Doctype": "ZSD_CTR",
+  "SectorText": "Lojistik",
+  "DocCount": 18000
+ },
+ {
+  "SectorId": "00000000-0000-0000-0000-0000000000a3",
+  "Doctype": "ZMM_PO",
+  "SectorText": "Lojistik",
+  "DocCount": 41000
+ },
+ {
+  "SectorId": "00000000-0000-0000-0000-0000000000a3",
+  "Doctype": "ZHR_PER",
+  "SectorText": "Lojistik",
+  "DocCount": 6000
+ },
+ {
+  "SectorId": "00000000-0000-0000-0000-0000000000a4",
+  "Doctype": "ZFI_INV",
+  "SectorText": "Merkez",
+  "DocCount": 30000
+ },
+ {
+  "SectorId": "00000000-0000-0000-0000-0000000000a4",
+  "Doctype": "ZFI_PAY",
+  "SectorText": "Merkez",
+  "DocCount": 12000
+ },
+ {
+  "SectorId": "00000000-0000-0000-0000-0000000000a4",
+  "Doctype": "ZSD_CTR",
+  "SectorText": "Merkez",
+  "DocCount": 61000
+ },
+ {
+  "SectorId": "00000000-0000-0000-0000-0000000000a4",
+  "Doctype": "ZMM_PO",
+  "SectorText": "Merkez",
+  "DocCount": 8000
+ },
+ {
+  "SectorId": "00000000-0000-0000-0000-0000000000a4",
+  "Doctype": "ZHR_PER",
+  "SectorText": "Merkez",
+  "DocCount": 9000
+ }
+]

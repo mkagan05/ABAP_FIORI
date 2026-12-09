@@ -17,6 +17,7 @@ framework:
   - name: sap.m
   - name: sap.ui.core
   - name: sap.tnt
+  - name: sap.ui.export
   - name: sap.fe.templates
   - name: sap.ushell
     development: true

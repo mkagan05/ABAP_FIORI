@@ -55,7 +55,9 @@ const out = '<?xml version="1.0" encoding="utf-8"?>\n' +
 	'<edmx:DataServices><Schema Namespace="com.sap.gateway.srvd.zui_dh_main.v0001" Alias="SAP__self" xmlns="http://docs.oasis-open.org/odata/ns/edm">\n' +
 	types + '<EntityContainer Name="Container">\n' + sets + "</EntityContainer>\n" + annos +
 	"</Schema></edmx:DataServices></edmx:Edmx>\n";
-rmSync(OUT, { recursive: true, force: true });
+// localService/rpt (rpt-mock.mjs) korunur.
+rmSync(join(OUT, "metadata.xml"), { force: true });
+rmSync(join(OUT, "data"), { recursive: true, force: true });
 mkdirSync(join(OUT, "data"), { recursive: true });
 writeFileSync(join(OUT, "metadata.xml"), out);
 for (const app of SRC) {

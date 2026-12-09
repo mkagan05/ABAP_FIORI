@@ -26,6 +26,13 @@
 				"settings": {
 					"odataVersion": "4.0"
 				}
+			},
+			"rptService": {
+				"uri": "/sap/opu/odata4/sap/zui_dh_rpt_o4/srvd/sap/zui_dh_rpt/0001/",
+				"type": "OData",
+				"settings": {
+					"odataVersion": "4.0"
+				}
 			}
 		},
 		"crossNavigation": {
@@ -59,6 +66,9 @@
 				"sap.ui.core": {},
 				"sap.tnt": {},
 				"sap.fe.templates": {
+					"lazy": true
+				},
+				"sap.ui.export": {
 					"lazy": true
 				},
 				"zdh.lib": {}
@@ -105,6 +115,15 @@
 					"operationMode": "Server",
 					"autoExpandSelect": true,
 					"earlyRequests": true
+				}
+			},
+			"rpt": {
+				"dataSource": "rptService",
+				"preload": false,
+				"settings": {
+					"synchronizationMode": "None",
+					"operationMode": "Server",
+					"autoExpandSelect": true
 				}
 			},
 			"menu": {

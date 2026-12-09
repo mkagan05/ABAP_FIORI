@@ -1,0 +1,50 @@
+[
+ {
+  "Month": "202512",
+  "Denied": 41
+ },
+ {
+  "Month": "202601",
+  "Denied": 38
+ },
+ {
+  "Month": "202602",
+  "Denied": 52
+ },
+ {
+  "Month": "202603",
+  "Denied": 47
+ },
+ {
+  "Month": "202604",
+  "Denied": 33
+ },
+ {
+  "Month": "202605",
+  "Denied": 29
+ },
+ {
+  "Month": "202606",
+  "Denied": 36
+ },
+ {
+  "Month": "202607",
+  "Denied": 61
+ },
+ {
+  "Month": "202608",
+  "Denied": 44
+ },
+ {
+  "Month": "202609",
+  "Denied": 39
+ },
+ {
+  "Month": "202610",
+  "Denied": 35
+ },
+ {
+  "Month": "202611",
+  "Denied": 28
+ }
+]

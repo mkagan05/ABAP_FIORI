@@ -1,0 +1,68 @@
+[
+ {
+  "LogId": "00000000-0000-0000-0000-0000000000e0",
+  "Uname": "TESTUSER",
+  "Ts": "2026-12-08T09:42:00Z",
+  "Actor": "MAYDIN",
+  "ActorName": "Murat Aydın",
+  "Action": "UPDATE",
+  "DocId": "00000000-0000-0000-0000-0000000000d0",
+  "Title": "Fatura 2026/11-0815",
+  "Doctype": "ZFI_INV"
+ },
+ {
+  "LogId": "00000000-0000-0000-0000-0000000000e1",
+  "Uname": "TESTUSER",
+  "Ts": "2026-12-08T09:31:00Z",
+  "Actor": "ARAKHIMOVA",
+  "ActorName": "Aziza Rakhimova",
+  "Action": "CREATE",
+  "DocId": "00000000-0000-0000-0000-0000000000d1",
+  "Title": "Ödeme emri 4471",
+  "Doctype": "ZFI_PAY"
+ },
+ {
+  "LogId": "00000000-0000-0000-0000-0000000000e2",
+  "Uname": "TESTUSER",
+  "Ts": "2026-12-08T09:05:00Z",
+  "Actor": "ZKOC",
+  "ActorName": "Zeynep Koç",
+  "Action": "NEWVER",
+  "DocId": "00000000-0000-0000-0000-0000000000d2",
+  "Title": "Kira sözleşmesi Tashkent City",
+  "Doctype": "ZLG_CTR"
+ },
+ {
+  "LogId": "00000000-0000-0000-0000-0000000000e3",
+  "Uname": "TESTUSER",
+  "Ts": "2026-12-08T08:47:00Z",
+  "Actor": "BTURSUNOV",
+  "ActorName": "Bekzod Tursunov",
+  "Action": "CREATE",
+  "DocId": "00000000-0000-0000-0000-0000000000d3",
+  "Title": "Satış sözleşmesi SC-2026-118",
+  "Doctype": "ZSD_CTR"
+ },
+ {
+  "LogId": "00000000-0000-0000-0000-0000000000e4",
+  "Uname": "TESTUSER",
+  "Ts": "2026-12-08T08:20:00Z",
+  "Actor": "EPETROVA",
+  "ActorName": "Elena Petrova",
+  "Action": "UPDATE",
+  "DocId": "00000000-0000-0000-0000-0000000000d4",
+  "Title": "PO 4500018822 teklif",
+  "Doctype": "ZMM_PO"
+ },
+ {
+  "LogId": "00000000-0000-0000-0000-0000000000e5",
+  "Uname": "TESTUSER",
+  "Ts": "2026-12-08T08:02:00Z",
+  "Actor": "SIVANOV",
+  "ActorName": "Sergey Ivanov",
+  "Action": "TRASH",
+  "DocId": "00000000-0000-0000-0000-0000000000d5",
+  "Title": "Mükerrer fatura 2026/11-0799",
+  "Doctype": "ZFI_INV"
+ }
+]
