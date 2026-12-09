@@ -14,7 +14,13 @@
   "ChangedBy": "KAGAN",
   "ChangedAt": "2026-12-01T09:00:00.0000000Z",
   "LocalLastChanged": "2026-12-01T09:00:00.0000000Z",
-  "TrashedAt": null
+  "TrashedAt": null,
+  "WfId": "WF01",
+  "CheckedOutBy": "",
+  "CheckedOutByName": "",
+  "CheckedOutAt": null,
+  "CheckedOutByMe": false,
+  "FinalLock": false
  },
  {
   "DocId": "00000000-0000-0000-0000-0000000000d2",
@@ -31,7 +37,13 @@
   "ChangedBy": "KAGAN",
   "ChangedAt": "2026-12-02T09:00:00.0000000Z",
   "LocalLastChanged": "2026-12-02T09:00:00.0000000Z",
-  "TrashedAt": null
+  "TrashedAt": null,
+  "WfId": "",
+  "CheckedOutBy": "",
+  "CheckedOutByName": "",
+  "CheckedOutAt": null,
+  "CheckedOutByMe": false,
+  "FinalLock": false
  },
  {
   "DocId": "00000000-0000-0000-0000-0000000000d3",
@@ -48,6 +60,35 @@
   "ChangedBy": "KAGAN",
   "ChangedAt": "2026-12-03T09:00:00.0000000Z",
   "LocalLastChanged": "2026-12-03T09:00:00.0000000Z",
-  "TrashedAt": null
+  "TrashedAt": null,
+  "WfId": "",
+  "CheckedOutBy": "SIVANOV",
+  "CheckedOutByName": "Sergey Ivanov",
+  "CheckedOutAt": "2026-12-04T05:20:00.0000000Z",
+  "CheckedOutByMe": false,
+  "FinalLock": false
+ },
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d5",
+  "Doctype": "CONTRACT",
+  "DocTypeText": "Satış sözleşmesi",
+  "Title": "SZL-2026-0219 · Buxoro Invest",
+  "OrgId": "00000000-0000-0000-0000-0000000000a1",
+  "OrgText": "Muhasebe",
+  "ConfLevel": 1,
+  "Status": "A",
+  "CurVer": 4,
+  "CreatedBy": "BTURSUNOV",
+  "CreatedAt": "2026-12-01T05:12:00.0000000Z",
+  "ChangedBy": "ZKOC",
+  "ChangedAt": "2026-12-03T04:20:00.0000000Z",
+  "LocalLastChanged": "2026-12-03T04:20:00.0000000Z",
+  "TrashedAt": null,
+  "WfId": "WF02",
+  "CheckedOutBy": "",
+  "CheckedOutByName": "",
+  "CheckedOutAt": null,
+  "CheckedOutByMe": false,
+  "FinalLock": false
  }
 ]

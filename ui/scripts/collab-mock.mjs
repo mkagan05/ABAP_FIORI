@@ -50,7 +50,19 @@ const SETS = [
 		["Actions", S(20)], ["AllActions", BOOL], ["RoleName", S(80)], ["Scope", S(1)], ["ValidTo", DT]]],
 	["DocAccessLog", [["LogId", G, 1], ["DocId", G], ["Ts", T], ["Uname", S(12)], ["UserName", S(80)], ["VerNo", I],
 		["Action", S(10)]]],
-	["UserName", [["Uname", S(12), 1], ["Name", S(80)]]]
+	["UserName", [["Uname", S(12), 1], ["Name", S(80)]]],
+	// M4: işaretler, izlenen değişiklikler, paragraf metni, inceleme sürümleri, belge çalışma durumu
+	["Markup", [["MarkId", G, 1], ["DocId", G], ["VerNo", I], ["Page", I], ["Kind", S(1)], ["Geom", STR], ["Color", S(7)],
+		["Text", STR], ["Stamp", S(10)], ["CreatedBy", S(12)], ["CreatedAt", T], ["CreatedByName", S(80)]]],
+	["DocChange", [["DocId", G, 1], ["VerNo", I, 1], ["ChangeId", S(20), 1], ["Kind", S(1)], ["Author", S(80)], ["ChangedAt", T],
+		["Text", STR], ["Para", I]]],
+	["DocText", [["DocId", G, 1], ["VerNo", I, 1], ["ParaNo", I, 1], ["Text", STR]]],
+	["CollabVersion", [["DocId", G, 1], ["VerNo", I, 1], ["VerLabel", S(10)], ["IsInterim", BOOL], ["IsLocked", BOOL],
+		["IsCurrent", BOOL], ["Note", S(255)], ["FileName", S(255)], ["UploadedBy", S(12)], ["UploadedByName", S(80)],
+		["UploadedAt", T]]],
+	["DocWork", [["DocId", G, 1], ["CurVer", I], ["VerLabel", S(10)], ["CheckedOutBy", S(12)], ["CheckedOutByName", S(80)],
+		["FinalLocked", BOOL], ["EditSession", BOOL], ["FileKind", S(5)], ["PendingChanges", I], ["CanEdit", BOOL],
+		["InFinalFlow", BOOL]]]
 ];
 const COMPLEX = {
 	ShareResult: [["ShareId", G], ["Kind", S(1)], ["Recipient", S(241)], ["Status", S(1)], ["Url", S(1024)]]
@@ -95,9 +107,10 @@ const USERS = { DKARIMOV: "Dilshod Karimov", ARAKHIMOVA: "Aziza Rakhimova", MAYD
 	JERGASHEV: "Jasur Ergashev", OSMIRNOVA: "Olga Smirnova", SALIYEV: "Sardor Aliyev", MYUSUPOVA: "Malika Yusupova",
 	[ME]: "Test Kullanıcısı" };
 // Gezginin sahte belgeleri (zdh.explorer/webapp/localService/data/Document.json) + yalnız başlıkla bilinen bir belge.
-const D1 = guid(0xd1), D2 = guid(0xd2), D3 = guid(0xd3), D4 = guid(0xd4), FOLDER = guid(0xf141);
+const D1 = guid(0xd1), D2 = guid(0xd2), D3 = guid(0xd3), D4 = guid(0xd4), D5 = guid(0xd5), FOLDER = guid(0xf141);
 const DOCS = { [D1]: ["Fatura 2026-001", "INVOICE", 1], [D2]: ["Fatura 2026-002", "INVOICE", 1],
-	[D3]: ["Sözleşme S-17", "CONTRACT", 2], [D4]: ["Ödeme talimatı · KPT01", "ZFI_PAY", 1] };
+	[D3]: ["Sözleşme S-17", "CONTRACT", 2], [D4]: ["Ödeme talimatı · KPT01", "ZFI_PAY", 1],
+	[D5]: ["SZL-2026-0219 · Buxoro Invest", "CONTRACT", 1] };
 
 // Yorumlar (doc → Yorumlar): Aziza, Murat (@Sergey), Sergey. Saatler Taşkent (UTC+5).
 const Comment = [
@@ -195,9 +208,57 @@ const DocAccessLog = AUDIT.map(([hm, u, action], i) => {
 	return { LogId: guid(0xa10 + i), DocId: D1, Ts: `2026-12-03T${String(h - 5).padStart(2, "0")}:${String(m).padStart(2, "0")}:00.0000000Z`,
 		Uname: u, UserName: USERS[u], VerNo: 2, Action: action };
 });
+// ---------------------------------------------------------------- M4: işaretleme ve belge inceleme
+// D1 (PDF, v2) 1. sayfasında üç işaret: sarı vurgu (tutar satırı), not, GÖRÜLDÜ damgası.
+const Markup = [
+	["H", { x: 0.12, y: 0.41, w: 0.46, h: 0.035 }, "#FFD400", "", "", "ARAKHIMOVA", -300],
+	["N", { x: 0.71, y: 0.43 }, "#E9730C", "KDV tutarı kontrol edilsin", "", "MAYDIN", -200],
+	["S", { x: 0.64, y: 0.08 }, "#00A3A3", "", "SEEN", "SIVANOV", -60]
+].map(([kind, geom, color, text, stamp, u, min], i) => ({ MarkId: guid(0xb10 + i), DocId: D1, VerNo: 2, Page: 1, Kind: kind,
+	Geom: JSON.stringify(geom), Color: color, Text: text, Stamp: stamp, CreatedBy: u, CreatedAt: at(min), CreatedByName: USERS[u] }));
+// SZL-2026-0219 (D5): prototip "Belge inceleme". v0.4 Hukuk turu 2 çalışma kopyası; c1–c6 kabul bekler.
+const EXT = "Buxoro Invest (dış)";
+const CHG = [
+	["c1", 2, "D", "30 (otuz)", USERS.ZKOC, -180],
+	["c2", 2, "I", "45 (kırk beş)", USERS.ZKOC, -179],
+	["c3", 3, "I", " Gecikme cezası, sözleşme bedelinin %10'unu aşamaz.", EXT, -1320],
+	["c4", 4, "D", "Taşkent Ticaret Mahkemesi", USERS.ZKOC, -170],
+	["c5", 4, "I", "Taşkent Uluslararası Tahkim Merkezi (TIAC)", USERS.ZKOC, -169],
+	["c6", 5, "I", " Kişisel veriler Özbekistan Kişisel Veriler Kanunu'na uygun işlenir.", USERS.MAYDIN, -90]
+];
+const DocChange = CHG.map(([id, para, kind, text, author, min]) => ({ DocId: D5, VerNo: 4, ChangeId: id, Kind: kind,
+	Author: author, ChangedAt: at(min), Text: text, Para: para }));
+const PARAS = [
+	["Madde 1 · Konu", "Satıcı, ekteki şartnameye uygun 2.400 adet beton blok ve montaj hizmetini Alıcı'ya teslim eder."],
+	["Madde 4 · Ödeme", "Alıcı, faturanın tebliğinden itibaren {c1}{c2} gün içinde ödemeyi Satıcı'nın banka hesabına yapar."],
+	["Madde 7 · Gecikme", "Teslimin gecikmesi halinde Satıcı, geciken her gün için sözleşme bedelinin %0,1'i oranında ceza öder.{c3}"],
+	["Madde 11 · Uyuşmazlıklar", "Bu sözleşmeden doğan uyuşmazlıklarda {c4}{c5} yetkilidir."],
+	["Madde 12 · Gizlilik", "Taraflar sözleşme kapsamında edindikleri bilgileri üçüncü kişilerle paylaşmaz.{c6}"]
+];
+// v0.3: değişiklikler öncesi (silinenler yerinde, eklenenler yok); v0.4: kabul edilmiş görünüm (sunucu paragraphs gibi).
+const paraText = (accepted) => PARAS.map(([head, body]) => head + "\n" + body.replace(/\{(c\d)\}/g, (_, id) => {
+	const c = CHG.find((x) => x[0] === id);
+	return (c[2] === "I") === accepted ? c[3] : "";
+}));
+const DocText = [3, 4].flatMap((ver) => paraText(ver === 4).map((text, i) => ({ DocId: D5, VerNo: ver, ParaNo: i + 1, Text: text })));
+const VERS = [["v0.1", "BTURSUNOV", "İlk taslak (satış)", "2026-12-01T05:12:00Z"],
+	["v0.2", "ZKOC", "Hukuk turu 1 · 7 değişiklik kabul edildi", "2026-12-01T11:40:00Z"],
+	["v0.3", "BTURSUNOV", "Karşı taraf görüşü · 1 öneri, 3 yorum", "2026-12-02T09:05:00Z"],
+	["v0.4", "ZKOC", "Hukuk turu 2 · çalışma kopyası", "2026-12-03T04:20:00Z"]];
+const CollabVersion = VERS.map(([label, u, note, ts], i) => ({ DocId: D5, VerNo: i + 1, VerLabel: label, IsInterim: true,
+	IsLocked: false, IsCurrent: i === 3, Note: note, FileName: "SZL-2026-0219.docx", UploadedBy: u, UploadedByName: USERS[u],
+	UploadedAt: ts.replace("Z", ".0000000Z") }));
+const work = (doc, ver, label, kind, extra) => Object.assign({ DocId: doc, CurVer: ver, VerLabel: label, CheckedOutBy: "",
+	CheckedOutByName: "", FinalLocked: false, EditSession: false, FileKind: kind, PendingChanges: 0, CanEdit: true,
+	InFinalFlow: false }, extra || {});
+const DocWork = [work(D1, 2, "v2.0", "PDF"), work(D2, 1, "v1.0", "PDF"),
+	work(D3, 1, "v1.0", "OTHER", { CheckedOutBy: "SIVANOV", CheckedOutByName: USERS.SIVANOV }),
+	work(D5, 4, "v0.4", "DOCX", { PendingChanges: CHG.length, InFinalFlow: true })];
+
 const DATA = { Comment, Tag, Favorite, Follow, DocRelation, DocRelated, DocGrant, Share, ShareOpen, ShareKpi, ShareOpenDaily,
 	ShareRules, Notification, NotifCount, DocTrack, DocTrackSummary, DocAccess, DocAccessLog,
-	UserName: Object.entries(USERS).map(([u, n]) => ({ Uname: u, Name: n })) };
+	UserName: Object.entries(USERS).map(([u, n]) => ({ Uname: u, Name: n })),
+	Markup, DocChange, DocText, CollabVersion, DocWork };
 
 // ---------------------------------------------------------------- eylemler
 const HEAD = "// Üretildi: ui/scripts/collab-mock.mjs. Yalnız yerel test.\n\"use strict\";\n";
@@ -297,6 +358,45 @@ module.exports = { getInitialDataSet: () => shiftRows(require("./ShareOpenDaily.
 `,
 	"DocAccessLog.js": `const { shiftRows } = require("./_common");
 module.exports = { getInitialDataSet: () => shiftRows(require("./DocAccessLog.json"), ["Ts"]) };
+`,
+	// İşaretler: belgeyi gören ekler; günceller ve siler yalnız sahibi (sunucuda yönetici de siler).
+	"Markup.js": `const { shiftRows, fail, iso, newId, USERS, ME } = require("./_common");
+const KINDS = { H: ["x", "y", "w", "h"], N: ["x", "y"], S: ["x", "y"], D: ["pts"] };
+function check(base, m) {
+	if (!(m.Page >= 1)) { fail(base, "130", "İşaret geçersiz: PAGE"); }
+	if (!KINDS[m.Kind]) { fail(base, "130", "İşaret geçersiz: KIND"); }
+	let g;
+	try { g = JSON.parse(m.Geom || ""); } catch (e) { fail(base, "130", "İşaret geçersiz: GEOM"); }
+	const nums = m.Kind === "D" ? [].concat.apply([], g.pts || []) : KINDS[m.Kind].map((k) => g[k]);
+	if ((m.Kind === "D" && !((g.pts || []).length >= 2 && g.pts.length <= 500)) ||
+		nums.some((n) => typeof n !== "number" || n < 0 || n > 1)) { fail(base, "130", "İşaret geçersiz: GEOM"); }
+	if ((m.Text || "").length > 500) { fail(base, "130", "İşaret geçersiz: TEXT"); }
+}
+module.exports = {
+	getInitialDataSet: () => shiftRows(require("./Markup.json"), ["CreatedAt"]),
+	async addEntry(entry) {
+		check(this, entry);
+		Object.assign(entry, { MarkId: entry.MarkId || newId(), CreatedBy: ME, CreatedByName: USERS[ME], CreatedAt: iso(Date.now()) });
+		return this.base.addEntry(entry);
+	},
+	async updateEntry(keys, data) {
+		const [row] = await this.base.fetchEntries(keys);
+		if (row.CreatedBy !== ME) { fail(this, "131", "Yalnız işareti ekleyen ya da yönetici silebilir"); }
+		check(this, Object.assign({}, row, data));
+		return this.base.updateEntry(keys, data);
+	},
+	async removeEntry(keys) {
+		const [row] = await this.base.fetchEntries(keys);
+		if (row && row.CreatedBy !== ME) { fail(this, "131", "Yalnız işareti ekleyen ya da yönetici silebilir"); }
+		return this.base.removeEntry(keys);
+	}
+};
+`,
+	"DocChange.js": `const { shiftRows } = require("./_common");
+module.exports = { getInitialDataSet: () => shiftRows(require("./DocChange.json"), ["ChangedAt"]) };
+`,
+	"CollabVersion.js": `const { shiftRows } = require("./_common");
+module.exports = { getInitialDataSet: () => shiftRows(require("./CollabVersion.json"), ["UploadedAt"]) };
 `,
 	"DocTrack.js": `const { shiftRows } = require("./_common");
 module.exports = { getInitialDataSet: () => shiftRows(require("./DocTrack.json"), ["At"]) };
@@ -401,10 +501,49 @@ module.exports = {
 `
 };
 
-// Gezgin: ana servisin Document'i için teslim al / teslim et (kalıcı veri Document.json'da kalır).
+// Gezgin: ana servisin Document'i için teslim al / teslim et ve M4 eylemleri (kalıcı veri Document.json'da kalır).
+// editOnline sahte OnlyOffice'i (test/fakeOnlyOffice/api.js) döner; decideChanges ve forceSave işbirliği servisindeki
+// (ui5.yaml alias: collab) DocChange, CollabVersion, DocText ve DocWork kümelerini günceller.
 const EXPLORER_DOC = HEAD + `const ME = "KAGAN";
+const ME_NAME = "Kağan";
+const OFFICE = { docx: "word", xlsx: "cell", pptx: "slide" };
 function fail(base, code, message) {
 	base.throwError(message, 400, { error: { code: "ZDH_MSG/" + code, message: message } });
+}
+const now = () => new Date().toISOString().replace("Z", "0000Z");
+let seq = 0;
+const newId = () => "00000000-0000-0000-0003-" + (Date.now() % 1e8).toString(16).padStart(8, "0") + (++seq).toString(16).padStart(4, "0");
+async function curVersion(base, row) {
+	const oVer = await base.getEntityInterface("DocVersion");
+	return (await oVer.getAllEntries()).find((v) => v.DocId === row.DocId && v.VerNo === row.CurVer) || {};
+}
+async function work(base, docId) {
+	const oWork = await base.getEntityInterface("DocWork", "collab");
+	return { o: oWork, row: (await oWork.getAllEntries()).find((w) => w.DocId === docId) };
+}
+/** Yeni ara sürüm: DocVersion, CollabVersion, kalan değişiklikler ve metin yeni sürüme taşınır. */
+async function newInterim(base, row, note) {
+	const cur = await curVersion(base, row);
+	const minor = Number(String(cur.VerLabel || "v0.0").split(".")[1] || 0) + 1;
+	const major = String(cur.VerLabel || "v0.0").slice(1).split(".")[0];
+	const ver = row.CurVer + 1, label = "v" + major + "." + minor, at = now();
+	const oVer = await base.getEntityInterface("DocVersion");
+	await oVer.addEntry(Object.assign({}, cur, { VerNo: ver, VerLabel: label, IsInterim: true, IsLocked: false, Note: note,
+		UploadedBy: ME, UploadedAt: at }));
+	const oColl = await base.getEntityInterface("CollabVersion", "collab");
+	for (const v of (await oColl.getAllEntries()).filter((r) => r.DocId === row.DocId && r.IsCurrent)) {
+		await oColl.updateEntry({ DocId: v.DocId, VerNo: v.VerNo }, { IsCurrent: false });
+	}
+	await oColl.addEntry({ DocId: row.DocId, VerNo: ver, VerLabel: label, IsInterim: true, IsLocked: false, IsCurrent: true,
+		Note: note, FileName: cur.FileName || "", UploadedBy: ME, UploadedByName: ME_NAME, UploadedAt: at });
+	for (const name of ["DocChange", "DocText"]) {
+		const o = await base.getEntityInterface(name, "collab");
+		for (const r of (await o.getAllEntries()).filter((x) => x.DocId === row.DocId && x.VerNo === row.CurVer)) {
+			await o.addEntry(Object.assign({}, r, { VerNo: ver }));
+		}
+	}
+	await base.updateEntry({ DocId: row.DocId }, { CurVer: ver, ChangedBy: ME, ChangedAt: at });
+	return { ver, label };
 }
 module.exports = {
 	getInitialDataSet: () => require("./Document.json"),
@@ -413,16 +552,60 @@ module.exports = {
 		let patch;
 		if (action.name === "checkOut") {
 			if (row.CheckedOutBy) { fail(this, "098", "Belge zaten teslim alındı"); }
-			patch = { CheckedOutBy: ME, CheckedOutByName: "Kağan", CheckedOutByMe: true,
-				CheckedOutAt: new Date().toISOString().replace(/\\.(\\d{3})Z$/, ".$10000Z") };
+			if (row.FinalLock) { fail(this, "129", "Nihai sürüm kilitli; değişiklik için yeni akış (zeyilname) gerekir"); }
+			patch = { CheckedOutBy: ME, CheckedOutByName: ME_NAME, CheckedOutByMe: true, CheckedOutAt: now() };
 		} else if (action.name === "checkIn") {
 			if (!row.CheckedOutBy) { fail(this, "099", "Belge teslim alınmamış"); }
 			patch = { CheckedOutBy: "", CheckedOutByName: "", CheckedOutByMe: false, CheckedOutAt: null };
+		} else if (action.name === "editOnline") {
+			const mode = data.Mode || "T";
+			if (["T", "S", "V"].indexOf(mode) < 0) { fail(this, "122", "Geçersiz kip: " + mode); }
+			if (mode !== "V" && row.FinalLock) { fail(this, "129", "Nihai sürüm kilitli; değişiklik için yeni akış (zeyilname) gerekir"); }
+			const cur = await curVersion(this.base, row);
+			const ext = String(cur.FileName || "").split(".").pop().toLowerCase();
+			if (!OFFICE[ext]) { fail(this, "125", "Bu dosya tarayıcıda düzenlenemez"); }
+			if (mode !== "V" && row.CheckedOutBy && row.CheckedOutBy !== ME) { fail(this, "098", "Belge zaten teslim alındı"); }
+			if (mode !== "V" && !row.CheckedOutBy) {
+				await this.base.updateEntry(keys, { CheckedOutBy: ME, CheckedOutByName: ME_NAME, CheckedOutByMe: true, CheckedOutAt: now() });
+			}
+			const w = await work(this.base, row.DocId);
+			if (w.row && mode !== "V") { await w.o.updateEntry({ DocId: row.DocId }, { EditSession: true, CheckedOutBy: ME, CheckedOutByName: ME_NAME }); }
+			const config = { document: { fileType: ext, key: row.DocId + "-" + row.CurVer, title: row.Title, url: "",
+				permissions: { edit: mode === "T", review: mode !== "V", comment: true, download: true, print: true } },
+				documentType: OFFICE[ext], editorConfig: { mode: mode === "V" ? "view" : "edit", lang: "tr",
+					user: { id: ME, name: ME_NAME }, customization: { forcesave: mode !== "V", review: { trackChanges: mode === "T" } } },
+				token: "mock" };
+			return { Config: JSON.stringify(config), ApiUrl: "test/fakeOnlyOffice/api.js", SessionId: newId() };
+		} else if (action.name === "forceSave") {
+			const w = await work(this.base, row.DocId);
+			if (!w.row || !w.row.EditSession) { fail(this, "133", "Değişiklik bulunamadı: session"); }
+			const v = await newInterim(this.base, row, "Ara sürüm (tarayıcıda kaydedildi)");
+			await w.o.updateEntry({ DocId: row.DocId }, { CurVer: v.ver, VerLabel: v.label });
+			patch = {};
+		} else if (action.name === "decideChanges") {
+			const cur = await curVersion(this.base, row);
+			if (!/\\.docx$/i.test(cur.FileName || "")) { fail(this, "134", "Bu dosyada değişiklik izleme yok"); }
+			const w = await work(this.base, row.DocId);
+			if (w.row && w.row.EditSession) { fail(this, "128", "Belge şu an tarayıcıda düzenleniyor"); }
+			const oChg = await this.base.getEntityInterface("DocChange", "collab");
+			const open = (await oChg.getAllEntries()).filter((c) => c.DocId === row.DocId && c.VerNo === row.CurVer);
+			const ids = String(data.Ids || "").split(",").map((x) => x.trim()).filter(Boolean);
+			const unknown = ids.find((id) => !open.some((c) => c.ChangeId === id));
+			if (unknown) { fail(this, "133", "Değişiklik bulunamadı: " + unknown); }
+			const decided = ids.length ? open.filter((c) => ids.indexOf(c.ChangeId) >= 0) : open;
+			for (const c of decided) { await oChg.removeEntry({ DocId: c.DocId, VerNo: c.VerNo, ChangeId: c.ChangeId }); }
+			const note = decided.length + " değişiklik " + (data.Accept ? "kabul edildi" : "reddedildi") + (data.Note ? " · " + data.Note : "");
+			const v = await newInterim(this.base, row, note);
+			if (w.row) { await w.o.updateEntry({ DocId: row.DocId }, { CurVer: v.ver, VerLabel: v.label, PendingChanges: open.length - decided.length }); }
+			patch = {};
+		} else if (action.name === "logMarkedPdf") {
+			patch = {};
 		} else {
 			return data;
 		}
-		await this.base.updateEntry(keys, patch);
-		return Object.assign({}, row, patch);
+		if (Object.keys(patch).length) { await this.base.updateEntry(keys, patch); }
+		const [after] = await this.base.fetchEntries(keys);
+		return after;
 	}
 };
 `;

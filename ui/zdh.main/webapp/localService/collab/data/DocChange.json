@@ -1,0 +1,62 @@
+[
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d5",
+  "VerNo": 4,
+  "ChangeId": "c1",
+  "Kind": "D",
+  "Author": "Zeynep Koç",
+  "ChangedAt": "2026-12-03T09:00:00.0000000Z",
+  "Text": "30 (otuz)",
+  "Para": 2
+ },
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d5",
+  "VerNo": 4,
+  "ChangeId": "c2",
+  "Kind": "I",
+  "Author": "Zeynep Koç",
+  "ChangedAt": "2026-12-03T09:01:00.0000000Z",
+  "Text": "45 (kırk beş)",
+  "Para": 2
+ },
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d5",
+  "VerNo": 4,
+  "ChangeId": "c3",
+  "Kind": "I",
+  "Author": "Buxoro Invest (dış)",
+  "ChangedAt": "2026-12-02T14:00:00.0000000Z",
+  "Text": " Gecikme cezası, sözleşme bedelinin %10'unu aşamaz.",
+  "Para": 3
+ },
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d5",
+  "VerNo": 4,
+  "ChangeId": "c4",
+  "Kind": "D",
+  "Author": "Zeynep Koç",
+  "ChangedAt": "2026-12-03T09:10:00.0000000Z",
+  "Text": "Taşkent Ticaret Mahkemesi",
+  "Para": 4
+ },
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d5",
+  "VerNo": 4,
+  "ChangeId": "c5",
+  "Kind": "I",
+  "Author": "Zeynep Koç",
+  "ChangedAt": "2026-12-03T09:11:00.0000000Z",
+  "Text": "Taşkent Uluslararası Tahkim Merkezi (TIAC)",
+  "Para": 4
+ },
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d5",
+  "VerNo": 4,
+  "ChangeId": "c6",
+  "Kind": "I",
+  "Author": "Murat Aydın",
+  "ChangedAt": "2026-12-03T10:30:00.0000000Z",
+  "Text": " Kişisel veriler Özbekistan Kişisel Veriler Kanunu'na uygun işlenir.",
+  "Para": 5
+ }
+]

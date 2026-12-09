@@ -9,7 +9,11 @@
   "RepoId": "CS",
   "DupReason": "",
   "UploadedBy": "KAGAN",
-  "UploadedAt": "2026-11-30T09:00:00.0000000Z"
+  "UploadedAt": "2026-11-30T09:00:00.0000000Z",
+  "VerLabel": "v1.0",
+  "IsInterim": false,
+  "IsLocked": false,
+  "Note": ""
  },
  {
   "DocId": "00000000-0000-0000-0000-0000000000d1",
@@ -21,7 +25,11 @@
   "RepoId": "CS",
   "DupReason": "",
   "UploadedBy": "KAGAN",
-  "UploadedAt": "2026-12-01T09:00:00.0000000Z"
+  "UploadedAt": "2026-12-01T09:00:00.0000000Z",
+  "VerLabel": "v2.0",
+  "IsInterim": false,
+  "IsLocked": false,
+  "Note": ""
  },
  {
   "DocId": "00000000-0000-0000-0000-0000000000d2",
@@ -33,6 +41,74 @@
   "RepoId": "CS",
   "DupReason": "",
   "UploadedBy": "KAGAN",
-  "UploadedAt": "2026-12-02T09:00:00.0000000Z"
+  "UploadedAt": "2026-12-02T09:00:00.0000000Z",
+  "VerLabel": "v1.0",
+  "IsInterim": false,
+  "IsLocked": false,
+  "Note": ""
+ },
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d5",
+  "VerNo": 1,
+  "FileName": "SZL-2026-0219.docx",
+  "Mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "FileSize": 48200,
+  "Sha256": "d501",
+  "RepoId": "CS",
+  "DupReason": "",
+  "UploadedBy": "BTURSUNOV",
+  "UploadedAt": "2026-12-01T05:12:00.0000000Z",
+  "VerLabel": "v0.1",
+  "IsInterim": true,
+  "IsLocked": false,
+  "Note": "İlk taslak (satış)"
+ },
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d5",
+  "VerNo": 2,
+  "FileName": "SZL-2026-0219.docx",
+  "Mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "FileSize": 49500,
+  "Sha256": "d502",
+  "RepoId": "CS",
+  "DupReason": "",
+  "UploadedBy": "ZKOC",
+  "UploadedAt": "2026-12-01T11:40:00.0000000Z",
+  "VerLabel": "v0.2",
+  "IsInterim": true,
+  "IsLocked": false,
+  "Note": "Hukuk turu 1 · 7 değişiklik kabul edildi"
+ },
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d5",
+  "VerNo": 3,
+  "FileName": "SZL-2026-0219.docx",
+  "Mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "FileSize": 50800,
+  "Sha256": "d503",
+  "RepoId": "CS",
+  "DupReason": "",
+  "UploadedBy": "BTURSUNOV",
+  "UploadedAt": "2026-12-02T09:05:00.0000000Z",
+  "VerLabel": "v0.3",
+  "IsInterim": true,
+  "IsLocked": false,
+  "Note": "Karşı taraf görüşü · 1 öneri, 3 yorum"
+ },
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d5",
+  "VerNo": 4,
+  "FileName": "SZL-2026-0219.docx",
+  "Mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "FileSize": 52100,
+  "Sha256": "d504",
+  "RepoId": "CS",
+  "DupReason": "",
+  "UploadedBy": "ZKOC",
+  "UploadedAt": "2026-12-03T04:20:00.0000000Z",
+  "VerLabel": "v0.4",
+  "IsInterim": true,
+  "IsLocked": false,
+  "Note": "Hukuk turu 2 · çalışma kopyası"
  }
 ]

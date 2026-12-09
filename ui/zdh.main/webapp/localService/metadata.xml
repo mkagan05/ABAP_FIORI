@@ -98,6 +98,7 @@
 				<Property Name="DocId" Type="Edm.Guid" Nullable="false"/>
 				<Property Name="Doctype" Type="Edm.String" MaxLength="20"/>
 				<Property Name="DocTypeText" Type="Edm.String" MaxLength="80"/>
+				<Property Name="WfId" Type="Edm.String" MaxLength="10"/>
 				<Property Name="Title" Type="Edm.String" MaxLength="120"/>
 				<Property Name="OrgId" Type="Edm.Guid"/>
 				<Property Name="OrgText" Type="Edm.String" MaxLength="80"/>
@@ -105,6 +106,11 @@
 				<Property Name="Status" Type="Edm.String" MaxLength="1"/>
 				<Property Name="CurVer" Type="Edm.Int32"/>
 				<Property Name="TrashedAt" Type="Edm.DateTimeOffset" Precision="7"/>
+				<Property Name="CheckedOutBy" Type="Edm.String" MaxLength="12"/>
+				<Property Name="CheckedOutByName" Type="Edm.String" MaxLength="80"/>
+				<Property Name="CheckedOutAt" Type="Edm.DateTimeOffset" Precision="7"/>
+				<Property Name="CheckedOutByMe" Type="Edm.Boolean"/>
+				<Property Name="FinalLock" Type="Edm.Boolean"/>
 				<Property Name="CreatedBy" Type="Edm.String" MaxLength="12"/>
 				<Property Name="CreatedAt" Type="Edm.DateTimeOffset" Precision="7"/>
 				<Property Name="ChangedBy" Type="Edm.String" MaxLength="12"/>
@@ -125,6 +131,10 @@
 				<Property Name="DupReason" Type="Edm.String"/>
 				<Property Name="UploadedBy" Type="Edm.String" MaxLength="12"/>
 				<Property Name="UploadedAt" Type="Edm.DateTimeOffset" Precision="7"/>
+				<Property Name="VerLabel" Type="Edm.String" MaxLength="10"/>
+				<Property Name="IsInterim" Type="Edm.Boolean"/>
+				<Property Name="IsLocked" Type="Edm.Boolean"/>
+				<Property Name="Note" Type="Edm.String" MaxLength="255"/>
 				<NavigationProperty Name="_Document" Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false" Partner="_Versions">
 					<ReferentialConstraint Property="DocId" ReferencedProperty="DocId"/>
 				</NavigationProperty>
@@ -140,6 +150,23 @@
 					<ReferentialConstraint Property="DocId" ReferencedProperty="DocId"/>
 				</NavigationProperty>
 			</EntityType>
+			<EntityType Name="DocFolderType">
+				<Key><PropertyRef Name="DocId"/><PropertyRef Name="FolderId"/></Key>
+				<Property Name="DocId" Type="Edm.Guid" Nullable="false"/>
+				<Property Name="FolderId" Type="Edm.Guid" Nullable="false"/>
+				<Property Name="FolderText" Type="Edm.String" MaxLength="80"/>
+			</EntityType>
+			<EntityType Name="FolderType">
+				<Key><PropertyRef Name="FolderId"/></Key>
+				<Property Name="FolderId" Type="Edm.Guid" Nullable="false"/>
+				<Property Name="ParentId" Type="Edm.Guid"/>
+				<Property Name="Code" Type="Edm.String" MaxLength="20"/>
+			</EntityType>
+			<EntityType Name="FolderNameType">
+				<Key><PropertyRef Name="FolderId"/></Key>
+				<Property Name="FolderId" Type="Edm.Guid" Nullable="false"/>
+				<Property Name="Text" Type="Edm.String" MaxLength="80"/>
+			</EntityType>
 			<EntityType Name="DocViewType">
 				<Key><PropertyRef Name="DocId"/></Key>
 				<Property Name="DocId" Type="Edm.Guid" Nullable="false"/>
@@ -154,6 +181,14 @@
 				<Property Name="Mime" Type="Edm.String" MaxLength="128"/>
 				<Property Name="Content" Type="Edm.Stream"/>
 			</EntityType>
+			<Action Name="checkOut" IsBound="true">
+				<Parameter Name="_it" Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+				<ReturnType Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+			</Action>
+			<Action Name="checkIn" IsBound="true">
+				<Parameter Name="_it" Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+				<ReturnType Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+			</Action>
 			<Action Name="moveToTrash" IsBound="true">
 				<Parameter Name="_it" Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
 				<ReturnType Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
@@ -170,12 +205,36 @@
 				<Parameter Name="_it" Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
 				<ReturnType Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
 			</Action>
+			<ComplexType Name="ZA_DH_OoConfig">
+				<Property Name="Config" Type="Edm.String"/>
+				<Property Name="ApiUrl" Type="Edm.String" MaxLength="1024"/>
+				<Property Name="SessionId" Type="Edm.Guid"/>
+			</ComplexType>
+			<Action Name="editOnline" IsBound="true">
+				<Parameter Name="_it" Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+				<Parameter Name="Mode" Type="Edm.String" MaxLength="1"/>
+				<ReturnType Type="com.sap.gateway.srvd.zui_dh_main.v0001.ZA_DH_OoConfig" Nullable="false"/>
+			</Action>
+			<Action Name="forceSave" IsBound="true">
+				<Parameter Name="_it" Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+				<ReturnType Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+			</Action>
+			<Action Name="decideChanges" IsBound="true">
+				<Parameter Name="_it" Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+				<Parameter Name="Ids" Type="Edm.String"/>
+				<Parameter Name="Accept" Type="Edm.Boolean"/>
+				<Parameter Name="Note" Type="Edm.String" MaxLength="200"/>
+				<ReturnType Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+			</Action>
+			<Action Name="logMarkedPdf" IsBound="true">
+				<Parameter Name="_it" Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+				<Parameter Name="VerNo" Type="Edm.Int32"/>
+				<ReturnType Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+			</Action>
 			
 
 			<EntityType Name="AdminCheckType"><Key><PropertyRef Name="Client"/></Key><Property Name="Client" Type="Edm.String" MaxLength="3" Nullable="false"/></EntityType>
 <EntityType Name="UserLangType"><Key><PropertyRef Name="Uname"/></Key><Property Name="Uname" Type="Edm.String" MaxLength="12" Nullable="false"/><Property Name="Lang" Type="Edm.String" MaxLength="2"/></EntityType>
-<EntityType Name="FolderType"><Key><PropertyRef Name="FolderId"/></Key><Property Name="FolderId" Type="Edm.Guid" Nullable="false"/><Property Name="ParentId" Type="Edm.Guid"/><Property Name="TplId" Type="Edm.Guid"/><Property Name="OrgId" Type="Edm.Guid"/><Property Name="Code" Type="Edm.String" MaxLength="20"/></EntityType>
-<EntityType Name="FolderNameType"><Key><PropertyRef Name="FolderId"/></Key><Property Name="FolderId" Type="Edm.Guid" Nullable="false"/><Property Name="Text" Type="Edm.String" MaxLength="80"/></EntityType>
 <EntityType Name="FolderUsageType"><Key><PropertyRef Name="FolderId"/><PropertyRef Name="Uname"/></Key><Property Name="FolderId" Type="Edm.Guid" Nullable="false"/><Property Name="Uname" Type="Edm.String" MaxLength="12" Nullable="false"/><Property Name="DocCount" Type="Edm.Int32"/><Property Name="TotalSize" Type="Edm.Int64"/></EntityType>
 <EntityType Name="DocTypeNameType"><Key><PropertyRef Name="Doctype"/></Key><Property Name="Doctype" Type="Edm.String" MaxLength="20" Nullable="false"/><Property Name="Text" Type="Edm.String" MaxLength="80"/></EntityType>
 <EntityType Name="OrgNameType"><Key><PropertyRef Name="OrgId"/></Key><Property Name="OrgId" Type="Edm.Guid" Nullable="false"/><Property Name="Text" Type="Edm.String" MaxLength="80"/></EntityType>
@@ -216,12 +275,13 @@
 				<EntitySet Name="DocIndex" EntityType="com.sap.gateway.srvd.zui_dh_main.v0001.DocIndexType">
 					<NavigationPropertyBinding Path="_Document" Target="Document"/>
 				</EntitySet>
+				<EntitySet Name="DocFolder" EntityType="com.sap.gateway.srvd.zui_dh_main.v0001.DocFolderType"/>
+				<EntitySet Name="Folder" EntityType="com.sap.gateway.srvd.zui_dh_main.v0001.FolderType"/>
+				<EntitySet Name="FolderName" EntityType="com.sap.gateway.srvd.zui_dh_main.v0001.FolderNameType"/>
 				<EntitySet Name="DocView" EntityType="com.sap.gateway.srvd.zui_dh_main.v0001.DocViewType"/>
 				<EntitySet Name="VersionContent" EntityType="com.sap.gateway.srvd.zui_dh_main.v0001.VersionContentType"/>
 			<EntitySet Name="AdminCheck" EntityType="SAP__self.AdminCheckType"/>
 <EntitySet Name="UserLang" EntityType="SAP__self.UserLangType"/>
-<EntitySet Name="Folder" EntityType="SAP__self.FolderType"/>
-<EntitySet Name="FolderName" EntityType="SAP__self.FolderNameType"/>
 <EntitySet Name="FolderUsage" EntityType="SAP__self.FolderUsageType"/>
 <EntitySet Name="DocTypeName" EntityType="SAP__self.DocTypeNameType"/>
 <EntitySet Name="OrgName" EntityType="SAP__self.OrgNameType"/>

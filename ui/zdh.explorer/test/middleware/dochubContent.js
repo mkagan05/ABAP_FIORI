@@ -8,11 +8,13 @@
 //   ikinci kez başlatılırsa ZDH_MSG/089 döner (sunucunun "açık akış var" kuralı)
 // - GET /__dochub_test/counts           → { docView: { <DocId>: n }, newVersion: [gövdeler], startFlow: [gövdeler] };
 //   POST /__dochub_test/reset sayaçları sıfırlar
+// - GET .../test/fakeOnlyOffice/api.js → zdh.main'in sahte OnlyOffice'i (editOnline'ın ApiUrl'i; M4)
 "use strict";
 const fs = require("fs");
 const path = require("path");
 
 module.exports = function () {
+	const fakeOO = path.join(__dirname, "../../../zdh.main/webapp/test/fakeOnlyOffice/api.js");
 	const pdf = fs.readFileSync(path.join(__dirname, "../../../zdh.lib/test/zdh/lib/qunit/fixtures/two-pages.pdf"));
 	const WF = "/sap/opu/odata4/sap/zui_dh_wf_o4/srvd/sap/zui_dh_wf/0001/";
 	let counts = { docView: {}, newVersion: [], startFlow: [] };
@@ -31,6 +33,11 @@ module.exports = function () {
 		if (url.startsWith("/__dochub_test/counts")) {
 			res.setHeader("Content-Type", "application/json");
 			res.end(JSON.stringify(counts));
+			return;
+		}
+		if (req.method === "GET" && url.split("?")[0].endsWith("/test/fakeOnlyOffice/api.js")) {
+			res.setHeader("Content-Type", "application/javascript");
+			res.end(fs.readFileSync(fakeOO));
 			return;
 		}
 		if (req.method === "GET" && /\/VersionContent\([^)]*\)\/Content/.test(url)) {

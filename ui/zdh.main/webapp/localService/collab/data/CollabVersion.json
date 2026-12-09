@@ -1,0 +1,54 @@
+[
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d5",
+  "VerNo": 1,
+  "VerLabel": "v0.1",
+  "IsInterim": true,
+  "IsLocked": false,
+  "IsCurrent": false,
+  "Note": "İlk taslak (satış)",
+  "FileName": "SZL-2026-0219.docx",
+  "UploadedBy": "BTURSUNOV",
+  "UploadedByName": "Bekzod Tursunov",
+  "UploadedAt": "2026-12-01T05:12:00.0000000Z"
+ },
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d5",
+  "VerNo": 2,
+  "VerLabel": "v0.2",
+  "IsInterim": true,
+  "IsLocked": false,
+  "IsCurrent": false,
+  "Note": "Hukuk turu 1 · 7 değişiklik kabul edildi",
+  "FileName": "SZL-2026-0219.docx",
+  "UploadedBy": "ZKOC",
+  "UploadedByName": "Zeynep Koç",
+  "UploadedAt": "2026-12-01T11:40:00.0000000Z"
+ },
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d5",
+  "VerNo": 3,
+  "VerLabel": "v0.3",
+  "IsInterim": true,
+  "IsLocked": false,
+  "IsCurrent": false,
+  "Note": "Karşı taraf görüşü · 1 öneri, 3 yorum",
+  "FileName": "SZL-2026-0219.docx",
+  "UploadedBy": "BTURSUNOV",
+  "UploadedByName": "Bekzod Tursunov",
+  "UploadedAt": "2026-12-02T09:05:00.0000000Z"
+ },
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d5",
+  "VerNo": 4,
+  "VerLabel": "v0.4",
+  "IsInterim": true,
+  "IsLocked": false,
+  "IsCurrent": true,
+  "Note": "Hukuk turu 2 · çalışma kopyası",
+  "FileName": "SZL-2026-0219.docx",
+  "UploadedBy": "ZKOC",
+  "UploadedByName": "Zeynep Koç",
+  "UploadedAt": "2026-12-03T04:20:00.0000000Z"
+ }
+]

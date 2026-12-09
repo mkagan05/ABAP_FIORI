@@ -186,15 +186,16 @@ const stepOf = (flow, sid) => GRAPHS[`${flow}-${pubVer(flow)}`].steps.find((s) =
 // SLA durumu (Ruling 8): son tarih geçti → L; geçen süre ≥ %75 → R; değilse O.
 const slaState = (opened, due, now) => (due < now ? "L" : (now - opened) >= 0.75 * (due - opened) ? "R" : "O");
 // Görevler (D.tasks): [görev, akış, adım, gönderen, yaş dk, son tarih dk, öncelik, belge, tür]
-const DOCS = [["Fatura 2026/11-0815", "ZFI_INV"], ["Satış sözleşmesi SC-2026-118", "ZSD_CTR"], ["Fatura 2026/11-0799", "ZFI_INV"],
+const DOCS = [["Fatura 2026/11-0815", "ZFI_INV"], ["SZL-2026-0219 · Buxoro Invest", "ZLG_CTR"], ["Fatura 2026/11-0799", "ZFI_INV"],
 	["Fatura 2026/12-0012", "ZFI_INV"], ["İş sözleşmesi · N. Saidova", "ZHR_PER"], ["Fatura 2026/12-0031", "ZFI_INV"],
 	["Kira sözleşmesi Tashkent City", "ZLG_CTR"]];
 const TASKS = [["T1", "WF01", "n4", "ARAKHIMOVA", 120, 420, "H"], ["T2", "WF02", "s2", "BTURSUNOV", 300, 1440, "N"],
 	["T3", "WF01", "n4", "SALIYEV", 1440, -120, "H"], ["T4", "WF01", "n2", "ARAKHIMOVA", 180, 300, "N"],
 	["T5", "WF03", "n2", "NSAIDOVA", 360, 1440, "N"], ["T6", "WF01", "n5", "MAYDIN", 30, 4320, "N"],
 	["T7", "WF02", "s5", "ZKOC", 2880, -1440, "H"]];
-// Belge: ilk üçü ana sahte servisteki belgeler (önizleme için), diğerleri yalnız başlıkla.
-const docId = (i) => guid(i < 3 ? 0xd1 + i : 0xd10 + i);
+// Belge: ilk üçü ana sahte servisteki belgeler (önizleme için), diğerleri yalnız başlıkla. T2 (WF02 "Hukuk
+// turu 2" incelemesi) gezginin sözleşme belgesi D5'e (SZL-2026-0219, v0.4 DOCX; M4 Belge inceleme) bağlıdır.
+const docId = (i) => guid(i === 1 ? 0xd5 : i < 3 ? 0xd1 + i : 0xd10 + i);
 const Task = TASKS.map(([, flow, sid, from, age, due, prio], i) => {
 	const s = stepOf(flow, sid);
 	return {
@@ -248,7 +249,7 @@ for (let k = 0; k < 18; k++) {
 		InstId: inst, FlowId: flow, FlowName: flowName(flow), Ver: pubVer(flow), DocId: doc, DocTitle: title, Doctype: type,
 		Status: done ? "C" : "R", StepId: done ? "" : sid, StepName: done ? "" : stepOf(flow, sid).name,
 		Assignee: done ? "" : who, AssigneeName: done ? "" : USERS[who], OpenTasks: done ? 0 : 1, StartedBy: from,
-		StartedAt: at(startedMin), EndedAt: done ? at(-30) : null, Round: 1, AgeHours: age,
+		StartedAt: at(startedMin), EndedAt: done ? at(-30) : null, Round: k === 1 ? 2 : 1, AgeHours: age,
 		SlaState: done ? "" : age > 24 ? "L" : age > 18 ? "R" : "O"
 	});
 	// Geçmiş: başlangıçtan bekleyen adıma giden yol (iade olmayan kenarlar): görev adımları onaylandı,

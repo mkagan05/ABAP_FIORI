@@ -15,6 +15,7 @@ sap.ui.define(function () {
 			"unit/StatusFilter": { title: "Çöp kutusu süzgeci" },
 			"unit/StartFlow": { title: "Belgeden akış başlatma" },
 			"unit/CheckOutMock": { title: "Teslim al sahte servis" },
+			"unit/CollabMock": { title: "Belge inceleme sahte servisi" },
 			"unit/DocCollab": { title: "Belge işbirliği yardımcıları" },
 			"integration/opaTests": { title: "Belge gezgini OPA", timeout: 240 }
 		}

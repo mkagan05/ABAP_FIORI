@@ -58,6 +58,7 @@
 				<Property Name="CheckedOutByName" Type="Edm.String" MaxLength="80"/>
 				<Property Name="CheckedOutAt" Type="Edm.DateTimeOffset" Precision="7"/>
 				<Property Name="CheckedOutByMe" Type="Edm.Boolean"/>
+				<Property Name="FinalLock" Type="Edm.Boolean"/>
 				<Property Name="CreatedBy" Type="Edm.String" MaxLength="12"/>
 				<Property Name="CreatedAt" Type="Edm.DateTimeOffset" Precision="7"/>
 				<Property Name="ChangedBy" Type="Edm.String" MaxLength="12"/>
@@ -78,6 +79,10 @@
 				<Property Name="DupReason" Type="Edm.String"/>
 				<Property Name="UploadedBy" Type="Edm.String" MaxLength="12"/>
 				<Property Name="UploadedAt" Type="Edm.DateTimeOffset" Precision="7"/>
+				<Property Name="VerLabel" Type="Edm.String" MaxLength="10"/>
+				<Property Name="IsInterim" Type="Edm.Boolean"/>
+				<Property Name="IsLocked" Type="Edm.Boolean"/>
+				<Property Name="Note" Type="Edm.String" MaxLength="255"/>
 				<NavigationProperty Name="_Document" Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false" Partner="_Versions">
 					<ReferentialConstraint Property="DocId" ReferencedProperty="DocId"/>
 				</NavigationProperty>
@@ -146,6 +151,32 @@
 			</Action>
 			<Action Name="restore" IsBound="true">
 				<Parameter Name="_it" Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+				<ReturnType Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+			</Action>
+			<ComplexType Name="ZA_DH_OoConfig">
+				<Property Name="Config" Type="Edm.String"/>
+				<Property Name="ApiUrl" Type="Edm.String" MaxLength="1024"/>
+				<Property Name="SessionId" Type="Edm.Guid"/>
+			</ComplexType>
+			<Action Name="editOnline" IsBound="true">
+				<Parameter Name="_it" Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+				<Parameter Name="Mode" Type="Edm.String" MaxLength="1"/>
+				<ReturnType Type="com.sap.gateway.srvd.zui_dh_main.v0001.ZA_DH_OoConfig" Nullable="false"/>
+			</Action>
+			<Action Name="forceSave" IsBound="true">
+				<Parameter Name="_it" Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+				<ReturnType Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+			</Action>
+			<Action Name="decideChanges" IsBound="true">
+				<Parameter Name="_it" Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+				<Parameter Name="Ids" Type="Edm.String"/>
+				<Parameter Name="Accept" Type="Edm.Boolean"/>
+				<Parameter Name="Note" Type="Edm.String" MaxLength="200"/>
+				<ReturnType Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+			</Action>
+			<Action Name="logMarkedPdf" IsBound="true">
+				<Parameter Name="_it" Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+				<Parameter Name="VerNo" Type="Edm.Int32"/>
 				<ReturnType Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
 			</Action>
 			<EntityContainer Name="Container">
