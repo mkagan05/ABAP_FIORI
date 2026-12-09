@@ -9,6 +9,8 @@ define behavior for ZC_DH_Document alias Document
   use action uploadNewVersion;
   use action moveToTrash;
   use action restore;
+  use action checkOut;
+  use action checkIn;
   use function checkDuplicate;
 
   use association _Versions { create; }

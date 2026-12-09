@@ -79,3 +79,6 @@ OBJECTS = [
         ("CREATED_AT", "TIMESTAMPL", False), ("IS_READ", "ABAP_BOOLEAN", False)],
         indexes=[("USR", ["CLIENT", "UNAME", "IS_READ"])])),
 ]
+
+from abapgit_gen import clas_xml  # noqa: E402
+OBJECTS += [(K, clas_xml("ZCL_DH_CHECKOUT", "DocHub document check-out rules", tests=True))]

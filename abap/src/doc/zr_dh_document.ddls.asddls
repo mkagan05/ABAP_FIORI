@@ -10,6 +10,7 @@ define root view entity ZR_DH_Document
   association [0..1] to ZI_DH_DocTypeText as _DocTypeText on $projection.Doctype = _DocTypeText.Doctype
   association [0..1] to ZI_DH_OrgText     as _OrgText     on $projection.OrgId = _OrgText.OrgId
   association [0..1] to ZR_DH_DocType     as _DocType     on $projection.Doctype = _DocType.Doctype
+  association [0..1] to ZI_DH_WfUserVH    as _CoUser      on $projection.CheckedOutBy = _CoUser.Uname
 {
   key doc_id             as DocId,
       doctype            as Doctype,
@@ -20,6 +21,10 @@ define root view entity ZR_DH_Document
       status             as Status,
       cur_ver            as CurVer,
       trashed_at         as TrashedAt,
+      // Teslim al / teslim et (plan M3 Ruling 7)
+      co_by              as CheckedOutBy,
+      co_at              as CheckedOutAt,
+      cast( case when co_by = $session.user then 'X' else ' ' end as abap_boolean preserving type ) as CheckedOutByMe,
       @Semantics.user.createdBy: true
       created_by         as CreatedBy,
       @Semantics.systemDateTime.createdAt: true
@@ -38,5 +43,6 @@ define root view entity ZR_DH_Document
       _Visible,
       _DocTypeText,
       _OrgText,
-      _DocType
+      _DocType,
+      _CoUser
 }

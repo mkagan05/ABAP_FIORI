@@ -54,6 +54,10 @@
 				<Property Name="Status" Type="Edm.String" MaxLength="1"/>
 				<Property Name="CurVer" Type="Edm.Int32"/>
 				<Property Name="TrashedAt" Type="Edm.DateTimeOffset" Precision="7"/>
+				<Property Name="CheckedOutBy" Type="Edm.String" MaxLength="12"/>
+				<Property Name="CheckedOutByName" Type="Edm.String" MaxLength="80"/>
+				<Property Name="CheckedOutAt" Type="Edm.DateTimeOffset" Precision="7"/>
+				<Property Name="CheckedOutByMe" Type="Edm.Boolean"/>
 				<Property Name="CreatedBy" Type="Edm.String" MaxLength="12"/>
 				<Property Name="CreatedAt" Type="Edm.DateTimeOffset" Precision="7"/>
 				<Property Name="ChangedBy" Type="Edm.String" MaxLength="12"/>
@@ -103,6 +107,14 @@
 				<Property Name="Mime" Type="Edm.String" MaxLength="128"/>
 				<Property Name="Content" Type="Edm.Stream"/>
 			</EntityType>
+			<Action Name="checkOut" IsBound="true">
+				<Parameter Name="_it" Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+				<ReturnType Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+			</Action>
+			<Action Name="checkIn" IsBound="true">
+				<Parameter Name="_it" Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+				<ReturnType Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+			</Action>
 			<Action Name="moveToTrash" IsBound="true">
 				<Parameter Name="_it" Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
 				<ReturnType Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>

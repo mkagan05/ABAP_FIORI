@@ -12,7 +12,7 @@ etag master LocalLastChanged
   update;
 
   field ( numbering : managed, readonly ) DocId;
-  field ( readonly ) TitleSearch, Status, CurVer, TrashedAt, CreatedBy, CreatedAt, ChangedBy, ChangedAt,
+  field ( readonly ) TitleSearch, Status, CurVer, TrashedAt, CheckedOutBy, CheckedOutAt, CheckedOutByMe, CreatedBy, CreatedAt, ChangedBy, ChangedAt,
                      LocalLastChanged, LastChanged;
   field ( mandatory : create, readonly : update ) Doctype;
   field ( mandatory ) Title;
@@ -27,6 +27,9 @@ etag master LocalLastChanged
   action uploadNewVersion parameter ZA_DH_NewVersion result [1] $self;
   action moveToTrash result [1] $self;
   action restore result [1] $self;
+  // Teslim al / teslim et (plan M3 Task 2): teslim alan dışındakiler yazamaz (yetki 097).
+  action checkOut result [1] $self;
+  action checkIn result [1] $self;
   static function checkDuplicate parameter ZA_DH_DupCheck result [0..*] ZA_DH_DupHit;
 
   determination setDefaults on modify { create; }
@@ -46,6 +49,8 @@ etag master LocalLastChanged
       Status           = status;
       CurVer           = cur_ver;
       TrashedAt        = trashed_at;
+      CheckedOutBy     = co_by;
+      CheckedOutAt     = co_at;
       CreatedBy        = created_by;
       CreatedAt        = created_at;
       ChangedBy        = changed_by;

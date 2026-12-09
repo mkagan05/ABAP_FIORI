@@ -91,6 +91,15 @@ CLASS ltcl_document DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARML
     METHODS auto_start_on_upload FOR TESTING.
     METHODS auto_start_error_keeps_doc FOR TESTING.
     METHODS given_auto_flow IMPORTING iv_published TYPE abap_bool.
+    " Teslim al / teslim et (plan M3 Task 2)
+    METHODS checked_out_by_other IMPORTING iv_doc_id TYPE zdh_uuid.
+    METHODS check_out_sets_holder_audited FOR TESTING.
+    METHODS other_user_upload_blocked FOR TESTING.
+    METHODS other_user_index_blocked FOR TESTING.
+    METHODS other_user_trash_blocked FOR TESTING.
+    METHODS holder_upload_releases FOR TESTING.
+    METHODS check_in_releases FOR TESTING.
+    METHODS admin_force_check_in_audited FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_document IMPLEMENTATION.
@@ -200,6 +209,14 @@ CLASS ltcl_document IMPLEMENTATION.
     DATA ls_failed TYPE RESPONSE FOR FAILED EARLY zr_dh_document.
     DATA ls_reported TYPE RESPONSE FOR REPORTED EARLY zr_dh_document.
     CASE iv_action.
+      WHEN 'CO'.
+        MODIFY ENTITIES OF zr_dh_document ENTITY Document
+          EXECUTE checkOut FROM VALUE #( ( DocId = iv_doc_id ) )
+          FAILED ls_failed REPORTED ls_reported.
+      WHEN 'CI'.
+        MODIFY ENTITIES OF zr_dh_document ENTITY Document
+          EXECUTE checkIn FROM VALUE #( ( DocId = iv_doc_id ) )
+          FAILED ls_failed REPORTED ls_reported.
       WHEN 'NEWVER'.
         MODIFY ENTITIES OF zr_dh_document ENTITY Document
           EXECUTE uploadNewVersion FROM VALUE #( ( DocId = iv_doc_id
@@ -433,5 +450,94 @@ CLASS ltcl_document IMPLEMENTATION.
     cl_abap_unit_assert=>assert_true( act = ls_res-ok msg = concat_lines_of( table = ls_res-msgnos sep = `,` ) ).
     SELECT COUNT(*) FROM zdh_audit WHERE obj_id = @ls_res-doc_id AND action = 'WF_ERR' INTO @DATA(lv_errors).
     cl_abap_unit_assert=>assert_equals( act = lv_errors exp = 1 ).
+  ENDMETHOD.
+  METHOD checked_out_by_other.
+    UPDATE zdh_doc SET co_by = 'OTHER', co_at = '20261209080000' WHERE doc_id = @iv_doc_id.
+  ENDMETHOD.
+
+  METHOD check_out_sets_holder_audited.
+    given_scope( ).
+    DATA(ls_res) = create_doc( ).
+    DATA(ls_act) = run_action( iv_doc_id = ls_res-doc_id iv_action = 'CO' ).
+    cl_abap_unit_assert=>assert_true( act = ls_act-ok msg = concat_lines_of( table = ls_act-msgnos sep = `,` ) ).
+    SELECT SINGLE co_by, co_at FROM zdh_doc WHERE doc_id = @ls_res-doc_id INTO @DATA(ls_doc).
+    cl_abap_unit_assert=>assert_equals( act = ls_doc-co_by exp = sy-uname ).
+    cl_abap_unit_assert=>assert_not_initial( ls_doc-co_at ).
+    SELECT COUNT(*) FROM zdh_audit WHERE obj_id = @ls_res-doc_id AND action = 'CO' INTO @DATA(lv_audit).
+    cl_abap_unit_assert=>assert_equals( act = lv_audit exp = 1 ).
+    ls_act = run_action( iv_doc_id = ls_res-doc_id iv_action = 'CO' ).
+    cl_abap_unit_assert=>assert_false( ls_act-ok ).
+    cl_abap_unit_assert=>assert_table_contains( line = `098` table = ls_act-msgnos ).
+  ENDMETHOD.
+
+  METHOD other_user_upload_blocked.
+    given_scope( ).
+    DATA(ls_res) = create_doc( ).
+    checked_out_by_other( ls_res-doc_id ).
+    DATA(ls_act) = run_action( iv_doc_id = ls_res-doc_id iv_action = 'NEWVER' ).
+    cl_abap_unit_assert=>assert_false( ls_act-ok ).
+    cl_abap_unit_assert=>assert_table_contains( line = `097` table = ls_act-msgnos ).
+    SELECT SINGLE cur_ver FROM zdh_doc WHERE doc_id = @ls_res-doc_id INTO @DATA(lv_cur).
+    cl_abap_unit_assert=>assert_equals( act = lv_cur exp = 1 ).
+  ENDMETHOD.
+
+  METHOD other_user_index_blocked.
+    given_scope( ).
+    DATA(ls_res) = create_doc( ).
+    checked_out_by_other( ls_res-doc_id ).
+    MODIFY ENTITIES OF zr_dh_document ENTITY IndexValue
+      UPDATE FIELDS ( ValueC ) WITH VALUE #( ( DocId = ls_res-doc_id Fieldname = 'VENDOR' ValueC = 'V2' ) )
+      FAILED DATA(ls_failed).
+    cl_abap_unit_assert=>assert_not_initial( ls_failed ).
+    ROLLBACK ENTITIES.                                 "#EC CI_ROLLBACK
+    SELECT SINGLE value_c FROM zdh_index WHERE doc_id = @ls_res-doc_id AND fieldname = 'VENDOR' INTO @DATA(lv_value).
+    cl_abap_unit_assert=>assert_equals( act = lv_value exp = 'V1' ).
+  ENDMETHOD.
+
+  METHOD other_user_trash_blocked.
+    given_scope( ).
+    DATA(ls_res) = create_doc( ).
+    checked_out_by_other( ls_res-doc_id ).
+    DATA(ls_act) = run_action( iv_doc_id = ls_res-doc_id iv_action = 'TRASH' ).
+    cl_abap_unit_assert=>assert_false( ls_act-ok ).
+    cl_abap_unit_assert=>assert_table_contains( line = `097` table = ls_act-msgnos ).
+  ENDMETHOD.
+
+  METHOD holder_upload_releases.
+    given_scope( ).
+    DATA(ls_res) = create_doc( ).
+    cl_abap_unit_assert=>assert_true( run_action( iv_doc_id = ls_res-doc_id iv_action = 'CO' )-ok ).
+    DATA(ls_act) = run_action( iv_doc_id = ls_res-doc_id iv_action = 'NEWVER' ).
+    cl_abap_unit_assert=>assert_true( act = ls_act-ok msg = concat_lines_of( table = ls_act-msgnos sep = `,` ) ).
+    SELECT SINGLE co_by, cur_ver FROM zdh_doc WHERE doc_id = @ls_res-doc_id INTO @DATA(ls_doc).
+    cl_abap_unit_assert=>assert_initial( ls_doc-co_by ).
+    cl_abap_unit_assert=>assert_equals( act = ls_doc-cur_ver exp = 2 ).
+  ENDMETHOD.
+
+  METHOD check_in_releases.
+    given_scope( ).
+    DATA(ls_res) = create_doc( ).
+    cl_abap_unit_assert=>assert_true( run_action( iv_doc_id = ls_res-doc_id iv_action = 'CO' )-ok ).
+    DATA(ls_act) = run_action( iv_doc_id = ls_res-doc_id iv_action = 'CI' ).
+    cl_abap_unit_assert=>assert_true( act = ls_act-ok msg = concat_lines_of( table = ls_act-msgnos sep = `,` ) ).
+    SELECT SINGLE co_by FROM zdh_doc WHERE doc_id = @ls_res-doc_id INTO @DATA(lv_by).
+    cl_abap_unit_assert=>assert_initial( lv_by ).
+    SELECT COUNT(*) FROM zdh_audit WHERE obj_id = @ls_res-doc_id AND action = 'CI' INTO @DATA(lv_audit).
+    cl_abap_unit_assert=>assert_equals( act = lv_audit exp = 1 ).
+  ENDMETHOD.
+
+  METHOD admin_force_check_in_audited.
+    given_scope( ).
+    DATA(ls_res) = create_doc( ).
+    checked_out_by_other( ls_res-doc_id ).
+    DATA(ls_act) = run_action( iv_doc_id = ls_res-doc_id iv_action = 'CI' ).
+    cl_abap_unit_assert=>assert_false( ls_act-ok ).
+    cl_abap_unit_assert=>assert_table_contains( line = `097` table = ls_act-msgnos ).
+    zcl_dh_auth=>set_admin_double( abap_true ).
+    ls_act = run_action( iv_doc_id = ls_res-doc_id iv_action = 'CI' ).
+    zcl_dh_auth=>clear_admin_double( ).
+    cl_abap_unit_assert=>assert_true( act = ls_act-ok msg = concat_lines_of( table = ls_act-msgnos sep = `,` ) ).
+    SELECT COUNT(*) FROM zdh_audit WHERE obj_id = @ls_res-doc_id AND action = 'CO_FORCE' INTO @DATA(lv_audit).
+    cl_abap_unit_assert=>assert_equals( act = lv_audit exp = 1 ).
   ENDMETHOD.
 ENDCLASS.

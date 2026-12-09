@@ -1,5 +1,11 @@
 *"* Belge iş nesnesi işleyicileri (ZR_DH_Document)
 
+"! Etkileşim aşamasından kayda taşınan bilgi: yöneticinin başkasının kilidini bıraktığı belgeler.
+CLASS lcl_buffer DEFINITION FINAL.
+  PUBLIC SECTION.
+    CLASS-DATA gt_forced TYPE SORTED TABLE OF zdh_uuid WITH UNIQUE KEY table_line.
+ENDCLASS.
+
 CLASS lhc_document DEFINITION INHERITING FROM cl_abap_behavior_handler.
   PRIVATE SECTION.
     METHODS get_global_authorizations FOR GLOBAL AUTHORIZATION
@@ -24,6 +30,10 @@ CLASS lhc_document DEFINITION INHERITING FROM cl_abap_behavior_handler.
       IMPORTING keys FOR ACTION Document~restore RESULT result.
     METHODS check_duplicate FOR READ
       IMPORTING keys FOR FUNCTION Document~checkDuplicate RESULT result.
+    METHODS check_out FOR MODIFY
+      IMPORTING keys FOR ACTION Document~checkOut RESULT result.
+    METHODS check_in FOR MODIFY
+      IMPORTING keys FOR ACTION Document~checkIn RESULT result.
 ENDCLASS.
 
 CLASS lhc_document IMPLEMENTATION.
@@ -51,7 +61,7 @@ CLASS lhc_document IMPLEMENTATION.
     ENDIF.
     " İstenen yetkilerin hepsi birlikte hesaplanır (üç sorgu).
     READ ENTITIES OF zr_dh_document IN LOCAL MODE
-      ENTITY Document FIELDS ( Doctype OrgId ) WITH CORRESPONDING #( keys )
+      ENTITY Document FIELDS ( Doctype OrgId CheckedOutBy ) WITH CORRESPONDING #( keys )
       RESULT DATA(lt_docs)
       FAILED failed.
 
@@ -60,6 +70,16 @@ CLASS lhc_document IMPLEMENTATION.
       DATA(lv_change) = lo_auth->can( iv_action = 'CH' iv_doctype = ls_doc-Doctype iv_org_id = ls_doc-OrgId ).
       DATA(lv_delete) = lo_auth->can( iv_action = 'DL' iv_doctype = ls_doc-Doctype iv_org_id = ls_doc-OrgId ).
       DATA(lv_upload) = lo_auth->can( iv_action = 'UP' iv_doctype = ls_doc-Doctype iv_org_id = ls_doc-OrgId ).
+      " Başkasının teslim aldığı belgeye yazılmaz (plan M3 Ruling 7): güncelleme, indeks/klasör/nesne
+      " (bağımlı yetki), yeni sürüm ve çöpe atma kapanır; iletide teslim alan görünür.
+      TRY.
+          zcl_dh_checkout=>check_write( is_doc = VALUE #( co_by = ls_doc-CheckedOutBy ) iv_user = sy-uname ).
+        CATCH zcx_dh INTO DATA(lx_locked).
+          lv_change = abap_false.
+          lv_delete = abap_false.
+          lv_upload = abap_false.
+          APPEND VALUE #( %tky = ls_doc-%tky %msg = lx_locked ) TO reported-document.
+      ENDTRY.
       APPEND VALUE #(
         %tky                     = ls_doc-%tky
         %update                  = COND #( WHEN lv_change = abap_true THEN if_abap_behv=>auth-allowed
@@ -77,7 +97,11 @@ CLASS lhc_document IMPLEMENTATION.
         %action-moveToTrash      = COND #( WHEN lv_delete = abap_true THEN if_abap_behv=>auth-allowed
                                            ELSE if_abap_behv=>auth-unauthorized )
         %action-restore          = COND #( WHEN lv_delete = abap_true THEN if_abap_behv=>auth-allowed
-                                           ELSE if_abap_behv=>auth-unauthorized ) ) TO result.
+                                           ELSE if_abap_behv=>auth-unauthorized )
+        %action-checkOut         = COND #( WHEN lv_change = abap_true THEN if_abap_behv=>auth-allowed
+                                           ELSE if_abap_behv=>auth-unauthorized )
+        " Teslim et kuralları (sahibi ya da yönetici) eylemde denetlenir.
+        %action-checkIn          = if_abap_behv=>auth-allowed ) TO result.
     ENDLOOP.
   ENDMETHOD.
 
@@ -191,13 +215,19 @@ CLASS lhc_document IMPLEMENTATION.
 
   METHOD upload_new_version.
     READ ENTITIES OF zr_dh_document IN LOCAL MODE
-      ENTITY Document FIELDS ( CurVer ) WITH CORRESPONDING #( keys )
+      ENTITY Document FIELDS ( CurVer CheckedOutBy ) WITH CORRESPONDING #( keys )
       RESULT DATA(lt_docs).
 
     LOOP AT keys INTO DATA(ls_key).
       READ TABLE lt_docs INTO DATA(ls_doc) WITH KEY DocId = ls_key-DocId.
       IF sy-subrc <> 0.
         CONTINUE.
+      ENDIF.
+      " Teslim alanın yüklediği sürüm kilidi kaldırır (Teslim et).
+      IF ls_doc-CheckedOutBy = sy-uname.
+        MODIFY ENTITIES OF zr_dh_document IN LOCAL MODE
+          ENTITY Document UPDATE FIELDS ( CheckedOutBy CheckedOutAt )
+          WITH VALUE #( ( %tky = ls_key-%tky CheckedOutBy = space CheckedOutAt = 0 ) ).
       ENDIF.
       DATA(lv_new_ver) = ls_doc-CurVer + 1.
       MODIFY ENTITIES OF zr_dh_document IN LOCAL MODE
@@ -262,6 +292,58 @@ CLASS lhc_document IMPLEMENTATION.
     MODIFY ENTITIES OF zr_dh_document IN LOCAL MODE
       ENTITY Document UPDATE FIELDS ( Status TrashedAt ) WITH lt_update.
 
+    READ ENTITIES OF zr_dh_document IN LOCAL MODE
+      ENTITY Document ALL FIELDS WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_result).
+    result = VALUE #( FOR ls_res IN lt_result ( %tky = ls_res-%tky %param = ls_res ) ).
+  ENDMETHOD.
+
+  METHOD check_out.
+    DATA lv_now TYPE timestampl.
+    GET TIME STAMP FIELD lv_now.
+    READ ENTITIES OF zr_dh_document IN LOCAL MODE
+      ENTITY Document FIELDS ( CheckedOutBy ) WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_docs).
+    LOOP AT lt_docs INTO DATA(ls_doc).
+      TRY.
+          DATA(ls_new) = zcl_dh_checkout=>check_out( is_doc  = VALUE #( co_by = ls_doc-CheckedOutBy )
+                                                     iv_user = sy-uname
+                                                     iv_now  = lv_now ).
+          MODIFY ENTITIES OF zr_dh_document IN LOCAL MODE
+            ENTITY Document UPDATE FIELDS ( CheckedOutBy CheckedOutAt )
+            WITH VALUE #( ( %tky = ls_doc-%tky CheckedOutBy = ls_new-co_by CheckedOutAt = ls_new-co_at ) ).
+        CATCH zcx_dh INTO DATA(lx_error).
+          APPEND VALUE #( %tky = ls_doc-%tky ) TO failed-document.
+          APPEND VALUE #( %tky = ls_doc-%tky %msg = lx_error ) TO reported-document.
+      ENDTRY.
+    ENDLOOP.
+    READ ENTITIES OF zr_dh_document IN LOCAL MODE
+      ENTITY Document ALL FIELDS WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_result).
+    result = VALUE #( FOR ls_res IN lt_result ( %tky = ls_res-%tky %param = ls_res ) ).
+  ENDMETHOD.
+
+  METHOD check_in.
+    READ ENTITIES OF zr_dh_document IN LOCAL MODE
+      ENTITY Document FIELDS ( CheckedOutBy ) WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_docs).
+    DATA(lv_admin) = zcl_dh_auth=>get( )->is_admin( ).
+    LOOP AT lt_docs INTO DATA(ls_doc).
+      TRY.
+          DATA(ls_res_in) = zcl_dh_checkout=>check_in( is_doc      = VALUE #( co_by = ls_doc-CheckedOutBy )
+                                                       iv_user     = sy-uname
+                                                       iv_is_admin = lv_admin ).
+          IF ls_res_in-forced = abap_true.
+            INSERT ls_doc-DocId INTO TABLE lcl_buffer=>gt_forced.
+          ENDIF.
+          MODIFY ENTITIES OF zr_dh_document IN LOCAL MODE
+            ENTITY Document UPDATE FIELDS ( CheckedOutBy CheckedOutAt )
+            WITH VALUE #( ( %tky = ls_doc-%tky CheckedOutBy = space CheckedOutAt = 0 ) ).
+        CATCH zcx_dh INTO DATA(lx_error).
+          APPEND VALUE #( %tky = ls_doc-%tky ) TO failed-document.
+          APPEND VALUE #( %tky = ls_doc-%tky %msg = lx_error ) TO reported-document.
+      ENDTRY.
+    ENDLOOP.
     READ ENTITIES OF zr_dh_document IN LOCAL MODE
       ENTITY Document ALL FIELDS WITH CORRESPONDING #( keys )
       RESULT DATA(lt_result).
@@ -499,6 +581,8 @@ ENDCLASS.
 CLASS lsc_document DEFINITION INHERITING FROM cl_abap_behavior_saver.
   PROTECTED SECTION.
     METHODS save_modified REDEFINITION.
+    METHODS cleanup REDEFINITION.
+    METHODS cleanup_finalize REDEFINITION.
   PRIVATE SECTION.
     METHODS dup_detail
       IMPORTING iv_text          TYPE string
@@ -582,6 +666,13 @@ CLASS lsc_document IMPLEMENTATION.
         zcl_dh_audit=>log( iv_obj_type = 'DOC' iv_obj_id = ls_updated-DocId
                            iv_action   = COND string( WHEN ls_updated-Status = 'T' THEN `TRASH` ELSE `RESTORE` ) ).
       ENDIF.
+      IF ls_updated-%control-CheckedOutBy = if_abap_behv=>mk-on.
+        zcl_dh_audit=>log( iv_obj_type = 'DOC' iv_obj_id = ls_updated-DocId
+                           iv_action   = COND string( WHEN ls_updated-CheckedOutBy IS NOT INITIAL THEN `CO`
+                                                      WHEN line_exists( lcl_buffer=>gt_forced[ table_line = ls_updated-DocId ] )
+                                                      THEN `CO_FORCE`
+                                                      ELSE `CI` ) ).
+      ENDIF.
       " Kullanıcı düzenlemesi (başlık). CurVer/TrashedAt eylemlerin kendi kaydıyla gider.
       IF ls_updated-%control-Title = if_abap_behv=>mk-on.
         zcl_dh_audit=>log( iv_obj_type = 'DOC' iv_obj_id = ls_updated-DocId
@@ -616,6 +707,14 @@ CLASS lsc_document IMPLEMENTATION.
       zcl_dh_audit=>log( iv_obj_type = 'DOC' iv_obj_id = ls_fld_d-DocId
                          iv_action   = 'FOLDER_DEL' iv_detail = |{ ls_fld_d-FolderId }| ).
     ENDLOOP.
+  ENDMETHOD.
+
+  METHOD cleanup.
+    CLEAR lcl_buffer=>gt_forced.
+  ENDMETHOD.
+
+  METHOD cleanup_finalize.
+    CLEAR lcl_buffer=>gt_forced.
   ENDMETHOD.
 
   METHOD dup_detail.
