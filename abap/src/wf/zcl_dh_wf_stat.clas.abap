@@ -40,6 +40,8 @@ CLASS zcl_dh_wf_stat DEFINITION PUBLIC FINAL CREATE PUBLIC.
       IMPORTING iv_now   TYPE timestampl OPTIONAL
                 iv_tzone TYPE tznzone DEFAULT sy-zonlo.
     METHODS kpi RETURNING VALUE(rs) TYPE ty_kpi.
+    "! Hesapta kullanılan an.
+    METHODS now RETURNING VALUE(rv) TYPE timestampl.
     "! Açık görevler adım adına göre; en çok gecikenden.
     METHODS bottleneck RETURNING VALUE(rt) TYPE tt_bottleneck.
     "! Bugün dahil son iv_days gün; tamamlanan = C ile biten.
@@ -47,8 +49,10 @@ CLASS zcl_dh_wf_stat DEFINITION PUBLIC FINAL CREATE PUBLIC.
       IMPORTING iv_days   TYPE i DEFAULT 30
       RETURNING VALUE(rt) TYPE tt_day.
     METHODS flows RETURNING VALUE(rt) TYPE tt_flow.
+    "! Başlangıçtan bitişe (bitmemişse şimdiye) saat.
     METHODS age_hours
       IMPORTING iv_started TYPE timestampl
+                iv_ended   TYPE timestampl OPTIONAL
       RETURNING VALUE(rv)  TYPE ty_hours.
     "! Örneğin açık görevlerinden en kötü SLA durumu (L > R > O); açık görev yoksa boş.
     METHODS inst_state
@@ -204,7 +208,8 @@ CLASS zcl_dh_wf_stat IMPLEMENTATION.
 
   METHOD age_hours.
     IF iv_started IS NOT INITIAL.
-      rv = round( val = hours( iv_from = iv_started iv_to = mv_now ) dec = 1 ).
+      rv = round( val = hours( iv_from = iv_started
+                               iv_to   = COND #( WHEN iv_ended IS INITIAL THEN mv_now ELSE iv_ended ) ) dec = 1 ).
     ENDIF.
   ENDMETHOD.
 
@@ -219,6 +224,10 @@ CLASS zcl_dh_wf_stat IMPLEMENTATION.
         rv = lv_state.
       ENDIF.
     ENDLOOP.
+  ENDMETHOD.
+
+  METHOD now.
+    rv = mv_now.
   ENDMETHOD.
 
   METHOD day_of.

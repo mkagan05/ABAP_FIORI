@@ -19,6 +19,29 @@ CLASS ltd_storage IMPLEMENTATION.
   ENDMETHOD.
 ENDCLASS.
 
+CLASS ltd_wf_notify DEFINITION FINAL FOR TESTING.
+  PUBLIC SECTION.
+    INTERFACES zif_dh_wf_notify.
+ENDCLASS.
+
+CLASS ltd_wf_notify IMPLEMENTATION.
+  METHOD zif_dh_wf_notify~task_opened.
+    RETURN.
+  ENDMETHOD.
+
+  METHOD zif_dh_wf_notify~task_overdue.
+    RETURN.
+  ENDMETHOD.
+
+  METHOD zif_dh_wf_notify~task_reminder.
+    RETURN.
+  ENDMETHOD.
+
+  METHOD zif_dh_wf_notify~step_mail.
+    RETURN.
+  ENDMETHOD.
+ENDCLASS.
+
 "! Belge iş nesnesi: EML ile oluştur/eylem + COMMIT; tablolar ve yetki CDS'leri OSQL dublörü.
 CLASS ltcl_document DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
   PRIVATE SECTION.
@@ -65,6 +88,9 @@ CLASS ltcl_document DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARML
     METHODS version_by_assoc_unauthorized FOR TESTING.
     METHODS wrong_first_ver_no_fails_034 FOR TESTING.
     METHODS dup_reason_and_title_audited FOR TESTING.
+    METHODS auto_start_on_upload FOR TESTING.
+    METHODS auto_start_error_keeps_doc FOR TESTING.
+    METHODS given_auto_flow IMPORTING iv_published TYPE abap_bool.
 ENDCLASS.
 
 CLASS ltcl_document IMPLEMENTATION.
@@ -72,7 +98,9 @@ CLASS ltcl_document IMPLEMENTATION.
     go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #(
       ( 'ZDH_DOC' ) ( 'ZDH_DOC_VER' ) ( 'ZDH_INDEX' ) ( 'ZDH_FOLDER_DOC' ) ( 'ZDH_DOC_OBJ' )
       ( 'ZDH_DTYPE' ) ( 'ZDH_DTFLD' ) ( 'ZDH_VLISTV' ) ( 'ZDH_DUPKEY' ) ( 'ZDH_REPO' ) ( 'ZDH_CONFIG' )
-      ( 'ZDH_FOLDER' ) ( 'ZDH_AUDIT' ) ( 'T000' ) ( 'ZI_DH_USERSCOPE' ) ( 'ZI_DH_DOCVISIBLE' ) ) ).
+      ( 'ZDH_FOLDER' ) ( 'ZDH_AUDIT' ) ( 'T000' ) ( 'ZI_DH_USERSCOPE' ) ( 'ZI_DH_DOCVISIBLE' )
+      ( 'ZDH_WF' ) ( 'ZDH_WF_STEP' ) ( 'ZDH_WF_EDGE' ) ( 'ZDH_WF_INST' ) ( 'ZDH_WF_TASK' ) ( 'ZDH_WF_LOG' )
+      ( 'ZDH_ORG' ) ( 'ZDH_ORG_FLAT' ) ( 'ZDH_USER_ROLE' ) ( 'ZDH_SUBST' ) ) ).
   ENDMETHOD.
 
   METHOD class_teardown.
@@ -113,6 +141,7 @@ CLASS ltcl_document IMPLEMENTATION.
   METHOD teardown.
     ROLLBACK ENTITIES.                                 "#EC CI_ROLLBACK
     zcl_dh_storage_factory=>clear_test_doubles( ).
+    zcl_dh_wf_engine=>set_test_seams( io_notify = VALUE #( ) iv_now = 0 ).
   ENDMETHOD.
 
   METHOD given_scope.
@@ -359,5 +388,50 @@ CLASS ltcl_document IMPLEMENTATION.
     COMMIT ENTITIES.
     SELECT COUNT(*) FROM zdh_audit WHERE obj_id = @ls_res-doc_id AND action = 'UPDATE' INTO @DATA(lv_updates).
     cl_abap_unit_assert=>assert_equals( act = lv_updates exp = 1 ).
+  ENDMETHOD.
+  METHOD given_auto_flow.
+    " INVOICE türü akış T1'e bağlı ve otomatik başlar (M2 Ruling 5): başla → t1 (CHECKER) → bitiş.
+    DATA lt_wf TYPE STANDARD TABLE OF zdh_wf WITH EMPTY KEY.
+    zcl_dh_wf_engine=>set_test_seams( io_notify = NEW ltd_wf_notify( ) iv_now = 0 ).
+    UPDATE zdh_dtype SET wf_id = 'T1', wf_start = 'A' WHERE doctype = 'INVOICE'.
+    IF iv_published = abap_false.
+      RETURN.
+    ENDIF.
+    lt_wf = VALUE #( ( flow_id = 'T1' ver = 1 status = 'P' doctypes = 'INVOICE' owner = 'FLOWOWNER' ) ).
+    DATA(ls_graph) = zcl_dh_wf_graph=>from_json(
+      `{"steps":[{"id":"a","kind":"start"},{"id":"t1","kind":"task","assign":"user","user":"CHECKER"},` &&
+      `{"id":"e","kind":"end"}],"edges":[{"src":"a","tgt":"t1"},{"src":"t1","tgt":"e"}]}` ).
+    LOOP AT ls_graph-steps ASSIGNING FIELD-SYMBOL(<ls_step>).
+      <ls_step>-flow_id = 'T1'.
+      <ls_step>-ver = 1.
+    ENDLOOP.
+    LOOP AT ls_graph-edges ASSIGNING FIELD-SYMBOL(<ls_edge>).
+      <ls_edge>-flow_id = 'T1'.
+      <ls_edge>-ver = 1.
+    ENDLOOP.
+    go_env->insert_test_data( lt_wf ).
+    go_env->insert_test_data( ls_graph-steps ).
+    go_env->insert_test_data( ls_graph-edges ).
+  ENDMETHOD.
+
+  METHOD auto_start_on_upload.
+    given_scope( ).
+    given_auto_flow( abap_true ).
+    DATA(ls_res) = create_doc( ).
+    cl_abap_unit_assert=>assert_true( act = ls_res-ok msg = concat_lines_of( table = ls_res-msgnos sep = `,` ) ).
+    SELECT SINGLE inst_id FROM zdh_wf_inst WHERE doc_id = @ls_res-doc_id AND status = 'R' INTO @DATA(lv_inst).
+    cl_abap_unit_assert=>assert_not_initial( lv_inst ).
+    SELECT SINGLE assignee FROM zdh_wf_task WHERE inst_id = @lv_inst AND status = 'O' INTO @DATA(lv_assignee).
+    cl_abap_unit_assert=>assert_equals( act = lv_assignee exp = 'CHECKER' ).
+  ENDMETHOD.
+
+  METHOD auto_start_error_keeps_doc.
+    " Yayında sürüm yok: belge kaydedilir, akış hatası denetim kaydında kalır.
+    given_scope( ).
+    given_auto_flow( abap_false ).
+    DATA(ls_res) = create_doc( ).
+    cl_abap_unit_assert=>assert_true( act = ls_res-ok msg = concat_lines_of( table = ls_res-msgnos sep = `,` ) ).
+    SELECT COUNT(*) FROM zdh_audit WHERE obj_id = @ls_res-doc_id AND action = 'WF_ERR' INTO @DATA(lv_errors).
+    cl_abap_unit_assert=>assert_equals( act = lv_errors exp = 1 ).
   ENDMETHOD.
 ENDCLASS.

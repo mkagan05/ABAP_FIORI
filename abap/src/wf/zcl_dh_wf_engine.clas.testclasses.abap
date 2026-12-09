@@ -424,6 +424,12 @@ CLASS ltcl_engine IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = ls_new-due_at exp = ls_old-due_at ).
     SELECT SINGLE decision FROM zdh_wf_task WHERE task_id = @ls_old-task_id INTO @DATA(lv_decision).
     cl_abap_unit_assert=>assert_equals( act = lv_decision exp = 'F' ).
+    TRY.
+        zcl_dh_wf_engine=>check_forward( iv_task = ls_new-task_id iv_to = 'NEWUSER' iv_user = 'NEWUSER' ).
+        cl_abap_unit_assert=>fail( 'kendine devir kabul edildi' ).
+      CATCH zcx_dh INTO DATA(lx).
+        cl_abap_unit_assert=>assert_equals( act = msgno( lx ) exp = '011' ).
+    ENDTRY.
   ENDMETHOD.
 
   METHOD second_start_fails_089.

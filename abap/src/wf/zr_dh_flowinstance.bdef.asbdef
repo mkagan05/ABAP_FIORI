@@ -1,0 +1,13 @@
+managed implementation in class zbp_r_dh_flowinstance unique;
+strict ( 2 );
+
+// Örnek: hatırlat ve devret (yönetici ya da akış sahibi), belgeden elle başlatma (Ruling 5).
+define behavior for ZR_DH_FlowInstance alias FlowInstance
+with unmanaged save
+lock master unmanaged
+authorization master ( global, instance )
+{
+  action remind result [1] $self;
+  action reassign parameter ZA_DH_WfUser result [1] $self;
+  static action startFlow parameter ZA_DH_WfStart;
+}

@@ -72,6 +72,8 @@ CLASS ltcl_design IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = ls_wf-doctypes exp = 'ZLG_CTR' ).
     SELECT SINGLE name FROM zdh_wft WHERE flow_id = 'NEW1' AND lang = 'tr' INTO @DATA(lv_name).
     cl_abap_unit_assert=>assert_equals( act = lv_name exp = 'Sözleşme onayı' ).
+    SELECT SINGLE name FROM zdh_wft WHERE flow_id = 'NEW1' AND lang = 'en' INTO @DATA(lv_en).
+    cl_abap_unit_assert=>assert_equals( act = lv_en exp = 'Sözleşme onayı' msg = 'İngilizce yedek ad' ).
     cl_abap_unit_assert=>assert_equals( act = step_count( iv_flow = 'NEW1' iv_ver = 1 ) exp = 2 ).
   ENDMETHOD.
 

@@ -43,6 +43,13 @@ CLASS zcl_dh_wf_engine DEFINITION PUBLIC FINAL CREATE PRIVATE.
                 iv_user       TYPE syuname DEFAULT sy-uname
       RETURNING VALUE(rs)     TYPE zdh_wf_task
       RAISING   zcx_dh.
+    "! forward'ın denetimleri, yazmadan. Hatalar: 073, 074, 011 alıcı boş ya da kendisi.
+    CLASS-METHODS check_forward
+      IMPORTING iv_task   TYPE zdh_uuid
+                iv_to     TYPE syuname
+                iv_user   TYPE syuname DEFAULT sy-uname
+      RETURNING VALUE(rs) TYPE zdh_wf_task
+      RAISING   zcx_dh.
     "! Görev kararı. Hatalar: 073 görev kapalı, 074 size atanmadı, 072 red/iade açıklamasız.
     CLASS-METHODS decide
       IMPORTING iv_task     TYPE zdh_uuid
@@ -246,8 +253,15 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
     lo_engine->complete_step( is_task = ls_task iv_decision = iv_decision iv_actor = iv_user ).
   ENDMETHOD.
 
+  METHOD check_forward.
+    rs = open_task( iv_task = iv_task iv_user = iv_user ).
+    IF iv_to IS INITIAL OR iv_to = rs-assignee.
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '011' iv_v1 = 'ToUser' iv_v2 = iv_to ).
+    ENDIF.
+  ENDMETHOD.
+
   METHOD forward.
-    DATA(ls_old) = open_task( iv_task = iv_task iv_user = iv_user ).
+    DATA(ls_old) = check_forward( iv_task = iv_task iv_to = iv_to iv_user = iv_user ).
     DATA(lo_engine) = for_inst( ls_old-inst_id ).
     DATA(ls_new) = ls_old.
     ls_old-status = 'D'.

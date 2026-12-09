@@ -112,6 +112,8 @@ CLASS ltcl_stat IMPLEMENTATION.
   METHOD age_and_state_of_instance.
     " Örneğin yaşı başlangıçtan bu yana saat; SLA durumu açık görevlerin en kötüsü.
     cl_abap_unit_assert=>assert_equals( act = mo_stat->age_hours( CONV #( '20261209080000' ) ) exp = '4.0' ).
+    cl_abap_unit_assert=>assert_equals( act = mo_stat->age_hours( iv_started = CONV #( '20261208080000' )
+                                                                  iv_ended   = CONV #( '20261208200000' ) ) exp = '12.0' ).
     cl_abap_unit_assert=>assert_equals( act = mo_stat->inst_state( c_i1 ) exp = zcl_dh_wf_sla=>gc_state-late ).
     cl_abap_unit_assert=>assert_initial( mo_stat->inst_state( c_i2 ) ).
   ENDMETHOD.

@@ -1,0 +1,182 @@
+CLASS ltcl_null_notify DEFINITION FINAL FOR TESTING.
+  PUBLIC SECTION.
+    INTERFACES zif_dh_wf_notify.
+ENDCLASS.
+
+CLASS ltcl_null_notify IMPLEMENTATION.
+  METHOD zif_dh_wf_notify~task_opened.
+    RETURN.
+  ENDMETHOD.
+
+  METHOD zif_dh_wf_notify~task_overdue.
+    RETURN.
+  ENDMETHOD.
+
+  METHOD zif_dh_wf_notify~task_reminder.
+    RETURN.
+  ENDMETHOD.
+
+  METHOD zif_dh_wf_notify~step_mail.
+    RETURN.
+  ENDMETHOD.
+ENDCLASS.
+
+CLASS ltcl_instance DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
+  PRIVATE SECTION.
+    CONSTANTS c_doc TYPE zdh_uuid VALUE '000000000000000000000000000000D1'.
+    CLASS-DATA go_env TYPE REF TO if_osql_test_environment.
+    CLASS-METHODS class_setup.
+    CLASS-METHODS class_teardown.
+    METHODS setup.
+    METHODS teardown.
+    METHODS put_flow IMPORTING iv_owner TYPE syuname.
+    METHODS visible.
+    METHODS start_rap RETURNING VALUE(rv_inst) TYPE zdh_uuid RAISING zcx_dh.
+    METHODS commit_ok RETURNING VALUE(rv_ok) TYPE abap_bool.
+    METHODS start_flow_static_action FOR TESTING.
+    METHODS start_flow_invisible_doc_040 FOR TESTING.
+    METHODS start_flow_twice_fails_089 FOR TESTING RAISING zcx_dh.
+    METHODS remind_by_flow_owner FOR TESTING RAISING zcx_dh.
+    METHODS reassign_needs_owner_or_admin FOR TESTING RAISING zcx_dh.
+    METHODS reassign_by_admin FOR TESTING RAISING zcx_dh.
+ENDCLASS.
+
+CLASS ltcl_instance IMPLEMENTATION.
+  METHOD class_setup.
+    go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #(
+      ( 'ZDH_DOC' ) ( 'ZDH_INDEX' ) ( 'ZDH_ORG' ) ( 'ZDH_ORG_FLAT' ) ( 'ZDH_USER_ROLE' ) ( 'ZDH_SUBST' )
+      ( 'ZDH_WF' ) ( 'ZDH_WF_STEP' ) ( 'ZDH_WF_EDGE' ) ( 'ZDH_WF_INST' ) ( 'ZDH_WF_TASK' ) ( 'ZDH_WF_LOG' )
+      ( 'ZDH_AUDIT' ) ( 'ZI_DH_DOCVISIBLE' ) ( 'ZR_DH_FLOWINSTANCE' ) ) ).
+  ENDMETHOD.
+
+  METHOD class_teardown.
+    go_env->destroy( ).
+  ENDMETHOD.
+
+  METHOD setup.
+    DATA lt_doc TYPE STANDARD TABLE OF zdh_doc WITH EMPTY KEY.
+    go_env->clear_doubles( ).
+    zcl_dh_wf_engine=>set_test_seams( io_notify = NEW ltcl_null_notify( ) iv_now = 0 ).
+    zcl_dh_auth=>set_admin_double( abap_false ).
+    lt_doc = VALUE #( ( doc_id = c_doc doctype = 'ZFI_INV' title = 'Fatura' ) ).
+    go_env->insert_test_data( lt_doc ).
+  ENDMETHOD.
+
+  METHOD teardown.
+    ROLLBACK ENTITIES.                                 "#EC CI_ROLLBACK
+    zcl_dh_wf_engine=>set_test_seams( io_notify = VALUE #( ) iv_now = 0 ).
+    zcl_dh_auth=>clear_admin_double( ).
+  ENDMETHOD.
+
+  METHOD put_flow.
+    " başla → t1 (CHECKER) → bitiş
+    DATA lt_wf TYPE STANDARD TABLE OF zdh_wf WITH EMPTY KEY.
+    lt_wf = VALUE #( ( flow_id = 'T1' ver = 1 status = 'P' owner = iv_owner ) ).
+    DATA(ls_graph) = zcl_dh_wf_graph=>from_json(
+      `{"steps":[{"id":"a","kind":"start"},{"id":"t1","kind":"task","assign":"user","user":"CHECKER"},` &&
+      `{"id":"e","kind":"end"}],"edges":[{"src":"a","tgt":"t1"},{"src":"t1","tgt":"e"}]}` ).
+    LOOP AT ls_graph-steps ASSIGNING FIELD-SYMBOL(<ls_step>).
+      <ls_step>-flow_id = 'T1'.
+      <ls_step>-ver = 1.
+    ENDLOOP.
+    LOOP AT ls_graph-edges ASSIGNING FIELD-SYMBOL(<ls_edge>).
+      <ls_edge>-flow_id = 'T1'.
+      <ls_edge>-ver = 1.
+    ENDLOOP.
+    go_env->insert_test_data( lt_wf ).
+    go_env->insert_test_data( ls_graph-steps ).
+    go_env->insert_test_data( ls_graph-edges ).
+  ENDMETHOD.
+
+  METHOD visible.
+    DATA lt_vis TYPE STANDARD TABLE OF zi_dh_docvisible WITH EMPTY KEY.
+    lt_vis = VALUE #( ( docid = c_doc uname = sy-uname ) ).
+    go_env->insert_test_data( lt_vis ).
+  ENDMETHOD.
+
+  METHOD start_rap.
+    " Örnek motorla açılır; RAP'in gördüğü satır ZR_DH_FLOWINSTANCE ikizine yazılır.
+    DATA lt_rap TYPE STANDARD TABLE OF zr_dh_flowinstance WITH EMPTY KEY.
+    rv_inst = zcl_dh_wf_engine=>start( iv_doc = c_doc iv_flow = 'T1' iv_user = 'UPLOADER' ).
+    lt_rap = VALUE #( ( instid = rv_inst flowid = 'T1' ver = 1 docid = c_doc status = 'R' ) ).
+    go_env->insert_test_data( lt_rap ).
+  ENDMETHOD.
+
+  METHOD commit_ok.
+    COMMIT ENTITIES RESPONSE OF zr_dh_flowinstance FAILED DATA(ls_failed).
+    rv_ok = xsdbool( ls_failed IS INITIAL ).
+    IF rv_ok = abap_false.
+      ROLLBACK ENTITIES.                               "#EC CI_ROLLBACK
+    ENDIF.
+  ENDMETHOD.
+
+  METHOD start_flow_static_action.
+    put_flow( 'FLOWOWNER' ).
+    visible( ).
+    MODIFY ENTITIES OF zr_dh_flowinstance ENTITY FlowInstance
+      EXECUTE startFlow FROM VALUE #( ( %cid = 'S' %param = VALUE #( DocId = c_doc FlowId = 'T1' ) ) )
+      FAILED DATA(ls_failed).
+    cl_abap_unit_assert=>assert_initial( ls_failed ).
+    SELECT COUNT(*) FROM zdh_wf_inst INTO @DATA(lv_before).
+    cl_abap_unit_assert=>assert_equals( act = lv_before exp = 0 msg = 'eylem yazmaz (Ruling 3)' ).
+    cl_abap_unit_assert=>assert_true( commit_ok( ) ).
+    SELECT SINGLE status FROM zdh_wf_inst WHERE doc_id = @c_doc INTO @DATA(lv_status).
+    cl_abap_unit_assert=>assert_equals( act = lv_status exp = 'R' ).
+  ENDMETHOD.
+
+  METHOD start_flow_invisible_doc_040.
+    put_flow( 'FLOWOWNER' ).
+    MODIFY ENTITIES OF zr_dh_flowinstance ENTITY FlowInstance
+      EXECUTE startFlow FROM VALUE #( ( %cid = 'S' %param = VALUE #( DocId = c_doc FlowId = 'T1' ) ) )
+      FAILED DATA(ls_failed) REPORTED DATA(ls_reported).
+    cl_abap_unit_assert=>assert_not_initial( ls_failed-flowinstance ).
+    cl_abap_unit_assert=>assert_equals( act = ls_reported-flowinstance[ 1 ]-%msg->if_t100_message~t100key-msgno
+                                        exp = '040' ).
+  ENDMETHOD.
+
+  METHOD start_flow_twice_fails_089.
+    put_flow( 'FLOWOWNER' ).
+    visible( ).
+    start_rap( ).
+    MODIFY ENTITIES OF zr_dh_flowinstance ENTITY FlowInstance
+      EXECUTE startFlow FROM VALUE #( ( %cid = 'S' %param = VALUE #( DocId = c_doc FlowId = 'T1' ) ) )
+      FAILED DATA(ls_failed) REPORTED DATA(ls_reported).
+    cl_abap_unit_assert=>assert_not_initial( ls_failed-flowinstance ).
+    cl_abap_unit_assert=>assert_equals( act = ls_reported-flowinstance[ 1 ]-%msg->if_t100_message~t100key-msgno
+                                        exp = '089' ).
+  ENDMETHOD.
+
+  METHOD remind_by_flow_owner.
+    put_flow( sy-uname ).
+    DATA(lv_inst) = start_rap( ).
+    MODIFY ENTITIES OF zr_dh_flowinstance ENTITY FlowInstance
+      EXECUTE remind FROM VALUE #( ( InstId = lv_inst ) )
+      FAILED DATA(ls_failed).
+    cl_abap_unit_assert=>assert_initial( ls_failed ).
+    cl_abap_unit_assert=>assert_true( commit_ok( ) ).
+    SELECT COUNT(*) FROM zdh_wf_log WHERE inst_id = @lv_inst AND event = 'REMIND' INTO @DATA(lv_count).
+    cl_abap_unit_assert=>assert_equals( act = lv_count exp = 1 ).
+  ENDMETHOD.
+
+  METHOD reassign_needs_owner_or_admin.
+    put_flow( 'FLOWOWNER' ).
+    DATA(lv_inst) = start_rap( ).
+    MODIFY ENTITIES OF zr_dh_flowinstance ENTITY FlowInstance
+      EXECUTE reassign FROM VALUE #( ( InstId = lv_inst %param = VALUE #( ToUser = 'OTHER' ) ) )
+      FAILED DATA(ls_failed).
+    cl_abap_unit_assert=>assert_not_initial( ls_failed-flowinstance ).
+  ENDMETHOD.
+
+  METHOD reassign_by_admin.
+    zcl_dh_auth=>set_admin_double( abap_true ).
+    put_flow( 'FLOWOWNER' ).
+    DATA(lv_inst) = start_rap( ).
+    MODIFY ENTITIES OF zr_dh_flowinstance ENTITY FlowInstance
+      EXECUTE reassign FROM VALUE #( ( InstId = lv_inst %param = VALUE #( ToUser = 'OTHER' ) ) )
+      FAILED DATA(ls_failed).
+    cl_abap_unit_assert=>assert_initial( ls_failed ).
+    cl_abap_unit_assert=>assert_true( commit_ok( ) ).
+    SELECT SINGLE assignee FROM zdh_wf_task WHERE inst_id = @lv_inst AND status = 'O' INTO @DATA(lv_to).
+    cl_abap_unit_assert=>assert_equals( act = lv_to exp = 'OTHER' ).
+  ENDMETHOD.
+ENDCLASS.

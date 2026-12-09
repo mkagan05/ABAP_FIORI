@@ -180,6 +180,14 @@ CLASS zcl_dh_wf_design IMPLEMENTATION.
                                    lang    = zcl_dh_language=>get_user_language( iv_uname = iv_user )
                                    name    = iv_name ).
     MODIFY zdh_wft FROM @ls_text.
+    " Başka dildeki kullanıcıya kimlik yerine ad görünsün: İngilizce ad yoksa aynısı yazılır.
+    IF ls_text-lang <> 'en'.
+      SELECT SINGLE @abap_true FROM zdh_wft WHERE flow_id = @iv_flow AND lang = 'en' INTO @DATA(lv_en).
+      IF lv_en = abap_false.
+        ls_text-lang = 'en'.
+        INSERT zdh_wft FROM @ls_text.
+      ENDIF.
+    ENDIF.
   ENDMETHOD.
 
   METHOD must_exist.

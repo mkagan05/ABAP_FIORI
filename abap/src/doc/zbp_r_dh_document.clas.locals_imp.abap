@@ -553,6 +553,30 @@ CLASS lsc_document IMPLEMENTATION.
                          iv_detail   = dup_detail( iv_text = `` iv_reason = lv_reason ) ).
     ENDLOOP.
 
+    " Belge türünün akışı otomatik başlıyorsa (WF_START = A) motor çağrılır (M2 Ruling 5). Belge ve
+    " indeks satırları bu LUW'da yazıldığından motor değerleri tablodan değil buradan alır.
+    LOOP AT create-document INTO DATA(ls_flow_doc).
+      TRY.
+          zcl_dh_wf_engine=>auto_start(
+            is_doc   = VALUE #( doc_id     = ls_flow_doc-DocId
+                                doctype    = ls_flow_doc-Doctype
+                                title      = ls_flow_doc-Title
+                                org_id     = ls_flow_doc-OrgId
+                                conf_level = ls_flow_doc-ConfLevel
+                                status     = ls_flow_doc-Status )
+            it_index = VALUE #( FOR i IN create-indexvalue WHERE ( DocId = ls_flow_doc-DocId )
+                                ( doc_id    = i-DocId
+                                  fieldname = i-Fieldname
+                                  value_c   = i-ValueC
+                                  value_n   = i-ValueN
+                                  value_d   = i-ValueD ) ) ).
+        CATCH zcx_dh INTO DATA(lx_flow).
+          " Akış başlatılamadı (yayında sürüm yok, tür bağlı değil): belge yine kaydedilir, iz kalır.
+          zcl_dh_audit=>log( iv_obj_type = 'DOC' iv_obj_id = ls_flow_doc-DocId
+                             iv_action   = 'WF_ERR' iv_detail = lx_flow->get_text( ) ).
+      ENDTRY.
+    ENDLOOP.
+
     LOOP AT update-document INTO DATA(ls_updated).
       IF ls_updated-%control-Status = if_abap_behv=>mk-on.
         zcl_dh_audit=>log( iv_obj_type = 'DOC' iv_obj_id = ls_updated-DocId

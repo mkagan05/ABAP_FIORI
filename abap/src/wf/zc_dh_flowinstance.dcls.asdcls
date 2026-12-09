@@ -1,0 +1,6 @@
+@EndUserText.label: 'DocHub flow instance access'
+@MappingRole: true
+define role ZC_DH_FLOWINSTANCE {
+  grant select on ZC_DH_FlowInstance
+    where _Visible.Uname = aspect user;
+}

@@ -95,3 +95,122 @@ OBJECTS += [(W, clas_xml("ZCL_DH_WF_NOTIFY", "DocHub flow notification mails", t
 OBJECTS += [(W, prog_xml("ZDH_WF_JOB", "DocHub flow SLA escalation (hourly)", [("P_TEST", "Test run (rolled back)")]))]
 OBJECTS += [(W, clas_xml("ZCL_DH_WF_DESIGN", "DocHub flow design operations", tests=True))]
 OBJECTS += [(W, clas_xml("ZCL_DH_WF_STAT", "DocHub flow statistics", tests=True))]
+
+# ---------------------------------------------------------------- RAP (plan M2 Task 8); kaynaklar elle yazılı
+from abapgit_gen import ddls_xml, dcls_xml, bdef_xml, raw, _aff_meta  # noqa: E402
+OBJECTS += [
+    (W, ddls_xml("ZI_DH_WfFlowText", "DocHub flow name")),
+    (W, ddls_xml("ZI_DH_TaskVisible", "DocHub tasks visible to a user")),
+    (W, ddls_xml("ZI_DH_WfInstCurrent", "DocHub open step of a flow instance")),
+    (W, ddls_xml("ZR_DH_Flow", "DocHub flow definition")),
+    (W, ddls_xml("ZC_DH_Flow", "DocHub flow definition", "P")),
+    (W, ddls_xml("ZR_DH_Task", "DocHub flow task")),
+    (W, ddls_xml("ZC_DH_Task", "DocHub flow task", "P")),
+    (W, ddls_xml("ZR_DH_FlowInstance", "DocHub flow instance")),
+    (W, ddls_xml("ZC_DH_FlowInstance", "DocHub flow instance", "P")),
+    (W, ddls_xml("ZC_DH_WfLog", "DocHub flow instance history")),
+    (W, ddls_xml("ZC_DH_FlowKpi", "DocHub flow monitor KPIs", "Q")),
+    (W, ddls_xml("ZC_DH_FlowBottleneck", "DocHub flow bottleneck by step", "Q")),
+    (W, ddls_xml("ZC_DH_FlowDaily", "DocHub flows started and completed", "Q")),
+    (W, ddls_xml("ZA_DH_WfIssue", "DocHub flow validation issue", "A")),
+    (W, ddls_xml("ZA_DH_WfDecide", "DocHub task decision", "A")),
+    (W, ddls_xml("ZA_DH_WfUser", "DocHub target user", "A")),
+    (W, ddls_xml("ZA_DH_WfGraph", "DocHub flow graph (JSON)", "A")),
+    (W, ddls_xml("ZA_DH_WfCopy", "DocHub flow copy", "A")),
+    (W, ddls_xml("ZA_DH_WfStart", "DocHub flow start", "A")),
+    (W, dcls_xml("ZC_DH_Task", "DocHub flow task access")),
+    (W, dcls_xml("ZC_DH_FlowInstance", "DocHub flow instance access")),
+    (W, dcls_xml("ZC_DH_WfLog", "DocHub flow history access")),
+    (W, bdef_xml("ZR_DH_Flow", "DocHub flow definition")),
+    (W, bdef_xml("ZC_DH_Flow", "DocHub flow definition projection")),
+    (W, bdef_xml("ZR_DH_Task", "DocHub flow task")),
+    (W, bdef_xml("ZC_DH_Task", "DocHub flow task projection")),
+    (W, bdef_xml("ZR_DH_FlowInstance", "DocHub flow instance")),
+    (W, bdef_xml("ZC_DH_FlowInstance", "DocHub flow instance projection")),
+    (W, clas_xml("ZBP_R_DH_FLOW", "DocHub flow definition behavior", tests=True)),
+    (W, clas_xml("ZBP_R_DH_TASK", "DocHub flow task behavior", tests=True)),
+    (W, clas_xml("ZBP_R_DH_FLOWINSTANCE", "DocHub flow instance behavior", tests=True)),
+    (W, clas_xml("ZCL_DH_WF_CALC", "DocHub flow virtual elements")),
+    (W, clas_xml("ZCL_DH_Q_WF", "DocHub flow monitor query")),
+]
+
+# ---------------------------------------------------------------- Vekâlet (kendi satırı)
+from rap.gen import Ent, Bo, build  # noqa: E402
+
+_SUBST_DEFS = """    METHODS validate_owner FOR VALIDATE ON SAVE
+      IMPORTING keys FOR Subst~validateOwner.
+    METHODS validate_subst FOR VALIDATE ON SAVE
+      IMPORTING keys FOR Subst~validateSubst.
+    METHODS get_instance_authorizations FOR INSTANCE AUTHORIZATION
+      IMPORTING keys REQUEST requested_authorizations FOR Subst RESULT result."""
+_SUBST_IMPLS = """
+  METHOD validate_owner.
+    " Kullanıcı yalnız kendi vekâletini yazar.
+    READ ENTITIES OF zr_dh_subst IN LOCAL MODE
+      ENTITY Subst FIELDS ( Uname ) WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_rows).
+    LOOP AT lt_rows INTO DATA(ls_row) WHERE Uname <> sy-uname.
+      APPEND VALUE #( %tky = ls_row-%tky ) TO failed-subst.
+      APPEND VALUE #( %tky = ls_row-%tky %msg = zcx_dh=>create( iv_msgno = '040' ) ) TO reported-subst.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD validate_subst.
+    " Vekil kendisi olamaz (090); bitiş başlangıçtan önce olamaz.
+    READ ENTITIES OF zr_dh_subst IN LOCAL MODE
+      ENTITY Subst FIELDS ( Uname Subst DateFrom DateTo ) WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_rows).
+    LOOP AT lt_rows INTO DATA(ls_row).
+      IF ls_row-Subst IS INITIAL OR ls_row-Subst = ls_row-Uname.
+        APPEND VALUE #( %tky = ls_row-%tky ) TO failed-subst.
+        APPEND VALUE #( %tky = ls_row-%tky %msg = zcx_dh=>create( iv_msgno = '090' ) ) TO reported-subst.
+      ELSEIF ls_row-DateTo < ls_row-DateFrom.
+        APPEND VALUE #( %tky = ls_row-%tky ) TO failed-subst.
+        APPEND VALUE #( %tky = ls_row-%tky
+                        %msg = zcx_dh=>create( iv_msgno = '011' iv_v1 = 'DateTo' iv_v2 = ls_row-DateTo ) )
+               TO reported-subst.
+      ENDIF.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD get_instance_authorizations.
+    READ ENTITIES OF zr_dh_subst IN LOCAL MODE
+      ENTITY Subst FIELDS ( Uname ) WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_rows) FAILED failed.
+    LOOP AT lt_rows INTO DATA(ls_row).
+      DATA(lv_auth) = COND abp_behv_auth( WHEN ls_row-Uname = sy-uname THEN if_abap_behv=>auth-allowed
+                                          ELSE if_abap_behv=>auth-unauthorized ).
+      APPEND VALUE #( %tky    = ls_row-%tky
+                      %update = COND #( WHEN requested_authorizations-%update = if_abap_behv=>mk-on THEN lv_auth )
+                      %delete = COND #( WHEN requested_authorizations-%delete = if_abap_behv=>mk-on THEN lv_auth ) )
+             TO result.
+      IF lv_auth = if_abap_behv=>auth-unauthorized.
+        APPEND VALUE #( %tky = ls_row-%tky %msg = zcx_dh=>create( iv_msgno = '040' ) ) TO reported-subst.
+      ENDIF.
+    ENDLOOP.
+  ENDMETHOD.
+"""
+SUBST = Bo(
+    folder=W, pool="ZBP_R_DH_SUBST", auth="self", audit=False, instance_auth=True,
+    dcl="Uname = aspect user",
+    root=Ent("Subst", "Subst", "zdh_subst",
+             [("uname", "Uname"), ("date_from", "DateFrom"), ("subst", "Subst"), ("date_to", "DateTo")],
+             ["uname", "date_from"], "Substitution", title="Subst",
+             extra_bdef="  validation validateOwner on save { create; update; }\n"
+                        "  validation validateSubst on save { create; update; field Subst, DateFrom, DateTo; }"),
+    children=[], handler_defs=_SUBST_DEFS, handler_impls=_SUBST_IMPLS)
+OBJECTS += build(SUBST)
+
+# ---------------------------------------------------------------- Servis ZUI_DH_WF (bağlama ZUI_DH_WF_O4: docs/kurulum.md)
+WF_EXPOSE = [
+    ("ZC_DH_Flow", "Flow"), ("ZC_DH_Task", "Task"), ("ZC_DH_FlowInstance", "FlowInstance"),
+    ("ZC_DH_WfLog", "WfLog"), ("ZC_DH_Subst", "Subst"), ("ZC_DH_FlowKpi", "FlowKpi"),
+    ("ZC_DH_FlowBottleneck", "FlowBottleneck"), ("ZC_DH_FlowDaily", "FlowDaily"),
+    ("ZI_DH_DocTypeText", "DocTypeName"), ("ZI_DH_RoleText", "RoleName"),
+]
+OBJECTS += [
+    (W, ("zui_dh_wf.srvd.xml", _wrap("LCL_OBJECT_SRVD", _aff_meta("SRVD", "ZUI_DH_WF", "SRVD/SRV",
+                                                                  "DocHub workflow service")))),
+    (W, raw("zui_dh_wf.srvd.srvdsrv", "@EndUserText.label: 'DocHub workflow service'\ndefine service ZUI_DH_WF {\n"
+            + "\n".join(f"  expose {v:<22} as {n};" for v, n in WF_EXPOSE) + "\n}\n")),
+]
