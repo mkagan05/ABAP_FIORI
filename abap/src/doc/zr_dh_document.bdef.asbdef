@@ -12,7 +12,7 @@ etag master LocalLastChanged
   update;
 
   field ( numbering : managed, readonly ) DocId;
-  field ( readonly ) TitleSearch, Status, CurVer, TrashedAt, CheckedOutBy, CheckedOutAt, CheckedOutByMe, CreatedBy, CreatedAt, ChangedBy, ChangedAt,
+  field ( readonly ) TitleSearch, Status, CurVer, TrashedAt, CheckedOutBy, CheckedOutAt, CheckedOutByMe, FinalLock, CreatedBy, CreatedAt, ChangedBy, ChangedAt,
                      LocalLastChanged, LastChanged;
   field ( mandatory : create, readonly : update ) Doctype;
   field ( mandatory ) Title;
@@ -51,6 +51,7 @@ etag master LocalLastChanged
       TrashedAt        = trashed_at;
       CheckedOutBy     = co_by;
       CheckedOutAt     = co_at;
+      FinalLock        = final_lock;
       CreatedBy        = created_by;
       CreatedAt        = created_at;
       ChangedBy        = changed_by;
@@ -68,7 +69,7 @@ etag dependent by _Document
 {
   internal update;
 
-  field ( readonly ) DocId, Sha256, FileSize, RepoId, StorageId, UploadedBy, UploadedAt;
+  field ( readonly ) DocId, Sha256, FileSize, RepoId, StorageId, UploadedBy, UploadedAt, VerLabel, IsInterim, IsLocked;
   field ( mandatory : create, readonly : update ) VerNo;
   field ( mandatory : create ) FileName;
 

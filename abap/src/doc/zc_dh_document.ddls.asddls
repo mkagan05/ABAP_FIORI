@@ -24,6 +24,7 @@ define root view entity ZC_DH_Document
       _CoUser.Name      as CheckedOutByName,
       CheckedOutAt,
       CheckedOutByMe,
+      FinalLock,
       CreatedBy,
       CreatedAt,
       ChangedBy,
@@ -34,6 +35,7 @@ define root view entity ZC_DH_Document
       _Folders  : redirected to composition child ZC_DH_DocFolder,
       _Objects  : redirected to composition child ZC_DH_DocObject,
       _Visible,
+      _Editor,
       _DocTypeText,
       _OrgText
 }

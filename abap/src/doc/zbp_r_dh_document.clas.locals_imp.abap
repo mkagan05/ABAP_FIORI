@@ -61,7 +61,7 @@ CLASS lhc_document IMPLEMENTATION.
     ENDIF.
     " İstenen yetkilerin hepsi birlikte hesaplanır (üç sorgu).
     READ ENTITIES OF zr_dh_document IN LOCAL MODE
-      ENTITY Document FIELDS ( Doctype OrgId CheckedOutBy ) WITH CORRESPONDING #( keys )
+      ENTITY Document FIELDS ( Doctype OrgId CheckedOutBy FinalLock ) WITH CORRESPONDING #( keys )
       RESULT DATA(lt_docs)
       FAILED failed.
 
@@ -81,6 +81,13 @@ CLASS lhc_document IMPLEMENTATION.
           lv_upload = abap_false.
           APPEND VALUE #( %tky = ls_doc-%tky %msg = lx_locked ) TO reported-document.
       ENDTRY.
+      " Nihai sürümü alınmış belge kilitlidir (plan M4 Ruling 7): değiştirme, indeks, teslim alma
+      " ve yeni sürüm 129; çöpe atma kapsamla açık kalır.
+      IF ls_doc-FinalLock = abap_true.
+        lv_change = abap_false.
+        lv_upload = abap_false.
+        APPEND VALUE #( %tky = ls_doc-%tky %msg = zcx_dh=>create( iv_msgno = '129' ) ) TO reported-document.
+      ENDIF.
       APPEND VALUE #(
         %tky                     = ls_doc-%tky
         %update                  = COND #( WHEN lv_change = abap_true THEN if_abap_behv=>auth-allowed
@@ -609,7 +616,22 @@ CLASS lsc_document IMPLEMENTATION.
                                         content     = ls_version-Content
                                         dup_reason  = ls_version-DupReason
                                         uploaded_by = ls_version-UploadedBy
-                                        uploaded_at = ls_version-UploadedAt ).
+                                        uploaded_at = ls_version-UploadedAt
+                                        ver_label   = ls_version-VerLabel
+                                        is_interim  = ls_version-IsInterim
+                                        is_locked   = ls_version-IsLocked
+                                        note        = ls_version-Note ).
+      " Etiket (plan M4 Ruling 7): ilk sürüm v1.0; sonrakiler akışa göre ana ya da ara sürüm.
+      " Etiketi önceden belirlenmiş sürüm (OnlyOffice kaydı, değişiklik kararı) olduğu gibi yazılır.
+      IF ls_row-ver_label IS INITIAL.
+        IF line_exists( create-document[ DocId = ls_version-DocId ] ).
+          ls_row-ver_label = 'v1.0'.
+        ELSE.
+          DATA(ls_label) = zcl_dh_version=>next_label( ls_version-DocId ).
+          ls_row-ver_label  = ls_label-label.
+          ls_row-is_interim = ls_label-interim.
+        ENDIF.
+      ENDIF.
       TRY.
           ls_row-storage_id = zcl_dh_storage_factory=>get( ls_version-RepoId )->create(
                                 iv_content   = ls_version-Content

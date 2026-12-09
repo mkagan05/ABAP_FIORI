@@ -9,5 +9,6 @@ OBJECTS = [
     (D, ddls_xml("ZI_DH_FolderUserAgg", "DocHub folder rules per user aggregated")),
     (D, ddls_xml("ZI_DH_FolderBlocked", "DocHub folders blocked for a user")),
     (D, ddls_xml("ZI_DH_DocVisible", "DocHub documents visible to a user")),
+    (D, ddls_xml("ZI_DH_DocEditor", "DocHub documents a user may change")),
     (C, clas_xml("ZCL_DH_AUTH", "DocHub authorization", tests=True)),
 ]

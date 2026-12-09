@@ -38,4 +38,5 @@ OBJECTS = [
         ("VALUE_S", "CHAR(255)", False)],
         indexes=[("SRC", ["CLIENT", "FIELDNAME", "VALUE_S"])])),
     (D, clas_xml("ZCL_DH_DUPLICATE", "DocHub duplicate detection", tests=True)),
+    (D, clas_xml("ZCL_DH_VERSION", "DocHub version labels", tests=True)),
 ]

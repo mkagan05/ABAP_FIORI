@@ -100,6 +100,10 @@ CLASS ltcl_document DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARML
     METHODS holder_upload_releases FOR TESTING.
     METHODS check_in_releases FOR TESTING.
     METHODS admin_force_check_in_audited FOR TESTING.
+    " Sürüm etiketi ve nihai kilit (plan M4 Ruling 7).
+    METHODS versions_get_major_labels FOR TESTING.
+    METHODS locked_upload_129 FOR TESTING.
+    METHODS locked_index_129 FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_document IMPLEMENTATION.
@@ -451,6 +455,47 @@ CLASS ltcl_document IMPLEMENTATION.
     SELECT COUNT(*) FROM zdh_audit WHERE obj_id = @ls_res-doc_id AND action = 'WF_ERR' INTO @DATA(lv_errors).
     cl_abap_unit_assert=>assert_equals( act = lv_errors exp = 1 ).
   ENDMETHOD.
+  METHOD versions_get_major_labels.
+    given_scope( ).
+    DATA(ls_res) = create_doc( ).
+    cl_abap_unit_assert=>assert_true( run_action( iv_doc_id = ls_res-doc_id iv_action = 'NEWVER' )-ok ).
+    SELECT ver_no, ver_label, is_interim FROM zdh_doc_ver WHERE doc_id = @ls_res-doc_id
+      ORDER BY ver_no INTO TABLE @DATA(lt_ver).
+    cl_abap_unit_assert=>assert_equals( act = lines( lt_ver ) exp = 2 ).
+    cl_abap_unit_assert=>assert_equals( act = lt_ver[ 1 ]-ver_label exp = 'v1.0' ).
+    cl_abap_unit_assert=>assert_equals( act = lt_ver[ 2 ]-ver_label exp = 'v2.0' ).
+    cl_abap_unit_assert=>assert_false( lt_ver[ 2 ]-is_interim ).
+  ENDMETHOD.
+
+  METHOD locked_upload_129.
+    given_scope( ).
+    DATA(ls_res) = create_doc( ).
+    UPDATE zdh_doc SET final_lock = @abap_true WHERE doc_id = @ls_res-doc_id.
+    DATA(ls_act) = run_action( iv_doc_id = ls_res-doc_id iv_action = 'NEWVER' ).
+    cl_abap_unit_assert=>assert_false( ls_act-ok ).
+    cl_abap_unit_assert=>assert_table_contains( line = `129` table = ls_act-msgnos ).
+    SELECT SINGLE cur_ver FROM zdh_doc WHERE doc_id = @ls_res-doc_id INTO @DATA(lv_cur).
+    cl_abap_unit_assert=>assert_equals( act = lv_cur exp = 1 ).
+  ENDMETHOD.
+
+  METHOD locked_index_129.
+    given_scope( ).
+    DATA(ls_res) = create_doc( ).
+    UPDATE zdh_doc SET final_lock = @abap_true WHERE doc_id = @ls_res-doc_id.
+    MODIFY ENTITIES OF zr_dh_document ENTITY IndexValue
+      UPDATE FIELDS ( ValueC ) WITH VALUE #( ( DocId = ls_res-doc_id Fieldname = 'VENDOR' ValueC = 'V2' ) )
+      FAILED DATA(ls_failed) REPORTED DATA(ls_reported).
+    cl_abap_unit_assert=>assert_not_initial( ls_failed ).
+    DATA(lv_129) = abap_false.
+    LOOP AT ls_reported-document INTO DATA(ls_rep) WHERE %msg IS BOUND.
+      IF CAST if_t100_message( ls_rep-%msg )->t100key-msgno = '129'.
+        lv_129 = abap_true.
+      ENDIF.
+    ENDLOOP.
+    cl_abap_unit_assert=>assert_true( lv_129 ).
+    ROLLBACK ENTITIES.                                 "#EC CI_ROLLBACK
+  ENDMETHOD.
+
   METHOD checked_out_by_other.
     UPDATE zdh_doc SET co_by = 'OTHER', co_at = '20261209080000' WHERE doc_id = @iv_doc_id.
   ENDMETHOD.

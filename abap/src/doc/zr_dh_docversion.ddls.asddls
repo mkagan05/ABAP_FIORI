@@ -20,5 +20,10 @@ define view entity ZR_DH_DocVersion
       dup_reason  as DupReason,
       uploaded_by as UploadedBy,
       uploaded_at as UploadedAt,
+      // Sürüm etiketi (plan M4 Ruling 7): boşsa arayüz v<VerNo> gösterir
+      ver_label   as VerLabel,
+      is_interim  as IsInterim,
+      is_locked   as IsLocked,
+      note        as Note,
       _Document
 }

@@ -7,6 +7,7 @@ define root view entity ZR_DH_Document
   composition [0..*] of ZR_DH_DocFolder   as _Folders
   composition [0..*] of ZR_DH_DocObject   as _Objects
   association [0..*] to ZI_DH_DocVisible  as _Visible     on $projection.DocId = _Visible.DocId
+  association [0..*] to ZI_DH_DocEditor   as _Editor      on $projection.DocId = _Editor.DocId
   association [0..1] to ZI_DH_DocTypeText as _DocTypeText on $projection.Doctype = _DocTypeText.Doctype
   association [0..1] to ZI_DH_OrgText     as _OrgText     on $projection.OrgId = _OrgText.OrgId
   association [0..1] to ZR_DH_DocType     as _DocType     on $projection.Doctype = _DocType.Doctype
@@ -25,6 +26,8 @@ define root view entity ZR_DH_Document
       co_by              as CheckedOutBy,
       co_at              as CheckedOutAt,
       cast( case when co_by = $session.user then 'X' else ' ' end as abap_boolean preserving type ) as CheckedOutByMe,
+      // Nihai sürüm kilidi (plan M4 Ruling 7): yeni sürüm ve indeks değişikliği 129
+      final_lock         as FinalLock,
       @Semantics.user.createdBy: true
       created_by         as CreatedBy,
       @Semantics.systemDateTime.createdAt: true
@@ -41,6 +44,7 @@ define root view entity ZR_DH_Document
       _Folders,
       _Objects,
       _Visible,
+      _Editor,
       _DocTypeText,
       _OrgText,
       _DocType,

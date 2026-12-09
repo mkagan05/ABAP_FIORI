@@ -16,5 +16,9 @@ define view entity ZC_DH_DocVersion
       DupReason,
       UploadedBy,
       UploadedAt,
+      VerLabel,
+      IsInterim,
+      IsLocked,
+      Note,
       _Document : redirected to parent ZC_DH_Document
 }
