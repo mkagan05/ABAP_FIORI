@@ -19,6 +19,7 @@ sap.ui.define(function () {
 			"unit/CollabMock": { title: "İşbirliği servisi" },
 			"unit/TaskModel": { title: "Görev modeli" },
 			"unit/FlowsModel": { title: "Akış izleme modeli" },
+			"unit/SharesModel": { title: "Paylaşımlar modeli" },
 			"unit/FlowGraph": { title: "Akış grafiği" },
 			"unit/DashModel": { title: "Gösterge paneli modeli" },
 			"unit/ReportModel": { title: "Rapor modeli" },

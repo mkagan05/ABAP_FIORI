@@ -226,6 +226,11 @@
 					"target": "flows"
 				},
 				{
+					"name": "shares",
+					"pattern": "shares",
+					"target": "shares"
+				},
+				{
 					"name": "designer",
 					"pattern": "designer:?query:",
 					"target": "designer"
@@ -344,6 +349,12 @@
 					"viewType": "XML",
 					"name": "zdh.main.view.Soon",
 					"id": "soon"
+				},
+				"shares": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.shares.Shares",
+					"id": "shares"
 				}
 			}
 		},

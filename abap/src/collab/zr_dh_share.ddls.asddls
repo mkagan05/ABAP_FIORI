@@ -5,6 +5,7 @@
 define root view entity ZR_DH_Share
   as select from zdh_share
   association [0..1] to zdh_doc          as _Doc           on $projection.TargetId = _Doc.doc_id
+  association [0..1] to ZI_DH_FolderText as _FolderText    on $projection.TargetId = _FolderText.FolderId
   association [0..1] to ZI_DH_DocManager as _DocManager    on $projection.TargetId = _DocManager.DocId
   association [0..1] to ZI_DH_WfUserVH   as _CreatedByUser on $projection.CreatedBy = _CreatedByUser.Uname
 {
@@ -30,7 +31,8 @@ define root view entity ZR_DH_Share
       created_at  as CreatedAt,
       decided_by  as DecidedBy,
       decided_at  as DecidedAt,
-      _Doc.title   as DocTitle,
+      // Klasör paylaşımında başlık klasör adıdır (kullanıcı dilinde).
+      cast( case when target_kind = 'F' then _FolderText.Text else _Doc.title end as abap.char(120) ) as DocTitle,
       _Doc.doctype as DocType,
       _Doc,
       _DocManager,

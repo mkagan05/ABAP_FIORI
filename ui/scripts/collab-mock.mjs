@@ -128,8 +128,8 @@ const Share = SHARES.map(([target, to, kind, perm, days, pw, views, st], i) => (
 	ExpiresAt: at(days * 1440), HasPassword: pw, MaxViews: kind === "I" ? 0 : 20, Views: views, Watermark: kind !== "I",
 	OtpReq: kind === "E", NotifyRead: i === 0, Status: st, EffStatus: st === "A" && days < 0 ? "E" : st, Subject: "",
 	Message: i === 0 ? "Ek protokol için görüşünüzü rica ederiz." : "", CreatedBy: i % 2 ? "MAYDIN" : "ARAKHIMOVA",
-	CreatedByName: USERS[i % 2 ? "MAYDIN" : "ARAKHIMOVA"], CreatedAt: at(days * 1440 - 7 * 1440), DecidedBy: "", DecidedAt: null,
-	DocTitle: target === FOLDER ? "SZL-2026-0141 (klasör)" : DOCS[target][0], DocType: target === FOLDER ? "" : DOCS[target][1]
+	CreatedByName: USERS[i % 2 ? "MAYDIN" : "ARAKHIMOVA"], CreatedAt: at(-(i + 1) * 1440 - 30), DecidedBy: "", DecidedAt: null,
+	DocTitle: target === FOLDER ? "SZL-2026-0141" : DOCS[target][0], DocType: target === FOLDER ? "" : DOCS[target][1]
 }));
 const ShareOpen = [];
 Share.forEach((s, i) => {

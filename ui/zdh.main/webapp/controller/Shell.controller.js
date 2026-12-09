@@ -1,13 +1,24 @@
 sap.ui.define([
 	"sap/ui/core/mvc/Controller",
-	"sap/m/MessageToast",
+	"sap/ui/core/Fragment",
+	"sap/ui/model/json/JSONModel",
+	"sap/ui/model/Sorter",
+	"sap/ui/core/format/DateFormat",
+	"sap/m/MessageBox",
 	"zdh/main/model/Menu",
-	"zdh/lib/AppNav"
-], function (Controller, MessageToast, Menu, AppNav) {
+	"zdh/lib/AppNav",
+	"zdh/main/screens/shares/SharesModel"
+], function (Controller, Fragment, JSONModel, Sorter, DateFormat, MessageBox, Menu, AppNav, SharesModel) {
 	"use strict";
+
+	var NS = "com.sap.gateway.srvd.zui_dh_collab.v0001.";
+	var TIME = DateFormat.getDateTimeInstance({ style: "short" });
+	var ICON = { TASK: "sap-icon://task", MENTION: "sap-icon://comment", SHARE: "sap-icon://share-2",
+		SHARE_READ: "sap-icon://show", SHARE_APPR: "sap-icon://approvals", FOLLOW: "sap-icon://favorite" };
 
 	return Controller.extend("zdh.main.controller.Shell", {
 		onInit: function () {
+			this.getView().setModel(new JSONModel({ items: [], unread: 0, busy: false }), "nt");
 			this._fnHash = this._syncSelection.bind(this);
 			window.addEventListener("hashchange", this._fnHash);
 			this._syncSelection();
@@ -17,8 +28,8 @@ sap.ui.define([
 			window.removeEventListener("hashchange", this._fnHash);
 		},
 
-		text: function (sKey) {
-			return sKey ? this.getOwnerComponent().getModel("i18n").getResourceBundle().getText(sKey) : "";
+		text: function (sKey, aArgs) {
+			return sKey ? this.getOwnerComponent().getModel("i18n").getResourceBundle().getText(sKey, aArgs) : "";
 		},
 
 		onToggleMenu: function () {
@@ -55,8 +66,82 @@ sap.ui.define([
 			this.getOwnerComponent().navToItem("tasks");
 		},
 
-		onNotifications: function () {
-			MessageToast.show(this.text("noNotifications"));
+		/** Zil: son 20 bildirim, okunmamışlar kalın. */
+		onNotifications: function (oEvent) {
+			var oButton = oEvent.getSource(), that = this;
+			if (!this._pNotif) {
+				this._pNotif = Fragment.load({ id: this.getView().getId(), name: "zdh.main.view.Notifications", controller: this })
+					.then(function (oPopover) {
+						that.getView().addDependent(oPopover);
+						return oPopover;
+					});
+			}
+			this._loadNotifications();
+			return this._pNotif.then(function (oPopover) {
+				oPopover.openBy(oButton);
+			});
+		},
+
+		_collab: function () {
+			return this.getOwnerComponent().getModel("collab");
+		},
+
+		_loadNotifications: function () {
+			var oNt = this.getView().getModel("nt"), that = this;
+			oNt.setProperty("/busy", true);
+			var oBinding = this._collab().bindList("/Notification", null, [new Sorter("CreatedAt", true)]);
+			return oBinding.requestContexts(0, 20).then(function (a) {
+				var aItems = a.map(function (c) {
+					var o = c.getObject();
+					return Object.assign({}, o, {
+						text: SharesModel.notifText(o, that.text.bind(that)),
+						time: o.CreatedAt ? TIME.format(new Date(o.CreatedAt)) : "",
+						icon: ICON[o.Kind] || "sap-icon://bell"
+					});
+				});
+				oNt.setData({ items: aItems, busy: false, unread: aItems.filter(function (o) { return !o.IsRead; }).length });
+				oBinding.destroy();
+			}, function (oError) {
+				oNt.setProperty("/busy", false);
+				oBinding.destroy();
+				MessageBox.error(oError.message || String(oError));
+			});
+		},
+
+		_notifChanged: function () {
+			this.getOwnerComponent().getEventBus().publish("zdh", "notifChanged");
+		},
+
+		_execute: function (sPath) {
+			var oOp = this._collab().bindContext(sPath, null, { $$groupId: "$direct" });
+			// ui5lint-disable-next-line no-deprecated-api -- 1.108'de invoke() yok
+			return oOp.execute();
+		},
+
+		/** Bildirime tıklayınca okundu yapılır ve bağlantısına gidilir. */
+		onNotifPress: function (oEvent) {
+			var o = oEvent.getSource().getBindingContext("nt").getObject(), that = this;
+			var oTarget = SharesModel.linkTarget(o.Link);
+			var pRead = o.IsRead ? Promise.resolve() : this._execute("/Notification(" + o.NotifId + ")/" + NS + "markRead(...)")
+				.then(function () { that._notifChanged(); }, function () { return null; });
+			this._pNotif.then(function (oPopover) { oPopover.close(); });
+			var oComponent = this.getOwnerComponent();
+			if (oTarget && oTarget.kind === "doc") {
+				oComponent.toDocument(oTarget.id);
+			} else if (oTarget && oTarget.route) {
+				oComponent.getRouter().navTo(oTarget.route, oTarget.query ? { "?query": oTarget.query } : {});
+			}
+			return pRead;
+		},
+
+		onAllRead: function () {
+			var that = this;
+			return this._execute("/Notification/" + NS + "markAllRead(...)").then(function () {
+				that._notifChanged();
+				return that._loadNotifications();
+			}, function (oError) {
+				MessageBox.error(oError.message || String(oError));
+			});
 		},
 
 		onLanguage: function (oEvent) {

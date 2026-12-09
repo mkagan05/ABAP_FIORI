@@ -145,3 +145,6 @@
 .zdhProps .sapMCb { margin-left: -0.75rem; }
 .zdhPropsHead { gap: 0.625rem; margin-bottom: 0.25rem; }
 .zdhPropsFoot { margin-top: 1rem; }
+
+/* Zil: okunmamış bildirim kalın */
+.sapMLIB[data-zdh-unread="true"] .sapMSLITitleOnly, .sapMLIB[data-zdh-unread="true"] .sapMSLITitle { font-weight: 700; }

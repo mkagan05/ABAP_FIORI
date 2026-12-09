@@ -7,7 +7,8 @@ sap.ui.define([
 	"./pages/Reports",
 	"./pages/Tasks",
 	"./pages/Flows",
-	"./pages/Designer"
+	"./pages/Designer",
+	"./pages/Shares"
 ], function (Opa5, opaTest) {
 	"use strict";
 
@@ -204,6 +205,29 @@ sap.ui.define([
 		When.onTheShell.iSelectMenu("qpanel");
 		Then.onTheShell.iSeeHash(/#DocHub-manage&\/soon\/qpanel/);
 		Then.onTheShell.iSeeSoonTitle("Quality dashboard");
+	});
+
+	opaTest("paylaşımlar ekranı 6 satır ve 4 KPI", function (Given, When, Then) {
+		When.onTheShell.iSelectMenu("shares");
+		Then.onTheShell.iSeeHash(/#DocHub-manage&\/shares/);
+		Then.onTheShares.iSeeShares(6, 4);
+		Then.onTheShares.iSeeRowStatus(0, "Active");
+	});
+
+	opaTest("iptal et onaylanınca durum İptal edildi", function (Given, When, Then) {
+		When.onTheShares.iRevokeRow(0);
+		When.onTheShares.iConfirm();
+		Then.onTheShares.iSeeRowStatus(0, "Revoked");
+		Then.onTheDashboard.iSeeToast("Link revoked");
+	});
+
+	opaTest("zil 2 okunmamış; tıklayınca belgeye gider ve sayı 1", function (Given, When, Then) {
+		Then.onTheShares.iSeeBellCount("2");
+		When.onTheShares.iOpenBell();
+		Then.onTheShares.iSeeBoldNotifications(2);
+		When.onTheShares.iPressNotification("mentioned you");
+		Then.onTheShell.iSeeHash(/docs&\/d\/Document\(DocId=00000000-0000-0000-0000-0000000000d1\)/);
+		Then.onTheShares.iSeeBellCount("1");
 	});
 
 	opaTest("genel arama belge gezgininde arar", function (Given, When, Then) {

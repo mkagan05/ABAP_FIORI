@@ -28,7 +28,7 @@ sap.ui.define([
 			this._oHttp = new ODataHttp(this.getManifestEntry("/sap.app/dataSources/mainService/uri"));
 			this.getModel("view").setData({
 				expanded: true, selectedKey: "dash", tabs: [], tab: "", soon: {}, admin: false,
-				language: LanguagePref.normalize(this._uiLanguage()), initials: "", uname: "", taskCount: ""
+				language: LanguagePref.normalize(this._uiLanguage()), initials: "", uname: "", taskCount: "", notifCount: ""
 			});
 			this._mCounts = {};
 			this._setMenu(false);
@@ -39,15 +39,16 @@ sap.ui.define([
 				this.getRouter().initialize();
 			}.bind(this));
 			this.adminChecked = this._checkAdmin();
-			// Açık görev sayısı: açılışta, dakikada bir ve karar sonrası ("tasksChanged").
+			// Açık görev ve okunmamış bildirim sayısı: açılışta, dakikada bir ve değişince
+			// ("tasksChanged", "notifChanged").
 			this.getEventBus().subscribe("zdh", "tasksChanged", this.refreshTaskCount, this);
-			this._iTaskTimer = setInterval(this.refreshTaskCount.bind(this), 60000);
+			this.getEventBus().subscribe("zdh", "notifChanged", this.refreshNotifCount, this);
+			this._iTaskTimer = setInterval(function () {
+				this.refreshTaskCount();
+				this.refreshNotifCount();
+			}.bind(this), 60000);
 			this.refreshTaskCount();
-		},
-
-		exit: function () {
-			clearInterval(this._iTaskTimer);
-			this.getEventBus().unsubscribe("zdh", "tasksChanged", this.refreshTaskCount, this);
+			this.refreshNotifCount();
 		},
 
 		_setMenu: function (bAdmin) {
@@ -69,6 +70,23 @@ sap.ui.define([
 				that.getModel("view").setProperty("/taskCount", Menu.badgeText(iCount));
 				var oMenu = that.getModel("menu");
 				oMenu.setProperty("/items", Menu.withBadges(oMenu.getProperty("/items"), that._mCounts));
+				oBinding.destroy();
+				return iCount;
+			}, function () {
+				oBinding.destroy();
+				return 0;
+			});
+		},
+
+		/**
+		 * Okunmamış bildirim sayısı (NotifCount yalnız kendi satırını döndürür): zil rozeti.
+		 * @returns {Promise<number>} sayı
+		 */
+		refreshNotifCount: function () {
+			var that = this, oBinding = this.getModel("collab").bindList("/NotifCount");
+			return oBinding.requestContexts(0, 1).then(function (a) {
+				var iCount = a[0] ? Number(a[0].getProperty("Unread")) || 0 : 0;
+				that.getModel("view").setProperty("/notifCount", Menu.badgeText(iCount));
 				oBinding.destroy();
 				return iCount;
 			}, function () {
@@ -123,6 +141,9 @@ sap.ui.define([
 		},
 
 		exit: function () {
+			clearInterval(this._iTaskTimer);
+			this.getEventBus().unsubscribe("zdh", "tasksChanged", this.refreshTaskCount, this);
+			this.getEventBus().unsubscribe("zdh", "notifChanged", this.refreshNotifCount, this);
 			AppNav.clearShell();
 			AppNav.setListStatus("");
 		},
@@ -170,10 +191,13 @@ sap.ui.define([
 			return this._hashPrefix() + "docs&/d/Document(DocId=" + sDocId + ")";
 		},
 
+		/**
+		 * Belge sayfasına karmayla git (navToAdminPath ile aynı neden): gezgin bileşeni zaten açıksa bileşen
+		 * hedef bilgisi FE 1.108 RouterProxy'de "sHash.split is not a function" hatası verir.
+		 * @param {string} sDocId belge kimliği
+		 */
 		toDocument: function (sDocId) {
-			this.getRouter().navTo("docs", {}, {
-				explorer: { route: "DocumentObjectPage", parameters: { key: "DocId=" + sDocId } }
-			});
+			window.location.hash = this.documentHash(sDocId);
 		},
 
 		/**

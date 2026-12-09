@@ -21,7 +21,12 @@
 						<core:CustomData key="zdh-badge" value="{view>/taskCount}" writeToDom="true"/>
 					</customData>
 				</Button>
-				<Button id="notificationsButton" icon="sap-icon://bell" type="Transparent" tooltip="{i18n>notifications}" press=".onNotifications"/>
+				<Button id="notificationsButton" icon="sap-icon://bell" type="Transparent" tooltip="{i18n>notifications}"
+					press=".onNotifications" class="zdhBadgeBtn">
+					<customData>
+						<core:CustomData key="zdh-badge" value="{view>/notifCount}" writeToDom="true"/>
+					</customData>
+				</Button>
 				<Select id="languageSelect" width="5rem" selectedKey="{view>/language}" change=".onLanguage" tooltip="{i18n>language}">
 					<core:Item key="tr" text="TR"/>
 					<core:Item key="en" text="EN"/>
