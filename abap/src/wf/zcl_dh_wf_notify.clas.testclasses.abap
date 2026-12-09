@@ -15,13 +15,14 @@ CLASS ltcl_notify_mail DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HA
     METHODS values_are_escaped FOR TESTING.
     METHODS step_mail_links_monitor FOR TESTING.
     METHODS missing_address_audited FOR TESTING.
+    METHODS task_opened_writes_notif FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_notify_mail IMPLEMENTATION.
   METHOD class_setup.
     go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #(
       ( 'ZDH_CONFIG' ) ( 'ZDH_DOC' ) ( 'ZDH_WF_INST' ) ( 'ZDH_WF_STEP' ) ( 'ZDH_SUBST' )
-      ( 'USR21' ) ( 'ADR6' ) ( 'ZDH_AUDIT' ) ) ).
+      ( 'USR21' ) ( 'ADR6' ) ( 'ZDH_AUDIT' ) ( 'ZDH_NOTIF' ) ) ).
   ENDMETHOD.
 
   METHOD class_teardown.
@@ -95,5 +96,15 @@ CLASS ltcl_notify_mail IMPLEMENTATION.
     zcl_dh_wf_notify=>create( )->task_opened( task( ) ).
     SELECT COUNT(*) FROM zdh_audit WHERE obj_type = 'WF' AND obj_id = @c_inst AND action = 'MAIL_ERR' INTO @DATA(lv_n).
     cl_abap_unit_assert=>assert_equals( act = lv_n exp = 1 ).
+  ENDMETHOD.
+
+  METHOD task_opened_writes_notif.
+    " Zil: e-postaya ek olarak uygulama içi bildirim (plan M3 Ruling 8), Görevlerim'de görevi açar.
+    zcl_dh_wf_notify=>create( )->task_opened( task( ) ).
+    SELECT SINGLE * FROM zdh_notif WHERE uname = 'CHECKER' INTO @DATA(ls_notif).
+    cl_abap_unit_assert=>assert_equals( act = ls_notif-kind exp = 'TASK' ).
+    cl_abap_unit_assert=>assert_equals( act = ls_notif-params exp = `["Index check","Fatura 4711"]` ).
+    cl_abap_unit_assert=>assert_equals( act = ls_notif-link
+                                        exp = |tasks?t={ zcl_dh_wf_graph=>guid_text( c_task ) }| ).
   ENDMETHOD.
 ENDCLASS.

@@ -140,9 +140,6 @@ CLASS zcl_dh_share DEFINITION PUBLIC FINAL CREATE PUBLIC.
       IMPORTING iv_share  TYPE zdh_uuid
                 iv_code   TYPE n6
       RETURNING VALUE(rv) TYPE zdh_share-token_hash.
-    CLASS-METHODS doc_link
-      IMPORTING iv_doc    TYPE zdh_uuid
-      RETURNING VALUE(rv) TYPE string.
 ENDCLASS.
 
 CLASS zcl_dh_share IMPLEMENTATION.
@@ -272,7 +269,7 @@ CLASS zcl_dh_share IMPLEMENTATION.
         zcl_dh_notif=>add( iv_user   = CONV #( ls_prep-share-recipient )
                            iv_kind   = 'SHARE'
                            it_params = VALUE #( ( CONV #( ls_prep-doc-title ) ) ( CONV #( ls_prep-share-created_by ) ) )
-                           iv_link   = doc_link( ls_prep-share-target_id )
+                           iv_link   = zcl_dh_notif=>doc_link( ls_prep-share-target_id )
                            iv_actor  = ls_prep-share-created_by ).
       ENDIF.
       IF ls_prep-share-status = 'P'.
@@ -393,7 +390,7 @@ CLASS zcl_dh_share IMPLEMENTATION.
       zcl_dh_notif=>add( iv_user   = ls_share-created_by
                          iv_kind   = 'SHARE_READ'
                          it_params = VALUE #( ( CONV #( lv_title ) ) ( CONV #( ls_share-recipient ) ) )
-                         iv_link   = doc_link( ls_share-target_id )
+                         iv_link   = zcl_dh_notif=>doc_link( ls_share-target_id )
                          iv_actor  = space ).
     ENDIF.
   ENDMETHOD.
@@ -529,9 +526,5 @@ CLASS zcl_dh_share IMPLEMENTATION.
 
   METHOD otp_hash.
     rv = sha256( |{ iv_share }{ iv_code }| ).
-  ENDMETHOD.
-
-  METHOD doc_link.
-    rv = |doc/{ iv_doc }|.
   ENDMETHOD.
 ENDCLASS.

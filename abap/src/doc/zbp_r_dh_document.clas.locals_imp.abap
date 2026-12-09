@@ -67,9 +67,10 @@ CLASS lhc_document IMPLEMENTATION.
 
     DATA(lo_auth) = zcl_dh_auth=>get( ).
     LOOP AT lt_docs INTO DATA(ls_doc).
-      DATA(lv_change) = lo_auth->can( iv_action = 'CH' iv_doctype = ls_doc-Doctype iv_org_id = ls_doc-OrgId ).
+      " Değiştirme ve yeni sürüm belgeye özel "Düzenleyebilir" izniyle de açılır (plan M3 Ruling 5); silme yalnız kapsamla.
+      DATA(lv_change) = lo_auth->can_doc( iv_doc_id = ls_doc-DocId iv_action = 'CH' ).
       DATA(lv_delete) = lo_auth->can( iv_action = 'DL' iv_doctype = ls_doc-Doctype iv_org_id = ls_doc-OrgId ).
-      DATA(lv_upload) = lo_auth->can( iv_action = 'UP' iv_doctype = ls_doc-Doctype iv_org_id = ls_doc-OrgId ).
+      DATA(lv_upload) = lo_auth->can_doc( iv_doc_id = ls_doc-DocId iv_action = 'UP' ).
       " Başkasının teslim aldığı belgeye yazılmaz (plan M3 Ruling 7): güncelleme, indeks/klasör/nesne
       " (bağımlı yetki), yeni sürüm ve çöpe atma kapanır; iletide teslim alan görünür.
       TRY.

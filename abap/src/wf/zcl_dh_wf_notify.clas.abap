@@ -127,6 +127,17 @@ CLASS zcl_dh_wf_notify IMPLEMENTATION.
     deliver( is_mail = task_mail( is_task = is_task iv_kind = gc_kind-new iv_langu = langu_of( lv_to ) )
              iv_to   = lv_to
              iv_inst = is_task-inst_id ).
+    " Zil (plan M3 Ruling 8): metin istemcide kurulur — adım adı, belge başlığı.
+    SELECT SINGLE * FROM zdh_wf_inst WHERE inst_id = @is_task-inst_id INTO @DATA(ls_inst).
+    SELECT SINGLE name FROM zdh_wf_step
+      WHERE flow_id = @ls_inst-flow_id AND ver = @ls_inst-ver AND step_id = @is_task-step_id
+      INTO @DATA(lv_step).
+    zcl_dh_notif=>add( iv_user   = lv_to
+                       iv_kind   = 'TASK'
+                       it_params = VALUE #( ( COND #( WHEN lv_step IS INITIAL THEN CONV string( is_task-step_id )
+                                                       ELSE condense( CONV string( lv_step ) ) ) )
+                                            ( doc_title( ls_inst-doc_id ) ) )
+                       iv_link   = |tasks?t={ zcl_dh_wf_graph=>guid_text( is_task-task_id ) }| ).
   ENDMETHOD.
 
   METHOD zif_dh_wf_notify~task_overdue.

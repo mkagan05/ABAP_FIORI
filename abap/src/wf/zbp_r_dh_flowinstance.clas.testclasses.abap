@@ -46,7 +46,7 @@ CLASS ltcl_instance IMPLEMENTATION.
     go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #(
       ( 'ZDH_DOC' ) ( 'ZDH_INDEX' ) ( 'ZDH_ORG' ) ( 'ZDH_ORG_FLAT' ) ( 'ZDH_USER_ROLE' ) ( 'ZDH_SUBST' )
       ( 'ZDH_WF' ) ( 'ZDH_WF_STEP' ) ( 'ZDH_WF_EDGE' ) ( 'ZDH_WF_INST' ) ( 'ZDH_WF_TASK' ) ( 'ZDH_WF_LOG' )
-      ( 'ZDH_AUDIT' ) ( 'ZI_DH_DOCVISIBLE' ) ( 'ZR_DH_FLOWINSTANCE' ) ) ).
+      ( 'ZDH_AUDIT' ) ( 'ZDH_NOTIF' ) ( 'ZI_DH_DOCVISIBLE' ) ( 'ZR_DH_FLOWINSTANCE' ) ) ).
   ENDMETHOD.
 
   METHOD class_teardown.

@@ -1,6 +1,7 @@
-"! Bildirim yazma (plan M3 Ruling 8). Bahsetme ve takipçiler Task 4'te.
+"! Bildirim yazma (plan M3 Ruling 8, 15): doğrudan, @bahsetme (yalnız belgeyi gören), takipçiler.
 CLASS ltcl_notif DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
   PRIVATE SECTION.
+    CONSTANTS c_doc TYPE zdh_uuid VALUE '000000000000000000000000000000D1'.
     CLASS-DATA go_env TYPE REF TO if_osql_test_environment.
     CLASS-METHODS class_setup.
     CLASS-METHODS class_teardown.
@@ -8,11 +9,18 @@ CLASS ltcl_notif DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS
     METHODS writes_row_with_params FOR TESTING.
     METHODS no_self_notification FOR TESTING.
     METHODS no_empty_user FOR TESTING.
+    METHODS mention_visible_user_notified FOR TESTING.
+    METHODS mention_invisible_user_skipped FOR TESTING.
+    METHODS followers_except_actor FOR TESTING.
+    METHODS rows
+      IMPORTING iv_kind   TYPE zdh_notif_kind
+      RETURNING VALUE(rt) TYPE string_table.
 ENDCLASS.
 
 CLASS ltcl_notif IMPLEMENTATION.
   METHOD class_setup.
-    go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #( ( 'ZDH_NOTIF' ) ) ).
+    go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #(
+      ( 'ZDH_NOTIF' ) ( 'ZDH_DOC' ) ( 'ZDH_FOLLOW' ) ( 'ZI_DH_DOCVISIBLE' ) ) ).
   ENDMETHOD.
 
   METHOD class_teardown.
@@ -20,7 +28,21 @@ CLASS ltcl_notif IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD setup.
+    DATA lt_doc TYPE STANDARD TABLE OF zdh_doc WITH EMPTY KEY.
+    DATA lt_vis TYPE STANDARD TABLE OF zi_dh_docvisible WITH EMPTY KEY.
+    DATA lt_follow TYPE STANDARD TABLE OF zdh_follow WITH EMPTY KEY.
     go_env->clear_doubles( ).
+    lt_doc = VALUE #( ( doc_id = c_doc title = 'Fatura 4711' doctype = 'ZFI_INV' status = 'A' ) ).
+    " BOB ve CAROL belgeyi görür; DAVE görmez.
+    lt_vis = VALUE #( ( docid = c_doc uname = 'ALICE' ) ( docid = c_doc uname = 'BOB' ) ( docid = c_doc uname = 'CAROL' ) ).
+    lt_follow = VALUE #( obj_kind = 'D' obj_id = c_doc ( uname = 'ALICE' ) ( uname = 'BOB' ) ( uname = 'DAVE' ) ).
+    go_env->insert_test_data( lt_doc ).
+    go_env->insert_test_data( lt_vis ).
+    go_env->insert_test_data( lt_follow ).
+  ENDMETHOD.
+
+  METHOD rows.
+    SELECT uname FROM zdh_notif WHERE kind = @iv_kind ORDER BY uname INTO TABLE @rt.
   ENDMETHOD.
 
   METHOD writes_row_with_params.
@@ -46,5 +68,26 @@ CLASS ltcl_notif IMPLEMENTATION.
     zcl_dh_notif=>add( iv_user = '' iv_kind = 'SHARE' it_params = VALUE #( ) iv_link = `` iv_actor = 'ALICE' ).
     SELECT COUNT(*) FROM zdh_notif INTO @DATA(lv_count).
     cl_abap_unit_assert=>assert_equals( act = lv_count exp = 0 ).
+  ENDMETHOD.
+
+  METHOD mention_visible_user_notified.
+    zcl_dh_notif=>mention( iv_doc = c_doc iv_author = 'ALICE' iv_mentions = `bob, CAROL` ).
+    cl_abap_unit_assert=>assert_equals( act = rows( 'MENTION' ) exp = VALUE string_table( ( `BOB` ) ( `CAROL` ) ) ).
+    SELECT SINGLE params, link FROM zdh_notif WHERE uname = 'BOB' INTO @DATA(ls_row).
+    cl_abap_unit_assert=>assert_equals( act = ls_row-params exp = `["Fatura 4711","ALICE"]` ).
+    cl_abap_unit_assert=>assert_equals( act = ls_row-link exp = |doc/{ c_doc }| ).
+  ENDMETHOD.
+
+  METHOD mention_invisible_user_skipped.
+    zcl_dh_notif=>mention( iv_doc = c_doc iv_author = 'ALICE' iv_mentions = `DAVE,ALICE,BOB,BOB` ).
+    " DAVE belgeyi görmez, ALICE kendisi, BOB bir kez.
+    cl_abap_unit_assert=>assert_equals( act = rows( 'MENTION' ) exp = VALUE string_table( ( `BOB` ) ) ).
+  ENDMETHOD.
+
+  METHOD followers_except_actor.
+    zcl_dh_notif=>followers( iv_doc = c_doc iv_kind = 'FOLLOW' it_params = VALUE #( ( `NEWVER` ) ( `Fatura 4711` ) )
+                             iv_except = 'ALICE' ).
+    " ALICE eylemi yapan, DAVE artık göremiyor.
+    cl_abap_unit_assert=>assert_equals( act = rows( 'FOLLOW' ) exp = VALUE string_table( ( `BOB` ) ) ).
   ENDMETHOD.
 ENDCLASS.

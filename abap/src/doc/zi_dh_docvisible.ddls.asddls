@@ -1,7 +1,9 @@
 @AccessControl.authorizationCheck: #NOT_REQUIRED
 @EndUserText.label: 'DocHub documents visible to a user'
 // Belge × kullanıcı: belgenin birimi ve türü için RD izni, gizlilik seviyesi yeterli ve
-// (belge hiçbir klasörde değil ya da engellenmemiş en az bir klasörde).
+// (belge hiçbir klasörde değil ya da engellenmemiş en az bir klasörde); ya da kişiye verilmiş,
+// süresi dolmamış belgeye özel izin (iç paylaşım, plan M3 Ruling 5; klasör engeli ve gizlilik
+// seviyesi bunu kapatmaz: izni SH yetkili kişi bilerek verdi).
 // DCL'ler bu görünüme _Visible ilişkisiyle bağlanır.
 define view entity ZI_DH_DocVisible
   as select from    zdh_doc         as Doc
@@ -29,3 +31,10 @@ union
   key Scope.Uname as Uname
 }
 where Blocked.FolderId is null
+union
+  select from zdh_doc_grant as DocGrant
+{
+  key DocGrant.doc_id as DocId,
+  key DocGrant.uname  as Uname
+}
+where DocGrant.valid_to >= $session.system_date

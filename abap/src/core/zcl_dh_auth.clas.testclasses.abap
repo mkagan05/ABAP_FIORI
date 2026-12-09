@@ -7,7 +7,8 @@ CLASS ltcl_visibility DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HAR
            tt_doc        TYPE STANDARD TABLE OF zdh_doc WITH EMPTY KEY,
            tt_folder_doc TYPE STANDARD TABLE OF zdh_folder_doc WITH EMPTY KEY,
            tt_eff        TYPE STANDARD TABLE OF zdh_folder_eff WITH EMPTY KEY,
-           tt_role       TYPE STANDARD TABLE OF zdh_role WITH EMPTY KEY.
+           tt_role       TYPE STANDARD TABLE OF zdh_role WITH EMPTY KEY,
+           tt_grant      TYPE STANDARD TABLE OF zdh_doc_grant WITH EMPTY KEY.
     CONSTANTS: c_user   TYPE syuname VALUE 'DH_TESTER',
                c_role   TYPE zdh_uuid VALUE '000000000000000000000000000000E1',
                c_org_a  TYPE zdh_uuid VALUE '000000000000000000000000000000A1',
@@ -34,6 +35,9 @@ CLASS ltcl_visibility DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HAR
     METHODS blocked_plus_open_visible FOR TESTING.
     METHODS only_blocked_folder_hidden FOR TESTING.
     METHODS wildcard_doctype_perm FOR TESTING.
+    " Belgeye özel izin (plan M3 Ruling 5, Review Focus 5)
+    METHODS grant_makes_visible FOR TESTING.
+    METHODS grant_expired_not_visible FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_visibility IMPLEMENTATION.
@@ -114,6 +118,101 @@ CLASS ltcl_visibility IMPLEMENTATION.
   METHOD wildcard_doctype_perm.
     given_role_at( iv_org = c_org_b iv_incl_sub = abap_false iv_doctype = '*' ).
     cl_abap_unit_assert=>assert_true( can_read( ) ).
+  ENDMETHOD.
+
+  METHOD grant_makes_visible.
+    " Rolü yok, belge engelli klasörde: izin yine de gösterir (paylaşan bilerek verdi).
+    DATA(lt_grant) = VALUE tt_grant( ( doc_id = c_doc uname = c_user perm = 'V' valid_to = sy-datum ) ).
+    DATA(lt_fd) = VALUE tt_folder_doc( ( folder_id = c_fold1 doc_id = c_doc ) ).
+    go_env->insert_test_data( i_data = lt_grant ).
+    go_env->insert_test_data( i_data = lt_fd ).
+    cl_abap_unit_assert=>assert_true( can_read( ) ).
+  ENDMETHOD.
+
+  METHOD grant_expired_not_visible.
+    DATA(lt_grant) = VALUE tt_grant( ( doc_id = c_doc uname = c_user perm = 'E' valid_to = sy-datum - 1 ) ).
+    go_env->insert_test_data( i_data = lt_grant ).
+    cl_abap_unit_assert=>assert_false( can_read( ) ).
+  ENDMETHOD.
+ENDCLASS.
+
+"! Belge düzeyinde işlem: kapsam ya da geçerli izin (V/D → RD, E → RD UP CH).
+CLASS ltcl_doc_action DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
+  PRIVATE SECTION.
+    CONSTANTS: c_user TYPE syuname VALUE 'DH_TESTER',
+               c_org  TYPE zdh_uuid VALUE '000000000000000000000000000000A1',
+               c_doc  TYPE zdh_uuid VALUE '000000000000000000000000000000D1'.
+    CLASS-DATA go_env TYPE REF TO if_osql_test_environment.
+    CLASS-METHODS class_setup.
+    CLASS-METHODS class_teardown.
+    METHODS setup.
+    METHODS grant
+      IMPORTING iv_perm     TYPE zdh_share_perm
+                iv_valid_to TYPE d DEFAULT '99991231'.
+    METHODS grant_edit_allows_upload FOR TESTING.
+    METHODS grant_view_no_upload FOR TESTING.
+    METHODS grant_expired_no_read FOR TESTING.
+    METHODS grant_never_deletes FOR TESTING.
+    METHODS scope_still_counts FOR TESTING.
+ENDCLASS.
+
+CLASS ltcl_doc_action IMPLEMENTATION.
+  METHOD class_setup.
+    go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #(
+      ( 'ZI_DH_USERSCOPE' ) ( 'ZDH_DOC' ) ( 'ZDH_DOC_GRANT' ) ) ).
+  ENDMETHOD.
+
+  METHOD class_teardown.
+    go_env->destroy( ).
+  ENDMETHOD.
+
+  METHOD setup.
+    DATA lt_doc TYPE STANDARD TABLE OF zdh_doc WITH EMPTY KEY.
+    go_env->clear_doubles( ).
+    lt_doc = VALUE #( ( doc_id = c_doc doctype = 'INVOICE' org_id = c_org conf_level = '1' status = 'A' ) ).
+    go_env->insert_test_data( lt_doc ).
+  ENDMETHOD.
+
+  METHOD grant.
+    DATA lt_grant TYPE STANDARD TABLE OF zdh_doc_grant WITH EMPTY KEY.
+    lt_grant = VALUE #( ( doc_id = c_doc uname = c_user perm = iv_perm valid_to = iv_valid_to ) ).
+    go_env->insert_test_data( lt_grant ).
+  ENDMETHOD.
+
+  METHOD grant_edit_allows_upload.
+    grant( 'E' ).
+    DATA(lo_auth) = zcl_dh_auth=>get( c_user ).
+    cl_abap_unit_assert=>assert_true( lo_auth->can_doc( iv_doc_id = c_doc iv_action = 'UP' ) ).
+    cl_abap_unit_assert=>assert_true( lo_auth->can_doc( iv_doc_id = c_doc iv_action = 'CH' ) ).
+    cl_abap_unit_assert=>assert_true( lo_auth->can_doc( iv_doc_id = c_doc iv_action = 'RD' ) ).
+  ENDMETHOD.
+
+  METHOD grant_view_no_upload.
+    grant( 'V' ).
+    DATA(lo_auth) = zcl_dh_auth=>get( c_user ).
+    cl_abap_unit_assert=>assert_true( lo_auth->can_doc( iv_doc_id = c_doc iv_action = 'RD' ) ).
+    cl_abap_unit_assert=>assert_false( lo_auth->can_doc( iv_doc_id = c_doc iv_action = 'UP' ) ).
+    cl_abap_unit_assert=>assert_false( lo_auth->can_doc( iv_doc_id = c_doc iv_action = 'CH' ) ).
+  ENDMETHOD.
+
+  METHOD grant_expired_no_read.
+    DATA(lv_yesterday) = CONV d( sy-datum - 1 ).
+    grant( iv_perm = 'E' iv_valid_to = lv_yesterday ).
+    cl_abap_unit_assert=>assert_false( zcl_dh_auth=>get( c_user )->can_doc( iv_doc_id = c_doc iv_action = 'RD' ) ).
+  ENDMETHOD.
+
+  METHOD grant_never_deletes.
+    grant( 'E' ).
+    DATA(lo_auth) = zcl_dh_auth=>get( c_user ).
+    cl_abap_unit_assert=>assert_false( lo_auth->can_doc( iv_doc_id = c_doc iv_action = 'DL' ) ).
+    cl_abap_unit_assert=>assert_false( lo_auth->can_doc( iv_doc_id = c_doc iv_action = 'SH' ) ).
+  ENDMETHOD.
+
+  METHOD scope_still_counts.
+    DATA lt_scope TYPE STANDARD TABLE OF zi_dh_userscope WITH EMPTY KEY.
+    lt_scope = VALUE #( ( uname = c_user doctype = '*' action = 'DL' orgid = c_org conflevel = '4' ) ).
+    go_env->insert_test_data( lt_scope ).
+    cl_abap_unit_assert=>assert_true( zcl_dh_auth=>get( c_user )->can_doc( iv_doc_id = c_doc iv_action = 'DL' ) ).
   ENDMETHOD.
 ENDCLASS.
 
