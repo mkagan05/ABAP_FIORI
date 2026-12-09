@@ -36,7 +36,8 @@ const SETS = [
 	["FlowBottleneck", [["StepName", S(80), 1], ["OnTime", I], ["Risk", I], ["Late", I]]],
 	["FlowDaily", [["Day", DT, 1], ["Started", I], ["Completed", I]]],
 	["DocTypeName", [["Doctype", S(20), 1], ["Text", S(80)]]],
-	["RoleName", [["RoleId", G, 1], ["Text", S(80)]]]
+	["RoleName", [["RoleId", G, 1], ["Text", S(80)]]],
+	["UserName", [["Uname", S(12), 1], ["Name", S(80)]]]
 ];
 const COMPLEX = {
 	WfIssue: [["Severity", S(1)], ["Msgno", S(3)], ["StepId", S(10)], ["Message", S(220)]],
@@ -284,7 +285,8 @@ for (let i = 0; i < 30; i++) {
 		Started: i % 7 > 4 ? 6 + i % 3 : 38 + (i * 7) % 15, Completed: i % 7 > 4 ? 4 + i % 2 : 35 + (i * 5) % 14 });
 }
 const DocTypeName = TYPES.map(([d, t]) => ({ Doctype: d, Text: t }));
-const DATA = { Flow, Task, FlowInstance, WfLog, Subst: [], FlowKpi, FlowBottleneck, FlowDaily, DocTypeName, RoleName: ROLES };
+const DATA = { Flow, Task, FlowInstance, WfLog, Subst: [], FlowKpi, FlowBottleneck, FlowDaily, DocTypeName, RoleName: ROLES,
+	UserName: Object.entries(USERS).map(([u, n]) => ({ Uname: u, Name: n })) };
 
 // ---------------------------------------------------------------- yazım
 rmSync(OUT, { recursive: true, force: true });

@@ -4,7 +4,8 @@ sap.ui.define([
 	"sap/ui/test/opaQunit",
 	"./pages/Shell",
 	"./pages/Dash",
-	"./pages/Reports"
+	"./pages/Reports",
+	"./pages/Tasks"
 ], function (Opa5, opaTest) {
 	"use strict";
 
@@ -77,6 +78,37 @@ sap.ui.define([
 		When.onTheReports.iSubscribe();
 		Then.onTheDashboard.iSeeToast("Will be emailed every Monday at 08:00");
 		Then.onTheReports.iSeeSubscriptions("REPO", 1);
+	});
+
+	opaTest("görevlerim ilk görevi seçili açar", function (Given, When, Then) {
+		When.onTheShell.iSelectMenu("tasks");
+		Then.onTheShell.iSeeHash(/#DocHub-manage&\/tasks/);
+		Then.onTheTasks.iSeeTasksWithFirstSelected(7);
+		Then.onTheTasks.iSeeDetailOf("Hukuk müdürü + finans onayı");
+		Then.onTheTasks.iSeeTimeline();
+	});
+
+	opaTest("derin bağlantı t= görevi seçer", function (Given, When, Then) {
+		When.onTheReports.iOpenHash("#DocHub-manage&/tasks?t=00000000-0000-0000-0000-000000007a04");
+		Then.onTheTasks.iSeeDetailOf("İK doğrulaması");
+		Then.onTheTasks.iSeeTimeline();
+	});
+
+	opaTest("açıklamasız red uyarı verir", function (Given, When, Then) {
+		When.onTheTasks.iPress("taskReject");
+		Then.onTheDashboard.iSeeToast("Write a comment to reject or return");
+		Then.onTheTasks.iSeeNoteError();
+	});
+
+	opaTest("onaylayınca görev listeden düşer ve bildirim", function (Given, When, Then) {
+		When.onTheTasks.iRememberTaskCount().and.iPress("taskApprove");
+		Then.onTheDashboard.iSeeToast("Decision saved: Approved");
+		Then.onTheTasks.iSeeOneTaskLess();
+	});
+
+	opaTest("vekâlet kaydedilir", function (Given, When, Then) {
+		When.onTheTasks.iPress("taskSubst").and.iChooseSubstitute("MAYDIN").and.iPress("substSave");
+		Then.onTheDashboard.iSeeToast("Murat Aydın");
 	});
 
 	opaTest("yönetim ekranı ilk seferde kabuğun içinde açılır", function (Given, When, Then) {

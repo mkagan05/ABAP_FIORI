@@ -1,0 +1,125 @@
+<mvc:View controllerName="zdh.main.screens.tasks.Tasks" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:f="sap.f"
+	xmlns:card="sap.f.cards" xmlns:grid="sap.ui.layout.cssgrid" xmlns:zdh="zdh.lib" xmlns:core="sap.ui.core"
+	displayBlock="true" height="100%">
+	<Page id="tasksPage" showHeader="false" class="zdhScreen">
+		<VBox id="tasksBox" class="zdhScreenBody">
+			<HBox id="tasksHead" justifyContent="SpaceBetween" alignItems="Start" wrap="Wrap" class="zdhScreenHead">
+				<VBox id="tasksHeadText" class="zdhScreenHeadText">
+					<Title id="tasksTitle" text="{i18n>navTasks}" level="H2" titleStyle="H3"/>
+					<Text id="tasksLead" text="{i18n>lead_tasks}" class="zdhLead"/>
+				</VBox>
+				<Button id="taskSubst" text="{i18n>tkSubst}" icon="sap-icon://citizen-connect" press=".onSubst"/>
+			</HBox>
+
+			<f:Card id="taskEmptyCard" visible="{tk>/empty}">
+				<f:content>
+					<IllustratedMessage id="taskEmpty" illustrationType="sapIllus-NoTasks" title="{i18n>tkEmpty}"
+						enableVerticalResponsiveness="true"/>
+				</f:content>
+			</f:Card>
+
+			<grid:CSSGrid id="taskGrid" gridTemplateColumns="minmax(16rem, 22rem) 1fr" gridGap="1rem"
+				class="zdhGridRow zdhGridStack zdhAlignStart" visible="{= !${tk>/empty} }">
+				<f:Card id="taskListCard">
+					<f:content>
+						<List id="taskList" mode="SingleSelectMaster" items="{tk>/items}" selectionChange=".onSelect"
+							busy="{tk>/busy}" busyIndicatorDelay="0" width="100%">
+							<headerToolbar>
+								<Toolbar id="taskListHead" design="Transparent">
+									<Text id="taskColTask" text="{i18n>tkColTask}" class="zdhTaskColHead"/>
+									<ToolbarSpacer id="taskListSpacer"/>
+									<Text id="taskColDue" text="{i18n>tkColDue}" class="zdhTaskColHead"/>
+								</Toolbar>
+							</headerToolbar>
+							<CustomListItem id="taskItem">
+								<HBox id="taskItemBox" justifyContent="SpaceBetween" alignItems="Start" class="zdhTaskItem">
+									<VBox id="taskItemText" class="zdhTaskItemText">
+										<Text id="taskItemTitle" text="{tk>title}" class="zdhTaskItemTitle" wrapping="true"/>
+										<Text id="taskItemDoc" text="{tk>doc}" class="zdhTaskItemSub" wrapping="false"/>
+									</VBox>
+									<VBox id="taskItemDue" alignItems="End" class="zdhTaskItemDue">
+										<ObjectStatus id="taskItemPill" text="{tk>pill}" state="{tk>pillState}" inverted="true"/>
+										<Text id="taskItemDueText" text="{tk>due}" class="zdhTaskItemSub"/>
+									</VBox>
+								</HBox>
+							</CustomListItem>
+						</List>
+					</f:content>
+				</f:Card>
+
+				<VBox id="taskDetail" class="zdhTaskDetail">
+					<f:Card id="taskCard">
+						<f:header>
+							<card:Header id="taskHeader" title="{tk>/sel/StepName}" subtitle="{tk>/hint}">
+								<card:toolbar>
+									<ObjectStatus id="taskFlowChip" text="{tk>/flowChip}" state="Information" inverted="true"/>
+								</card:toolbar>
+							</card:Header>
+						</f:header>
+						<f:content>
+							<grid:CSSGrid id="taskBody" gridTemplateColumns="1fr 1fr" gridGap="1rem" width="100%"
+								class="zdhTaskBody zdhGridStack">
+								<VBox id="taskPreviewBox" class="zdhTaskPreview">
+									<zdh:DocPreview id="taskPreview" height="26rem" visible="{= !!${tk>/previewSrc} }"/>
+									<IllustratedMessage id="taskNoPreview" illustrationType="sapIllus-NoData" enableVerticalResponsiveness="true"
+										title="{i18n>tkNoPreview}" visible="{= !${tk>/previewSrc} }"/>
+								</VBox>
+								<VBox id="taskSide" class="zdhTaskSide">
+									<Toolbar id="taskDocBar" design="Transparent" style="Clear">
+										<Title id="taskDocTitle" text="{tk>/sel/DocTitle}" level="H3" titleStyle="H6" wrapping="true"/>
+										<ToolbarSpacer id="taskDocSpacer"/>
+										<Button id="taskOpenDoc" text="{i18n>tkOpenDoc}" press=".onOpenDoc"/>
+										<Button id="taskOpenReview" text="{i18n>tkOpenReview}" type="Emphasized" press=".onOpenReview"
+											visible="{= ${tk>/sel/StepKind} === 'review' }"/>
+									</Toolbar>
+									<f:GridList id="taskIndex" items="{tk>/index}" class="zdhTaskIndex" visible="{= ${tk>/index}.length > 0 }">
+										<f:customLayout>
+											<grid:GridBoxLayout id="taskIndexLayout" boxMinWidth="10rem"/>
+										</f:customLayout>
+										<f:GridListItem id="taskIndexItem">
+											<VBox id="taskIndexCell" class="sapUiTinyMargin">
+												<Label id="taskIndexLabel" text="{tk>label}"/>
+												<Text id="taskIndexValue" text="{tk>value}"/>
+											</VBox>
+										</f:GridListItem>
+									</f:GridList>
+									<Label id="taskNoteLabel" text="{i18n>tkNote}" labelFor="taskNote" class="sapUiSmallMarginTop"/>
+									<TextArea id="taskNote" value="{tk>/note}" placeholder="{i18n>tkNotePh}" rows="3" width="100%"
+										valueLiveUpdate="true" valueState="{tk>/noteState}" valueStateText="{i18n>tkNoteRequired}"/>
+									<FlexBox id="taskDecide" wrap="Wrap" alignItems="Center" class="zdhTaskDecide">
+										<Button id="taskApprove" text="{i18n>tkApprove}" icon="sap-icon://accept" type="Success"
+											press=".onDecide" visible="{tk>/canA}" enabled="{= !${tk>/busy} }">
+											<customData><core:CustomData key="decision" value="A"/></customData>
+										</Button>
+										<Button id="taskReject" text="{i18n>tkReject}" icon="sap-icon://decline" type="Reject"
+											press=".onDecide" visible="{tk>/canR}" enabled="{= !${tk>/busy} }">
+											<customData><core:CustomData key="decision" value="R"/></customData>
+										</Button>
+										<Button id="taskReturn" text="{i18n>tkReturn}" icon="sap-icon://undo"
+											press=".onDecide" visible="{tk>/canB}" enabled="{= !${tk>/busy} }">
+											<customData><core:CustomData key="decision" value="B"/></customData>
+										</Button>
+										<Button id="taskForward" text="{i18n>tkForward}" icon="sap-icon://forward" type="Transparent"
+											press=".onForward" enabled="{= !${tk>/busy} }"/>
+									</FlexBox>
+									<Text id="taskEsignHint" text="{i18n>tkEsignHint}" class="zdhLead"/>
+								</VBox>
+							</grid:CSSGrid>
+						</f:content>
+					</f:Card>
+
+					<f:Card id="taskHistoryCard" class="sapUiSmallMarginTop">
+						<f:header>
+							<card:Header id="taskHistoryHeader" title="{i18n>tkHistory}"/>
+						</f:header>
+						<f:content>
+							<zdh:Timeline id="taskTimeline" items="{tk>/timeline}" class="sapUiSmallMargin">
+								<zdh:TimelineItem id="taskTimelineItem" title="{tk>title}" text="{tk>text}" state="{tk>state}"/>
+							</zdh:Timeline>
+						</f:content>
+					</f:Card>
+				</VBox>
+			</grid:CSSGrid>
+		</VBox>
+	</Page>
+</mvc:View>

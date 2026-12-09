@@ -49,7 +49,8 @@ sap.ui.define(["zdh/main/model/Menu"], function (Menu) {
 		assert.deepEqual(Menu.item("config").target, { route: "admin", path: "Config" });
 		assert.deepEqual(Menu.item("dash").target, { route: "dash" });
 		assert.deepEqual(Menu.item("reports").target, { route: "reports" });
-		assert.deepEqual(Menu.item("tasks").target, { route: "soon", key: "tasks" });
+		assert.deepEqual(Menu.item("tasks").target, { route: "tasks" });
+		assert.deepEqual(Menu.item("review").target, { route: "soon", key: "review" });
 	});
 
 	QUnit.test("alt sekmeler: belge türleri + seçim listeleri, denetim + KVKK erişim günlüğü", function (assert) {

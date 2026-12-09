@@ -11,7 +11,7 @@ sap.ui.define([], function () {
 	var GROUPS = [
 		{ key: "general", textKey: "grpGeneral", icon: "sap-icon://home", items: [
 			{ key: "dash", textKey: "navDash", icon: "sap-icon://business-objects-experience", route: "dash" },
-			{ key: "tasks", textKey: "navTasks", icon: "sap-icon://task" },
+			{ key: "tasks", textKey: "navTasks", icon: "sap-icon://task", route: "tasks" },
 			{ key: "reports", textKey: "navReports", icon: "sap-icon://bar-chart", route: "reports" }
 		] },
 		{ key: "content", textKey: "grpContent", icon: "sap-icon://documents", items: [

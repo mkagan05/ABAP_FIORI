@@ -3,10 +3,11 @@ sap.ui.define(["sap/ui/model/odata/v4/ODataModel"], function (ODataModel) {
 	"use strict";
 	var WF = "/sap/opu/odata4/sap/zui_dh_wf_o4/srvd/sap/zui_dh_wf/0001/";
 
+	// Ayrı sahte kiracı (sap-client): eylemler OPA yolculuğunun verisini değiştirmesin.
 	function model() {
 		// UI5 1.108'de synchronizationMode "None" zorunlu (sonraki sürümlerde kaldırıldı).
 		// ui5lint-disable-next-line no-deprecated-api
-		return new ODataModel({ serviceUrl: WF, synchronizationMode: "None", operationMode: "Server", groupId: "$direct" });
+		return new ODataModel({ serviceUrl: WF + "?sap-client=901", synchronizationMode: "None", operationMode: "Server", groupId: "$direct" });
 	}
 	// UI5 1.108'de invoke( ) yok (1.123'te geldi); execute( ) tek yol.
 	function run(oBinding) {

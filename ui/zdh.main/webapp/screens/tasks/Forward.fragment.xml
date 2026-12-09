@@ -1,0 +1,16 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+	<Dialog id="forwardDialog" title="{i18n>tkForwardTitle}" contentWidth="24rem" class="sapUiContentPadding">
+		<VBox id="forwardBox">
+			<Label id="forwardUserLabel" text="{i18n>tkForwardUser}" required="true" labelFor="forwardUser"/>
+			<ComboBox id="forwardUser" selectedKey="{tk>/fwd/user}" items="{path: 'tk>/users', templateShareable: false}" width="100%">
+				<core:ListItem id="forwardUserItem" key="{tk>Uname}" text="{tk>Name}" additionalText="{tk>Uname}"/>
+			</ComboBox>
+		</VBox>
+		<beginButton>
+			<Button id="forwardSave" text="{i18n>tkForward}" type="Emphasized" press=".onForwardSave"/>
+		</beginButton>
+		<endButton>
+			<Button id="forwardCancel" text="{i18n>tkCancel}" press=".onDialogClose"/>
+		</endButton>
+	</Dialog>
+</core:FragmentDefinition>

@@ -200,6 +200,11 @@
 					"target": "reports"
 				},
 				{
+					"name": "tasks",
+					"pattern": "tasks:?query:",
+					"target": "tasks"
+				},
+				{
 					"name": "docs",
 					"pattern": "docs",
 					"target": {
@@ -289,6 +294,12 @@
 					"viewType": "XML",
 					"name": "zdh.main.screens.reports.Reports",
 					"id": "reports"
+				},
+				"tasks": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.tasks.Tasks",
+					"id": "tasks"
 				},
 				"soon": {
 					"type": "View",

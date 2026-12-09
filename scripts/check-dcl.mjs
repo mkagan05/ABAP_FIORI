@@ -8,6 +8,8 @@ import { join, dirname } from "node:path";
 // tasarım eylemleri yalnız yönetici (ZBP_R_DH_FLOW).
 const PUBLIC_CONFIG = new Set([
   "ZC_DH_Flow",
+  // Kullanıcı adı ve tam adı: görev devri ve vekâlet seçiminde herkes görür (SU01 adres verisi, yetki dışı).
+  "ZI_DH_WfUserVH",
   "ZC_DH_DocType", "ZC_DH_DocTypeField", "ZC_DH_DocTypeDupKey", "ZC_DH_DocTypeTx", "ZC_DH_DocTypeFieldTx",
   "ZC_DH_CabinetTpl", "ZC_DH_CabinetLevel", "ZC_DH_Org", "ZC_DH_OrgTx", "ZC_DH_Role", "ZC_DH_RolePerm",
   "ZC_DH_RoleTx", "ZC_DH_ValueList", "ZC_DH_ValueListValue", "ZC_DH_ValueListTx", "ZC_DH_Repo",

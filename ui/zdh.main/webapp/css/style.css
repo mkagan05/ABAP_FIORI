@@ -1,4 +1,5 @@
 /* Prototip düzeni (ui/prototype/index.html) SAP Horizon temasının üstünde */
+/* UI5 1.108 tema CSS değişkenlerini varsayılan olarak tanımlamaz (sap-ui-xx-cssVariables); var( ) ikinci değeri Horizon karşılığıdır. */
 .zdhLogo {
 	width: 2rem;
 	height: 2rem;
@@ -13,7 +14,7 @@
 	font-size: 1.0625rem;
 }
 .zdhBrandSub.sapMText {
-	color: var(--sapContent_LabelColor);
+	color: var(--sapContent_LabelColor, #556b82);
 	font-size: 0.8125rem;
 }
 /* Grup başlığı: küçük, büyük harf, gri; seçilemez görünür */
@@ -29,7 +30,7 @@
 .sapTntSideNavigation li[data-zdh-group="true"] .sapTntNavLIText {
 	font-size: 0.6875rem;
 	font-weight: 600;
-	color: var(--sapContent_LabelColor);
+	color: var(--sapContent_LabelColor, #556b82);
 	text-transform: uppercase;
 	letter-spacing: 0.06em;
 }
@@ -47,20 +48,35 @@
 }
 
 /* ---- Ekran sayfaları (gösterge paneli, raporlar …): prototipteki sayfa başlığı + kart ızgarası ---- */
-.zdhScreen .sapMPageEnableScrolling { background: var(--sapBackgroundColor); }
+.zdhScreen .sapMPageEnableScrolling { background: var(--sapBackgroundColor, #f5f6f7); }
 .zdhScreenBody { padding: 1.25rem 1.5rem 2rem; box-sizing: border-box; }
 .zdhScreenHead { margin-bottom: 1rem; gap: 0.75rem; }
 .zdhScreenHeadText { max-width: 52rem; }
-.zdhLead { color: var(--sapContent_LabelColor); margin-top: 0.25rem; }
+.zdhLead { color: var(--sapContent_LabelColor, #556b82); margin-top: 0.25rem; }
 .zdhGridRow { margin-bottom: 1rem; }
 .zdhGridRow > .sapFCard { height: 100%; }
 @media (max-width: 1023px) {
 	.zdhGridStack { grid-template-columns: 1fr !important; }
 }
 .zdhActivityItem { width: 100%; gap: 0.75rem; padding: 0.25rem 0; }
-.zdhActivityIcon { color: var(--sapContent_IconColor); flex: none; }
+.zdhActivityIcon { color: var(--sapContent_IconColor, #1d2d3e); flex: none; }
 .zdhActivityText { flex: 1 1 auto; min-width: 0; }
 .zdhActivityTitle { font-weight: 600; }
-.zdhActivitySub { color: var(--sapContent_LabelColor); font-size: var(--sapFontSmallSize); }
-.zdhActivityTime { color: var(--sapContent_LabelColor); font-size: var(--sapFontSmallSize); flex: none; }
-.zdhFilterBar { background: var(--sapGroup_ContentBackground); border-radius: var(--sapElement_BorderCornerRadius); padding: 0 0.5rem; }
+.zdhActivitySub { color: var(--sapContent_LabelColor, #556b82); font-size: var(--sapFontSmallSize, 0.75rem); }
+.zdhActivityTime { color: var(--sapContent_LabelColor, #556b82); font-size: var(--sapFontSmallSize, 0.75rem); flex: none; }
+.zdhFilterBar { background: var(--sapGroup_ContentBackground, #ffffff); border-radius: var(--sapElement_BorderCornerRadius, 0.5rem); padding: 0 0.5rem; }
+/* Görevlerim */
+.zdhAlignStart > .sapFCard { height: auto; }
+.zdhTaskColHead { color: var(--sapContent_LabelColor, #556b82); font-size: var(--sapFontSmallSize, 0.75rem); font-weight: 600; }
+.zdhTaskItem { width: 100%; gap: 0.75rem; padding: 0.5rem 0.75rem; box-sizing: border-box; }
+.zdhTaskItemText { min-width: 0; flex: 1 1 auto; }
+.zdhTaskItemTitle.sapMText { font-weight: 700; }
+.zdhTaskItemSub.sapMText { color: var(--sapContent_LabelColor, #556b82); font-size: var(--sapFontSmallSize, 0.75rem); }
+.zdhTaskItemDue { flex: none; gap: 0.125rem; }
+.zdhTaskBody { padding: 0 1rem 1rem; box-sizing: border-box; }
+.zdhTaskPreview { background: var(--sapGroup_ContentBackground, #ffffff); border: 1px solid var(--sapGroup_TitleBorderColor, #d9d9d9);
+	border-radius: var(--sapElement_BorderCornerRadius, 0.5rem); min-height: 12rem; overflow: hidden; }
+.zdhTaskSide { gap: 0.25rem; min-width: 0; }
+.zdhTaskIndex.sapFGridList { background: transparent; }
+.zdhTaskDecide { margin-top: 0.25rem; gap: 0.5rem; }
+.zdhAlignStart { align-items: start; }

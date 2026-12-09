@@ -12,6 +12,7 @@
 <EntityType Name="FlowDailyType"><Key><PropertyRef Name="Day"/></Key><Property Name="Day" Type="Edm.Date" Nullable="false"/><Property Name="Started" Type="Edm.Int32"/><Property Name="Completed" Type="Edm.Int32"/></EntityType>
 <EntityType Name="DocTypeNameType"><Key><PropertyRef Name="Doctype"/></Key><Property Name="Doctype" Type="Edm.String" MaxLength="20" Nullable="false"/><Property Name="Text" Type="Edm.String" MaxLength="80"/></EntityType>
 <EntityType Name="RoleNameType"><Key><PropertyRef Name="RoleId"/></Key><Property Name="RoleId" Type="Edm.Guid" Nullable="false"/><Property Name="Text" Type="Edm.String" MaxLength="80"/></EntityType>
+<EntityType Name="UserNameType"><Key><PropertyRef Name="Uname"/></Key><Property Name="Uname" Type="Edm.String" MaxLength="12" Nullable="false"/><Property Name="Name" Type="Edm.String" MaxLength="80"/></EntityType>
 <ComplexType Name="WfIssue"><Property Name="Severity" Type="Edm.String" MaxLength="1"/><Property Name="Msgno" Type="Edm.String" MaxLength="3"/><Property Name="StepId" Type="Edm.String" MaxLength="10"/><Property Name="Message" Type="Edm.String" MaxLength="220"/></ComplexType>
 <ComplexType Name="WfGraph"><Property Name="Graph" Type="Edm.String"/></ComplexType>
 <Action Name="saveGraph" IsBound="true" EntitySetPath="_it"><Parameter Name="_it" Type="com.sap.gateway.srvd.zui_dh_wf.v0001.FlowType" Nullable="false"/><Parameter Name="Graph" Type="Edm.String"/><ReturnType Type="com.sap.gateway.srvd.zui_dh_wf.v0001.FlowType" Nullable="false"/></Action>
@@ -35,5 +36,6 @@
 <EntitySet Name="FlowDaily" EntityType="com.sap.gateway.srvd.zui_dh_wf.v0001.FlowDailyType"/>
 <EntitySet Name="DocTypeName" EntityType="com.sap.gateway.srvd.zui_dh_wf.v0001.DocTypeNameType"/>
 <EntitySet Name="RoleName" EntityType="com.sap.gateway.srvd.zui_dh_wf.v0001.RoleNameType"/>
+<EntitySet Name="UserName" EntityType="com.sap.gateway.srvd.zui_dh_wf.v0001.UserNameType"/>
 </EntityContainer>
 </Schema></edmx:DataServices></edmx:Edmx>

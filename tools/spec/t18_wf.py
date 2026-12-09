@@ -100,6 +100,7 @@ OBJECTS += [(W, clas_xml("ZCL_DH_WF_STAT", "DocHub flow statistics", tests=True)
 from abapgit_gen import ddls_xml, dcls_xml, bdef_xml, raw, _aff_meta  # noqa: E402
 OBJECTS += [
     (W, ddls_xml("ZI_DH_WfFlowText", "DocHub flow name")),
+    (W, ddls_xml("ZI_DH_WfUserVH", "DocHub user name (value help)")),
     (W, ddls_xml("ZI_DH_TaskVisible", "DocHub tasks visible to a user")),
     (W, ddls_xml("ZI_DH_WfInstCurrent", "DocHub open step of a flow instance")),
     (W, ddls_xml("ZR_DH_Flow", "DocHub flow definition")),
