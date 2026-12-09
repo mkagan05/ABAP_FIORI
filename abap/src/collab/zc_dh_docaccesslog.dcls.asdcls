@@ -1,0 +1,7 @@
+@EndUserText.label: 'DocHub document access log access'
+@MappingRole: true
+define role ZC_DH_DOCACCESSLOG {
+  grant select on ZC_DH_DocAccessLog
+    where _Doc.created_by = aspect user
+       or ( ) = aspect pfcg_auth( ZDH_APP, ACTVT = '02' );
+}

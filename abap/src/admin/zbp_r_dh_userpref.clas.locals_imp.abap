@@ -1,4 +1,4 @@
-*"* Üretildi: tools/rap/gen.py (spec: tools/spec/t16_admin.py)
+*"* Üretildi: tools/rap/gen.py (spec: tools/spec/t16_admin.py, t18_wf.py, t19_collab.py)
 
 CLASS lhc_userpref DEFINITION INHERITING FROM cl_abap_behavior_handler.
   PRIVATE SECTION.

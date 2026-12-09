@@ -1,0 +1,10 @@
+projection;
+strict ( 2 );
+
+define behavior for ZC_DH_Share alias Share
+{
+  use action createShare;
+  use action revoke;
+  use action approve;
+  use action reject;
+}

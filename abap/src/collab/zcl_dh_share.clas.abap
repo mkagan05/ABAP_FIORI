@@ -28,6 +28,29 @@ CLASS zcl_dh_share DEFINITION PUBLIC FINAL CREATE PUBLIC.
              doc      TYPE zdh_doc,
            END OF ty_prepared.
     TYPES tt_prepared TYPE STANDARD TABLE OF ty_prepared WITH EMPTY KEY.
+    TYPES: BEGIN OF ty_kpi,
+             active          TYPE i,
+             external        TYPE i,
+             expiring        TYPE i,
+             opens_week      TYPE i,
+             recipients_week TYPE i,
+             blocked_week    TYPE i,
+           END OF ty_kpi.
+    TYPES: BEGIN OF ty_daily,
+             day      TYPE d,
+             internal TYPE i,
+             external TYPE i,
+           END OF ty_daily.
+    TYPES tt_daily TYPE STANDARD TABLE OF ty_daily WITH EMPTY KEY.
+    TYPES tt_share TYPE STANDARD TABLE OF zdh_share WITH EMPTY KEY.
+    TYPES: BEGIN OF ty_rules,
+             max_days     TYPE i,
+             domains      TYPE string,
+             ext_max_conf TYPE i,
+             nopw_max     TYPE i,
+             approve_conf TYPE i,
+             links_active TYPE abap_bool,
+           END OF ty_rules.
 
     CONSTANTS:
       BEGIN OF gc_key,
@@ -112,6 +135,39 @@ CLASS zcl_dh_share DEFINITION PUBLIC FINAL CREATE PUBLIC.
                 iv_now          TYPE timestampl
       RETURNING VALUE(rv_token) TYPE string
       RAISING   zcx_dh.
+    "! Geçerli kurallar (yapılandırma, yoksa varsayılan).
+    CLASS-METHODS rules RETURNING VALUE(rs) TYPE ty_rules.
+    "! Oluşturan ya da yönetici.
+    CLASS-METHODS can_revoke
+      IMPORTING is_share  TYPE zdh_share
+                iv_user   TYPE syuname DEFAULT sy-uname
+      RETURNING VALUE(rv) TYPE abap_bool.
+    "! Onay bekliyor ve kişi belgenin biriminin yöneticisi ya da yönetici.
+    CLASS-METHODS can_decide
+      IMPORTING is_share  TYPE zdh_share
+                iv_user   TYPE syuname DEFAULT sy-uname
+      RETURNING VALUE(rv) TYPE abap_bool.
+    "! Dış alıcıya giden e-posta (gönderenin dilinde): konu 114, belge, ileti, bağlantı, bitiş.
+    CLASS-METHODS share_mail
+      IMPORTING is_share  TYPE zdh_share
+                iv_url    TYPE string
+                iv_langu  TYPE sylangu DEFAULT sy-langu
+      RETURNING VALUE(rs) TYPE zcl_dh_mail=>ty_mail.
+    CLASS-METHODS otp_mail
+      IMPORTING iv_code   TYPE n6
+                iv_langu  TYPE sylangu
+      RETURNING VALUE(rs) TYPE zcl_dh_mail=>ty_mail.
+    "! Paylaşımlar ekranı göstergeleri: kişinin paylaşımları (yönetici hepsi); hafta = son 7 gün.
+    CLASS-METHODS kpi
+      IMPORTING iv_user   TYPE syuname DEFAULT sy-uname
+                iv_now    TYPE timestampl
+      RETURNING VALUE(rs) TYPE ty_kpi.
+    "! Son 14 gün (UTC günü): iç = o gün verilen kişiye özel paylaşım, dış = başarılı dış açılış
+    "! (iç alıcının belgeyi açması okuma isteğinde yazılmaz; okuma yolunda yazma yok).
+    CLASS-METHODS daily
+      IMPORTING iv_user   TYPE syuname DEFAULT sy-uname
+                iv_now    TYPE timestampl
+      RETURNING VALUE(rt) TYPE tt_daily.
     CLASS-METHODS sha256
       IMPORTING iv_text        TYPE csequence
       RETURNING VALUE(rv_hash) TYPE zdh_share-token_hash.
@@ -136,6 +192,9 @@ CLASS zcl_dh_share DEFINITION PUBLIC FINAL CREATE PUBLIC.
     CLASS-METHODS is_email
       IMPORTING iv_email  TYPE string
       RETURNING VALUE(rv) TYPE abap_bool.
+    CLASS-METHODS mine
+      IMPORTING iv_user   TYPE syuname
+      RETURNING VALUE(rt) TYPE tt_share.
     CLASS-METHODS otp_hash
       IMPORTING iv_share  TYPE zdh_uuid
                 iv_code   TYPE n6
@@ -233,6 +292,7 @@ CLASS zcl_dh_share IMPLEMENTATION.
                                expires_at  = is_req-expires_at
                                pw_hash     = lv_hash
                                pw_salt     = lv_salt
+                               has_pw      = xsdbool( lv_hash IS NOT INITIAL )
                                max_views   = COND #( WHEN lv_external = abap_true THEN is_req-max_views )
                                watermark   = is_req-watermark
                                " E-postada parola alanı yok: parola gereken gizlilikte alıcıya kod zorunlu.
@@ -397,8 +457,7 @@ CLASS zcl_dh_share IMPLEMENTATION.
 
   METHOD revoke.
     SELECT SINGLE * FROM zdh_share WHERE share_id = @iv_share INTO @DATA(ls_share).
-    IF sy-subrc <> 0
-       OR ( ls_share-created_by <> iv_user AND zcl_dh_auth=>get( iv_user )->is_admin( ) = abap_false ).
+    IF sy-subrc <> 0 OR can_revoke( is_share = ls_share iv_user = iv_user ) = abap_false.
       RAISE EXCEPTION zcx_dh=>create( iv_msgno = '100' ).
     ENDIF.
     UPDATE zdh_share SET status = 'X' WHERE share_id = @iv_share.
@@ -409,14 +468,10 @@ CLASS zcl_dh_share IMPLEMENTATION.
 
   METHOD decide.
     SELECT SINGLE * FROM zdh_share WHERE share_id = @iv_share INTO @DATA(ls_share).
-    IF sy-subrc <> 0 OR ls_share-status <> 'P'.
+    IF sy-subrc <> 0 OR can_decide( is_share = ls_share iv_user = iv_user ) = abap_false.
       RAISE EXCEPTION zcx_dh=>create( iv_msgno = '108' ).
     ENDIF.
-    SELECT SINGLE org_id, title FROM zdh_doc WHERE doc_id = @ls_share-target_id INTO @DATA(ls_doc).
-    IF zcl_dh_wf_assign=>manager_of( ls_doc-org_id ) <> iv_user
-       AND zcl_dh_auth=>get( iv_user )->is_admin( ) = abap_false.
-      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '108' ).
-    ENDIF.
+    SELECT SINGLE title FROM zdh_doc WHERE doc_id = @ls_share-target_id INTO @DATA(lv_title).
     DATA(lv_status) = COND zdh_share_status( WHEN iv_approve = abap_true THEN 'A' ELSE 'J' ).
     " E-postayla gidecek bağlantının jetonu saklanmadığından onayda yenisi verilir.
     DATA(lv_hash) = ls_share-token_hash.
@@ -429,9 +484,135 @@ CLASS zcl_dh_share IMPLEMENTATION.
     zcl_dh_notif=>add( iv_user   = ls_share-created_by
                        iv_kind   = 'SHARE_APPR'
                        it_params = VALUE #( ( COND #( WHEN iv_approve = abap_true THEN `OK` ELSE `NO` ) )
-                                            ( CONV #( ls_doc-title ) ) ( CONV #( ls_share-recipient ) ) )
+                                            ( CONV #( lv_title ) ) ( CONV #( ls_share-recipient ) ) )
                        iv_link   = `shares`
                        iv_actor  = iv_user ).
+  ENDMETHOD.
+
+  METHOD rules.
+    DATA(lo_config) = zcl_dh_config=>get_instance( ).
+    rs = VALUE #( max_days     = cfg_int( iv_key = gc_key-max_days iv_def = gc_default_max_days )
+                  domains      = lo_config->get_value( gc_key-domains )
+                  ext_max_conf = cfg_int( iv_key = gc_key-ext_max_conf iv_def = gc_default_ext_max_conf )
+                  nopw_max     = cfg_int( iv_key = gc_key-nopw_max iv_def = gc_default_nopw_max )
+                  approve_conf = cfg_int( iv_key = gc_key-approve_conf iv_def = gc_default_approve_conf )
+                  links_active = xsdbool( lo_config->get_value( gc_key-base_url ) IS NOT INITIAL ) ).
+  ENDMETHOD.
+
+  METHOD can_revoke.
+    rv = xsdbool( is_share-created_by = iv_user OR zcl_dh_auth=>get( iv_user )->is_admin( ) = abap_true ).
+  ENDMETHOD.
+
+  METHOD can_decide.
+    IF is_share-status <> 'P'.
+      RETURN.
+    ENDIF.
+    SELECT SINGLE org_id FROM zdh_doc WHERE doc_id = @is_share-target_id INTO @DATA(lv_org).
+    rv = xsdbool( ( lv_org IS NOT INITIAL AND zcl_dh_wf_assign=>manager_of( lv_org ) = iv_user )
+                  OR zcl_dh_auth=>get( iv_user )->is_admin( ) = abap_true ).
+  ENDMETHOD.
+
+  METHOD share_mail.
+    DATA lv_until TYPE timestamp.
+    SELECT SINGLE title FROM zdh_doc WHERE doc_id = @is_share-target_id INTO @DATA(lv_title).
+    rs-subject = zcl_dh_mail=>text( iv_msgno = '114' iv_langu = iv_langu iv_v1 = is_share-created_by ).
+    lv_until = is_share-expires_at.
+    rs-body = |<html><body style="font-family:Arial,sans-serif;font-size:13px">|
+           && |<h2 style="font-size:16px">{ zcl_dh_mail=>html( rs-subject ) }</h2>|
+           && |<p>{ zcl_dh_mail=>html( zcl_dh_mail=>text( iv_msgno = '119' iv_langu = iv_langu
+                                                          iv_v1 = condense( CONV string( lv_title ) ) ) ) }</p>|.
+    IF is_share-message IS NOT INITIAL.
+      rs-body = |{ rs-body }<p>{ zcl_dh_mail=>html( is_share-message ) }</p>|.
+    ENDIF.
+    rs-body = |{ rs-body }<p><a href="{ escape( val = iv_url format = cl_abap_format=>e_html_attr ) }">|
+           && |{ zcl_dh_mail=>html( zcl_dh_mail=>text( iv_msgno = '116' iv_langu = iv_langu ) ) }</a></p>|
+           && |<p>{ zcl_dh_mail=>html( zcl_dh_mail=>text( iv_msgno = '115' iv_langu = iv_langu
+                                                          iv_v1 = |{ lv_until TIMESTAMP = ISO }| ) ) } (UTC)</p>|
+           && |</body></html>|.
+    IF is_share-subject IS NOT INITIAL.
+      rs-subject = |{ rs-subject }: { is_share-subject }|.
+    ENDIF.
+  ENDMETHOD.
+
+  METHOD otp_mail.
+    rs-subject = zcl_dh_mail=>text( iv_msgno = '117' iv_langu = iv_langu iv_v1 = iv_code ).
+    rs-body = |<html><body style="font-family:Arial,sans-serif;font-size:13px">|
+           && |<h2 style="font-size:20px;letter-spacing:4px">{ iv_code }</h2>|
+           && |<p>{ zcl_dh_mail=>html( zcl_dh_mail=>text( iv_msgno = '118' iv_langu = iv_langu ) ) }</p>|
+           && |</body></html>|.
+  ENDMETHOD.
+
+  METHOD mine.
+    IF zcl_dh_auth=>get( iv_user )->is_admin( ) = abap_true.
+      SELECT * FROM zdh_share INTO TABLE @rt.
+    ELSE.
+      SELECT * FROM zdh_share WHERE created_by = @iv_user INTO TABLE @rt.
+    ENDIF.
+  ENDMETHOD.
+
+  METHOD kpi.
+    DATA(lt_share) = mine( iv_user ).
+    IF lt_share IS INITIAL.
+      RETURN.
+    ENDIF.
+    DATA(lv_tomorrow) = cl_abap_tstmp=>add( tstmp = iv_now secs = 86400 ).
+    DATA(lv_week_ago) = cl_abap_tstmp=>add( tstmp = iv_now secs = -7 * 86400 ).
+    LOOP AT lt_share INTO DATA(ls_share) WHERE status = 'A' AND expires_at >= iv_now.
+      rs-active += 1.
+      IF ls_share-kind <> 'I'.
+        rs-external += 1.
+      ENDIF.
+      IF ls_share-expires_at <= lv_tomorrow.
+        rs-expiring += 1.
+      ENDIF.
+    ENDLOOP.
+    SELECT share_id, result FROM zdh_share_open
+      FOR ALL ENTRIES IN @lt_share
+      WHERE share_id = @lt_share-share_id AND at >= @lv_week_ago AND at <= @iv_now
+      INTO TABLE @DATA(lt_open).
+    DATA lt_opened TYPE SORTED TABLE OF zdh_uuid WITH UNIQUE KEY table_line.
+    LOOP AT lt_open INTO DATA(ls_open).
+      IF ls_open-result = 'O'.
+        rs-opens_week += 1.
+        INSERT ls_open-share_id INTO TABLE lt_opened.
+      ELSE.
+        rs-blocked_week += 1.
+      ENDIF.
+    ENDLOOP.
+    " "Farklı alıcı": açılan farklı paylaşım (bağlantının alıcısı adsızdır).
+    rs-recipients_week = lines( lt_opened ).
+  ENDMETHOD.
+
+  METHOD daily.
+    DATA lv_from TYPE timestampl.
+    DATA lv_date TYPE d.
+    CONVERT TIME STAMP iv_now TIME ZONE 'UTC' INTO DATE DATA(lv_today).
+    DO 14 TIMES.
+      APPEND VALUE #( day = lv_today - 14 + sy-index ) TO rt.
+    ENDDO.
+    DATA(lt_share) = mine( iv_user ).
+    IF lt_share IS INITIAL.
+      RETURN.
+    ENDIF.
+    CONVERT DATE rt[ 1 ]-day TIME '000000' INTO TIME STAMP lv_from TIME ZONE 'UTC'.
+    SELECT share_id, at FROM zdh_share_open
+      FOR ALL ENTRIES IN @lt_share
+      WHERE share_id = @lt_share-share_id AND result = 'O' AND at >= @lv_from AND at <= @iv_now
+      INTO TABLE @DATA(lt_open).
+    LOOP AT lt_open INTO DATA(ls_open).
+      CONVERT TIME STAMP ls_open-at TIME ZONE 'UTC' INTO DATE lv_date.
+      READ TABLE rt ASSIGNING FIELD-SYMBOL(<ls_day>) WITH KEY day = lv_date.
+      IF sy-subrc = 0.
+        <ls_day>-external += 1.
+      ENDIF.
+    ENDLOOP.
+    LOOP AT lt_share INTO DATA(ls_share) WHERE kind = 'I' AND created_at >= lv_from AND created_at <= iv_now.
+      CONVERT TIME STAMP ls_share-created_at TIME ZONE 'UTC' INTO DATE lv_date.
+      READ TABLE rt ASSIGNING <ls_day> WITH KEY day = lv_date.
+      IF sy-subrc = 0.
+        <ls_day>-internal += 1.
+      ENDIF.
+    ENDLOOP.
   ENDMETHOD.
 
   METHOD sha256.

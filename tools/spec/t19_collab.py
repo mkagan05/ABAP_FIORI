@@ -56,7 +56,7 @@ OBJECTS = [
         ("CLIENT", "MANDT", True), ("SHARE_ID", "ZDH_UUID", True), ("TARGET_KIND", "ZDH_SHARE_TARGET", False),
         ("TARGET_ID", "ZDH_UUID", False), ("KIND", "ZDH_SHARE_KIND", False), ("RECIPIENT", "CHAR(241)", False),
         ("PERM", "ZDH_SHARE_PERM", False), ("EXPIRES_AT", "TIMESTAMPL", False), ("PW_HASH", "RAW(32)", False),
-        ("PW_SALT", "RAW(16)", False), ("MAX_VIEWS", "INT4", False), ("VIEWS", "INT4", False),
+        ("PW_SALT", "RAW(16)", False), ("HAS_PW", "ABAP_BOOLEAN", False), ("MAX_VIEWS", "INT4", False), ("VIEWS", "INT4", False),
         ("WATERMARK", "ABAP_BOOLEAN", False), ("OTP_REQ", "ABAP_BOOLEAN", False), ("NOTIFY_READ", "ABAP_BOOLEAN", False),
         ("TOKEN_HASH", "RAW(32)", False), ("STATUS", "ZDH_SHARE_STATUS", False), ("SUBJECT", "CHAR(120)", False),
         ("MESSAGE", "STRING", False), ("CREATED_BY", "SYUNAME", False), ("CREATED_AT", "TIMESTAMPL", False),
@@ -92,3 +92,254 @@ OBJECTS += [(K, ddls_xml("ZC_DH_DocTrack", "DocHub document tracking event", "Q"
             (K, ddls_xml("ZC_DH_DocAccess", "DocHub who can access a document", "Q")),
             (K, ddls_xml("ZC_DH_DocRelated", "DocHub related documents", "Q")),
             (K, clas_xml("ZCL_DH_Q_COLLAB", "DocHub document collaboration queries"))]
+
+# ---------------------------------------------------------------- RAP: yorum, etiket, favori, takip, ilişki (plan M3 Task 6)
+from rap.gen import Ent, Bo, build  # noqa: E402
+
+_VISIBLE = ("association [0..*] to ZI_DH_DocVisible as _Visible on $projection.DocId = _Visible.DocId", "_Visible")
+
+
+def _user_assoc(field):
+    return (f"association [0..1] to ZI_DH_WfUserVH as _{field}User on $projection.{field} = _{field}User.Uname",
+            f"_{field}User")
+
+
+def _inst_auth(alias, cond, ops=("delete",)):
+    """Örnek yetkisi: koşul (ls_row üzerinde) doğruysa izin; değilse 040 iletisi."""
+    fields = sorted(set(re.findall(r"ls_row-(\w+)", cond)))
+    sets = "\n".join(f"                      %{op} = COND #( WHEN requested_authorizations-%{op} = if_abap_behv=>mk-on THEN lv_auth )"
+                     for op in ops)
+    return f"""
+  METHOD get_instance_authorizations.
+    READ ENTITIES OF zr_dh_{alias.lower()} IN LOCAL MODE
+      ENTITY {alias} FIELDS ( {' '.join(fields)} ) WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_rows) FAILED failed.
+{"    DATA(lo_auth) = zcl_dh_auth=>get( )." if "lo_auth" in cond else ""}
+    LOOP AT lt_rows INTO DATA(ls_row).
+      DATA(lv_auth) = COND abp_behv_auth( WHEN {cond} THEN if_abap_behv=>auth-allowed
+                                          ELSE if_abap_behv=>auth-unauthorized ).
+      APPEND VALUE #( %tky    = ls_row-%tky
+{sets} )
+             TO result.
+      IF lv_auth = if_abap_behv=>auth-unauthorized.
+        APPEND VALUE #( %tky = ls_row-%tky %msg = zcx_dh=>create( iv_msgno = '040' ) ) TO reported-{alias.lower()}.
+      ENDIF.
+    ENDLOOP.
+  ENDMETHOD.
+"""
+
+
+def _defs(alias, dets=(), vals=()):
+    out = []
+    for m, n in dets:
+        out.append(f"    METHODS {m} FOR DETERMINE ON MODIFY\n      IMPORTING keys FOR {alias}~{n}.")
+    for m, n in vals:
+        out.append(f"    METHODS {m} FOR VALIDATE ON SAVE\n      IMPORTING keys FOR {alias}~{n}.")
+    out.append(f"    METHODS get_instance_authorizations FOR INSTANCE AUTHORIZATION\n"
+               f"      IMPORTING keys REQUEST requested_authorizations FOR {alias} RESULT result.")
+    return "\n".join(out)
+
+
+def _stamp(alias, fields):
+    """Oluşturan/zaman: oluştururken sunucuda doldurulur."""
+    sets = " ".join(f"{f} = {'sy-uname' if f in ('Uname', 'CreatedBy') else 'lv_now'}" for f in fields)
+    return f"""
+  METHOD set_created.
+    DATA lv_now TYPE timestampl.
+    GET TIME STAMP FIELD lv_now.
+    MODIFY ENTITIES OF zr_dh_{alias.lower()} IN LOCAL MODE
+      ENTITY {alias} UPDATE FIELDS ( {' '.join(fields)} )
+      WITH VALUE #( FOR k IN keys ( %tky = k-%tky {sets} ) ).
+  ENDMETHOD.
+"""
+
+
+def _fail(alias, msg):
+    return (f"APPEND VALUE #( %tky = ls_row-%tky ) TO failed-{alias.lower()}.\n"
+            f"        APPEND VALUE #( %tky = ls_row-%tky %msg = {msg} ) TO reported-{alias.lower()}.")
+
+
+import re  # noqa: E402
+
+# Yorum (Ruling 15): 1000 karakter, düzenlenmez; yazan ya da yönetici siler; bahsedilen ve takipçilere bildirim.
+COMMENT = Bo(
+    folder=K, pool="ZBP_R_DH_COMMENT", auth="self", audit=False, instance_auth=True,
+    root_ops="create; delete;", dcl="_Visible.Uname = aspect user",
+    root=Ent("Comment", "Comment", "zdh_comment",
+             [("comment_id", "CommentId"), ("doc_id", "DocId"), ("uname", "Uname"), ("created_at", "CreatedAt"),
+              ("text", "Text"), ("mentions", "Mentions")],
+             ["comment_id"], "Comment", uuid_key="comment_id", readonly=["Uname", "CreatedAt"],
+             title="Text", assocs=[_VISIBLE, _user_assoc("Uname")], proj_extra_fields=["_UnameUser.Name as UserName"],
+             extra_bdef="  determination setCreated on modify { create; }\n"
+                        "  validation validateComment on save { create; }"),
+    children=[],
+    handler_defs=_defs("Comment", [("set_created", "setCreated")], [("validate_comment", "validateComment")]),
+    handler_impls=_stamp("Comment", ["Uname", "CreatedAt"]) + f"""
+  METHOD validate_comment.
+    READ ENTITIES OF zr_dh_comment IN LOCAL MODE
+      ENTITY Comment FIELDS ( DocId Text ) WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_rows).
+    DATA(lo_auth) = zcl_dh_auth=>get( ).
+    LOOP AT lt_rows INTO DATA(ls_row).
+      IF condense( ls_row-Text ) = ``.
+        {_fail("Comment", "zcx_dh=>create( iv_msgno = '109' )")}
+      ELSEIF strlen( ls_row-Text ) > 1000.
+        {_fail("Comment", "zcx_dh=>create( iv_msgno = '113' iv_v1 = 1000 )")}
+      ELSEIF lo_auth->can_read( ls_row-DocId ) = abap_false.
+        {_fail("Comment", "zcx_dh=>create( iv_msgno = '040' )")}
+      ENDIF.
+    ENDLOOP.
+  ENDMETHOD.
+""" + _inst_auth("Comment", "ls_row-Uname = sy-uname OR lo_auth->is_admin( ) = abap_true"),
+    saver="""    " Bildirimler (plan M3 Ruling 8, 15): bahsedilenler (yalnız belgeyi görenler) ve belgeyi takip edenler.
+    LOOP AT create-comment INTO DATA(ls_new).
+      zcl_dh_notif=>mention( iv_doc = ls_new-DocId iv_author = ls_new-Uname iv_mentions = ls_new-Mentions ).
+      SELECT SINGLE title FROM zdh_doc WHERE doc_id = @ls_new-DocId INTO @DATA(lv_title).
+      zcl_dh_notif=>followers( iv_doc    = ls_new-DocId
+                               iv_kind   = 'FOLLOW'
+                               it_params = VALUE #( ( `COMMENT` ) ( condense( CONV string( lv_title ) ) )
+                                                    ( CONV #( ls_new-Uname ) ) )
+                               iv_except = ls_new-Uname ).
+    ENDLOOP.""")
+
+# Etiket (Ruling 14): belgeyi gören ekler, belge başına en çok 10; ekleyen ya da yönetici siler.
+TAG = Bo(
+    folder=K, pool="ZBP_R_DH_TAG", auth="self", audit=False, instance_auth=True,
+    root_ops="create; delete;", dcl="_Visible.Uname = aspect user",
+    root=Ent("Tag", "Tag", "zdh_tag",
+             [("doc_id", "DocId"), ("tag", "Tag"), ("created_by", "CreatedBy"), ("created_at", "CreatedAt")],
+             ["doc_id", "tag"], "Tag", readonly=["CreatedBy", "CreatedAt"], title="Tag", assocs=[_VISIBLE],
+             extra_bdef="  determination setCreated on modify { create; }\n"
+                        "  validation validateTag on save { create; }"),
+    children=[],
+    handler_defs=_defs("Tag", [("set_created", "setCreated")], [("validate_tag", "validateTag")]),
+    handler_impls=_stamp("Tag", ["CreatedBy", "CreatedAt"]) + f"""
+  METHOD validate_tag.
+    CONSTANTS lc_max TYPE i VALUE 10.
+    DATA(lo_auth) = zcl_dh_auth=>get( ).
+    LOOP AT keys INTO DATA(ls_row).
+      " Kayıtlı etiketler + bu işlemde eklenenler (aynı belge).
+      SELECT COUNT(*) FROM zdh_tag WHERE doc_id = @ls_row-DocId AND tag <> @ls_row-Tag INTO @DATA(lv_saved).
+      DATA(lv_new) = REDUCE i( INIT n = 0 FOR k IN keys WHERE ( DocId = ls_row-DocId ) NEXT n = n + 1 ).
+      IF condense( ls_row-Tag ) = ``.
+        {_fail("Tag", "zcx_dh=>create( iv_msgno = '011' iv_v1 = 'Tag' iv_v2 = ls_row-Tag )")}
+      ELSEIF lo_auth->can_read( ls_row-DocId ) = abap_false.
+        {_fail("Tag", "zcx_dh=>create( iv_msgno = '040' )")}
+      ELSEIF lv_saved + lv_new > lc_max.
+        {_fail("Tag", "zcx_dh=>create( iv_msgno = '110' iv_v1 = lc_max )")}
+      ENDIF.
+    ENDLOOP.
+  ENDMETHOD.
+""" + _inst_auth("Tag", "ls_row-CreatedBy = sy-uname OR lo_auth->is_admin( ) = abap_true"))
+
+
+def _own_bo(view, alias, table, fields, keys, extra_check, label):
+    """Kişinin kendi satırı (favori, takip): yalnız kendisi ekler/siler, yalnız kendisininkini görür."""
+    return Bo(
+        folder=K, pool=f"ZBP_R_DH_{view.upper()}", auth="self", audit=False, instance_auth=True,
+        root_ops="create; delete;", dcl="Uname = aspect user",
+        root=Ent(view, alias, table, fields, keys, label, readonly=["CreatedAt"], title=fields[1][1],
+                 extra_bdef="  determination setCreated on modify { create; }\n"
+                            f"  validation validateOwn on save {{ create; }}"),
+        children=[],
+        handler_defs=_defs(alias, [("set_created", "setCreated")], [("validate_own", "validateOwn")]),
+        handler_impls=_stamp(alias, ["CreatedAt"]) + f"""
+  METHOD validate_own.
+    DATA(lo_auth) = zcl_dh_auth=>get( ).
+    LOOP AT keys INTO DATA(ls_row).
+      IF ls_row-Uname <> sy-uname OR {extra_check}.
+        {_fail(alias, "zcx_dh=>create( iv_msgno = '040' )")}
+      ENDIF.
+    ENDLOOP.
+  ENDMETHOD.
+""" + _inst_auth(alias, "ls_row-Uname = sy-uname"))
+
+
+FAVORITE = _own_bo("Favorite", "Favorite", "zdh_fav",
+                   [("uname", "Uname"), ("doc_id", "DocId"), ("created_at", "CreatedAt")], ["uname", "doc_id"],
+                   "lo_auth->can_read( ls_row-DocId ) = abap_false", "Favorite")
+FOLLOW = _own_bo("Follow", "Follow", "zdh_follow",
+                 [("uname", "Uname"), ("obj_kind", "ObjKind"), ("obj_id", "ObjId"), ("created_at", "CreatedAt")],
+                 ["uname", "obj_kind", "obj_id"],
+                 "( ls_row-ObjKind <> 'D' AND ls_row-ObjKind <> 'F' ) "
+                 "OR ( ls_row-ObjKind = 'D' AND lo_auth->can_read( ls_row-ObjId ) = abap_false )", "Follow")
+
+# İlişki (Ruling 12): iki belgeyi de gören ve kaynak belgede CH izni olan ekler; ekleyen, CH sahibi ya da yönetici siler.
+DOCREL = Bo(
+    folder=K, pool="ZBP_R_DH_DOCRELATION", auth="self", audit=False, instance_auth=True,
+    root_ops="create; delete;", dcl="_Visible.Uname = aspect user",
+    root=Ent("DocRelation", "DocRelation", "zdh_doc_rel",
+             [("doc_id", "DocId"), ("rel_doc_id", "RelDocId"), ("rel_kind", "RelKind"), ("created_by", "CreatedBy"),
+              ("created_at", "CreatedAt")],
+             ["doc_id", "rel_doc_id"], "Document relation", readonly=["CreatedBy", "CreatedAt"], title="RelKind",
+             assocs=[_VISIBLE],
+             extra_bdef="  determination setCreated on modify { create; }\n"
+                        "  validation validateRelation on save { create; }"),
+    children=[],
+    handler_defs=_defs("DocRelation", [("set_created", "setCreated")], [("validate_relation", "validateRelation")]),
+    handler_impls=_stamp("DocRelation", ["CreatedBy", "CreatedAt"]) + f"""
+  METHOD validate_relation.
+    DATA(lo_auth) = zcl_dh_auth=>get( ).
+    LOOP AT keys INTO DATA(ls_row).
+      IF ls_row-DocId = ls_row-RelDocId.
+        {_fail("DocRelation", "zcx_dh=>create( iv_msgno = '111' )")}
+      ELSEIF lo_auth->can_read( ls_row-RelDocId ) = abap_false
+          OR lo_auth->can_doc( iv_doc_id = ls_row-DocId iv_action = 'CH' ) = abap_false.
+        {_fail("DocRelation", "zcx_dh=>create( iv_msgno = '040' )")}
+      ENDIF.
+    ENDLOOP.
+  ENDMETHOD.
+""" + _inst_auth("DocRelation", "ls_row-CreatedBy = sy-uname OR lo_auth->is_admin( ) = abap_true "
+                 "OR lo_auth->can_doc( iv_doc_id = ls_row-DocId iv_action = 'CH' ) = abap_true"))
+
+for _bo in (COMMENT, TAG, FAVORITE, FOLLOW, DOCREL):
+    OBJECTS += build(_bo, tests=True)
+
+# ---------------------------------------------------------------- Elle yazılı: paylaşım, bildirim, salt okuma görünümleri
+from abapgit_gen import dcls_xml, bdef_xml, raw, _aff_meta, _wrap  # noqa: E402
+OBJECTS += [
+    (K, ddls_xml("ZI_DH_DocManager", "DocHub document unit manager")),
+    (K, ddls_xml("ZR_DH_Share", "DocHub share")),
+    (K, ddls_xml("ZC_DH_Share", "DocHub share", "P")),
+    (K, ddls_xml("ZA_DH_ShareCreate", "DocHub share request", "A")),
+    (K, ddls_xml("ZA_DH_ShareResult", "DocHub share created", "A")),
+    (K, dcls_xml("ZC_DH_Share", "DocHub share access")),
+    (K, bdef_xml("ZR_DH_Share", "DocHub share")),
+    (K, bdef_xml("ZC_DH_Share", "DocHub share projection")),
+    (K, clas_xml("ZBP_R_DH_SHARE", "DocHub share behavior", tests=True)),
+    (K, ddls_xml("ZR_DH_Notification", "DocHub notification")),
+    (K, ddls_xml("ZC_DH_Notification", "DocHub notification", "P")),
+    (K, dcls_xml("ZC_DH_Notification", "DocHub notification access")),
+    (K, bdef_xml("ZR_DH_Notification", "DocHub notification")),
+    (K, bdef_xml("ZC_DH_Notification", "DocHub notification projection")),
+    (K, clas_xml("ZBP_R_DH_NOTIFICATION", "DocHub notification behavior", tests=True)),
+    (K, ddls_xml("ZC_DH_DocGrant", "DocHub document grant")),
+    (K, dcls_xml("ZC_DH_DocGrant", "DocHub document grant access")),
+    (K, ddls_xml("ZC_DH_ShareOpen", "DocHub share open")),
+    (K, dcls_xml("ZC_DH_ShareOpen", "DocHub share open access")),
+    (K, ddls_xml("ZC_DH_NotifCount", "DocHub unread notifications")),
+    (K, dcls_xml("ZC_DH_NotifCount", "DocHub unread notifications access")),
+    (K, ddls_xml("ZC_DH_DocAccessLog", "DocHub document access log")),
+    (K, dcls_xml("ZC_DH_DocAccessLog", "DocHub document access log access")),
+    (K, ddls_xml("ZC_DH_ShareKpi", "DocHub share KPIs", "Q")),
+    (K, ddls_xml("ZC_DH_ShareOpenDaily", "DocHub share opens per day", "Q")),
+    (K, ddls_xml("ZC_DH_ShareRules", "DocHub external share rules", "Q")),
+]
+
+# ---------------------------------------------------------------- Servis ZUI_DH_COLLAB (bağlama ZUI_DH_COLLAB_O4: docs/kurulum.md)
+COLLAB_EXPOSE = [
+    ("ZC_DH_Comment", "Comment"), ("ZC_DH_Tag", "Tag"), ("ZC_DH_Favorite", "Favorite"), ("ZC_DH_Follow", "Follow"),
+    ("ZC_DH_DocRelation", "DocRelation"), ("ZC_DH_DocRelated", "DocRelated"), ("ZC_DH_DocGrant", "DocGrant"),
+    ("ZC_DH_Share", "Share"), ("ZC_DH_ShareOpen", "ShareOpen"), ("ZC_DH_ShareKpi", "ShareKpi"),
+    ("ZC_DH_ShareOpenDaily", "ShareOpenDaily"), ("ZC_DH_ShareRules", "ShareRules"),
+    ("ZC_DH_Notification", "Notification"), ("ZC_DH_NotifCount", "NotifCount"),
+    ("ZC_DH_DocTrack", "DocTrack"), ("ZC_DH_DocTrackSummary", "DocTrackSummary"), ("ZC_DH_DocAccess", "DocAccess"),
+    ("ZC_DH_DocAccessLog", "DocAccessLog"), ("ZI_DH_WfUserVH", "UserName"),
+]
+OBJECTS += [
+    (K, ("zui_dh_collab.srvd.xml", _wrap("LCL_OBJECT_SRVD", _aff_meta("SRVD", "ZUI_DH_COLLAB", "SRVD/SRV",
+                                                                      "DocHub collaboration service")))),
+    (K, raw("zui_dh_collab.srvd.srvdsrv", "@EndUserText.label: 'DocHub collaboration service'\n"
+            "define service ZUI_DH_COLLAB {\n"
+            + "\n".join(f"  expose {v:<22} as {n};" for v, n in COLLAB_EXPOSE) + "\n}\n")),
+]

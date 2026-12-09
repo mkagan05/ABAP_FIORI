@@ -1,0 +1,6 @@
+@EndUserText.label: 'Tag access'
+@MappingRole: true
+define role ZC_DH_TAG {
+  grant select on ZC_DH_Tag
+    where _Visible.Uname = aspect user;
+}

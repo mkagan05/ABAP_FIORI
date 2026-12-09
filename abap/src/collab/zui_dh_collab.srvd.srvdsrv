@@ -1,0 +1,22 @@
+@EndUserText.label: 'DocHub collaboration service'
+define service ZUI_DH_COLLAB {
+  expose ZC_DH_Comment          as Comment;
+  expose ZC_DH_Tag              as Tag;
+  expose ZC_DH_Favorite         as Favorite;
+  expose ZC_DH_Follow           as Follow;
+  expose ZC_DH_DocRelation      as DocRelation;
+  expose ZC_DH_DocRelated       as DocRelated;
+  expose ZC_DH_DocGrant         as DocGrant;
+  expose ZC_DH_Share            as Share;
+  expose ZC_DH_ShareOpen        as ShareOpen;
+  expose ZC_DH_ShareKpi         as ShareKpi;
+  expose ZC_DH_ShareOpenDaily   as ShareOpenDaily;
+  expose ZC_DH_ShareRules       as ShareRules;
+  expose ZC_DH_Notification     as Notification;
+  expose ZC_DH_NotifCount       as NotifCount;
+  expose ZC_DH_DocTrack         as DocTrack;
+  expose ZC_DH_DocTrackSummary  as DocTrackSummary;
+  expose ZC_DH_DocAccess        as DocAccess;
+  expose ZC_DH_DocAccessLog     as DocAccessLog;
+  expose ZI_DH_WfUserVH         as UserName;
+}

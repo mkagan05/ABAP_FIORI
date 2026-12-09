@@ -1,0 +1,24 @@
+managed implementation in class zbp_r_dh_tag unique;
+strict ( 2 );
+
+define behavior for ZR_DH_Tag alias Tag
+persistent table zdh_tag
+lock master
+authorization master ( global, instance )
+{
+  create;
+  delete;
+
+  field ( readonly ) CreatedBy, CreatedAt;
+  field ( mandatory : create, readonly : update ) DocId, Tag;
+  determination setCreated on modify { create; }
+  validation validateTag on save { create; }
+
+  mapping for zdh_tag
+    {
+      DocId            = doc_id;
+      Tag              = tag;
+      CreatedBy        = created_by;
+      CreatedAt        = created_at;
+    }
+}

@@ -74,6 +74,12 @@ CLASS ltcl_share DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS
     METHODS revoke_by_other_fails_100 FOR TESTING RAISING zcx_dh.
     METHODS manager_approves FOR TESTING RAISING zcx_dh.
     METHODS non_manager_cannot_approve_108 FOR TESTING RAISING zcx_dh.
+    METHODS admin_can_revoke_and_decide FOR TESTING RAISING zcx_dh.
+    " E-posta ve istatistik (plan M3 Task 6)
+    METHODS share_mail_has_link FOR TESTING RAISING zcx_dh.
+    METHODS otp_mail_has_code FOR TESTING RAISING zcx_dh.
+    METHODS kpi_counts FOR TESTING RAISING zcx_dh.
+    METHODS daily_last_14_days FOR TESTING RAISING zcx_dh.
 ENDCLASS.
 
 CLASS ltcl_share IMPLEMENTATION.
@@ -227,6 +233,8 @@ CLASS ltcl_share IMPLEMENTATION.
     DATA(lt) = create( req( iv_password = `Parola-1` ) ).
     DATA(ls) = share( lt[ 1 ]-share-share_id ).
     cl_abap_unit_assert=>assert_not_initial( ls-pw_salt ).
+    cl_abap_unit_assert=>assert_true( ls-has_pw ).
+    cl_abap_unit_assert=>assert_false( share( first( req( ) )-share-share_id )-has_pw ).
     cl_abap_unit_assert=>assert_equals(
       act = ls-pw_hash
       exp = CONV zdh_share-pw_hash( zcl_dh_pbkdf2=>derive( iv_password = `Parola-1` iv_salt = CONV xstring( ls-pw_salt )
@@ -389,5 +397,77 @@ CLASS ltcl_share IMPLEMENTATION.
         cl_abap_unit_assert=>assert_equals( act = lx->if_t100_message~t100key-msgno exp = '108' ).
     ENDTRY.
     cl_abap_unit_assert=>assert_equals( act = share( lv_id )-status exp = 'P' ).
+  ENDMETHOD.
+
+  METHOD admin_can_revoke_and_decide.
+    DATA(ls) = share( first( req( iv_doc = c_int iv_password = `Gizli-123` ) )-share-share_id ).
+    cl_abap_unit_assert=>assert_false( zcl_dh_share=>can_revoke( is_share = ls iv_user = 'BOB' ) ).
+    cl_abap_unit_assert=>assert_false( zcl_dh_share=>can_decide( is_share = ls iv_user = 'BOB' ) ).
+    cl_abap_unit_assert=>assert_true( zcl_dh_share=>can_decide( is_share = ls iv_user = 'MGR' ) ).
+    zcl_dh_auth=>set_admin_double( abap_true ).
+    cl_abap_unit_assert=>assert_true( zcl_dh_share=>can_revoke( is_share = ls iv_user = 'BOB' ) ).
+    cl_abap_unit_assert=>assert_true( zcl_dh_share=>can_decide( is_share = ls iv_user = 'BOB' ) ).
+    " Karar verilmiş paylaşım yeniden onaylanmaz.
+    ls-status = 'A'.
+    cl_abap_unit_assert=>assert_false( zcl_dh_share=>can_decide( is_share = ls iv_user = 'MGR' ) ).
+  ENDMETHOD.
+
+  METHOD share_mail_has_link.
+    DATA(ls_req) = req( iv_kind = 'E' iv_to = `legal@navoimetall.uz` ).
+    ls_req-message = `<b>Lütfen</b> inceleyin`.
+    DATA(ls_prep) = first( ls_req ).
+    DATA(ls_mail) = zcl_dh_share=>share_mail( is_share = ls_prep-share iv_url = ls_prep-url iv_langu = 'E' ).
+    cl_abap_unit_assert=>assert_equals( act = ls_mail-subject exp = `ALICE shared a document with you` ).
+    cl_abap_unit_assert=>assert_true( xsdbool( ls_mail-body CS ls_prep-url ) ).
+    cl_abap_unit_assert=>assert_true( xsdbool( ls_mail-body CS `Genel belge` ) ).
+    cl_abap_unit_assert=>assert_true( xsdbool( ls_mail-body CS `&lt;b&gt;Lütfen&lt;/b&gt;` ) ).
+    cl_abap_unit_assert=>assert_false( xsdbool( ls_mail-body CS `<b>Lütfen` ) ).
+  ENDMETHOD.
+
+  METHOD otp_mail_has_code.
+    DATA(ls_mail) = zcl_dh_share=>otp_mail( iv_code = '042917' iv_langu = 'E' ).
+    cl_abap_unit_assert=>assert_equals( act = ls_mail-subject exp = `Your access code: 042917` ).
+    cl_abap_unit_assert=>assert_true( xsdbool( ls_mail-body CS `042917` ) ).
+  ENDMETHOD.
+
+  METHOD kpi_counts.
+    " ALICE: iki dış bağlantı (biri yarın doluyor), bir iç paylaşım; BOB'un paylaşımı sayılmaz.
+    DATA(lv_ext) = first( req( ) )-share-share_id.
+    DATA(lv_soon) = first( req( iv_expires = '20261210090000' ) )-share-share_id.
+    DATA(ls_int) = req( iv_kind = 'I' iv_to = `BOB` ).
+    first( ls_int ).
+    zcl_dh_share=>revoke( iv_share = first( req( ) )-share-share_id iv_user = 'ALICE' ).
+    zcl_dh_share=>log_open( iv_share = lv_ext iv_now = c_now iv_ip = `1.1.1.1` iv_result = 'O' iv_reason = '' ).
+    zcl_dh_share=>log_open( iv_share = lv_soon iv_now = c_now iv_ip = `1.1.1.1` iv_result = 'O' iv_reason = '' ).
+    zcl_dh_share=>log_open( iv_share = lv_ext iv_now = c_now iv_ip = `1.1.1.1` iv_result = 'B' iv_reason = 'PASSWORD' ).
+    " Sekiz gün önceki açılış haftaya girmez.
+    zcl_dh_share=>log_open( iv_share = lv_ext iv_now = '20261201100000' iv_ip = `1.1.1.1` iv_result = 'O' iv_reason = '' ).
+    DATA(ls_kpi) = zcl_dh_share=>kpi( iv_user = 'ALICE' iv_now = c_now ).
+    cl_abap_unit_assert=>assert_equals( act = ls_kpi-active exp = 3 ).
+    cl_abap_unit_assert=>assert_equals( act = ls_kpi-external exp = 2 ).
+    cl_abap_unit_assert=>assert_equals( act = ls_kpi-expiring exp = 1 ).
+    cl_abap_unit_assert=>assert_equals( act = ls_kpi-opens_week exp = 2 ).
+    cl_abap_unit_assert=>assert_equals( act = ls_kpi-recipients_week exp = 2 ).
+    cl_abap_unit_assert=>assert_equals( act = ls_kpi-blocked_week exp = 1 ).
+    cl_abap_unit_assert=>assert_initial( zcl_dh_share=>kpi( iv_user = 'BOB' iv_now = c_now ) ).
+  ENDMETHOD.
+
+  METHOD daily_last_14_days.
+    DATA(lv_ext) = first( req( ) )-share-share_id.
+    DATA(ls_int) = req( iv_kind = 'I' iv_to = `BOB` ).
+    DATA(lv_int) = first( ls_int )-share-share_id.
+    " Dış: başarılı açılışlar (engellenen sayılmaz); iç: o gün verilen kişiye özel paylaşımlar.
+    zcl_dh_share=>log_open( iv_share = lv_ext iv_now = c_now iv_ip = `1.1.1.1` iv_result = 'O' iv_reason = '' ).
+    zcl_dh_share=>log_open( iv_share = lv_ext iv_now = c_now iv_ip = `1.1.1.1` iv_result = 'B' iv_reason = 'LIMIT' ).
+    zcl_dh_share=>log_open( iv_share = lv_ext iv_now = '20261208100000' iv_ip = `1.1.1.1` iv_result = 'O' iv_reason = '' ).
+    DATA(lt) = zcl_dh_share=>daily( iv_user = 'ALICE' iv_now = c_now ).
+    cl_abap_unit_assert=>assert_equals( act = lines( lt ) exp = 14 ).
+    cl_abap_unit_assert=>assert_equals( act = lt[ 1 ]-day exp = '20261126' ).
+    cl_abap_unit_assert=>assert_equals( act = lt[ 14 ]-day exp = '20261209' ).
+    cl_abap_unit_assert=>assert_equals( act = lt[ 14 ]-external exp = 1 ).
+    cl_abap_unit_assert=>assert_equals( act = lt[ 14 ]-internal exp = 1 ).
+    cl_abap_unit_assert=>assert_equals( act = lt[ 13 ]-external exp = 1 ).
+    cl_abap_unit_assert=>assert_initial( lt[ 13 ]-internal ).
+    cl_abap_unit_assert=>assert_not_initial( lv_int ).
   ENDMETHOD.
 ENDCLASS.

@@ -1,0 +1,24 @@
+managed implementation in class zbp_r_dh_follow unique;
+strict ( 2 );
+
+define behavior for ZR_DH_Follow alias Follow
+persistent table zdh_follow
+lock master
+authorization master ( global, instance )
+{
+  create;
+  delete;
+
+  field ( readonly ) CreatedAt;
+  field ( mandatory : create, readonly : update ) Uname, ObjKind, ObjId;
+  determination setCreated on modify { create; }
+  validation validateOwn on save { create; }
+
+  mapping for zdh_follow
+    {
+      Uname            = uname;
+      ObjKind          = obj_kind;
+      ObjId            = obj_id;
+      CreatedAt        = created_at;
+    }
+}

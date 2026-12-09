@@ -1,0 +1,6 @@
+@EndUserText.label: 'DocHub unread notifications access'
+@MappingRole: true
+define role ZC_DH_NOTIFCOUNT {
+  grant select on ZC_DH_NotifCount
+    where Uname = aspect user;
+}

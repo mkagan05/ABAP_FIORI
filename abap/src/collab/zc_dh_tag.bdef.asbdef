@@ -1,0 +1,8 @@
+projection;
+strict ( 2 );
+
+define behavior for ZC_DH_Tag alias Tag
+{
+  use create;
+  use delete;
+}

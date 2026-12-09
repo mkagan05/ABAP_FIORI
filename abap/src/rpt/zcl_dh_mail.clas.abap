@@ -36,6 +36,11 @@ CLASS zcl_dh_mail DEFINITION PUBLIC FINAL CREATE PUBLIC.
       IMPORTING is_mail     TYPE ty_mail
                 iv_to_uname TYPE syuname
       RAISING   zcx_dh.
+    "! Dış adrese gönderir (paylaşım, tek kullanımlık kod); adres biçimi çağıranın denetimidir.
+    CLASS-METHODS send_address
+      IMPORTING is_mail  TYPE ty_mail
+                iv_email TYPE csequence
+      RAISING   zcx_dh.
     "! ZDH ileti metni alıcının dilinde (yoksa İngilizce), &1/&2 doldurulmuş.
     CLASS-METHODS text
       IMPORTING iv_msgno  TYPE symsgno
@@ -171,6 +176,21 @@ CLASS zcl_dh_mail IMPLEMENTATION.
           i_subject = CONV so_obj_des( is_mail-subject )
           i_text    = cl_document_bcs=>string_to_soli( is_mail-body ) ) ).
         lo_request->add_recipient( cl_cam_address_bcs=>create_internet_address( lv_email ) ).
+        lo_request->set_send_immediately( abap_true ).
+        lo_request->send( ).
+      CATCH cx_bcs INTO DATA(lx_bcs).
+        RAISE EXCEPTION TYPE zcx_dh EXPORTING previous = lx_bcs.
+    ENDTRY.
+  ENDMETHOD.
+
+  METHOD send_address.
+    TRY.
+        DATA(lo_request) = cl_bcs=>create_persistent( ).
+        lo_request->set_document( cl_document_bcs=>create_document(
+          i_type    = 'HTM'
+          i_subject = CONV so_obj_des( is_mail-subject )
+          i_text    = cl_document_bcs=>string_to_soli( is_mail-body ) ) ).
+        lo_request->add_recipient( cl_cam_address_bcs=>create_internet_address( CONV ad_smtpadr( iv_email ) ) ).
         lo_request->set_send_immediately( abap_true ).
         lo_request->send( ).
       CATCH cx_bcs INTO DATA(lx_bcs).

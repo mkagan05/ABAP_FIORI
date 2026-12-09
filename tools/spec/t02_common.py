@@ -78,6 +78,13 @@ MESSAGES = [
     ("110", "Tag limit: &1 per document", "Etiket sınırı: belge başına &1", "Лимит меток: &1 на документ"),
     ("111", "A document cannot be related to itself", "Belge kendisiyle ilişkilendirilemez", "Документ нельзя связать с самим собой"),
     ("112", "Shared link: &1", "Paylaşım bağlantısı: &1", "Ссылка для доступа: &1"),
+    ("113", "A comment may have at most &1 characters", "Yorum en çok &1 karakter olabilir", "Комментарий не длиннее &1 символов"),
+    ("114", "&1 shared a document with you", "&1 sizinle bir belge paylaştı", "&1 поделился(-ась) с вами документом"),
+    ("115", "The link is valid until &1", "Bağlantı &1 tarihine kadar geçerli", "Ссылка действует до &1"),
+    ("116", "Open the document", "Belgeyi aç", "Открыть документ"),
+    ("117", "Your access code: &1", "Erişim kodunuz: &1", "Ваш код доступа: &1"),
+    ("118", "The code is valid for 10 minutes. If you did not request it, ignore this e-mail.", "Kod 10 dakika geçerlidir. Siz istemediyseniz bu e-postayı dikkate almayın.", "Код действует 10 минут. Если вы его не запрашивали, проигнорируйте это письмо."),
+    ("119", "Document: &1", "Belge: &1", "Документ: &1"),
 ]
 
 OBJECTS = [

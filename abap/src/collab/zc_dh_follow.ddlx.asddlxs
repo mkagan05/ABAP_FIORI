@@ -1,0 +1,20 @@
+@Metadata.layer: #CORE
+@UI.headerInfo: { typeName: 'Follow', typeNamePlural: 'Follow', title: { value: 'ObjKind' } }
+annotate entity ZC_DH_Follow with
+{
+  @UI.facet: [
+    { id: 'General', purpose: #STANDARD, type: #IDENTIFICATION_REFERENCE, label: 'General', position: 10 }
+  ]
+  @UI: { lineItem: [{ position: 10 }], identification: [{ position: 10 }], selectionField: [{ position: 10 }] }
+  Uname;
+
+  @UI: { lineItem: [{ position: 20 }], identification: [{ position: 20 }], selectionField: [{ position: 20 }] }
+  ObjKind;
+
+  @UI: { lineItem: [{ position: 30 }], identification: [{ position: 30 }], selectionField: [{ position: 30 }] }
+  ObjId;
+
+  @UI: { lineItem: [{ position: 40 }], identification: [{ position: 40 }] }
+  CreatedAt;
+
+}

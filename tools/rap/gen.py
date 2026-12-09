@@ -34,6 +34,10 @@ class Ent:
     hidden: List[str] = field(default_factory=list)
     title: str = ""                 # UI.headerInfo başlığı (CDS adı); boşsa ilk anahtar dışı alan
     value_helps: dict = field(default_factory=dict)  # CDS adı → (değer yardımı varlığı, öğe)
+    # Ek ilişkiler: (ZR'de "association ..." satırı, açılan öğe adı); ZC aynen açar (DCL ve adlar için).
+    assocs: List[Tuple[str, str]] = field(default_factory=list)
+    # ZC'de ek öğeler (ör. "_User.Name as UserName"); ZR'de karşılığı yok.
+    proj_extra_fields: List[str] = field(default_factory=list)
 
     def name(self, cat): return f"Z{cat}_DH_{self.view}"
     def cds(self, col): return dict(self.fields)[col]
@@ -59,6 +63,7 @@ class Bo:
     draft: bool = False             # RAP draft (FE V4 Düzenle düğmesi için gerekli)
     audit: bool = True              # yönetim değişikliklerini ZDH_AUDIT'e (CFG) yaz
     instance_auth: bool = False     # authorization master ( global, instance ); yöntem handler_defs/impls'te
+    saver: str = ""                 # ek kaydetme (with additional save): save_modified gövdesi (audit=False ile)
 
     def __post_init__(self):
         if self.draft:
@@ -93,12 +98,14 @@ def _r_view(bo: Bo, e: Ent, is_root: bool) -> str:
         lines.append(f"  as select from {e.table}")
         for c in bo.children:
             lines.append(f"  composition [0..*] of {c.name('R')} as _{c.alias}")
+        lines += [f"  {a}" for a, _ in e.assocs]
     else:
         r = bo.root
         on = " and ".join(f"$projection.{r.cds(k)} = _{r.alias}.{r.cds(k)}" for k in r.keys)
         lines.append(f"define view entity {rname}")
         lines.append(f"  as select from {e.table}")
         lines.append(f"  association to parent {r.name('R')} as _{r.alias} on {on}")
+        lines += [f"  {a}" for a, _ in e.assocs]
     lines.append("{")
     body = []
     sem = {"local_last_changed": "@Semantics.systemDateTime.localInstanceLastChangedAt: true",
@@ -107,7 +114,7 @@ def _r_view(bo: Bo, e: Ent, is_root: bool) -> str:
         pre = f"      {sem[col]}\n" if is_root and bo.draft and col in sem else ""
         body.append(f"{pre}  {'key ' if col in e.keys else '    '}{col:<18} as {name}")
     assocs = [f"_{c.alias}" for c in bo.children] if is_root else [f"_{bo.root.alias}"]
-    body += [f"      {a}" for a in assocs]
+    body += [f"      {a}" for a in assocs + [n for _, n in e.assocs]]
     lines.append(",\n".join(body))
     lines.append("}")
     return "\n".join(lines) + "\n"
@@ -124,6 +131,7 @@ def _c_view(bo: Bo, e: Ent, is_root: bool) -> str:
         lines += [f"define view entity {e.name('C')}", f"  as projection on {e.name('R')}"]
     lines.append("{")
     body = [f"  {'key ' if col in e.keys else '    '}{name}" for col, name in e.fields]
+    body += [f"      {x}" for x in e.proj_extra_fields] + [f"      {n}" for _, n in e.assocs]
     if is_root:
         body += [f"      _{c.alias} : redirected to composition child {c.name('C')}" for c in bo.children]
     else:
@@ -163,7 +171,7 @@ def _bdef(bo: Bo) -> str:
     out.append("")
     out.append(f"define behavior for {r.name('R')} alias {r.alias}")
     out.append("with unmanaged save" if bo.unmanaged else f"persistent table {r.table}")
-    if bo.audit and not bo.unmanaged:
+    if (bo.audit or bo.saver) and not bo.unmanaged:
         out.append("with additional save")
     if bo.draft:
         out += [f"draft table {draft_table(r)}", "lock master total etag LastChanged",
@@ -448,11 +456,16 @@ def build(bo: Bo, tests: bool = False):
                         f'"! <p class="shorttext synchronized">{r.label} behavior</p>\n'
                         f"CLASS {pool} DEFINITION PUBLIC ABSTRACT FINAL FOR BEHAVIOR OF {r.name('R').lower()}.\n"
                         f"ENDCLASS.\n\nCLASS {pool} IMPLEMENTATION.\nENDCLASS.\n")))
-    locals_src = "*\"* Üretildi: tools/rap/gen.py (spec: tools/spec/t16_admin.py)\n\n" + _auth_handler(bo)
+    locals_src = "*\"* Üretildi: tools/rap/gen.py (spec: tools/spec/t16_admin.py, t18_wf.py, t19_collab.py)\n\n" + _auth_handler(bo)
     if bo.child_handlers:
         locals_src += "\n" + bo.child_handlers.strip() + "\n"
     if bo.unmanaged:
         locals_src += "\n" + _saver(bo)
+    elif bo.saver:
+        locals_src += (f"\nCLASS lsc_{r.alias.lower()} DEFINITION INHERITING FROM cl_abap_behavior_saver.\n"
+                       f"  PROTECTED SECTION.\n    METHODS save_modified REDEFINITION.\nENDCLASS.\n\n"
+                       f"CLASS lsc_{r.alias.lower()} IMPLEMENTATION.\n  METHOD save_modified.\n"
+                       f"{bo.saver.rstrip()}\n  ENDMETHOD.\nENDCLASS.\n")
     elif bo.audit:
         locals_src += "\n" + _audit_saver(bo)
     objs.append((f, raw(f"{pool}.clas.locals_imp.abap", locals_src)))

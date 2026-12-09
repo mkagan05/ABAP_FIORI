@@ -1,6 +1,7 @@
 "! <p class="shorttext synchronized">DocHub document collaboration queries</p>
-"! ZC_DH_DocTrack / DocTrackSummary / DocAccess / DocRelated (plan M3 Ruling 9, 10, 12). Hepsi DocId
-"! süzgeciyle okunur; belgeyi göremeyen kişiye boş döner. Hesap ZCL_DH_DOC_TRACK ve ZCL_DH_DOC_ACCESS'te
+"! ZC_DH_DocTrack / DocTrackSummary / DocAccess / DocRelated (plan M3 Ruling 9, 10, 12): DocId
+"! süzgeciyle okunur; belgeyi göremeyen kişiye boş döner. ZC_DH_ShareKpi / ShareOpenDaily: kişinin
+"! paylaşımları (yönetici hepsi); ZC_DH_ShareRules: herkese (kurallar kartı). Hesap ZCL_DH_DOC_TRACK ve ZCL_DH_DOC_ACCESS'te
 "! (birim testli); burada yalnız eşleme, adlar, sıralama ve sayfalama.
 CLASS zcl_dh_q_collab DEFINITION PUBLIC FINAL CREATE PUBLIC.
   PUBLIC SECTION.
@@ -26,6 +27,9 @@ CLASS zcl_dh_q_collab IMPLEMENTATION.
     DATA lt_summary TYPE STANDARD TABLE OF zc_dh_doctracksummary WITH EMPTY KEY.
     DATA lt_access TYPE STANDARD TABLE OF zc_dh_docaccess WITH EMPTY KEY.
     DATA lt_related TYPE STANDARD TABLE OF zc_dh_docrelated WITH EMPTY KEY.
+    DATA lt_kpi TYPE STANDARD TABLE OF zc_dh_sharekpi WITH EMPTY KEY.
+    DATA lt_daily TYPE STANDARD TABLE OF zc_dh_shareopendaily WITH EMPTY KEY.
+    DATA lt_rules TYPE STANDARD TABLE OF zc_dh_sharerules WITH EMPTY KEY.
     DATA lv_now TYPE timestampl.
 
     DATA(lv_doc) = doc_filter( io_request ).
@@ -105,6 +109,35 @@ CLASS zcl_dh_q_collab IMPLEMENTATION.
           ENDLOOP.
         ENDIF.
         respond( EXPORTING io_request = io_request io_response = io_response CHANGING ct_rows = lt_related ).
+
+      WHEN 'ZC_DH_SHAREKPI'.
+        GET TIME STAMP FIELD lv_now.
+        DATA(ls_kpi) = zcl_dh_share=>kpi( iv_now = lv_now ).
+        lt_kpi = VALUE #( ( id             = 'X'
+                            active         = ls_kpi-active
+                            external       = ls_kpi-external
+                            expiring       = ls_kpi-expiring
+                            opensweek      = ls_kpi-opens_week
+                            recipientsweek = ls_kpi-recipients_week
+                            blockedweek    = ls_kpi-blocked_week ) ).
+        respond( EXPORTING io_request = io_request io_response = io_response CHANGING ct_rows = lt_kpi ).
+
+      WHEN 'ZC_DH_SHAREOPENDAILY'.
+        GET TIME STAMP FIELD lv_now.
+        lt_daily = VALUE #( FOR d IN zcl_dh_share=>daily( iv_now = lv_now )
+                            ( day = d-day internal = d-internal external = d-external ) ).
+        respond( EXPORTING io_request = io_request io_response = io_response CHANGING ct_rows = lt_daily ).
+
+      WHEN 'ZC_DH_SHARERULES'.
+        DATA(ls_rules) = zcl_dh_share=>rules( ).
+        lt_rules = VALUE #( ( id          = 'X'
+                              maxdays     = ls_rules-max_days
+                              domains     = ls_rules-domains
+                              extmaxconf  = ls_rules-ext_max_conf
+                              nopwmaxconf = ls_rules-nopw_max
+                              approveconf = ls_rules-approve_conf
+                              linksactive = ls_rules-links_active ) ).
+        respond( EXPORTING io_request = io_request io_response = io_response CHANGING ct_rows = lt_rules ).
     ENDCASE.
   ENDMETHOD.
 

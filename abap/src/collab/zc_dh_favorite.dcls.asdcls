@@ -1,0 +1,6 @@
+@EndUserText.label: 'Favorite access'
+@MappingRole: true
+define role ZC_DH_FAVORITE {
+  grant select on ZC_DH_Favorite
+    where Uname = aspect user;
+}

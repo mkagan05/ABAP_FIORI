@@ -1,0 +1,6 @@
+@EndUserText.label: 'DocHub notification access'
+@MappingRole: true
+define role ZC_DH_NOTIFICATION {
+  grant select on ZC_DH_Notification
+    where Uname = aspect user;
+}
