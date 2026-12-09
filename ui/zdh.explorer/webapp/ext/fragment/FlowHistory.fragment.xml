@@ -1,0 +1,9 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:zdh="zdh.lib">
+	<VBox id="flowHistory">
+		<Title id="flowName" text="{doc>/flowName}" visible="{= !!${doc>/flowName} }" level="H4"/>
+		<Text id="flowNone" text="{i18n>flowNone}" visible="{= !${doc>/flowName} }"/>
+		<zdh:Timeline id="flowTimeline" items="{ path: 'doc>/flow', templateShareable: false }" class="sapUiSmallMarginTop">
+			<zdh:TimelineItem id="flowItem" title="{doc>title}" text="{doc>text}" state="{doc>state}"/>
+		</zdh:Timeline>
+	</VBox>
+</core:FragmentDefinition>

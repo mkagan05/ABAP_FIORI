@@ -69,6 +69,75 @@ sap.ui.define([
 		Then.onTheExplorer.iSeeStartFlowPosts([[D1, "WF01"]]);
 		When.onTheExplorer.iPressStartFlow();
 		Then.onTheExplorer.iSeeErrorDialog("open flow");
+	});
+
+	QUnit.module("Belge detayı işbirliği", {
+		// QUnit 90 sn'de keser; OPA'nın hatası raporlansın diye bekleme daha kısa.
+		before: function () { Opa5.extendConfig({ timeout: 40 }); }
+	});
+
+	opaTest("teslim al → çip ve ipucu; teslim et → yeni sürüm penceresi", function (Given, When, Then) {
+		var D1 = "00000000-0000-0000-0000-0000000000d1";
+		When.onTheExplorer.iScrollToTop();
+		Then.onTheExplorer.iSeeHeaderActions(["download", "checkOut", "mail", "link", "sign", "newVersion", "startFlow"]);
+		When.onTheExplorer.iPressHeaderAction("checkOut");
+		Then.onTheExplorer.iSeeToast("The document is yours: others cannot upload a new version");
+		Then.onTheExplorer.iSeeCheckoutChip("Kağan");
+		Then.onTheExplorer.iSeeHeaderActions(["download", "checkIn", "release", "mail", "link", "sign", "newVersion", "startFlow"]);
+		When.onTheExplorer.iPickFileForNewVersion("fatura-v3.pdf");
+		When.onTheExplorer.iPressHeaderAction("checkIn");
+		Then.onTheExplorer.iSeeLastNewVersionPost([D1, "fatura-v3.pdf"]);
+		When.onTheExplorer.iPressHeaderAction("release");
+		Then.onTheExplorer.iSeeNoCheckoutChip();
+	});
+
+	opaTest("yorum @bahsetme ile gönderilir", function (Given, When, Then) {
+		When.onTheExplorer.iGoToCustomSection("Comments");
+		Then.onTheExplorer.iSeeListItems("commentList", 3);
+		When.onTheExplorer.iPostComment("@Sergey Ivanov ek protokolü ekledim");
+		Then.onTheExplorer.iSeeListItems("commentList", 4);
+		Then.onTheExplorer.iSeeStoredComment("@Sergey Ivanov ek protokolü ekledim", "SIVANOV");
+		Then.onTheExplorer.iSeeToast("Comment added, Sergey Ivanov was notified");
+	});
+
+	opaTest("etiket eklenir", function (Given, When, Then) {
+		When.onTheExplorer.iScrollToTop();
+		Then.onTheExplorer.iSeeTags(["2026-Q4", "bakım"]);
+		When.onTheExplorer.iAddTag("acil");
+		Then.onTheExplorer.iSeeTags(["2026-Q4", "acil", "bakım"]);
+		Then.onTheExplorer.iSeeToast("Tag added");
+	});
+
+	opaTest("süreli bağlantı oluşturulur ve adres görünür", function (Given, When, Then) {
+		When.onTheExplorer.iPressHeaderAction("link");
+		When.onTheExplorer.iFillShareField("password", "Gizli-42");
+		When.onTheExplorer.iPressShareButton("go");
+		Then.onTheExplorer.iSeeShareText("url", "https://dochub.example/s/7KQ2-M9XA");
+		When.onTheExplorer.iPressShareButton("close");
+	});
+
+	opaTest("kimler erişebilir 5 satır", function (Given, When, Then) {
+		When.onTheExplorer.iGoToCustomSection("Access");
+		Then.onTheExplorer.iSeeTableRows("accessTable", 5);
+	});
+
+	opaTest("imzalar Planlandı", function (Given, When, Then) {
+		When.onTheExplorer.iGoToCustomSection("Signatures");
+		Then.onTheExplorer.iSeeSignaturesPlanned();
+	});
+
+	opaTest("başkasının teslim aldığı belgede Teslim al yok, ipucu ad gösterir", function (Given, When, Then) {
+		When.onTheExplorer.iOpenDocumentById("00000000-0000-0000-0000-0000000000d3");
+		Then.onTheExplorer.iSeeCheckoutChip("Sergey Ivanov");
+		Then.onTheExplorer.iSeeHeaderActions(["download", "mail", "link", "sign", "newVersion"]);
+	});
+
+	opaTest("gizli belgeyi dış e-postayla paylaşma 102 iletisini gösterir", function (Given, When, Then) {
+		When.onTheExplorer.iPressHeaderAction("mail");
+		When.onTheExplorer.iFillShareField("to", "legal@navoimetall.uz");
+		When.onTheExplorer.iPressShareButton("go");
+		Then.onTheExplorer.iSeeShareText("error", "Documents of this confidentiality cannot be shared externally");
+		When.onTheExplorer.iPressShareButton("close");
 		Then.iTeardownMyApp();
 	});
 });

@@ -23,7 +23,8 @@ sap.ui.define(function () {
 			chartOptions: { title: "chartOptions" },
 			KpiTile: { title: "KpiTile" },
 			Timeline: { title: "Timeline" },
-			ShareDialog: { title: "ShareDialog" }
+			ShareDialog: { title: "ShareDialog" },
+			flowTimeline: { title: "flowTimeline" }
 		}
 	};
 });

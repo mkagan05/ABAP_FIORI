@@ -203,7 +203,8 @@ COMMENT = Bo(
                                iv_except = ls_new-Uname ).
     ENDLOOP.""")
 
-# Etiket (Ruling 14): belgeyi gören ekler, belge başına en çok 10; ekleyen ya da yönetici siler.
+# Etiket (Ruling 14): belgeyi gören ekler, belge başına en çok 20; küçük harf, # olmadan, en çok 40 karakter
+# (istemci düzeltir, sunucu denetler); ekleyen ya da yönetici siler.
 TAG = Bo(
     folder=K, pool="ZBP_R_DH_TAG", auth="self", audit=False, instance_auth=True,
     root_ops="create; delete;", dcl="_Visible.Uname = aspect user",
@@ -216,13 +217,13 @@ TAG = Bo(
     handler_defs=_defs("Tag", [("set_created", "setCreated")], [("validate_tag", "validateTag")]),
     handler_impls=_stamp("Tag", ["CreatedBy", "CreatedAt"]) + f"""
   METHOD validate_tag.
-    CONSTANTS lc_max TYPE i VALUE 10.
+    CONSTANTS lc_max TYPE i VALUE 20.
     DATA(lo_auth) = zcl_dh_auth=>get( ).
     LOOP AT keys INTO DATA(ls_row).
       " Kayıtlı etiketler + bu işlemde eklenenler (aynı belge).
       SELECT COUNT(*) FROM zdh_tag WHERE doc_id = @ls_row-DocId AND tag <> @ls_row-Tag INTO @DATA(lv_saved).
       DATA(lv_new) = REDUCE i( INIT n = 0 FOR k IN keys WHERE ( DocId = ls_row-DocId ) NEXT n = n + 1 ).
-      IF condense( ls_row-Tag ) = ``.
+      IF condense( ls_row-Tag ) = `` OR ls_row-Tag <> to_lower( ls_row-Tag ) OR ls_row-Tag CA '# '.
         {_fail("Tag", "zcx_dh=>create( iv_msgno = '011' iv_v1 = 'Tag' iv_v2 = ls_row-Tag )")}
       ELSEIF lo_auth->can_read( ls_row-DocId ) = abap_false.
         {_fail("Tag", "zcx_dh=>create( iv_msgno = '040' )")}

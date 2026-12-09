@@ -24,6 +24,13 @@
 				"settings": {
 					"odataVersion": "4.0"
 				}
+			},
+			"collabService": {
+				"uri": "/sap/opu/odata4/sap/zui_dh_collab_o4/srvd/sap/zui_dh_collab/0001/",
+				"type": "OData",
+				"settings": {
+					"odataVersion": "4.0"
+				}
 			}
 		},
 		"crossNavigation": {
@@ -120,6 +127,24 @@
 					"autoExpandSelect": true,
 					"earlyRequests": true
 				}
+			},
+			"collab": {
+				"dataSource": "collabService",
+				"preload": false,
+				"settings": {
+					"synchronizationMode": "None",
+					"operationMode": "Server",
+					"autoExpandSelect": true
+				}
+			},
+			"wf": {
+				"dataSource": "wfService",
+				"preload": false,
+				"settings": {
+					"synchronizationMode": "None",
+					"operationMode": "Server",
+					"autoExpandSelect": true
+				}
 			}
 		},
 		"routing": {
@@ -190,22 +215,163 @@
 												"placement": "After",
 												"anchor": "General"
 											}
+										},
+										"FlowHistory": {
+											"template": "zdh.explorer.ext.fragment.FlowHistory",
+											"title": "{i18n>secFlow}",
+											"position": {
+												"placement": "After",
+												"anchor": "Versions"
+											}
+										},
+										"Track": {
+											"template": "zdh.explorer.ext.fragment.Track",
+											"title": "{i18n>secTrack}",
+											"position": {
+												"placement": "After",
+												"anchor": "FlowHistory"
+											}
+										},
+										"Comments": {
+											"template": "zdh.explorer.ext.fragment.Comments",
+											"title": "{i18n>secComments}",
+											"position": {
+												"placement": "After",
+												"anchor": "Track"
+											}
+										},
+										"Related": {
+											"template": "zdh.explorer.ext.fragment.Related",
+											"title": "{i18n>secRelated}",
+											"position": {
+												"placement": "After",
+												"anchor": "Comments"
+											}
+										},
+										"Signatures": {
+											"template": "zdh.explorer.ext.fragment.Signatures",
+											"title": "{i18n>secSign}",
+											"position": {
+												"placement": "After",
+												"anchor": "Related"
+											}
+										},
+										"Access": {
+											"template": "zdh.explorer.ext.fragment.Access",
+											"title": "{i18n>secAccess}",
+											"position": {
+												"placement": "After",
+												"anchor": "Signatures"
+											}
+										},
+										"AccessLog": {
+											"template": "zdh.explorer.ext.fragment.AccessLog",
+											"title": "{i18n>secAccessLog}",
+											"position": {
+												"placement": "After",
+												"anchor": "Access"
+											}
 										}
 									}
 								},
 								"header": {
 									"actions": {
+										"download": {
+											"press": "zdh.explorer.ext.controller.DocActions.onDownload",
+											"text": "{i18n>download}",
+											"visible": true,
+											"enabled": true
+										},
+										"checkOut": {
+											"press": "zdh.explorer.ext.controller.DocActions.onCheckOut",
+											"text": "{i18n>checkOut}",
+											"visible": "{= !%{CheckedOutBy} }",
+											"enabled": true,
+											"position": {
+												"placement": "After",
+												"anchor": "download"
+											}
+										},
+										"checkIn": {
+											"press": "zdh.explorer.ext.controller.DocActions.onCheckIn",
+											"text": "{i18n>checkIn}",
+											"visible": "{= %{CheckedOutByMe} === true }",
+											"enabled": true,
+											"position": {
+												"placement": "After",
+												"anchor": "checkOut"
+											}
+										},
+										"release": {
+											"press": "zdh.explorer.ext.controller.DocActions.onRelease",
+											"text": "{i18n>release}",
+											"visible": "{= %{CheckedOutByMe} === true }",
+											"enabled": true,
+											"position": {
+												"placement": "After",
+												"anchor": "checkIn"
+											}
+										},
+										"mail": {
+											"press": "zdh.explorer.ext.controller.DocActions.onMail",
+											"text": "{i18n>mail}",
+											"visible": true,
+											"enabled": true,
+											"position": {
+												"placement": "After",
+												"anchor": "release"
+											}
+										},
+										"link": {
+											"press": "zdh.explorer.ext.controller.DocActions.onLink",
+											"text": "{i18n>link}",
+											"visible": true,
+											"enabled": true,
+											"position": {
+												"placement": "After",
+												"anchor": "mail"
+											}
+										},
+										"sign": {
+											"press": "zdh.explorer.ext.controller.DocActions.onSign",
+											"text": "{i18n>sign}",
+											"visible": true,
+											"enabled": true,
+											"position": {
+												"placement": "After",
+												"anchor": "link"
+											}
+										},
 										"newVersion": {
 											"press": "zdh.explorer.ext.controller.NewVersion.onPress",
 											"text": "{i18n>newVersion}",
 											"visible": true,
-											"enabled": true
+											"enabled": true,
+											"position": {
+												"placement": "After",
+												"anchor": "sign"
+											}
 										},
 										"startFlow": {
 											"press": "zdh.explorer.ext.controller.StartFlow.onPress",
 											"text": "{i18n>startFlow}",
 											"visible": "{= !!%{WfId} }",
-											"enabled": true
+											"enabled": true,
+											"position": {
+												"placement": "After",
+												"anchor": "newVersion"
+											}
+										}
+									},
+									"facets": {
+										"DocChips": {
+											"template": "zdh.explorer.ext.fragment.DocChips",
+											"title": "{i18n>chipsTitle}",
+											"stashed": false,
+											"requestGroupId": "Decoration",
+											"flexSettings": {
+												"designtime": "Default"
+											}
 										}
 									}
 								}

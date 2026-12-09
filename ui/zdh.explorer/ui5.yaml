@@ -30,6 +30,11 @@ server:
             metadataPath: ./webapp/localService/metadata.xml
             mockdataPath: ./webapp/localService/data
             generateMockData: false
+          # Akış servisi: Görevlerim'in sahte verisi (aynı belge kimlikleri), okuma için
+          - urlPath: /sap/opu/odata4/sap/zui_dh_wf_o4/srvd/sap/zui_dh_wf/0001
+            metadataPath: ../zdh.main/webapp/localService/wf/metadata.xml
+            mockdataPath: ../zdh.main/webapp/localService/wf/data
+            generateMockData: false
           - urlPath: /sap/opu/odata4/sap/zui_dh_collab_o4/srvd/sap/zui_dh_collab/0001
             metadataPath: ./webapp/localService/collab/metadata.xml
             mockdataPath: ./webapp/localService/collab/data

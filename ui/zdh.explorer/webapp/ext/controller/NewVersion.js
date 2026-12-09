@@ -55,12 +55,24 @@ sap.ui.define([
 			});
 		},
 
+		/** FE başlık eylemi "Yeni sürüm" (this = ExtensionAPI). */
 		onPress: function (oContext) {
-			var oBundle = this.getModel("i18n").getResourceBundle();
+			return NewVersion.upload(this, oContext, "newVersionDone");
+		},
+
+		/**
+		 * Dosya seçtirir ve yükler; "Teslim et" de bunu kullanır (kilit sahibinin yüklemesi kilidi kaldırır).
+		 * @param {object} oApi ExtensionAPI
+		 * @param {sap.ui.model.odata.v4.Context} oContext belge bağlamı
+		 * @param {string} sDoneKey başarı bildirimi anahtarı
+		 * @returns {Promise<boolean>} yüklendiyse true
+		 */
+		upload: function (oApi, oContext, sDoneKey) {
+			var oBundle = oApi.getModel("i18n").getResourceBundle();
 			var oModel = oContext.getModel();
 			return NewVersion.pickFile().then(function (oFile) {
 				if (!oFile) {
-					return null;
+					return false;
 				}
 				return oContext.requestProperty("DocId").then(function (sDocId) {
 					return NewVersionFlow.run(oFile, sDocId, {
@@ -69,14 +81,17 @@ sap.ui.define([
 						askReason: askReason.bind(null, oBundle)
 					});
 				}).then(function (oResult) {
-					if (oResult.status === "ok") {
-						MessageToast.show(oBundle.getText("newVersionDone"));
-						// Sürüm tablosu ve önizleme (CurVer dinleyicisi, ObjectPageExt) yeni sürümü gösterir.
-						oContext.refresh();
+					if (oResult.status !== "ok") {
+						return false;
 					}
+					MessageToast.show(oBundle.getText(sDoneKey));
+					// Sürüm tablosu ve önizleme (CurVer dinleyicisi, ObjectPageExt) yeni sürümü gösterir.
+					oContext.refresh();
+					return true;
 				});
 			}).catch(function (oError) {
 				MessageBox.error(oBundle.getText("newVersionFailed", [oError.message || String(oError)]));
+				return false;
 			});
 		}
 	};

@@ -1,0 +1,15 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+	<HBox id="docChips" wrap="Wrap" alignItems="Center" core:require="{ DocActions: 'zdh/explorer/ext/controller/DocActions', DocChips: 'zdh/explorer/ext/fragment/DocChips' }">
+		<ObjectStatus id="coChip" text="{i18n>coChip}" icon="sap-icon://locked" state="Warning" inverted="true"
+			visible="{= !!${CheckedOutBy} }" class="sapUiTinyMarginEnd"
+			tooltip="{ parts: [{ path: 'CheckedOutByName' }, { path: 'CheckedOutBy' }, { path: 'CheckedOutAt' }, { path: 'i18n>coTooltip' }], formatter: 'DocChips.coTooltip' }"/>
+		<ObjectStatus id="cabinet" icon="sap-icon://folder-blank" text="{doc>/cabinet}" tooltip="{i18n>cabinet}"
+			visible="{= !!${doc>/cabinet} }" class="sapUiSmallMarginEnd"/>
+		<HBox id="tags" wrap="Wrap" alignItems="Center" items="{ path: 'doc>/tags', templateShareable: false }">
+			<ObjectStatus id="tagChip" text="{= '#' + ${doc>Tag} }" state="Information" inverted="true" class="sapUiTinyMarginEnd"/>
+		</HBox>
+		<Button id="addTag" icon="sap-icon://add" type="Transparent" tooltip="{i18n>tagAdd}" press="DocActions.onAddTag"/>
+		<Button id="favBtn" type="Transparent" icon="{ path: 'doc>/favorite', formatter: 'DocChips.favIcon' }"
+			text="{= ${doc>/favorite} ? ${i18n>favOn} : ${i18n>favOff} }" press="DocActions.onFavorite"/>
+	</HBox>
+</core:FragmentDefinition>

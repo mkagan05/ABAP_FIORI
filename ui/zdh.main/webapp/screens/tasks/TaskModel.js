@@ -1,4 +1,4 @@
-sap.ui.define([], function () {
+sap.ui.define(["zdh/lib/flowTimeline"], function (flowTimeline) {
 	"use strict";
 
 	var MIN = 60000, HOUR = 3600000, DAY = 86400000;
@@ -94,73 +94,9 @@ sap.ui.define([], function () {
 		 * @param {object} oFmt biçimlendirme
 		 * @returns {object[]} { title, text, state }
 		 */
+		/** Akış zaman çizelgesi: zdh.lib.flowTimeline'a taşındı (belge detayı da kullanır). */
 		timeline: function (aLog, oGraph, sCurrent, oFmt) {
-			var mStep = {};
-			((oGraph && oGraph.steps) || []).forEach(function (s) { mStep[s.id] = s; });
-			var name = function (sId) { return mStep[sId] ? mStep[sId].name : sId; };
-			var aLogs = (aLog || []).slice().sort(function (a, b) { return a.LogNo - b.LogNo; });
-			var aOut = [], sWaiting = "";
-			aLogs.forEach(function (l) {
-				var oAt = new Date(ms(l.At));
-				switch (l.Event) {
-					case "START":
-						aOut.push({ title: name(l.StepId), text: l.UserName + " · " + oFmt.date(oAt) + " " + oFmt.time(oAt), state: "done" });
-						break;
-					case "DECIDE":
-						// Arka uç ayrıntısı "<karar> <not>" (SLA otomatik onayında "A SLA").
-						var sDetail = l.Detail || "", iSp = sDetail.indexOf(" ");
-						var sDec = iSp < 0 ? sDetail : sDetail.slice(0, iSp), sNote = iSp < 0 ? "" : sDetail.slice(iSp + 1).trim();
-						aOut.push({ title: name(l.StepId), text: l.UserName + " · " + oFmt.text("tkDec" + sDec) + (sNote ? " · " + sNote : ""),
-							state: sDec === "R" ? "bad" : "done" });
-						break;
-					case "SKIP":
-						aOut.push({ title: name(l.StepId), text: l.Detail ? oFmt.text("tkCond", [l.Detail]) : oFmt.text("tkSkipped"),
-							state: "done" });
-						break;
-					case "FORWARD":
-						// "<eski>><yeni>"
-						aOut.push({ title: name(l.StepId), text: l.UserName + " · " + oFmt.text("tkForwardedTo", [String(l.Detail || "").split(">").pop()]),
-							state: "done" });
-						break;
-					case "ESCALATE":
-						// "<eylem> <yönetici>": n bildir, d yöneticiye devret, a otomatik onayla
-						var aEsc = String(l.Detail || "").split(" ");
-						aOut.push({ title: name(l.StepId), text: oFmt.text("tkEsc_" + (aEsc[0] || "n"), [aEsc[1] || ""]), state: "bad" });
-						break;
-					case "ERROR":
-						aOut.push({ title: name(l.StepId), text: l.Detail || "", state: "bad" });
-						break;
-					case "END":
-						aOut.push({ title: oFmt.text("tkEnded_" + (l.Detail || "C")), text: "", state: l.Detail === "C" ? "done" : "bad" });
-						break;
-					case "ASSIGN":
-						if (l.StepId === sCurrent) {
-							sWaiting = l.UserName;
-						}
-						break;
-					default:
-						break;
-				}
-			});
-			if (!sCurrent) {
-				return aOut;
-			}
-			aOut.push({ title: name(sCurrent), text: sWaiting ? oFmt.text("tkWaiting", [sWaiting]) : "", state: "current" });
-			if (!oGraph) {
-				return aOut;
-			}
-			var mSeen = {}, sId = sCurrent;
-			mSeen[sId] = true;
-			for (;;) {
-				var oNext = (oGraph.edges || []).filter(function (e) { return e.src === sId && !e.ret; })[0];
-				if (!oNext || mSeen[oNext.tgt]) {
-					break;
-				}
-				sId = oNext.tgt;
-				mSeen[sId] = true;
-				aOut.push({ title: name(sId), text: mStep[sId] ? mStep[sId].sub || "" : "", state: "todo" });
-			}
-			return aOut;
+			return flowTimeline.build(aLog, oGraph, sCurrent, oFmt);
 		},
 
 		/** Adım türü kullanıcı kararı ister mi (görev, paralel, inceleme). */

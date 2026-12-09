@@ -1,4 +1,4 @@
-"! Etiket (plan M3 Ruling 14): belge başına en çok 10 (110); yalnız ekleyen ya da yönetici siler.
+"! Etiket (plan M3 Ruling 14): belge başına en çok 20 (110); küçük harf, # yok (011); yalnız ekleyen ya da yönetici siler.
 CLASS ltcl_tag DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
   PRIVATE SECTION.
     CONSTANTS c_doc TYPE zdh_uuid VALUE '000000000000000000000000000000D1'.
@@ -9,6 +9,7 @@ CLASS ltcl_tag DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
     METHODS teardown.
     METHODS tag_limit_110 FOR TESTING.
     METHODS tag_delete_only_creator FOR TESTING.
+    METHODS tag_lowercase_no_hash_011 FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_tag IMPLEMENTATION.
@@ -40,7 +41,7 @@ CLASS ltcl_tag IMPLEMENTATION.
   METHOD tag_limit_110.
     DATA lt_tag TYPE STANDARD TABLE OF zdh_tag WITH EMPTY KEY.
     DATA lt_rap TYPE STANDARD TABLE OF zr_dh_tag WITH EMPTY KEY.
-    DO 9 TIMES.
+    DO 19 TIMES.
       APPEND VALUE #( doc_id = c_doc tag = |t{ sy-index }| created_by = sy-uname ) TO lt_tag.
       APPEND VALUE #( docid = c_doc tag = |t{ sy-index }| createdby = sy-uname ) TO lt_rap.
     ENDDO.
@@ -54,7 +55,7 @@ CLASS ltcl_tag IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = ls_reported-tag[ 1 ]-%msg->if_t100_message~t100key-msgno exp = '110' ).
     ROLLBACK ENTITIES.                                 "#EC CI_ROLLBACK
     SELECT COUNT(*) FROM zdh_tag INTO @DATA(lv_rows).
-    cl_abap_unit_assert=>assert_equals( act = lv_rows exp = 9 ).
+    cl_abap_unit_assert=>assert_equals( act = lv_rows exp = 19 ).
   ENDMETHOD.
 
   METHOD tag_delete_only_creator.
@@ -75,5 +76,15 @@ CLASS ltcl_tag IMPLEMENTATION.
       DELETE FROM VALUE #( ( DocId = c_doc Tag = 'gizli' ) )
       FAILED ls_failed.
     cl_abap_unit_assert=>assert_initial( ls_failed ).
+  ENDMETHOD.
+
+  METHOD tag_lowercase_no_hash_011.
+    MODIFY ENTITIES OF zr_dh_tag ENTITY Tag
+      CREATE FIELDS ( DocId Tag ) WITH VALUE #( ( %cid = 'U' DocId = c_doc Tag = 'Bakım' )
+                                                ( %cid = 'H' DocId = c_doc Tag = '#bakım' ) ).
+    COMMIT ENTITIES RESPONSE OF zr_dh_tag FAILED DATA(ls_failed) REPORTED DATA(ls_reported).
+    cl_abap_unit_assert=>assert_equals( act = lines( ls_failed-tag ) exp = 2 ).
+    cl_abap_unit_assert=>assert_equals( act = ls_reported-tag[ 1 ]-%msg->if_t100_message~t100key-msgno exp = '011' ).
+    ROLLBACK ENTITIES.                                 "#EC CI_ROLLBACK
   ENDMETHOD.
 ENDCLASS.

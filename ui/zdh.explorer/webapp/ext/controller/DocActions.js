@@ -1,0 +1,210 @@
+sap.ui.define([
+	"sap/m/MessageToast",
+	"sap/m/MessageBox",
+	"sap/m/Dialog",
+	"sap/m/Input",
+	"sap/m/Button",
+	"sap/m/SelectDialog",
+	"sap/m/StandardListItem",
+	"sap/m/library",
+	"sap/ui/model/Filter",
+	"zdh/lib/ShareDialog",
+	"zdh/explorer/ext/controller/DocCollab",
+	"zdh/explorer/ext/controller/NewVersion"
+], function (MessageToast, MessageBox, Dialog, Input, Button, SelectDialog, StandardListItem, mobileLibrary, Filter, ShareDialog,
+	DocCollab, NewVersion) {
+	"use strict";
+
+	var NS = "com.sap.gateway.srvd.zui_dh_main.v0001.";
+
+	/** Denetimden belge sayfasının görünümü (doc ve collab modelleri, sayfa bağlamı). */
+	function viewOf(oControl) {
+		var o = oControl;
+		while (o && !o.isA("sap.ui.core.mvc.View")) {
+			o = o.getParent();
+		}
+		return o;
+	}
+	function bundleOf(oView) {
+		return oView.getModel("i18n").getResourceBundle();
+	}
+	function showError(oError) {
+		MessageBox.error(oError.message || String(oError));
+	}
+	/** Görünümdeki doc modelini yeniden okur (ObjectPageExt görünüme "zdhReload" olarak bırakır). */
+	function reload(oView) {
+		var fReload = oView.data("zdhReload");
+		return fReload ? fReload() : Promise.resolve();
+	}
+	function create(oModel, sPath, oData) {
+		var oList = oModel.bindList(sPath, null, null, null, { $$updateGroupId: "$auto" });
+		var oCtx = oList.create(oData);
+		return oCtx.created();
+	}
+	function bound(oContext, sAction) {
+		var oOp = oContext.getModel().bindContext(NS + sAction + "(...)", oContext, { $$groupId: "$direct" });
+		// ui5lint-disable-next-line no-deprecated-api -- 1.108'de invoke() yok
+		return oOp.execute().then(function () {
+			return oContext.requestSideEffects(["CheckedOutBy", "CheckedOutByName", "CheckedOutAt", "CheckedOutByMe"]);
+		});
+	}
+	function openShare(oModel, oContext, sTab) {
+		return Promise.all([oContext.requestProperty("DocId"), oContext.requestProperty("Title"),
+			oContext.requestProperty("ConfLevel")]).then(function (a) {
+			return ShareDialog.open({ model: oModel, docId: a[0], title: a[1], tab: sTab, conf: a[2] });
+		});
+	}
+
+	/**
+	 * Belge detayı eylemleri. Başlık eylemleri FE işleyicisidir (this = ExtensionAPI, ilk bağımsız değişken sayfa
+	 * bağlamı); bölüm işleyicileri olay kaynağından görünüme ulaşır.
+	 * @namespace zdh.explorer.ext.controller.DocActions
+	 */
+	var DocActions = {
+		/** İndir: güncel sürüm, Download=true (sunucu DOWNLOAD günlüğü yazar). */
+		onDownload: function (oContext) {
+			return Promise.all([oContext.requestProperty("DocId"), oContext.requestProperty("CurVer")]).then(function (a) {
+				mobileLibrary.URLHelper.redirect(oContext.getModel().getServiceUrl() + "VersionContent(DocId=" + a[0] +
+					",VerNo=" + a[1] + ",Download=true)/Content", true);
+			});
+		},
+
+		/** Teslim al: belge kilitlenir, başkaları yeni sürüm yükleyemez. */
+		onCheckOut: function (oContext) {
+			var oBundle = this.getModel("i18n").getResourceBundle();
+			return bound(oContext, "checkOut").then(function () {
+				MessageToast.show(oBundle.getText("coDone"));
+			}, showError);
+		},
+
+		/** Teslim et: yeni sürüm penceresi; kilit sahibinin yüklemesi kilidi kaldırır (arka uç). */
+		onCheckIn: function (oContext) {
+			// upload() başarıda bağlamı yeniler: kilit alanları da yeniden okunur.
+			return NewVersion.upload(this, oContext, "ciDone");
+		},
+
+		/** Kilidi bırak: yeni sürüm yüklemeden kilit kalkar. */
+		onRelease: function (oContext) {
+			var oBundle = this.getModel("i18n").getResourceBundle();
+			return bound(oContext, "checkIn").then(function () {
+				MessageToast.show(oBundle.getText("releaseDone"));
+			}, showError);
+		},
+
+		onMail: function (oContext) {
+			return openShare(this.getModel("collab"), oContext, "mail");
+		},
+
+		onLink: function (oContext) {
+			return openShare(this.getModel("collab"), oContext, "link");
+		},
+
+		onSign: function () {
+			MessageToast.show(this.getModel("i18n").getResourceBundle().getText("signPlanned"));
+		},
+
+		/** Favori aç/kapa (yalnız kendi favorisi). */
+		onFavorite: function (oEvent) {
+			var oView = viewOf(oEvent.getSource()), oDoc = oView.getModel("doc"), oCollab = oView.getModel("collab");
+			var sDocId = oDoc.getProperty("/docId"), bOn = oDoc.getProperty("/favorite");
+			var p = bOn ? oCollab.bindList("/Favorite", null, null, [new Filter("DocId", "EQ", sDocId)])
+				.requestContexts(0, 1).then(function (a) { return a[0] && a[0].delete("$auto"); })
+				: create(oCollab, "/Favorite", { DocId: sDocId });
+			return p.then(function () {
+				MessageToast.show(bundleOf(oView).getText(bOn ? "favRemoved" : "favAdded"));
+				return reload(oView);
+			}, showError);
+		},
+
+		/** Etiket ekle: küçük harf, # ve boşluk yok, en çok 20 (sunucu 011/110 iletileri). */
+		onAddTag: function (oEvent) {
+			var oView = viewOf(oEvent.getSource()), oBundle = bundleOf(oView);
+			var sId = oView.createId("tagDialog");
+			var oInput = new Input(oView.createId("tagInput"), { placeholder: oBundle.getText("tagPh"), submit: go });
+			var oDialog = new Dialog(sId, {
+				title: oBundle.getText("tagAdd"),
+				content: [oInput],
+				beginButton: new Button({ text: oBundle.getText("tagAdd"), type: "Emphasized", press: go }),
+				endButton: new Button({ text: oBundle.getText("cancel"), press: function () { oDialog.close(); } }),
+				afterClose: function () { oDialog.destroy(); }
+			}).addStyleClass("sapUiContentPadding");
+			oView.addDependent(oDialog);
+			function go() {
+				var sTag = oInput.getValue().trim().toLocaleLowerCase().replace(/^#/, "");
+				if (!sTag) {
+					return;
+				}
+				oDialog.close();
+				create(oView.getModel("collab"), "/Tag", { DocId: oView.getModel("doc").getProperty("/docId"), Tag: sTag }).then(function () {
+					MessageToast.show(oBundle.getText("tagDone"));
+					return reload(oView);
+				}, showError);
+			}
+			oDialog.open();
+		},
+
+		/** Yorum gönder; @bahsetmeler sunucuya Mentions ile gider, kişiye bildirim gider. */
+		onPostComment: function (oEvent) {
+			var oView = viewOf(oEvent.getSource()), oBundle = bundleOf(oView), oDoc = oView.getModel("doc");
+			var oText = oEvent.getSource().getParent().getItems().filter(function (o) { return o.isA("sap.m.TextArea"); })[0];
+			var sText = oText.getValue().trim();
+			if (!sText) {
+				return null;
+			}
+			var aUsers = oDoc.getProperty("/users") || [];
+			var sMentions = DocCollab.mentions(sText, aUsers);
+			return create(oView.getModel("collab"), "/Comment", { DocId: oDoc.getProperty("/docId"), Text: sText, Mentions: sMentions })
+				.then(function () {
+					oText.setValue("");
+					var aNames = sMentions ? sMentions.split(",").map(function (u) {
+						var o = aUsers.filter(function (x) { return x.Uname === u; })[0];
+						return o ? o.Name : u;
+					}) : [];
+					MessageToast.show(aNames.length ? oBundle.getText("commentDoneNotify", [aNames.join(", ")]) : oBundle.getText("commentDone"));
+					return reload(oView);
+				}, showError);
+		},
+
+		/** İlişki ekle: belge seçme penceresi (arama sonuçları), DocRelation kaydı. */
+		onAddRelation: function (oEvent) {
+			var oView = viewOf(oEvent.getSource()), oBundle = bundleOf(oView);
+			var sDocId = oView.getModel("doc").getProperty("/docId");
+			var oDialog = new SelectDialog(oView.createId("relDialog"), {
+				title: oBundle.getText("relAdd"),
+				items: { path: "/SearchResult", template: new StandardListItem({ title: "{Title}", description: "{DocTypeText}" }) },
+				search: function (e) {
+					e.getParameter("itemsBinding").changeParameters({ $search: e.getParameter("value") || undefined });
+				},
+				confirm: function (e) {
+					var oItem = e.getParameter("selectedItem");
+					var sRel = oItem && oItem.getBindingContext().getProperty("DocId");
+					if (!sRel || sRel === sDocId) {
+						return;
+					}
+					create(oView.getModel("collab"), "/DocRelation", { DocId: sDocId, RelDocId: sRel, RelKind: oBundle.getText("relDefault") })
+						.then(function () {
+							MessageToast.show(oBundle.getText("relDone"));
+							return reload(oView);
+						}, showError);
+				},
+				afterClose: function () { oDialog.destroy(); }
+			});
+			oView.addDependent(oDialog);
+			oDialog.open();
+		},
+
+		/** Belgeye özel erişim ver: paylaşım penceresinin kişiye sekmesi. */
+		onGrant: function (oEvent) {
+			var oView = viewOf(oEvent.getSource());
+			var oContext = oView.getBindingContext();
+			return openShare(oView.getModel("collab"), oContext, "int").then(function (oResult) {
+				// Bildirimi paylaşım penceresi gösterir ("Paylaşıldı, kişiye bildirim gitti").
+				if (oResult) {
+					return reload(oView);
+				}
+				return null;
+			});
+		}
+	};
+	return DocActions;
+});

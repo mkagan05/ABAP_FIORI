@@ -93,6 +93,23 @@
 					<ReferentialConstraint Property="DocId" ReferencedProperty="DocId"/>
 				</NavigationProperty>
 			</EntityType>
+			<EntityType Name="DocFolderType">
+				<Key><PropertyRef Name="DocId"/><PropertyRef Name="FolderId"/></Key>
+				<Property Name="DocId" Type="Edm.Guid" Nullable="false"/>
+				<Property Name="FolderId" Type="Edm.Guid" Nullable="false"/>
+				<Property Name="FolderText" Type="Edm.String" MaxLength="80"/>
+			</EntityType>
+			<EntityType Name="FolderType">
+				<Key><PropertyRef Name="FolderId"/></Key>
+				<Property Name="FolderId" Type="Edm.Guid" Nullable="false"/>
+				<Property Name="ParentId" Type="Edm.Guid"/>
+				<Property Name="Code" Type="Edm.String" MaxLength="20"/>
+			</EntityType>
+			<EntityType Name="FolderNameType">
+				<Key><PropertyRef Name="FolderId"/></Key>
+				<Property Name="FolderId" Type="Edm.Guid" Nullable="false"/>
+				<Property Name="Text" Type="Edm.String" MaxLength="80"/>
+			</EntityType>
 			<EntityType Name="DocViewType">
 				<Key><PropertyRef Name="DocId"/></Key>
 				<Property Name="DocId" Type="Edm.Guid" Nullable="false"/>
@@ -144,6 +161,9 @@
 				<EntitySet Name="DocIndex" EntityType="com.sap.gateway.srvd.zui_dh_main.v0001.DocIndexType">
 					<NavigationPropertyBinding Path="_Document" Target="Document"/>
 				</EntitySet>
+				<EntitySet Name="DocFolder" EntityType="com.sap.gateway.srvd.zui_dh_main.v0001.DocFolderType"/>
+				<EntitySet Name="Folder" EntityType="com.sap.gateway.srvd.zui_dh_main.v0001.FolderType"/>
+				<EntitySet Name="FolderName" EntityType="com.sap.gateway.srvd.zui_dh_main.v0001.FolderNameType"/>
 				<EntitySet Name="DocView" EntityType="com.sap.gateway.srvd.zui_dh_main.v0001.DocViewType"/>
 				<EntitySet Name="VersionContent" EntityType="com.sap.gateway.srvd.zui_dh_main.v0001.VersionContentType"/>
 			</EntityContainer>
