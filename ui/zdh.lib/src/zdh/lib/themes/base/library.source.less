@@ -157,3 +157,25 @@
 	canvas { box-shadow: @zdhShadow; cursor: pointer; }
 	canvas:focus-visible { outline: 2px solid @zdhAccent; outline-offset: 2px; }
 }
+
+/* KPI kutucuğu (prototip .kpi) */
+.zdhKpi {
+	background: @zdhSurface;
+	border-radius: 0.75rem;
+	box-shadow: @zdhShadow;
+	padding: 0.875rem 1rem 0.5rem;
+	min-width: 10rem;
+	display: flex;
+	flex-direction: column;
+	gap: 0.125rem;
+}
+.zdhKpiPress { cursor: pointer; }
+.zdhKpiPress:hover { box-shadow: 0 0 0 1px @zdhAccent, @zdhShadow; }
+.zdhKpiPress:focus { outline: 2px solid @zdhAccent; outline-offset: 2px; }
+.zdhKpiLabel { color: @zdhMuted; font-size: 0.8125rem; }
+.zdhKpiValue { color: @zdhInk; font-size: 1.625rem; font-weight: 700; line-height: 1.2; }
+.zdhKpiGood { color: @zdhGood; }
+.zdhKpiWarn { color: @zdhWarn; }
+.zdhKpiBad { color: @zdhBad; }
+.zdhKpiNote { color: @zdhMuted; font-size: 0.75rem; min-height: 1rem; }
+.zdhKpiSpark { margin-top: 0.25rem; }

@@ -20,7 +20,8 @@ sap.ui.define(function () {
 			i18n: { title: "i18n" },
 			style: { title: "MAKİ stili" },
 			pill: { title: "pill" },
-			chartOptions: { title: "chartOptions" }
+			chartOptions: { title: "chartOptions" },
+			KpiTile: { title: "KpiTile" }
 		}
 	};
 });

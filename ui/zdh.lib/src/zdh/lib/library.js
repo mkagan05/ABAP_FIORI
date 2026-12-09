@@ -38,7 +38,7 @@ sap.ui.define([
 		dependencies: ["sap.ui.core", "sap.m"],
 		types: [],
 		interfaces: [],
-		controls: ["zdh.lib.EChart", "zdh.lib.DocPreview", "zdh.lib.Uploader"],
+		controls: ["zdh.lib.EChart", "zdh.lib.DocPreview", "zdh.lib.Uploader", "zdh.lib.KpiTile"],
 		elements: [],
 		noLibraryCSS: false
 	});
