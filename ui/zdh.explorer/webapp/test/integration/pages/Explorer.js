@@ -218,17 +218,18 @@ sap.ui.define([
 					});
 				},
 				iSeeErrorDialog: function (sPart) {
+					// MessageBox, denetim türüyle (sap.m.Dialog) bulunamıyor: uygulama çerçevesindeki açık
+					// iletişim kutusunun metnine bakılır, sonra kutu kapatılır.
+					var sId;
 					return this.waitFor({
-						controlType: "sap.m.Dialog",
-						searchOpenDialogs: true,
-						matchers: function (oDialog) {
-							return oDialog.getState() === "Error" && oDialog.getContent().some(function (c) {
-								return c.getText && c.getText().indexOf(sPart) >= 0;
-							});
+						check: function () {
+							var $D = Opa5.getJQuery()(".sapMDialog.sapMMessageBoxError:visible");
+							sId = $D.attr("id");
+							return $D.text().indexOf(sPart) >= 0;
 						},
-						success: function (aDialogs) {
+						success: function () {
 							Opa5.assert.ok(true, "hata penceresi: " + sPart);
-							aDialogs[0].getButtons()[0].firePress();
+							Opa5.getWindow().sap.ui.getCore().byId(sId).close();
 						},
 						errorMessage: "hata penceresi yok: " + sPart
 					});
