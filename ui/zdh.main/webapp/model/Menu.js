@@ -36,7 +36,7 @@ sap.ui.define([], function () {
 			{ key: "repos", textKey: "navRepos", icon: "sap-icon://it-host", path: "Repo" }
 		] },
 		{ key: "workflow", textKey: "grpWorkflow", icon: "sap-icon://process", items: [
-			{ key: "designer", textKey: "navDesigner", icon: "sap-icon://org-chart", admin: true },
+			{ key: "designer", textKey: "navDesigner", icon: "sap-icon://org-chart", admin: true, route: "designer" },
 			{ key: "review", textKey: "navReview", icon: "sap-icon://inspection" },
 			{ key: "flows", textKey: "navFlows", icon: "sap-icon://line-charts", admin: true, route: "flows" }
 		] },

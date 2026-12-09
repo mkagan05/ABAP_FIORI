@@ -1,0 +1,19 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+	<Dialog id="simDialog" title="{i18n>dsSimTitle}" contentWidth="24rem" class="sapUiContentPadding">
+		<VBox id="simBox">
+			<Text id="simHint" text="{i18n>dsSimHint}" class="zdhHint sapUiSmallMarginBottom"/>
+			<VBox id="simFields" items="{path: 'ds>/sim/fields', templateShareable: false}">
+				<VBox id="simField">
+					<Label id="simFieldLabel" text="{ds>field}" class="zdhMono"/>
+					<Input id="simFieldValue" value="{ds>value}"/>
+				</VBox>
+			</VBox>
+		</VBox>
+		<beginButton>
+			<Button id="simRun" text="{i18n>dsSimRun}" type="Emphasized" press=".onSimulateRun"/>
+		</beginButton>
+		<endButton>
+			<Button id="simCancel" text="{i18n>tkCancel}" press=".onDialogClose"/>
+		</endButton>
+	</Dialog>
+</core:FragmentDefinition>

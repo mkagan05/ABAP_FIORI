@@ -6,7 +6,8 @@ sap.ui.define([
 	"./pages/Dash",
 	"./pages/Reports",
 	"./pages/Tasks",
-	"./pages/Flows"
+	"./pages/Flows",
+	"./pages/Designer"
 ], function (Opa5, opaTest) {
 	"use strict";
 
@@ -128,7 +129,32 @@ sap.ui.define([
 
 	opaTest("tasarımcıda aç tasarımcıya gider", function (Given, When, Then) {
 		When.onTheFlows.iOpenDesignerOf("WF02");
-		Then.onTheShell.iSeeHash(/designer/);
+		Then.onTheShell.iSeeHash(/designer\?f=WF02/);
+		Then.onTheDesigner.iSeeSteps(8);
+	});
+
+	opaTest("tasarımcı WF01'i açar ve adım seçilince özellik paneli", function (Given, When, Then) {
+		When.onTheReports.iOpenHash("#DocHub-manage&/designer?f=WF01");
+		When.onTheDesigner.iClickStep("n3");
+		Then.onTheDesigner.iSeePanelFor("Condition", 2);
+		Then.onTheShell.iSeeMenuSelected("designer");
+	});
+
+	opaTest("doğrula bildirim verir", function (Given, When, Then) {
+		When.onTheDesigner.iPress("dsValidate");
+		Then.onTheDashboard.iSeeToast("Validation: 0 errors, 1 warnings");
+	});
+
+	opaTest("paletten adım eklenir", function (Given, When, Then) {
+		When.onTheDesigner.iClickStep("n8").and.iPressPalette("mail");
+		Then.onTheDesigner.iSeeOneStepMore();
+		Then.onTheDashboard.iSeeToast("Step added: Notification");
+	});
+
+	opaTest("kaydet taslak sürümü bildirir", function (Given, When, Then) {
+		When.onTheDesigner.iPress("dsSave");
+		Then.onTheDashboard.iSeeToast("Draft saved: v4");
+		Then.onTheDesigner.iSeeVersion("v3 published · v4 draft");
 	});
 
 	opaTest("yönetim ekranı ilk seferde kabuğun içinde açılır", function (Given, When, Then) {

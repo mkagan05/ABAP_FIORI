@@ -1,0 +1,327 @@
+<mvc:View controllerName="zdh.main.screens.designer.Designer" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:f="sap.f"
+	xmlns:card="sap.f.cards" xmlns:grid="sap.ui.layout.cssgrid" xmlns:core="sap.ui.core" xmlns:dnd="sap.ui.core.dnd"
+	xmlns:ds="zdh.main.screens.designer" displayBlock="true" height="100%">
+	<Page id="dsPage" showHeader="false" class="zdhScreen">
+		<VBox id="dsBox" class="zdhScreenBody">
+			<HBox id="dsHead" justifyContent="SpaceBetween" alignItems="Start" wrap="Wrap" class="zdhScreenHead">
+				<VBox id="dsHeadText" class="zdhScreenHeadText">
+					<Title id="dsTitle" text="{i18n>navDesigner}" level="H2" titleStyle="H3"/>
+					<Text id="dsLead" text="{i18n>lead_designer}" class="zdhLead"/>
+				</VBox>
+				<HBox id="dsActions" wrap="Wrap" class="zdhActions">
+					<Button id="dsNew" text="{i18n>dsNewTitle}" icon="sap-icon://add" type="Transparent" press=".onNewFlow"/>
+					<Button id="dsValidate" text="{i18n>dsValidate}" icon="sap-icon://accept" press=".onValidate" enabled="{= !${ds>/busy} &amp;&amp; !!${ds>/flowId} }"/>
+					<Button id="dsSimulate" text="{i18n>dsSimulate}" icon="sap-icon://media-play" press=".onSimulate" enabled="{= !${ds>/busy} &amp;&amp; !!${ds>/flowId} }"/>
+					<Button id="dsSave" text="{i18n>dsSave}" press=".onSave" enabled="{= !${ds>/busy} &amp;&amp; !!${ds>/flowId} }"/>
+					<Button id="dsPublish" text="{i18n>dsPublish}" type="Emphasized" press=".onPublish" enabled="{= !${ds>/busy} &amp;&amp; !!${ds>/flowId} }"/>
+				</HBox>
+			</HBox>
+
+			<HBox id="dsBar" alignItems="Center" wrap="Wrap" class="zdhCardBar zdhGridRow">
+				<Label id="dsFlowLabel" text="{i18n>dsFlow}" labelFor="dsFlow" class="sapUiTinyMarginEnd"/>
+				<Select id="dsFlow" selectedKey="{ds>/flowId}" items="{ds>/flows}" change=".onFlowChange" width="20rem"
+					forceSelection="false">
+					<core:Item id="dsFlowItem" key="{ds>id}" text="{ds>text}"/>
+				</Select>
+				<ObjectStatus id="dsStatus" text="{ds>/info/statusText}" state="{ds>/info/statusState}" inverted="true" class="sapUiSmallMarginBegin"/>
+				<Text id="dsVer" text="{ds>/info/verText}" class="zdhChip" visible="{= !!${ds>/info/verText} }"/>
+				<Text id="dsTypes" text="{ds>/info/doctypes}" class="zdhChip zdhMono" visible="{= !!${ds>/info/doctypes} }"/>
+				<Text id="dsChanged" text="{ds>/info/lastChange}" class="zdhHint zdhBarEnd"/>
+			</HBox>
+
+			<grid:CSSGrid id="dsGrid" gridTemplateColumns="13rem minmax(0, 1fr) 20rem" gridGap="0.875rem" class="zdhDesigner zdhGridRow">
+				<f:Card id="dsPaletteCard" class="zdhPaletteCard">
+					<f:header>
+						<card:Header id="dsPaletteHeader" title="{i18n>dsPalette}" subtitle="{i18n>dsPaletteHint}"/>
+					</f:header>
+					<f:content>
+						<List id="dsPalette" items="{ds>/kinds}" showSeparators="None" class="zdhPalette">
+							<dragDropConfig>
+								<dnd:DragInfo id="dsPaletteDrag" sourceAggregation="items"/>
+							</dragDropConfig>
+							<CustomListItem id="dsPaletteItem" type="Active" press=".onPalettePress">
+								<HBox id="dsPaletteRow" alignItems="Center" class="zdhPaletteRow">
+									<core:Icon id="dsPaletteIcon" src="{ds>icon}" class="zdhIco" size="0.95rem">
+										<core:customData>
+											<core:CustomData key="zdh-tone" value="{ds>tone}" writeToDom="true"/>
+										</core:customData>
+									</core:Icon>
+									<VBox id="dsPaletteTexts">
+										<Text id="dsPaletteText" text="{ds>text}"/>
+										<Text id="dsPalettePlanned" text="{i18n>dsPlanned}" visible="{ds>planned}" class="zdhHint"/>
+									</VBox>
+								</HBox>
+							</CustomListItem>
+						</List>
+					</f:content>
+				</f:Card>
+
+				<f:Card id="dsCanvasCard" class="zdhCanvasCard">
+					<f:content>
+						<VBox id="dsCanvasBox" width="100%">
+							<ds:FlowCanvas id="dsCanvas" slaPattern="{i18n>dsSlaPattern}" ariaLabel="{i18n>dsCanvas}" select=".onCanvasSelect"
+								move=".onCanvasMove" connect=".onCanvasConnect" delete=".onCanvasDelete">
+								<ds:dragDropConfig>
+									<dnd:DropInfo id="dsCanvasDrop" drop=".onCanvasDrop"/>
+								</ds:dragDropConfig>
+							</ds:FlowCanvas>
+							<HBox id="dsLegend" wrap="Wrap" class="zdhLegend">
+								<Text id="dsLegFlow" text="{i18n>dsLegFlow}"/>
+								<Text id="dsLegRet" text="{i18n>dsLegRet}" class="zdhLegRet"/>
+								<Text id="dsLegCond" text="{i18n>dsLegCond}"/>
+								<Text id="dsLegPlanned" text="{i18n>dsLegPlanned}"/>
+								<Text id="dsLegConnect" text="{i18n>dsLegConnect}" class="zdhHint"/>
+							</HBox>
+						</VBox>
+					</f:content>
+				</f:Card>
+
+				<f:Card id="dsPropsCard" class="zdhPropsCard">
+					<f:content>
+						<VBox id="dsProps" width="100%" class="zdhProps">
+							<Text id="dsPropsEmpty" text="{i18n>dsSelectStep}" visible="{= ${ds>/p/mode} === 'none' }" class="zdhHint"/>
+
+							<!-- Adım -->
+							<VBox id="dsStepBox" visible="{= ${ds>/p/mode} === 'step' }">
+								<HBox id="dsStepHead" alignItems="Center" class="zdhPropsHead">
+									<core:Icon id="dsStepIcon" src="{ds>/p/icon}" class="zdhIco" size="1rem">
+										<core:customData>
+											<core:CustomData key="zdh-tone" value="{ds>/p/tone}" writeToDom="true"/>
+										</core:customData>
+									</core:Icon>
+									<Title id="dsStepKind" text="{ds>/p/kindText}" level="H3" titleStyle="H5"/>
+									<ObjectStatus id="dsStepPlanned" text="{i18n>dsPlanned}" state="Indication06" inverted="true"
+										visible="{= ${ds>/p/kind} === 'esign' }" class="sapUiTinyMarginBegin"/>
+								</HBox>
+								<Label id="dsNameLabel" text="{i18n>dsStepName}" labelFor="dsName"/>
+								<Input id="dsName" value="{ds>/p/name}"/>
+								<Label id="dsSubLabel" text="{i18n>dsStepSub}" labelFor="dsSub"/>
+								<Input id="dsSub" value="{ds>/p/sub}"/>
+
+								<!-- Görev / paralel onay -->
+								<VBox id="dsTaskBox" visible="{= ${ds>/p/kind} === 'task' || ${ds>/p/kind} === 'parallel' }">
+									<Label id="dsAssignLabel" text="{i18n>dsAssign}" labelFor="dsAssign"/>
+									<Select id="dsAssign" selectedKey="{ds>/p/assign}" width="100%">
+										<core:Item id="dsAsgUnit" key="unitmgr" text="{i18n>dsAsg_unitmgr}"/>
+										<core:Item id="dsAsgRole" key="role" text="{i18n>dsAsg_role}"/>
+										<core:Item id="dsAsgSector" key="sector" text="{i18n>dsAsg_sector}"/>
+										<core:Item id="dsAsgUser" key="user" text="{i18n>dsAsg_user}"/>
+										<core:Item id="dsAsgPrev" key="prev" text="{i18n>dsAsg_prev}"/>
+									</Select>
+									<Label id="dsRoleLabel" text="{i18n>dsRole}" labelFor="dsRole" visible="{= ${ds>/p/assign} === 'role' }"/>
+									<Select id="dsRole" selectedKey="{ds>/p/role}" items="{path: 'ds>/roles', templateShareable: false}" width="100%"
+										forceSelection="false" visible="{= ${ds>/p/assign} === 'role' }">
+										<core:Item id="dsRoleItem" key="{ds>RoleId}" text="{ds>Text}"/>
+									</Select>
+									<Label id="dsUserLabel" text="{i18n>dsUser}" labelFor="dsUser" visible="{= ${ds>/p/assign} === 'user' }"/>
+									<ComboBox id="dsUser" selectedKey="{ds>/p/user}" items="{path: 'ds>/users', templateShareable: false}" width="100%"
+										visible="{= ${ds>/p/assign} === 'user' }">
+										<core:ListItem id="dsUserItem" key="{ds>Uname}" text="{ds>Name}" additionalText="{ds>Uname}"/>
+									</ComboBox>
+									<Label id="dsRuleLabel" text="{i18n>dsRule}" labelFor="dsRule" visible="{= ${ds>/p/kind} === 'parallel' }"/>
+									<Select id="dsRule" selectedKey="{ds>/p/rule}" width="100%" visible="{= ${ds>/p/kind} === 'parallel' }">
+										<core:Item id="dsRuleAll" key="all" text="{i18n>dsRule_all}"/>
+										<core:Item id="dsRuleAny" key="any" text="{i18n>dsRule_any}"/>
+										<core:Item id="dsRuleMaj" key="maj" text="{i18n>dsRule_maj}"/>
+									</Select>
+									<Label id="dsSlaActLabel" text="{i18n>dsSlaAct}" labelFor="dsSlaAct"/>
+									<Select id="dsSlaAct" selectedKey="{ds>/p/slaAct}" width="100%">
+										<core:Item id="dsSlaActN" key="n" text="{i18n>dsSlaAct_n}"/>
+										<core:Item id="dsSlaActD" key="d" text="{i18n>dsSlaAct_d}"/>
+										<core:Item id="dsSlaActA" key="a" text="{i18n>dsSlaAct_a}"/>
+									</Select>
+									<Label id="dsDecLabel" text="{i18n>dsDecisions}" labelFor="dsDec"/>
+									<MultiComboBox id="dsDec" selectedKeys="{ds>/p/decisions}" width="100%">
+										<core:Item id="dsDecA" key="A" text="{i18n>dsDec_A}"/>
+										<core:Item id="dsDecR" key="R" text="{i18n>dsDec_R}"/>
+										<core:Item id="dsDecB" key="B" text="{i18n>dsDec_B}"/>
+									</MultiComboBox>
+									<Label id="dsFormLabel" text="{i18n>dsForm}" labelFor="dsForm"/>
+									<Select id="dsForm" selectedKey="{ds>/p/form}" width="100%">
+										<core:Item id="dsFormEdit" key="edit" text="{i18n>dsForm_edit}"/>
+										<core:Item id="dsFormRo" key="ro" text="{i18n>dsForm_ro}"/>
+									</Select>
+									<CheckBox id="dsSubst" text="{i18n>dsSubstRule}" selected="{ds>/p/set/subst}"/>
+								</VBox>
+
+								<!-- Belge inceleme -->
+								<VBox id="dsReviewBox" visible="{= ${ds>/p/kind} === 'review' }">
+									<Label id="dsModeLabel" text="{i18n>dsMode}" labelFor="dsMode"/>
+									<Select id="dsMode" selectedKey="{ds>/p/set/mode}" width="100%">
+										<core:Item id="dsModeTrack" key="track" text="{i18n>dsMode_track}"/>
+										<core:Item id="dsModeSuggest" key="suggest" text="{i18n>dsMode_suggest}"/>
+										<core:Item id="dsModeRo" key="ro" text="{i18n>dsMode_ro}"/>
+									</Select>
+									<Label id="dsWhoLabel" text="{i18n>dsWho}" labelFor="dsWho"/>
+									<Input id="dsWho" value="{ds>/p/set/who}"/>
+									<Label id="dsCollabLabel" text="{i18n>dsCollab}" labelFor="dsCollab"/>
+									<Select id="dsCollab" selectedKey="{ds>/p/set/collab}" width="100%">
+										<core:Item id="dsCollabCo" key="co" text="{i18n>dsCollab_co}"/>
+										<core:Item id="dsCollabSeq" key="seq" text="{i18n>dsCollab_seq}"/>
+									</Select>
+									<Label id="dsAcceptLabel" text="{i18n>dsAccept}" labelFor="dsAccept"/>
+									<Select id="dsAccept" selectedKey="{ds>/p/set/accept}" width="100%">
+										<core:Item id="dsAcceptOwner" key="owner" text="{i18n>dsAccept_owner}"/>
+										<core:Item id="dsAcceptAuthor" key="author" text="{i18n>dsAccept_author}"/>
+										<core:Item id="dsAcceptAuto" key="auto" text="{i18n>dsAccept_auto}"/>
+									</Select>
+									<Label id="dsRoundsLabel" text="{i18n>dsRounds}" labelFor="dsRounds"/>
+									<StepInput id="dsRounds" value="{ds>/p/set/rounds}" min="1" max="20" width="100%"/>
+									<CheckBox id="dsInterim" text="{i18n>dsInterim}" selected="{ds>/p/set/interim}" wrapping="true"/>
+									<CheckBox id="dsCompare" text="{i18n>dsCompare}" selected="{ds>/p/set/compare}" wrapping="true"/>
+									<CheckBox id="dsExt" text="{i18n>dsExt}" selected="{ds>/p/set/ext}" wrapping="true"/>
+								</VBox>
+
+								<!-- Nihai sürüm -->
+								<VBox id="dsFinalBox" visible="{= ${ds>/p/kind} === 'final' }">
+									<Label id="dsVerNoLabel" text="{i18n>dsVerNo}" labelFor="dsVerNo"/>
+									<Select id="dsVerNo" selectedKey="{ds>/p/set/verNo}" width="100%">
+										<core:Item id="dsVerNoMajor" key="major" text="{i18n>dsVerNo_major}"/>
+										<core:Item id="dsVerNoKeep" key="keep" text="{i18n>dsVerNo_keep}"/>
+									</Select>
+									<CheckBox id="dsFinStop" text="{i18n>dsFinStop}" selected="{ds>/p/set/stop}" wrapping="true"/>
+									<CheckBox id="dsFinAccept" text="{i18n>dsFinAccept}" selected="{ds>/p/set/acceptAll}" wrapping="true"/>
+									<CheckBox id="dsFinPdfa" text="{i18n>dsFinPdfa}" selected="{ds>/p/set/pdfa}" wrapping="true"/>
+									<CheckBox id="dsFinLock" text="{i18n>dsFinLock}" selected="{ds>/p/set/lock}" wrapping="true"/>
+									<CheckBox id="dsFinKeep" text="{i18n>dsFinKeep}" selected="{ds>/p/set/keep}" wrapping="true"/>
+									<CheckBox id="dsFinSap" text="{i18n>dsFinSap}" selected="{ds>/p/set/sap}" wrapping="true"/>
+									<Label id="dsCabinetLabel" text="{i18n>dsCabinet}" labelFor="dsCabinet"/>
+									<Input id="dsCabinet" value="{ds>/p/set/cabinet}" class="zdhMono"/>
+								</VBox>
+
+								<!-- Koşul kapısı -->
+								<VBox id="dsGateBox" visible="{= ${ds>/p/kind} === 'gateway' }">
+									<Table id="dsOuts" items="{path: 'ds>/p/outs', templateShareable: false}" itemPress=".onOutPress">
+										<columns>
+											<Column id="dsOutBranch"><Text id="dsOutBranchText" text="{i18n>dsBranch}"/></Column>
+											<Column id="dsOutTarget"><Text id="dsOutTargetText" text="{i18n>dsTarget}"/></Column>
+										</columns>
+										<ColumnListItem id="dsOutItem" type="Active">
+											<VBox id="dsOutBranchBox">
+												<Text id="dsOutLabel" text="{ds>label}"/>
+												<Text id="dsOutCond" text="{ds>cond}" class="zdhHint zdhMono"/>
+											</VBox>
+											<Text id="dsOutTgt" text="{ds>target}"/>
+										</ColumnListItem>
+									</Table>
+									<Text id="dsCondHint" text="{i18n>dsCondHint}" class="zdhHint"/>
+								</VBox>
+
+								<!-- E-imza -->
+								<VBox id="dsEsignBox" visible="{= ${ds>/p/kind} === 'esign' }">
+									<Label id="dsProviderLabel" text="{i18n>dsProvider}" labelFor="dsProvider"/>
+									<Select id="dsProvider" selectedKey="{ds>/p/set/provider}" width="100%">
+										<core:Item id="dsProvNone" key="" text="{i18n>dsProv_none}"/>
+										<core:Item id="dsProvEimzo" key="eimzo" text="{i18n>dsProv_eimzo}"/>
+										<core:Item id="dsProvTr" key="tr" text="{i18n>dsProv_tr}"/>
+									</Select>
+									<Label id="dsSignersLabel" text="{i18n>dsSigners}" labelFor="dsSigners"/>
+									<Input id="dsSigners" value="{i18n>dsSignersAll}" editable="false"/>
+									<Label id="dsSigFmtLabel" text="{i18n>dsSigFmt}" labelFor="dsSigFmt"/>
+									<Select id="dsSigFmt" selectedKey="{ds>/p/set/format}" width="100%">
+										<core:Item id="dsSigPades" key="pades" text="{i18n>dsSigFmt_pades}"/>
+										<core:Item id="dsSigCades" key="cades" text="{i18n>dsSigFmt_cades}"/>
+									</Select>
+									<Text id="dsEsignHint" text="{i18n>dsEsignHint}" class="zdhHint"/>
+								</VBox>
+
+								<!-- SAP işlemi -->
+								<VBox id="dsSapBox" visible="{= ${ds>/p/kind} === 'sap' }">
+									<Label id="dsSapOpLabel" text="{i18n>dsSapOp}" labelFor="dsSapOp"/>
+									<Select id="dsSapOp" selectedKey="{ds>/p/set/op}" width="100%">
+										<core:Item id="dsSapOpInv" key="inv" text="{i18n>dsSapOp_inv}"/>
+										<core:Item id="dsSapOpFi" key="fi" text="{i18n>dsSapOp_fi}"/>
+										<core:Item id="dsSapOpSt" key="st" text="{i18n>dsSapOp_st}"/>
+										<core:Item id="dsSapOpZ" key="z" text="{i18n>dsSapOp_z}"/>
+									</Select>
+									<Label id="dsOnErrorLabel" text="{i18n>dsOnError}" labelFor="dsOnError"/>
+									<Select id="dsOnError" selectedKey="{ds>/p/set/onError}" width="100%">
+										<core:Item id="dsOnErrorR" key="r" text="{i18n>dsOnError_r}"/>
+										<core:Item id="dsOnErrorS" key="s" text="{i18n>dsOnError_s}"/>
+									</Select>
+								</VBox>
+
+								<!-- Başlangıç -->
+								<VBox id="dsStartBox" visible="{= ${ds>/p/kind} === 'start' }">
+									<Label id="dsTriggerLabel" text="{i18n>dsTrigger}" labelFor="dsTrigger"/>
+									<Select id="dsTrigger" selectedKey="{ds>/p/set/trigger}" width="100%">
+										<core:Item id="dsTrigUp" key="up" text="{i18n>dsTrig_up}"/>
+										<core:Item id="dsTrigMan" key="man" text="{i18n>dsTrig_man}"/>
+										<core:Item id="dsTrigSap" key="sap" text="{i18n>dsTrig_sap}"/>
+										<core:Item id="dsTrigTm" key="tm" text="{i18n>dsTrig_tm}"/>
+									</Select>
+									<Label id="dsDocTypesLabel" text="{i18n>dsDocTypes}"/>
+									<Text id="dsDocTypes" text="{ds>/info/doctypes}" class="zdhChip zdhMono"/>
+									<CheckBox id="dsManual" text="{i18n>dsManual}" selected="{ds>/p/set/manual}" wrapping="true"/>
+								</VBox>
+
+								<!-- Bitiş -->
+								<VBox id="dsEndBox" visible="{= ${ds>/p/kind} === 'end' }">
+									<Label id="dsDocStatusLabel" text="{i18n>dsDocStatus}" labelFor="dsDocStatus"/>
+									<Select id="dsDocStatus" selectedKey="{ds>/p/set/docStatus}" width="100%">
+										<core:Item id="dsDocStA" key="a" text="{i18n>dsDocSt_a}"/>
+										<core:Item id="dsDocStS" key="s" text="{i18n>dsDocSt_s}"/>
+									</Select>
+									<CheckBox id="dsNotify" text="{i18n>dsNotifyOwner}" selected="{ds>/p/set/notify}" wrapping="true"/>
+								</VBox>
+
+								<!-- SLA: zaman tutan adımlar -->
+								<VBox id="dsSlaBox" visible="{ds>/p/hasSla}">
+									<Label id="dsSlaLabel" text="{i18n>dsSla}" labelFor="dsSla"/>
+									<StepInput id="dsSla" value="{ds>/p/sla}" min="0" max="2000" width="100%"/>
+								</VBox>
+								<Text id="dsPlannedHint" text="{i18n>dsPlannedHint}" class="zdhHint"
+									visible="{ds>/p/skipped}"/>
+
+								<HBox id="dsStepButtons" justifyContent="SpaceBetween" class="zdhPropsFoot">
+									<Button id="dsDeleteStep" text="{i18n>dsDeleteStep}" type="Reject" press=".onDeleteStep"/>
+									<Button id="dsApply" text="{i18n>dsApply}" type="Emphasized" press=".onApply"/>
+								</HBox>
+							</VBox>
+
+							<!-- Bağlantı -->
+							<VBox id="dsEdgeBox" visible="{= ${ds>/p/mode} === 'edge' }">
+								<HBox id="dsEdgeHead" alignItems="Center" class="zdhPropsHead">
+									<core:Icon id="dsEdgeIcon" src="sap-icon://arrow-bottom" class="zdhIco" size="1rem"/>
+									<VBox id="dsEdgeHeadTexts">
+										<Title id="dsEdgeTitle" text="{i18n>dsEdge}" level="H3" titleStyle="H5"/>
+										<Text id="dsEdgeFromTo" text="{ds>/p/edge/fromTo}" class="zdhHint"/>
+									</VBox>
+								</HBox>
+								<Label id="dsEdgeLabelLabel" text="{i18n>dsEdgeLabel}" labelFor="dsEdgeLabel"/>
+								<Input id="dsEdgeLabel" value="{ds>/p/edge/label}"/>
+								<CheckBox id="dsEdgeRet" text="{i18n>dsEdgeRet}" selected="{ds>/p/edge/ret}"/>
+								<Label id="dsCondOpLabel" text="{i18n>dsCondOp}" labelFor="dsCondOp"/>
+								<Select id="dsCondOp" selectedKey="{ds>/p/edge/op}" width="100%">
+									<core:Item id="dsOpNone" key="" text="{i18n>dsOp_}"/>
+									<core:Item id="dsOpEq" key="EQ" text="{i18n>dsOp_EQ}"/>
+									<core:Item id="dsOpNe" key="NE" text="{i18n>dsOp_NE}"/>
+									<core:Item id="dsOpGt" key="GT" text="{i18n>dsOp_GT}"/>
+									<core:Item id="dsOpGe" key="GE" text="{i18n>dsOp_GE}"/>
+									<core:Item id="dsOpLt" key="LT" text="{i18n>dsOp_LT}"/>
+									<core:Item id="dsOpLe" key="LE" text="{i18n>dsOp_LE}"/>
+									<core:Item id="dsOpCp" key="CP" text="{i18n>dsOp_CP}"/>
+									<core:Item id="dsOpBt" key="BT" text="{i18n>dsOp_BT}"/>
+								</Select>
+								<VBox id="dsCondBox" visible="{= !!${ds>/p/edge/op} }">
+									<Label id="dsCondFieldLabel" text="{i18n>dsCondField}" labelFor="dsCondField" required="true"/>
+									<Input id="dsCondField" value="{ds>/p/edge/field}" placeholder="WRBTR" class="zdhMono"
+										valueState="{ds>/p/edge/fieldState}"/>
+									<Text id="dsCondFieldHint" text="{i18n>dsCondFieldHint}" class="zdhHint"/>
+									<Label id="dsCondLowLabel" text="{i18n>dsCondLow}" labelFor="dsCondLow"/>
+									<Input id="dsCondLow" value="{ds>/p/edge/low}"/>
+									<Label id="dsCondHighLabel" text="{i18n>dsCondHigh}" labelFor="dsCondHigh" visible="{= ${ds>/p/edge/op} === 'BT' }"/>
+									<Input id="dsCondHigh" value="{ds>/p/edge/high}" visible="{= ${ds>/p/edge/op} === 'BT' }"/>
+								</VBox>
+								<HBox id="dsEdgeButtons" justifyContent="SpaceBetween" class="zdhPropsFoot">
+									<Button id="dsDeleteEdge" text="{i18n>dsDeleteEdge}" type="Reject" press=".onDeleteEdge"/>
+									<Button id="dsApplyEdge" text="{i18n>dsApply}" type="Emphasized" press=".onApplyEdge"/>
+								</HBox>
+							</VBox>
+						</VBox>
+					</f:content>
+				</f:Card>
+			</grid:CSSGrid>
+		</VBox>
+	</Page>
+</mvc:View>

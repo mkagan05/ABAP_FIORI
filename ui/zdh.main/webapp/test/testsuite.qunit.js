@@ -18,6 +18,7 @@ sap.ui.define(function () {
 			"unit/WfMock": { title: "Akış servisi" },
 			"unit/TaskModel": { title: "Görev modeli" },
 			"unit/FlowsModel": { title: "Akış izleme modeli" },
+			"unit/FlowGraph": { title: "Akış grafiği" },
 			"unit/DashModel": { title: "Gösterge paneli modeli" },
 			"unit/ReportModel": { title: "Rapor modeli" },
 			"integration/opaTests": { title: "DocHub kabuğu OPA", timeout: 400 }

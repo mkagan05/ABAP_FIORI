@@ -1,0 +1,20 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+	<Dialog id="newFlowDialog" title="{i18n>dsNewTitle}" contentWidth="26rem" class="sapUiContentPadding">
+		<VBox id="newFlowBox">
+			<Label id="newFlowIdLabel" text="{i18n>dsNewId}" required="true" labelFor="newFlowId"/>
+			<Input id="newFlowId" value="{ds>/nf/id}" maxLength="10" placeholder="WF07" class="zdhMono"/>
+			<Label id="newFlowNameLabel" text="{i18n>dsNewName}" required="true" labelFor="newFlowName"/>
+			<Input id="newFlowName" value="{ds>/nf/name}" maxLength="80"/>
+			<Label id="newFlowTypesLabel" text="{i18n>dsDocTypes}" labelFor="newFlowTypes"/>
+			<MultiComboBox id="newFlowTypes" selectedKeys="{ds>/nf/doctypes}" items="{path: 'ds>/doctypes', templateShareable: false}" width="100%">
+				<core:ListItem id="newFlowTypeItem" key="{ds>Doctype}" text="{ds>Text}" additionalText="{ds>Doctype}"/>
+			</MultiComboBox>
+		</VBox>
+		<beginButton>
+			<Button id="newFlowCreate" text="{i18n>dsCreate}" type="Emphasized" press=".onNewFlowCreate"/>
+		</beginButton>
+		<endButton>
+			<Button id="newFlowCancel" text="{i18n>tkCancel}" press=".onDialogClose"/>
+		</endButton>
+	</Dialog>
+</core:FragmentDefinition>

@@ -210,6 +210,11 @@
 					"target": "flows"
 				},
 				{
+					"name": "designer",
+					"pattern": "designer:?query:",
+					"target": "designer"
+				},
+				{
 					"name": "docs",
 					"pattern": "docs",
 					"target": {
@@ -311,6 +316,12 @@
 					"viewType": "XML",
 					"name": "zdh.main.screens.flows.Flows",
 					"id": "flows"
+				},
+				"designer": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.designer.Designer",
+					"id": "designer"
 				},
 				"soon": {
 					"type": "View",

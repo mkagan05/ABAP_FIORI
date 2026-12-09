@@ -77,17 +77,12 @@ sap.ui.define([
 		},
 
 		onNewFlow: function () {
-			this._toDesigner("");
+			this.getOwnerComponent().getRouter().navTo("designer", { "?query": { "new": "1" } });
 		},
 
-		/** Tasarımcı: "designer?f=<akış>" (boş: yeni akış). */
+		/** Tasarımcı: "designer?f=<akış>". */
 		_toDesigner: function (sFlowId) {
-			var oComp = this.getOwnerComponent(), oRouter = oComp.getRouter();
-			if (!oRouter.getRoute("designer")) {
-				oComp.navToItem("designer");
-				return;
-			}
-			oRouter.navTo("designer", sFlowId ? { "?query": { f: sFlowId } } : {});
+			this.getOwnerComponent().getRouter().navTo("designer", { "?query": { f: sFlowId } });
 		},
 
 		onInstancePress: function (oEvent) {
