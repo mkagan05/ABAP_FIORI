@@ -55,6 +55,11 @@ CLASS zcl_dh_reg DEFINITION PUBLIC FINAL CREATE PRIVATE.
                 iv_action    TYPE string
       RETURNING VALUE(rs_reg) TYPE zdh_reg
       RAISING   zcx_dh.
+    "! Birimde eylem izni ve evrakın gizlilik seviyesine yeten yetki (ZI_DH_UserScope).
+    CLASS-METHODS can_act
+      IMPORTING iv_action TYPE zdh_action
+                is_reg    TYPE zdh_reg
+      RETURNING VALUE(rv) TYPE abap_bool.
     "! @raising zcx_dh | 144 klasör yok
     CLASS-METHODS check_folder
       IMPORTING iv_folder TYPE zdh_uuid
@@ -135,6 +140,8 @@ CLASS zcl_dh_reg DEFINITION PUBLIC FINAL CREATE PRIVATE.
       RETURNING VALUE(rv) TYPE syuname.
     CLASS-METHODS notify
       IMPORTING is_reg TYPE zdh_reg.
+    "! Bağlı belgelerin dizinine evrak no, cevap süresi ve ilgi sayısı (Ruling 5).
+    CLASS-METHODS index_docs IMPORTING is_reg TYPE zdh_reg.
     CLASS-METHODS put_docs
       IMPORTING iv_reg    TYPE zdh_uuid
                 iv_folder TYPE zdh_uuid.
@@ -226,20 +233,37 @@ CLASS zcl_dh_reg IMPLEMENTATION.
     ENDIF.
   ENDMETHOD.
 
+  METHOD can_act.
+    SELECT SINGLE @abap_true FROM zi_dh_userscope
+      WHERE uname = @sy-uname
+        AND action = @iv_action
+        AND orgid = @is_reg-org_id
+        AND ( doctype = @( doctype( is_reg-dir ) ) OR doctype = '*' )
+        AND conflevel >= @is_reg-conf_level
+      INTO @rv.
+  ENDMETHOD.
+
   METHOD check_action.
     rs_reg = read( iv_reg ).
-    DATA(lv_auth) = SWITCH zdh_action( iv_action WHEN `register` THEN 'UP'
+    " Dosya eklemek yüklemedir (kayıt memuru yalnız UP taşır); gizlilik seviyesi her eylemde aranır.
+    DATA(lv_auth) = SWITCH zdh_action( iv_action WHEN `register` OR `attach` THEN 'UP'
                                                  WHEN `delete` THEN 'DL'
                                                  ELSE 'CH' ).
-    DATA(lv_ok) = zcl_dh_auth=>get( )->can( iv_action  = lv_auth
-                                           iv_doctype = doctype( rs_reg-dir )
-                                           iv_org_id  = rs_reg-org_id ).
+    DATA(lv_ok) = can_act( iv_action = lv_auth is_reg = rs_reg ).
     " Havale edilen kişi kendi evrakında birim izni olmadan da havale, cevap, kapatma, dosyalama yapar.
     IF lv_ok = abap_false AND rs_reg-resp = sy-uname AND lv_auth = 'CH'.
       lv_ok = abap_true.
     ENDIF.
+    " Cevap birimde giden evrak taslağı açar; yükleme izni yoksa taslak tamamlanamazdı.
+    IF lv_ok = abap_true AND iv_action = `reply`.
+      lv_ok = can_act( iv_action = 'UP' is_reg = VALUE #( dir = 'O' org_id = rs_reg-org_id ) ).
+    ENDIF.
     IF lv_ok = abap_false.
       RAISE EXCEPTION zcx_dh=>create( iv_msgno = '040' ).
+    ENDIF.
+    IF iv_action = `register`.
+      zcl_dh_number=>check_format( COND #( WHEN rs_reg-dir = 'O' THEN zcl_dh_number=>gc_object-reg_out
+                                           ELSE zcl_dh_number=>gc_object-reg_in ) ).
     ENDIF.
     CASE iv_action.
       WHEN `register` OR `route` OR `reply` OR `send` OR `close`.
@@ -310,6 +334,7 @@ CLASS zcl_dh_reg IMPLEMENTATION.
     IF ls_reg-folder_id IS NOT INITIAL.
       put_docs( iv_reg = iv_reg iv_folder = ls_reg-folder_id ).
     ENDIF.
+    index_docs( ls_reg ).
     log( iv_reg = iv_reg iv_event = 'R' iv_now = iv_now iv_org = ls_reg-org_id ).
     IF ls_reg-dir = 'I'.
       log( iv_reg = iv_reg iv_event = 'H' iv_now = iv_now iv_org = ls_reg-org_id iv_resp = ls_reg-resp ).
@@ -381,11 +406,37 @@ CLASS zcl_dh_reg IMPLEMENTATION.
       UPDATE zdh_reg_doc SET is_main = @abap_false WHERE reg_id = @iv_reg.
     ENDIF.
     MODIFY zdh_reg_doc FROM @( VALUE #( reg_id = iv_reg doc_id = iv_doc is_main = iv_main ) ).
-    SELECT SINGLE folder_id FROM zdh_reg WHERE reg_id = @iv_reg INTO @DATA(lv_folder).
-    IF lv_folder IS NOT INITIAL.
-      put_docs( iv_reg = iv_reg iv_folder = lv_folder ).
+    SELECT SINGLE * FROM zdh_reg WHERE reg_id = @iv_reg INTO @DATA(ls_reg).
+    IF ls_reg-folder_id IS NOT INITIAL.
+      put_docs( iv_reg = iv_reg iv_folder = ls_reg-folder_id ).
+    ENDIF.
+    IF ls_reg-reg_no IS NOT INITIAL.
+      index_docs( ls_reg ).
     ENDIF.
     log( iv_reg = iv_reg iv_event = 'T' iv_now = iv_now ).
+  ENDMETHOD.
+
+  METHOD index_docs.
+    DATA lt_idx TYPE STANDARD TABLE OF zdh_index WITH EMPTY KEY.
+    DATA lv_ref TYPE zdh_reg-reg_no.
+    IF is_reg-ref_id IS NOT INITIAL.
+      SELECT SINGLE reg_no FROM zdh_reg WHERE reg_id = @is_reg-ref_id INTO @lv_ref.
+    ENDIF.
+    SELECT doc_id FROM zdh_reg_doc WHERE reg_id = @is_reg-reg_id INTO TABLE @DATA(lt_docs).
+    LOOP AT lt_docs INTO DATA(ls_doc).
+      APPEND VALUE #( doc_id = ls_doc-doc_id fieldname = 'REGNO' value_c = is_reg-reg_no
+                      value_s = zcl_dh_index_validator=>normalize_for_search( CONV #( is_reg-reg_no ) ) ) TO lt_idx.
+      IF is_reg-dir = 'I' AND is_reg-due_date IS NOT INITIAL.
+        APPEND VALUE #( doc_id = ls_doc-doc_id fieldname = 'DUE' value_d = is_reg-due_date ) TO lt_idx.
+      ENDIF.
+      IF is_reg-dir = 'O' AND lv_ref IS NOT INITIAL.
+        APPEND VALUE #( doc_id = ls_doc-doc_id fieldname = 'REFNO' value_c = lv_ref
+                        value_s = zcl_dh_index_validator=>normalize_for_search( CONV #( lv_ref ) ) ) TO lt_idx.
+      ENDIF.
+    ENDLOOP.
+    IF lt_idx IS NOT INITIAL.
+      MODIFY zdh_index FROM TABLE @lt_idx.
+    ENDIF.
   ENDMETHOD.
 
   METHOD put_docs.

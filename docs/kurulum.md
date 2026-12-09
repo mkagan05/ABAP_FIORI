@@ -761,4 +761,6 @@ Zildeki evrak bildirimleri bu ekranda ilgili kaydı açar.
 3. **Cevap yaz** → giden taslak açılır; ilgi sayısı ve “Ynt: …” konusu dolu gelir. **Kaydet** ile giden kaydedin → durum “Onayda”. Belge sayfasından WF06'yı başlatıp onaylayın → **Gönder**. Beklenen: giden “Gönderildi”, ilgili gelen “Cevaplandı”.
 4. **Kabinete dosyala** ile başka bir klasör seçin → evrakın dosyaları o klasöre de bağlanır.
 5. Süresi geçmiş bir kayıtta durum “Süresi geçti” görünür ve “Geciken” sayacı artar.
-6. Yetkisi olmayan bir kullanıcı bu kaydı listede görmez.
+6. Yetkisi olmayan bir kullanıcı bu kaydı listede görmez; gizlilik seviyesi yetmeyen kullanıcı da göremez ve eylem yapamaz (040).
+7. Kayıttan sonra belge gezgininde evrak numarasıyla arayın → dosya bulunur (`REGNO` dizini).
+8. **Önemli:** 1. adımda havale ve numara oluşmuyorsa (durum taslakta kalıyorsa) bildirin: yalnız eylem içeren isteklerde ek kaydetmenin çağrılması gerekir (kararlar: M5 son inceleme).

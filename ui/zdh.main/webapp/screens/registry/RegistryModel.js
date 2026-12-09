@@ -28,6 +28,17 @@ sap.ui.define([
 	 * @namespace zdh.main.screens.registry.RegistryModel
 	 */
 	var RegistryModel = {
+		/** Liste okuması: en yeni kayıtlar önce; 1000 satırdan sonrası kesilir (kararlar M5). */
+		LIST_PATH: "Registry?$orderby=CreatedAt%20desc&$top=1000",
+
+		/** Bildirimden açılan kayıt listede yoksa (1000 sınırı) sona eklenir. @returns {object[]} */
+		withEntry: function (aRegs, oReg) {
+			if (!oReg || aRegs.some(function (r) { return r.RegId === oReg.RegId; })) {
+				return aRegs;
+			}
+			return aRegs.concat([oReg]);
+		},
+
 		/** @returns {string} good|warn|bad|info|neutral */
 		statusState: function (sStatusShown) {
 			return STATE[sStatusShown] || "neutral";

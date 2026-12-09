@@ -64,21 +64,19 @@ CLASS lhc_registry IMPLEMENTATION.
 
   METHOD get_instance_authorizations.
     " Taslağı kaydeden düzenler; ayrıca birimde CH (düzenleme) ya da DL (silme).
-    SELECT reg_id, dir, org_id, created_by FROM zdh_reg FOR ALL ENTRIES IN @keys WHERE reg_id = @keys-RegId
-      INTO TABLE @DATA(lt_rows).
-    DATA(lo_auth) = zcl_dh_auth=>get( ).
+    " Gizlilik seviyesi de aranır (zcl_dh_reg=>can_act): listede görünmeyen evrak değiştirilemez.
+    SELECT * FROM zdh_reg FOR ALL ENTRIES IN @keys WHERE reg_id = @keys-RegId INTO TABLE @DATA(lt_rows).
     LOOP AT keys INTO DATA(ls_key).
       DATA(ls_row) = VALUE #( lt_rows[ reg_id = ls_key-RegId ] OPTIONAL ).
-      DATA(lv_type) = zcl_dh_reg=>doctype( ls_row-dir ).
       DATA(lv_edit) = COND abp_behv_auth(
         WHEN ls_row IS NOT INITIAL
              AND ( ls_row-created_by = sy-uname
-                   OR lo_auth->can( iv_action = 'CH' iv_doctype = lv_type iv_org_id = ls_row-org_id ) = abap_true )
+                   OR zcl_dh_reg=>can_act( iv_action = 'CH' is_reg = ls_row ) = abap_true )
         THEN if_abap_behv=>auth-allowed ELSE if_abap_behv=>auth-unauthorized ).
       DATA(lv_delete) = COND abp_behv_auth(
         WHEN ls_row IS NOT INITIAL
              AND ( ls_row-created_by = sy-uname
-                   OR lo_auth->can( iv_action = 'DL' iv_doctype = lv_type iv_org_id = ls_row-org_id ) = abap_true )
+                   OR zcl_dh_reg=>can_act( iv_action = 'DL' is_reg = ls_row ) = abap_true )
         THEN if_abap_behv=>auth-allowed ELSE if_abap_behv=>auth-unauthorized ).
       APPEND VALUE #( %tky    = ls_key-%tky
                       %update = COND #( WHEN requested_authorizations-%update = if_abap_behv=>mk-on THEN lv_edit )
@@ -155,6 +153,10 @@ CLASS lhc_registry IMPLEMENTATION.
     ENDLOOP.
     READ ENTITIES OF zr_dh_registry IN LOCAL MODE ENTITY Registry ALL FIELDS WITH CORRESPONDING #( keys )
       RESULT DATA(lt_rows).
+    " Reddedilen evrak sonuçta dönmez (yerel okuma DCL'i atlar; gizli evrakın alanları sızmasın).
+    LOOP AT failed-registry INTO DATA(ls_failed).
+      DELETE lt_rows WHERE RegId = ls_failed-RegId.
+    ENDLOOP.
     result = VALUE #( FOR r IN lt_rows ( %tky = r-%tky %param = r ) ).
   ENDMETHOD.
 
@@ -174,6 +176,10 @@ CLASS lhc_registry IMPLEMENTATION.
     ENDLOOP.
     READ ENTITIES OF zr_dh_registry IN LOCAL MODE ENTITY Registry ALL FIELDS WITH CORRESPONDING #( keys )
       RESULT DATA(lt_rows).
+    " Reddedilen evrak sonuçta dönmez (yerel okuma DCL'i atlar; gizli evrakın alanları sızmasın).
+    LOOP AT failed-registry INTO DATA(ls_failed).
+      DELETE lt_rows WHERE RegId = ls_failed-RegId.
+    ENDLOOP.
     result = VALUE #( FOR r IN lt_rows ( %tky = r-%tky %param = r ) ).
   ENDMETHOD.
 
@@ -206,6 +212,10 @@ CLASS lhc_registry IMPLEMENTATION.
     ENDLOOP.
     READ ENTITIES OF zr_dh_registry IN LOCAL MODE ENTITY Registry ALL FIELDS WITH CORRESPONDING #( keys )
       RESULT DATA(lt_rows).
+    " Reddedilen evrak sonuçta dönmez (yerel okuma DCL'i atlar; gizli evrakın alanları sızmasın).
+    LOOP AT failed-registry INTO DATA(ls_failed).
+      DELETE lt_rows WHERE RegId = ls_failed-RegId.
+    ENDLOOP.
     result = VALUE #( FOR r IN lt_rows ( %tky = r-%tky %param = r ) ).
   ENDMETHOD.
 
@@ -221,6 +231,10 @@ CLASS lhc_registry IMPLEMENTATION.
     ENDLOOP.
     READ ENTITIES OF zr_dh_registry IN LOCAL MODE ENTITY Registry ALL FIELDS WITH CORRESPONDING #( keys )
       RESULT DATA(lt_rows).
+    " Reddedilen evrak sonuçta dönmez (yerel okuma DCL'i atlar; gizli evrakın alanları sızmasın).
+    LOOP AT failed-registry INTO DATA(ls_failed).
+      DELETE lt_rows WHERE RegId = ls_failed-RegId.
+    ENDLOOP.
     result = VALUE #( FOR r IN lt_rows ( %tky = r-%tky %param = r ) ).
   ENDMETHOD.
 
@@ -237,6 +251,10 @@ CLASS lhc_registry IMPLEMENTATION.
     ENDLOOP.
     READ ENTITIES OF zr_dh_registry IN LOCAL MODE ENTITY Registry ALL FIELDS WITH CORRESPONDING #( keys )
       RESULT DATA(lt_rows).
+    " Reddedilen evrak sonuçta dönmez (yerel okuma DCL'i atlar; gizli evrakın alanları sızmasın).
+    LOOP AT failed-registry INTO DATA(ls_failed).
+      DELETE lt_rows WHERE RegId = ls_failed-RegId.
+    ENDLOOP.
     result = VALUE #( FOR r IN lt_rows ( %tky = r-%tky %param = r ) ).
   ENDMETHOD.
 
@@ -254,6 +272,10 @@ CLASS lhc_registry IMPLEMENTATION.
     ENDLOOP.
     READ ENTITIES OF zr_dh_registry IN LOCAL MODE ENTITY Registry ALL FIELDS WITH CORRESPONDING #( keys )
       RESULT DATA(lt_rows).
+    " Reddedilen evrak sonuçta dönmez (yerel okuma DCL'i atlar; gizli evrakın alanları sızmasın).
+    LOOP AT failed-registry INTO DATA(ls_failed).
+      DELETE lt_rows WHERE RegId = ls_failed-RegId.
+    ENDLOOP.
     result = VALUE #( FOR r IN lt_rows ( %tky = r-%tky %param = r ) ).
   ENDMETHOD.
 ENDCLASS.
@@ -296,9 +318,9 @@ CLASS lsc_registry IMPLEMENTATION.
                                         iv_now = lv_now ).
           ENDCASE.
         CATCH zcx_dh INTO DATA(lx_error).
-          " Etkileşimde denetlendi; yine de olursa iz kalır (kayıt aşamasında ileti verilemez).
-          zcl_dh_audit=>log( iv_obj_type = 'REG' iv_obj_id = ls_op-reg_id iv_action = 'ERROR'
-                             iv_detail = |{ ls_op-action }: { lx_error->get_text( ) }| ).
+          " Kurallar etkileşimde denetlendi; kayıt aşamasında hata olursa LUW başarı sayılmamalı:
+          " kısa döküm tüm değişikliği geri alır (RAP: save başarısız olamaz), ayrıntı ST22'de.
+          RAISE SHORTDUMP lx_error.
       ENDTRY.
     ENDLOOP.
   ENDMETHOD.

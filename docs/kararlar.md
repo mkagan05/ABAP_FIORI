@@ -391,3 +391,29 @@ Ekran görüntüleri `#evrak` ile yan yana karşılaştırıldı. Düzen aynı: 
 - Ruling: Detay kartında prototipteki 4 düğmeye ek olarak **Dosya ekle** ve **Kapat** var (spec §9.1 eylemleri). Taslakta **Kaydet / Düzenle / Sil** görünür.
 - Ruling: İlk satırın rozeti "Havale edildi"dir; prototipte "Kaydedildi" yazar ama zaman çizelgesi havale edilmiş gösterir. Rozet durum alanından gelir.
 - Prototipteki "Yayındaki karşılığı" şeridi kaldırıldı.
+
+### M5 son inceleme düzeltmeleri
+
+- **Numara:** yılın ilk numarasını iki oturum aynı anda alırsa ikinci oturum sayaç satırını kilitleyip sıradaki numarayı alır (eskiden 138 verirdi). Numara biçimi **Kaydet** eyleminde (etkileşimde) denetlenir.
+- **Kayıt aşaması hataları:** kayıt aşamasında bir kural hatası olursa artık kısa döküm atılır ve tüm değişiklik geri alınır. Eskiden işlem başarılı görünür, evrak numarasız kalırdı. Ayrıntı ST22'de.
+- **Gizlilik:** eylemler ve düzenleme/silme yetkisi birim izninin yanında gizlilik seviyesini de arar (`ZCL_DH_REG=>CAN_ACT`). Reddedilen evrak eylem sonucunda dönmez; yerel okuma DCL'i atlar, gizli alanlar böylece sızmaz.
+- **Dosya ekleme:** dosya eklemek yükleme (`UP`) iznine bağlıdır; yalnız `UP` taşıyan kayıt memuru taslağına dosya ekleyebilir. **Cevap yaz** birimde giden evrak için `UP` izni ister; izin yoksa 040 verir, tamamlanamayacak taslak açılmaz.
+- **Belge dizini:** kayıtta ve kayıtlı evraka dosya eklenirken bağlı belgelerin dizinine evrak no (`REGNO`), gelen evrakta cevap süresi (`DUE`), giden evrakta ilgi sayısı (`REFNO`) yazılır. Belge aramasında evrak numarasıyla bulunur. `REGNO` / `REFNO` uzunluğu 20 (numara alanıyla aynı).
+- **Yeniden deneme:** yükleme ya da kayıt adımı hata verirse yeniden deneme aynı taslağı günceller. Bağlanmış dosyalar listeden düşer, yeniden yüklenmez.
+- **Liste:** en yeni kayıtlar önce okunur (`CreatedAt` azalan, 1000 satır). Bildirimden açılan kayıt listede yoksa anahtarıyla ayrıca okunur.
+- Ruling: Yeniden deneme düzeltmesi (taslak kimliğinin tutulması) OPA'da sınanmadı. Sahte serviste yükleme hatası üretmek için ayrı bir test kancası gerekirdi; kod izlenerek doğrulandı. Yanlışsa: ilk hatadan sonra ikinci bir taslak açılır.
+- Ruling: Kayıt aşaması hatasında kısa döküm (RAP: save başarısız olamaz). Kural denetimleri etkileşimde yapıldığından yalnız beklenmeyen veri tutarsızlığında tetiklenir. Yanlışsa: kullanıcı anlaşılır ileti yerine genel bir sunucu hatası görür.
+- Ruling: Yalnız eylem içeren isteklerde ek kaydetmenin (`save_modified`) çağrıldığı sistemde 14.7 ile denetlenmeli. Eylemler varlığı EML ile değiştirmez, işlemleri tampona yazar. Çağrılmazsa eylemler etkisiz kalır; düzeltmesi her eylemde `ChangedAt` güncellemesidir.
+
+### Ertelenen küçük konular (M5)
+
+- `ZDH_REG.REG_NO` ve `ZDH_REG_DOC.DOC_ID` üzerinde benzersiz dizin yok (veritabanı düzeyinde güvence).
+- Gönderme, ilgili gelen evrakı kilitlemeden "Cevaplandı" yapar. Eşzamanlı havaleyle nadiren çakışabilir; günlük numarası `MAX+1`.
+- Yeni ayın ilk eşzamanlı kayıtlarında yıl/ay klasörü yinelenebilir; her yeni klasör etkin klasör tablosunu yeniden kurar.
+- Silinen taslağın yüklenmiş belgeleri yetim kalır.
+- BO'da ETag yok: eşzamanlı taslak düzenlemesinde son yazan kazanır.
+- **Kabinete dosyala** durum denetimi yapmaz, hedef klasör yetkisini de aramaz.
+- **Cevap yaz** "Cevap bekleniyor" durumunda yinelenebilir; birden çok cevap taslağı açılır.
+- ASCII dışı karakterli numara biçiminde barkod etiketi hata verir.
+- Etiket yazdırma penceresi tıklamadan sonra açıldığı için açılır pencere engelleyicisine takılabilir; engellenirse bildirim gösterilir.
+- "Bugün" KPI'ı sistem tarihini, kayıt tarihi kullanıcının yerel tarihini (`sy-datlo`) kullanır. Gece yarısına yakın saatlerde bir gün kayabilir.

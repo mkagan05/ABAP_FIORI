@@ -117,4 +117,15 @@ sap.ui.define(["zdh/main/screens/registry/RegistryModel"], function (RegistryMod
 		assert.equal(oOut.DueRule, "");
 		assert.equal(oOut.previewNo, "GDN-2026-……");
 	});
+
+	QUnit.test("LIST_PATH: en yeni kayıtlar önce, 1000 sınırı", function (assert) {
+		assert.equal(RegistryModel.LIST_PATH, "Registry?$orderby=CreatedAt%20desc&$top=1000");
+	});
+
+	QUnit.test("withEntry: listede olmayan bildirim kaydı eklenir, olan yinelenmez", function (assert) {
+		var a = [reg({ RegId: "a" }), reg({ RegId: "b" })];
+		assert.deepEqual(RegistryModel.withEntry(a, reg({ RegId: "c" })).map(function (r) { return r.RegId; }), ["a", "b", "c"]);
+		assert.deepEqual(RegistryModel.withEntry(a, reg({ RegId: "b" })).map(function (r) { return r.RegId; }), ["a", "b"]);
+		assert.strictEqual(RegistryModel.withEntry(a, null), a);
+	});
 });

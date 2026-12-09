@@ -194,6 +194,13 @@ CLASS ltcl_flow DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
     METHODS create_without_up_040 FOR TESTING.
     METHODS action_without_ch_040 FOR TESTING.
     METHODS unknown_entry_139 FOR TESTING.
+    METHODS scope IMPORTING iv_type TYPE zdh_doctype iv_action TYPE zdh_action iv_conf TYPE zdh_conf_level.
+    METHODS action_low_conf_040 FOR TESTING.
+    METHODS attach_with_up_only FOR TESTING RAISING zcx_dh.
+    METHODS reply_needs_out_up_040 FOR TESTING.
+    METHODS register_bad_format_138 FOR TESTING.
+    METHODS register_writes_index FOR TESTING RAISING zcx_dh.
+    METHODS attach_writes_index FOR TESTING RAISING zcx_dh.
 ENDCLASS.
 
 CLASS ltcl_flow IMPLEMENTATION.
@@ -201,7 +208,8 @@ CLASS ltcl_flow IMPLEMENTATION.
     go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #(
       ( 'ZDH_REG' ) ( 'ZDH_REG_DOC' ) ( 'ZDH_REG_LOG' ) ( 'ZDH_NUM' ) ( 'ZDH_CONFIG' ) ( 'ZDH_ORG' )
       ( 'ZDH_FOLDER' ) ( 'ZDH_FOLDERT' ) ( 'ZDH_FOLDER_DOC' ) ( 'ZDH_FOLDER_ACL' ) ( 'ZDH_FOLDER_EFF' )
-      ( 'ZDH_NOTIF' ) ( 'ZDH_WF_INST' ) ( 'ZDH_DOC' ) ( 'ZI_DH_DOCVISIBLE' ) ( 'ZI_DH_USERSCOPE' ) ) ).
+      ( 'ZDH_NOTIF' ) ( 'ZDH_WF_INST' ) ( 'ZDH_DOC' ) ( 'ZI_DH_DOCVISIBLE' ) ( 'ZI_DH_USERSCOPE' )
+      ( 'ZDH_INDEX' ) ) ).
   ENDMETHOD.
 
   METHOD class_teardown.
@@ -496,6 +504,83 @@ CLASS ltcl_flow IMPLEMENTATION.
       CATCH zcx_dh INTO DATA(lx).
     ENDTRY.
     expect( ix = lx iv_msgno = '139' ).
+  ENDMETHOD.
+
+  METHOD scope.
+    DATA lt_scope TYPE STANDARD TABLE OF zi_dh_userscope WITH EMPTY KEY.
+    lt_scope = VALUE #( ( uname = sy-uname orgid = c_org2 doctype = iv_type action = iv_action
+                          conflevel = iv_conf ) ).
+    go_env->insert_test_data( lt_scope ).
+  ENDMETHOD.
+
+  METHOD action_low_conf_040.
+    " Birimde CH var ama gizlilik seviyesi yetmiyor: listede görünmeyen evraka eylem de yapılamaz.
+    DATA lt_reg TYPE STANDARD TABLE OF zdh_reg WITH EMPTY KEY.
+    scope( iv_type = 'ZEV_IN' iv_action = 'CH' iv_conf = '1' ).
+    lt_reg = VALUE #( ( reg_id = c_in dir = 'I' status = 'H' reg_no = 'GLN-2026-004530' party = 'X' subject = 'Y'
+                        org_id = c_org2 conf_level = '2' created_by = 'SOMEONE' ) ).
+    go_env->insert_test_data( lt_reg ).
+    TRY.
+        zcl_dh_reg=>check_action( iv_reg = c_in iv_action = `route` ).
+      CATCH zcx_dh INTO DATA(lx).
+    ENDTRY.
+    expect( ix = lx iv_msgno = '040' ).
+  ENDMETHOD.
+
+  METHOD attach_with_up_only.
+    " Kayıt memuru (yalnız UP) taslağına dosya ekleyebilir.
+    DATA lt_reg TYPE STANDARD TABLE OF zdh_reg WITH EMPTY KEY.
+    scope( iv_type = 'ZEV_IN' iv_action = 'UP' iv_conf = '4' ).
+    lt_reg = VALUE #( ( reg_id = c_in dir = 'I' status = 'D' party = 'X' subject = 'Y' org_id = c_org2
+                        conf_level = '1' created_by = sy-uname ) ).
+    go_env->insert_test_data( lt_reg ).
+    zcl_dh_reg=>check_action( iv_reg = c_in iv_action = `attach` ).
+  ENDMETHOD.
+
+  METHOD reply_needs_out_up_040.
+    " Cevap giden taslağı açar; birimde giden evrak yükleme izni yoksa taslak tamamlanamazdı.
+    DATA lt_reg TYPE STANDARD TABLE OF zdh_reg WITH EMPTY KEY.
+    scope( iv_type = 'ZEV_IN' iv_action = 'CH' iv_conf = '4' ).
+    lt_reg = VALUE #( ( reg_id = c_in dir = 'I' status = 'H' reg_no = 'GLN-2026-004530' party = 'X' subject = 'Y'
+                        org_id = c_org2 conf_level = '1' created_by = 'SOMEONE' ) ).
+    go_env->insert_test_data( lt_reg ).
+    TRY.
+        zcl_dh_reg=>check_action( iv_reg = c_in iv_action = `reply` ).
+      CATCH zcx_dh INTO DATA(lx).
+    ENDTRY.
+    expect( ix = lx iv_msgno = '040' ).
+  ENDMETHOD.
+
+  METHOD register_bad_format_138.
+    DATA lt_cfg TYPE STANDARD TABLE OF zdh_config WITH EMPTY KEY.
+    lt_cfg = VALUE #( ( conf_key = 'REG_IN_FMT' conf_value = 'GLN-{YYYY}' ) ).
+    go_env->insert_test_data( lt_cfg ).
+    reg( iv_id = c_in iv_dir = 'I' iv_status = 'D' ).
+    TRY.
+        zcl_dh_reg=>check_action( iv_reg = c_in iv_action = `register` ).
+      CATCH zcx_dh INTO DATA(lx).
+    ENDTRY.
+    expect( ix = lx iv_msgno = '138' ).
+  ENDMETHOD.
+
+  METHOD register_writes_index.
+    reg( iv_id = c_in iv_dir = 'I' iv_status = 'D' iv_resp = 'ALICE' ).
+    link( iv_reg = c_in iv_doc = c_doc ).
+    zcl_dh_reg=>apply_register( iv_reg = c_in iv_now = c_now iv_today = '20261203' ).
+    SELECT SINGLE value_c FROM zdh_index WHERE doc_id = @c_doc AND fieldname = 'REGNO' INTO @DATA(lv_no).
+    cl_abap_unit_assert=>assert_equals( act = lv_no exp = 'GLN-2026-000001' ).
+    SELECT SINGLE value_d FROM zdh_index WHERE doc_id = @c_doc AND fieldname = 'DUE' INTO @DATA(lv_due).
+    cl_abap_unit_assert=>assert_equals( act = lv_due exp = '20261217' ).
+  ENDMETHOD.
+
+  METHOD attach_writes_index.
+    reg( iv_id = c_out iv_dir = 'O' iv_status = 'P' iv_no = 'GDN-2026-001200' iv_ref = c_in ).
+    reg( iv_id = c_in iv_dir = 'I' iv_status = 'W' iv_no = 'GLN-2026-004530' ).
+    zcl_dh_reg=>apply_attach( iv_reg = c_out iv_doc = c_doc_o iv_main = abap_true iv_now = c_now ).
+    SELECT SINGLE value_c FROM zdh_index WHERE doc_id = @c_doc_o AND fieldname = 'REGNO' INTO @DATA(lv_no).
+    cl_abap_unit_assert=>assert_equals( act = lv_no exp = 'GDN-2026-001200' ).
+    SELECT SINGLE value_c FROM zdh_index WHERE doc_id = @c_doc_o AND fieldname = 'REFNO' INTO @DATA(lv_ref).
+    cl_abap_unit_assert=>assert_equals( act = lv_ref exp = 'GLN-2026-004530' ).
   ENDMETHOD.
 ENDCLASS.
 

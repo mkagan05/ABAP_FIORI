@@ -100,8 +100,16 @@ sap.ui.define([
 		_refresh: function (sId) {
 			var that = this, oHttp = this._http(), oState = this._oState;
 			oState.setProperty("/busy", true);
-			return Promise.all([oHttp.get("Registry?$top=1000"), oHttp.get("RegKpi")]).then(function (a) {
-				oState.setProperty("/regs", a[0].value || []);
+			return Promise.all([oHttp.get(RegistryModel.LIST_PATH), oHttp.get("RegKpi")]).then(function (a) {
+				var aRegs = a[0].value || [];
+				// Bildirimden gelen kayıt 1000 satırın dışında kaldıysa anahtarla okunur.
+				var pEntry = !sId || aRegs.some(function (r) { return r.RegId === sId; }) ? Promise.resolve(null)
+					: oHttp.get("Registry(" + sId + ")").catch(function () { return null; });
+				return pEntry.then(function (oEntry) {
+					return [RegistryModel.withEntry(aRegs, oEntry), a[1]];
+				});
+			}).then(function (a) {
+				oState.setProperty("/regs", a[0]);
 				oState.setProperty("/kpis", that._kpis((a[1].value || [])[0] || null));
 				var sSel = sId || oState.getProperty("/selId");
 				var oReg = oState.getProperty("/regs").filter(function (r) { return r.RegId === sSel; })[0];
@@ -244,6 +252,8 @@ sap.ui.define([
 			var p = sId ? oHttp.patch("Registry(" + sId + ")", this._payload(false)).then(function () { return sId; })
 				: oHttp.post("Registry", this._payload(true)).then(function (o) { return o.RegId; });
 			return p.then(function (sRegId) {
+				// Sonraki adım başarısız olursa yeniden deneme aynı taslağı günceller (ikinci taslak açılmaz).
+				that._sEditId = sRegId;
 				return that._upload(sRegId, that._oState.getProperty("/files"), that._oState.getProperty("/form")).then(function () {
 					return sRegId;
 				});
@@ -253,8 +263,9 @@ sap.ui.define([
 		/** Dosyaları ZEV_IN/ZEV_OUT belgesi olarak yükler ve evraka bağlar (ilki asıl belge, zaten yoksa). */
 		_upload: function (sRegId, aFiles, oForm) {
 			var that = this, oHttp = this._http(), bIn = oForm.Dir !== "O";
-			var bMain = !this._oState.getProperty("/regs").some(function (r) { return r.RegId === sRegId && r.MainDocId; });
-			return (aFiles || []).reduce(function (p, oFile, i) {
+			var bMain = this._sMainFor !== sRegId
+				&& !this._oState.getProperty("/regs").some(function (r) { return r.RegId === sRegId && r.MainDocId; });
+			return (aFiles || []).reduce(function (p, oFile) {
 				return p.then(function () {
 					return ODataHttp.base64(oFile.file);
 				}).then(function (sContent) {
@@ -273,7 +284,16 @@ sap.ui.define([
 						_Folders: []
 					});
 				}).then(function (oDoc) {
-					return oHttp.post("Registry(" + sRegId + ")/" + NS + "attach", { DocId: oDoc.DocId, IsMain: bMain && i === 0 });
+					return oHttp.post("Registry(" + sRegId + ")/" + NS + "attach", { DocId: oDoc.DocId, IsMain: bMain });
+				}).then(function () {
+					// Bağlanan dosya listeden düşer: yeniden denemede yeniden yüklenmez.
+					if (bMain) {
+						that._sMainFor = sRegId;
+						bMain = false;
+					}
+					var aLeft = that._oState.getProperty("/files").filter(function (f) { return f !== oFile; });
+					that._oState.setProperty("/files", aLeft);
+					that._oState.setProperty("/filesText", aLeft.length ? that._text("rgFilesN", [aLeft.length]) : "");
 				});
 			}, Promise.resolve());
 		},

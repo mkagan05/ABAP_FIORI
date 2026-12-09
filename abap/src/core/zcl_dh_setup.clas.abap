@@ -86,7 +86,7 @@ CLASS zcl_dh_setup IMPLEMENTATION.
                             iv_flow   = 'WF05'
                             it_texts  = VALUE #( ( `Gelen evrak` ) ( `Incoming correspondence` )
                                                  ( `Входящая корреспонденция` ) ( `Kiruvchi hujjat` ) )
-                            it_fields = VALUE #( ( name = 'REGNO'  ftype = 'C' flen = 16
+                            it_fields = VALUE #( ( name = 'REGNO'  ftype = 'C' flen = 20
                                                    text_tr = `Evrak no` text_en = `Registry no.` )
                                                  ( name = 'SENDER' ftype = 'C' flen = 80
                                                    text_tr = `Gönderen` text_en = `Sender` )
@@ -105,13 +105,13 @@ CLASS zcl_dh_setup IMPLEMENTATION.
                             iv_flow   = 'WF06'
                             it_texts  = VALUE #( ( `Giden evrak` ) ( `Outgoing correspondence` )
                                                  ( `Исходящая корреспонденция` ) ( `Chiquvchi hujjat` ) )
-                            it_fields = VALUE #( ( name = 'REGNO' ftype = 'C' flen = 16
+                            it_fields = VALUE #( ( name = 'REGNO' ftype = 'C' flen = 20
                                                    text_tr = `Evrak no` text_en = `Registry no.` )
                                                  ( name = 'RCPT'  ftype = 'C' flen = 80
                                                    text_tr = `Alıcı` text_en = `Recipient` )
                                                  ( name = 'SUBJ'  ftype = 'C' flen = 120
                                                    text_tr = `Konu` text_en = `Subject` )
-                                                 ( name = 'REFNO' ftype = 'C' flen = 16
+                                                 ( name = 'REFNO' ftype = 'C' flen = 20
                                                    text_tr = `İlgi evrak` text_en = `Reference` ) )
                             iv_ts     = iv_ts
                   CHANGING  ct_log    = ct_log ).

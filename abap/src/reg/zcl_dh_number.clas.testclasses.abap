@@ -10,6 +10,8 @@ CLASS ltcl_number DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLES
     METHODS number_new_year_restarts FOR TESTING RAISING zcx_dh.
     METHODS number_out_format FOR TESTING RAISING zcx_dh.
     METHODS number_bad_format_138 FOR TESTING.
+    METHODS check_format_bad_138 FOR TESTING.
+    METHODS check_format_default_ok FOR TESTING RAISING zcx_dh.
 ENDCLASS.
 
 CLASS ltcl_number IMPLEMENTATION.
@@ -69,5 +71,22 @@ CLASS ltcl_number IMPLEMENTATION.
       CATCH zcx_dh INTO DATA(lx).
         cl_abap_unit_assert=>assert_equals( act = lx->if_t100_message~t100key-msgno exp = '138' ).
     ENDTRY.
+  ENDMETHOD.
+
+  METHOD check_format_bad_138.
+    " Kayıt eylemi biçimi etkileşimde denetler: hata kayıt aşamasına kalmaz (son inceleme).
+    DATA lt_conf TYPE STANDARD TABLE OF zdh_config WITH EMPTY KEY.
+    lt_conf = VALUE #( ( conf_key = 'REG_IN_FMT' conf_value = 'GLN-{YYYY}' ) ).
+    go_env->insert_test_data( lt_conf ).
+    TRY.
+        zcl_dh_number=>check_format( 'REG_IN' ).
+        cl_abap_unit_assert=>fail( `138 bekleniyordu` ).
+      CATCH zcx_dh INTO DATA(lx).
+        cl_abap_unit_assert=>assert_equals( act = lx->if_t100_message~t100key-msgno exp = '138' ).
+    ENDTRY.
+  ENDMETHOD.
+
+  METHOD check_format_default_ok.
+    zcl_dh_number=>check_format( 'REG_OUT' ).
   ENDMETHOD.
 ENDCLASS.
