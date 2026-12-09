@@ -15,7 +15,7 @@ const SETS = [
 	["RecentActivity", [["LogId", G, 1], ["Uname", S(12), 1], ["Ts", T], ["Actor", S(12)], ["ActorName", S(80)],
 		["Action", S(10)], ["DocId", G], ["Title", S(120)], ["Doctype", S(20)]]],
 	["RptVolume", [["Month", S(6), 1], ["RepoId", S(2), 1], ["Doctype", S(20), 1], ["DocCount", I]], true],
-	["RptRepo", [["RepoId", S(2), 1], ["DocCount", I], ["Bytes", L], ["GrowthPct", D(5, 1)]], true],
+	["RptRepo", [["RepoId", S(2), 1], ["DocCount", I], ["Bytes", L], ["GrowthPct", D(9, 1)]], true],
 	["RptSector", [["SectorId", G, 1], ["Doctype", S(20), 1], ["SectorText", S(80)], ["DocCount", I]], true],
 	["RptUnit", [["SectorId", G, 1], ["OrgId", G, 1], ["SectorText", S(80)], ["OrgText", S(80)], ["DocCount", I],
 		["MonthCount", I]], true],

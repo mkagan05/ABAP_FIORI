@@ -73,6 +73,12 @@ sap.ui.define([
 		Then.onTheDashboard.iSeeToast("Will be emailed every Monday at 08:00");
 	});
 
+	opaTest("aynı gün ve saate ikinci abonelik yenisini açmaz", function (Given, When, Then) {
+		When.onTheReports.iSubscribe();
+		Then.onTheDashboard.iSeeToast("Will be emailed every Monday at 08:00");
+		Then.onTheReports.iSeeSubscriptions("REPO", 1);
+	});
+
 	opaTest("yönetim ekranı ilk seferde kabuğun içinde açılır", function (Given, When, Then) {
 		When.onTheShell.iSelectMenu("users");
 		Then.onTheShell.iSeeHash(/#DocHub-manage&\/admin&\/a\/UserRole/);

@@ -58,6 +58,7 @@ class Bo:
     child_dcl: bool = False         # aynı koşul alt varlıklara da (yalnız alan içermeyen koşul)
     draft: bool = False             # RAP draft (FE V4 Düzenle düğmesi için gerekli)
     audit: bool = True              # yönetim değişikliklerini ZDH_AUDIT'e (CFG) yaz
+    instance_auth: bool = False     # authorization master ( global, instance ); yöntem handler_defs/impls'te
 
     def __post_init__(self):
         if self.draft:
@@ -168,7 +169,8 @@ def _bdef(bo: Bo) -> str:
         out += [f"draft table {draft_table(r)}", "lock master total etag LastChanged",
                 "authorization master ( global )", "etag master LocalLastChanged", "{"]
     else:
-        out += ["lock master", "authorization master ( global )", "{"]
+        out += ["lock master",
+                "authorization master ( global, instance )" if bo.instance_auth else "authorization master ( global )", "{"]
     out += [f"  {op.strip()};" for op in bo.root_ops.split(";") if op.strip()]
     out.append("")
     out += _field_rules(r, None)

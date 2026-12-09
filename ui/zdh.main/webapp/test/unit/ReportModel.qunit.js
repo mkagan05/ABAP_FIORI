@@ -91,6 +91,11 @@ sap.ui.define(["zdh/main/screens/reports/ReportModel"], function (ReportModel) {
 		assert.equal(ReportModel.option("stor", DATA, text, { today: "2026-12-09" }).series.length, 2, "kapasite tanımsız");
 	});
 
+	QUnit.test("storage snapshots start 11 months before the current month", function (assert) {
+		assert.equal(ReportModel.snapFrom("2026-12-09"), "2026-01-01");
+		assert.equal(ReportModel.snapFrom("2026-03-31"), "2025-04-01", "yıl geçişi");
+	});
+
 	QUnit.test("each report knows its entity sets", function (assert) {
 		assert.deepEqual(ReportModel.sets("vol"), ["RptVolume", "RptRepo"]);
 		assert.deepEqual(ReportModel.sets("sla"), []);

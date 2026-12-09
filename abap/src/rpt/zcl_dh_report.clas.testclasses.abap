@@ -29,6 +29,7 @@ CLASS ltcl_report DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLES
     METHODS volume_uses_user_timezone FOR TESTING.
     METHODS volume_filter_by_sector FOR TESTING.
     METHODS repo_growth_last_month FOR TESTING.
+    METHODS growth_is_capped FOR TESTING.
     METHODS quality_ratio_percent FOR TESTING.
     METHODS retention_year_and_action FOR TESTING.
     METHODS activity_weekday_hour FOR TESTING.
@@ -140,6 +141,14 @@ CLASS ltcl_report IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = ls_z1-doc_count exp = 2 ).
     cl_abap_unit_assert=>assert_equals( act = ls_z1-bytes exp = 4000 ).
     cl_abap_unit_assert=>assert_equals( act = ls_z1-growth_pct exp = '33.3' ).
+  ENDMETHOD.
+
+  METHOD growth_is_capped.
+    " 1 MB → 1 TB: %100 milyon; alan 8 tam haneyle sınırlı, taşmaz.
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_report=>growth( iv_added = 1000000000000 iv_before = 1000000 )
+                                        exp = '99999999.9' ).
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_report=>growth( iv_added = 1 iv_before = 3 ) exp = '33.3' ).
+    cl_abap_unit_assert=>assert_initial( zcl_dh_report=>growth( iv_added = 5 iv_before = 0 ) ).
   ENDMETHOD.
 
   METHOD quality_ratio_percent.

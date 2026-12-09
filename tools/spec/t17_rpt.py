@@ -52,7 +52,7 @@ RPT = [
     ("RptRepo", "DocHub report: repository usage", "Depo başına belge, bayt ve son ayın büyümesi.", """  key RepoId    : zdh_repo_id;
       DocCount  : abap.int4;
       Bytes     : abap.int8;
-      GrowthPct : abap.dec(5,1);"""),
+      GrowthPct : abap.dec(9,1);"""),
     ("RptSector", "DocHub report: sector by type", "Sektör × tür (dönem içi).", """  key SectorId   : sysuuid_x16;
   key Doctype    : zdh_doctype;
       SectorText : zdh_text;
@@ -187,18 +187,48 @@ DASH = Bo(
     children=[], handler_defs=_d, handler_impls=_i)
 
 _d, _i = _owner_check("ReportSub")
+# Uname istemciden alınmaz (salt okunur, oluşturmada sy-uname); başkasının satırı değiştirilemez/silinemez.
+_d += """
+    METHODS get_instance_authorizations FOR INSTANCE AUTHORIZATION
+      IMPORTING keys REQUEST requested_authorizations FOR ReportSub RESULT result.
+    METHODS set_owner FOR DETERMINE ON MODIFY
+      IMPORTING keys FOR ReportSub~setOwner."""
+_i += """
+  METHOD get_instance_authorizations.
+    READ ENTITIES OF zr_dh_reportsub IN LOCAL MODE
+      ENTITY ReportSub FIELDS ( Uname ) WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_rows) FAILED failed.
+    LOOP AT lt_rows INTO DATA(ls_row).
+      DATA(lv_auth) = COND abp_behv_auth( WHEN ls_row-Uname = sy-uname THEN if_abap_behv=>auth-allowed
+                                          ELSE if_abap_behv=>auth-unauthorized ).
+      APPEND VALUE #( %tky    = ls_row-%tky
+                      %update = COND #( WHEN requested_authorizations-%update = if_abap_behv=>mk-on THEN lv_auth )
+                      %delete = COND #( WHEN requested_authorizations-%delete = if_abap_behv=>mk-on THEN lv_auth ) )
+             TO result.
+      IF lv_auth = if_abap_behv=>auth-unauthorized.
+        APPEND VALUE #( %tky = ls_row-%tky %msg = zcx_dh=>create( iv_msgno = '040' ) ) TO reported-reportsub.
+      ENDIF.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD set_owner.
+    MODIFY ENTITIES OF zr_dh_reportsub IN LOCAL MODE
+      ENTITY ReportSub UPDATE FIELDS ( Uname )
+      WITH VALUE #( FOR k IN keys ( %tky = k-%tky Uname = sy-uname ) ).
+  ENDMETHOD.
+"""
 REPORTSUB = Bo(
-    folder=R, pool="ZBP_R_DH_REPORTSUB", auth="self", audit=False,
+    folder=R, pool="ZBP_R_DH_REPORTSUB", auth="self", audit=False, instance_auth=True,
     dcl="Uname = aspect user",
     root=Ent("ReportSub", "ReportSub", "zdh_rpt_sub",
              [("sub_id", "SubId"), ("uname", "Uname"), ("report", "Report"), ("filter", "Filter"),
               ("weekday", "Weekday"), ("hour", "Hour"), ("active", "Active")],
-             ["sub_id"], "Report subscription", uuid_key="sub_id", title="Report",
-             extra_bdef="  validation validateOwner on save { create; update; }"),
+             ["sub_id"], "Report subscription", uuid_key="sub_id", title="Report", readonly=["Uname"],
+             extra_bdef="  determination setOwner on modify { create; }\n"
+                        "  validation validateOwner on save { create; update; }"),
     children=[], handler_defs=_d, handler_impls=_i)
 
-for _bo in (DASH, REPORTSUB):
-    OBJECTS += build(_bo)
+OBJECTS += build(DASH) + build(REPORTSUB, tests=True)
 
 # ---------------------------------------------------------------- Servis
 EXPOSE = [

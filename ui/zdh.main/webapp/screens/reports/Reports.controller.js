@@ -112,7 +112,9 @@ sap.ui.define([
 			oModel.setProperty("/hint", this._text(oReport.hint));
 			return Promise.all(ReportModel.sets(sKey).map(function (sSet) {
 				return sSet === "KpiSnap"
-					? that._rows("/KpiSnap", 500, [new Filter("Kpi", FilterOperator.EQ, "BYTES")], [new Sorter("SnapDate")])
+					// Yeniden eskiye ve son 12 ayla sınırlı: yıllar sonra ilk 500 gün gelmesin.
+					? that._rows("/KpiSnap", 500, [new Filter("Kpi", FilterOperator.EQ, "BYTES"),
+						new Filter("SnapDate", FilterOperator.GE, ReportModel.snapFrom(sToday))], [new Sorter("SnapDate", true)])
 					: that._rows("/" + sSet, 5000, aFilters);
 			})).then(function (aResults) {
 				var oData = {}, oCtx = Object.assign({ today: sToday }, that._oCtx), oOption;
@@ -193,24 +195,42 @@ sap.ui.define([
 			this.byId("subDialog").close();
 		},
 
-		/** ZDH_RPT_SUB satırı: süzgeç "SECTOR=..;REPO=..;TYPE=.." (ZCL_DH_MAIL=>sub_filter). */
+		/**
+		 * ZDH_RPT_SUB satırı: süzgeç "SECTOR=..;REPO=..;TYPE=.." (ZCL_DH_MAIL=>sub_filter).
+		 * Aynı rapor, gün ve saatte kişinin aboneliği varsa yenisi açılmaz, o güncellenir.
+		 */
 		onSubscribeSave: function () {
 			var oModel = this.getView().getModel("rep"), oUi = oModel.getProperty("/ui"), oSub = oModel.getProperty("/sub"),
 				sDay = oSub.days[Number(oSub.day) - 1].text, sHour = oSub.hours[Number(oSub.hour)].text,
+				oRpt = this.getOwnerComponent().getModel("rpt"),
+				oData = {
+					// Uname arka uçta salt okunur; oluşturan kullanıcı yazılır.
+					Report: oModel.getProperty("/code"),
+					Filter: "SECTOR=" + oUi.sector + ";REPO=" + oUi.repo + ";TYPE=" + oUi.doctype,
+					Weekday: Number(oSub.day),
+					Hour: Number(oSub.hour),
+					Active: true
+				},
 				that = this;
 			this.byId("subDialog").close();
-			return this.getOwnerComponent().getModel("rpt").bindList("/ReportSub").create({
-				Uname: this.getOwnerComponent().getModel("view").getProperty("/uname"),
-				Report: oModel.getProperty("/code"),
-				Filter: "SECTOR=" + oUi.sector + ";REPO=" + oUi.repo + ";TYPE=" + oUi.doctype,
-				Weekday: Number(oSub.day),
-				Hour: Number(oSub.hour),
-				Active: true
-			}).created().then(function () {
-				MessageToast.show(that._text("rptSubSaved", [sDay, sHour]));
-			}, function (oError) {
-				MessageBox.error(oError.message);
-			});
+			return oRpt.bindList("/ReportSub", null, null, [new Filter("Report", FilterOperator.EQ, oData.Report),
+				new Filter("Weekday", FilterOperator.EQ, oData.Weekday), new Filter("Hour", FilterOperator.EQ, oData.Hour)])
+				.requestContexts(0, 1).then(function (aCtx) {
+					var oCtx;
+					if (aCtx.length) {
+						return Promise.all([aCtx[0].setProperty("Filter", oData.Filter), aCtx[0].setProperty("Active", true)]);
+					}
+					oCtx = oRpt.bindList("/ReportSub").create(oData);
+					return oCtx.created().catch(function (oError) {
+						// Başarısız oluşturma kuyrukta kalıp bir sonraki istekte yeniden gönderilmesin.
+						oCtx.delete().catch(function () { /* zaten silindi */ });
+						throw oError;
+					});
+				}).then(function () {
+					MessageToast.show(that._text("rptSubSaved", [sDay, sHour]));
+				}, function (oError) {
+					MessageBox.error(oError.message);
+				});
 		}
 	});
 });

@@ -63,7 +63,8 @@ CLASS zcl_dh_mail IMPLEMENTATION.
       SPLIT lv_part AT '=' INTO DATA(lv_key) DATA(lv_value).
       CASE to_upper( condense( lv_key ) ).
         WHEN 'SECTOR'.
-          rs-sector_id = lv_value.
+          " Edm.Guid tireli gelir (005056a0-…); tireler atılmazsa ilk tirede kesilir.
+          rs-sector_id = to_upper( replace( val = lv_value sub = `-` with = `` occ = 0 ) ).
         WHEN 'REPO'.
           rs-repo_id = lv_value.
         WHEN 'TYPE'.

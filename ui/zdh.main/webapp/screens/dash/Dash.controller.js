@@ -114,7 +114,12 @@ sap.ui.define([
 				if (aCtx.length) {
 					return aCtx[0].setProperty("Hidden", sHidden);
 				}
-				return oList.create({ Uname: sUname, Hidden: sHidden }).created();
+				var oCtx = oList.create({ Uname: sUname, Hidden: sHidden });
+				return oCtx.created().catch(function (oError) {
+					// Başarısız oluşturma kuyrukta kalıp yeniden gönderilmesin.
+					oCtx.delete().catch(function () { /* zaten silindi */ });
+					throw oError;
+				});
 			}).then(function () {
 				MessageToast.show(that._text("dashLayoutSaved"));
 			}, function (oError) {

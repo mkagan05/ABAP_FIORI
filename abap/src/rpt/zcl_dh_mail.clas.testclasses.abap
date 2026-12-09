@@ -13,6 +13,7 @@ CLASS ltcl_mail DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
     METHODS html_escapes_values FOR TESTING.
     METHODS due_subs_match_weekday_hour FOR TESTING.
     METHODS filter_string_parsed FOR TESTING.
+    METHODS filter_hyphen_guid FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_mail IMPLEMENTATION.
@@ -92,5 +93,11 @@ CLASS ltcl_mail IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = ls_filter-repo_id exp = 'Z1' ).
     cl_abap_unit_assert=>assert_equals( act = ls_filter-doctype exp = 'INVOICE' ).
     cl_abap_unit_assert=>assert_initial( ls_filter-from_month ).
+  ENDMETHOD.
+
+  METHOD filter_hyphen_guid.
+    " OData V4 Edm.Guid tireli ve küçük harfle gelir; RAW16'ya tam dönüşmeli.
+    DATA(ls_filter) = zcl_dh_mail=>sub_filter( `SECTOR=005056a0-1b2c-1ed0-a1b2-c3d4e5f60718` ).
+    cl_abap_unit_assert=>assert_equals( act = ls_filter-sector_id exp = '005056A01B2C1ED0A1B2C3D4E5F60718' ).
   ENDMETHOD.
 ENDCLASS.

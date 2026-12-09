@@ -6,7 +6,7 @@ define custom entity ZC_DH_RptRepo
   key RepoId    : zdh_repo_id;
       DocCount  : abap.int4;
       Bytes     : abap.int8;
-      GrowthPct : abap.dec(5,1);
+      GrowthPct : abap.dec(9,1);
       @Consumption.filter: { selectionType: #SINGLE, multipleSelections: false }
       FromMonth   : abap.numc(6);
       @Consumption.filter: { selectionType: #SINGLE, multipleSelections: false }

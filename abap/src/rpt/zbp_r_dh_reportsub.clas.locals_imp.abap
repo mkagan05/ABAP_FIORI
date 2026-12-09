@@ -6,6 +6,10 @@ CLASS lhc_reportsub DEFINITION INHERITING FROM cl_abap_behavior_handler.
       IMPORTING REQUEST requested_authorizations FOR ReportSub RESULT result.
     METHODS validate_owner FOR VALIDATE ON SAVE
       IMPORTING keys FOR ReportSub~validateOwner.
+    METHODS get_instance_authorizations FOR INSTANCE AUTHORIZATION
+      IMPORTING keys REQUEST requested_authorizations FOR ReportSub RESULT result.
+    METHODS set_owner FOR DETERMINE ON MODIFY
+      IMPORTING keys FOR ReportSub~setOwner.
 ENDCLASS.
 
 CLASS lhc_reportsub IMPLEMENTATION.
@@ -31,6 +35,29 @@ CLASS lhc_reportsub IMPLEMENTATION.
       APPEND VALUE #( %tky = ls_row-%tky ) TO failed-reportsub.
       APPEND VALUE #( %tky = ls_row-%tky %msg = zcx_dh=>create( iv_msgno = '040' ) ) TO reported-reportsub.
     ENDLOOP.
+  ENDMETHOD.
+
+  METHOD get_instance_authorizations.
+    READ ENTITIES OF zr_dh_reportsub IN LOCAL MODE
+      ENTITY ReportSub FIELDS ( Uname ) WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_rows) FAILED failed.
+    LOOP AT lt_rows INTO DATA(ls_row).
+      DATA(lv_auth) = COND abp_behv_auth( WHEN ls_row-Uname = sy-uname THEN if_abap_behv=>auth-allowed
+                                          ELSE if_abap_behv=>auth-unauthorized ).
+      APPEND VALUE #( %tky    = ls_row-%tky
+                      %update = COND #( WHEN requested_authorizations-%update = if_abap_behv=>mk-on THEN lv_auth )
+                      %delete = COND #( WHEN requested_authorizations-%delete = if_abap_behv=>mk-on THEN lv_auth ) )
+             TO result.
+      IF lv_auth = if_abap_behv=>auth-unauthorized.
+        APPEND VALUE #( %tky = ls_row-%tky %msg = zcx_dh=>create( iv_msgno = '040' ) ) TO reported-reportsub.
+      ENDIF.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD set_owner.
+    MODIFY ENTITIES OF zr_dh_reportsub IN LOCAL MODE
+      ENTITY ReportSub UPDATE FIELDS ( Uname )
+      WITH VALUE #( FOR k IN keys ( %tky = k-%tky Uname = sy-uname ) ).
   ENDMETHOD.
 
 ENDCLASS.

@@ -4,13 +4,15 @@ strict ( 2 );
 define behavior for ZR_DH_ReportSub alias ReportSub
 persistent table zdh_rpt_sub
 lock master
-authorization master ( global )
+authorization master ( global, instance )
 {
   create;
   update;
   delete;
 
   field ( numbering : managed, readonly ) SubId;
+  field ( readonly ) Uname;
+  determination setOwner on modify { create; }
   validation validateOwner on save { create; update; }
 
   mapping for zdh_rpt_sub

@@ -98,6 +98,16 @@ sap.ui.define([
 		},
 
 		/** @returns {string} karmadaki r= değeri (ekran anahtarı ya da abonelik kodu) → rapor; bilinmiyorsa "vol" */
+		/**
+		 * Depolama grafiği için KPI görüntülerinin alt sınırı: içinde bulunulan aydan 11 ay önceki ayın ilk günü.
+		 * @param {string} sToday YYYY-MM-DD
+		 * @returns {string} YYYY-MM-DD
+		 */
+		snapFrom: function (sToday) {
+			var iMonth = Number(sToday.slice(0, 4)) * 12 + Number(sToday.slice(5, 7)) - 1 - 11;
+			return String(Math.floor(iMonth / 12)) + "-" + String(iMonth % 12 + 1).padStart(2, "0") + "-01";
+		},
+
 		keyFromParam: function (s) {
 			var o = REPORTS.filter(function (r) { return r.key === s || (r.code && r.code === s); })[0];
 			return o ? o.key : "vol";

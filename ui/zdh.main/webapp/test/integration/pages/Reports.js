@@ -78,6 +78,23 @@ sap.ui.define([
 						errorMessage: "Grafikte " + iCount + " seri yok"
 					});
 				},
+				iSeeSubscriptions: function (sReport, iCount) {
+					var iFound = -1;
+					return this.waitFor({
+						id: /reportsPage$/,
+						check: function (aPages) {
+							aPages[0].getModel("rpt").bindList("/ReportSub", null, null, null, { $$groupId: "$direct" })
+								.requestContexts(0, 100).then(function (aCtx) {
+									iFound = aCtx.filter(function (c) { return c.getProperty("Report") === sReport; }).length;
+								});
+							return iFound === iCount;
+						},
+						success: function () {
+							Opa5.assert.ok(true, sReport + " için " + iCount + " abonelik");
+						},
+						errorMessage: sReport + " için " + iCount + " abonelik yok"
+					});
+				},
 				iSeeTableRows: function (iMin, sFirstColumn) {
 					return this.waitFor({
 						id: /reportTable$/,

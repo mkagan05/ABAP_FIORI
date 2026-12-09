@@ -82,6 +82,11 @@ CLASS zcl_dh_report DEFINITION PUBLIC FINAL CREATE PUBLIC.
     METHODS volume IMPORTING is_filter TYPE ty_filter RETURNING VALUE(rt) TYPE tt_volume.
     "! Depo başına belge, bayt (tüm zamanlar) ve son ayın büyümesi (%).
     METHODS repo_usage IMPORTING is_filter TYPE ty_filter RETURNING VALUE(rt) TYPE tt_repo.
+    "! Dönem büyümesi %; önceki boyut 0 ise boş; alan sınırında (99.999.999,9) kesilir.
+    CLASS-METHODS growth
+      IMPORTING iv_added      TYPE decfloat34
+                iv_before     TYPE decfloat34
+      RETURNING VALUE(rv_pct) TYPE ty_repo-growth_pct.
     "! Sektör × tür (dönem içi).
     METHODS sector IMPORTING is_filter TYPE ty_filter RETURNING VALUE(rt) TYPE tt_sector.
     "! Sektör > birim: dönem içi ve son ay.
@@ -242,7 +247,7 @@ CLASS zcl_dh_report IMPLEMENTATION.
         INNER JOIN zi_dh_docvisible AS v ON v~docid = d~doc_id
         INNER JOIN zdh_doc_ver AS r ON r~doc_id = d~doc_id AND r~ver_no = d~cur_ver
         FIELDS r~repo_id, d~doctype, d~org_id,
-               tstmp_to_dats( tstmp    = CAST( d~created_at AS DEC( 15, 0 ) ),
+               tstmp_to_dats( tstmp    = CAST( floor( d~created_at ) AS DEC( 15, 0 ) ),
                               tzone    = @mv_tzone,
                               client   = @sy-mandt,
                               on_error = @sql_tstmp_to_dats=>set_to_null ) AS day
@@ -263,6 +268,12 @@ CLASS zcl_dh_report IMPLEMENTATION.
                                doc_count = ls_day-doc_count ) INTO rt.
     ENDLOOP.
     SORT rt BY month repo_id doctype.
+  ENDMETHOD.
+
+  METHOD growth.
+    CHECK iv_before > 0.
+    rv_pct = round( val = nmin( val1 = iv_added * 100 / iv_before val2 = CONV decfloat34( '99999999.9' ) )
+                    dec = 1 ).
   ENDMETHOD.
 
   METHOD repo_usage.
@@ -295,7 +306,7 @@ CLASS zcl_dh_report IMPLEMENTATION.
       APPEND VALUE #( repo_id    = ls_row-repo_id
                       doc_count  = ls_row-doc_count
                       bytes      = ls_row-bytes
-                      growth_pct = COND #( WHEN lv_before > 0 THEN CONV decfloat34( ls_row-added ) * 100 / lv_before ) ) TO rt.
+                      growth_pct = growth( iv_added = CONV #( ls_row-added ) iv_before = CONV #( lv_before ) ) ) TO rt.
     ENDLOOP.
     SORT rt BY repo_id.
   ENDMETHOD.
@@ -358,11 +369,11 @@ CLASS zcl_dh_report IMPLEMENTATION.
     WITH +log AS (
       SELECT FROM zdh_access_log
         FIELDS action,
-               tstmp_to_dats( tstmp    = CAST( ts AS DEC( 15, 0 ) ),
+               tstmp_to_dats( tstmp    = CAST( floor( ts ) AS DEC( 15, 0 ) ),
                               tzone    = @mv_tzone,
                               client   = @sy-mandt,
                               on_error = @sql_tstmp_to_dats=>set_to_null ) AS day,
-               tstmp_to_tims( tstmp    = CAST( ts AS DEC( 15, 0 ) ),
+               tstmp_to_tims( tstmp    = CAST( floor( ts ) AS DEC( 15, 0 ) ),
                               tzone    = @mv_tzone,
                               client   = @sy-mandt,
                               on_error = @sql_tstmp_to_tims=>set_to_null ) AS tim
@@ -488,7 +499,7 @@ CLASS zcl_dh_report IMPLEMENTATION.
 
     WITH +deny AS (
       SELECT FROM zdh_audit
-        FIELDS tstmp_to_dats( tstmp    = CAST( ts AS DEC( 15, 0 ) ),
+        FIELDS tstmp_to_dats( tstmp    = CAST( floor( ts ) AS DEC( 15, 0 ) ),
                               tzone    = @mv_tzone,
                               client   = @sy-mandt,
                               on_error = @sql_tstmp_to_dats=>set_to_null ) AS day

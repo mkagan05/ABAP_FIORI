@@ -170,3 +170,26 @@ Plan: `docs/superpowers/plans/2026-12-09-m1-panel-raporlar.md` (Ruling 1–6 ora
 - Ruling: Planın “kalan” maddeleri taşındı: SLA raporu verisi ve akış kartları M2'ye, içerik sunucusu yanıt süresi M7'ye (bkz. plan Ruling 2).
 - Görsel: rapor ızgarasının ikinci sütunu `minmax(0, 1fr)`; `1fr` geniş grafikte sütunu ekrandan taşırıyordu.
 
+
+### M1 final inceleme
+
+Düzeltilenler (her biri önce kırmızı test):
+- Abonelikte sektör süzgeci hiç eşleşmiyordu (tireli Edm.Guid RAW16'ya ilk tirede kesiliyordu) — `sub_filter` tireleri atar; test `filter_hyphen_guid` (çalışma zamanında kontrol noktasında).
+- Depo büyümesi `dec(5,1)` alanına sığmayınca rapor HTTP 500 veriyordu — alan `dec(9,1)`, değer `ZCL_DH_REPORT=>growth` ile 99.999.999,9'da kesilir; test `growth_is_capped` (abaplint RED "growth not found" → GREEN).
+- Zaman damgası `CAST … AS DEC(15,0)` yuvarlarsa geçersiz saat (…60) oluşabiliyordu — önce `floor( )`. Ruling: HANA'da `floor` dönüş türü kontrol noktasında doğrulanır; çalışma zamanı testi yok (SQL ifadesi) — yanlışsa: etkinleştirmede sözdizimi düzeltmesi.
+- Depolama grafiği 500 günden sonra en eski görüntüleri okuyordu — son 12 ay süzgeci ve yeniden eskiye sıralama; QUnit `storage snapshots start 11 months before the current month` RED → GREEN.
+- Başkasının aboneliği güncellenebilir/silinebilirdi — `ReportSub` örnek yetkisi (yalnız kendi satırı), `Uname` salt okunur ve oluşturmada `sy-uname` (üreticiye `instance_auth`); testler `owner_set_on_create`, `other_users_sub_not_deleted`, `other_users_sub_not_updated` (çalışma zamanında kontrol noktasında).
+- Aynı rapor/gün/saat için ikinci abonelik ikinci e-posta açıyordu — var olan satır güncellenir; OPA `aynı gün ve saate ikinci abonelik yenisini açmaz` RED → GREEN. Ayrıca başarısız oluşturmalar kuyruktan silinir (rapor ve panel).
+- Ruling: “Aboneliklerim” listesi (görme/iptal) M3 bildirim/ayar işiyle yapılır — bu turda yalnız çiftlenme önlendi — yanlışsa: kullanıcı aboneliği iptal edemez, yönetici siler.
+
+Ertelenen küçük bulgular:
+- KPI işi 02:00'de `sy-datum` için çalışıyor; ayın son görüntüsü son ~22 saati kaçırır (“Geçen ay” notu az gösterir).
+- Geçmiş bir bitiş ayıyla depo büyümesi tüm zamanların boyutuna göre hesaplanır; yeni depoda büyüme boş yerine 0 değil, boş.
+- Yönetici raporları (etkinlik, güvenlik) sektör/depo/tür süzgecini sessizce yok sayar.
+- Abonelik e-postası: boş sonuçta başlıksız tablo; sektör/birim kimliği ad yerine; sütun başlıkları teknik ad; süzgeç özeti yok.
+- Abonelikte rapor kodu, gün (1–7), saat (0–23) denetlenmez; yönetici olmayanın yönetici raporuna aboneliği boş e-posta üretir.
+- Gönderim saati işin saat diliminde; geç başlayan iş o saati atlar, yeniden çalıştırma çift gönderir (son gönderim izi yok).
+- Geçersiz ay girişi (202613) tüm geçmişi okur.
+- Sektörü olmayan birimlerin belgeleri sıfır GUID “sektörü”nde toplanır.
+- `org_text` satır başına SELECT; `ZC_DH_RecentActivity` zaman sınırı olmadan tüm denetimi tarar.
+- Excel: kullanıcı iptal ederse `build()` reddi işlenmez; yüzde sütunları sayı olarak çıkar.
