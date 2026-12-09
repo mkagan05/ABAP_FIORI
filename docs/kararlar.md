@@ -345,3 +345,14 @@ Ekran görüntüleri `#review` ile yan yana karşılaştırıldı. Düzen (başl
 - Ruling: Yazar renkleri ilk görünme sırasıyla verilir (#5D36FF, #00A3A3, #E9730C); prototipte renkler kişiye sabittir — kalıcı kişi rengi için ayrı veri gerekirdi.
 - Ertelenen küçük konu: metin kartındaki yazar renk açıklaması (lejant) ve “v0.4” sürüm çipi yok; değişiklik satırında tur bilgisi (“Hukuk turu 2”) gösterilmez.
 - Prototipteki “Varsayım” şeridi (düzenleyici seçimi) kaldırıldı: seçim OnlyOffice olarak yapıldı.
+
+### M4 son inceleme düzeltmeleri
+
+- OnlyOffice kayıt bildirimi (callback) oturumun durumunu, süresini ve nihai kilidi denetler: kaydetme (2/6) yalnız açık ve süresi dolmamış bir düzenleme (T/S) oturumuyla yazılır; aynı anahtarın yinelenen 2'si yeniden yazmaz (`{"error":0}`); `ZCL_DH_VERSION=>WRITE` nihai kilitte 129, yazılamazsa 133 verir.
+- Ara kaydetme (forcesave) anahtar paylaşımını bozmaz: ortak anahtar sürüme göre değil belgeye göre (açık T/S oturumlar) bulunur.
+- Görüntüleme (V) oturumları düzenleme kilidi sayılmaz: kendi anahtarlarını açar, kaydetmez ve teslim almayı bırakmaz.
+- Ara sürümler yalnız düzenleme yetkilisine verilir; okuyucu `VersionContent`'te en son yayımlanmış (ara olmayan) sürümü alır, yoksa bulunamadı.
+- `decideChanges` `VerNo` alır: ekranın gördüğü sürüm güncel değilse 133 (eski listeye karar verilmez). İnceleme ekranı her karardan sonra güncel sürüme geçer, düzenleyici kapanınca kayıt bitene dek bekleyip yeniden okur.
+- İşaretli PDF sayfa dönüşünü (/Rotate 90/180/270) ve kırpma kutusunun başlangıcını hesaba katar.
+- `ZDH_OO_SECRET`: varyant kaydetme kapalı (değer varyantta düz metin kalırdı); anahtarın içindeki boşluklar korunur.
+- Ruling: Gezgin, okuyucu için nihai akış sırasında güncel ara sürümü göremediğinden Office/işaretleme bayraklarını v1.0'a dek kapalı tutar — okuyucu zaten düzenleyemez; inceleme altındaki sözleşmede yalnız okuyucu işaretleme yapamaz.

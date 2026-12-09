@@ -12,6 +12,20 @@ sap.ui.define([
 		};
 	}
 
+	function decide(iIndex, sId) {
+		var rId = new RegExp(sId + "$"), rIdx = new RegExp("--" + sId + "-");
+		return this.waitFor(Object.assign(changeList(function (oList) {
+			return oList.getItems().length > iIndex;
+		}, "değişiklik yok"), {
+			actions: function (oList) {
+				var oBtn = oList.getItems()[iIndex].findAggregatedObjects(true, function (o) {
+					return rId.test(o.getId().split("-").slice(0, -1).join("-")) || rIdx.test(o.getId());
+				})[0];
+				new Press().executeOn(oBtn);
+			}
+		}));
+	}
+
 	Opa5.createPageObjects({
 		onTheReview: {
 			actions: {
@@ -32,16 +46,10 @@ sap.ui.define([
 					});
 				},
 				iAcceptChange: function (iIndex) {
-					return this.waitFor(Object.assign(changeList(function (oList) {
-						return oList.getItems().length > iIndex;
-					}, "değişiklik yok"), {
-						actions: function (oList) {
-							var oBtn = oList.getItems()[iIndex].findAggregatedObjects(true, function (o) {
-								return /rvAccept$/.test(o.getId().split("-").slice(0, -1).join("-")) || /--rvAccept-/.test(o.getId());
-							})[0];
-							new Press().executeOn(oBtn);
-						}
-					}));
+					return decide.call(this, iIndex, "rvAccept");
+				},
+				iRejectChange: function (iIndex) {
+					return decide.call(this, iIndex, "rvReject");
 				},
 				iCompare: function (iA, iB) {
 					return this.waitFor({

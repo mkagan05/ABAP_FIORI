@@ -612,7 +612,7 @@ Document Server (Community ya da Enterprise, 7.x ve üstü) SAP'den ayrı bir su
 
 ### 13.5 JWT anahtarını girin (`ZDH_OO_SECRET`)
 
-SE38 → `ZDH_OO_SECRET` → **Key** `OO_JWT` (varsayılan) → **Value**: 13.3'teki anahtarın aynısı (yazarken görünmez). Çalıştırın → "OO_JWT: saved (SSF enveloped)." Rapor `ZDH_APP` ACTVT 02 ister, 32 karakterden kısa anahtarı reddeder (127), denetim kaydına yalnız anahtarın adını yazar. Anahtar değişirse aynı raporu yeniden çalıştırın.
+SE38 → `ZDH_OO_SECRET` → **Key** `OO_JWT` (varsayılan) → **Value**: 13.3'teki anahtarın aynısı (yazarken görünmez). Çalıştırın → "OO_JWT: saved (SSF enveloped)." Rapor `ZDH_APP` ACTVT 02 ister, 32 karakterden kısa anahtarı reddeder (127), denetim kaydına yalnız anahtarın adını yazar. Ekranda varyant kaydetme kapalıdır (değer varyantta düz metin kalırdı); anahtarın baştaki ve içindeki boşlukları korunur, yalnız sondaki boşluklar düşer. Anahtar değişirse aynı raporu yeniden çalıştırın.
 
 ### 13.6 SM59 hedefi `ZDH_ONLYOFFICE`
 
@@ -639,7 +639,7 @@ Document Server belgeyi bu düğümden indirir ve kaydı buraya bildirir. Kullan
 3. **Security Requirement**: SSL (yalnız HTTPS).
 4. Düğümü etkinleştirin. Web Dispatcher / güvenlik duvarında `/sap/bc/zdh_oo/` yolunu **yalnız Document Server'ın ağından** açın; internete açmayın.
 
-Kontrol: tarayıcıda `https://<sap>/sap/bc/zdh_oo/deneme` → 404; `/sap/bc/zdh_oo/file?t=x` → 403 (imza yok). Yanıtlarda `Cache-Control: no-store`.
+Kontrol: tarayıcıda `https://<sap>/sap/bc/zdh_oo/deneme` → 404; `/sap/bc/zdh_oo/file?token=x` → 403 (imza yok). Yanıtlarda `Cache-Control: no-store`.
 
 ### 13.8 Yapılandırma (`ZDH_CONFIG`)
 
@@ -647,16 +647,17 @@ Kontrol: tarayıcıda `https://<sap>/sap/bc/zdh_oo/deneme` → 404; `/sap/bc/zdh
 | --- | --- | --- |
 | `OO_URL` | `https://oo.ornek.uz/` | Document Server'ın tarayıcıdan görünen adresi. Tarayıcı `…/web-apps/apps/api/documents/api.js`'i buradan yükler. **Boşsa tarayıcıda düzenleme kapalıdır** (ileti 126). |
 | `OO_SAP_URL` | `https://sap.ornek.uz/sap/bc/zdh_oo` | Document Server'ın SAP'ye ulaştığı adres (13.7). |
-| `OO_SESSION_HOURS` | `8` | Düzenleme oturumunun geçerlilik süresi (saat). Süresi dolan oturumun bağlantıları reddedilir. |
+| `OO_SESSION_HOURS` | `8` | Düzenleme oturumunun geçerlilik süresi (saat). Süre dolunca Document Server'ın dosya indirmesi ve kayıt bildirimi reddedilir: o ana kadar **Ara sürüm kaydet** ile kaydedilmemiş düzenlemeler SAP'ye yazılmaz. Kullanıcıların bir oturumda çalıştığı süreden kısa tutmayın. |
 
 Fiori Launchpad'in içerik güvenliği ilkesi (CSP) kullanılıyorsa `OO_URL` sunucusunu `script-src` ve `frame-src`'e ekleyin.
 
 ### 13.9 Nihai sürüm işi (SM36)
 
-`ZDH_FINAL_JOB` raporu akışların **Nihai sürüm** adımında bekleyen istekleri işler: değişiklik işaretlerini kaldırır, Office belgesini PDF/A'ya dönüştürür (PDF ve görseller olduğu gibi kopyalanır), kilitli v1.0'ı yazar, belgeyi kilitler ve akışı sürdürür.
+`ZDH_FINAL_JOB` raporu akışların **Nihai sürüm** adımında bekleyen istekleri işler: Office belgesini PDF/A'ya dönüştürür (PDF ve görseller olduğu gibi kopyalanır), kilitli v1.0'ı yazar, belgeyi kilitler ve akışı sürdürür.
 
 SM36 → iş `ZDH_FINAL_JOB` → adım: rapor `ZDH_FINAL_JOB`, varyantsız (P_TEST boş), `ZDH_APP` 02 yetkili bir arka plan kullanıcısıyla → **Periodic** her **5 dakika**.
 
+- Açık (karar verilmemiş) değişiklik izi kalmış belge işlenmez: istek ileti 132 ile `X` olur. Önce **Belge inceleme**'de değişiklikleri kabul ya da reddedin (akış da açık değişiklik varken nihai adıma geçmez).
 - Açık düzenleyici oturumu olan belge bir sonraki çalışmaya kalır.
 - Hata alan istek `X` durumuna geçer ve kendiliğinden yeniden denenmez. SE16 `ZDH_FINAL_REQ`'te iletiyi (`MSG`) okuyup nedeni giderin, sonra satırın durumunu `W` yapın (SE16N ya da küçük bir düzeltme raporu) → bir sonraki çalışmada işlenir.
 - Elle deneme: SE38 → `ZDH_FINAL_JOB` → **P_TEST** işaretli → yalnız listeler, bir şey yazmaz.

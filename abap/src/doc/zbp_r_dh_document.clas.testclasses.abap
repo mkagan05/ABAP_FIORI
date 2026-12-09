@@ -123,8 +123,10 @@ CLASS ltcl_document DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARML
     METHODS decide
       IMPORTING iv_doc_id TYPE zdh_uuid
                 iv_ids    TYPE string DEFAULT ``
+                iv_ver    TYPE i DEFAULT 0
       RETURNING VALUE(rs) TYPE ty_result.
     METHODS decide_writes_interim_version FOR TESTING.
+    METHODS decide_stale_version_133 FOR TESTING.
     METHODS decide_while_editing_128 FOR TESTING.
     METHODS decide_xlsx_134 FOR TESTING.
     METHODS decide_unknown_id_133 FOR TESTING.
@@ -549,7 +551,8 @@ CLASS ltcl_document IMPLEMENTATION.
     DATA ls_reported TYPE RESPONSE FOR REPORTED EARLY zr_dh_document.
     MODIFY ENTITIES OF zr_dh_document ENTITY Document
       EXECUTE decideChanges FROM VALUE #( ( DocId = iv_doc_id
-                                            %param = VALUE #( Ids = iv_ids Accept = abap_true Note = `Hukuk turu 2` ) ) )
+                                            %param = VALUE #( Ids = iv_ids Accept = abap_true Note = `Hukuk turu 2`
+                                                              VerNo = iv_ver ) ) )
       FAILED DATA(ls_failed) REPORTED ls_reported.
     LOOP AT ls_reported-document INTO DATA(ls_rd) WHERE %msg IS BOUND.
       APPEND CAST if_t100_message( ls_rd-%msg )->t100key-msgno TO rs-msgnos.
@@ -599,13 +602,26 @@ CLASS ltcl_document IMPLEMENTATION.
     DATA(ls_res) = create_doc( iv_file = `sozlesme.docx` iv_content = tracked_docx( )
                                iv_mime = `application/vnd.openxmlformats-officedocument.wordprocessingml.document` ).
     lt_sess = VALUE #( ( sess_id = '000000000000000000000000000000B1' doc_id = ls_res-doc_id ver_no = 1
-                         uname = 'OTHER' mode = 'E' status = 'O' expires_at = '99991231235959' ) ).
+                         uname = 'OTHER' mode = 'T' status = 'O' expires_at = '99991231235959' ) ).
     go_env->insert_test_data( lt_sess ).
     DATA(ls_act) = decide( ls_res-doc_id ).
     cl_abap_unit_assert=>assert_false( ls_act-ok ).
     cl_abap_unit_assert=>assert_table_contains( line = `128` table = ls_act-msgnos ).
     SELECT COUNT(*) FROM zdh_doc_ver WHERE doc_id = @ls_res-doc_id INTO @DATA(lv_rows).
     cl_abap_unit_assert=>assert_equals( act = lv_rows exp = 1 ).
+  ENDMETHOD.
+
+  METHOD decide_stale_version_133.
+    " Ekran eski sürümün listesine bakıyorsa (bu arada OnlyOffice kaydı geldi) karar uygulanmaz.
+    given_scope( ).
+    DATA(ls_res) = create_doc( iv_file = `sozlesme.docx` iv_content = tracked_docx( )
+                               iv_mime = `application/vnd.openxmlformats-officedocument.wordprocessingml.document` ).
+    DATA(ls_act) = decide( iv_doc_id = ls_res-doc_id iv_ids = `2` iv_ver = 9 ).
+    cl_abap_unit_assert=>assert_false( ls_act-ok ).
+    cl_abap_unit_assert=>assert_table_contains( line = `133` table = ls_act-msgnos ).
+    SELECT COUNT(*) FROM zdh_doc_ver WHERE doc_id = @ls_res-doc_id INTO @DATA(lv_rows).
+    cl_abap_unit_assert=>assert_equals( act = lv_rows exp = 1 ).
+    cl_abap_unit_assert=>assert_true( decide( iv_doc_id = ls_res-doc_id iv_ids = `2` iv_ver = 1 )-ok ).
   ENDMETHOD.
 
   METHOD decide_xlsx_134.

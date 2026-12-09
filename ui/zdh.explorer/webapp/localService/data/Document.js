@@ -83,6 +83,8 @@ module.exports = {
 			if (!/\.docx$/i.test(cur.FileName || "")) { fail(this, "134", "Bu dosyada değişiklik izleme yok"); }
 			const w = await work(this.base, row.DocId);
 			if (w.row && w.row.EditSession) { fail(this, "128", "Belge şu an tarayıcıda düzenleniyor"); }
+			// VerNo: ekranın gördüğü sürüm; arada yeni sürüm oluştuysa karar eski listeye verilmesin (0 = denetlenmez).
+			if (data.VerNo && data.VerNo !== row.CurVer) { fail(this, "133", "Değişiklik bulunamadı: v" + data.VerNo); }
 			const oChg = await this.base.getEntityInterface("DocChange", "collab");
 			const open = (await oChg.getAllEntries()).filter((c) => c.DocId === row.DocId && c.VerNo === row.CurVer);
 			const ids = String(data.Ids || "").split(",").map((x) => x.trim()).filter(Boolean);

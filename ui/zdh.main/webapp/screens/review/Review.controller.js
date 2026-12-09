@@ -208,13 +208,34 @@ sap.ui.define([
 			if (!aTarget.length) {
 				return Promise.resolve(false);
 			}
-			return this._docAction("decideChanges", { Ids: aIds.join(","), Accept: bAccept, Note: "" }).then(function () {
+			return this._docAction("decideChanges", { Ids: aIds.join(","), Accept: bAccept, Note: "", VerNo: this._iVer }).then(function () {
 				aTarget.forEach(function (sId) { that._mState[sId] = bAccept ? "A" : "R"; });
+				return that._followVersion();
+			}).then(function () {
 				that._refresh();
 				return true;
 			}, function (oError) {
 				MessageBox.error(WfApi.message(oError));
 				return false;
+			});
+		},
+
+		/**
+		 * Karar yeni ara sürüm açar: ekran güncel sürüme (DocWork.CurVer) geçer, sonraki karar o sürümle gider (eski sürüme
+		 * karar sunucuda 133). Kararlı satırlar yerel A/R durumlarıyla listede kalır; metin yeni sürümünkidir.
+		 */
+		_followVersion: function () {
+			var that = this, oCollab = this._model("collab"), sDocId = this._rv().getProperty("/docId");
+			return oCollab.bindContext("/DocWork(" + sDocId + ")").requestObject().then(function (oWork) {
+				var iVer = oWork && oWork.CurVer;
+				if (!iVer || iVer === that._iVer) {
+					return undefined;
+				}
+				return WfApi.read(oCollab, "/DocText", [new Filter("DocId", FilterOperator.EQ, sDocId),
+					new Filter("VerNo", FilterOperator.EQ, iVer)], [new Sorter("ParaNo")], 2000).then(function (aText) {
+					that._mTexts[iVer] = aText;
+					that._iVer = iVer;
+				});
 			});
 		},
 
@@ -250,10 +271,12 @@ sap.ui.define([
 				return undefined;
 			}
 			if (this._oEditorDialog) {
+				this._bCompleting = true;
 				this._oEditorDialog.close();
 			}
 			oRv.setProperty("/busy", true);
 			return this._waitEditor().then(function () {
+				that._bCompleting = false;
 				return WfApi.call(that._model("wf"), WfApi.path("Task", { TaskId: oTask.TaskId }), "decide", { Decision: "A", Note: "" });
 			}).then(function () {
 				oRv.setProperty("/busy", false);
@@ -261,6 +284,7 @@ sap.ui.define([
 				oRv.setProperty("/noTask", true);
 				MessageToast.show(that._text(oRv.getProperty("/pending") > 0 ? "rvRoundOpen" : "rvRoundDone"));
 			}, function (oError) {
+				that._bCompleting = false;
 				oRv.setProperty("/busy", false);
 				MessageBox.error(WfApi.message(oError));
 			});
@@ -325,6 +349,14 @@ sap.ui.define([
 				afterClose: function () {
 					that._oEditorDialog = null;
 					oDialog.destroy();
+					// Düzenleyicide yapılan değişiklikler yeni sürüm olarak gelir: kayıt bitince ekran yeniden okunur
+					// (Turu tamamla kendi akışında bekler ve kararını verir).
+					if (!that._bCompleting) {
+						that._waitEditor().then(function () {
+							var oRv = that._rv();
+							return that._openDoc(oRv.getProperty("/docId"), oRv.getProperty("/taskId"), "");
+						}, function () { /* 30 sn içinde kaydedilmedi: ekran olduğu gibi kalır */ });
+					}
 				}
 			});
 			oEditor.attachRequestClose(function () { oDialog.close(); });

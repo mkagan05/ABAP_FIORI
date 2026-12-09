@@ -314,6 +314,10 @@ CLASS lhc_document IMPLEMENTATION.
           IF zcl_dh_version=>is_editing( iv_doc = ls_doc-DocId iv_now = lv_now ) = abap_true.
             RAISE EXCEPTION zcx_dh=>create( iv_msgno = '128' ).
           ENDIF.
+          " Değişiklik kimlikleri sürüme bağlıdır (OnlyOffice kaydı w:id'leri yeniden numaralar).
+          IF ls_key-%param-VerNo IS NOT INITIAL AND ls_key-%param-VerNo <> ls_doc-CurVer.
+            RAISE EXCEPTION zcx_dh=>create( iv_msgno = '133' iv_v1 = |v{ ls_key-%param-VerNo }| ).
+          ENDIF.
           DATA(lv_file) = zcl_dh_version=>content( iv_doc = ls_doc-DocId iv_ver = ls_doc-CurVer ).
           DATA(lv_count) = COND i( WHEN lt_ids IS INITIAL THEN zcl_dh_docx=>count( lv_file ) ELSE lines( lt_ids ) ).
           DATA(lv_new) = zcl_dh_docx=>decide( iv_file = lv_file it_ids = lt_ids iv_accept = ls_key-%param-Accept ).

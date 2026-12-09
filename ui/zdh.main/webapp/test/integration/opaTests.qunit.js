@@ -243,7 +243,7 @@ sap.ui.define([
 		Then.onTheReview.iSeeReviewTasks(1);
 	});
 
-	opaTest("inceleme: WF02 adımları, 6 değişiklik; Kabul et → Kabul edildi, sayaç 5", function (Given, When, Then) {
+	opaTest("inceleme: WF02 adımları, 6 değişiklik; Kabul et → sayaç 5, Reddet → sayaç 4", function (Given, When, Then) {
 		When.onTheReview.iPressReviewTask(0);
 		Then.onTheShell.iSeeHash(/#DocHub-manage&\/review\?d=00000000-0000-0000-0000-0000000000d5&t=/);
 		Then.onTheReview.iSeeSteps(["Hukuk incelemesi", "Karşı taraf görüşü", "Açık değişiklik var mı?", "Hukuk müdürü + finans onayı",
@@ -253,6 +253,10 @@ sap.ui.define([
 		When.onTheReview.iAcceptChange(0);
 		Then.onTheReview.iSeeChangeState(0, "Accepted");
 		Then.onTheReview.iSeePending("Pending changes: 5");
+		// Karar yeni ara sürüm açar; ikinci karar güncel sürüme gider (eski sürüme karar sunucuda 133).
+		When.onTheReview.iRejectChange(1);
+		Then.onTheReview.iSeeChangeState(1, "Rejected");
+		Then.onTheReview.iSeePending("Pending changes: 4");
 	});
 
 	opaTest("karşılaştır v0.3 ↔ v0.4: eklenen metin görünür", function (Given, When, Then) {
