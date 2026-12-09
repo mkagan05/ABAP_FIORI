@@ -216,7 +216,7 @@ module.exports = {
 		return this.base.addEntry(derive(Object.assign({ RegNo: "", RegDate: null, ExtNo: "", Rtype: "", Channel: "", Resp: "",
 			DueRule: "", DueDate: null, IsOverdue: false, OverdueDays: 0, ConfLevel: "1", RefId: null, RefNo: "", FolderId: null,
 			FolderPath: "", MainDocId: null, AttCount: 0 }, entry, { Status: "D", CreatedBy: c.ME, CreatedByName: c.USERS[c.ME],
-			CreatedAt: now, ChangedAt: now }))));
+			CreatedAt: now, ChangedAt: now })));
 	},
 	async updateEntry(keys, patch) {
 		const [row] = await this.base.fetchEntries(keys);

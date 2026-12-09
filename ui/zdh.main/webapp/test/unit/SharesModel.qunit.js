@@ -82,6 +82,7 @@ sap.ui.define(["zdh/main/screens/shares/SharesModel"], function (SharesModel) {
 		assert.equal(fnN("SHARE_APPR", ["ASK", "Fatura 1", "a@b.uz", "MAYDIN"]), "ntSHARE_APPR_ASK(Fatura 1|a@b.uz|MAYDIN)");
 		assert.equal(fnN("FOLLOW", ["COMMENT", "Fatura 1", "SIVANOV"]), "ntFOLLOW_COMMENT(Fatura 1|SIVANOV)");
 		assert.equal(SharesModel.notifText({ Kind: "TASK", Params: "bozuk" }, T), "ntTASK", "bozuk parametre");
+		assert.equal(fnN("REG", ["GLN-2026-004531", "Teslimat programı"]), "ntREG(GLN-2026-004531|Teslimat programı)");
 		var done = assert.async();
 		var aKeys = SharesModel.NOTIF_KEYS;
 		Promise.all(["", "_en", "_tr", "_ru", "_uz"].map(function (s) {
@@ -100,6 +101,7 @@ sap.ui.define(["zdh/main/screens/shares/SharesModel"], function (SharesModel) {
 			{ kind: "doc", id: "00000000-0000-0000-0000-0000000000d1" });
 		assert.deepEqual(SharesModel.linkTarget("tasks?t=ABC"), { kind: "route", route: "tasks", query: { t: "ABC" } });
 		assert.deepEqual(SharesModel.linkTarget("shares"), { kind: "route", route: "shares", query: null });
+		assert.deepEqual(SharesModel.linkTarget("registry?id=0A1B"), { kind: "route", route: "registry", query: { id: "0A1B" } });
 		assert.equal(SharesModel.linkTarget(""), null);
 	});
 });

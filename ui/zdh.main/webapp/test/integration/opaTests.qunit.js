@@ -9,7 +9,8 @@ sap.ui.define([
 	"./pages/Flows",
 	"./pages/Designer",
 	"./pages/Shares",
-	"./pages/Review"
+	"./pages/Review",
+	"./pages/Registry"
 ], function (Opa5, opaTest) {
 	"use strict";
 
@@ -271,6 +272,71 @@ sap.ui.define([
 		When.onTheReview.iPress("rvAcceptAll");
 		Then.onTheDashboard.iSeeToast("All changes accepted");
 		Then.onTheReview.iSeePending("Pending changes: 0");
+	});
+
+	var NEXT_IN = "GLN-" + new Date().getFullYear() + "-004531";
+
+	opaTest("gelen-giden evrak: menüden 4 KPI ve 11 gelen evrak", function (Given, When, Then) {
+		When.onTheShell.iSelectMenu("evrak");
+		Then.onTheShell.iSeeHash(/#DocHub-manage&\/registry/);
+		Then.onTheShell.iSeeMenuSelected("evrak");
+		Then.onTheRegistry.iSeeRegistry(11, 4);
+		Then.onTheRegistry.iSeeRowNo(0, "GLN-2026-004530");
+	});
+
+	opaTest("evrak seçilince ayrıntı ve zaman çizelgesi; Giden sekmesi 5 satır", function (Given, When, Then) {
+		When.onTheRegistry.iPressRow(0);
+		Then.onTheRegistry.iSeeText("rgDetNo", "GLN-2026-004530");
+		Then.onTheRegistry.iSeeText("rgDetParty", "Toshkent shahar hokimligi");
+		Then.onTheRegistry.iSeeTimeline(["done", "done", "current", "todo", "todo"]);
+		When.onTheRegistry.iSelectTab("out");
+		Then.onTheRegistry.iSeeRegistry(5, 4);
+		When.onTheRegistry.iSelectTab("in");
+		Then.onTheRegistry.iSeeRegistry(11, 4);
+	});
+
+	opaTest("zorunlu alan boşken Kaydet ve havale et alan hatası verir", function (Given, When, Then) {
+		When.onTheRegistry.iPress("rgNewIn");
+		When.onTheRegistry.iPress("rgSave");
+		Then.onTheRegistry.iSeeFieldError("rgParty");
+		Then.onTheRegistry.iSeeFieldError("rgSubject");
+	});
+
+	opaTest("formla gelen evrak kaydı: numara, havale, barkod etiketi", function (Given, When, Then) {
+		When.onTheRegistry.iStubPrintWindow();
+		When.onTheRegistry.iEnterText("rgParty", "Navoi Metall");
+		When.onTheRegistry.iEnterText("rgSubject", "Teslimat programı");
+		When.onTheRegistry.iSelectKey("rgUnit", "00000000-0000-0000-0000-0000000006a0");
+		When.onTheRegistry.iPress("rgSave");
+		Then.onTheDashboard.iSeeToast(NEXT_IN + " registered and routed to Hukuk");
+		Then.onTheRegistry.iSeeRegistry(12, 4);
+		Then.onTheRegistry.iSeeRowNo(0, NEXT_IN);
+		Then.onTheRegistry.iSeeText("rgDetNo", NEXT_IN);
+		Then.onTheRegistry.iSeeLabelPrinted(NEXT_IN);
+	});
+
+	opaTest("havale penceresi birimi değiştirir", function (Given, When, Then) {
+		When.onTheRegistry.iPress("rgRoute");
+		When.onTheRegistry.iSelectKey("rgRouteUnit", "00000000-0000-0000-0000-0000000006a1");
+		When.onTheRegistry.iEnterText("rgRouteNote", "Finans görüşü");
+		When.onTheRegistry.iPress("rgRouteOk");
+		Then.onTheDashboard.iSeeToast("Routed to Merkez / Finans");
+		Then.onTheRegistry.iSeeText("rgDetUnit", "Merkez / Finans · Sergey Ivanov");
+	});
+
+	opaTest("Cevap yaz giden formunu İlgi dolu açar; Kabinete dosyala; Barkod etiketi", function (Given, When, Then) {
+		When.onTheRegistry.iPress("rgReply");
+		Then.onTheDashboard.iSeeToast("Outgoing draft opened, reference: " + NEXT_IN);
+		Then.onTheRegistry.iSeeText("rgRefNo", NEXT_IN);
+		Then.onTheRegistry.iSeeText("rgSubject", "Ynt: Teslimat programı");
+		When.onTheRegistry.iPressRow(0);
+		When.onTheRegistry.iPress("rgFile");
+		When.onTheRegistry.iSelectKey("rgFileFolder", "00000000-0000-0000-0000-00000000f200");
+		When.onTheRegistry.iPress("rgFileOk");
+		Then.onTheDashboard.iSeeToast("Filed to cabinet: Sözleşmeler / Navoi Metall / Yazışmalar");
+		When.onTheRegistry.iStubPrintWindow();
+		When.onTheRegistry.iPress("rgLabel");
+		Then.onTheRegistry.iSeeLabelPrinted("GLN-2026-00");
 	});
 
 	opaTest("belge sayfasından Karşılaştır: cmp=4 önceki sürümle karşılaştırmayı açar", function (Given, When, Then) {

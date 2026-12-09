@@ -252,6 +252,11 @@
 					"target": "shares"
 				},
 				{
+					"name": "registry",
+					"pattern": "registry:?query:",
+					"target": "registry"
+				},
+				{
 					"name": "designer",
 					"pattern": "designer:?query:",
 					"target": "designer"
@@ -382,6 +387,12 @@
 					"viewType": "XML",
 					"name": "zdh.main.screens.shares.Shares",
 					"id": "shares"
+				},
+				"registry": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.registry.Registry",
+					"id": "registry"
 				}
 			}
 		},

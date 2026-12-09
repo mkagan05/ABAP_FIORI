@@ -450,7 +450,7 @@ CLASS zcl_dh_reg IMPLEMENTATION.
     zcl_dh_notif=>add( iv_user   = is_reg-resp
                        iv_kind   = 'REG'
                        it_params = VALUE #( ( CONV string( is_reg-reg_no ) ) ( CONV string( is_reg-subject ) ) )
-                       iv_link   = |registry/{ is_reg-reg_id }| ).
+                       iv_link   = |registry?id={ is_reg-reg_id }| ).
   ENDMETHOD.
 
   METHOD uuid.
