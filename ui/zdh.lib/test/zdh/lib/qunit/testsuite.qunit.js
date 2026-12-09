@@ -22,7 +22,8 @@ sap.ui.define(function () {
 			pill: { title: "pill" },
 			chartOptions: { title: "chartOptions" },
 			KpiTile: { title: "KpiTile" },
-			Timeline: { title: "Timeline" }
+			Timeline: { title: "Timeline" },
+			ShareDialog: { title: "ShareDialog" }
 		}
 	};
 });
