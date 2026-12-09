@@ -336,3 +336,12 @@ Plan: `docs/superpowers/plans/2026-12-09-m4-isaretleme-office.md`. Uygulama sır
 - Ruling: “Tümünü kabul et” `Ids` boş gönderir (güncel sürümdeki tüm açık değişiklikler) — tek karardan sonra açık değişiklikler yeni ara sürüme geçer, eski kimlikler 133 verirdi.
 - Ruling: “Turu tamamla” inceleme görevini onaylar; akış koşullu kenarla açık değişiklik varsa yeni tura döner. Açık düzenleyici kapatılır ve kayıt 30 sn beklenir (sonra 128).
 - Ruling: OnlyOffice testlerde sahte `DocsAPI` (`test/fakeOnlyOffice/api.js`) ile çalışır; gerçek düzenleyici yalnız sistemde denenebilir.
+
+### Prototiple karşılaştırma (M4, `#review`)
+
+Ekran görüntüleri `#review` ile yan yana karşılaştırıldı. Düzen (başlık düğmeleri, adım çubuğu, metin kartı, değişiklik listesi, sürümler + karşılaştırma, nihai sürüm kuralları) aynıdır. Farklar:
+
+- Ruling: Adım çubuğu akış grafiğinin adımlarını gösterir (Hukuk incelemesi, Karşı taraf görüşü, …); prototip turları adım gibi yazar (Taslak, Hukuk turu 1, …) — gerçek akışta adımlar tasarımcıdan gelir; tur numarası sürüm etiketinde görünür.
+- Ruling: Yazar renkleri ilk görünme sırasıyla verilir (#5D36FF, #00A3A3, #E9730C); prototipte renkler kişiye sabittir — kalıcı kişi rengi için ayrı veri gerekirdi.
+- Ertelenen küçük konu: metin kartındaki yazar renk açıklaması (lejant) ve “v0.4” sürüm çipi yok; değişiklik satırında tur bilgisi (“Hukuk turu 2”) gösterilmez.
+- Prototipteki “Varsayım” şeridi (düzenleyici seçimi) kaldırıldı: seçim OnlyOffice olarak yapıldı.

@@ -36,7 +36,7 @@ sap.ui.define([
 	/**
 	 * Belge inceleme (prototip "review", M4 Task 11): akış adımları, sözleşme metni değişiklik izleme işaretleriyle,
 	 * yazar renkli değişiklik listesi (kabul/ret), sürümler ve karşılaştırma, nihai sürüm kuralları.
-	 * "review" açık inceleme görevlerini listeler; "review?d=<belge>&t=<görev>" belgeyi açar.
+	 * * "review" açık inceleme görevlerini listeler; "review?d=<belge>&t=<görev>" belgeyi açar; "&cmp=<sürüm>" karşılaştırmayı açar.
 	 * Kararlaştırılan değişiklikler sunucuda yeni ara sürüme taşınmaz; ekranda yerel olarak işaretli kalır.
 	 */
 	return Controller.extend("zdh.main.screens.review.Review", {
@@ -68,7 +68,7 @@ sap.ui.define([
 			var oQuery = oEvent.getParameter("arguments")["?query"] || {};
 			this._mState = {};
 			if (oQuery.d) {
-				this._openDoc(oQuery.d, oQuery.t || "");
+				this._openDoc(oQuery.d, oQuery.t || "", oQuery.cmp ? String(oQuery.cmp) : "");
 			} else {
 				this._loadTasks();
 			}
@@ -101,7 +101,7 @@ sap.ui.define([
 		},
 
 		/** Belge kipi: görev (verilmezse belgedeki açık inceleme görevi), akış grafiği, çalışma durumu, metin, değişiklikler, sürümler. */
-		_openDoc: function (sDocId, sTaskId) {
+		_openDoc: function (sDocId, sTaskId, sCompare) {
 			var that = this, oRv = this._rv(), oCollab = this._model("collab"), oWf = this._model("wf");
 			var oData = this._blank();
 			oData.mode = "doc";
@@ -153,9 +153,18 @@ sap.ui.define([
 				oRv.setProperty("/cmpVersions", aCmp);
 				oRv.setProperty("/cmpA", aCmp.length > 1 ? aCmp[aCmp.length - 2].key : "");
 				oRv.setProperty("/cmpB", aCmp.length ? aCmp[aCmp.length - 1].key : "");
+				// Belge sayfasından “Karşılaştır” (cmp=<VerNo>): seçilen sürüm bir öncekiyle karşılaştırılır.
+				var iCmp = aCmp.map(function (o) { return o.key; }).indexOf(sCompare);
+				if (iCmp > 0) {
+					oRv.setProperty("/cmpA", aCmp[iCmp - 1].key);
+					oRv.setProperty("/cmpB", sCompare);
+				}
 				that._iVer = iVer;
 				that._refresh();
 				oRv.setProperty("/busy", false);
+				if (iCmp > 0) {
+					that.onCompare();
+				}
 			}, function (oError) {
 				oRv.setProperty("/busy", false);
 				MessageBox.error(WfApi.message(oError));
