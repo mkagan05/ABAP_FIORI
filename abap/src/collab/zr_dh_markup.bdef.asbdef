@@ -11,7 +11,7 @@ authorization master ( global, instance )
   delete;
 
   field ( numbering : managed, readonly ) MarkId;
-  field ( readonly ) CreatedBy, CreatedAt;
+  field ( readonly ) CreatedBy, CreatedAt, IsMine;
   determination setCreated on modify { create; }
   validation validateMarkup on save { create; update; }
 

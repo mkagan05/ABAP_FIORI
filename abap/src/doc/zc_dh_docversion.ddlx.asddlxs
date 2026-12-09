@@ -6,6 +6,8 @@ annotate entity ZC_DH_DocVersion with
   DocId;
   @UI.lineItem: [{ position: 10 }]
   VerNo;
+  @UI.lineItem: [{ position: 15, label: 'Label' }]
+  VerLabel;
   @UI.lineItem: [{ position: 20 }]
   FileName;
   @UI.lineItem: [{ position: 30 }]
@@ -16,6 +18,8 @@ annotate entity ZC_DH_DocVersion with
   UploadedAt;
   @UI.lineItem: [{ position: 60 }]
   DupReason;
+  @UI.lineItem: [{ position: 70, label: 'Note' }]
+  Note;
   @UI.hidden: true
   Content;
   @UI.hidden: true

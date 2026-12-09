@@ -16,6 +16,7 @@ define root view entity ZC_DH_Markup
       Stamp,
       CreatedBy,
       CreatedAt,
+      IsMine,
       _CreatedByUser.Name as CreatedByName,
       _Visible,
       _CreatedByUser

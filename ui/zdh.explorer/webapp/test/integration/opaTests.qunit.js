@@ -79,11 +79,12 @@ sap.ui.define([
 	opaTest("teslim al → çip ve ipucu; teslim et → yeni sürüm penceresi", function (Given, When, Then) {
 		var D1 = "00000000-0000-0000-0000-0000000000d1";
 		When.onTheExplorer.iScrollToTop();
-		Then.onTheExplorer.iSeeHeaderActions(["download", "checkOut", "mail", "link", "sign", "newVersion", "startFlow"]);
+		Then.onTheExplorer.iSeeHeaderActions(["download", "markup", "checkOut", "mail", "link", "sign", "newVersion", "startFlow"]);
 		When.onTheExplorer.iPressHeaderAction("checkOut");
 		Then.onTheExplorer.iSeeToast("The document is yours: others cannot upload a new version");
 		Then.onTheExplorer.iSeeCheckoutChip("Kağan");
-		Then.onTheExplorer.iSeeHeaderActions(["download", "checkIn", "release", "mail", "link", "sign", "newVersion", "startFlow"]);
+		Then.onTheExplorer.iSeeHeaderActions(["download", "markup", "checkIn", "release", "mail", "link", "sign", "newVersion",
+			"startFlow"]);
 		When.onTheExplorer.iPickFileForNewVersion("fatura-v3.pdf");
 		When.onTheExplorer.iPressHeaderAction("checkIn");
 		Then.onTheExplorer.iSeeLastNewVersionPost([D1, "fatura-v3.pdf"]);
@@ -138,6 +139,42 @@ sap.ui.define([
 		When.onTheExplorer.iPressShareButton("go");
 		Then.onTheExplorer.iSeeShareText("error", "Documents of this confidentiality cannot be shared externally");
 		When.onTheExplorer.iPressShareButton("close");
+	});
+
+	QUnit.module("İşaretleme ve tarayıcıda düzenleme (M4)", {
+		before: function () { Opa5.extendConfig({ timeout: 40 }); }
+	});
+
+	opaTest("PDF: İşaretle → araçlar ve 3 işaret; vurgu eklenir; işaretli PDF indirilir ve günlüğe yazılır", function (Given, When, Then) {
+		var D1 = "00000000-0000-0000-0000-0000000000d1";
+		When.onTheExplorer.iOpenDocumentById(D1);
+		When.onTheExplorer.iScrollToTop();
+		Then.onTheExplorer.iSeeHeaderActions(["download", "markup", "checkOut", "mail", "link", "sign", "newVersion", "startFlow"]);
+		When.onTheExplorer.iPressHeaderAction("markup");
+		Then.onTheExplorer.iSeeMarkupBar();
+		Then.onTheExplorer.iSeeMarks(3);
+		When.onTheExplorer.iDrawHighlight();
+		Then.onTheExplorer.iSeeMarks(4);
+		When.onTheExplorer.iStubMarkedSave();
+		When.onTheExplorer.iPressButton("--markedPdf");
+		Then.onTheExplorer.iSeeMarkedPdf("fatura-001-v2-marked.pdf");
+		Then.onTheExplorer.iSeeAccessLog(D1, "MPDF");
+		When.onTheExplorer.iPressButton("--markupDone");
+	});
+
+	opaTest("DOCX: Tarayıcıda düzenle sahte OnlyOffice'i açar; Değişiklikleri incele inceleme ekranına gider", function (Given, When, Then) {
+		var D5 = "00000000-0000-0000-0000-0000000000d5";
+		When.onTheExplorer.iOpenDocumentById(D5);
+		When.onTheExplorer.iScrollToTop();
+		Then.onTheExplorer.iSeeHeaderAction("editOnline", true);
+		Then.onTheExplorer.iSeeHeaderAction("markup", false);
+		When.onTheExplorer.iPressHeaderAction("editOnline");
+		Then.onTheExplorer.iSeeFakeEditor("OnlyOffice · SZL-2026-0219 · Buxoro Invest · edit");
+		When.onTheExplorer.iPressButton("--officeClose");
+		When.onTheExplorer.iStubNavigation();
+		When.onTheExplorer.iGoToSection("Versions");
+		When.onTheExplorer.iPressHeaderAction("reviewChanges");
+		Then.onTheExplorer.iSeeNavigation("DocHub-manage&/review?d=" + D5);
 		Then.iTeardownMyApp();
 	});
 });

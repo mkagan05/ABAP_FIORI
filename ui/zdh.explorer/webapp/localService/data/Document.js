@@ -95,6 +95,10 @@ module.exports = {
 			if (w.row) { await w.o.updateEntry({ DocId: row.DocId }, { CurVer: v.ver, VerLabel: v.label, PendingChanges: open.length - decided.length }); }
 			patch = {};
 		} else if (action.name === "logMarkedPdf") {
+			// Sunucu erişim günlüğüne MPDF yazar (raporlarda indirme sayılır).
+			const oLog = await this.base.getEntityInterface("DocAccessLog", "collab");
+			await oLog.addEntry({ LogId: newId(), DocId: row.DocId, Ts: now(), Uname: ME, UserName: ME_NAME, VerNo: data.VerNo || row.CurVer,
+				Action: "MPDF" });
 			patch = {};
 		} else {
 			return data;

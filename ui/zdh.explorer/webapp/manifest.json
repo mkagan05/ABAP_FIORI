@@ -92,6 +92,9 @@
 			"cfg": {
 				"type": "sap.ui.model.json.JSONModel"
 			},
+			"work": {
+				"type": "sap.ui.model.json.JSONModel"
+			},
 			"i18n": {
 				"type": "sap.ui.model.resource.ResourceModel",
 				"settings": {
@@ -282,6 +285,26 @@
 											"visible": true,
 											"enabled": true
 										},
+										"editOnline": {
+											"press": "zdh.explorer.ext.controller.DocOffice.onEditOnline",
+											"text": "{i18n>editOnline}",
+											"visible": "{= ${work>/office} === true }",
+											"enabled": true,
+											"position": {
+												"placement": "After",
+												"anchor": "download"
+											}
+										},
+										"markup": {
+											"press": "zdh.explorer.ext.controller.DocMarkup.onToggle",
+											"text": "{i18n>markup}",
+											"visible": "{= ${work>/markable} === true }",
+											"enabled": true,
+											"position": {
+												"placement": "After",
+												"anchor": "editOnline"
+											}
+										},
 										"checkOut": {
 											"press": "zdh.explorer.ext.controller.DocActions.onCheckOut",
 											"text": "{i18n>checkOut}",
@@ -289,7 +312,7 @@
 											"enabled": true,
 											"position": {
 												"placement": "After",
-												"anchor": "download"
+												"anchor": "markup"
 											}
 										},
 										"checkIn": {
@@ -372,6 +395,30 @@
 											"flexSettings": {
 												"designtime": "Default"
 											}
+										}
+									}
+								}
+							},
+							"controlConfiguration": {
+								"_Versions/@com.sap.vocabularies.UI.v1.LineItem": {
+									"tableSettings": {
+										"type": "ResponsiveTable",
+										"selectionMode": "Single"
+									},
+									"actions": {
+										"reviewChanges": {
+											"press": "zdh.explorer.ext.controller.DocActions.onReviewChanges",
+											"text": "{i18n>reviewChanges}",
+											"visible": "{= ${work>/docx} === true }",
+											"enabled": true,
+											"requiresSelection": false
+										},
+										"compare": {
+											"press": "zdh.explorer.ext.controller.DocActions.onCompare",
+											"text": "{i18n>compare}",
+											"visible": "{= ${work>/docx} === true }",
+											"enabled": true,
+											"requiresSelection": true
 										}
 									}
 								}

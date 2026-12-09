@@ -53,7 +53,8 @@ const SETS = [
 	["UserName", [["Uname", S(12), 1], ["Name", S(80)]]],
 	// M4: işaretler, izlenen değişiklikler, paragraf metni, inceleme sürümleri, belge çalışma durumu
 	["Markup", [["MarkId", G, 1], ["DocId", G], ["VerNo", I], ["Page", I], ["Kind", S(1)], ["Geom", STR], ["Color", S(7)],
-		["Text", STR], ["Stamp", S(10)], ["CreatedBy", S(12)], ["CreatedAt", T], ["CreatedByName", S(80)]]],
+		["Text", STR], ["Stamp", S(10)], ["CreatedBy", S(12)], ["CreatedAt", T], ["CreatedByName", S(80)],
+		["IsMine", BOOL]]],
 	["DocChange", [["DocId", G, 1], ["VerNo", I, 1], ["ChangeId", S(20), 1], ["Kind", S(1)], ["Author", S(80)], ["ChangedAt", T],
 		["Text", STR], ["Para", I]]],
 	["DocText", [["DocId", G, 1], ["VerNo", I, 1], ["ParaNo", I, 1], ["Text", STR]]],
@@ -373,10 +374,11 @@ function check(base, m) {
 	if ((m.Text || "").length > 500) { fail(base, "130", "İşaret geçersiz: TEXT"); }
 }
 module.exports = {
-	getInitialDataSet: () => shiftRows(require("./Markup.json"), ["CreatedAt"]),
+	getInitialDataSet: () => shiftRows(require("./Markup.json"), ["CreatedAt"]).map((m) => Object.assign(m, { IsMine: m.CreatedBy === ME })),
 	async addEntry(entry) {
 		check(this, entry);
-		Object.assign(entry, { MarkId: entry.MarkId || newId(), CreatedBy: ME, CreatedByName: USERS[ME], CreatedAt: iso(Date.now()) });
+		Object.assign(entry, { MarkId: entry.MarkId || newId(), CreatedBy: ME, CreatedByName: USERS[ME], CreatedAt: iso(Date.now()),
+			IsMine: true });
 		return this.base.addEntry(entry);
 	},
 	async updateEntry(keys, data) {
@@ -599,6 +601,10 @@ module.exports = {
 			if (w.row) { await w.o.updateEntry({ DocId: row.DocId }, { CurVer: v.ver, VerLabel: v.label, PendingChanges: open.length - decided.length }); }
 			patch = {};
 		} else if (action.name === "logMarkedPdf") {
+			// Sunucu erişim günlüğüne MPDF yazar (raporlarda indirme sayılır).
+			const oLog = await this.base.getEntityInterface("DocAccessLog", "collab");
+			await oLog.addEntry({ LogId: newId(), DocId: row.DocId, Ts: now(), Uname: ME, UserName: ME_NAME, VerNo: data.VerNo || row.CurVer,
+				Action: "MPDF" });
 			patch = {};
 		} else {
 			return data;

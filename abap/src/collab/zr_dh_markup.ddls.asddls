@@ -16,6 +16,8 @@ define root view entity ZR_DH_Markup
       stamp              as Stamp,
       created_by         as CreatedBy,
       created_at         as CreatedAt,
+      // Arayüz: yalnız sahibinin işaretinde sil düğmesi açık (sunucu 131 ile yine denetler)
+      cast( case when created_by = $session.user then 'X' else ' ' end as abap_boolean ) as IsMine,
       _Visible,
       _CreatedByUser
 }

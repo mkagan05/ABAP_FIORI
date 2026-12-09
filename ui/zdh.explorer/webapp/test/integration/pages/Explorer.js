@@ -27,6 +27,65 @@ sap.ui.define([
 	Opa5.createPageObjects({
 		onTheExplorer: {
 			actions: {
+				iDrawHighlight: function () {
+					// Katman araç çubuğundan Vurgula seçilir, yüzeyde sürüklenir (çerçevenin PointerEvent'i).
+					return this.waitFor({
+						controlType: "zdh.lib.MarkupLayer",
+						matchers: function (o) { return !!(o.getEditable() && o.getDomRef() && o.getDomRef().querySelector(".zdhMarkupSurface")); },
+						success: function (aLayers) {
+							var oWin = Opa5.getWindow();
+							var oLayer = aLayers[0];
+							var aBtn = Array.prototype.slice.call(oLayer.getDomRef().querySelectorAll(".zdhMarkupBtn"));
+							aBtn[1].click();
+							var oSurf = oLayer.getDomRef().querySelector(".zdhMarkupSurface");
+							var r = oSurf.getBoundingClientRect();
+							["pointerdown", "pointermove", "pointerup"].forEach(function (sType, i) {
+								oSurf.dispatchEvent(new oWin.PointerEvent(sType, { bubbles: true, pointerId: 1, button: 0,
+									clientX: r.left + r.width * (0.2 + 0.15 * i), clientY: r.top + r.height * (0.6 + 0.05 * i) }));
+							});
+						},
+						errorMessage: "düzenlenebilir işaret katmanı yok"
+					});
+				},
+				iStubMarkedSave: function () {
+					// İndirme penceresi testte açılmaz: kaydetme işlevi kayda alınır.
+					return this.waitFor({
+						success: function () {
+							var oFrame = Opa5.getWindow();
+							this.iWaitForPromise(new Promise(function (resolve) {
+								oFrame.sap.ui.require(["zdh/explorer/ext/controller/DocMarkup"], function (DocMarkup) {
+									oFrame.__zdhSaved = [];
+									DocMarkup.save = function (aBytes, sName) {
+										oFrame.__zdhSaved.push({ name: sName, size: aBytes.length, head: String.fromCharCode.apply(null, aBytes.slice(0, 5)) });
+									};
+									resolve();
+								});
+							}));
+						}
+					});
+				},
+				iStubNavigation: function () {
+					return this.waitFor({
+						success: function () {
+							var oFrame = Opa5.getWindow();
+							this.iWaitForPromise(new Promise(function (resolve) {
+								oFrame.sap.ui.require(["zdh/explorer/ext/controller/DocActions"], function (DocActions) {
+									oFrame.__zdhNav = [];
+									DocActions.navigate = function (sHash) { oFrame.__zdhNav.push(sHash); };
+									resolve();
+								});
+							}));
+						}
+					});
+				},
+				iPressButton: function (sIdEnd) {
+					return this.waitFor({
+						controlType: "sap.m.Button",
+						matchers: function (o) { return !!(o.getId().endsWith(sIdEnd) && o.getVisible() && o.getEnabled() && o.getDomRef()); },
+						actions: new Press(),
+						errorMessage: "düğme yok: " + sIdEnd
+					});
+				},
 				iResetServerCounters: function () {
 					return this.iWaitForPromise(fetchJson("/__dochub_test/reset", "POST"));
 				},
@@ -231,7 +290,9 @@ sap.ui.define([
 						check: function (aButtons) {
 							// Araç çubuğundaki sırayla (OPA denetimleri başka sırada bulur).
 							var a = aButtons.filter(function (o) {
-								return /CustomAction::\w+$/.test(o.getId()) && o.getVisible() && o.getParent();
+								// Tablo eylemleri (Sürümler: reviewChanges, compare) başlık eylemi değildir.
+								return /CustomAction::\w+$/.test(o.getId()) && o.getId().indexOf("::table::") < 0 && o.getVisible() &&
+									o.getParent();
 							}).sort(function (x, y) {
 								return x.getParent().indexOfContent(x) - y.getParent().indexOfContent(y);
 							}).map(function (o) { return o.getId().split("CustomAction::").pop(); });
@@ -456,6 +517,80 @@ sap.ui.define([
 									Opa5.assert.deepEqual(aGot, aExpected, "uploadNewVersion çağrıları");
 								}));
 						}
+					});
+				},
+				iSeeHeaderAction: function (sKey, bVisible) {
+					return this.waitFor({
+						controlType: "sap.m.Button",
+						visible: false,
+						check: function (aButtons) {
+							return aButtons.some(function (o) {
+								return new RegExp("fe::CustomAction::" + sKey + "$").test(o.getId()) && o.getVisible() === bVisible;
+							});
+						},
+						success: function () { Opa5.assert.ok(true, sKey + (bVisible ? " görünür" : " gizli")); },
+						errorMessage: sKey + " görünürlüğü " + bVisible + " değil"
+					});
+				},
+				iSeeMarks: function (iCount) {
+					var iGot;
+					return this.waitFor({
+						controlType: "zdh.lib.MarkupLayer",
+						check: function (aLayers) {
+							var oDom = aLayers[0].getDomRef();
+							iGot = oDom ? oDom.querySelectorAll("[data-mark]").length : -1;
+							return iGot === iCount;
+						},
+						success: function () { Opa5.assert.ok(true, iCount + " işaret çizildi"); },
+						error: function () { Opa5.assert.ok(false, "işaret sayısı " + iGot + " (beklenen " + iCount + ")"); }
+					});
+				},
+				iSeeMarkupBar: function () {
+					return this.waitFor({
+						controlType: "sap.m.OverflowToolbar",
+						matchers: function (o) { return /--markupBar$/.test(o.getId()) && o.getVisible(); },
+						success: function () {
+							var oBar = Opa5.getWindow().document.querySelector(".zdhMarkupLayer .zdhMarkupBar");
+							Opa5.assert.ok(oBar, "işaret araçları açık");
+						},
+						errorMessage: "işaretleme araç çubuğu yok"
+					});
+				},
+				iSeeMarkedPdf: function (sName) {
+					return this.waitFor({
+						check: function () {
+							var a = Opa5.getWindow().__zdhSaved || [];
+							return a.length === 1 && a[0].name === sName && a[0].head === "%PDF-" && a[0].size > 500;
+						},
+						success: function () { Opa5.assert.ok(true, "işaretli PDF üretildi: " + sName); },
+						errorMessage: "işaretli PDF üretilmedi"
+					});
+				},
+				iSeeAccessLog: function (sDocId, sAction) {
+					var that = this;
+					return this.waitFor({
+						success: function () {
+							return that.iWaitForPromise(fetchJson(COLLAB + "DocAccessLog?$filter=DocId eq " + sDocId + " and Action eq '" + sAction + "'")
+								.then(function (o) { Opa5.assert.ok(o.value.length >= 1, "erişim günlüğünde " + sAction); }));
+						}
+					});
+				},
+				iSeeFakeEditor: function (sText) {
+					return this.waitFor({
+						controlType: "zdh.lib.OfficeEditor",
+						check: function (a) {
+							var o = a[0].getDomRef() && a[0].getDomRef().querySelector(".zdhFakeOnlyOffice");
+							return o && o.textContent === sText;
+						},
+						success: function () { Opa5.assert.ok(true, "düzenleyici: " + sText); },
+						errorMessage: "sahte OnlyOffice açılmadı"
+					});
+				},
+				iSeeNavigation: function (sHash) {
+					return this.waitFor({
+						check: function () { return (Opa5.getWindow().__zdhNav || []).indexOf(sHash) >= 0; },
+						success: function () { Opa5.assert.ok(true, "gidilen adres " + sHash); },
+						errorMessage: "adrese gidilmedi: " + sHash
 					});
 				},
 				iSeeStartFlowPosts: function (aExpected) {

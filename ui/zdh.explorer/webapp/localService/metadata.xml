@@ -331,15 +331,19 @@
 				<Annotation Term="UI.LineItem">
 					<Collection>
 						<Record Type="UI.DataField"><PropertyValue Property="Value" Path="VerNo"/></Record>
+						<Record Type="UI.DataField"><PropertyValue Property="Value" Path="VerLabel"/></Record>
 						<Record Type="UI.DataField"><PropertyValue Property="Value" Path="FileName"/></Record>
 						<Record Type="UI.DataField"><PropertyValue Property="Value" Path="FileSize"/></Record>
 						<Record Type="UI.DataField"><PropertyValue Property="Value" Path="UploadedBy"/></Record>
 						<Record Type="UI.DataField"><PropertyValue Property="Value" Path="UploadedAt"/></Record>
 						<Record Type="UI.DataField"><PropertyValue Property="Value" Path="DupReason"/></Record>
+						<Record Type="UI.DataField"><PropertyValue Property="Value" Path="Note"/></Record>
 					</Collection>
 				</Annotation>
 			</Annotations>
 			<Annotations Target="SAP__self.DocVersionType/VerNo"><Annotation Term="Common.Label" String="Version"/></Annotations>
+			<Annotations Target="SAP__self.DocVersionType/VerLabel"><Annotation Term="Common.Label" String="Label"/></Annotations>
+			<Annotations Target="SAP__self.DocVersionType/Note"><Annotation Term="Common.Label" String="Note"/></Annotations>
 			<Annotations Target="SAP__self.DocVersionType/FileName"><Annotation Term="Common.Label" String="File Name"/></Annotations>
 			<Annotations Target="SAP__self.DocVersionType/FileSize"><Annotation Term="Common.Label" String="Size"/></Annotations>
 			<Annotations Target="SAP__self.DocVersionType/UploadedBy"><Annotation Term="Common.Label" String="Uploaded By"/></Annotations>

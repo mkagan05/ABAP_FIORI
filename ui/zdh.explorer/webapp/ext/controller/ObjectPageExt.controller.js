@@ -3,15 +3,18 @@ sap.ui.define([
 	"sap/ui/model/json/JSONModel",
 	"sap/ui/core/format/DateFormat",
 	"zdh/explorer/ext/fragment/Preview",
-	"zdh/explorer/ext/controller/DocCollab"
-], function (ControllerExtension, JSONModel, DateFormat, Preview, DocCollab) {
+	"zdh/explorer/ext/controller/DocCollab",
+	"zdh/explorer/ext/controller/DocMarkup"
+], function (ControllerExtension, JSONModel, DateFormat, Preview, DocCollab, DocMarkup) {
 	"use strict";
 
 	/**
 	 * Belge nesne sayfası uzantısı:
 	 * - sayfa her bağlamda bir kez DocView okunur (KVKK türlerinde sunucu VIEW günlüğü yazar; $batch dışı);
 	 * - önizleme denetimine güncel sürümün içerik adresi verilir;
-	 * - işbirliği bölümleri (yorum, etiket, takip, erişim…) "doc" JSON modeline okunur (DocCollab.load).
+	 * - işbirliği bölümleri (yorum, etiket, takip, erişim…) "doc" JSON modeline okunur (DocCollab.load);
+	 * - "work" JSON modeli (M4): güncel sürümün dosya türü, başlık eylemlerinin görünürlüğü (Tarayıcıda düzenle,
+	 *   İşaretle) ve işaretler (DocMarkup).
 	 */
 	return ControllerExtension.extend("zdh.explorer.ext.controller.ObjectPageExt", {
 		override: {
@@ -30,6 +33,7 @@ sap.ui.define([
 					this._oCurVer = oModel.bindProperty("CurVer", oContext);
 					this._oCurVer.attachChange(function () {
 						this._updatePreview(oView, oContext);
+						this._loadWork(oView, oContext);
 					}.bind(this));
 					this._oCurVer.initialize();
 					oContext.requestProperty("DocId").then(function (sDocId) {
@@ -89,6 +93,53 @@ sap.ui.define([
 			oView.data("zdhReload", fLoad);
 			return fLoad().catch(function () {
 				oDoc.setProperty("/busy", false);
+			});
+		},
+
+		_workModel: function (oView) {
+			var oWork = oView.getModel("work");
+			if (!oWork) {
+				oWork = new JSONModel({ markup: false, showMarks: true, marks: [], shown: [], office: false, markable: false });
+				oView.setModel(oWork, "work");
+			}
+			return oWork;
+		},
+
+		_loadWork: function (oView, oContext) {
+			var oWork = this._workModel(oView);
+			var oComponent = this.base.getAppComponent ? this.base.getAppComponent() : null;
+			var oCollab = oView.getModel("collab") || (oComponent && oComponent.getModel("collab"));
+			var oMain = oView.getModel();
+			return Promise.all([oContext.requestProperty("DocId"), oContext.requestProperty("CurVer")]).then(function (a) {
+				var sDocId = a[0], iVer = a[1];
+				if (!sDocId || !iVer) {
+					return null;
+				}
+				if (oWork.getProperty("/docId") !== sDocId) {
+					oWork.setData({ docId: sDocId, verNo: iVer, markup: false, showMarks: true, marks: [], shown: [],
+						office: false, markable: false });
+				}
+				oWork.setProperty("/verNo", iVer);
+				var pWork = oCollab.bindContext("/DocWork(" + sDocId + ")").requestObject().catch(function () {
+					return null;
+				});
+				var pVer = oMain.bindContext("/DocVersion(DocId=" + sDocId + ",VerNo=" + iVer + ")").requestObject().catch(function () {
+					return null;
+				});
+				return Promise.all([pWork, pVer]).then(function (b) {
+					if (oWork.getProperty("/docId") !== sDocId || oWork.getProperty("/verNo") !== iVer) {
+						return null;
+					}
+					var oFlags = DocMarkup.flags(b[0]);
+					oWork.setProperty("/office", oFlags.office);
+					oWork.setProperty("/markable", oFlags.markable);
+					oWork.setProperty("/docx", !!b[0] && b[0].FileKind === "DOCX");
+					oWork.setProperty("/fileName", b[1] ? b[1].FileName : "");
+					oWork.setProperty("/mime", b[1] ? b[1].Mime : "");
+					return oFlags.markable ? DocMarkup.load(oCollab, oWork) : null;
+				});
+			}).catch(function () {
+				// Çalışma durumu okunamazsa düğmeler gizli kalır.
 			});
 		},
 

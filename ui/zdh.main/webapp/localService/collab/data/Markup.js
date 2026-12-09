@@ -13,10 +13,11 @@ function check(base, m) {
 	if ((m.Text || "").length > 500) { fail(base, "130", "İşaret geçersiz: TEXT"); }
 }
 module.exports = {
-	getInitialDataSet: () => shiftRows(require("./Markup.json"), ["CreatedAt"]),
+	getInitialDataSet: () => shiftRows(require("./Markup.json"), ["CreatedAt"]).map((m) => Object.assign(m, { IsMine: m.CreatedBy === ME })),
 	async addEntry(entry) {
 		check(this, entry);
-		Object.assign(entry, { MarkId: entry.MarkId || newId(), CreatedBy: ME, CreatedByName: USERS[ME], CreatedAt: iso(Date.now()) });
+		Object.assign(entry, { MarkId: entry.MarkId || newId(), CreatedBy: ME, CreatedByName: USERS[ME], CreatedAt: iso(Date.now()),
+			IsMine: true });
 		return this.base.addEntry(entry);
 	},
 	async updateEntry(keys, data) {

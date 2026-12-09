@@ -61,6 +61,39 @@ sap.ui.define([
 	 * @namespace zdh.explorer.ext.controller.DocActions
 	 */
 	var DocActions = {
+		/**
+		 * DocHub ana uygulamasındaki "Belge inceleme" ekranının adresi (M4 Ruling 11).
+		 * @param {string} sDocId belge
+		 * @param {number} [iCompare] karşılaştırılacak sürüm (güncelle)
+		 * @returns {string} kabuk karması ("#" olmadan)
+		 */
+		reviewHash: function (sDocId, iCompare) {
+			return "DocHub-manage&/review?d=" + encodeURIComponent(sDocId) + (iCompare ? "&cmp=" + iCompare : "");
+		},
+
+		/** Uygulamalar arası gezinme (testte değiştirilir). */
+		navigate: function (sHash) {
+			mobileLibrary.URLHelper.redirect("#" + sHash, false);
+		},
+
+		/** Sürümler tablosu: "Değişiklikleri incele" (this = ExtensionAPI). */
+		onReviewChanges: function (oContext) {
+			return oContext.requestProperty("DocId").then(function (sDocId) {
+				DocActions.navigate(DocActions.reviewHash(sDocId));
+			});
+		},
+
+		/** Sürümler tablosu: seçili sürüm güncel sürümle karşılaştırılır. */
+		onCompare: function (oContext, aSelected) {
+			var oRow = aSelected && aSelected[0];
+			if (!oRow) {
+				return Promise.resolve();
+			}
+			return Promise.all([oContext.requestProperty("DocId"), oRow.requestProperty("VerNo")]).then(function (a) {
+				DocActions.navigate(DocActions.reviewHash(a[0], a[1]));
+			});
+		},
+
 		/** İndir: güncel sürüm, Download=true (sunucu DOWNLOAD günlüğü yazar). */
 		onDownload: function (oContext) {
 			return Promise.all([oContext.requestProperty("DocId"), oContext.requestProperty("CurVer")]).then(function (a) {
