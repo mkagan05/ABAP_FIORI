@@ -142,3 +142,462 @@ CLASS ltcl_reg IMPLEMENTATION.
                                          org_id = '00000000000000000000000000000001' ) ).
   ENDMETHOD.
 ENDCLASS.
+
+"! Evrak işlemleri (plan M5 Task 3): kayıt, havale, cevap, gönderme, kapatma, dosyalama, ek; tablolar dublörde.
+CLASS ltcl_flow DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
+  PRIVATE SECTION.
+    CONSTANTS: c_org   TYPE zdh_uuid VALUE '000000000000000000000000000000A1',
+               c_org2  TYPE zdh_uuid VALUE '000000000000000000000000000000A2',
+               c_root  TYPE zdh_uuid VALUE '000000000000000000000000000000F0',
+               c_cab   TYPE zdh_uuid VALUE '000000000000000000000000000000F9',
+               c_in    TYPE zdh_uuid VALUE '0000000000000000000000000000E001',
+               c_out   TYPE zdh_uuid VALUE '0000000000000000000000000000E002',
+               c_new   TYPE zdh_uuid VALUE '0000000000000000000000000000E003',
+               c_doc   TYPE zdh_uuid VALUE '000000000000000000000000000000D1',
+               c_doc_o TYPE zdh_uuid VALUE '000000000000000000000000000000D2',
+               c_hide  TYPE zdh_uuid VALUE '000000000000000000000000000000D3',
+               c_now   TYPE timestampl VALUE '20261203091000'.
+    CLASS-DATA go_env TYPE REF TO if_osql_test_environment.
+    CLASS-METHODS class_setup.
+    CLASS-METHODS class_teardown.
+    METHODS setup.
+    METHODS teardown.
+    METHODS reg
+      IMPORTING iv_id     TYPE zdh_uuid
+                iv_dir    TYPE zdh_reg_dir
+                iv_status TYPE zdh_reg_status
+                iv_no     TYPE csequence OPTIONAL
+                iv_ref    TYPE zdh_uuid OPTIONAL
+                iv_resp   TYPE syuname OPTIONAL
+                iv_folder TYPE zdh_uuid OPTIONAL.
+    METHODS link IMPORTING iv_reg TYPE zdh_uuid iv_doc TYPE zdh_uuid.
+    METHODS row IMPORTING iv_id TYPE zdh_uuid RETURNING VALUE(rs) TYPE zdh_reg.
+    METHODS events IMPORTING iv_id TYPE zdh_uuid RETURNING VALUE(rv) TYPE string.
+    METHODS expect IMPORTING ix TYPE REF TO zcx_dh iv_msgno TYPE symsgno.
+    METHODS register_in_numbers_and_routes FOR TESTING RAISING zcx_dh.
+    METHODS register_sets_manager_no_resp FOR TESTING RAISING zcx_dh.
+    METHODS register_out_pending FOR TESTING RAISING zcx_dh.
+    METHODS register_reuses_month_folder FOR TESTING RAISING zcx_dh.
+    METHODS route_changes_unit_logs FOR TESTING RAISING zcx_dh.
+    METHODS route_closed_140 FOR TESTING.
+    METHODS reply_creates_draft_and_waits FOR TESTING RAISING zcx_dh.
+    METHODS send_answers_reference FOR TESTING RAISING zcx_dh.
+    METHODS send_flow_running_141 FOR TESTING.
+    METHODS send_flow_rejected_142 FOR TESTING.
+    METHODS close_logs FOR TESTING RAISING zcx_dh.
+    METHODS file_to_cabinet_adds_folder FOR TESTING RAISING zcx_dh.
+    METHODS file_unknown_folder_144 FOR TESTING.
+    METHODS attach_links_and_files FOR TESTING RAISING zcx_dh.
+    METHODS attach_invisible_040 FOR TESTING.
+    METHODS attach_wrong_type_143 FOR TESTING.
+    METHODS attach_other_entry_143 FOR TESTING.
+    METHODS create_without_up_040 FOR TESTING.
+    METHODS action_without_ch_040 FOR TESTING.
+    METHODS unknown_entry_139 FOR TESTING.
+ENDCLASS.
+
+CLASS ltcl_flow IMPLEMENTATION.
+  METHOD class_setup.
+    go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #(
+      ( 'ZDH_REG' ) ( 'ZDH_REG_DOC' ) ( 'ZDH_REG_LOG' ) ( 'ZDH_NUM' ) ( 'ZDH_CONFIG' ) ( 'ZDH_ORG' )
+      ( 'ZDH_FOLDER' ) ( 'ZDH_FOLDERT' ) ( 'ZDH_FOLDER_DOC' ) ( 'ZDH_FOLDER_ACL' ) ( 'ZDH_FOLDER_EFF' )
+      ( 'ZDH_NOTIF' ) ( 'ZDH_WF_INST' ) ( 'ZDH_DOC' ) ( 'ZI_DH_DOCVISIBLE' ) ( 'ZI_DH_USERSCOPE' ) ) ).
+  ENDMETHOD.
+
+  METHOD class_teardown.
+    go_env->destroy( ).
+  ENDMETHOD.
+
+  METHOD setup.
+    DATA lt_cfg TYPE STANDARD TABLE OF zdh_config WITH EMPTY KEY.
+    DATA lt_org TYPE STANDARD TABLE OF zdh_org WITH EMPTY KEY.
+    DATA lt_fold TYPE STANDARD TABLE OF zdh_folder WITH EMPTY KEY.
+    DATA lt_doc TYPE STANDARD TABLE OF zdh_doc WITH EMPTY KEY.
+    DATA lt_vis TYPE STANDARD TABLE OF zi_dh_docvisible WITH EMPTY KEY.
+    DATA lt_scope TYPE STANDARD TABLE OF zi_dh_userscope WITH EMPTY KEY.
+    go_env->clear_doubles( ).
+    lt_cfg = VALUE #( ( conf_key = 'REG_FOLDER' conf_value = c_root ) ).
+    lt_org = VALUE #( ( org_id = c_org kind = 'U' code = 'EN-HK' manager = 'MGR' )
+                      ( org_id = c_org2 kind = 'U' code = 'HQ-FN' manager = 'MGR2' ) ).
+    lt_fold = VALUE #( ( folder_id = c_root code = 'EVRAK' ) ( folder_id = c_cab code = 'YAZISMA' ) ).
+    lt_doc = VALUE #( ( doc_id = c_doc doctype = 'ZEV_IN' org_id = c_org status = 'A' cur_ver = 1 )
+                      ( doc_id = c_doc_o doctype = 'ZEV_OUT' org_id = c_org status = 'A' cur_ver = 1 )
+                      ( doc_id = c_hide doctype = 'ZEV_IN' org_id = c_org2 status = 'A' cur_ver = 1 ) ).
+    lt_vis = VALUE #( uname = sy-uname ( docid = c_doc ) ( docid = c_doc_o ) ).
+    lt_scope = VALUE #( uname = sy-uname orgid = c_org conflevel = '4'
+                        ( doctype = 'ZEV_IN' action = 'UP' ) ( doctype = 'ZEV_IN' action = 'CH' )
+                        ( doctype = 'ZEV_OUT' action = 'UP' ) ( doctype = 'ZEV_OUT' action = 'CH' ) ).
+    go_env->insert_test_data( lt_cfg ).
+    go_env->insert_test_data( lt_org ).
+    go_env->insert_test_data( lt_fold ).
+    go_env->insert_test_data( lt_doc ).
+    go_env->insert_test_data( lt_vis ).
+    go_env->insert_test_data( lt_scope ).
+    zcl_dh_reg=>set_calendar_double( NEW ltd_calendar( ) ).
+  ENDMETHOD.
+
+  METHOD teardown.
+    zcl_dh_reg=>set_calendar_double( VALUE #( ) ).
+  ENDMETHOD.
+
+  METHOD reg.
+    DATA lt_reg TYPE STANDARD TABLE OF zdh_reg WITH EMPTY KEY.
+    lt_reg = VALUE #( ( reg_id = iv_id dir = iv_dir status = iv_status reg_no = iv_no party = 'Navoi Metall'
+                        subject = 'Fiyat güncellemesi' rtype = 'RY' channel = 'K' org_id = c_org resp = iv_resp
+                        due_rule = COND #( WHEN iv_dir = 'I' THEN 'W10' ) conf_level = '2' ref_id = iv_ref
+                        folder_id = iv_folder created_by = sy-uname ) ).
+    go_env->insert_test_data( lt_reg ).
+  ENDMETHOD.
+
+  METHOD link.
+    DATA lt_link TYPE STANDARD TABLE OF zdh_reg_doc WITH EMPTY KEY.
+    lt_link = VALUE #( ( reg_id = iv_reg doc_id = iv_doc is_main = abap_true ) ).
+    go_env->insert_test_data( lt_link ).
+  ENDMETHOD.
+
+  METHOD row.
+    SELECT SINGLE * FROM zdh_reg WHERE reg_id = @iv_id INTO @rs.
+  ENDMETHOD.
+
+  METHOD events.
+    SELECT event FROM zdh_reg_log WHERE reg_id = @iv_id ORDER BY log_no INTO TABLE @DATA(lt_ev).
+    LOOP AT lt_ev INTO DATA(lv_ev).
+      rv = rv && lv_ev.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD expect.
+    cl_abap_unit_assert=>assert_bound( act = ix msg = |{ iv_msgno } bekleniyordu| ).
+    cl_abap_unit_assert=>assert_equals( act = ix->if_t100_message~t100key-msgno exp = iv_msgno ).
+  ENDMETHOD.
+
+  METHOD register_in_numbers_and_routes.
+    reg( iv_id = c_in iv_dir = 'I' iv_status = 'D' iv_resp = 'ALICE' ).
+    link( iv_reg = c_in iv_doc = c_doc ).
+    zcl_dh_reg=>check_action( iv_reg = c_in iv_action = `register` ).
+    zcl_dh_reg=>apply_register( iv_reg = c_in iv_now = c_now iv_today = '20261203' ).
+    DATA(ls_reg) = row( c_in ).
+    cl_abap_unit_assert=>assert_equals( act = ls_reg-reg_no exp = 'GLN-2026-000001' ).
+    cl_abap_unit_assert=>assert_equals( act = ls_reg-status exp = 'H' ).
+    cl_abap_unit_assert=>assert_equals( act = ls_reg-reg_date exp = '20261203' ).
+    cl_abap_unit_assert=>assert_equals( act = ls_reg-due_date exp = '20261217' ).
+    cl_abap_unit_assert=>assert_equals( act = events( c_in ) exp = `RH` ).
+    " Yıl ve ay klasörü kök altında açıldı, belge oraya kondu, evrakın klasörü o.
+    SELECT SINGLE folder_id FROM zdh_folder WHERE parent_id = @c_root AND code = '2026' INTO @DATA(lv_year).
+    cl_abap_unit_assert=>assert_subrc( act = sy-subrc exp = 0 ).
+    SELECT SINGLE folder_id FROM zdh_folder WHERE parent_id = @lv_year AND code = '12' INTO @DATA(lv_month).
+    cl_abap_unit_assert=>assert_subrc( act = sy-subrc exp = 0 ).
+    SELECT SINGLE text FROM zdh_foldert WHERE folder_id = @lv_month AND lang = 'tr' INTO @DATA(lv_text).
+    cl_abap_unit_assert=>assert_equals( act = lv_text exp = 'Aralık' ).
+    cl_abap_unit_assert=>assert_equals( act = ls_reg-folder_id exp = lv_month ).
+    SELECT SINGLE @abap_true FROM zdh_folder_doc WHERE folder_id = @lv_month AND doc_id = @c_doc INTO @DATA(lv_in).
+    cl_abap_unit_assert=>assert_true( lv_in ).
+    SELECT SINGLE @abap_true FROM zdh_notif WHERE uname = 'ALICE' AND kind = 'REG' INTO @DATA(lv_notif).
+    cl_abap_unit_assert=>assert_true( lv_notif ).
+  ENDMETHOD.
+
+  METHOD register_sets_manager_no_resp.
+    reg( iv_id = c_in iv_dir = 'I' iv_status = 'D' ).
+    zcl_dh_reg=>apply_register( iv_reg = c_in iv_now = c_now iv_today = '20261203' ).
+    cl_abap_unit_assert=>assert_equals( act = row( c_in )-resp exp = 'MGR' ).
+  ENDMETHOD.
+
+  METHOD register_out_pending.
+    reg( iv_id = c_out iv_dir = 'O' iv_status = 'D' ).
+    zcl_dh_reg=>apply_register( iv_reg = c_out iv_now = c_now iv_today = '20261203' ).
+    DATA(ls_reg) = row( c_out ).
+    cl_abap_unit_assert=>assert_equals( act = ls_reg-reg_no exp = 'GDN-2026-000001' ).
+    cl_abap_unit_assert=>assert_equals( act = ls_reg-status exp = 'P' ).
+    cl_abap_unit_assert=>assert_initial( ls_reg-due_date ).
+    cl_abap_unit_assert=>assert_equals( act = events( c_out ) exp = `R` ).
+  ENDMETHOD.
+
+  METHOD register_reuses_month_folder.
+    reg( iv_id = c_in iv_dir = 'I' iv_status = 'D' ).
+    reg( iv_id = c_out iv_dir = 'O' iv_status = 'D' ).
+    zcl_dh_reg=>apply_register( iv_reg = c_in iv_now = c_now iv_today = '20261203' ).
+    zcl_dh_reg=>apply_register( iv_reg = c_out iv_now = c_now iv_today = '20261204' ).
+    cl_abap_unit_assert=>assert_equals( act = row( c_out )-folder_id exp = row( c_in )-folder_id ).
+    SELECT COUNT(*) FROM zdh_folder WHERE parent_id = @c_root INTO @DATA(lv_years).
+    cl_abap_unit_assert=>assert_equals( act = lv_years exp = 1 ).
+  ENDMETHOD.
+
+  METHOD route_changes_unit_logs.
+    reg( iv_id = c_in iv_dir = 'I' iv_status = 'H' iv_no = 'GLN-2026-004530' iv_resp = 'ALICE' ).
+    zcl_dh_reg=>check_action( iv_reg = c_in iv_action = `route` ).
+    zcl_dh_reg=>apply_route( iv_reg = c_in iv_org = c_org2 iv_resp = '' iv_note = 'Finansa' iv_now = c_now ).
+    DATA(ls_reg) = row( c_in ).
+    cl_abap_unit_assert=>assert_equals( act = ls_reg-org_id exp = c_org2 ).
+    cl_abap_unit_assert=>assert_equals( act = ls_reg-resp exp = 'MGR2' ).
+    cl_abap_unit_assert=>assert_equals( act = events( c_in ) exp = `H` ).
+    SELECT SINGLE note FROM zdh_reg_log WHERE reg_id = @c_in INTO @DATA(lv_note).
+    cl_abap_unit_assert=>assert_equals( act = lv_note exp = 'Finansa' ).
+  ENDMETHOD.
+
+  METHOD route_closed_140.
+    reg( iv_id = c_in iv_dir = 'I' iv_status = 'C' iv_no = 'GLN-2026-004530' ).
+    TRY.
+        zcl_dh_reg=>check_action( iv_reg = c_in iv_action = `route` ).
+      CATCH zcx_dh INTO DATA(lx).
+    ENDTRY.
+    expect( ix = lx iv_msgno = '140' ).
+  ENDMETHOD.
+
+  METHOD reply_creates_draft_and_waits.
+    reg( iv_id = c_in iv_dir = 'I' iv_status = 'H' iv_no = 'GLN-2026-004530' ).
+    zcl_dh_reg=>check_action( iv_reg = c_in iv_action = `reply` ).
+    zcl_dh_reg=>apply_reply( iv_reg = c_in iv_new = c_new iv_now = c_now ).
+    cl_abap_unit_assert=>assert_equals( act = row( c_in )-status exp = 'W' ).
+    DATA(ls_new) = row( c_new ).
+    cl_abap_unit_assert=>assert_equals( act = ls_new-dir exp = 'O' ).
+    cl_abap_unit_assert=>assert_equals( act = ls_new-status exp = 'D' ).
+    cl_abap_unit_assert=>assert_equals( act = ls_new-ref_id exp = c_in ).
+    cl_abap_unit_assert=>assert_equals( act = ls_new-party exp = 'Navoi Metall' ).
+    cl_abap_unit_assert=>assert_equals( act = ls_new-subject exp = 'Ynt: Fiyat güncellemesi' ).
+    cl_abap_unit_assert=>assert_equals( act = ls_new-org_id exp = c_org ).
+    cl_abap_unit_assert=>assert_equals( act = ls_new-conf_level exp = '2' ).
+    cl_abap_unit_assert=>assert_initial( ls_new-reg_no ).
+    cl_abap_unit_assert=>assert_equals( act = events( c_in ) exp = `Y` ).
+  ENDMETHOD.
+
+  METHOD send_answers_reference.
+    reg( iv_id = c_in iv_dir = 'I' iv_status = 'W' iv_no = 'GLN-2026-004530' ).
+    reg( iv_id = c_out iv_dir = 'O' iv_status = 'P' iv_no = 'GDN-2026-004522' iv_ref = c_in ).
+    link( iv_reg = c_out iv_doc = c_doc_o ).
+    zcl_dh_reg=>check_action( iv_reg = c_out iv_action = `send` ).
+    zcl_dh_reg=>apply_send( iv_reg = c_out iv_now = c_now ).
+    cl_abap_unit_assert=>assert_equals( act = row( c_out )-status exp = 'S' ).
+    cl_abap_unit_assert=>assert_equals( act = row( c_in )-status exp = 'A' ).
+    cl_abap_unit_assert=>assert_equals( act = events( c_out ) exp = `S` ).
+    SELECT SINGLE event, note FROM zdh_reg_log WHERE reg_id = @c_in INTO @DATA(ls_log).
+    cl_abap_unit_assert=>assert_equals( act = ls_log-event exp = 'A' ).
+    cl_abap_unit_assert=>assert_equals( act = ls_log-note exp = 'GDN-2026-004522' ).
+  ENDMETHOD.
+
+  METHOD send_flow_running_141.
+    DATA lt_inst TYPE STANDARD TABLE OF zdh_wf_inst WITH EMPTY KEY.
+    reg( iv_id = c_out iv_dir = 'O' iv_status = 'P' iv_no = 'GDN-2026-004522' ).
+    link( iv_reg = c_out iv_doc = c_doc_o ).
+    lt_inst = VALUE #( ( inst_id = '000000000000000000000000000000B1' flow_id = 'WF06' ver = 1 doc_id = c_doc_o
+                         status = 'R' ) ).
+    go_env->insert_test_data( lt_inst ).
+    TRY.
+        zcl_dh_reg=>check_action( iv_reg = c_out iv_action = `send` ).
+      CATCH zcx_dh INTO DATA(lx).
+    ENDTRY.
+    expect( ix = lx iv_msgno = '141' ).
+  ENDMETHOD.
+
+  METHOD send_flow_rejected_142.
+    DATA lt_inst TYPE STANDARD TABLE OF zdh_wf_inst WITH EMPTY KEY.
+    reg( iv_id = c_out iv_dir = 'O' iv_status = 'P' iv_no = 'GDN-2026-004522' ).
+    link( iv_reg = c_out iv_doc = c_doc_o ).
+    lt_inst = VALUE #( ( inst_id = '000000000000000000000000000000B1' flow_id = 'WF06' ver = 1 doc_id = c_doc_o
+                         status = 'J' ) ).
+    go_env->insert_test_data( lt_inst ).
+    TRY.
+        zcl_dh_reg=>check_action( iv_reg = c_out iv_action = `send` ).
+      CATCH zcx_dh INTO DATA(lx).
+    ENDTRY.
+    expect( ix = lx iv_msgno = '142' ).
+  ENDMETHOD.
+
+  METHOD close_logs.
+    reg( iv_id = c_in iv_dir = 'I' iv_status = 'A' iv_no = 'GLN-2026-004530' ).
+    zcl_dh_reg=>check_action( iv_reg = c_in iv_action = `close` ).
+    zcl_dh_reg=>apply_close( iv_reg = c_in iv_note = 'Tamam' iv_now = c_now ).
+    cl_abap_unit_assert=>assert_equals( act = row( c_in )-status exp = 'C' ).
+    cl_abap_unit_assert=>assert_equals( act = events( c_in ) exp = `C` ).
+  ENDMETHOD.
+
+  METHOD file_to_cabinet_adds_folder.
+    reg( iv_id = c_in iv_dir = 'I' iv_status = 'H' iv_no = 'GLN-2026-004530' ).
+    link( iv_reg = c_in iv_doc = c_doc ).
+    zcl_dh_reg=>check_folder( c_cab ).
+    zcl_dh_reg=>apply_file( iv_reg = c_in iv_folder = c_cab iv_now = c_now ).
+    SELECT SINGLE @abap_true FROM zdh_folder_doc WHERE folder_id = @c_cab AND doc_id = @c_doc INTO @DATA(lv_in).
+    cl_abap_unit_assert=>assert_true( lv_in ).
+    cl_abap_unit_assert=>assert_equals( act = events( c_in ) exp = `F` ).
+  ENDMETHOD.
+
+  METHOD file_unknown_folder_144.
+    TRY.
+        zcl_dh_reg=>check_folder( '000000000000000000000000000000FF' ).
+      CATCH zcx_dh INTO DATA(lx).
+    ENDTRY.
+    expect( ix = lx iv_msgno = '144' ).
+  ENDMETHOD.
+
+  METHOD attach_links_and_files.
+    reg( iv_id = c_in iv_dir = 'I' iv_status = 'H' iv_no = 'GLN-2026-004530' iv_folder = c_cab ).
+    zcl_dh_reg=>check_attach( iv_reg = c_in iv_doc = c_doc ).
+    zcl_dh_reg=>apply_attach( iv_reg = c_in iv_doc = c_doc iv_main = abap_true iv_now = c_now ).
+    SELECT SINGLE is_main FROM zdh_reg_doc WHERE reg_id = @c_in AND doc_id = @c_doc INTO @DATA(lv_main).
+    cl_abap_unit_assert=>assert_true( lv_main ).
+    " Kayıtlı evrakın klasörü varsa ek de oraya konur.
+    SELECT SINGLE @abap_true FROM zdh_folder_doc WHERE folder_id = @c_cab AND doc_id = @c_doc INTO @DATA(lv_in).
+    cl_abap_unit_assert=>assert_true( lv_in ).
+    cl_abap_unit_assert=>assert_equals( act = events( c_in ) exp = `T` ).
+  ENDMETHOD.
+
+  METHOD attach_invisible_040.
+    reg( iv_id = c_in iv_dir = 'I' iv_status = 'H' iv_no = 'GLN-2026-004530' ).
+    TRY.
+        zcl_dh_reg=>check_attach( iv_reg = c_in iv_doc = c_hide ).
+      CATCH zcx_dh INTO DATA(lx).
+    ENDTRY.
+    expect( ix = lx iv_msgno = '040' ).
+  ENDMETHOD.
+
+  METHOD attach_wrong_type_143.
+    reg( iv_id = c_in iv_dir = 'I' iv_status = 'H' iv_no = 'GLN-2026-004530' ).
+    TRY.
+        zcl_dh_reg=>check_attach( iv_reg = c_in iv_doc = c_doc_o ).
+      CATCH zcx_dh INTO DATA(lx).
+    ENDTRY.
+    expect( ix = lx iv_msgno = '143' ).
+  ENDMETHOD.
+
+  METHOD attach_other_entry_143.
+    reg( iv_id = c_in iv_dir = 'I' iv_status = 'H' iv_no = 'GLN-2026-004530' ).
+    reg( iv_id = c_new iv_dir = 'I' iv_status = 'H' iv_no = 'GLN-2026-004529' ).
+    link( iv_reg = c_new iv_doc = c_doc ).
+    TRY.
+        zcl_dh_reg=>check_attach( iv_reg = c_in iv_doc = c_doc ).
+      CATCH zcx_dh INTO DATA(lx).
+    ENDTRY.
+    expect( ix = lx iv_msgno = '143' ).
+  ENDMETHOD.
+
+  METHOD create_without_up_040.
+    TRY.
+        zcl_dh_reg=>check_create( VALUE #( dir = 'I' party = 'Kurum' subject = 'Konu' org_id = c_org2
+                                           rtype = 'RY' channel = 'K' ) ).
+      CATCH zcx_dh INTO DATA(lx).
+    ENDTRY.
+    expect( ix = lx iv_msgno = '040' ).
+  ENDMETHOD.
+
+  METHOD action_without_ch_040.
+    DATA lt_reg TYPE STANDARD TABLE OF zdh_reg WITH EMPTY KEY.
+    lt_reg = VALUE #( ( reg_id = c_in dir = 'I' status = 'H' reg_no = 'GLN-2026-004530' party = 'X' subject = 'Y'
+                        org_id = c_org2 created_by = 'SOMEONE' ) ).
+    go_env->insert_test_data( lt_reg ).
+    TRY.
+        zcl_dh_reg=>check_action( iv_reg = c_in iv_action = `route` ).
+      CATCH zcx_dh INTO DATA(lx).
+    ENDTRY.
+    expect( ix = lx iv_msgno = '040' ).
+  ENDMETHOD.
+
+  METHOD unknown_entry_139.
+    TRY.
+        zcl_dh_reg=>check_action( iv_reg = c_in iv_action = `close` ).
+      CATCH zcx_dh INTO DATA(lx).
+    ENDTRY.
+    expect( ix = lx iv_msgno = '139' ).
+  ENDMETHOD.
+ENDCLASS.
+
+"! Görünürlük (Review Focus 3): ZI_DH_RegVisible — birim kapsamı + gizlilik + tür; sorumlu ve kaydeden her zaman.
+CLASS ltcl_visible DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
+  PRIVATE SECTION.
+    CONSTANTS: c_org  TYPE zdh_uuid VALUE '000000000000000000000000000000A1',
+               c_org2 TYPE zdh_uuid VALUE '000000000000000000000000000000A2',
+               c_reg  TYPE zdh_uuid VALUE '0000000000000000000000000000E001'.
+    CLASS-DATA go_cds TYPE REF TO if_cds_test_environment.
+    CLASS-METHODS class_setup.
+    CLASS-METHODS class_teardown.
+    METHODS setup.
+    METHODS users
+      IMPORTING iv_org    TYPE zdh_uuid
+                iv_conf   TYPE zdh_conf_level
+      RETURNING VALUE(rt) TYPE string_table.
+    METHODS other_unit_not_visible FOR TESTING.
+    METHODS conf_level_hides FOR TESTING.
+    METHODS resp_always_sees FOR TESTING.
+    METHODS outgoing_needs_out_type FOR TESTING.
+ENDCLASS.
+
+CLASS ltcl_visible IMPLEMENTATION.
+  METHOD class_setup.
+    go_cds = cl_cds_test_environment=>create( i_for_entity = 'ZI_DH_REGVISIBLE' ).
+  ENDMETHOD.
+
+  METHOD class_teardown.
+    go_cds->destroy( ).
+  ENDMETHOD.
+
+  METHOD setup.
+    DATA lt_scope TYPE STANDARD TABLE OF zi_dh_userscope WITH EMPTY KEY.
+    go_cds->clear_doubles( ).
+    lt_scope = VALUE #( action = 'RD' orgid = c_org
+                        ( uname = 'READER' doctype = 'ZEV_IN' conflevel = '2' )
+                        ( uname = 'LOWCONF' doctype = 'ZEV_IN' conflevel = '1' )
+                        ( uname = 'ALLTYPES' doctype = '*' conflevel = '4' ) ).
+    go_cds->insert_test_data( lt_scope ).
+  ENDMETHOD.
+
+  METHOD users.
+    DATA lt_reg TYPE STANDARD TABLE OF zdh_reg WITH EMPTY KEY.
+    lt_reg = VALUE #( ( reg_id = c_reg dir = 'I' status = 'H' org_id = iv_org conf_level = iv_conf
+                        resp = 'RESPUSER' created_by = 'CLERK' ) ).
+    go_cds->insert_test_data( lt_reg ).
+    SELECT uname FROM zi_dh_regvisible WHERE regid = @c_reg ORDER BY uname INTO TABLE @rt.
+  ENDMETHOD.
+
+  METHOD other_unit_not_visible.
+    cl_abap_unit_assert=>assert_equals( act = users( iv_org = c_org2 iv_conf = '0' )
+                                        exp = VALUE string_table( ( `CLERK` ) ( `RESPUSER` ) ) ).
+  ENDMETHOD.
+
+  METHOD conf_level_hides.
+    cl_abap_unit_assert=>assert_equals( act = users( iv_org = c_org iv_conf = '2' )
+                                        exp = VALUE string_table( ( `ALLTYPES` ) ( `CLERK` ) ( `READER` )
+                                                                  ( `RESPUSER` ) ) ).
+  ENDMETHOD.
+
+  METHOD resp_always_sees.
+    cl_abap_unit_assert=>assert_equals( act = users( iv_org = c_org iv_conf = '4' )
+                                        exp = VALUE string_table( ( `ALLTYPES` ) ( `CLERK` ) ( `RESPUSER` ) ) ).
+  ENDMETHOD.
+
+  METHOD outgoing_needs_out_type.
+    DATA lt_reg TYPE STANDARD TABLE OF zdh_reg WITH EMPTY KEY.
+    lt_reg = VALUE #( ( reg_id = c_reg dir = 'O' status = 'P' org_id = c_org conf_level = '0'
+                        created_by = 'CLERK' ) ).
+    go_cds->insert_test_data( lt_reg ).
+    SELECT uname FROM zi_dh_regvisible WHERE regid = @c_reg ORDER BY uname INTO TABLE @DATA(lt_users).
+    cl_abap_unit_assert=>assert_equals( act = lines( lt_users ) exp = 2 ). " ALLTYPES, CLERK
+  ENDMETHOD.
+ENDCLASS.
+
+"! KPI hesabı (Ruling 12): yalnız verilen (görünür) satırlardan.
+CLASS ltcl_kpi DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
+  PRIVATE SECTION.
+    METHODS kpi_counts FOR TESTING.
+ENDCLASS.
+
+CLASS ltcl_kpi IMPLEMENTATION.
+  METHOD kpi_counts.
+    " Bugün 2026-12-03 Perşembe; hafta 30.11–06.12.
+    DATA(ls_kpi) = zcl_dh_reg=>kpi( iv_today = '20261203' it_rows = VALUE #(
+      ( dir = 'I' reg_date = '20261203' status = 'H' due_date = '20261210' )
+      ( dir = 'I' reg_date = '20261203' status = 'W' due_date = '20261204' )
+      ( dir = 'I' reg_date = '20261202' status = 'H' due_date = '20261124' )
+      ( dir = 'I' reg_date = '20261202' status = 'W' due_date = '20261201' )
+      ( dir = 'I' reg_date = '20261120' status = 'C' due_date = '20261121' )
+      ( dir = 'I' reg_date = '20261203' status = 'D' )
+      ( dir = 'O' reg_date = '20261201' status = 'S' )
+      ( dir = 'O' reg_date = '20261202' status = 'P' )
+      ( dir = 'O' reg_date = '20261130' status = 'S' ) ) ).
+    cl_abap_unit_assert=>assert_equals( act = ls_kpi-today_in exp = 2 ).
+    cl_abap_unit_assert=>assert_equals( act = ls_kpi-yesterday_in exp = 2 ).
+    cl_abap_unit_assert=>assert_equals( act = ls_kpi-waiting exp = 4 ).
+    cl_abap_unit_assert=>assert_equals( act = ls_kpi-due_this_week exp = 1 ).
+    cl_abap_unit_assert=>assert_equals( act = ls_kpi-overdue exp = 2 ).
+    cl_abap_unit_assert=>assert_equals( act = ls_kpi-oldest_overdue_days exp = 9 ).
+    cl_abap_unit_assert=>assert_equals( act = ls_kpi-month_out exp = 2 ).
+    cl_abap_unit_assert=>assert_equals( act = ls_kpi-pending_out exp = 1 ).
+  ENDMETHOD.
+ENDCLASS.

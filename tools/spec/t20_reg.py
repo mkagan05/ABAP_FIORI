@@ -1,7 +1,8 @@
 """M5: gelen-giden evrak (paket ZDOCHUB_REG). Plan: docs/superpowers/plans/2026-12-09-m5-evrak.md."""
 import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-from abapgit_gen import tabl, doma, dtel, _wrap, _el, clas_xml, intf_xml  # noqa: E402
+from abapgit_gen import (tabl, doma, dtel, _wrap, _el, _aff_meta, raw, clas_xml, intf_xml, ddls_xml,  # noqa: E402
+                         dcls_xml, bdef_xml)
 
 R = "reg"
 OBJECTS = [
@@ -56,4 +57,38 @@ OBJECTS = [
     (R, clas_xml("ZCL_DH_CALENDAR", "DocHub working-day calendar")),
     (R, clas_xml("ZCL_DH_NUMBER", "DocHub number assignment", tests=True)),
     (R, clas_xml("ZCL_DH_REG", "DocHub correspondence rules", tests=True)),
+    (R, ddls_xml("ZI_DH_RegVisible", "DocHub registry entries visible to a user")),
+    # ---------------------------------------------------------------- İş nesnesi ve servis (Task 3)
+    (R, ddls_xml("ZI_DH_RegPath", "DocHub registry unit and folder path")),
+    (R, ddls_xml("ZI_DH_RegDocCount", "DocHub registry attachment count")),
+    (R, ddls_xml("ZR_DH_Registry", "DocHub correspondence")),
+    (R, ddls_xml("ZC_DH_Registry", "DocHub correspondence", "P")),
+    (R, dcls_xml("ZC_DH_Registry", "DocHub correspondence access")),
+    (R, bdef_xml("ZR_DH_Registry", "DocHub correspondence")),
+    (R, bdef_xml("ZC_DH_Registry", "DocHub correspondence projection")),
+    (R, clas_xml("ZBP_R_DH_REGISTRY", "DocHub correspondence behavior")),
+    (R, ddls_xml("ZA_DH_RegRoute", "DocHub correspondence route", "A")),
+    (R, ddls_xml("ZA_DH_RegKey", "DocHub correspondence reply", "A")),
+    (R, ddls_xml("ZA_DH_RegNote", "DocHub correspondence close", "A")),
+    (R, ddls_xml("ZA_DH_RegFile", "DocHub correspondence file", "A")),
+    (R, ddls_xml("ZA_DH_RegAttach", "DocHub correspondence attach", "A")),
+    (R, ddls_xml("ZC_DH_RegDoc", "DocHub correspondence files")),
+    (R, dcls_xml("ZC_DH_RegDoc", "DocHub correspondence files access")),
+    (R, ddls_xml("ZC_DH_RegLog", "DocHub correspondence history")),
+    (R, dcls_xml("ZC_DH_RegLog", "DocHub correspondence history access")),
+    (R, ddls_xml("ZC_DH_RegKpi", "DocHub correspondence KPIs", "Q")),
+    (R, clas_xml("ZCL_DH_Q_REG", "DocHub correspondence KPI query")),
+]
+
+# ---------------------------------------------------------------- Servis ZUI_DH_REG (bağlama ZUI_DH_REG_O4: docs/kurulum.md)
+REG_EXPOSE = [
+    ("ZC_DH_Registry", "Registry"), ("ZC_DH_RegDoc", "RegDoc"), ("ZC_DH_RegLog", "RegLog"),
+    ("ZC_DH_RegKpi", "RegKpi"), ("ZI_DH_WfUserVH", "UserName"),
+]
+OBJECTS += [
+    (R, ("zui_dh_reg.srvd.xml", _wrap("LCL_OBJECT_SRVD", _aff_meta("SRVD", "ZUI_DH_REG", "SRVD/SRV",
+                                                                   "DocHub correspondence service")))),
+    (R, raw("zui_dh_reg.srvd.srvdsrv", "@EndUserText.label: 'DocHub correspondence service'\n"
+            "define service ZUI_DH_REG {\n"
+            + "\n".join(f"  expose {v:<22} as {n};" for v, n in REG_EXPOSE) + "\n}\n")),
 ]

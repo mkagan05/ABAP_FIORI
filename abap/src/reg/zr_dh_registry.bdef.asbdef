@@ -1,0 +1,57 @@
+managed implementation in class zbp_r_dh_registry unique;
+strict ( 2 );
+
+// Evrak (plan M5). Taslak serbestçe yazılır (yalnız D iken); geçişler eylemlerle. Eylemler kuralları
+// ZCL_DH_REG=>check_* ile etkileşimde denetler; numara, klasör, günlük ve bildirim ek kayıtta apply_* ile.
+define behavior for ZR_DH_Registry alias Registry
+persistent table zdh_reg
+with additional save
+lock master
+authorization master ( global, instance )
+{
+  create;
+  update ( features : instance );
+  delete ( features : instance );
+
+  field ( numbering : managed, readonly ) RegId;
+  field ( readonly ) RegNo, RegDate, DueDate, Status, IsOverdue, StatusShown, OverdueDays, FolderId,
+                     CreatedBy, CreatedAt, ChangedBy, ChangedAt;
+  field ( readonly : update ) Dir;
+  field ( mandatory : create ) Dir;
+
+  determination setDefaults on modify { create; }
+  validation validateEntry on save { create; update; }
+
+  action ( features : instance ) register result [1] $self;
+  action ( features : instance ) route parameter ZA_DH_RegRoute result [1] $self;
+  action ( features : instance ) reply result [1] ZA_DH_RegKey;
+  action ( features : instance ) send result [1] $self;
+  action ( features : instance ) close parameter ZA_DH_RegNote result [1] $self;
+  action fileToCabinet parameter ZA_DH_RegFile result [1] $self;
+  action attach parameter ZA_DH_RegAttach result [1] $self;
+
+  mapping for zdh_reg
+    {
+      RegId     = reg_id;
+      RegNo     = reg_no;
+      Dir       = dir;
+      RegDate   = reg_date;
+      Party     = party;
+      ExtNo     = ext_no;
+      Subject   = subject;
+      Rtype     = rtype;
+      Channel   = channel;
+      OrgId     = org_id;
+      Resp      = resp;
+      DueRule   = due_rule;
+      DueDate   = due_date;
+      Status    = status;
+      ConfLevel = conf_level;
+      RefId     = ref_id;
+      FolderId  = folder_id;
+      CreatedBy = created_by;
+      CreatedAt = created_at;
+      ChangedBy = changed_by;
+      ChangedAt = changed_at;
+    }
+}
