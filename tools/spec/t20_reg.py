@@ -1,7 +1,7 @@
 """M5: gelen-giden evrak (paket ZDOCHUB_REG). Plan: docs/superpowers/plans/2026-12-09-m5-evrak.md."""
 import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-from abapgit_gen import tabl, doma, dtel, _wrap, _el  # noqa: E402
+from abapgit_gen import tabl, doma, dtel, _wrap, _el, clas_xml, intf_xml  # noqa: E402
 
 R = "reg"
 OBJECTS = [
@@ -51,4 +51,9 @@ OBJECTS = [
     (R, tabl("ZDH_NUM", "DocHub number counter", [
         ("CLIENT", "MANDT", True), ("OBJECT", "CHAR(10)", True), ("YEAR", "NUMC(4)", True),
         ("LAST", "INT4", False)])),
+    # ---------------------------------------------------------------- Kurallar (Task 2)
+    (R, intf_xml("ZIF_DH_CALENDAR", "DocHub working-day calendar")),
+    (R, clas_xml("ZCL_DH_CALENDAR", "DocHub working-day calendar")),
+    (R, clas_xml("ZCL_DH_NUMBER", "DocHub number assignment", tests=True)),
+    (R, clas_xml("ZCL_DH_REG", "DocHub correspondence rules", tests=True)),
 ]
