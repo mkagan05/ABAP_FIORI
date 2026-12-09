@@ -1,0 +1,294 @@
+"! Dış paylaşım bağlantısı yönlendirmesi (plan M3 Task 7). route saf yöntemdir: HTTP kabuğu yalnız
+"! isteği okur, yanıtı yazar, içeriği getirir ve e-postayı gönderir. Saat ve çerez durumla verilir.
+CLASS ltcl_share_http DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
+  PRIVATE SECTION.
+    CONSTANTS: c_org  TYPE zdh_uuid VALUE '000000000000000000000000000000A1',
+               c_pub  TYPE zdh_uuid VALUE '000000000000000000000000000000D0',
+               c_now  TYPE timestampl VALUE '20261209100000',
+               c_week TYPE timestampl VALUE '20261216100000',
+               c_late TYPE timestampl VALUE '20261216100001',
+               c_base TYPE string VALUE `https://dochub.example.uz/sap/bc/zdh_share`.
+    CLASS-DATA go_env TYPE REF TO if_osql_test_environment.
+    CLASS-METHODS class_setup.
+    CLASS-METHODS class_teardown.
+    METHODS setup.
+    METHODS teardown.
+    "! Paylaşım oluşturur; düz jetonu döner.
+    METHODS make
+      IMPORTING iv_kind      TYPE zdh_share_kind DEFAULT 'L'
+                iv_to        TYPE string OPTIONAL
+                iv_password  TYPE string OPTIONAL
+                iv_otp       TYPE abap_bool DEFAULT abap_false
+                iv_perm      TYPE zdh_share_perm DEFAULT 'V'
+                iv_watermark TYPE abap_bool DEFAULT abap_true
+      RETURNING VALUE(rv)    TYPE string.
+    METHODS call
+      IMPORTING iv_method TYPE string DEFAULT `GET`
+                iv_path   TYPE string
+                it_form   TYPE tihttpnvp OPTIONAL
+                iv_pass   TYPE string OPTIONAL
+                iv_lang   TYPE string DEFAULT `en-US,en;q=0.8`
+                iv_now    TYPE timestampl DEFAULT c_now
+      RETURNING VALUE(rs) TYPE zcl_dh_share_http=>ty_response.
+    METHODS opens
+      IMPORTING iv_result TYPE char1
+      RETURNING VALUE(rv) TYPE i.
+    METHODS header
+      IMPORTING is_resp   TYPE zcl_dh_share_http=>ty_response
+                iv_name   TYPE string
+      RETURNING VALUE(rv) TYPE string.
+    METHODS unknown_token_404_page FOR TESTING.
+    METHODS expired_shows_expired_page FOR TESTING.
+    METHODS password_form_then_viewer FOR TESTING.
+    METHODS otp_flow_recipient_only FOR TESTING.
+    METHODS content_without_pass_403 FOR TESTING.
+    METHODS download_blocked_watermark FOR TESTING.
+    METHODS download_allowed_plain FOR TESTING.
+    METHODS security_headers_present FOR TESTING.
+    METHODS language_from_header FOR TESTING.
+    METHODS open_link_logs_once FOR TESTING.
+ENDCLASS.
+
+CLASS ltcl_share_http IMPLEMENTATION.
+  METHOD class_setup.
+    go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #(
+      ( 'ZDH_SHARE' ) ( 'ZDH_SHARE_OPEN' ) ( 'ZDH_SHARE_OTP' ) ( 'ZDH_SHARE_PASS' ) ( 'ZDH_DOC_GRANT' )
+      ( 'ZDH_NOTIF' ) ( 'ZDH_DOC' ) ( 'ZDH_DOC_VER' ) ( 'ZDH_CONFIG' ) ( 'ZDH_ORG' ) ( 'ZI_DH_USERSCOPE' )
+      ( 'ZDH_AUDIT' ) ) ).
+  ENDMETHOD.
+
+  METHOD class_teardown.
+    go_env->destroy( ).
+  ENDMETHOD.
+
+  METHOD setup.
+    DATA lt_doc TYPE STANDARD TABLE OF zdh_doc WITH EMPTY KEY.
+    DATA lt_ver TYPE STANDARD TABLE OF zdh_doc_ver WITH EMPTY KEY.
+    DATA lt_org TYPE STANDARD TABLE OF zdh_org WITH EMPTY KEY.
+    DATA lt_scope TYPE STANDARD TABLE OF zi_dh_userscope WITH EMPTY KEY.
+    DATA lt_cfg TYPE STANDARD TABLE OF zdh_config WITH EMPTY KEY.
+    go_env->clear_doubles( ).
+    lt_doc = VALUE #( ( doc_id = c_pub org_id = c_org title = 'Yıllık rapor <2026>' doctype = 'ZFI_INV'
+                        status = 'A' conf_level = '0' cur_ver = 1 ) ).
+    lt_ver = VALUE #( ( doc_id = c_pub ver_no = 1 file_name = 'rapor.pdf' ) ).
+    lt_org = VALUE #( ( org_id = c_org kind = 'U' code = 'U1' manager = 'MGR' ) ).
+    lt_scope = VALUE #( uname = 'ALICE' orgid = c_org doctype = '*' conflevel = '4'
+                        ( action = 'RD' ) ( action = 'SH' ) ).
+    lt_cfg = VALUE #( ( conf_key = 'SHARE_BASE_URL' conf_value = c_base )
+                      ( conf_key = 'SHARE_DOMAINS' conf_value = '*.uz' ) ).
+    go_env->insert_test_data( lt_doc ).
+    go_env->insert_test_data( lt_ver ).
+    go_env->insert_test_data( lt_org ).
+    go_env->insert_test_data( lt_scope ).
+    go_env->insert_test_data( lt_cfg ).
+    zcl_dh_auth=>set_admin_double( abap_false ).
+  ENDMETHOD.
+
+  METHOD teardown.
+    zcl_dh_auth=>clear_admin_double( ).
+  ENDMETHOD.
+
+  METHOD make.
+    TRY.
+        DATA(lt) = zcl_dh_share=>prepare(
+          is_req  = VALUE #( doc_id     = c_pub
+                             kind       = iv_kind
+                             recipients = COND #( WHEN iv_to IS NOT INITIAL THEN VALUE #( ( iv_to ) ) )
+                             perm       = iv_perm
+                             expires_at = c_week
+                             password   = iv_password
+                             max_views  = 10
+                             watermark  = iv_watermark
+                             otp_req    = iv_otp )
+          iv_user = 'ALICE'
+          iv_now  = c_now ).
+      CATCH zcx_dh INTO DATA(lx).
+        cl_abap_unit_assert=>fail( lx->get_text( ) ).
+    ENDTRY.
+    zcl_dh_share=>persist( lt ).
+    LOOP AT lt INTO DATA(ls).
+      rv = ls-token.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD call.
+    rs = zcl_dh_share_http=>route( iv_method = iv_method
+                                   iv_path   = iv_path
+                                   is_state  = VALUE #( form        = it_form
+                                                        pass        = iv_pass
+                                                        accept_lang = iv_lang
+                                                        ip          = `203.0.113.7`
+                                                        now         = iv_now ) ).
+  ENDMETHOD.
+
+  METHOD opens.
+    SELECT COUNT(*) FROM zdh_share_open WHERE result = @iv_result INTO @rv.
+  ENDMETHOD.
+
+  METHOD header.
+    rv = VALUE #( is_resp-headers[ name = iv_name ]-value OPTIONAL ).
+  ENDMETHOD.
+
+  METHOD unknown_token_404_page.
+    DATA(ls) = call( `/bilinmeyen-jeton` ).
+    cl_abap_unit_assert=>assert_equals( act = ls-code exp = 404 ).
+    cl_abap_unit_assert=>assert_equals( act = ls-page exp = zcl_dh_share_http=>gc_page-notfound ).
+    " Paylaşımsız açılış günlüğe yazılmaz; yalnız denetim sayacı.
+    cl_abap_unit_assert=>assert_equals( act = opens( 'B' ) exp = 0 ).
+    SELECT COUNT(*) FROM zdh_audit WHERE action = 'NOTFOUND' INTO @DATA(lv_audit).
+    cl_abap_unit_assert=>assert_equals( act = lv_audit exp = 1 ).
+    cl_abap_unit_assert=>assert_equals( act = call( `/` )-code exp = 404 ).
+  ENDMETHOD.
+
+  METHOD expired_shows_expired_page.
+    DATA(lv_token) = make( ).
+    DATA(ls) = call( iv_path = |/{ lv_token }| iv_now = c_late ).
+    cl_abap_unit_assert=>assert_equals( act = ls-code exp = 410 ).
+    cl_abap_unit_assert=>assert_equals( act = ls-page exp = zcl_dh_share_http=>gc_page-blocked ).
+    cl_abap_unit_assert=>assert_equals( act = ls-reason exp = 'EXPIRED' ).
+    SELECT SINGLE reason FROM zdh_share_open WHERE result = 'B' INTO @DATA(lv_reason).
+    cl_abap_unit_assert=>assert_equals( act = lv_reason exp = 'EXPIRED' ).
+    cl_abap_unit_assert=>assert_char_cp( act = ls-body exp = '*expired*' ).
+  ENDMETHOD.
+
+  METHOD password_form_then_viewer.
+    DATA(lv_token) = make( iv_password = `Gizli-Parola-1` ).
+    DATA(ls) = call( |/{ lv_token }| ).
+    cl_abap_unit_assert=>assert_equals( act = ls-page exp = zcl_dh_share_http=>gc_page-password ).
+    cl_abap_unit_assert=>assert_initial( ls-set_pass ).
+    cl_abap_unit_assert=>assert_char_cp( act = ls-body exp = |*action="{ lv_token }/password"*| ).
+
+    ls = call( iv_method = `POST` iv_path = |/{ lv_token }/password|
+               it_form = VALUE #( ( name = `password` value = `yanlis` ) ) ).
+    cl_abap_unit_assert=>assert_equals( act = ls-code exp = 401 ).
+    cl_abap_unit_assert=>assert_equals( act = ls-page exp = zcl_dh_share_http=>gc_page-password ).
+    cl_abap_unit_assert=>assert_equals( act = opens( 'B' ) exp = 1 ).
+
+    ls = call( iv_method = `POST` iv_path = |/{ lv_token }/password|
+               it_form = VALUE #( ( name = `password` value = `Gizli-Parola-1` ) ) ).
+    cl_abap_unit_assert=>assert_equals( act = ls-code exp = 200 ).
+    cl_abap_unit_assert=>assert_equals( act = ls-page exp = zcl_dh_share_http=>gc_page-viewer ).
+    cl_abap_unit_assert=>assert_not_initial( ls-set_pass ).
+    cl_abap_unit_assert=>assert_equals( act = opens( 'O' ) exp = 1 ).
+    " Başlık kaçışlı yazılır.
+    cl_abap_unit_assert=>assert_char_cp( act = ls-body exp = '*Yıllık rapor &lt;2026&gt;*' ).
+
+    " Geçişle yeniden açılış: form yok, yeni açılış sayılmaz.
+    DATA(ls_again) = call( iv_path = |/{ lv_token }| iv_pass = ls-set_pass ).
+    cl_abap_unit_assert=>assert_equals( act = ls_again-page exp = zcl_dh_share_http=>gc_page-viewer ).
+    cl_abap_unit_assert=>assert_equals( act = opens( 'O' ) exp = 1 ).
+  ENDMETHOD.
+
+  METHOD otp_flow_recipient_only.
+    DATA(lv_token) = make( iv_kind = 'E' iv_to = `legal@navoimetall.uz` iv_otp = abap_true ).
+    DATA(ls) = call( |/{ lv_token }| ).
+    cl_abap_unit_assert=>assert_equals( act = ls-page exp = zcl_dh_share_http=>gc_page-otp ).
+
+    " Başka adres: aynı sayfa (adres sızdırılmaz), ama kod gitmez.
+    ls = call( iv_method = `POST` iv_path = |/{ lv_token }/otp|
+               it_form = VALUE #( ( name = `email` value = `someone@navoimetall.uz` ) ) ).
+    cl_abap_unit_assert=>assert_equals( act = ls-page exp = zcl_dh_share_http=>gc_page-otp_sent ).
+    cl_abap_unit_assert=>assert_initial( ls-mail_to ).
+
+    ls = call( iv_method = `POST` iv_path = |/{ lv_token }/otp|
+               it_form = VALUE #( ( name = `email` value = `legal@navoimetall.uz` ) ) ).
+    cl_abap_unit_assert=>assert_equals( act = ls-mail_to exp = `legal@navoimetall.uz` ).
+    cl_abap_unit_assert=>assert_char_cp( act = ls-mail-body exp = |*{ ls-otp_code }*| ).
+    DATA(lv_code) = ls-otp_code.
+
+    ls = call( iv_method = `POST` iv_path = |/{ lv_token }/verify|
+               it_form = VALUE #( ( name = `code` value = `000000` ) ) ).
+    cl_abap_unit_assert=>assert_equals( act = ls-code exp = 401 ).
+    cl_abap_unit_assert=>assert_initial( ls-set_pass ).
+
+    ls = call( iv_method = `POST` iv_path = |/{ lv_token }/verify|
+               it_form = VALUE #( ( name = `code` value = CONV #( lv_code ) ) ) ).
+    cl_abap_unit_assert=>assert_equals( act = ls-page exp = zcl_dh_share_http=>gc_page-viewer ).
+    cl_abap_unit_assert=>assert_not_initial( ls-set_pass ).
+  ENDMETHOD.
+
+  METHOD content_without_pass_403.
+    DATA(lv_token) = make( ).
+    DATA(ls) = call( |/{ lv_token }/content| ).
+    cl_abap_unit_assert=>assert_equals( act = ls-code exp = 403 ).
+    cl_abap_unit_assert=>assert_equals( act = opens( 'B' ) exp = 1 ).
+    DATA(lv_pass) = call( |/{ lv_token }| )-set_pass.
+    ls = call( iv_path = |/{ lv_token }/content| iv_pass = lv_pass ).
+    cl_abap_unit_assert=>assert_equals( act = ls-code exp = 200 ).
+    cl_abap_unit_assert=>assert_equals( act = ls-page exp = zcl_dh_share_http=>gc_page-content ).
+    cl_abap_unit_assert=>assert_equals( act = ls-share-target_id exp = c_pub ).
+  ENDMETHOD.
+
+  METHOD download_blocked_watermark.
+    DATA(lv_token) = make( iv_perm = 'D' iv_watermark = abap_true ).
+    DATA(lv_pass) = call( |/{ lv_token }| )-set_pass.
+    DATA(ls) = call( iv_path = |/{ lv_token }/download| iv_pass = lv_pass ).
+    cl_abap_unit_assert=>assert_equals( act = ls-code exp = 403 ).
+    SELECT SINGLE reason FROM zdh_share_open WHERE result = 'B' INTO @DATA(lv_reason).
+    cl_abap_unit_assert=>assert_equals( act = lv_reason exp = 'NODOWN' ).
+  ENDMETHOD.
+
+  METHOD download_allowed_plain.
+    DATA(lv_token) = make( iv_perm = 'D' iv_watermark = abap_false ).
+    DATA(ls_view) = call( |/{ lv_token }| ).
+    cl_abap_unit_assert=>assert_char_cp( act = ls_view-body exp = |*href="{ lv_token }/download"*| ).
+    DATA(ls) = call( iv_path = |/{ lv_token }/download| iv_pass = ls_view-set_pass ).
+    cl_abap_unit_assert=>assert_equals( act = ls-code exp = 200 ).
+    cl_abap_unit_assert=>assert_equals( act = ls-page exp = zcl_dh_share_http=>gc_page-download ).
+  ENDMETHOD.
+
+  METHOD security_headers_present.
+    DATA(lv_token) = make( ).
+    LOOP AT VALUE string_table( ( `/nope` ) ( |/{ lv_token }| ) ( |/{ lv_token }/content| ) ) INTO DATA(lv_path).
+      DATA(ls) = call( lv_path ).
+      cl_abap_unit_assert=>assert_equals( act = header( is_resp = ls iv_name = `Cache-Control` ) exp = `no-store` ).
+      cl_abap_unit_assert=>assert_equals( act = header( is_resp = ls iv_name = `X-Frame-Options` ) exp = `DENY` ).
+      cl_abap_unit_assert=>assert_char_cp( act = header( is_resp = ls iv_name = `Content-Security-Policy` )
+                                           exp = `default-src 'self'*frame-ancestors 'none'*` ).
+      cl_abap_unit_assert=>assert_equals( act = header( is_resp = ls iv_name = `X-Content-Type-Options` )
+                                          exp = `nosniff` ).
+    ENDLOOP.
+    " Görüntüleyici sayfası içeriği kendi kökeninden gömer; içerik yanıtı yalnız aynı kökende çerçevelenir.
+    DATA(lv_pass) = call( |/{ lv_token }| )-set_pass.
+    ls = call( iv_path = |/{ lv_token }/content| iv_pass = lv_pass ).
+    cl_abap_unit_assert=>assert_equals( act = header( is_resp = ls iv_name = `X-Frame-Options` ) exp = `SAMEORIGIN` ).
+    cl_abap_unit_assert=>assert_char_cp( act = header( is_resp = ls iv_name = `Content-Security-Policy` )
+                                         exp = `*frame-ancestors 'self'*` ).
+  ENDMETHOD.
+
+  METHOD language_from_header.
+    DATA(ls) = call( iv_path = `/nope` iv_lang = `ru-RU,ru;q=0.9,en;q=0.5` ).
+    cl_abap_unit_assert=>assert_equals( act = ls-lang exp = 'ru' ).
+    cl_abap_unit_assert=>assert_char_cp( act = ls-body exp = '*lang="ru"*' ).
+    cl_abap_unit_assert=>assert_equals( act = call( iv_path = `/nope` iv_lang = `uz-Latn-UZ` )-lang exp = 'uz' ).
+    cl_abap_unit_assert=>assert_equals( act = call( iv_path = `/nope` iv_lang = `de-DE,tr;q=0.7` )-lang exp = 'tr' ).
+    cl_abap_unit_assert=>assert_equals( act = call( iv_path = `/nope` iv_lang = `fr` )-lang exp = 'en' ).
+  ENDMETHOD.
+
+  METHOD open_link_logs_once.
+    DATA(lv_token) = make( ).
+    DATA(ls) = call( |/{ lv_token }| ).
+    cl_abap_unit_assert=>assert_equals( act = ls-page exp = zcl_dh_share_http=>gc_page-viewer ).
+    cl_abap_unit_assert=>assert_not_initial( ls-set_pass ).
+    cl_abap_unit_assert=>assert_char_cp( act = ls-body exp = '*watermark*' ).
+    cl_abap_unit_assert=>assert_equals( act = opens( 'O' ) exp = 1 ).
+    SELECT SINGLE views FROM zdh_share INTO @DATA(lv_views).
+    cl_abap_unit_assert=>assert_equals( act = lv_views exp = 1 ).
+  ENDMETHOD.
+ENDCLASS.
+
+CLASS ltcl_cookie DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
+  PRIVATE SECTION.
+    METHODS cookie_parsed FOR TESTING.
+ENDCLASS.
+
+CLASS ltcl_cookie IMPLEMENTATION.
+  METHOD cookie_parsed.
+    cl_abap_unit_assert=>assert_equals(
+      act = zcl_dh_share_http=>cookie( iv_header = `sap-usercontext=x; ZDH_SHARE_PASS=ab-c_9; other=1`
+                                       iv_name   = `ZDH_SHARE_PASS` )
+      exp = `ab-c_9` ).
+    cl_abap_unit_assert=>assert_initial(
+      zcl_dh_share_http=>cookie( iv_header = `XZDH_SHARE_PASS=1` iv_name = `ZDH_SHARE_PASS` ) ).
+  ENDMETHOD.
+ENDCLASS.

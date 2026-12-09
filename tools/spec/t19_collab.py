@@ -84,7 +84,8 @@ from abapgit_gen import clas_xml, ddls_xml  # noqa: E402
 OBJECTS += [(K, clas_xml("ZCL_DH_CHECKOUT", "DocHub document check-out rules", tests=True))]
 OBJECTS += [(K, clas_xml("ZCL_DH_PBKDF2", "DocHub PBKDF2-HMAC-SHA256", tests=True)),
             (K, clas_xml("ZCL_DH_NOTIF", "DocHub in-app notifications", tests=True)),
-            (K, clas_xml("ZCL_DH_SHARE", "DocHub sharing rules and access", tests=True))]
+            (K, clas_xml("ZCL_DH_SHARE", "DocHub sharing rules and access", tests=True)),
+            (K, clas_xml("ZCL_DH_SHARE_HTTP", "DocHub external share link (ICF)", tests=True))]
 OBJECTS += [(K, clas_xml("ZCL_DH_DOC_TRACK", "DocHub document tracking timeline", tests=True)),
             (K, clas_xml("ZCL_DH_DOC_ACCESS", "DocHub who can access and related documents", tests=True))]
 OBJECTS += [(K, ddls_xml("ZC_DH_DocTrack", "DocHub document tracking event", "Q")),

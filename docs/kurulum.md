@@ -471,3 +471,22 @@ UI dağıtımını (6. adım) yeniden yapın: `zdh.main` (Görevlerim, Akış iz
 4. Başlatması `M` olan türde belge sayfasında **Akış başlat** → “Akış başlatıldı”; ikinci kez basınca `ZDH/089` (belgenin açık akışı var).
 5. Bir görevin son tarihini geçirin (test sisteminde SLA'yı 1 saat yapın) → `ZDH_WF_JOB`'ı `P_TEST` işaretli çalıştırın: görev listede görünür.
 6. Gösterge paneli: “Bekleyen onay” ve “SLA uyumu” kutucukları, “Akış durumu” grafiği ve “Bekleyen işlerim” kartı dolu. Raporlar → “Akış performansı (SLA)” tablo ve grafikle açılır.
+
+## 12. Paylaşım ve iş birliği (M3)
+
+> Bu bölüm M3 bitince tamamlanır (servis bağlaması, yapılandırma anahtarları, kontrol listesi).
+
+### 12.1 Dış bağlantı servisi (SICF)
+
+Dış alıcılar SAP'ye kullanıcıyla girmez; bağlantı `/sap/bc/zdh_share/<jeton>` adresinde açılır.
+
+1. SICF → `default_host/sap/bc` altında yeni alt düğüm **`zdh_share`** (bağımsız hizmet).
+2. **Handler List**: `ZCL_DH_SHARE_HTTP`.
+3. **Logon Data**: "Required with Logon Data" (anonim). Bu düğüm için ayrı bir **sistem kullanıcısı** (ör. `ZDH_SHARE_SRV`, tür *System*) açın. Kullanıcının parolasını yalnız SICF ekranında girin; depoya, belgelere ya da sohbete yazılmaz.
+   - Kullanıcıya yalnız ZDH_SHARE*, ZDH_DOC, ZDH_DOC_VER, ZDH_CONFIG, ZDH_NOTIF, ZDH_AUDIT okuma/yazma ve içerik deposuna (OAC0) okuma için gereken yetkiler verilir; DocHub uygulama rolü **verilmez**.
+4. **Security Requirement**: SSL (yalnız HTTPS). Çerez `Secure` işaretlidir; HTTP'de geçiş çalışmaz.
+5. Düğümü etkinleştirin. Dışarıdan erişim için Web Dispatcher/ters vekilde yalnız `/sap/bc/zdh_share/` yolunu açın.
+6. `ZDH_CONFIG` → `SHARE_BASE_URL` = dışarıdan görünen tam adres, ör. `https://dochub.ornek.uz/sap/bc/zdh_share`. Boşsa bağlantı ve e-posta paylaşımı kapalıdır (101).
+7. Tek kullanımlık kod e-postası SAPconnect ile gider (bkz. 10.5).
+
+Kontrol: tarayıcıda `https://<adres>/sap/bc/zdh_share/deneme` → "Link not found" sayfası (404) ve yanıt başlıklarında `Cache-Control: no-store`, `X-Frame-Options: DENY`.
