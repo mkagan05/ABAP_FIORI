@@ -29,6 +29,10 @@ CLASS ltd_fetch IMPLEMENTATION.
   METHOD zif_dh_oo_fetch~command.
     rv = `{"error":0}`.
   ENDMETHOD.
+
+  METHOD zif_dh_oo_fetch~convert.
+    rv = `{"error":-1}`.
+  ENDMETHOD.
 ENDCLASS.
 
 CLASS ltd_storage DEFINITION FINAL FOR TESTING.
@@ -101,6 +105,7 @@ CLASS ltcl_oo DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
     METHODS callback_save_releases_lock FOR TESTING RAISING zcx_dh.
     METHODS callback_forcesave_keeps_lock FOR TESTING RAISING zcx_dh.
     METHODS callback_nochange_closes FOR TESTING RAISING zcx_dh.
+    METHODS callback_convert_key_rejected FOR TESTING RAISING zcx_dh.
     METHODS callback_error_audited FOR TESTING RAISING zcx_dh.
     METHODS callback_bad_sig_rejected FOR TESTING RAISING zcx_dh.
     METHODS callback_alg_none_rejected FOR TESTING RAISING zcx_dh.
@@ -343,6 +348,17 @@ CLASS ltcl_oo IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = versions( ) exp = 1 ).
     cl_abap_unit_assert=>assert_initial( holder( ) ).
     cl_abap_unit_assert=>assert_equals( act = session_status( lv_key ) exp = 'C' ).
+    cl_abap_unit_assert=>assert_initial( mo_fetch->mt_urls ).
+  ENDMETHOD.
+
+  METHOD callback_convert_key_rejected.
+    " Nihai sürüm dönüştürmesinin oturumu (C) geri çağırmayla sürüm yazdıramaz.
+    DATA lt_sess TYPE STANDARD TABLE OF zdh_oo_sess WITH EMPTY KEY.
+    lt_sess = VALUE #( ( sess_id = '000000000000000000000000000000E9' doc_id = c_docx ver_no = 1 doc_key = 'conv-key'
+                         uname = sy-uname mode = 'C' status = 'O' expires_at = '20261209100000' ) ).
+    go_env->insert_test_data( lt_sess ).
+    cl_abap_unit_assert=>assert_equals( act = callback( iv_key = `conv-key` iv_status = 2 ) exp = `{"error":1}` ).
+    cl_abap_unit_assert=>assert_equals( act = versions( ) exp = 1 ).
     cl_abap_unit_assert=>assert_initial( mo_fetch->mt_urls ).
   ENDMETHOD.
 

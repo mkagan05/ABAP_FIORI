@@ -30,7 +30,7 @@ sap.ui.define([], function () {
 			});
 			var name = function (sId) { return mStep[sId] ? mStep[sId].name : mLogName[sId] || sId; };
 			var aLogs = (aLog || []).slice().sort(function (a, b) { return a.LogNo - b.LogNo; });
-			var aOut = [], sWaiting = "";
+			var aOut = [], sWaiting = "", sFinalWait = "";
 			aLogs.forEach(function (l) {
 				var oAt = new Date(ms(l.At));
 				switch (l.Event) {
@@ -64,6 +64,14 @@ sap.ui.define([], function () {
 					case "END":
 						aOut.push({ title: oFmt.text("tkEnded_" + (l.Detail || "C")), text: "", state: l.Detail === "C" ? "done" : "bad" });
 						break;
+					case "WAIT":
+						// Nihai adım ZDH_FINAL_JOB'u bekler: açık görev yok, örnek sürüyor.
+						sFinalWait = l.StepId;
+						break;
+					case "RESUME":
+						sFinalWait = "";
+						aOut.push({ title: name(l.StepId), text: oFmt.text("tkFinalDone"), state: "done" });
+						break;
 					case "ASSIGN":
 						if (l.StepId === sCurrent) {
 							sWaiting = l.UserName;
@@ -73,6 +81,10 @@ sap.ui.define([], function () {
 						break;
 				}
 			});
+			if (!sCurrent && sFinalWait) {
+				aOut.push({ title: name(sFinalWait), text: oFmt.text("tkFinalWait"), state: "current" });
+				return aOut;
+			}
 			if (!sCurrent) {
 				return aOut;
 			}

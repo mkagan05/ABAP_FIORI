@@ -103,7 +103,7 @@ CLASS zcl_dh_version IMPLEMENTATION.
 
   METHOD is_editing.
     SELECT SINGLE @abap_true FROM zdh_oo_sess
-      WHERE doc_id = @iv_doc AND status = 'O' AND expires_at > @iv_now INTO @rv.
+      WHERE doc_id = @iv_doc AND status = 'O' AND mode <> 'C' AND expires_at > @iv_now INTO @rv.
   ENDMETHOD.
 
   METHOD write.

@@ -79,6 +79,11 @@ CLASS zcl_dh_wf_engine DEFINITION PUBLIC FINAL CREATE PRIVATE.
       IMPORTING iv_now          TYPE timestampl OPTIONAL
       RETURNING VALUE(rv_count) TYPE i.
     "! Kişi görevin atananı ya da atananın bugünkü vekili mi?
+    "! Nihai adımda bekleyen örneği sürdürür (ZDH_FINAL_JOB nihai sürümü yazdıktan sonra; plan M4
+    "! Ruling 10). Bekleyen istek yoksa ya da örnek sürmüyorsa 073.
+    CLASS-METHODS resume
+      IMPORTING iv_inst TYPE zdh_uuid
+      RAISING   zcx_dh.
     CLASS-METHODS can_decide
       IMPORTING is_task      TYPE zdh_wf_task
                 iv_user      TYPE syuname
@@ -132,7 +137,15 @@ CLASS zcl_dh_wf_engine DEFINITION PUBLIC FINAL CREATE PRIVATE.
     METHODS finish IMPORTING iv_status TYPE zdh_wf_inst_status.
     METHODS fail
       IMPORTING iv_msgno TYPE symsgno
-                iv_step  TYPE zdh_wf_step_id.
+                iv_step  TYPE zdh_wf_step_id
+                iv_v1    TYPE string OPTIONAL.
+    "! Güncel sürümdeki kabul bekleyen değişiklik sayısı (DOCX değilse 0; plan M4 Ruling 10).
+    METHODS pending_changes
+      RETURNING VALUE(rv) TYPE i
+      RAISING   zcx_dh.
+    METHODS final_step
+      IMPORTING iv_step TYPE zdh_wf_step_id
+      RAISING   zcx_dh.
     METHODS ctx RETURNING VALUE(rs) TYPE zcl_dh_wf_cond=>ty_ctx.
     METHODS previous_task_step
       IMPORTING iv_current   TYPE zdh_wf_step_id
@@ -234,6 +247,16 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
     ENDIF.
     rs = open_task( iv_task = iv_task iv_user = iv_user ).
     DATA(lv_note) = condense( iv_note ).
+    " Turu tamamla (inceleme görevinin onayı): açık OnlyOffice oturumu kapanmadan olmaz (plan M4 Ruling 10).
+    IF iv_decision = 'A'.
+      SELECT SINGLE inst~doc_id, step~kind FROM zdh_wf_inst AS inst
+        INNER JOIN zdh_wf_step AS step ON step~flow_id = inst~flow_id AND step~ver = inst~ver
+        WHERE inst~inst_id = @rs-inst_id AND step~step_id = @rs-step_id
+        INTO @DATA(ls_at).
+      IF ls_at-kind = 'review' AND zcl_dh_version=>is_editing( iv_doc = ls_at-doc_id iv_now = now( ) ) = abap_true.
+        RAISE EXCEPTION zcx_dh=>create( iv_msgno = '128' ).
+      ENDIF.
+    ENDIF.
     IF iv_decision <> 'A' AND lv_note IS INITIAL.
       RAISE EXCEPTION zcx_dh=>create( iv_msgno = '072' ).
     ENDIF.
@@ -442,6 +465,8 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
         open_tasks( is_step = ls_step iv_actor = iv_actor ).
       WHEN 'start' OR 'gateway'.
         proceed( iv_step = iv_step iv_decision = 'A' iv_actor = iv_actor ).
+      WHEN 'final'.
+        final_step( iv_step ).
       WHEN 'mail'.
         DATA(lo_notify) = notifier( ).
         IF lo_notify IS BOUND.
@@ -450,7 +475,7 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
         log( iv_step = iv_step iv_event = 'SKIP' iv_detail = `mail` ).
         proceed( iv_step = iv_step iv_decision = 'A' iv_actor = iv_actor ).
       WHEN OTHERS.
-        " esign: sağlayıcı bağlanana kadar atlanır; sap, timer, sub, final: M2'de çalışmaz (Ruling 2).
+        " esign: sağlayıcı bağlanana kadar atlanır; sap, timer, sub: çalışmaz (M2 Ruling 2).
         log( iv_step = iv_step iv_event = 'SKIP' iv_detail = CONV #( ls_step-kind ) ).
         proceed( iv_step = iv_step iv_decision = 'A' iv_actor = iv_actor ).
     ENDCASE.
@@ -461,6 +486,10 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
     CHECK ms_inst-status = 'R'.
     DATA(lt_out) = mo_graph->outgoing( iv_step ).
     DATA(ls_ctx) = ctx( ).
+    " Bekleyen değişiklik yalnız bir kenar koşulu soruyorsa hesaplanır (belge içeriği okunur).
+    IF line_exists( lt_out[ c_field = 'PENDING_CHANGES' ] ).
+      ls_ctx-pending_changes = pending_changes( ).
+    ENDIF.
 
     CASE iv_decision.
       WHEN 'B'.
@@ -502,9 +531,14 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
         RETURN.
 
       WHEN OTHERS.
-        " Koşulu sağlayan ilk kenar; yoksa koşulsuz (varsayılan) kenar.
-        LOOP AT lt_out INTO ls_edge WHERE is_return = abap_false AND c_field IS NOT INITIAL.
+        " Koşulu sağlayan ilk kenar; yoksa koşulsuz (varsayılan) kenar. Koşullu iade kenarı (WF02
+        " "Evet: yeni tur") yeni tur açar.
+        LOOP AT lt_out INTO ls_edge WHERE c_field IS NOT INITIAL.
           IF zcl_dh_wf_cond=>eval( is_edge = ls_edge is_ctx = ls_ctx ) = abap_true.
+            IF ls_edge-is_return = abap_true.
+              go_back( iv_target = ls_edge-tgt iv_actor = iv_actor ).
+              RETURN.
+            ENDIF.
             lv_target = ls_edge-tgt.
             EXIT.
           ENDIF.
@@ -608,9 +642,46 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD fail.
-    MESSAGE ID 'ZDH' TYPE 'S' NUMBER iv_msgno WITH iv_step INTO DATA(lv_text).
+    DATA(lv_v1) = COND string( WHEN iv_v1 IS INITIAL THEN CONV string( iv_step ) ELSE iv_v1 ).
+    MESSAGE ID 'ZDH' TYPE 'S' NUMBER iv_msgno WITH lv_v1 INTO DATA(lv_text).
     log( iv_step = iv_step iv_event = 'ERROR' iv_detail = |{ iv_msgno } { lv_text }| ).
     finish( 'X' ).
+  ENDMETHOD.
+
+  METHOD pending_changes.
+    SELECT SINGLE file_name FROM zdh_doc_ver WHERE doc_id = @ms_doc-doc_id AND ver_no = @ms_doc-cur_ver
+      INTO @DATA(lv_file).
+    IF sy-subrc <> 0 OR zcl_dh_version=>file_kind( lv_file ) <> 'DOCX'.
+      RETURN.
+    ENDIF.
+    rv = zcl_dh_docx=>count( zcl_dh_version=>content( iv_doc = ms_doc-doc_id iv_ver = ms_doc-cur_ver ) ).
+  ENDMETHOD.
+
+  METHOD final_step.
+    " Açık değişiklik varken nihai sürüm yazılmaz (132); yoksa ZDH_FINAL_JOB'a istek bırakılır ve
+    " örnek bekler. Aynı örnekte ikinci nihai adım (yeni turdan sonra) eski isteğin yerine geçer.
+    DATA(lv_pending) = pending_changes( ).
+    IF lv_pending > 0.
+      fail( iv_msgno = '132' iv_step = iv_step iv_v1 = |{ lv_pending }| ).
+      RETURN.
+    ENDIF.
+    DATA(ls_req) = VALUE zdh_final_req( inst_id = ms_inst-inst_id
+                                        doc_id  = ms_inst-doc_id
+                                        step_id = iv_step
+                                        req_at  = now( )
+                                        status  = 'W' ).
+    MODIFY zdh_final_req FROM @ls_req.
+    log( iv_step = iv_step iv_event = 'WAIT' iv_detail = `final` ).
+  ENDMETHOD.
+
+  METHOD resume.
+    SELECT SINGLE step_id FROM zdh_final_req WHERE inst_id = @iv_inst AND status = 'W' INTO @DATA(lv_step).
+    IF sy-subrc <> 0.
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '073' ).
+    ENDIF.
+    DATA(lo_engine) = for_inst( iv_inst ).
+    lo_engine->log( iv_step = CONV #( lv_step ) iv_event = 'RESUME' iv_detail = `final` ).
+    lo_engine->proceed( iv_step = CONV #( lv_step ) iv_decision = 'A' iv_actor = sy-uname ).
   ENDMETHOD.
 
   METHOD ctx.

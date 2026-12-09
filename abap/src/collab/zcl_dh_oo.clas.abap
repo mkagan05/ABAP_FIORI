@@ -53,6 +53,18 @@ CLASS zcl_dh_oo DEFINITION PUBLIC FINAL CREATE PUBLIC.
       IMPORTING iv_doc TYPE zdh_uuid
                 iv_now TYPE timestampl
       RAISING   zcx_dh.
+    "! Nihai sürüm için PDF/A (OnlyOffice ConvertService; plan M4 Ruling 10). Document Server dosyayı
+    "! tek kullanımlık jetonla /file'dan indirir (C kipli oturum, 10 dk); çıktı yalnız OO_URL sunucusundan.
+    "! Yetki çağıranda (iş). Hatalar: 126 kurulum yok, 127 anahtar yok, 136 dönüştürme hatası.
+    CLASS-METHODS convert_pdf
+      IMPORTING iv_doc    TYPE zdh_uuid
+                iv_ver    TYPE i
+                iv_now    TYPE timestampl
+      RETURNING VALUE(rv) TYPE xstring
+      RAISING   zcx_dh.
+    "! OO_URL, OO_SAP_URL ve JWT anahtarı tanımlı mı.
+    CLASS-METHODS configured
+      RETURNING VALUE(rv) TYPE abap_bool.
     "! ICF isteğinin Authorization başlığını Document Server anahtarıyla doğrular.
     CLASS-METHODS check_request
       IMPORTING iv_auth TYPE string
@@ -115,7 +127,13 @@ CLASS zcl_dh_oo DEFINITION PUBLIC FINAL CREATE PUBLIC.
            END OF ty_cb,
            BEGIN OF ty_cb_wrap,
              payload TYPE ty_cb,
-           END OF ty_cb_wrap.
+           END OF ty_cb_wrap,
+           BEGIN OF ty_conv,
+             end_convert TYPE abap_bool,
+             file_url    TYPE string,
+             error       TYPE i,
+           END OF ty_conv.
+    CONSTANTS gc_convert_secs TYPE i VALUE 600.
     CLASS-DATA go_secret TYPE REF TO zif_dh_secret.
     CLASS-DATA go_fetch TYPE REF TO zif_dh_oo_fetch.
     CLASS-DATA gv_inline TYPE abap_bool.
@@ -166,6 +184,10 @@ CLASS zcl_dh_oo IMPLEMENTATION.
        OR ( lv_edit = abap_true AND lo_auth->can_doc( iv_doc_id = iv_doc iv_action = 'CH' ) = abap_false ).
       RAISE EXCEPTION zcx_dh=>create( iv_msgno = '040' ).
     ENDIF.
+    " Kilit, dosya türü ve kurulumdan önce: nihai belgede düzenleme hiçbir koşulda açılmaz.
+    IF lv_edit = abap_true AND ls_doc-final_lock = abap_true.
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '129' ).
+    ENDIF.
     SELECT SINGLE file_name FROM zdh_doc_ver WHERE doc_id = @iv_doc AND ver_no = @ls_doc-cur_ver INTO @DATA(lv_file).
     DATA(lv_kind) = zcl_dh_version=>file_kind( lv_file ).
     ls_cfg-document_type = SWITCH #( lv_kind WHEN 'DOCX' THEN `word` WHEN 'XLSX' THEN `cell` WHEN 'PPTX' THEN `slide` ).
@@ -178,14 +200,12 @@ CLASS zcl_dh_oo IMPLEMENTATION.
       RAISE EXCEPTION zcx_dh=>create( iv_msgno = '126' ).
     ENDIF.
     DATA(lv_key) = secret( ).
-    IF lv_edit = abap_true AND ls_doc-final_lock = abap_true.
-      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '129' ).
-    ENDIF.
 
     " Ortak düzenleme: aynı sürümde açık oturum varsa anahtar paylaşılır; teslim alanın
     " oturumu yoksa başkası düzenleyemez (098).
     SELECT SINGLE doc_key FROM zdh_oo_sess
-      WHERE doc_id = @iv_doc AND ver_no = @ls_doc-cur_ver AND status = 'O' AND expires_at > @iv_now
+      WHERE doc_id = @iv_doc AND ver_no = @ls_doc-cur_ver AND status = 'O' AND mode <> 'C'
+        AND expires_at > @iv_now
       INTO @DATA(lv_doc_key).
     IF lv_edit = abap_true.
       IF ls_doc-co_by IS INITIAL.
@@ -303,7 +323,8 @@ CLASS zcl_dh_oo IMPLEMENTATION.
         rv = reject( iv_detail = lx->get_text( ) ).
         RETURN.
     ENDTRY.
-    SELECT * FROM zdh_oo_sess WHERE doc_key = @ls_cb-key INTO TABLE @DATA(lt_sess).
+    " Dönüştürme oturumlarının (C) geri çağırması yoktur; onların anahtarı burada bilinmez sayılır.
+    SELECT * FROM zdh_oo_sess WHERE doc_key = @ls_cb-key AND mode <> 'C' INTO TABLE @DATA(lt_sess).
     IF lt_sess IS INITIAL.
       rv = reject( iv_detail = |key { ls_cb-key }| ).
       RETURN.
@@ -383,7 +404,7 @@ CLASS zcl_dh_oo IMPLEMENTATION.
 
   METHOD force_save.
     SELECT SINGLE doc_key FROM zdh_oo_sess
-      WHERE doc_id = @iv_doc AND status = 'O' AND expires_at > @iv_now INTO @DATA(lv_doc_key).
+      WHERE doc_id = @iv_doc AND status = 'O' AND mode <> 'C' AND expires_at > @iv_now INTO @DATA(lv_doc_key).
     IF sy-subrc <> 0.
       RAISE EXCEPTION zcx_dh=>create( iv_msgno = '133' iv_v1 = `session` ).
     ENDIF.
@@ -396,6 +417,70 @@ CLASS zcl_dh_oo IMPLEMENTATION.
     IF NOT ( lv_answer CS `"error":0` OR lv_answer CS `"error":4` ).
       RAISE EXCEPTION zcx_dh=>create( iv_msgno = '136' iv_v1 = lv_answer ).
     ENDIF.
+  ENDMETHOD.
+
+  METHOD convert_pdf.
+    DATA ls_answer TYPE ty_conv.
+    DATA(lv_oo_url) = config_url( gc_cfg-url ).
+    DATA(lv_sap_url) = config_url( gc_cfg-sap_url ).
+    IF lv_oo_url IS INITIAL OR lv_sap_url IS INITIAL.
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '126' ).
+    ENDIF.
+    DATA(lv_key) = secret( ).
+    SELECT SINGLE file_name FROM zdh_doc_ver WHERE doc_id = @iv_doc AND ver_no = @iv_ver INTO @DATA(lv_file).
+    IF sy-subrc <> 0.
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '133' iv_v1 = |{ iv_ver }| ).
+    ENDIF.
+    DATA(lv_token) = zcl_dh_jwt=>b64url_encode( new_hex( 32 ) ).
+    DATA(ls_open) = VALUE ty_open(
+      session = VALUE #( sess_id    = cl_system_uuid=>create_uuid_x16_static( )
+                         doc_id     = iv_doc
+                         ver_no     = iv_ver
+                         doc_key    = |{ iv_doc }-{ iv_ver }-pdf-{ to_lower( CONV string( new_hex( 5 ) ) ) }|
+                         uname      = sy-uname
+                         mode       = 'C'
+                         token_hash = token_hash( lv_token )
+                         token_used = abap_false
+                         expires_at = cl_abap_tstmp=>add( tstmp = iv_now secs = gc_convert_secs )
+                         status     = 'O'
+                         created_at = iv_now ) ).
+    " Document Server dosyayı bu çağrı sürerken ayrı bir HTTP isteğiyle alır: oturum önceden kaydedilir.
+    persist( is_open = ls_open iv_separate = abap_true ).
+    DATA(lv_body) = |\{"async":false,"filetype":"{ to_lower( zcl_dh_file_rules=>extension( CONV #( lv_file ) ) ) }",| &&
+                    |"key":"{ ls_open-session-doc_key }","outputtype":"pdf","pdf":\{"pdfa":true\},| &&
+                    |"url":"{ lv_sap_url }/file?token={ lv_token }"\}|.
+    DATA(lv_jwt) = zcl_dh_jwt=>sign( iv_payload = lv_body iv_key = lv_key ).
+    TRY.
+        DATA(lv_answer) = fetcher( )->convert(
+          iv_body = |{ substring( val = lv_body len = strlen( lv_body ) - 1 ) },"token":"{ lv_jwt }"\}|
+          iv_auth = |Bearer { lv_jwt }| ).
+        /ui2/cl_json=>deserialize( EXPORTING json        = lv_answer
+                                             pretty_name = /ui2/cl_json=>pretty_mode-camel_case
+                                   CHANGING  data        = ls_answer ).
+        IF ls_answer-end_convert = abap_false OR ls_answer-file_url IS INITIAL.
+          RAISE EXCEPTION zcx_dh=>create( iv_msgno = '136' iv_v1 = |convert { ls_answer-error }| ).
+        ENDIF.
+        IF origin( ls_answer-file_url ) <> origin( lv_oo_url ).
+          RAISE EXCEPTION zcx_dh=>create( iv_msgno = '136' iv_v1 = `origin` ).
+        ENDIF.
+        rv = fetcher( )->get( ls_answer-file_url ).
+        UPDATE zdh_oo_sess SET status = 'C' WHERE sess_id = @ls_open-session-sess_id.
+      CATCH zcx_dh INTO DATA(lx).
+        UPDATE zdh_oo_sess SET status = 'X' WHERE sess_id = @ls_open-session-sess_id.
+        RAISE EXCEPTION lx.
+    ENDTRY.
+  ENDMETHOD.
+
+  METHOD configured.
+    IF config_url( gc_cfg-url ) IS INITIAL OR config_url( gc_cfg-sap_url ) IS INITIAL.
+      RETURN.
+    ENDIF.
+    TRY.
+        secret( ).
+        rv = abap_true.
+      CATCH zcx_dh.
+        rv = abap_false.
+    ENDTRY.
   ENDMETHOD.
 
   METHOD check_request.

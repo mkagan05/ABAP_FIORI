@@ -10,6 +10,7 @@ CLASS zcl_dh_oo_fetch DEFINITION PUBLIC FINAL CREATE PUBLIC.
                 iv_path   TYPE string
                 iv_body   TYPE string OPTIONAL
                 iv_auth   TYPE string OPTIONAL
+                iv_accept TYPE string OPTIONAL
       RETURNING VALUE(rv) TYPE xstring
       RAISING   zcx_dh.
 ENDCLASS.
@@ -26,6 +27,12 @@ CLASS zcl_dh_oo_fetch IMPLEMENTATION.
                                                iv_body = iv_body iv_auth = iv_auth ) ).
   ENDMETHOD.
 
+  METHOD zif_dh_oo_fetch~convert.
+    rv = cl_abap_codepage=>convert_from( call( iv_method = `POST` iv_path = `/ConvertService.ashx`
+                                               iv_body = iv_body iv_auth = iv_auth
+                                               iv_accept = `application/json` ) ).
+  ENDMETHOD.
+
   METHOD call.
     DATA lo_client TYPE REF TO if_http_client.
     DATA lv_code TYPE i.
@@ -40,6 +47,9 @@ CLASS zcl_dh_oo_fetch IMPLEMENTATION.
     IF iv_body IS NOT INITIAL.
       lo_client->request->set_content_type( `application/json` ).
       lo_client->request->set_cdata( iv_body ).
+    ENDIF.
+    IF iv_accept IS NOT INITIAL.
+      lo_client->request->set_header_field( name = `Accept` value = iv_accept ).
     ENDIF.
     IF iv_auth IS NOT INITIAL.
       lo_client->request->set_header_field( name = `Authorization` value = iv_auth ).

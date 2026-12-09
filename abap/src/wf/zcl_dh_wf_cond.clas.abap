@@ -14,6 +14,8 @@ CLASS zcl_dh_wf_cond DEFINITION PUBLIC FINAL CREATE PUBLIC.
              sector_id     TYPE zdh_uuid,
              org_id        TYPE zdh_uuid,
              last_decision TYPE zdh_wf_decision,
+             "! Güncel sürümde kabul bekleyen değişiklik (plan M4 Ruling 10; yalnız sorulursa hesaplanır).
+             pending_changes TYPE i,
              index         TYPE tt_index,
            END OF ty_ctx.
 
@@ -61,6 +63,8 @@ CLASS zcl_dh_wf_cond IMPLEMENTATION.
         lv_high = norm_guid( lv_high ).
       WHEN 'DECISION'.
         lv_value = is_ctx-last_decision.
+      WHEN 'PENDING_CHANGES'.
+        lv_value = |{ is_ctx-pending_changes }|.
       WHEN OTHERS.
         READ TABLE is_ctx-index WITH TABLE KEY fieldname = CONV ty_index-fieldname( lv_field )
           INTO DATA(ls_index).

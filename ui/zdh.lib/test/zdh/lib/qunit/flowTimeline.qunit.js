@@ -19,4 +19,20 @@ sap.ui.define(["zdh/lib/flowTimeline"], function (flowTimeline) {
 		assert.deepEqual(a.map(function (r) { return r.state; }), ["done", "done", "current"]);
 		assert.equal(a[2].text, "tkWaiting(Sergey)");
 	});
+
+	QUnit.test("nihai adım: iş beklenirken güncel, sürünce tamam", function (assert) {
+		var aLog = [
+			{ LogNo: 1, Event: "START", StepId: "s1", StepName: "Taslak", UserName: "Aziza", At: "2026-12-01T10:00:00Z" },
+			{ LogNo: 2, Event: "WAIT", StepId: "s7", StepName: "Nihai sürüm", Detail: "final", At: "2026-12-01T11:00:00Z" }
+		];
+		var a = flowTimeline.build(aLog, null, "", FMT);
+		assert.deepEqual(a.map(function (r) { return r.state; }), ["done", "current"]);
+		assert.equal(a[1].title, "Nihai sürüm");
+		assert.equal(a[1].text, "tkFinalWait");
+		aLog.push({ LogNo: 3, Event: "RESUME", StepId: "s7", StepName: "Nihai sürüm", Detail: "final", At: "2026-12-01T11:05:00Z" },
+			{ LogNo: 4, Event: "END", StepId: "", Detail: "C", At: "2026-12-01T11:05:00Z" });
+		a = flowTimeline.build(aLog, null, "", FMT);
+		assert.deepEqual(a.map(function (r) { return r.state; }), ["done", "done", "done"]);
+		assert.equal(a[1].text, "tkFinalDone");
+	});
 });

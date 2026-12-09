@@ -367,7 +367,9 @@ OBJECTS += [(K, clas_xml("ZCL_DH_MARKUP", "DocHub document markup rules", tests=
             (K, clas_xml("ZCL_DH_OO_FETCH", "DocHub OnlyOffice server calls (SM59)")),
             (K, clas_xml("ZCL_DH_OO", "DocHub OnlyOffice sessions and callback", tests=True)),
             (K, clas_xml("ZCL_DH_OO_HTTP", "DocHub OnlyOffice file and callback (ICF)", tests=True)),
-            (K, prog_xml("ZDH_OO_SECRET", "DocHub OnlyOffice JWT secret entry", [("P_KEY", "Secret key"), ("P_VALUE", "Secret value")]))]
+            (K, prog_xml("ZDH_OO_SECRET", "DocHub OnlyOffice JWT secret entry", [("P_KEY", "Secret key"), ("P_VALUE", "Secret value")])),
+            (K, clas_xml("ZCL_DH_FINAL", "DocHub final version job", tests=True)),
+            (K, prog_xml("ZDH_FINAL_JOB", "DocHub final version job", [("P_TEST", "Test run (no changes)")]))]
 
 for _bo in (COMMENT, TAG, FAVORITE, FOLLOW, DOCREL, MARKUP):
     OBJECTS += build(_bo, tests=True)

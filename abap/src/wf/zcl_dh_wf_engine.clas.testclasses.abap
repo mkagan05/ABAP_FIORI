@@ -97,13 +97,23 @@ CLASS ltcl_engine DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLES
     METHODS manual_type_not_started FOR TESTING RAISING zcx_dh.
     METHODS start_with_unsaved_doc FOR TESTING RAISING zcx_dh.
     METHODS check_decide_validates FOR TESTING RAISING zcx_dh.
+    "! WF02 (prototip "Sözleşme onayı", kısaltılmış): s2 inceleme, s4 PENDING_CHANGES geçidi, s7 nihai.
+    METHODS wf02_json RETURNING VALUE(rv) TYPE string.
+    "! c_d2'nin güncel sürümü: iv_pending > 0 ise o kadar izlenen ekleme taşıyan DOCX.
+    METHODS put_docx IMPORTING iv_pending TYPE i.
+    METHODS gateway_pending_returns FOR TESTING RAISING zcx_dh.
+    METHODS gateway_no_pending_approval FOR TESTING RAISING zcx_dh.
+    METHODS round_while_editing_128 FOR TESTING RAISING zcx_dh.
+    METHODS final_with_pending_fails_132 FOR TESTING RAISING zcx_dh.
+    METHODS final_without_pending_waits FOR TESTING RAISING zcx_dh.
 ENDCLASS.
 
 CLASS ltcl_engine IMPLEMENTATION.
   METHOD class_setup.
     go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #(
       ( 'ZDH_DOC' ) ( 'ZDH_INDEX' ) ( 'ZDH_ORG' ) ( 'ZDH_ORG_FLAT' ) ( 'ZDH_USER_ROLE' ) ( 'ZDH_SUBST' )
-      ( 'ZDH_DTYPE' ) ( 'ZDH_WF' ) ( 'ZDH_WF_STEP' ) ( 'ZDH_WF_EDGE' ) ( 'ZDH_WF_INST' ) ( 'ZDH_WF_TASK' ) ( 'ZDH_WF_LOG' ) ) ).
+      ( 'ZDH_DTYPE' ) ( 'ZDH_WF' ) ( 'ZDH_WF_STEP' ) ( 'ZDH_WF_EDGE' ) ( 'ZDH_WF_INST' ) ( 'ZDH_WF_TASK' ) ( 'ZDH_WF_LOG' )
+      ( 'ZDH_DOC_VER' ) ( 'ZDH_OO_SESS' ) ( 'ZDH_FINAL_REQ' ) ) ).
   ENDMETHOD.
 
   METHOD class_teardown.
@@ -622,5 +632,102 @@ CLASS ltcl_engine IMPLEMENTATION.
     ENDTRY.
     zcl_dh_wf_engine=>check_decide( iv_task = lv_task iv_decision = 'A' iv_user = 'CHECKER' ).
     cl_abap_unit_assert=>assert_equals( act = only_task( lv_inst )-status exp = 'O' msg = 'denetim yazmaz' ).
+  ENDMETHOD.
+
+  METHOD wf02_json.
+    rv = `{"steps":[{"id":"s1","kind":"start","name":"Sözleşme taslağı yüklendi"},` &&
+         `{"id":"s2","kind":"review","name":"Hukuk incelemesi","assign":"user","user":"CHECKER","sla":24,"decisions":"A"},` &&
+         `{"id":"s4","kind":"gateway","name":"Açık değişiklik var mı?"},` &&
+         `{"id":"s5","kind":"task","name":"Hukuk müdürü onayı","assign":"user","user":"MGR2","sla":24,"decisions":"A,R"},` &&
+         `{"id":"s7","kind":"final","name":"Nihai sürüm"},` &&
+         `{"id":"s8","kind":"end","name":"Kabinete dosyalandı"}],` &&
+         `"edges":[{"src":"s1","tgt":"s2"},{"src":"s2","tgt":"s4"},` &&
+         `{"src":"s4","tgt":"s2","label":"Evet: yeni tur","ret":true,"cond":{"field":"PENDING_CHANGES","op":"GT","low":"0"}},` &&
+         `{"src":"s4","tgt":"s5","label":"Hayır"},{"src":"s5","tgt":"s7"},{"src":"s7","tgt":"s8"}]}`.
+  ENDMETHOD.
+
+  METHOD put_docx.
+    DATA lt_ver TYPE STANDARD TABLE OF zdh_doc_ver WITH EMPTY KEY.
+    DATA(lv_body) = `<w:p><w:r><w:t>Taraflar gizliliğe uyar.</w:t></w:r>`.
+    DO iv_pending TIMES.
+      lv_body = lv_body && |<w:ins w:id="{ sy-index }" w:author="Zeynep Koç"><w:r><w:t> ek { sy-index }</w:t></w:r></w:ins>|.
+    ENDDO.
+    lv_body = lv_body && `</w:p>`.
+    DATA(lo_zip) = NEW cl_abap_zip( ).
+    lo_zip->add( name    = `word/document.xml`
+                 content = cl_abap_codepage=>convert_to(
+                   `<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>` &&
+                   lv_body && `</w:body></w:document>` ) ).
+    lt_ver = VALUE #( ( doc_id = c_d2 ver_no = 1 file_name = 'sozlesme.docx' ver_label = 'v0.1' is_interim = abap_true
+                        content = lo_zip->save( ) ) ).
+    go_env->insert_test_data( lt_ver ).
+  ENDMETHOD.
+
+  METHOD gateway_pending_returns.
+    put_flow( iv_flow = 'WF02' iv_ver = 2 iv_json = wf02_json( ) ).
+    put_docx( 1 ).
+    DATA(lv_inst) = zcl_dh_wf_engine=>start( iv_doc = c_d2 iv_flow = 'WF02' iv_user = 'UPLOADER' ).
+    DATA(lv_round) = inst( lv_inst )-round.
+    zcl_dh_wf_engine=>decide( iv_task = only_task( lv_inst )-task_id iv_decision = 'A' iv_user = 'CHECKER' ).
+    DATA(ls_task) = only_task( lv_inst ).
+    cl_abap_unit_assert=>assert_equals( act = ls_task-step_id exp = 's2' msg = 'açık değişiklik: yeni tur' ).
+    cl_abap_unit_assert=>assert_equals( act = inst( lv_inst )-round exp = lv_round + 1 ).
+  ENDMETHOD.
+
+  METHOD gateway_no_pending_approval.
+    put_flow( iv_flow = 'WF02' iv_ver = 2 iv_json = wf02_json( ) ).
+    put_docx( 0 ).
+    DATA(lv_inst) = zcl_dh_wf_engine=>start( iv_doc = c_d2 iv_flow = 'WF02' iv_user = 'UPLOADER' ).
+    DATA(lv_round) = inst( lv_inst )-round.
+    zcl_dh_wf_engine=>decide( iv_task = only_task( lv_inst )-task_id iv_decision = 'A' iv_user = 'CHECKER' ).
+    DATA(ls_task) = only_task( lv_inst ).
+    cl_abap_unit_assert=>assert_equals( act = ls_task-step_id exp = 's5' ).
+    cl_abap_unit_assert=>assert_equals( act = inst( lv_inst )-round exp = lv_round ).
+  ENDMETHOD.
+
+  METHOD round_while_editing_128.
+    DATA lt_sess TYPE STANDARD TABLE OF zdh_oo_sess WITH EMPTY KEY.
+    put_flow( iv_flow = 'WF02' iv_ver = 2 iv_json = wf02_json( ) ).
+    put_docx( 0 ).
+    DATA(lv_inst) = zcl_dh_wf_engine=>start( iv_doc = c_d2 iv_flow = 'WF02' iv_user = 'UPLOADER' ).
+    lt_sess = VALUE #( ( sess_id = '000000000000000000000000000000E1' doc_id = c_d2 ver_no = 1 uname = 'CHECKER'
+                         mode = 'T' status = 'O' expires_at = '20261209100000' ) ).
+    go_env->insert_test_data( lt_sess ).
+    DATA(lv_task) = only_task( lv_inst )-task_id.
+    TRY.
+        zcl_dh_wf_engine=>decide( iv_task = lv_task iv_decision = 'A' iv_user = 'CHECKER' ).
+        cl_abap_unit_assert=>fail( 'açık düzenleyici oturumunda tur tamamlanmamalı' ).
+      CATCH zcx_dh INTO DATA(lx).
+        cl_abap_unit_assert=>assert_equals( act = msgno( lx ) exp = '128' ).
+    ENDTRY.
+    cl_abap_unit_assert=>assert_equals( act = only_task( lv_inst )-task_id exp = lv_task ).
+  ENDMETHOD.
+
+  METHOD final_with_pending_fails_132.
+    put_flow( iv_flow = 'F1' iv_ver = 1 iv_json =
+      `{"steps":[{"id":"a","kind":"start"},{"id":"f","kind":"final"},{"id":"e","kind":"end"}],` &&
+      `"edges":[{"src":"a","tgt":"f"},{"src":"f","tgt":"e"}]}` ).
+    put_docx( 2 ).
+    DATA(lv_inst) = zcl_dh_wf_engine=>start( iv_doc = c_d2 iv_flow = 'F1' iv_user = 'UPLOADER' ).
+    cl_abap_unit_assert=>assert_equals( act = inst( lv_inst )-status exp = 'X' ).
+    SELECT SINGLE detail FROM zdh_wf_log WHERE inst_id = @lv_inst AND event = 'ERROR' INTO @DATA(lv_detail).
+    cl_abap_unit_assert=>assert_char_cp( act = lv_detail exp = '132 *2*' ).
+    SELECT COUNT(*) FROM zdh_final_req WHERE inst_id = @lv_inst INTO @DATA(lv_req).
+    cl_abap_unit_assert=>assert_equals( act = lv_req exp = 0 ).
+  ENDMETHOD.
+
+  METHOD final_without_pending_waits.
+    put_flow( iv_flow = 'F1' iv_ver = 1 iv_json =
+      `{"steps":[{"id":"a","kind":"start"},{"id":"f","kind":"final"},{"id":"e","kind":"end"}],` &&
+      `"edges":[{"src":"a","tgt":"f"},{"src":"f","tgt":"e"}]}` ).
+    put_docx( 0 ).
+    DATA(lv_inst) = zcl_dh_wf_engine=>start( iv_doc = c_d2 iv_flow = 'F1' iv_user = 'UPLOADER' ).
+    cl_abap_unit_assert=>assert_equals( act = inst( lv_inst )-status exp = 'R' msg = 'nihai adım işi bekler' ).
+    SELECT SINGLE * FROM zdh_final_req WHERE inst_id = @lv_inst INTO @DATA(ls_req).
+    cl_abap_unit_assert=>assert_equals( act = ls_req-status exp = 'W' ).
+    cl_abap_unit_assert=>assert_equals( act = ls_req-step_id exp = 'f' ).
+    cl_abap_unit_assert=>assert_equals( act = ls_req-doc_id exp = c_d2 ).
+    zcl_dh_wf_engine=>resume( lv_inst ).
+    cl_abap_unit_assert=>assert_equals( act = inst( lv_inst )-status exp = 'C' ).
   ENDMETHOD.
 ENDCLASS.

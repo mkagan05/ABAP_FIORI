@@ -33,7 +33,8 @@ OBJECTS = [
     (W, doma("ZDH_WF_EVENT", "DocHub flow log event", "CHAR", 10,
              values=[("START", "Started"), ("ASSIGN", "Assigned"), ("DECIDE", "Decision"), ("SKIP", "Skipped"),
                      ("ERROR", "Error"), ("REMIND", "Reminder"), ("ESCALATE", "SLA escalation"),
-                     ("FORWARD", "Forwarded"), ("END", "Ended")])),
+                     ("FORWARD", "Forwarded"), ("END", "Ended"),
+                     ("WAIT", "Waiting for job"), ("RESUME", "Resumed")])),
     (W, dtel("ZDH_WF_EVENT", "DocHub flow log event", domain="ZDH_WF_EVENT")),
     (W, dtel("ZDH_WF_STEP_ID", "DocHub flow step id", dtype="CHAR", length=10)),
     # ---------------------------------------------------------------- Akış tanımı (sürümlü)
