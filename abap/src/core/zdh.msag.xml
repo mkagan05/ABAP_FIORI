@@ -134,6 +134,78 @@
      <MSGNR>050</MSGNR>
      <TEXT>Only documents in the recycle bin can be restored</TEXT>
     </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>060</MSGNR>
+     <TEXT>DocHub report: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>061</MSGNR>
+     <TEXT>Monthly document intake</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>062</MSGNR>
+     <TEXT>Repository usage</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>063</MSGNR>
+     <TEXT>Documents by sector</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>064</MSGNR>
+     <TEXT>Documents by unit</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>065</MSGNR>
+     <TEXT>Access activity</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>066</MSGNR>
+     <TEXT>Index quality</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>067</MSGNR>
+     <TEXT>Retention due</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>068</MSGNR>
+     <TEXT>Access denials</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>069</MSGNR>
+     <TEXT>No e-mail address for user &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>070</MSGNR>
+     <TEXT>Open in DocHub</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>071</MSGNR>
+     <TEXT>First &amp;1 of &amp;2 rows</TEXT>
+    </T100>
    </T100>
    <T100_TEXTS>
     <item>
@@ -345,6 +417,126 @@
      <SPRSL>R</SPRSL>
      <MSGNR>050</MSGNR>
      <TEXT>Восстановить можно только документы из корзины</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>060</MSGNR>
+     <TEXT>DocHub raporu: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>060</MSGNR>
+     <TEXT>Отчёт DocHub: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>061</MSGNR>
+     <TEXT>Aylık belge girişi</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>061</MSGNR>
+     <TEXT>Поступление документов по месяцам</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>062</MSGNR>
+     <TEXT>Depo kullanımı</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>062</MSGNR>
+     <TEXT>Использование хранилищ</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>063</MSGNR>
+     <TEXT>Sektöre göre belgeler</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>063</MSGNR>
+     <TEXT>Документы по секторам</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>064</MSGNR>
+     <TEXT>Birime göre belgeler</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>064</MSGNR>
+     <TEXT>Документы по подразделениям</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>065</MSGNR>
+     <TEXT>Erişim yoğunluğu</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>065</MSGNR>
+     <TEXT>Активность доступа</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>066</MSGNR>
+     <TEXT>İndeks kalitesi</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>066</MSGNR>
+     <TEXT>Качество индексации</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>067</MSGNR>
+     <TEXT>Saklama süresi dolacaklar</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>067</MSGNR>
+     <TEXT>Истечение срока хранения</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>068</MSGNR>
+     <TEXT>Erişim reddi</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>068</MSGNR>
+     <TEXT>Отказы в доступе</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>069</MSGNR>
+     <TEXT>&amp;1 kullanıcısının e-posta adresi yok</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>069</MSGNR>
+     <TEXT>У пользователя &amp;1 нет адреса эл. почты</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>070</MSGNR>
+     <TEXT>DocHub'da aç</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>070</MSGNR>
+     <TEXT>Открыть в DocHub</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>071</MSGNR>
+     <TEXT>&amp;2 satırın ilk &amp;1 tanesi</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>071</MSGNR>
+     <TEXT>Первые &amp;1 из &amp;2 строк</TEXT>
     </item>
    </T100_TEXTS>
   </asx:values>

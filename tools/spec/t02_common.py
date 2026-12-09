@@ -25,6 +25,18 @@ MESSAGES = [
     ("043", "A folder cannot be moved into its own subfolder", "Klasör kendi alt klasörüne taşınamaz", "Папку нельзя переместить в её собственную подпапку"),
     ("044", "Value list &1 does not exist", "&1 seçim listesi tanımlı değil", "Список значений &1 не существует"),
     ("050", "Only documents in the recycle bin can be restored", "Yalnız çöp kutusundaki belge geri alınabilir", "Восстановить можно только документы из корзины"),
+    ("060", "DocHub report: &1", "DocHub raporu: &1", "Отчёт DocHub: &1"),
+    ("061", "Monthly document intake", "Aylık belge girişi", "Поступление документов по месяцам"),
+    ("062", "Repository usage", "Depo kullanımı", "Использование хранилищ"),
+    ("063", "Documents by sector", "Sektöre göre belgeler", "Документы по секторам"),
+    ("064", "Documents by unit", "Birime göre belgeler", "Документы по подразделениям"),
+    ("065", "Access activity", "Erişim yoğunluğu", "Активность доступа"),
+    ("066", "Index quality", "İndeks kalitesi", "Качество индексации"),
+    ("067", "Retention due", "Saklama süresi dolacaklar", "Истечение срока хранения"),
+    ("068", "Access denials", "Erişim reddi", "Отказы в доступе"),
+    ("069", "No e-mail address for user &1", "&1 kullanıcısının e-posta adresi yok", "У пользователя &1 нет адреса эл. почты"),
+    ("070", "Open in DocHub", "DocHub'da aç", "Открыть в DocHub"),
+    ("071", "First &1 of &2 rows", "&2 satırın ilk &1 tanesi", "Первые &1 из &2 строк"),
 ]
 
 OBJECTS = [

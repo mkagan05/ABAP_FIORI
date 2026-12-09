@@ -13,6 +13,8 @@ OBJECTS = [
     (R, clas_xml("ZCL_DH_KPI", "DocHub nightly KPI snapshot", tests=True)),
     (R, clas_xml("ZCL_DH_REPORT", "DocHub report calculations", tests=True)),
     (R, prog_xml("ZDH_KPI_JOB", "DocHub nightly KPI snapshot", [("P_DATE", "Snapshot date")])),
+    (R, clas_xml("ZCL_DH_MAIL", "DocHub report subscription mail", tests=True)),
+    (R, prog_xml("ZDH_RPT_JOB", "DocHub report subscriptions (hourly)", [("P_TEST", "Test run (no mail)")])),
 ]
 
 # ---------------------------------------------------------------- Rapor custom entity'leri
