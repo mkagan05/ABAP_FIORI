@@ -79,3 +79,9 @@ OBJECTS = [
         ("CLIENT", "MANDT", True), ("UNAME", "SYUNAME", True), ("DATE_FROM", "DATS", True),
         ("SUBST", "SYUNAME", False), ("DATE_TO", "DATS", False)])),
 ]
+
+from abapgit_gen import clas_xml  # noqa: E402
+OBJECTS += [
+    (W, clas_xml("ZCL_DH_WF_GRAPH", "DocHub flow graph", tests=True)),
+    (W, clas_xml("ZCL_DH_WF_COND", "DocHub flow condition", tests=True)),
+]
