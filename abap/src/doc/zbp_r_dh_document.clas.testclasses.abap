@@ -21,6 +21,17 @@ CLASS ltd_storage IMPLEMENTATION.
   ENDMETHOD.
 ENDCLASS.
 
+CLASS ltd_secret DEFINITION FINAL FOR TESTING.
+  PUBLIC SECTION.
+    INTERFACES zif_dh_secret.
+ENDCLASS.
+
+CLASS ltd_secret IMPLEMENTATION.
+  METHOD zif_dh_secret~get.
+    rv = cl_abap_codepage=>convert_to( `your-256-bit-secret` ).
+  ENDMETHOD.
+ENDCLASS.
+
 CLASS ltd_wf_notify DEFINITION FINAL FOR TESTING.
   PUBLIC SECTION.
     INTERFACES zif_dh_wf_notify.
@@ -117,6 +128,18 @@ CLASS ltcl_document DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARML
     METHODS decide_while_editing_128 FOR TESTING.
     METHODS decide_xlsx_134 FOR TESTING.
     METHODS decide_unknown_id_133 FOR TESTING.
+    " OnlyOffice ve işaretli PDF eylemleri (plan M4 Ruling 2, 4, 5).
+    METHODS given_onlyoffice.
+    METHODS visible IMPORTING iv_doc_id TYPE zdh_uuid.
+    METHODS edit_online
+      IMPORTING iv_doc_id TYPE zdh_uuid
+                iv_mode   TYPE char1 DEFAULT 'T'
+      EXPORTING es_config TYPE za_dh_ooconfig
+      RETURNING VALUE(rs) TYPE ty_result.
+    METHODS edit_online_checks_out FOR TESTING.
+    METHODS edit_online_pdf_125 FOR TESTING.
+    METHODS view_does_not_check_out FOR TESTING.
+    METHODS marked_pdf_logged FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_document IMPLEMENTATION.
@@ -126,7 +149,7 @@ CLASS ltcl_document IMPLEMENTATION.
       ( 'ZDH_DTYPE' ) ( 'ZDH_DTFLD' ) ( 'ZDH_VLISTV' ) ( 'ZDH_DUPKEY' ) ( 'ZDH_REPO' ) ( 'ZDH_CONFIG' )
       ( 'ZDH_FOLDER' ) ( 'ZDH_AUDIT' ) ( 'T000' ) ( 'ZI_DH_USERSCOPE' ) ( 'ZI_DH_DOCVISIBLE' ) ( 'ZDH_DOC_GRANT' ) ( 'ZDH_NOTIF' )
       ( 'ZDH_WF' ) ( 'ZDH_WF_STEP' ) ( 'ZDH_WF_EDGE' ) ( 'ZDH_WF_INST' ) ( 'ZDH_WF_TASK' ) ( 'ZDH_WF_LOG' )
-      ( 'ZDH_ORG' ) ( 'ZDH_ORG_FLAT' ) ( 'ZDH_USER_ROLE' ) ( 'ZDH_SUBST' ) ( 'ZDH_OO_SESS' ) ) ).
+      ( 'ZDH_ORG' ) ( 'ZDH_ORG_FLAT' ) ( 'ZDH_USER_ROLE' ) ( 'ZDH_SUBST' ) ( 'ZDH_OO_SESS' ) ( 'ZDH_ACCESS_LOG' ) ( 'ZI_DH_WFUSERVH' ) ) ).
   ENDMETHOD.
 
   METHOD class_teardown.
@@ -167,6 +190,8 @@ CLASS ltcl_document IMPLEMENTATION.
   METHOD teardown.
     ROLLBACK ENTITIES.                                 "#EC CI_ROLLBACK
     zcl_dh_storage_factory=>clear_test_doubles( ).
+    zcl_dh_oo=>set_inline_for_test( abap_false ).
+    zcl_dh_audit=>set_access_log_inline_for_test( abap_false ).
     zcl_dh_wf_engine=>set_test_seams( io_notify = VALUE #( ) iv_now = 0 ).
   ENDMETHOD.
 
@@ -599,6 +624,95 @@ CLASS ltcl_document IMPLEMENTATION.
     DATA(ls_act) = decide( iv_doc_id = ls_res-doc_id iv_ids = `2,77` ).
     cl_abap_unit_assert=>assert_false( ls_act-ok ).
     cl_abap_unit_assert=>assert_table_contains( line = `133` table = ls_act-msgnos ).
+  ENDMETHOD.
+
+  METHOD given_onlyoffice.
+    DATA lt_cfg TYPE STANDARD TABLE OF zdh_config WITH EMPTY KEY.
+    lt_cfg = VALUE #( ( conf_key = 'OO_URL' conf_value = 'https://oo.example.com' )
+                      ( conf_key = 'OO_SAP_URL' conf_value = 'https://sap.example.com/sap/bc/zdh_oo' ) ).
+    go_env->insert_test_data( lt_cfg ).
+    zcl_dh_oo=>set_secret_double( NEW ltd_secret( ) ).
+    zcl_dh_oo=>set_inline_for_test( abap_true ).
+    zcl_dh_audit=>set_access_log_inline_for_test( abap_true ).
+  ENDMETHOD.
+
+  METHOD visible.
+    DATA lt_vis TYPE STANDARD TABLE OF zi_dh_docvisible WITH EMPTY KEY.
+    lt_vis = VALUE #( ( docid = iv_doc_id uname = sy-uname ) ).
+    go_env->insert_test_data( lt_vis ).
+  ENDMETHOD.
+
+  METHOD edit_online.
+    DATA ls_reported TYPE RESPONSE FOR REPORTED EARLY zr_dh_document.
+    MODIFY ENTITIES OF zr_dh_document ENTITY Document
+      EXECUTE editOnline FROM VALUE #( ( DocId = iv_doc_id %param-Mode = iv_mode ) )
+      RESULT DATA(lt_result)
+      FAILED DATA(ls_failed) REPORTED ls_reported.
+    LOOP AT ls_reported-document INTO DATA(ls_rd) WHERE %msg IS BOUND.
+      APPEND CAST if_t100_message( ls_rd-%msg )->t100key-msgno TO rs-msgnos.
+    ENDLOOP.
+    IF ls_failed IS NOT INITIAL.
+      ROLLBACK ENTITIES.                               "#EC CI_ROLLBACK
+      RETURN.
+    ENDIF.
+    es_config = CORRESPONDING #( VALUE #( lt_result[ 1 ]-%param OPTIONAL ) ).
+    COMMIT ENTITIES RESPONSE OF zr_dh_document FAILED DATA(ls_cf).
+    rs-ok = xsdbool( ls_cf IS INITIAL ).
+  ENDMETHOD.
+
+  METHOD edit_online_checks_out.
+    given_scope( ).
+    given_onlyoffice( ).
+    DATA(ls_res) = create_doc( iv_file = `sozlesme.docx` iv_content = tracked_docx( )
+                               iv_mime = `application/vnd.openxmlformats-officedocument.wordprocessingml.document` ).
+    visible( ls_res-doc_id ).
+    DATA(ls_act) = edit_online( EXPORTING iv_doc_id = ls_res-doc_id IMPORTING es_config = DATA(ls_config) ).
+    cl_abap_unit_assert=>assert_true( act = ls_act-ok msg = concat_lines_of( table = ls_act-msgnos sep = `,` ) ).
+    cl_abap_unit_assert=>assert_char_cp( act = ls_config-config exp = '*"trackChanges":true*' ).
+    cl_abap_unit_assert=>assert_equals( act = ls_config-apiurl exp = `https://oo.example.com/web-apps/apps/api/documents/api.js` ).
+    SELECT SINGLE co_by FROM zdh_doc WHERE doc_id = @ls_res-doc_id INTO @DATA(lv_holder).
+    cl_abap_unit_assert=>assert_equals( act = lv_holder exp = sy-uname ).
+    SELECT SINGLE mode, status FROM zdh_oo_sess WHERE sess_id = @ls_config-sessionid INTO @DATA(ls_sess).
+    cl_abap_unit_assert=>assert_equals( act = ls_sess-mode exp = 'T' ).
+    cl_abap_unit_assert=>assert_equals( act = ls_sess-status exp = 'O' ).
+  ENDMETHOD.
+
+  METHOD edit_online_pdf_125.
+    given_scope( ).
+    given_onlyoffice( ).
+    DATA(ls_res) = create_doc( ).
+    visible( ls_res-doc_id ).
+    DATA(ls_act) = edit_online( ls_res-doc_id ).
+    cl_abap_unit_assert=>assert_false( ls_act-ok ).
+    cl_abap_unit_assert=>assert_table_contains( line = `125` table = ls_act-msgnos ).
+  ENDMETHOD.
+
+  METHOD view_does_not_check_out.
+    given_scope( ).
+    given_onlyoffice( ).
+    DATA(ls_res) = create_doc( iv_file = `sozlesme.docx` iv_content = tracked_docx( )
+                               iv_mime = `application/vnd.openxmlformats-officedocument.wordprocessingml.document` ).
+    visible( ls_res-doc_id ).
+    checked_out_by_other( ls_res-doc_id ).
+    " Başkası teslim almış olsa da salt okunur açılır.
+    DATA(ls_act) = edit_online( iv_doc_id = ls_res-doc_id iv_mode = 'V' ).
+    cl_abap_unit_assert=>assert_true( act = ls_act-ok msg = concat_lines_of( table = ls_act-msgnos sep = `,` ) ).
+    SELECT SINGLE co_by FROM zdh_doc WHERE doc_id = @ls_res-doc_id INTO @DATA(lv_holder).
+    cl_abap_unit_assert=>assert_equals( act = lv_holder exp = 'OTHER' ).
+  ENDMETHOD.
+
+  METHOD marked_pdf_logged.
+    given_scope( ).
+    given_onlyoffice( ).
+    DATA(ls_res) = create_doc( ).
+    visible( ls_res-doc_id ).
+    MODIFY ENTITIES OF zr_dh_document ENTITY Document
+      EXECUTE logMarkedPdf FROM VALUE #( ( DocId = ls_res-doc_id %param-VerNo = 1 ) )
+      FAILED DATA(ls_failed).
+    COMMIT ENTITIES.
+    cl_abap_unit_assert=>assert_initial( ls_failed ).
+    SELECT COUNT(*) FROM zdh_access_log WHERE doc_id = @ls_res-doc_id AND action = 'MPDF' AND ver_no = 1 INTO @DATA(lv_rows).
+    cl_abap_unit_assert=>assert_equals( act = lv_rows exp = 1 ).
   ENDMETHOD.
 
   METHOD checked_out_by_other.

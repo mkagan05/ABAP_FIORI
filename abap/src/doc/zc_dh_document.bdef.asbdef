@@ -12,6 +12,9 @@ define behavior for ZC_DH_Document alias Document
   use action checkOut;
   use action checkIn;
   use action decideChanges;
+  use action editOnline;
+  use action forceSave;
+  use action logMarkedPdf;
   use function checkDuplicate;
 
   use association _Versions { create; }

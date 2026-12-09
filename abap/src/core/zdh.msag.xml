@@ -590,6 +590,12 @@
      <MSGNR>135</MSGNR>
      <TEXT>Markup limit: &amp;1 per page</TEXT>
     </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>136</MSGNR>
+     <TEXT>OnlyOffice signature invalid: &amp;1</TEXT>
+    </T100>
    </T100>
    <T100_TEXTS>
     <item>
@@ -1561,6 +1567,16 @@
      <SPRSL>R</SPRSL>
      <MSGNR>135</MSGNR>
      <TEXT>Лимит пометок: &amp;1 на страницу</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>136</MSGNR>
+     <TEXT>OnlyOffice imzası geçersiz: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>136</MSGNR>
+     <TEXT>Неверная подпись OnlyOffice: &amp;1</TEXT>
     </item>
    </T100_TEXTS>
   </asx:values>

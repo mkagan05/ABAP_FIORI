@@ -32,6 +32,10 @@ etag master LocalLastChanged
   action checkIn result [1] $self;
   // DOCX değişiklik kabul / ret (plan M4 Ruling 8): yeni (ara) sürüm yazar; 128, 129, 133, 134.
   action decideChanges parameter ZA_DH_DecideChanges result [1] $self;
+  // OnlyOffice (plan M4 Ruling 4–6, 10): aç (imzalı yapılandırma), ara kayıt, işaretli PDF günlüğü.
+  action editOnline parameter ZA_DH_EditOnline result [1] ZA_DH_OoConfig;
+  action forceSave result [1] $self;
+  action logMarkedPdf parameter ZA_DH_MarkedPdf result [1] $self;
   static function checkDuplicate parameter ZA_DH_DupCheck result [0..*] ZA_DH_DupHit;
 
   determination setDefaults on modify { create; }

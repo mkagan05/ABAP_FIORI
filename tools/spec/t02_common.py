@@ -101,6 +101,7 @@ MESSAGES = [
     ("133", "Change not found: &1", "Değişiklik bulunamadı: &1", "Изменение не найдено: &1"),
     ("134", "This file has no change tracking", "Bu dosyada değişiklik izleme yok", "В этом файле нет отслеживания изменений"),
     ("135", "Markup limit: &1 per page", "İşaret sınırı: sayfa başına &1", "Лимит пометок: &1 на страницу"),
+    ("136", "OnlyOffice signature invalid: &1", "OnlyOffice imzası geçersiz: &1", "Неверная подпись OnlyOffice: &1"),
 ]
 
 OBJECTS = [

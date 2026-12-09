@@ -29,6 +29,20 @@ CLASS zcl_dh_version DEFINITION PUBLIC FINAL CREATE PUBLIC.
       IMPORTING iv_doc      TYPE zdh_uuid
                 iv_now      TYPE timestampl
       RETURNING VALUE(rv)   TYPE abap_bool.
+    "! Sunucu tarafı yeni sürüm (OnlyOffice kaydı, nihai sürüm; plan M4 Ruling 6, 10): içerik
+    "! güncel sürümün saklama yerine yazılır, etiket next_label'dan (iv_label verilmezse), belge
+    "! CurVer'i ilerler, denetime NEWVER. Yetki çağıranda (imzalı geri çağırma ya da iş).
+    CLASS-METHODS write
+      IMPORTING iv_doc       TYPE zdh_uuid
+                iv_file_name TYPE string
+                iv_content   TYPE xstring
+                iv_user      TYPE syuname
+                iv_now       TYPE timestampl
+                iv_note      TYPE string OPTIONAL
+                iv_label     TYPE zdh_doc_ver-ver_label OPTIONAL
+                iv_locked    TYPE abap_bool DEFAULT abap_false
+      RETURNING VALUE(rv)    TYPE i
+      RAISING   zcx_dh.
     "! DOCX XLSX PPTX PDF IMAGE OTHER (uzantıdan; inceleme ekranı ve OnlyOffice kipi için).
     CLASS-METHODS file_kind
       IMPORTING iv_file_name TYPE csequence
@@ -90,6 +104,46 @@ CLASS zcl_dh_version IMPLEMENTATION.
   METHOD is_editing.
     SELECT SINGLE @abap_true FROM zdh_oo_sess
       WHERE doc_id = @iv_doc AND status = 'O' AND expires_at > @iv_now INTO @rv.
+  ENDMETHOD.
+
+  METHOD write.
+    IF iv_content IS INITIAL.
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '133' iv_v1 = `content` ).
+    ENDIF.
+    SELECT SINGLE cur_ver FROM zdh_doc WHERE doc_id = @iv_doc INTO @DATA(lv_cur).
+    IF sy-subrc <> 0.
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '133' iv_v1 = `doc` ).
+    ENDIF.
+    SELECT SINGLE repo_id FROM zdh_doc_ver WHERE doc_id = @iv_doc AND ver_no = @lv_cur INTO @DATA(lv_repo).
+    DATA(ls_label) = COND ty_label( WHEN iv_label IS NOT INITIAL THEN VALUE #( label = iv_label )
+                                    ELSE next_label( iv_doc ) ).
+    rv = lv_cur + 1.
+    DATA(ls_row) = VALUE zdh_doc_ver( doc_id      = iv_doc
+                                      ver_no      = rv
+                                      file_name   = iv_file_name
+                                      mime        = zcl_dh_file_rules=>mime_for( iv_file_name )
+                                      file_size   = xstrlen( iv_content )
+                                      sha256      = zcl_dh_file_rules=>sha256( iv_content )
+                                      repo_id     = lv_repo
+                                      uploaded_by = iv_user
+                                      uploaded_at = iv_now
+                                      ver_label   = ls_label-label
+                                      is_interim  = ls_label-interim
+                                      is_locked   = iv_locked
+                                      note        = iv_note ).
+    TRY.
+        ls_row-storage_id = zcl_dh_storage_factory=>get( lv_repo )->create(
+                              iv_content   = iv_content
+                              iv_mime      = CONV #( ls_row-mime )
+                              iv_file_name = CONV #( iv_file_name ) ).
+      CATCH zcx_dh INTO DATA(lx_store).
+        " Saklama yeri yazılamazsa içerik tabloda bekler (belge BO'sundaki gibi).
+        ls_row-content = iv_content.
+        zcl_dh_audit=>log( iv_obj_type = 'DOC' iv_obj_id = iv_doc iv_action = 'STORE_PEND' iv_detail = lx_store->get_text( ) ).
+    ENDTRY.
+    INSERT zdh_doc_ver FROM @ls_row.
+    UPDATE zdh_doc SET cur_ver = @rv, changed_by = @iv_user, changed_at = @iv_now WHERE doc_id = @iv_doc.
+    zcl_dh_audit=>log( iv_obj_type = 'DOC' iv_obj_id = iv_doc iv_action = 'NEWVER' iv_detail = |{ rv } { ls_label-label }| ).
   ENDMETHOD.
 
   METHOD file_kind.

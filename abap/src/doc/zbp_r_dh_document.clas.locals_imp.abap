@@ -36,6 +36,12 @@ CLASS lhc_document DEFINITION INHERITING FROM cl_abap_behavior_handler.
       IMPORTING keys FOR ACTION Document~checkIn RESULT result.
     METHODS decide_changes FOR MODIFY
       IMPORTING keys FOR ACTION Document~decideChanges RESULT result.
+    METHODS edit_online FOR MODIFY
+      IMPORTING keys FOR ACTION Document~editOnline RESULT result.
+    METHODS force_save FOR MODIFY
+      IMPORTING keys FOR ACTION Document~forceSave RESULT result.
+    METHODS log_marked_pdf FOR MODIFY
+      IMPORTING keys FOR ACTION Document~logMarkedPdf RESULT result.
 ENDCLASS.
 
 CLASS lhc_document IMPLEMENTATION.
@@ -68,7 +74,15 @@ CLASS lhc_document IMPLEMENTATION.
       FAILED failed.
 
     DATA(lo_auth) = zcl_dh_auth=>get( ).
+    " OnlyOffice ve işaretli PDF yalnız okuma ister; kip ve kilit kuralları eylemde (zcl_dh_oo).
+    DATA(lv_only_read_actions) = xsdbool(
+      ( requested_authorizations-%action-editOnline = if_abap_behv=>mk-on
+        OR requested_authorizations-%action-forceSave = if_abap_behv=>mk-on
+        OR requested_authorizations-%action-logMarkedPdf = if_abap_behv=>mk-on )
+      AND requested_authorizations-%update <> if_abap_behv=>mk-on
+      AND requested_authorizations-%action-uploadNewVersion <> if_abap_behv=>mk-on ).
     LOOP AT lt_docs INTO DATA(ls_doc).
+      DATA(lv_read) = lo_auth->can_read( ls_doc-DocId ).
       " Değiştirme ve yeni sürüm belgeye özel "Düzenleyebilir" izniyle de açılır (plan M3 Ruling 5); silme yalnız kapsamla.
       DATA(lv_change) = lo_auth->can_doc( iv_doc_id = ls_doc-DocId iv_action = 'CH' ).
       DATA(lv_delete) = lo_auth->can( iv_action = 'DL' iv_doctype = ls_doc-Doctype iv_org_id = ls_doc-OrgId ).
@@ -81,14 +95,18 @@ CLASS lhc_document IMPLEMENTATION.
           lv_change = abap_false.
           lv_delete = abap_false.
           lv_upload = abap_false.
-          APPEND VALUE #( %tky = ls_doc-%tky %msg = lx_locked ) TO reported-document.
+          IF lv_only_read_actions = abap_false.
+            APPEND VALUE #( %tky = ls_doc-%tky %msg = lx_locked ) TO reported-document.
+          ENDIF.
       ENDTRY.
       " Nihai sürümü alınmış belge kilitlidir (plan M4 Ruling 7): değiştirme, indeks, teslim alma
       " ve yeni sürüm 129; çöpe atma kapsamla açık kalır.
       IF ls_doc-FinalLock = abap_true.
         lv_change = abap_false.
         lv_upload = abap_false.
-        APPEND VALUE #( %tky = ls_doc-%tky %msg = zcx_dh=>create( iv_msgno = '129' ) ) TO reported-document.
+        IF lv_only_read_actions = abap_false.
+          APPEND VALUE #( %tky = ls_doc-%tky %msg = zcx_dh=>create( iv_msgno = '129' ) ) TO reported-document.
+        ENDIF.
       ENDIF.
       APPEND VALUE #(
         %tky                     = ls_doc-%tky
@@ -111,6 +129,12 @@ CLASS lhc_document IMPLEMENTATION.
         %action-checkOut         = COND #( WHEN lv_change = abap_true THEN if_abap_behv=>auth-allowed
                                            ELSE if_abap_behv=>auth-unauthorized )
         %action-decideChanges    = COND #( WHEN lv_change = abap_true THEN if_abap_behv=>auth-allowed
+                                           ELSE if_abap_behv=>auth-unauthorized )
+        %action-editOnline       = COND #( WHEN lv_read = abap_true THEN if_abap_behv=>auth-allowed
+                                           ELSE if_abap_behv=>auth-unauthorized )
+        %action-forceSave        = COND #( WHEN lv_read = abap_true THEN if_abap_behv=>auth-allowed
+                                           ELSE if_abap_behv=>auth-unauthorized )
+        %action-logMarkedPdf     = COND #( WHEN lv_read = abap_true THEN if_abap_behv=>auth-allowed
                                            ELSE if_abap_behv=>auth-unauthorized )
         " Teslim et kuralları (sahibi ya da yönetici) eylemde denetlenir.
         %action-checkIn          = if_abap_behv=>auth-allowed ) TO result.
@@ -322,6 +346,76 @@ CLASS lhc_document IMPLEMENTATION.
       APPEND LINES OF ls_reported-document TO reported-document.
     ENDLOOP.
 
+    READ ENTITIES OF zr_dh_document IN LOCAL MODE
+      ENTITY Document ALL FIELDS WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_result).
+    result = VALUE #( FOR ls_res IN lt_result ( %tky = ls_res-%tky %param = ls_res ) ).
+  ENDMETHOD.
+
+  METHOD edit_online.
+    DATA lv_now TYPE timestampl.
+    GET TIME STAMP FIELD lv_now.
+    LOOP AT keys INTO DATA(ls_key).
+      TRY.
+          DATA(ls_open) = zcl_dh_oo=>open( iv_doc  = ls_key-DocId
+                                           iv_mode = COND #( WHEN ls_key-%param-Mode IS INITIAL THEN 'T'
+                                                             ELSE ls_key-%param-Mode )
+                                           iv_user = sy-uname
+                                           iv_now  = lv_now ).
+        CATCH zcx_dh INTO DATA(lx).
+          APPEND VALUE #( %tky = ls_key-%tky ) TO failed-document.
+          APPEND VALUE #( %tky = ls_key-%tky %msg = lx ) TO reported-document.
+          CONTINUE.
+      ENDTRY.
+      " İlk açan teslim alır (plan M4 Ruling 4); oturum satırı ayrı bağlantıda hemen yazılır ki
+      " Document Server dosyayı hemen indirebilsin.
+      IF ls_open-check_out = abap_true.
+        MODIFY ENTITIES OF zr_dh_document IN LOCAL MODE
+          ENTITY Document UPDATE FIELDS ( CheckedOutBy CheckedOutAt )
+          WITH VALUE #( ( %tky = ls_key-%tky CheckedOutBy = sy-uname CheckedOutAt = lv_now ) ).
+      ENDIF.
+      zcl_dh_oo=>persist( is_open = ls_open iv_separate = abap_true ).
+      APPEND VALUE #( %tky   = ls_key-%tky
+                      %param = VALUE #( Config    = ls_open-config
+                                        ApiUrl    = ls_open-api_url
+                                        SessionId = ls_open-session-sess_id ) ) TO result.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD force_save.
+    DATA lv_now TYPE timestampl.
+    GET TIME STAMP FIELD lv_now.
+    LOOP AT keys INTO DATA(ls_key).
+      TRY.
+          IF zcl_dh_auth=>get( )->can_doc( iv_doc_id = ls_key-DocId iv_action = 'CH' ) = abap_false.
+            RAISE EXCEPTION zcx_dh=>create( iv_msgno = '040' ).
+          ENDIF.
+          zcl_dh_oo=>force_save( iv_doc = ls_key-DocId iv_now = lv_now ).
+        CATCH zcx_dh INTO DATA(lx).
+          APPEND VALUE #( %tky = ls_key-%tky ) TO failed-document.
+          APPEND VALUE #( %tky = ls_key-%tky %msg = lx ) TO reported-document.
+      ENDTRY.
+    ENDLOOP.
+    READ ENTITIES OF zr_dh_document IN LOCAL MODE
+      ENTITY Document ALL FIELDS WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_result).
+    result = VALUE #( FOR ls_res IN lt_result ( %tky = ls_res-%tky %param = ls_res ) ).
+  ENDMETHOD.
+
+  METHOD log_marked_pdf.
+    " İşaretli PDF istemcide üretilir (plan M4 Ruling 2); indirme erişim günlüğüne MPDF olarak yazılır.
+    LOOP AT keys INTO DATA(ls_key).
+      SELECT SINGLE @abap_true FROM zdh_doc_ver
+        WHERE doc_id = @ls_key-DocId AND ver_no = @ls_key-%param-VerNo INTO @DATA(lv_exists).
+      IF lv_exists = abap_false.
+        APPEND VALUE #( %tky = ls_key-%tky ) TO failed-document.
+        APPEND VALUE #( %tky = ls_key-%tky
+                        %msg = zcx_dh=>create( iv_msgno = '133' iv_v1 = |{ ls_key-%param-VerNo }| ) ) TO reported-document.
+        CONTINUE.
+      ENDIF.
+      zcl_dh_audit=>log_access_committed( iv_doc_id = ls_key-DocId iv_ver_no = ls_key-%param-VerNo iv_action = `MPDF` ).
+      CLEAR lv_exists.
+    ENDLOOP.
     READ ENTITIES OF zr_dh_document IN LOCAL MODE
       ENTITY Document ALL FIELDS WITH CORRESPONDING #( keys )
       RESULT DATA(lt_result).

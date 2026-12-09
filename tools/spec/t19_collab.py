@@ -1,7 +1,7 @@
 """M3: belge çevresinde işbirliği ve paylaşım (paket ZDOCHUB_COLLAB). Plan: docs/superpowers/plans/2026-12-09-m3-paylasim.md."""
 import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-from abapgit_gen import tabl, doma, dtel, _wrap, _el  # noqa: E402
+from abapgit_gen import tabl, doma, dtel, _wrap, _el, intf_xml, prog_xml  # noqa: E402
 
 K = "collab"
 OBJECTS = [
@@ -359,7 +359,15 @@ MARKUP = Bo(
                  ops=("update", "delete"), msgno="131"))
 
 OBJECTS += [(K, clas_xml("ZCL_DH_MARKUP", "DocHub document markup rules", tests=True)),
-            (K, clas_xml("ZCL_DH_DOCX", "DocHub DOCX tracked changes", tests=True))]
+            (K, clas_xml("ZCL_DH_DOCX", "DocHub DOCX tracked changes", tests=True)),
+            (K, clas_xml("ZCL_DH_JWT", "DocHub JSON web token HS256", tests=True)),
+            (K, intf_xml("ZIF_DH_SECRET", "DocHub secret store")),
+            (K, clas_xml("ZCL_DH_SECRET", "DocHub secret store (SSF envelope)")),
+            (K, intf_xml("ZIF_DH_OO_FETCH", "DocHub OnlyOffice server calls")),
+            (K, clas_xml("ZCL_DH_OO_FETCH", "DocHub OnlyOffice server calls (SM59)")),
+            (K, clas_xml("ZCL_DH_OO", "DocHub OnlyOffice sessions and callback", tests=True)),
+            (K, clas_xml("ZCL_DH_OO_HTTP", "DocHub OnlyOffice file and callback (ICF)", tests=True)),
+            (K, prog_xml("ZDH_OO_SECRET", "DocHub OnlyOffice JWT secret entry", [("P_KEY", "Secret key"), ("P_VALUE", "Secret value")]))]
 
 for _bo in (COMMENT, TAG, FAVORITE, FOLLOW, DOCREL, MARKUP):
     OBJECTS += build(_bo, tests=True)

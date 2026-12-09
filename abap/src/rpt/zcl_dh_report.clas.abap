@@ -398,7 +398,7 @@ CLASS zcl_dh_report IMPLEMENTATION.
       COLLECT VALUE ty_activity( weekday   = weekday( ls_row-day )
                                  hour      = CONV i( ls_row-hh )
                                  views     = COND #( WHEN ls_row-action = 'VIEW' OR ls_row-action = 'PREV' THEN ls_row-cnt )
-                                 downloads = COND #( WHEN ls_row-action = 'DOWN' THEN ls_row-cnt ) ) INTO rt.
+                                 downloads = COND #( WHEN ls_row-action = 'DOWN' OR ls_row-action = 'MPDF' THEN ls_row-cnt ) ) INTO rt.
     ENDLOOP.
     SORT rt BY weekday hour.
   ENDMETHOD.
@@ -419,7 +419,7 @@ CLASS zcl_dh_report IMPLEMENTATION.
     LOOP AT lt_log INTO DATA(ls_log).
       COLLECT VALUE ty_activity_user( uname     = ls_log-uname
                                       views     = COND #( WHEN ls_log-action = 'VIEW' OR ls_log-action = 'PREV' THEN ls_log-cnt )
-                                      downloads = COND #( WHEN ls_log-action = 'DOWN' THEN ls_log-cnt ) ) INTO rt.
+                                      downloads = COND #( WHEN ls_log-action = 'DOWN' OR ls_log-action = 'MPDF' THEN ls_log-cnt ) ) INTO rt.
     ENDLOOP.
 
     SELECT uploaded_by, COUNT(*) AS cnt FROM zdh_doc_ver

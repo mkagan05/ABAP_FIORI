@@ -34,6 +34,7 @@ CLASS ltcl_report DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLES
     METHODS retention_year_and_action FOR TESTING.
     METHODS activity_weekday_hour FOR TESTING.
     METHODS activity_requires_admin FOR TESTING.
+    METHODS marked_pdf_counts_as_download FOR TESTING.
     METHODS security_requires_admin FOR TESTING.
     METHODS sla_report_avg_and_late_rate FOR TESTING.
 ENDCLASS.
@@ -181,6 +182,19 @@ CLASS ltcl_report IMPLEMENTATION.
     DATA(ls_row) = lt_rows[ weekday = 1 hour = 10 ].
     cl_abap_unit_assert=>assert_equals( act = ls_row-views exp = 1 ).
     cl_abap_unit_assert=>assert_equals( act = ls_row-downloads exp = 1 ).
+  ENDMETHOD.
+
+  METHOD marked_pdf_counts_as_download.
+    " İşaretli PDF indirmesi (plan M4 Ruling 2) indirme sayılır.
+    DATA lt_log TYPE STANDARD TABLE OF zdh_access_log WITH EMPTY KEY.
+    lt_log = VALUE #( ( log_id = c_d1 doc_id = c_d1 uname = 'U1' action = 'MPDF' ts = ts( iv_date = '20261109' iv_time = '101500' ) )
+                      ( log_id = c_d2 doc_id = c_d1 uname = 'U1' action = 'DOWN' ts = ts( iv_date = '20261109' iv_time = '103000' ) ) ).
+    go_env->insert_test_data( lt_log ).
+    DATA(lo_cut) = cut( iv_admin = abap_true ).
+    DATA(lt_rows) = lo_cut->activity( period( ) ).
+    cl_abap_unit_assert=>assert_equals( act = lt_rows[ weekday = 1 hour = 10 ]-downloads exp = 2 ).
+    DATA(lt_users) = lo_cut->activity_users( period( ) ).
+    cl_abap_unit_assert=>assert_equals( act = lt_users[ uname = 'U1' ]-downloads exp = 2 ).
   ENDMETHOD.
 
   METHOD activity_requires_admin.
