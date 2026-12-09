@@ -1,0 +1,110 @@
+<mvc:View controllerName="zdh.main.screens.flows.Flows" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:f="sap.f"
+	xmlns:card="sap.f.cards" xmlns:grid="sap.ui.layout.cssgrid" xmlns:zdh="zdh.lib" xmlns:core="sap.ui.core"
+	displayBlock="true" height="100%">
+	<Page id="flowsPage" showHeader="false" class="zdhScreen">
+		<VBox id="flowsBox" class="zdhScreenBody">
+			<HBox id="flowsHead" justifyContent="SpaceBetween" alignItems="Start" wrap="Wrap" class="zdhScreenHead">
+				<VBox id="flowsHeadText" class="zdhScreenHeadText">
+					<Title id="flowsTitle" text="{i18n>navFlows}" level="H2" titleStyle="H3"/>
+					<Text id="flowsLead" text="{i18n>lead_flows}" class="zdhLead"/>
+				</VBox>
+				<Button id="flowsRemind" text="{i18n>flRemindLate}" icon="sap-icon://bell" press=".onRemindLate"
+					enabled="{= !${fl>/busy} }"/>
+			</HBox>
+
+			<grid:CSSGrid id="flowsKpis" gridTemplateColumns="repeat(auto-fit, minmax(13rem, 1fr))" gridGap="1rem"
+				class="zdhGridRow" items="{fl>/kpis}">
+				<zdh:KpiTile id="flowsKpi" label="{fl>label}" value="{fl>value}" note="{fl>note}" tone="{fl>tone}"/>
+			</grid:CSSGrid>
+
+			<grid:CSSGrid id="flowsCharts" gridTemplateColumns="1fr 1fr" gridGap="1rem" class="zdhGridRow zdhGridStack">
+				<f:Card id="flowsBottleneckCard">
+					<f:header>
+						<card:Header id="flowsBottleneckHeader" title="{i18n>flBottleneck}" subtitle="{i18n>flBottleneckHint}"/>
+					</f:header>
+					<f:content>
+						<zdh:EChart id="flowsChartBottleneck" option="{fl>/charts/bottleneck}" height="300px"/>
+					</f:content>
+				</f:Card>
+				<f:Card id="flowsDailyCard">
+					<f:header>
+						<card:Header id="flowsDailyHeader" title="{i18n>flDaily}" subtitle="{i18n>flDailyHint}"/>
+					</f:header>
+					<f:content>
+						<zdh:EChart id="flowsChartDaily" option="{fl>/charts/daily}" height="300px"/>
+					</f:content>
+				</f:Card>
+			</grid:CSSGrid>
+
+			<f:Card id="flowsDefsCard" class="zdhGridRow">
+				<f:content>
+					<Table id="flowsDefs" items="{fl>/flows}" width="100%" busy="{fl>/busy}" busyIndicatorDelay="0">
+						<headerToolbar>
+							<Toolbar id="flowsDefsBar" design="Transparent">
+								<Title id="flowsDefsTitle" text="{i18n>flDefs}" level="H3" titleStyle="H5"/>
+								<ToolbarSpacer id="flowsDefsSpacer"/>
+								<Button id="flowsNew" text="{i18n>flNew}" icon="sap-icon://add" type="Emphasized" press=".onNewFlow"/>
+							</Toolbar>
+						</headerToolbar>
+						<columns>
+							<Column id="flowsColFlow"><Text id="flowsColFlowText" text="{i18n>flColFlow}"/></Column>
+							<Column id="flowsColVer" width="6rem"><Text id="flowsColVerText" text="{i18n>flColVer}"/></Column>
+							<Column id="flowsColStatus" width="8rem"><Text id="flowsColStatusText" text="{i18n>flColStatus}"/></Column>
+							<Column id="flowsColOpen" hAlign="End" width="6rem"><Text id="flowsColOpenText" text="{i18n>flColOpen}"/></Column>
+							<Column id="flowsColAvg" hAlign="End" width="7rem" minScreenWidth="Tablet" demandPopin="true">
+								<Text id="flowsColAvgText" text="{i18n>flColAvg}"/>
+							</Column>
+							<Column id="flowsColSla" hAlign="End" width="6rem" minScreenWidth="Tablet" demandPopin="true">
+								<Text id="flowsColSlaText" text="{i18n>flColSla}"/>
+							</Column>
+							<Column id="flowsColAct" hAlign="End" width="10rem"/>
+						</columns>
+						<ColumnListItem id="flowsDefsItem">
+							<ObjectIdentifier id="flowsDefName" title="{fl>name}" text="{fl>sub}"/>
+							<Text id="flowsDefVer" text="{fl>ver}"/>
+							<ObjectStatus id="flowsDefStatus" text="{fl>statusText}" state="{fl>statusState}" inverted="true"/>
+							<Text id="flowsDefOpen" text="{fl>running}"/>
+							<Text id="flowsDefAvg" text="{fl>avg}"/>
+							<Text id="flowsDefSla" text="{fl>sla}"/>
+							<Button id="flowsDefOpenDesigner" text="{i18n>flOpenDesigner}" press=".onOpenDesigner"/>
+						</ColumnListItem>
+					</Table>
+				</f:content>
+			</f:Card>
+
+			<f:Card id="flowsInstCard" class="zdhGridRow">
+				<f:content>
+					<Table id="flowsInst" items="{fl>/instances}" mode="MultiSelect" width="100%" growing="true"
+						growingThreshold="25" itemPress=".onInstancePress" busy="{fl>/busy}" busyIndicatorDelay="0">
+						<headerToolbar>
+							<Toolbar id="flowsInstBar" design="Transparent">
+								<Title id="flowsInstTitle" text="{i18n>flInst}" level="H3" titleStyle="H5"/>
+								<ToolbarSpacer id="flowsInstSpacer"/>
+								<Button id="flowsReassign" text="{i18n>flForward}" icon="sap-icon://forward" press=".onReassign"
+									enabled="{= !${fl>/busy} }"/>
+							</Toolbar>
+						</headerToolbar>
+						<columns>
+							<Column id="flowsColInst" width="7rem"><Text id="flowsColInstText" text="{i18n>flColInst}"/></Column>
+							<Column id="flowsColFlowDoc"><Text id="flowsColFlowDocText" text="{i18n>flColFlowDoc}"/></Column>
+							<Column id="flowsColStep"><Text id="flowsColStepText" text="{i18n>flColStep}"/></Column>
+							<Column id="flowsColAssignee" minScreenWidth="Tablet" demandPopin="true">
+								<Text id="flowsColAssigneeText" text="{i18n>flColAssignee}"/>
+							</Column>
+							<Column id="flowsColWait" hAlign="End" width="7rem"><Text id="flowsColWaitText" text="{i18n>flColWait}"/></Column>
+							<Column id="flowsColInstSla" width="8rem"><Text id="flowsColInstSlaText" text="{i18n>flColSla}"/></Column>
+						</columns>
+						<ColumnListItem id="flowsInstItem" type="Navigation">
+							<Text id="flowsInstShort" text="{fl>short}" class="zdhMono"/>
+							<ObjectIdentifier id="flowsInstFlow" title="{fl>FlowName}" text="{fl>DocTitle}"/>
+							<Text id="flowsInstStep" text="{fl>StepName}"/>
+							<Text id="flowsInstAssignee" text="{fl>AssigneeName}"/>
+							<Text id="flowsInstAge" text="{fl>age}"/>
+							<ObjectStatus id="flowsInstSla" text="{fl>slaText}" state="{fl>slaState}" inverted="true"/>
+						</ColumnListItem>
+					</Table>
+				</f:content>
+			</f:Card>
+		</VBox>
+	</Page>
+</mvc:View>

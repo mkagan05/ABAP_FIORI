@@ -5,7 +5,8 @@ sap.ui.define([
 	"./pages/Shell",
 	"./pages/Dash",
 	"./pages/Reports",
-	"./pages/Tasks"
+	"./pages/Tasks",
+	"./pages/Flows"
 ], function (Opa5, opaTest) {
 	"use strict";
 
@@ -111,6 +112,23 @@ sap.ui.define([
 	opaTest("vekâlet kaydedilir", function (Given, When, Then) {
 		When.onTheTasks.iPress("taskSubst").and.iChooseSubstitute("MAYDIN").and.iPress("substSave");
 		Then.onTheDashboard.iSeeToast("Murat Aydın");
+	});
+
+	opaTest("akış izleme tabloları dolu", function (Given, When, Then) {
+		When.onTheShell.iSelectMenu("flows");
+		Then.onTheShell.iSeeHash(/#DocHub-manage&\/flows/);
+		Then.onTheFlows.iSeeKpis();
+		Then.onTheFlows.iSeeTables(6, 16);
+	});
+
+	opaTest("gecikenlere hatırlat bildirim verir", function (Given, When, Then) {
+		When.onTheFlows.iRemindLate();
+		Then.onTheDashboard.iSeeToast("Reminder sent for 9 overdue steps");
+	});
+
+	opaTest("tasarımcıda aç tasarımcıya gider", function (Given, When, Then) {
+		When.onTheFlows.iOpenDesignerOf("WF02");
+		Then.onTheShell.iSeeHash(/designer/);
 	});
 
 	opaTest("yönetim ekranı ilk seferde kabuğun içinde açılır", function (Given, When, Then) {

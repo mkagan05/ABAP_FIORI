@@ -205,6 +205,11 @@
 					"target": "tasks"
 				},
 				{
+					"name": "flows",
+					"pattern": "flows",
+					"target": "flows"
+				},
+				{
 					"name": "docs",
 					"pattern": "docs",
 					"target": {
@@ -300,6 +305,12 @@
 					"viewType": "XML",
 					"name": "zdh.main.screens.tasks.Tasks",
 					"id": "tasks"
+				},
+				"flows": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.flows.Flows",
+					"id": "flows"
 				},
 				"soon": {
 					"type": "View",

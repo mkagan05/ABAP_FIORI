@@ -50,6 +50,7 @@ sap.ui.define(["zdh/main/model/Menu"], function (Menu) {
 		assert.deepEqual(Menu.item("dash").target, { route: "dash" });
 		assert.deepEqual(Menu.item("reports").target, { route: "reports" });
 		assert.deepEqual(Menu.item("tasks").target, { route: "tasks" });
+		assert.deepEqual(Menu.item("flows").target, { route: "flows" });
 		assert.deepEqual(Menu.item("review").target, { route: "soon", key: "review" });
 	});
 
