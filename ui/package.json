@@ -1,7 +1,7 @@
 {
   "name": "dochub-ui",
   "private": true,
-  "description": "DocHub Fiori uygulamalar\u0131 ve ortak zdh.lib k\u00fct\u00fcphanesi",
+  "description": "DocHub Fiori uygulamaları ve ortak zdh.lib kütüphanesi",
   "scripts": {
     "thirdparty": "node scripts/copy-thirdparty.mjs",
     "i18n": "node scripts/port-i18n.mjs",
@@ -17,6 +17,7 @@
     "karma-chrome-launcher": "^3.2.0",
     "karma-ui5": "^4.1.0",
     "pako": "^2.2.0",
+    "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^4.10.38",
     "uppy": "^4.18.3",
     "utif": "^3.1.0"
