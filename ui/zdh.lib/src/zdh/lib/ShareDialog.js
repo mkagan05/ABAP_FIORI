@@ -198,6 +198,11 @@ sap.ui.define([
 				function check(sKey, sPath) {
 					return new CheckBox({ text: t(sKey), selected: "{share>" + sPath + "}" });
 				}
+				// Filigran yalnız görüntüleyicide bir katmandır; dosya kaydedilebilir (sunucuda PDF filigranı M4).
+				function wmNote(sIdPart, sPath) {
+					return new Text(sId + sIdPart, { text: t("SHARE_WATERMARK_NOTE"), visible: "{share>" + sPath + "}" })
+						.addStyleClass("sapUiTinyMarginBegin zdhHint");
+				}
 				function expirySelect(sIdPart, sPath, aKeys) {
 					return new Select(sId + sIdPart, {
 						selectedKey: "{share>" + sPath + "}",
@@ -228,6 +233,7 @@ sap.ui.define([
 					lbl("SHARE_HOW", sId + "how"), oHow,
 					lbl("SHARE_LINK_EXPIRY", sId + "mailExp"), expirySelect("mailExp", "/mail/expiry", ["24h", "7d", "30d"]),
 					check("SHARE_WATERMARK_MAIL", "/mail/watermark"),
+					wmNote("wmNoteMail", "/mail/watermark"),
 					check("SHARE_NOTIFY_READ", "/mail/notifyRead")
 				] });
 				var oLink = new VBox({ items: [
@@ -242,6 +248,7 @@ sap.ui.define([
 					lbl("SHARE_MAX_VIEWS", sId + "maxViews"),
 					new Input(sId + "maxViews", { value: "{share>/link/maxViews}", type: "Number", width: "8rem" }),
 					check("SHARE_WATERMARK_LINK", "/link/watermark"),
+					wmNote("wmNoteLink", "/link/watermark"),
 					check("SHARE_OTP", "/link/otp"),
 					new MessageStrip(sId + "ready", { type: "Success", showIcon: true,
 						visible: "{= !!${share>/result} && ${share>/result/Status} !== 'P' }",

@@ -478,7 +478,7 @@ Kod `ZDOCHUB_COLLAB` paketindedir (abapGit alt klasörü `collab`). Paylaşım, 
 
 ### 12.1 Etkinleştirme ve birim testleri (arka uç)
 
-1. `ZDOCHUB_CORE` içinde `ZDH_ACTION` alan adını (yeni değer `SH` Paylaş), `ZDH` ileti sınıfını (097–119) ve `ZCL_DH_AUTH`'u etkinleştirin.
+1. `ZDOCHUB_CORE` içinde `ZDH_ACTION` alan adını (yeni değer `SH` Paylaş), `ZDH` ileti sınıfını (097–124) ve `ZCL_DH_AUTH`'u etkinleştirin.
 2. `ZDOCHUB_DOC` içinde `ZDH_DOC` tablosunu (yeni kilit sütunları), sonra `ZR_DH_Document`, `ZI_DH_DocVisible`, `ZC_DH_Document` ve davranış tanımlarını yeniden etkinleştirin. Tablo yapısı değiştiği için SE14'te ayar gerekebilir (tablo boş değilse **Activate and adjust database**, verileri koruyarak).
 3. `ZDOCHUB_COLLAB` içindeki nesneleri etkinleştirin. Sıra sorun çıkarırsa önce tablolar (`ZDH_SHARE`, `ZDH_SHARE_OPEN`, `ZDH_SHARE_OTP`, `ZDH_SHARE_PASS`, `ZDH_DOC_GRANT`, `ZDH_COMMENT`, `ZDH_TAG`, `ZDH_FAV`, `ZDH_FOLLOW`, `ZDH_DOC_REL`, `ZDH_NOTIF`), sonra CDS, sonra davranış tanımları ve servis tanımı `ZUI_DH_COLLAB`.
 4. `ZDOCHUB_RPT` (`ZCL_DH_MAIL`, `ZDH_RPT_SUB`) ve `ZDOCHUB_WF` (`ZCL_DH_WF_NOTIFY`: görev bildirimi artık zile de düşer) içindeki değişen nesneleri yeniden etkinleştirin.
@@ -542,6 +542,10 @@ Dış alıcılar SAP'ye kullanıcıyla girmez; bağlantı `/sap/bc/zdh_share/<je
 7. Tek kullanımlık kod e-postası SAPconnect ile gider (bkz. 10.5).
 
 Kontrol: tarayıcıda `https://<adres>/sap/bc/zdh_share/deneme` → "Link not found" sayfası (404) ve yanıt başlıklarında `Cache-Control: no-store`, `X-Frame-Options: DENY`.
+
+Dış sayfanın sınırları (kodda sabit): tek kullanımlık kod saatte en çok 3 kez gönderilir ve saatte toplam 5 yanlış deneme hakkı vardır (yeni kod istemek sayacı sıfırlamaz). 15 dakikada 10 yanlış paroladan sonra bağlantı 15 dakika parola kabul etmez (HTTP 429). Belge çöpe taşınırsa ya da gizliliği `SHARE_EXT_MAX_CONF` üstüne çıkarılırsa açık bağlantılar “This document is no longer shared” sayfasını gösterir.
+
+> **Filigran sınırı.** M3'te filigran yalnız dış görüntüleyicide belgenin üstüne çizilen bir katmandır. “Yalnız görüntüle” paylaşımında indirme düğmesi yoktur, ama alıcı tarayıcının PDF görüntüleyicisinden dosyayı yine kaydedebilir. Sunucu tarafında PDF'e işlenen filigran M4'te gelir; o zamana kadar gerçekten dışarı çıkmaması gereken belgeyi dış bağlantıyla paylaşmayın. Paylaşım penceresi bu notu filigran seçiliyken gösterir.
 
 > **Güvenlik uyarısı.** Bu düğüm kimlik doğrulamasız açılan tek DocHub yoludur. Web Dispatcher/ters vekilde yalnız `/sap/bc/zdh_share/` önekini dışarı açın; `/sap/opu/`, `/sap/bc/ui2/`, `/sap/bc/ui5_ui5/` ve diğer yollar iç ağda kalmalı. Hizmet kullanıcısı iletişim (System) türünde olmalı, iletişim dışı girişi kapalı kalmalı ve parolası düzenli değiştirilmeli. Jetonlar yalnız SHA-256 özeti, parolalar PBKDF2 ile, kodlar tuzlu özet olarak saklanır; düz metin bağlantı yalnız oluşturma anında bir kez gösterilir.
 

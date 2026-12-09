@@ -294,3 +294,12 @@ Plan: `docs/superpowers/plans/2026-12-09-m3-paylasim.md`. Uygulama sırasında v
 - Ruling: `toDocument` artık `window.location.hash` ile gider — FE 1.108 RouterProxy, gezgin bileşeni yüklüyken `componentTargetInfo` ile “sHash.split is not a function” atıyordu — yanlışsa: her açılışta bir geçmiş kaydı fazla.
 - Ruling: Paylaşımlar tablosu dar kartta Tür/İzin sütunlarını alt satıra alır (`contextualWidth=Auto`, 56rem).
 - Ruling: Ekran görüntüleri alındı (paylaşımlar, zil, belge sayfası); prototip `#doc-4756`/`#shares` ile piksel karşılaştırması yapılmadı — görsel küçük farklar kalabilir.
+
+### M3 son inceleme düzeltmeleri
+
+- **Dış sayfa adresleri:** Form, iframe ve indirme adresleri artık mutlak (`/sap/bc/zdh_share/<jeton>/...`). Göreli adresler parola gönderiminden sonra `/jeton/jeton/...` olup 404 veriyordu; parolalı ve kodlu paylaşımlar hiç açılmıyordu. (`urls_absolute_after_post`)
+- **Kod deneme sınırı:** Yeni kod istemek deneme sayacını sıfırlamıyor; saatlik pencerede en çok 3 kod (124) ve 5 deneme. Deneme koşullu tek `UPDATE` ile sayılır (eşzamanlı istekler sınırı aşamaz). `ZDH_SHARE_OTP`'ye `ISSUES`, `WINDOW_FROM` sütunları eklendi. (`otp_reissue_keeps_tries`, `otp_three_issues_per_hour`)
+- **Paylaşımla yetki yükseltme:** Paylaşan belgeyi görebilmeli (100), kendine paylaşamaz (120), “Düzenleme” iznini yalnız `CH` sahibi ve yalnız kişiye verir (121), tür/izin değeri denetlenir (122), iç alıcı `USR02`'de olmalı (123). (`self_share_rejected_120`, `edit_needs_change_right_121`, `invisible_doc_not_shared_100`, `bad_kind_or_perm_122`, `unknown_user_123`)
+- **Çöpteki belge:** Belge çöpteyse ya da gizliliği dış sınırın üstüne çıktıysa bağlantı kapanır (`UNAVAIL`, 410). (`trashed_or_raised_unavailable`)
+- **Parola tahmini:** 15 dakikada 10 yanlış paroladan sonra parola denenmez, PBKDF2 çalışmaz (429). (`password_guesses_throttled`, `password_throttle_window`)
+- Ruling: Filigran/“yalnız görüntüle” dosyayı korumuyor — M3'te sunucu tarafı PDF filigranı yok; paylaşım penceresi filigran seçiliyken bunu açıkça söyler, `kurulum.md` 12.5 uyarır — yanlışsa: alıcı görüntülenen PDF'i kaydedebilir (M4 PDF yazıcısı gelene dek).

@@ -85,6 +85,11 @@ MESSAGES = [
     ("117", "Your access code: &1", "Erişim kodunuz: &1", "Ваш код доступа: &1"),
     ("118", "The code is valid for 10 minutes. If you did not request it, ignore this e-mail.", "Kod 10 dakika geçerlidir. Siz istemediyseniz bu e-postayı dikkate almayın.", "Код действует 10 минут. Если вы его не запрашивали, проигнорируйте это письмо."),
     ("119", "Document: &1", "Belge: &1", "Документ: &1"),
+    ("120", "You cannot share a document with yourself", "Belgeyi kendinizle paylaşamazsınız", "Нельзя поделиться документом с самим собой"),
+    ("121", "Only a user who can change the document may give edit permission", "Düzenleme iznini yalnız belgeyi değiştirebilen kullanıcı verebilir", "Право редактирования может выдать только тот, кто может изменять документ"),
+    ("122", "Invalid share type or permission", "Geçersiz paylaşım türü ya da izin", "Недопустимый тип доступа или разрешение"),
+    ("123", "User &1 does not exist", "Kullanıcı &1 tanımlı değil", "Пользователь &1 не существует"),
+    ("124", "Too many code requests; try again later", "Çok fazla kod istendi; daha sonra deneyin", "Слишком много запросов кода; повторите позже"),
 ]
 
 OBJECTS = [

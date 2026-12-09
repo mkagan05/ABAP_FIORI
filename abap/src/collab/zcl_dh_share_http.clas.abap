@@ -123,6 +123,11 @@ CLASS zcl_dh_share_http DEFINITION PUBLIC FINAL CREATE PUBLIC.
                 is_share  TYPE zdh_share
                 iv_lang   TYPE zdh_lang
       RETURNING VALUE(rv) TYPE string.
+    "! Mutlak adres: yanıt /jeton/password gibi alt yollarda durduğu için göreli adres /jeton/jeton/... olurdu.
+    CLASS-METHODS url
+      IMPORTING iv_token  TYPE string
+                iv_op     TYPE string
+      RETURNING VALUE(rv) TYPE string.
     CLASS-METHODS hidden_pw
       IMPORTING iv_password TYPE string
       RETURNING VALUE(rv)   TYPE string.
@@ -173,12 +178,22 @@ CLASS zcl_dh_share_http IMPLEMENTATION.
                                                                iv_share = ls_share-share_id
                                                                iv_now   = is_state-now ) = abap_true ).
     DATA(lv_reason) = zcl_dh_share=>evaluate( is_share = ls_share iv_now = is_state-now ).
+    IF lv_reason IS INITIAL AND zcl_dh_share=>doc_unavailable( ls_share ) = abap_true.
+      lv_reason = 'UNAVAIL'.
+    ENDIF.
     " Son izinli açılışı yapan kişi geçişi sürdükçe içeriği yükleyebilmeli.
     IF lv_reason = 'LIMIT' AND lv_has_pass = abap_true AND ( lv_op = `` OR lv_op = `content` OR lv_op = `download` ).
       CLEAR lv_reason.
     ENDIF.
     IF lv_reason IS NOT INITIAL.
       rs = blocked( is_share = ls_share is_state = is_state iv_lang = lv_lang iv_reason = lv_reason ).
+      RETURN.
+    ENDIF.
+
+    " Parola tahmini: sınır dolduysa parola denenmez (PBKDF2 de çalıştırılmaz).
+    IF ls_share-has_pw = abap_true AND ( lv_op = `password` OR lv_op = `otp` OR lv_op = `verify` )
+       AND zcl_dh_share=>pw_throttled( iv_share = ls_share-share_id iv_now = is_state-now ) = abap_true.
+      rs = blocked( is_share = ls_share is_state = is_state iv_lang = lv_lang iv_reason = 'THROTTLE' ).
       RETURN.
     ENDIF.
 
@@ -399,7 +414,8 @@ CLASS zcl_dh_share_http IMPLEMENTATION.
   METHOD blocked.
     zcl_dh_share=>log_open( iv_share = is_share-share_id iv_now = is_state-now iv_ip = is_state-ip
                             iv_result = 'B' iv_reason = iv_reason ).
-    rs = VALUE #( code    = SWITCH #( iv_reason WHEN 'EXPIRED' OR 'REVOKED' OR 'LIMIT' THEN 410 ELSE 403 )
+    rs = VALUE #( code    = SWITCH #( iv_reason WHEN 'EXPIRED' OR 'REVOKED' OR 'LIMIT' OR 'UNAVAIL' THEN 410
+                                            WHEN 'THROTTLE' THEN 429 ELSE 403 )
                   page    = gc_page-blocked
                   reason  = iv_reason
                   lang    = iv_lang
@@ -415,7 +431,7 @@ CLASS zcl_dh_share_http IMPLEMENTATION.
                iv_title = t( iv_lang = iv_lang iv_key = `PW_TITLE` )
                iv_inner = COND string( WHEN iv_error = abap_true
                                        THEN |<p class="err">{ h( t( iv_lang = iv_lang iv_key = `PW_WRONG` ) ) }</p>| )
-                          && |<form method="post" action="{ attr( iv_token ) }/password" autocomplete="off">|
+                          && |<form method="post" action="{ url( iv_token = iv_token iv_op = `password` ) }" autocomplete="off">|
                           && |<label>{ h( t( iv_lang = iv_lang iv_key = `PW_LABEL` ) ) }|
                           && |<input type="password" name="password" required autofocus></label>|
                           && |<button type="submit">{ h( t( iv_lang = iv_lang iv_key = `CONTINUE` ) ) }</button></form>| ).
@@ -425,7 +441,7 @@ CLASS zcl_dh_share_http IMPLEMENTATION.
     rv = page( iv_lang  = iv_lang
                iv_title = t( iv_lang = iv_lang iv_key = `OTP_TITLE` )
                iv_inner = |<p>{ h( t( iv_lang = iv_lang iv_key = `OTP_INFO` ) ) }</p>|
-                          && |<form method="post" action="{ attr( iv_token ) }/otp">{ hidden_pw( iv_password ) }|
+                          && |<form method="post" action="{ url( iv_token = iv_token iv_op = `otp` ) }">{ hidden_pw( iv_password ) }|
                           && |<label>{ h( t( iv_lang = iv_lang iv_key = `EMAIL` ) ) }|
                           && |<input type="email" name="email" required autofocus></label>|
                           && |<button type="submit">{ h( t( iv_lang = iv_lang iv_key = `SEND_CODE` ) ) }</button></form>| ).
@@ -437,7 +453,7 @@ CLASS zcl_dh_share_http IMPLEMENTATION.
                iv_inner = COND string( WHEN iv_error = abap_true
                                        THEN |<p class="err">{ h( t( iv_lang = iv_lang iv_key = `CODE_WRONG` ) ) }</p>|
                                        ELSE |<p>{ h( t( iv_lang = iv_lang iv_key = `OTP_SENT` ) ) }</p>| )
-                          && |<form method="post" action="{ attr( iv_token ) }/verify" autocomplete="off">|
+                          && |<form method="post" action="{ url( iv_token = iv_token iv_op = `verify` ) }" autocomplete="off">|
                           && hidden_pw( iv_password )
                           && |<label>{ h( t( iv_lang = iv_lang iv_key = `CODE` ) ) }|
                           && |<input name="code" inputmode="numeric" pattern="[0-9]\{6\}" maxlength="6" required autofocus>|
@@ -453,7 +469,7 @@ CLASS zcl_dh_share_http IMPLEMENTATION.
       WHERE doc_id = @is_share-target_id AND ver_no = @ls_doc-cur_ver INTO @DATA(lv_file).
     DATA(lv_mime) = zcl_dh_file_rules=>mime_for( CONV #( lv_file ) ).
     lv_until = is_share-expires_at.
-    DATA(lv_src) = |{ attr( iv_token ) }/content|.
+    DATA(lv_src) = url( iv_token = iv_token iv_op = `content` ).
 
     IF lv_mime CP 'image/*'.
       lv_frame = |<img class="doc" src="{ lv_src }" alt="{ attr( ls_doc-title ) }">|.
@@ -484,8 +500,12 @@ CLASS zcl_dh_share_http IMPLEMENTATION.
                                           THEN |<p class="msg">{ h( is_share-message ) }</p>| )
                           && lv_frame
                           && COND string( WHEN is_share-perm = 'D' AND is_share-watermark = abap_false
-                                          THEN |<p><a class="btn" href="{ attr( iv_token ) }/download">|
+                                          THEN |<p><a class="btn" href="{ url( iv_token = iv_token iv_op = `download` ) }">|
                                                && |{ h( t( iv_lang = iv_lang iv_key = `DOWNLOAD` ) ) }</a></p>| ) ).
+  ENDMETHOD.
+
+  METHOD url.
+    rv = attr( |{ gc_path }/{ iv_token }/{ iv_op }| ).
   ENDMETHOD.
 
   METHOD page.
@@ -565,6 +585,15 @@ CLASS zcl_dh_share_http IMPLEMENTATION.
       WHEN `EXPIRED`.
         rv = SWITCH #( iv_lang WHEN 'tr' THEN `Bu bağlantının süresi doldu` WHEN 'ru' THEN `Срок действия ссылки истёк`
                                WHEN 'uz' THEN `Havolaning muddati tugagan` ELSE `This link has expired` ).
+      WHEN `UNAVAIL`.
+        rv = SWITCH #( iv_lang WHEN 'tr' THEN `Bu belge artık paylaşımda değil`
+                               WHEN 'ru' THEN `Документ больше не доступен по ссылке`
+                               WHEN 'uz' THEN `Bu hujjat endi ulashilmaydi` ELSE `This document is no longer shared` ).
+      WHEN `THROTTLE`.
+        rv = SWITCH #( iv_lang WHEN 'tr' THEN `Çok fazla deneme; 15 dakika sonra yeniden deneyin`
+                               WHEN 'ru' THEN `Слишком много попыток; повторите через 15 минут`
+                               WHEN 'uz' THEN `Juda ko'p urinish; 15 daqiqadan so'ng qayta urining`
+                               ELSE `Too many attempts; try again in 15 minutes` ).
       WHEN `REVOKED`.
         rv = SWITCH #( iv_lang WHEN 'tr' THEN `Bu bağlantı iptal edildi` WHEN 'ru' THEN `Ссылка отозвана`
                                WHEN 'uz' THEN `Havola bekor qilingan` ELSE `This link was revoked` ).

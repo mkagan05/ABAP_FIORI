@@ -69,9 +69,16 @@ CLASS zcl_dh_share DEFINITION PUBLIC FINAL CREATE PUBLIC.
     CONSTANTS gc_otp_seconds TYPE i VALUE 600.
     CONSTANTS gc_otp_tries TYPE i VALUE 5.
     CONSTANTS gc_pass_seconds TYPE i VALUE 1800.
+    "! Kod penceresi: saatte en çok 3 kod ve toplam 5 yanlış deneme (yeni kod sayacı sıfırlamaz).
+    CONSTANTS gc_otp_window TYPE i VALUE 3600.
+    CONSTANTS gc_otp_issues TYPE i VALUE 3.
+    "! Parola: 15 dakikada 10 yanlış denemeden sonra parola denenmez (PBKDF2 de çalışmaz).
+    CONSTANTS gc_pw_window TYPE i VALUE 900.
+    CONSTANTS gc_pw_tries TYPE i VALUE 10.
 
     "! Kuralları denetler, satırları ve jetonları hazırlar; yazmaz.
-    "! @raising zcx_dh | 100 izin, 101 adres, 102 gizlilik, 103 alan adı, 104 süre, 105 parola, 106 adres biçimi
+    "! @raising zcx_dh | 100 izin/görünürlük, 101 adres, 102 gizlilik, 103 alan adı, 104 süre, 105 parola,
+    "!                   106 adres biçimi, 120 kendine, 121 düzenleme izni, 122 tür/izin, 123 kullanıcı yok
     CLASS-METHODS prepare
       IMPORTING is_req       TYPE ty_req
                 iv_user      TYPE syuname DEFAULT sy-uname
@@ -85,6 +92,15 @@ CLASS zcl_dh_share DEFINITION PUBLIC FINAL CREATE PUBLIC.
       IMPORTING is_share         TYPE zdh_share
                 iv_now           TYPE timestampl
       RETURNING VALUE(rv_reason) TYPE char10.
+    "! Belge dışarıda açılamaz hale geldiyse UNAVAIL: çöpte, silinmiş ya da gizliliği SHARE_EXT_MAX_CONF üstüne çıkmış.
+    CLASS-METHODS doc_unavailable
+      IMPORTING is_share         TYPE zdh_share
+      RETURNING VALUE(rv)        TYPE abap_bool.
+    "! Son 15 dakikada 10 yanlış parola (B/PASSWORD) var mı.
+    CLASS-METHODS pw_throttled
+      IMPORTING iv_share  TYPE zdh_uuid
+                iv_now    TYPE timestampl
+      RETURNING VALUE(rv) TYPE abap_bool.
     CLASS-METHODS find
       IMPORTING iv_token     TYPE string
       RETURNING VALUE(rs)    TYPE zdh_share.
@@ -93,6 +109,7 @@ CLASS zcl_dh_share DEFINITION PUBLIC FINAL CREATE PUBLIC.
                 iv_password TYPE string
       RETURNING VALUE(rv)   TYPE abap_bool.
     "! Yeni kod (öncekini geçersiz kılar). E-posta: alıcıya bağlı paylaşımda yalnız alıcı; bağlantıda izinli alan adı.
+    "! Saatlik pencerede en çok 3 kod; pencerede 5 yanlış deneme dolduysa kod verilmez (124).
     CLASS-METHODS issue_otp
       IMPORTING iv_share       TYPE zdh_uuid
                 iv_email       TYPE string
@@ -211,6 +228,20 @@ CLASS zcl_dh_share IMPLEMENTATION.
                                                           iv_org_id  = ls_doc-org_id ) = abap_false.
       RAISE EXCEPTION zcx_dh=>create( iv_msgno = '100' ).
     ENDIF.
+    " Paylaşan belgeyi kendisi görmeli (gizlilik, klasör engeli); göremediğini izinle açamaz.
+    DATA(lo_auth) = zcl_dh_auth=>get( iv_user ).
+    IF lo_auth->can_read( ls_doc-doc_id ) = abap_false.
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '100' ).
+    ENDIF.
+    IF NOT ( is_req-kind = 'E' OR is_req-kind = 'L' OR is_req-kind = 'I' )
+       OR NOT ( is_req-perm IS INITIAL OR is_req-perm = 'V' OR is_req-perm = 'D' OR is_req-perm = 'E' ).
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '122' ).
+    ENDIF.
+    " Düzenleme izni yalnız belgeyi değiştirebilen kişiden ve yalnız kişiye (dış alıcı düzenleyemez).
+    IF is_req-perm = 'E' AND ( is_req-kind <> 'I' OR lo_auth->can_doc( iv_doc_id = ls_doc-doc_id
+                                                                      iv_action = 'CH' ) = abap_false ).
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '121' ).
+    ENDIF.
     lv_external = xsdbool( is_req-kind = 'E' OR is_req-kind = 'L' ).
     DATA(lv_conf) = CONV i( ls_doc-conf_level ).
 
@@ -249,6 +280,18 @@ CLASS zcl_dh_share IMPLEMENTATION.
       lt_to = VALUE #( ( `` ) ).
     ELSEIF lt_to IS INITIAL.
       RAISE EXCEPTION zcx_dh=>create( iv_msgno = '106' iv_v1 = `` ).
+    ENDIF.
+    IF is_req-kind = 'I'.
+      LOOP AT lt_to INTO DATA(lv_user).
+        DATA(lv_uname) = CONV syuname( to_upper( lv_user ) ).
+        IF lv_uname = iv_user.
+          RAISE EXCEPTION zcx_dh=>create( iv_msgno = '120' ).
+        ENDIF.
+        SELECT SINGLE @abap_true FROM usr02 WHERE bname = @lv_uname INTO @DATA(lv_exists).
+        IF sy-subrc <> 0 OR lv_exists = abap_false.
+          RAISE EXCEPTION zcx_dh=>create( iv_msgno = '123' iv_v1 = lv_uname ).
+        ENDIF.
+      ENDLOOP.
     ENDIF.
     IF is_req-kind = 'E'.
       LOOP AT lt_to INTO DATA(lv_mail).
@@ -358,6 +401,26 @@ CLASS zcl_dh_share IMPLEMENTATION.
     ENDIF.
   ENDMETHOD.
 
+  METHOD doc_unavailable.
+    IF is_share-target_kind <> 'D'.
+      RETURN.
+    ENDIF.
+    SELECT SINGLE status, conf_level FROM zdh_doc WHERE doc_id = @is_share-target_id INTO @DATA(ls_doc).
+    rv = xsdbool( sy-subrc <> 0
+                  OR ls_doc-status = 'T'
+                  OR ( ( is_share-kind = 'E' OR is_share-kind = 'L' )
+                       AND CONV i( ls_doc-conf_level ) > cfg_int( iv_key = gc_key-ext_max_conf
+                                                                  iv_def = gc_default_ext_max_conf ) ) ).
+  ENDMETHOD.
+
+  METHOD pw_throttled.
+    DATA(lv_from) = cl_abap_tstmp=>subtractsecs( tstmp = iv_now secs = gc_pw_window ).
+    SELECT COUNT(*) FROM zdh_share_open
+      WHERE share_id = @iv_share AND result = 'B' AND reason = 'PASSWORD' AND at >= @lv_from AND at <= @iv_now
+      INTO @DATA(lv_count).
+    rv = xsdbool( lv_count >= gc_pw_tries ).
+  ENDMETHOD.
+
   METHOD find.
     IF iv_token IS INITIAL.
       RETURN.
@@ -390,22 +453,36 @@ CLASS zcl_dh_share IMPLEMENTATION.
     IF ls_share-kind = 'L' AND domain_allowed( lv_mail ) = abap_false.
       RAISE EXCEPTION zcx_dh=>create( iv_msgno = '103' iv_v1 = segment( val = lv_mail sep = `@` index = 2 ) ).
     ENDIF.
+    " Pencere: yeni kod deneme sayacını sıfırlamaz; pencere bir saat sonra yenilenir.
+    SELECT SINGLE * FROM zdh_share_otp WHERE share_id = @iv_share INTO @DATA(ls_old).
+    DATA(ls_otp) = VALUE zdh_share_otp( share_id = iv_share window_from = iv_now ).
+    IF sy-subrc = 0 AND ls_old-window_from IS NOT INITIAL
+       AND iv_now <= cl_abap_tstmp=>add( tstmp = ls_old-window_from secs = gc_otp_window ).
+      ls_otp-window_from = ls_old-window_from.
+      ls_otp-tries = ls_old-tries.
+      ls_otp-issues = ls_old-issues.
+    ENDIF.
+    IF ls_otp-issues >= gc_otp_issues OR ls_otp-tries >= gc_otp_tries.
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '124' ).
+    ENDIF.
     lv_rnd = random_bytes( 4 ).
     DATA(lv_int) = CONV i( lv_rnd ).
     rv_code = CONV n6( abs( lv_int MOD 1000000 ) ).
-    MODIFY zdh_share_otp FROM @( VALUE zdh_share_otp( share_id   = iv_share
-                                          code_hash  = otp_hash( iv_share = iv_share iv_code = rv_code )
-                                          expires_at = cl_abap_tstmp=>add( tstmp = iv_now secs = gc_otp_seconds )
-                                          tries      = 0 ) ).
+    ls_otp-code_hash = otp_hash( iv_share = iv_share iv_code = rv_code ).
+    ls_otp-expires_at = cl_abap_tstmp=>add( tstmp = iv_now secs = gc_otp_seconds ).
+    ls_otp-issues = ls_otp-issues + 1.
+    MODIFY zdh_share_otp FROM @ls_otp.
   ENDMETHOD.
 
   METHOD verify_otp.
-    SELECT SINGLE * FROM zdh_share_otp WHERE share_id = @iv_share INTO @DATA(ls_otp).
-    IF sy-subrc <> 0 OR iv_now > ls_otp-expires_at OR ls_otp-tries >= gc_otp_tries.
+    " Önce denemeyi say (koşullu, tek deyim): eşzamanlı istekler de 5 denemeyi aşamaz.
+    UPDATE zdh_share_otp SET tries = tries + 1
+      WHERE share_id = @iv_share AND tries < @gc_otp_tries AND expires_at >= @iv_now.
+    IF sy-dbcnt <> 1.
       RETURN.
     ENDIF.
-    IF otp_hash( iv_share = iv_share iv_code = iv_code ) <> ls_otp-code_hash.
-      UPDATE zdh_share_otp SET tries = tries + 1 WHERE share_id = @iv_share.
+    SELECT SINGLE code_hash FROM zdh_share_otp WHERE share_id = @iv_share INTO @DATA(lv_hash).
+    IF sy-subrc <> 0 OR otp_hash( iv_share = iv_share iv_code = iv_code ) <> lv_hash.
       RETURN.
     ENDIF.
     DELETE FROM zdh_share_otp WHERE share_id = @iv_share.

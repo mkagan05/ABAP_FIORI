@@ -80,13 +80,23 @@ CLASS ltcl_share DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS
     METHODS otp_mail_has_code FOR TESTING RAISING zcx_dh.
     METHODS kpi_counts FOR TESTING RAISING zcx_dh.
     METHODS daily_last_14_days FOR TESTING RAISING zcx_dh.
+    " Final inceleme (M3)
+    METHODS self_share_rejected_120 FOR TESTING.
+    METHODS edit_needs_change_right_121 FOR TESTING.
+    METHODS invisible_doc_not_shared_100 FOR TESTING.
+    METHODS bad_kind_or_perm_122 FOR TESTING.
+    METHODS unknown_user_123 FOR TESTING.
+    METHODS otp_reissue_keeps_tries FOR TESTING RAISING zcx_dh.
+    METHODS otp_three_issues_per_hour FOR TESTING RAISING zcx_dh.
+    METHODS password_throttle_window FOR TESTING RAISING zcx_dh.
 ENDCLASS.
 
 CLASS ltcl_share IMPLEMENTATION.
   METHOD class_setup.
     go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #(
       ( 'ZDH_SHARE' ) ( 'ZDH_SHARE_OPEN' ) ( 'ZDH_SHARE_OTP' ) ( 'ZDH_SHARE_PASS' ) ( 'ZDH_DOC_GRANT' )
-      ( 'ZDH_NOTIF' ) ( 'ZDH_DOC' ) ( 'ZDH_CONFIG' ) ( 'ZDH_ORG' ) ( 'ZI_DH_USERSCOPE' ) ) ).
+      ( 'ZDH_NOTIF' ) ( 'ZDH_DOC' ) ( 'ZDH_CONFIG' ) ( 'ZDH_ORG' ) ( 'ZI_DH_USERSCOPE' )
+      ( 'ZI_DH_DOCVISIBLE' ) ( 'USR02' ) ) ).
   ENDMETHOD.
 
   METHOD class_teardown.
@@ -106,8 +116,20 @@ CLASS ltcl_share IMPLEMENTATION.
     lt_scope = VALUE #( orgid = c_org doctype = '*' conflevel = '4'
                         ( uname = 'ALICE' action = 'RD' ) ( uname = 'ALICE' action = 'SH' )
                         ( uname = 'MGR' action = 'RD' ) ( uname = 'MGR' action = 'SH' )
-                        ( uname = 'BOB' action = 'RD' ) ).
+                        ( uname = 'ALICE' action = 'CH' )
+                        ( uname = 'BOB' action = 'RD' ) ( uname = 'CAROL' action = 'SH' ) ).
     go_env->insert_test_data( lt_doc ).
+    " Görünürlük: ALICE, MGR, BOB üç belgeyi görür; CAROL (SH var) hiçbirini görmez.
+    DATA lt_vis TYPE STANDARD TABLE OF zi_dh_docvisible WITH EMPTY KEY.
+    DATA lt_usr TYPE STANDARD TABLE OF usr02 WITH EMPTY KEY.
+    LOOP AT VALUE string_table( ( `ALICE` ) ( `MGR` ) ( `BOB` ) ) INTO DATA(lv_u).
+      LOOP AT lt_doc INTO DATA(ls_d).
+        APPEND VALUE #( docid = ls_d-doc_id uname = lv_u ) TO lt_vis.
+      ENDLOOP.
+      APPEND VALUE #( bname = lv_u ) TO lt_usr.
+    ENDLOOP.
+    go_env->insert_test_data( lt_vis ).
+    go_env->insert_test_data( lt_usr ).
     go_env->insert_test_data( lt_org ).
     go_env->insert_test_data( lt_scope ).
     config( iv_key = 'SHARE_BASE_URL' iv_value = c_base ).
@@ -469,5 +491,82 @@ CLASS ltcl_share IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = lt[ 13 ]-external exp = 1 ).
     cl_abap_unit_assert=>assert_initial( lt[ 13 ]-internal ).
     cl_abap_unit_assert=>assert_not_initial( lv_int ).
+  ENDMETHOD.
+  " ---------------------------------------------------------------- Final inceleme (M3)
+  METHOD self_share_rejected_120.
+    expect_msg( is_req = req( iv_kind = 'I' iv_to = `alice` ) iv_msgno = '120' ).
+  ENDMETHOD.
+
+  METHOD edit_needs_change_right_121.
+    " MGR'de CH yok: kendi yapamadığı düzenlemeyi başkasına (ya da kendine) veremez.
+    DATA(ls_req) = req( iv_kind = 'I' iv_to = `BOB` ).
+    ls_req-perm = 'E'.
+    expect_msg( is_req = ls_req iv_user = 'MGR' iv_msgno = '121' ).
+  ENDMETHOD.
+
+  METHOD invisible_doc_not_shared_100.
+    " CAROL'un SH kapsamı var ama belgeyi göremiyor (gizlilik/klasör engeli).
+    expect_msg( is_req = req( iv_kind = 'I' iv_to = `BOB` ) iv_user = 'CAROL' iv_msgno = '100' ).
+  ENDMETHOD.
+
+  METHOD bad_kind_or_perm_122.
+    DATA(ls_req) = req( ).
+    ls_req-kind = 'Z'.
+    expect_msg( is_req = ls_req iv_msgno = '122' ).
+    ls_req = req( ).
+    ls_req-perm = 'Q'.
+    expect_msg( is_req = ls_req iv_msgno = '122' ).
+  ENDMETHOD.
+
+  METHOD unknown_user_123.
+    expect_msg( is_req = req( iv_kind = 'I' iv_to = `NOBODY` ) iv_msgno = '123' ).
+  ENDMETHOD.
+
+  METHOD otp_reissue_keeps_tries.
+    " Yeni kod istemek deneme sayacını sıfırlamaz (saatlik pencere).
+    DATA(lv_id) = first( req( iv_otp = abap_true ) )-share-share_id.
+    DATA(lv_code) = zcl_dh_share=>issue_otp( iv_share = lv_id iv_email = `audit@kpmg.uz` iv_now = c_now ).
+    DATA(lv_wrong) = CONV n6( COND i( WHEN lv_code = '000000' THEN 1 ELSE 0 ) ).
+    DO 5 TIMES.
+      zcl_dh_share=>verify_otp( iv_share = lv_id iv_code = lv_wrong iv_now = c_now ).
+    ENDDO.
+    TRY.
+        lv_code = zcl_dh_share=>issue_otp( iv_share = lv_id iv_email = `audit@kpmg.uz` iv_now = '20261209100100' ).
+        cl_abap_unit_assert=>assert_false( zcl_dh_share=>verify_otp( iv_share = lv_id iv_code = lv_code
+                                                                     iv_now = '20261209100100' ) ).
+      CATCH zcx_dh.
+        " Sınır dolduysa kod hiç verilmez: o da kabul.
+    ENDTRY.
+    " Bir saat sonra yeni pencere: yeni kod çalışır.
+    lv_code = zcl_dh_share=>issue_otp( iv_share = lv_id iv_email = `audit@kpmg.uz` iv_now = '20261209110100' ).
+    cl_abap_unit_assert=>assert_true( zcl_dh_share=>verify_otp( iv_share = lv_id iv_code = lv_code
+                                                                iv_now = '20261209110100' ) ).
+  ENDMETHOD.
+
+  METHOD otp_three_issues_per_hour.
+    DATA(lv_id) = first( req( iv_otp = abap_true ) )-share-share_id.
+    DO 3 TIMES.
+      zcl_dh_share=>issue_otp( iv_share = lv_id iv_email = `audit@kpmg.uz` iv_now = c_now ).
+    ENDDO.
+    TRY.
+        zcl_dh_share=>issue_otp( iv_share = lv_id iv_email = `audit@kpmg.uz` iv_now = '20261209105900' ).
+        cl_abap_unit_assert=>fail( 'Saatte en çok 3 kod' ).
+      CATCH zcx_dh INTO DATA(lx).
+        cl_abap_unit_assert=>assert_equals( act = lx->if_t100_message~t100key-msgno exp = '124' ).
+    ENDTRY.
+    zcl_dh_share=>issue_otp( iv_share = lv_id iv_email = `audit@kpmg.uz` iv_now = '20261209110001' ).
+  ENDMETHOD.
+
+  METHOD password_throttle_window.
+    DATA(lv_id) = first( req( iv_password = `Parola-1` ) )-share-share_id.
+    DO 9 TIMES.
+      zcl_dh_share=>log_open( iv_share = lv_id iv_now = c_now iv_ip = `x` iv_result = 'B' iv_reason = 'PASSWORD' ).
+    ENDDO.
+    cl_abap_unit_assert=>assert_false( zcl_dh_share=>pw_throttled( iv_share = lv_id iv_now = c_now ) ).
+    zcl_dh_share=>log_open( iv_share = lv_id iv_now = c_now iv_ip = `x` iv_result = 'B' iv_reason = 'OTP' ).
+    cl_abap_unit_assert=>assert_false( zcl_dh_share=>pw_throttled( iv_share = lv_id iv_now = c_now ) ).
+    zcl_dh_share=>log_open( iv_share = lv_id iv_now = c_now iv_ip = `x` iv_result = 'B' iv_reason = 'PASSWORD' ).
+    cl_abap_unit_assert=>assert_true( zcl_dh_share=>pw_throttled( iv_share = lv_id iv_now = '20261209101500' ) ).
+    cl_abap_unit_assert=>assert_false( zcl_dh_share=>pw_throttled( iv_share = lv_id iv_now = '20261209101501' ) ).
   ENDMETHOD.
 ENDCLASS.

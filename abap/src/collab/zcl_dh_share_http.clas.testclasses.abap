@@ -47,6 +47,10 @@ CLASS ltcl_share_http DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HAR
     METHODS security_headers_present FOR TESTING.
     METHODS language_from_header FOR TESTING.
     METHODS open_link_logs_once FOR TESTING.
+    " Final inceleme (M3): mutlak adresler, çöpteki/gizliliği artan belge, parola deneme sınırı.
+    METHODS urls_absolute_after_post FOR TESTING.
+    METHODS trashed_or_raised_unavailable FOR TESTING.
+    METHODS password_guesses_throttled FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_share_http IMPLEMENTATION.
@@ -54,7 +58,7 @@ CLASS ltcl_share_http IMPLEMENTATION.
     go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #(
       ( 'ZDH_SHARE' ) ( 'ZDH_SHARE_OPEN' ) ( 'ZDH_SHARE_OTP' ) ( 'ZDH_SHARE_PASS' ) ( 'ZDH_DOC_GRANT' )
       ( 'ZDH_NOTIF' ) ( 'ZDH_DOC' ) ( 'ZDH_DOC_VER' ) ( 'ZDH_CONFIG' ) ( 'ZDH_ORG' ) ( 'ZI_DH_USERSCOPE' )
-      ( 'ZDH_AUDIT' ) ) ).
+      ( 'ZDH_AUDIT' ) ( 'ZI_DH_DOCVISIBLE' ) ( 'USR02' ) ) ).
   ENDMETHOD.
 
   METHOD class_teardown.
@@ -81,6 +85,9 @@ CLASS ltcl_share_http IMPLEMENTATION.
     go_env->insert_test_data( lt_org ).
     go_env->insert_test_data( lt_scope ).
     go_env->insert_test_data( lt_cfg ).
+    DATA lt_vis TYPE STANDARD TABLE OF zi_dh_docvisible WITH EMPTY KEY.
+    lt_vis = VALUE #( ( docid = c_pub uname = 'ALICE' ) ).
+    go_env->insert_test_data( lt_vis ).
     zcl_dh_auth=>set_admin_double( abap_false ).
   ENDMETHOD.
 
@@ -156,7 +163,7 @@ CLASS ltcl_share_http IMPLEMENTATION.
     DATA(ls) = call( |/{ lv_token }| ).
     cl_abap_unit_assert=>assert_equals( act = ls-page exp = zcl_dh_share_http=>gc_page-password ).
     cl_abap_unit_assert=>assert_initial( ls-set_pass ).
-    cl_abap_unit_assert=>assert_char_cp( act = ls-body exp = |*action="{ lv_token }/password"*| ).
+    cl_abap_unit_assert=>assert_char_cp( act = ls-body exp = |*action="/sap/bc/zdh_share/{ lv_token }/password"*| ).
 
     ls = call( iv_method = `POST` iv_path = |/{ lv_token }/password|
                it_form = VALUE #( ( name = `password` value = `yanlis` ) ) ).
@@ -231,7 +238,7 @@ CLASS ltcl_share_http IMPLEMENTATION.
   METHOD download_allowed_plain.
     DATA(lv_token) = make( iv_perm = 'D' iv_watermark = abap_false ).
     DATA(ls_view) = call( |/{ lv_token }| ).
-    cl_abap_unit_assert=>assert_char_cp( act = ls_view-body exp = |*href="{ lv_token }/download"*| ).
+    cl_abap_unit_assert=>assert_char_cp( act = ls_view-body exp = |*href="/sap/bc/zdh_share/{ lv_token }/download"*| ).
     DATA(ls) = call( iv_path = |/{ lv_token }/download| iv_pass = ls_view-set_pass ).
     cl_abap_unit_assert=>assert_equals( act = ls-code exp = 200 ).
     cl_abap_unit_assert=>assert_equals( act = ls-page exp = zcl_dh_share_http=>gc_page-download ).
@@ -274,6 +281,54 @@ CLASS ltcl_share_http IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = opens( 'O' ) exp = 1 ).
     SELECT SINGLE views FROM zdh_share INTO @DATA(lv_views).
     cl_abap_unit_assert=>assert_equals( act = lv_views exp = 1 ).
+  ENDMETHOD.
+
+  METHOD urls_absolute_after_post.
+    " Yanıt /jeton/password adresinde durur: göreli adresler /jeton/jeton/... olurdu (404).
+    DATA(lv_token) = make( iv_password = `Gizli-Parola-1` iv_perm = 'D' iv_watermark = abap_false ).
+    DATA(ls) = call( iv_method = `POST` iv_path = |/{ lv_token }/password|
+                     it_form = VALUE #( ( name = `password` value = `Gizli-Parola-1` ) ) ).
+    cl_abap_unit_assert=>assert_equals( act = ls-page exp = zcl_dh_share_http=>gc_page-viewer ).
+    cl_abap_unit_assert=>assert_char_cp( act = ls-body exp = |*src="/sap/bc/zdh_share/{ lv_token }/content"*| ).
+    cl_abap_unit_assert=>assert_char_cp( act = ls-body exp = |*href="/sap/bc/zdh_share/{ lv_token }/download"*| ).
+    cl_abap_unit_assert=>assert_false( xsdbool( ls-body CS |="{ lv_token }/| ) ).
+    DATA(lv_otp) = make( iv_password = `Gizli-Parola-1` iv_otp = abap_true ).
+    ls = call( iv_method = `POST` iv_path = |/{ lv_otp }/password|
+               it_form = VALUE #( ( name = `password` value = `Gizli-Parola-1` ) ) ).
+    cl_abap_unit_assert=>assert_char_cp( act = ls-body exp = |*action="/sap/bc/zdh_share/{ lv_otp }/otp"*| ).
+  ENDMETHOD.
+
+  METHOD trashed_or_raised_unavailable.
+    DATA(lv_token) = make( ).
+    UPDATE zdh_doc SET status = 'T' WHERE doc_id = @c_pub.
+    DATA(ls) = call( |/{ lv_token }| ).
+    cl_abap_unit_assert=>assert_equals( act = ls-page exp = zcl_dh_share_http=>gc_page-blocked ).
+    cl_abap_unit_assert=>assert_equals( act = ls-reason exp = 'UNAVAIL' ).
+    " Gizlilik SHARE_EXT_MAX_CONF (1) üstüne çıkarıldı: bağlantı da kapanır.
+    UPDATE zdh_doc SET status = 'A', conf_level = '2' WHERE doc_id = @c_pub.
+    ls = call( |/{ lv_token }| ).
+    cl_abap_unit_assert=>assert_equals( act = ls-reason exp = 'UNAVAIL' ).
+    cl_abap_unit_assert=>assert_equals( act = opens( 'O' ) exp = 0 ).
+    UPDATE zdh_doc SET conf_level = '0' WHERE doc_id = @c_pub.
+    cl_abap_unit_assert=>assert_equals( act = call( |/{ lv_token }| )-page exp = zcl_dh_share_http=>gc_page-viewer ).
+  ENDMETHOD.
+
+  METHOD password_guesses_throttled.
+    DATA(lv_token) = make( iv_password = `Gizli-Parola-1` ).
+    DO 10 TIMES.
+      call( iv_method = `POST` iv_path = |/{ lv_token }/password|
+            it_form = VALUE #( ( name = `password` value = `yanlis` ) ) ).
+    ENDDO.
+    " 15 dakikada 10 yanlış parola: doğru parola da artık denenmez.
+    DATA(ls) = call( iv_method = `POST` iv_path = |/{ lv_token }/password|
+                     it_form = VALUE #( ( name = `password` value = `Gizli-Parola-1` ) ) ).
+    cl_abap_unit_assert=>assert_equals( act = ls-code exp = 429 ).
+    cl_abap_unit_assert=>assert_equals( act = ls-reason exp = 'THROTTLE' ).
+    cl_abap_unit_assert=>assert_initial( ls-set_pass ).
+    " 16 dakika sonra yeniden denenebilir.
+    ls = call( iv_method = `POST` iv_path = |/{ lv_token }/password| iv_now = '20261209101600'
+               it_form = VALUE #( ( name = `password` value = `Gizli-Parola-1` ) ) ).
+    cl_abap_unit_assert=>assert_equals( act = ls-page exp = zcl_dh_share_http=>gc_page-viewer ).
   ENDMETHOD.
 ENDCLASS.
 

@@ -25,7 +25,8 @@ CLASS ltcl_share_bo IMPLEMENTATION.
   METHOD class_setup.
     go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #(
       ( 'ZDH_SHARE' ) ( 'ZR_DH_SHARE' ) ( 'ZDH_SHARE_OPEN' ) ( 'ZDH_DOC_GRANT' ) ( 'ZDH_NOTIF' )
-      ( 'ZDH_DOC' ) ( 'ZDH_CONFIG' ) ( 'ZDH_ORG' ) ( 'ZI_DH_USERSCOPE' ) ( 'ZDH_AUDIT' ) ) ).
+      ( 'ZDH_DOC' ) ( 'ZDH_CONFIG' ) ( 'ZDH_ORG' ) ( 'ZI_DH_USERSCOPE' ) ( 'ZDH_AUDIT' )
+      ( 'ZI_DH_DOCVISIBLE' ) ) ).
   ENDMETHOD.
 
   METHOD class_teardown.
@@ -48,6 +49,9 @@ CLASS ltcl_share_bo IMPLEMENTATION.
     go_env->insert_test_data( lt_org ).
     go_env->insert_test_data( lt_scope ).
     go_env->insert_test_data( lt_cfg ).
+    DATA lt_vis TYPE STANDARD TABLE OF zi_dh_docvisible WITH EMPTY KEY.
+    lt_vis = VALUE #( ( docid = c_doc uname = sy-uname ) ).
+    go_env->insert_test_data( lt_vis ).
     zcl_dh_auth=>set_admin_double( abap_false ).
   ENDMETHOD.
 

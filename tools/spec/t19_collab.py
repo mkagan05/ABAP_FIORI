@@ -68,7 +68,8 @@ OBJECTS = [
         ("REASON", "CHAR(10)", False)])),
     (K, tabl("ZDH_SHARE_OTP", "DocHub share one-time code", [
         ("CLIENT", "MANDT", True), ("SHARE_ID", "ZDH_UUID", True), ("CODE_HASH", "RAW(32)", False),
-        ("EXPIRES_AT", "TIMESTAMPL", False), ("TRIES", "INT1", False)])),
+        ("EXPIRES_AT", "TIMESTAMPL", False), ("TRIES", "INT1", False),
+        ("ISSUES", "INT1", False), ("WINDOW_FROM", "TIMESTAMPL", False)])),
     (K, tabl("ZDH_SHARE_PASS", "DocHub share access pass", [
         ("CLIENT", "MANDT", True), ("PASS_HASH", "RAW(32)", True), ("SHARE_ID", "ZDH_UUID", False),
         ("EXPIRES_AT", "TIMESTAMPL", False)])),

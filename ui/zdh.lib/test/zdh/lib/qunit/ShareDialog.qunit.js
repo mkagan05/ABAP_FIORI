@@ -93,4 +93,17 @@ sap.ui.define(["zdh/lib/ShareDialog", "sap/ui/core/Core"], function (ShareDialog
 		assert.strictEqual(oAtt.getEnabled(), false);
 		assert.ok(/planned/i.test(oAtt.getText()), oAtt.getText());
 	});
+
+	QUnit.test("filigran işaretliyken sınır notu görünür", function (assert) {
+		ShareDialog.open({ docId: DOC, title: "Fatura 4711", conf: 0, tab: "link", model: null, rules: RULES, now: NOW });
+		// ui5lint-disable-next-line no-deprecated-api
+		Core.applyChanges();
+		var oDialog = ShareDialog._dialog();
+		var oNote = oDialog.findAggregatedObjects(true, function (o) { return o.getId() === oDialog.getId() + "--wmNoteLink"; })[0];
+		assert.ok(oNote, "not var");
+		assert.strictEqual(oNote.getVisible(), true, "varsayılan filigran açık");
+		assert.ok(/can still be saved/i.test(oNote.getText()), oNote.getText());
+		oDialog.getModel("share").setProperty("/link/watermark", false);
+		assert.strictEqual(oNote.getVisible(), false);
+	});
 });

@@ -494,6 +494,36 @@
      <MSGNR>119</MSGNR>
      <TEXT>Document: &amp;1</TEXT>
     </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>120</MSGNR>
+     <TEXT>You cannot share a document with yourself</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>121</MSGNR>
+     <TEXT>Only a user who can change the document may give edit permission</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>122</MSGNR>
+     <TEXT>Invalid share type or permission</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>123</MSGNR>
+     <TEXT>User &amp;1 does not exist</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>124</MSGNR>
+     <TEXT>Too many code requests; try again later</TEXT>
+    </T100>
    </T100>
    <T100_TEXTS>
     <item>
@@ -1305,6 +1335,56 @@
      <SPRSL>R</SPRSL>
      <MSGNR>119</MSGNR>
      <TEXT>Документ: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>120</MSGNR>
+     <TEXT>Belgeyi kendinizle paylaşamazsınız</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>120</MSGNR>
+     <TEXT>Нельзя поделиться документом с самим собой</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>121</MSGNR>
+     <TEXT>Düzenleme iznini yalnız belgeyi değiştirebilen kullanıcı verebilir</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>121</MSGNR>
+     <TEXT>Право редактирования может выдать только тот, кто может изменять документ</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>122</MSGNR>
+     <TEXT>Geçersiz paylaşım türü ya da izin</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>122</MSGNR>
+     <TEXT>Недопустимый тип доступа или разрешение</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>123</MSGNR>
+     <TEXT>Kullanıcı &amp;1 tanımlı değil</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>123</MSGNR>
+     <TEXT>Пользователь &amp;1 не существует</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>124</MSGNR>
+     <TEXT>Çok fazla kod istendi; daha sonra deneyin</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>124</MSGNR>
+     <TEXT>Слишком много запросов кода; повторите позже</TEXT>
     </item>
    </T100_TEXTS>
   </asx:values>
