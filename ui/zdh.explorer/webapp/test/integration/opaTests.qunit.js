@@ -61,6 +61,14 @@ sap.ui.define([
 			[D1, "fatura-dup.pdf", "application/pdf", true, ""],
 			[D1, "fatura-dup.pdf", "application/pdf", true, "imzalı kopya"]
 		]);
+	});
+
+	opaTest("belgeden akış başlat; açık akış varken 089 iletisi", function (Given, When, Then) {
+		var D1 = "00000000-0000-0000-0000-0000000000d1";
+		When.onTheExplorer.iPressStartFlow();
+		Then.onTheExplorer.iSeeStartFlowPosts([[D1, "WF01"]]);
+		When.onTheExplorer.iPressStartFlow();
+		Then.onTheExplorer.iSeeErrorDialog("open flow");
 		Then.iTeardownMyApp();
 	});
 });

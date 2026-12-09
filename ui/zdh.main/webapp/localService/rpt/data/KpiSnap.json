@@ -258,5 +258,135 @@
   "SnapDate": "2026-12-08",
   "Kpi": "MISS",
   "Value": 1203
+ },
+ {
+  "SnapDate": "2025-12-31",
+  "Kpi": "PEND",
+  "Value": 120
+ },
+ {
+  "SnapDate": "2026-01-31",
+  "Kpi": "PEND",
+  "Value": 131
+ },
+ {
+  "SnapDate": "2026-02-28",
+  "Kpi": "PEND",
+  "Value": 118
+ },
+ {
+  "SnapDate": "2026-03-31",
+  "Kpi": "PEND",
+  "Value": 140
+ },
+ {
+  "SnapDate": "2026-04-30",
+  "Kpi": "PEND",
+  "Value": 152
+ },
+ {
+  "SnapDate": "2026-05-31",
+  "Kpi": "PEND",
+  "Value": 139
+ },
+ {
+  "SnapDate": "2026-06-30",
+  "Kpi": "PEND",
+  "Value": 128
+ },
+ {
+  "SnapDate": "2026-07-31",
+  "Kpi": "PEND",
+  "Value": 133
+ },
+ {
+  "SnapDate": "2026-08-31",
+  "Kpi": "PEND",
+  "Value": 149
+ },
+ {
+  "SnapDate": "2026-09-30",
+  "Kpi": "PEND",
+  "Value": 160
+ },
+ {
+  "SnapDate": "2026-10-31",
+  "Kpi": "PEND",
+  "Value": 151
+ },
+ {
+  "SnapDate": "2026-11-30",
+  "Kpi": "PEND",
+  "Value": 146
+ },
+ {
+  "SnapDate": "2026-12-08",
+  "Kpi": "PEND",
+  "Value": 146
+ },
+ {
+  "SnapDate": "2025-12-31",
+  "Kpi": "SLA",
+  "Value": 94
+ },
+ {
+  "SnapDate": "2026-01-31",
+  "Kpi": "SLA",
+  "Value": 95.1
+ },
+ {
+  "SnapDate": "2026-02-28",
+  "Kpi": "SLA",
+  "Value": 93.8
+ },
+ {
+  "SnapDate": "2026-03-31",
+  "Kpi": "SLA",
+  "Value": 92
+ },
+ {
+  "SnapDate": "2026-04-30",
+  "Kpi": "SLA",
+  "Value": 91.4
+ },
+ {
+  "SnapDate": "2026-05-31",
+  "Kpi": "SLA",
+  "Value": 93.3
+ },
+ {
+  "SnapDate": "2026-06-30",
+  "Kpi": "SLA",
+  "Value": 94.2
+ },
+ {
+  "SnapDate": "2026-07-31",
+  "Kpi": "SLA",
+  "Value": 93.6
+ },
+ {
+  "SnapDate": "2026-08-31",
+  "Kpi": "SLA",
+  "Value": 92.1
+ },
+ {
+  "SnapDate": "2026-09-30",
+  "Kpi": "SLA",
+  "Value": 91.7
+ },
+ {
+  "SnapDate": "2026-10-31",
+  "Kpi": "SLA",
+  "Value": 92.8
+ },
+ {
+  "SnapDate": "2026-11-30",
+  "Kpi": "SLA",
+  "Value": 92.4
+ },
+ {
+  "SnapDate": "2026-12-08",
+  "Kpi": "SLA",
+  "Value": 92.4
  }
 ]

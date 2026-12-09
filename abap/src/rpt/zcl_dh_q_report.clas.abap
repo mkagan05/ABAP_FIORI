@@ -31,6 +31,7 @@ CLASS zcl_dh_q_report IMPLEMENTATION.
     DATA lt_quality TYPE STANDARD TABLE OF zc_dh_rptquality WITH EMPTY KEY.
     DATA lt_retention TYPE STANDARD TABLE OF zc_dh_rptretention WITH EMPTY KEY.
     DATA lt_security TYPE STANDARD TABLE OF zc_dh_rptsecurity WITH EMPTY KEY.
+    DATA lt_sla TYPE STANDARD TABLE OF zc_dh_rptsla WITH EMPTY KEY.
 
     DATA(ls_filter) = filter( io_request ).
     DATA(lo_report) = NEW zcl_dh_report( ).
@@ -91,6 +92,10 @@ CLASS zcl_dh_q_report IMPLEMENTATION.
       WHEN 'ZC_DH_RPTSECURITY'.
         lt_security = VALUE #( FOR d IN lo_report->security( ls_filter ) ( month = d-month denied = d-denied ) ).
         respond( EXPORTING io_request = io_request io_response = io_response CHANGING ct_rows = lt_security ).
+      WHEN 'ZC_DH_RPTSLA'.
+        lt_sla = VALUE #( FOR l IN lo_report->sla( ls_filter )
+                          ( stepname = l-step_name avghours = l-avg_hours slahours = l-sla_hours latepct = l-late_pct done = l-done ) ).
+        respond( EXPORTING io_request = io_request io_response = io_response CHANGING ct_rows = lt_sla ).
     ENDCASE.
   ENDMETHOD.
 

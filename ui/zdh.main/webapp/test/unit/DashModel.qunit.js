@@ -14,8 +14,8 @@ sap.ui.define(["zdh/main/screens/dash/DashModel"], function (DashModel) {
 
 	QUnit.test("kpiTiles without snapshot", function (assert) {
 		var aTiles = DashModel.kpiTiles([], text);
-		assert.deepEqual(aTiles.map(function (o) { return o.key; }), ["DOCS", "BYTES", "UPLM", "MISS"]);
-		assert.deepEqual(aTiles.map(function (o) { return o.target; }), ["explorer", "repos", "reports", "doctypes"]);
+		assert.deepEqual(aTiles.map(function (o) { return o.key; }), ["DOCS", "BYTES", "UPLM", "PEND", "SLA", "MISS"]);
+		assert.deepEqual(aTiles.map(function (o) { return o.target; }), ["explorer", "repos", "reports", "tasks", "flows", "doctypes"]);
 		assert.ok(aTiles.every(function (o) { return o.value === "" && o.note === "" && o.spark === null; }));
 	});
 
@@ -26,11 +26,43 @@ sap.ui.define(["zdh/main/screens/dash/DashModel"], function (DashModel) {
 
 	QUnit.test("miss tone error", function (assert) {
 		var aTiles = DashModel.kpiTiles([snap("2026-12-08", "DOCS", 1284530), snap("2026-12-08", "MISS", 1203)], text);
-		assert.equal(aTiles[3].value, "1,203");
-		assert.equal(aTiles[3].tone, "Error");
-		assert.equal(aTiles[3].note, "dashNoteMiss:0.09");
+		assert.equal(aTiles[5].value, "1,203");
+		assert.equal(aTiles[5].tone, "Error");
+		assert.equal(aTiles[5].note, "dashNoteMiss:0.09");
 		aTiles = DashModel.kpiTiles([snap("2026-12-08", "DOCS", 10), snap("2026-12-08", "MISS", 0)], text);
-		assert.equal(aTiles[3].tone, "Success");
+		assert.equal(aTiles[5].tone, "Success");
+	});
+
+	QUnit.test("kpiTiles with PEND and SLA", function (assert) {
+		var aSnap = [snap("2026-11-30", "PEND", 151), snap("2026-12-08", "PEND", 146), snap("2026-12-08", "SLA", 92.4)];
+		var a = DashModel.kpiTiles(aSnap, text);
+		assert.equal(a[3].value, "146", "gece görüntüsü");
+		assert.equal(a[3].note, "");
+		assert.deepEqual(a[3].spark, [151, 146]);
+		assert.equal(a[4].value, "flPct:92.4");
+		assert.equal(a[4].note, "flTarget:95");
+		assert.equal(a[4].tone, "Warning", "hedefin altı");
+		a = DashModel.kpiTiles(aSnap, text, { pend: 150, late: 23, sla: 96 });
+		assert.equal(a[3].value, "150", "canlı değer");
+		assert.equal(a[3].note, "dashNotePend:23");
+		assert.equal(a[3].tone, "Warning");
+		assert.equal(a[4].value, "flPct:96.0");
+		assert.equal(a[4].tone, "Good");
+		a = DashModel.kpiTiles([], text, { pend: 0, late: 0 });
+		assert.equal(a[3].value, "0", "görüntü yokken canlı");
+		assert.equal(a[3].tone, "None");
+	});
+
+	QUnit.test("flowStatus option", function (assert) {
+		var o = DashModel.flowStatus([
+			{ FlowName: "Fatura", SlaState: "O", Status: "R" }, { FlowName: "Fatura", SlaState: "L", Status: "R" },
+			{ FlowName: "Sözleşme", SlaState: "R", Status: "R" }, { FlowName: "Sözleşme", SlaState: "O", Status: "C" }
+		], text);
+		assert.deepEqual(o.xAxis.data, ["Fatura", "Sözleşme"]);
+		assert.equal(o.xAxis.axisLabel.interval, 0, "uzun akış adlarının hepsi görünür (satır kırılır)");
+		assert.deepEqual(o.series.map(function (x) { return x.name; }), ["flOnTime", "flRisk", "flLate"]);
+		assert.deepEqual(o.series.map(function (x) { return x.data; }), [[1, 0], [0, 1], [1, 0]], "tamamlanan sayılmaz");
+		assert.equal(DashModel.flowStatus([], text), null, "veri yok");
 	});
 
 	QUnit.test("latest value, spark of last 12 snapshots, previous month for uploads", function (assert) {

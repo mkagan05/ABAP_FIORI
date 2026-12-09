@@ -14,6 +14,18 @@ sap.ui.define([
 						errorMessage: "KPI kutucuğu yok: " + sKpi
 					});
 				},
+				iPressMyTask: function (iIndex) {
+					return this.waitFor({
+						id: /dashTaskList$/,
+						check: function (aLists) {
+							return aLists[0].getItems().length > iIndex;
+						},
+						success: function (aLists) {
+							aLists[0].getItems()[iIndex].firePress();
+						},
+						errorMessage: "Bekleyen işlerim listesinde satır yok"
+					});
+				},
 				iSaveLayout: function () {
 					return this.waitFor({
 						id: /dashSave$/,
@@ -57,6 +69,30 @@ sap.ui.define([
 							Opa5.assert.ok(true, iCount + " grafik kartı");
 						},
 						errorMessage: iCount + " grafik yok"
+					});
+				},
+				iSeeKpiValue: function (sKpi, sValue) {
+					return this.waitFor({
+						id: new RegExp("kpi" + sKpi + "$"),
+						check: function (aTiles) {
+							return aTiles[0].getValue() === sValue;
+						},
+						success: function () {
+							Opa5.assert.ok(true, sKpi + " = " + sValue);
+						},
+						errorMessage: sKpi + " kutucuğu " + sValue + " değil"
+					});
+				},
+				iSeeMyTasks: function (iCount) {
+					return this.waitFor({
+						id: /dashTaskList$/,
+						check: function (aLists) {
+							return aLists[0].getItems().length === iCount;
+						},
+						success: function () {
+							Opa5.assert.ok(true, iCount + " bekleyen iş");
+						},
+						errorMessage: "Bekleyen işlerim " + iCount + " satır değil"
 					});
 				},
 				iSeeActivityItems: function (iMin) {

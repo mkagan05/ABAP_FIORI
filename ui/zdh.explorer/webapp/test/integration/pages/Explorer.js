@@ -57,6 +57,16 @@ sap.ui.define([
 						errorMessage: "Yeni sürüm düğmesi yok"
 					});
 				},
+				iPressStartFlow: function () {
+					return this.waitFor({
+						controlType: "sap.m.Button",
+						matchers: function (oButton) {
+							return /CustomAction::startFlow$/.test(oButton.getId()) && oButton.getVisible();
+						},
+						actions: new Press(),
+						errorMessage: "Akış başlat düğmesi yok"
+					});
+				},
 				iGiveDuplicateReason: function (sReason) {
 					return this.waitFor({
 						controlType: "sap.m.TextArea",
@@ -192,6 +202,35 @@ sap.ui.define([
 									Opa5.assert.deepEqual(aGot, aExpected, "uploadNewVersion çağrıları");
 								}));
 						}
+					});
+				},
+				iSeeStartFlowPosts: function (aExpected) {
+					var that = this;
+					return this.waitFor({
+						success: function () {
+							return that.iWaitForPromise(new Promise(function (r) { setTimeout(r, 1000); })
+								.then(function () { return fetchJson("/__dochub_test/counts"); })
+								.then(function (m) {
+									Opa5.assert.deepEqual((m.startFlow || []).map(function (o) { return [o.DocId, o.FlowId]; }),
+										aExpected, "startFlow çağrıları");
+								}));
+						}
+					});
+				},
+				iSeeErrorDialog: function (sPart) {
+					return this.waitFor({
+						controlType: "sap.m.Dialog",
+						searchOpenDialogs: true,
+						matchers: function (oDialog) {
+							return oDialog.getState() === "Error" && oDialog.getContent().some(function (c) {
+								return c.getText && c.getText().indexOf(sPart) >= 0;
+							});
+						},
+						success: function (aDialogs) {
+							Opa5.assert.ok(true, "hata penceresi: " + sPart);
+							aDialogs[0].getButtons()[0].firePress();
+						},
+						errorMessage: "hata penceresi yok: " + sPart
 					});
 				},
 				iSeeViewRegisteredOnce: function () {

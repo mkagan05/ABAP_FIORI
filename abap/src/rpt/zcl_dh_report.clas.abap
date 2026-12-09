@@ -72,6 +72,14 @@ CLASS zcl_dh_report DEFINITION PUBLIC FINAL CREATE PUBLIC.
              denied TYPE i,
            END OF ty_security,
            tt_security TYPE STANDARD TABLE OF ty_security WITH NON-UNIQUE KEY month.
+    TYPES: BEGIN OF ty_sla,
+             step_name TYPE zdh_text,
+             avg_hours TYPE p LENGTH 6 DECIMALS 1,
+             sla_hours TYPE i,
+             late_pct  TYPE p LENGTH 4 DECIMALS 1,
+             done      TYPE i,
+           END OF ty_sla,
+           tt_sla TYPE STANDARD TABLE OF ty_sla WITH NON-UNIQUE KEY step_name.
 
     "! @parameter iv_admin | abap_undefined: ZCL_DH_AUTH ile belirlenir (test için doğrudan verilebilir)
     METHODS constructor
@@ -104,6 +112,9 @@ CLASS zcl_dh_report DEFINITION PUBLIC FINAL CREATE PUBLIC.
       RETURNING VALUE(rt)    TYPE tt_retention.
     "! Ay başına erişim reddi (ZDH_AUDIT DENY). Yalnız yönetici.
     METHODS security IMPORTING is_filter TYPE ty_filter RETURNING VALUE(rt) TYPE tt_security.
+    "! Akış performansı: dönemde biten görevler (devredilen sayılmaz) adım adına göre; görünür belgelerden.
+    "! Ortalama açılıştan karara saat, adımın SLA'sı (en büyüğü), son tarihten sonra karar verilenlerin oranı.
+    METHODS sla IMPORTING is_filter TYPE ty_filter RETURNING VALUE(rt) TYPE tt_sla.
 
   PRIVATE SECTION.
     TYPES: BEGIN OF ty_daily,
@@ -509,5 +520,55 @@ CLASS zcl_dh_report IMPLEMENTATION.
         GROUP BY substring( day, 1, 6 )
         INTO CORRESPONDING FIELDS OF TABLE @rt.
     SORT rt BY month.
+  ENDMETHOD.
+
+  METHOD sla.
+    TYPES: BEGIN OF ty_acc,
+             step_name TYPE zdh_text,
+             hours     TYPE decfloat34,
+             done      TYPE i,
+             late      TYPE i,
+             sla_hours TYPE i,
+           END OF ty_acc.
+    DATA lt_acc TYPE SORTED TABLE OF ty_acc WITH UNIQUE KEY step_name.
+    ranges( EXPORTING is_filter = is_filter
+            IMPORTING et_org = DATA(lt_org) et_type = DATA(lt_type) et_repo = DATA(lt_repo) ev_none = DATA(lv_none) ).
+    IF lv_none = abap_true.
+      RETURN.
+    ENDIF.
+    period( EXPORTING is_filter = is_filter IMPORTING ev_from = DATA(lv_from) ev_to = DATA(lv_to) ).
+
+    SELECT s~name, s~sla_h, t~opened_at, t~due_at, t~decided_at
+      FROM zdh_wf_task AS t
+      INNER JOIN zdh_wf_inst AS i ON i~inst_id = t~inst_id
+      INNER JOIN zdh_wf_step AS s ON s~flow_id = i~flow_id AND s~ver = i~ver AND s~step_id = t~step_id
+      INNER JOIN zdh_doc AS d ON d~doc_id = i~doc_id
+      INNER JOIN zi_dh_docvisible AS v ON v~docid = d~doc_id
+      INNER JOIN zdh_dtype AS dt ON dt~doctype = d~doctype
+      WHERE v~uname = @mv_uname AND t~status = 'D' AND t~decision <> 'F'
+        AND t~decided_at >= @lv_from AND t~decided_at < @lv_to
+        AND d~doctype IN @lt_type AND dt~repo_id IN @lt_repo AND d~org_id IN @lt_org
+      INTO TABLE @DATA(lt_task).
+
+    LOOP AT lt_task INTO DATA(ls_task).
+      READ TABLE lt_acc ASSIGNING FIELD-SYMBOL(<ls_acc>) WITH TABLE KEY step_name = ls_task-name.
+      IF sy-subrc <> 0.
+        INSERT VALUE #( step_name = ls_task-name ) INTO TABLE lt_acc ASSIGNING <ls_acc>.
+      ENDIF.
+      <ls_acc>-hours = <ls_acc>-hours + cl_abap_tstmp=>subtract( tstmp1 = ls_task-decided_at tstmp2 = ls_task-opened_at ) / 3600.
+      <ls_acc>-done = <ls_acc>-done + 1.
+      IF ls_task-due_at IS NOT INITIAL AND ls_task-decided_at > ls_task-due_at.
+        <ls_acc>-late = <ls_acc>-late + 1.
+      ENDIF.
+      IF ls_task-sla_h > <ls_acc>-sla_hours.
+        <ls_acc>-sla_hours = ls_task-sla_h.
+      ENDIF.
+    ENDLOOP.
+
+    rt = VALUE #( FOR a IN lt_acc ( step_name = a-step_name
+                                    avg_hours = round( val = a-hours / a-done dec = 1 )
+                                    sla_hours = a-sla_hours
+                                    late_pct  = round( val = CONV decfloat34( a-late * 100 ) / a-done dec = 1 )
+                                    done      = a-done ) ).
   ENDMETHOD.
 ENDCLASS.

@@ -402,3 +402,72 @@ UI dağıtımını (6. adım) yeniden yapın; `zdh.main` artık rapor servisini 
 3. Raporlar → her rapor açılıyor; **Excel** dosya indiriyor.
 4. Bir rapora **Abone ol** (gün ve saat olarak bugünü ve içinde bulunulan saati seçin) → aynı saat içinde `ZDH_RPT_JOB`'ı `P_TEST` işaretli çalıştırın: abonelik konusuyla listede görünür.
 5. Yönetici olmayan kullanıcıda “Kullanıcı etkinliği” ve “Erişim reddi ve güvenlik” raporları listede yok.
+
+## 11. Onay akışları (M2)
+
+Kod `ZDOCHUB_WF` paketindedir (abapGit alt klasörü `wf`). 1–10. adımlar yapılmışsa abapGit çekişi bu paketi de getirir.
+
+### 11.1 Etkinleştirme ve birim testleri (arka uç)
+
+1. `ZDOCHUB_WF` içindeki nesneleri etkinleştirin. Sıra sorun çıkarırsa önce veri öğeleri ve tablolar (`ZDH_WF`, `ZDH_WFT`, `ZDH_WF_STEP`, `ZDH_WF_EDGE`, `ZDH_WF_INST`, `ZDH_WF_TASK`, `ZDH_WF_LOG`, `ZDH_SUBST`), sonra CDS, sonra davranış tanımları ve servis tanımı `ZUI_DH_WF`.
+2. `ZDOCHUB_DOC` içindeki `ZR_DH_Document` ve `ZC_DH_Document`'ı yeniden etkinleştirin: belge artık türünün akışını (`WfId`) taşır.
+3. `ZDOCHUB_RPT` içindeki `ZC_DH_RptSla`, `ZCL_DH_KPI`, `ZCL_DH_REPORT`, `ZCL_DH_Q_REPORT` ve `ZUI_DH_RPT`'yi yeniden etkinleştirin (SLA raporu, bekleyen onay ve SLA KPI'ları).
+4. ABAP Unit çalıştırın: `ZCL_DH_WF_*` sınıfları, `ZBP_R_DH_FLOW`, `ZBP_R_DH_FLOWINSTANCE`, `ZBP_R_DH_TASK`, `ZBP_R_DH_SUBST`, ayrıca `ZCL_DH_KPI` ve `ZCL_DH_REPORT`.
+
+**Tamam sayılır:** tüm testler yeşil.
+
+### 11.2 Servis bağlaması
+
+4\. adımdaki yolu izleyin:
+
+| Alan | Değer |
+| --- | --- |
+| Servis tanımı | `ZUI_DH_WF` |
+| Bağlama adı | `ZUI_DH_WF_O4` |
+| Tür | OData V4 - UI |
+| Paket | `ZDOCHUB_WF` |
+
+Ön uçta `/IWFND/V4_ADMIN` → **Publish Service Groups** ile `ZUI_DH_WF_O4` grubunu yayınlayın. Uygulamanın beklediği adres:
+
+```
+/sap/opu/odata4/sap/zui_dh_wf_o4/srvd/sap/zui_dh_wf/0001/
+```
+
+Hem `zdh.main` hem `zdh.explorer` (belge sayfasındaki **Akış başlat**) bu adresi kullanır.
+
+**Tamam sayılır:** `$metadata` açılıyor; içinde `Flow`, `FlowInstance`, `Task`, `WfLog`, `Subst`, `FlowKpi`, `FlowBottleneck`, `FlowDaily` varlık kümeleri var.
+
+### 11.3 Ana veriler
+
+1. **Birim yöneticileri.** DocHub Yapılandırma → Organizasyon ekranında her birimin **Yönetici** alanına SAP kullanıcısını girin. “Belgenin birimi yöneticisi” atamaları, SLA aşımında yöneticiye bildirim/devir ve vekâlet zinciri bu alanı kullanır. Yöneticisi boş birimde ilgili adım hata iletisiyle durur; akış izleme ekranından **Yeniden ata** ile kişi verilir.
+2. **E-posta.** Görev atama ve SLA aşımı bildirimleri `CL_BCS` ile gider; 10.5'teki SAPconnect ön koşulu geçerlidir. Bildirimdeki bağlantı `ZDH_CONFIG` `APP_URL` değerinden kurulur (10.3).
+
+### 11.4 İlk akış
+
+1. DocHub → Akış tasarımcısı → **Yeni akış**: kimlik (ör. `WF01`), ad, belge türleri.
+2. Paletten adımları sürükleyin, tutamaçtan sürükleyerek bağlayın; adımı seçip sağ panelden atama, SLA (saat), kararlar ve SLA aşım işlemini girin. Koşul adımının çıkışlarına koşul (alan, işleç, değer) verin.
+3. **Doğrula** (hata yoksa uyarılar yalnız bilgi verir) → **Simüle et** ile örnek değerlerle yolu izleyin → **Yayınla**.
+4. DocHub Yapılandırma → Belge türleri → türü açın → **Akış** alanına akış kimliğini, **Başlatma** alanına `A` (yüklemede otomatik) ya da `M` (belge sayfasından elle) girin.
+
+Yayınlanmış bir akışın yeni taslağı açık örnekleri etkilemez; açık örnekler başladıkları sürümle biter.
+
+### 11.5 Arka plan işi (SM36)
+
+| İş | Program | Zaman | Not |
+| --- | --- | --- | --- |
+| `ZDH_WF_JOB` | `ZDH_WF_JOB` | Her saat başı | Süresi geçmiş açık görevlere adımın SLA işlemini bir kez uygular (yöneticiye bildirim, yöneticiye devir ya da otomatik onay). `P_TEST` işaretliyse işlem yapılıp listelenir ve geri alınır; e-posta gitmez. |
+
+İşin kullanıcısı bir sistem kullanıcısıdır; parolası bu belgeye yazılmaz. `ZDH_KPI_JOB` (10.4) artık bekleyen onay ve SLA uyumu KPI'larını da yazar.
+
+### 11.6 Ön uç
+
+UI dağıtımını (6. adım) yeniden yapın: `zdh.main` (Görevlerim, Akış izleme, Akış tasarımcısı, panelde akış kartları, SLA raporu) ve `zdh.explorer` (**Akış başlat** düğmesi).
+
+### 11.7 Kontrol
+
+1. Akış tasarımcısında bir akış çizin, doğrulayın, yayınlayın; belge türüne bağlayın (`A`).
+2. O türde bir belge yükleyin → ilk adımın kişisinde Görevlerim'de görev görünür; sol menüdeki görev sayısı artar.
+3. Görevi **Onayla** → akış bir sonraki adıma geçer; Akış izleme'de örneğin adımı değişir. **Reddet** açıklama ister.
+4. Başlatması `M` olan türde belge sayfasında **Akış başlat** → “Akış başlatıldı”; ikinci kez basınca `ZDH/089` (belgenin açık akışı var).
+5. Bir görevin son tarihini geçirin (test sisteminde SLA'yı 1 saat yapın) → `ZDH_WF_JOB`'ı `P_TEST` işaretli çalıştırın: görev listede görünür.
+6. Gösterge paneli: “Bekleyen onay” ve “SLA uyumu” kutucukları, “Akış durumu” grafiği ve “Bekleyen işlerim” kartı dolu. Raporlar → “Akış performansı (SLA)” tablo ve grafikle açılır.

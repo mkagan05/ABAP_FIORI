@@ -193,3 +193,49 @@ Ertelenen küçük bulgular:
 - Sektörü olmayan birimlerin belgeleri sıfır GUID “sektörü”nde toplanır.
 - `org_text` satır başına SELECT; `ZC_DH_RecentActivity` zaman sınırı olmadan tüm denetimi tarar.
 - Excel: kullanıcı iptal ederse `build()` reddi işlenmez; yüzde sütunları sayı olarak çıkar.
+
+## M2: Onay akışları
+
+Plan: `docs/superpowers/plans/2026-12-09-m2-akis.md`. Uygulama sırasında verilen kararlar (biçim: karar — neden — yanlışsa maliyeti):
+
+### Akış motoru ve servis (arka uç)
+
+- Ruling: Akış grafiğinin JSON'unda rol Edm.Guid metni olarak (tireli, küçük harf) döner, her biçim kabul edilir; adım ayarları JSON dizesi alanında — tasarımcı ile servis aynı biçimi kullanır — yanlışsa: tasarımcı ayarları dizeye çevirmek zorunda.
+- Ruling: Atama çözümü belge yerine belgenin birimini (`iv_org`) alır — yalnız birim gerekiyor — yanlışsa: maliyet yok.
+- Ruling: Prototipteki WF01 doğrulamada 2 uyarı verir (e-imza sağlayıcısı ve M2'de çalışmayan SAP adımı), prototip 1 yazıyor — SAP adımı henüz çalıştırılamıyor — yanlışsa: kullanıcı SAP adımı gelene dek fazladan bir uyarı görür.
+- Ruling: Kardeş görevler (örnek, adım, açılış zamanı) ile gruplanır; paralel olmayan adımın birden çok kişisi “herhangi biri” kuralıyla çalışır — yanlışsa: aynı zaman damgasında açılan iki tur birleşir (yalnız dondurulmuş test saatinde olası).
+- Ruling: Görev e-postaları `ZCL_DH_WF_NOTIFY`'da kurulur (`ZCL_DH_MAIL` değil); rapor paketi akış tablolarına bağımlı olmaz, gönderim `ZCL_DH_MAIL`'den kullanılır — yanlışsa: işlevsel maliyet yok.
+- Ruling: Yeni iletiler 091 hatırlatma, 092 “Belge: &1”, 093 “Son tarih: &1”, 094 akış var, 095 taslak yok, 096 akış yok. Adım e-postası adımın kişisine (yoksa başlatana) gider; bağlantılar `flows?i=<örnek>` ve `tasks?t=<görev>`.
+- Ruling: `ZDH_WF_JOB` `P_TEST`'te işlemi yapar, listeler ve `ROLLBACK WORK` ile geri alır — BCS yalnız onayda gönderir — yanlışsa: test çalıştırması e-posta göndermez (istenen bu).
+- Ruling: Tasarım işlemleri (oluştur, grafiği kaydet, yayınla, kopyala, başlık, denetim) `ZCL_DH_WF_DESIGN`'da, OSQL ikizleriyle birim testli; davranış katmanı ince bir arabellek — yanlışsa: BO bağlantısı yalnız karar/başlatma EML testleriyle sınanır.
+- Ruling: `Flow` adım/kenar bileşimleri yerine `getGraph` işlevini (JSON) sunar; tasarımcı aynı JSON'u okur ve kaydeder — yanlışsa: OData'da adım satırı yok, arayüz için maliyet yok.
+- Ruling: Flow/Task/FlowInstance yönetilen + yönetilmeyen kayıt, kilit boş; eşzamanlılığı motor durum denetimleri korur (kapalı görevde 073) — yanlışsa: aynı taslağı aynı anda kaydeden iki yöneticiden son yazan kazanır.
+- Ruling: Akış oluşturmada FlowId ve Ver (=1) istemciden gelir; güncelleme adı (tüm sürümler, `ZDH_WFT`) ve belge türlerini (son sürüm) değiştirir; ad yoksa `en` yedek adı da yazılır.
+- Ruling: Running/AvgHours/SlaPct (Flow), AgeHours/SlaState (FlowInstance), SlaState (Task) sanal alanlar (`ZCL_DH_WF_CALC`) — sunucuda süzülemez/sıralanamaz; arayüz SLA'yı istemcide süzer.
+- Ruling: `reassign` örneğin tüm açık görevlerini devreder; `startFlow` belgenin görünürlüğünü (040) ve motorun başlatma denetimini ister.
+- Ruling: `ZC_DH_Flow` ve kullanıcı değer yardımı `ZI_DH_WfUserVH` (UserName) herkese okunur listede — akış adları/türleri ve devir/vekâlet için kişi seçimi gerekli; yazma yalnız yönetici — yanlışsa: kullanıcı adları tüm akış kullanıcılarına görünür (SU01 adres verisi gibi).
+- Ruling: BO testleri `ZR_*` görünümlerini OSQL ortamında ikizler; yüklemede otomatik başlatma belge BO testlerinde sınanır (`auto_start_on_upload`, `auto_start_error_keeps_doc` → denetimde WF_ERR).
+
+### Arayüz (zdh.main, zdh.explorer)
+
+- Ruling: Plan “6 akış” diyor, prototipte 4 akış var — sahte veride 4 akış, 6 sürüm satırı — yanlışsa: yalnız sahte veri.
+- Ruling: Sahte veri zaman damgaları yüklemede “şimdi”ye kaydırılır; SLA/son tarih metinleri her test gününde aynı kalır.
+- Ruling: UI5 1.108'de `invoke()` yok (1.123+); OData V4 `execute()` tek yardımcıda (`WfApi.call`) kullanılır.
+- Ruling: `TaskModel.timeline(aLog, oGraph, sCurrent, oFmt)` — kalan adımlar için kenarlar gerekiyor; biçimlendirme saf test için dışarıdan verilir.
+- Ruling: Görev önizlemesi `zdh.lib.DocPreview` ile güncel sürümü gösterir; “İncelemeyi aç” yalnız inceleme adımında, M4'e dek yer tutucuya gider.
+- Ruling: 1.108'de CSS değişkenleri varsayılan kapalı; kabuk stillerindeki her `var(--sap…)` Horizon yedek değeri alır — yanlışsa: koyu temada bu birkaç kabuk stilinde hafif kontrast farkı.
+- Ruling: Menü rozetleri CustomData `writeToDom` (`data-zdh-badge`) + CSS `::after` — 1.108 NavigationListItem'da rozet yok; sayı `Component.refreshTaskCount` ile (olay yolu + 60 sn) tazelenir.
+- Ruling: Örnek kısa kimliği GUID'in son 8 hanesi — arka uçta okunur sıra no yok — yanlışsa: kullanıcı aramada kısa kimliği kullanamaz.
+- Ruling: Akış satırı son sürümü gösterir; açık/süre/SLA yayındaki sürümden — taslağın istatistiği yok.
+- Ruling: Tasarımcıda düğüm ölçüleri daire 44 / eşkenar dörtgen 68 (plan 48/64) — prototip SVG ölçüleri.
+- Ruling: Doğrula/Yayınla kaydedilmemiş değişiklikte önce grafiği kaydeder — doğrulama saklı sürümü denetler — yanlışsa: yayındaki akışta Doğrula yeni taslak sürüm açar.
+- Ruling: Simülasyonda görevler onaylanır (iade kenarı atlanır), koşul kapısı tüm kenarlara bakar, tekrar gelinen adımda döngü olarak durur.
+- Ruling: Bildirim/zamanlayıcı/alt akış/SAP adımlarında yalnız ad, açıklama, SLA ve “atlanır” ipucu — motor bu türleri henüz çalıştırmaz (086).
+- Ruling: “Yeni akış” penceresi (kod, ad, belge türleri) `ZC_DH_Flow` oluşturur; akış izlemeden `designer?new=1` ile açılır.
+- Ruling: Panel KPI sırası prototipteki gibi (toplam belge, depolama, bu ay yüklenen, bekleyen onay, SLA uyumu, indeksi eksik).
+- Ruling: Panelde bekleyen onay ve SLA uyumu canlı akış verisinden (FlowBottleneck toplamı, FlowKpi) gelir ve gece görüntüsünün yerine geçer; akış servisi okunamazsa görüntü kalır — yanlışsa: gün içinde iki kaynak farklı olabilir.
+- Ruling: SLA KPI satırı yalnız son 30 günde biten görev varsa yazılır — sahte %0 önlenir — yanlışsa: sakin günlerde SLA eğrisinde nokta yok.
+- Ruling: SLA raporunun abonelik kodu boş — `ZCL_DH_MAIL`'de SLA biçimi yok — yanlışsa: SLA raporuna e-posta aboneliği henüz yok.
+- Ruling: Belge, türünün akışını (`WfId`, `ZR_DH_DocType` ilişkisiyle) taşır; **Akış başlat** yalnız doluysa görünür, akış servisini HTTP ile çağırır (adres manifestteki `wfService`, `cfg` modeli; FE ExtensionAPI yalnız manifest modellerini verir) ve sunucu iletisini (089) olduğu gibi gösterir.
+- Ruling: Paneldeki içerik sunucusu yanıt süresi kartı M7'de (M1 kararı); 3. satır sektör + akış durumu.
+- Ruling: ABAP Unit bu ortamda çalıştırılamaz; ABAP değişiklikleri abaplint ile doğrulandı — yanlışsa: birim hataları sistemde görülür (kontrol noktası: `ZCL_DH_WF_*` ABAP Unit).

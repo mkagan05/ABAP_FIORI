@@ -4,14 +4,18 @@
 // - /test-resources/zdh/explorer/* → /test/* (UI5 1.108 test başlatıcısı)
 // - POST .../Document(DocId=...)/...uploadNewVersion → son gövde kaydedilir; FileName "dup" içerir ve
 //   gerekçe boşsa ZDH/033 döner (sunucunun mükerrer kuralı)
-// - GET /__dochub_test/counts           → { docView: { <DocId>: n }, newVersion: [gövdeler] }; POST /__dochub_test/reset sayaçları sıfırlar
+// - GET .../zui_dh_wf/0001/ (CSRF belirteci) ve POST .../FlowInstance/...startFlow → gövde kaydedilir; aynı belge
+//   ikinci kez başlatılırsa ZDH_MSG/089 döner (sunucunun "açık akış var" kuralı)
+// - GET /__dochub_test/counts           → { docView: { <DocId>: n }, newVersion: [gövdeler], startFlow: [gövdeler] };
+//   POST /__dochub_test/reset sayaçları sıfırlar
 "use strict";
 const fs = require("fs");
 const path = require("path");
 
 module.exports = function () {
 	const pdf = fs.readFileSync(path.join(__dirname, "../../../zdh.lib/test/zdh/lib/qunit/fixtures/two-pages.pdf"));
-	let counts = { docView: {}, newVersion: [] };
+	const WF = "/sap/opu/odata4/sap/zui_dh_wf_o4/srvd/sap/zui_dh_wf/0001/";
+	let counts = { docView: {}, newVersion: [], startFlow: [] };
 	return function (req, res, next) {
 		// UI5 1.108 test başlatıcısı test modüllerini /test-resources/<ad alanı>/ altında arar;
 		// uygulama projelerinde bu yol webapp/test'tir.
@@ -20,7 +24,7 @@ module.exports = function () {
 		}
 		const url = decodeURIComponent(req.url);
 		if (url.startsWith("/__dochub_test/reset")) {
-			counts = { docView: {}, newVersion: [] };
+			counts = { docView: {}, newVersion: [], startFlow: [] };
 			res.end("{}");
 			return;
 		}
@@ -32,6 +36,34 @@ module.exports = function () {
 		if (req.method === "GET" && /\/VersionContent\([^)]*\)\/Content/.test(url)) {
 			res.setHeader("Content-Type", "application/pdf");
 			res.end(pdf);
+			return;
+		}
+		if (url.startsWith(WF)) {
+			res.setHeader("Content-Type", "application/json;odata.metadata=minimal");
+			res.setHeader("OData-Version", "4.0");
+			if (req.method === "GET") {
+				res.setHeader("x-csrf-token", "test-token");
+				res.end("{}");
+				return;
+			}
+			const chunks = [];
+			req.on("data", (c) => chunks.push(c));
+			req.on("end", () => {
+				const body = JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
+				if (!/\/FlowInstance\/[\w.]*startFlow$/.test(url)) {
+					res.statusCode = 404;
+					res.end("{}");
+					return;
+				}
+				if (counts.startFlow.some((o) => o.DocId === body.DocId)) {
+					res.statusCode = 400;
+					res.end(JSON.stringify({ error: { code: "ZDH_MSG/089", message: "The document already has an open flow" } }));
+					return;
+				}
+				counts.startFlow.push(body);
+				res.statusCode = 204;
+				res.end();
+			});
 			return;
 		}
 		const nv = req.method === "POST" && /\/Document\(DocId=([0-9a-fA-F-]{36})\)\/[\w.]*uploadNewVersion$/.exec(url);

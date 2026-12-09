@@ -46,6 +46,7 @@
 				<Property Name="DocId" Type="Edm.Guid" Nullable="false"/>
 				<Property Name="Doctype" Type="Edm.String" MaxLength="20"/>
 				<Property Name="DocTypeText" Type="Edm.String" MaxLength="80"/>
+				<Property Name="WfId" Type="Edm.String" MaxLength="10"/>
 				<Property Name="Title" Type="Edm.String" MaxLength="120"/>
 				<Property Name="OrgId" Type="Edm.Guid"/>
 				<Property Name="OrgText" Type="Edm.String" MaxLength="80"/>

@@ -82,6 +82,11 @@ RPT = [
       Review    : abap.int4;"""),
     ("RptSecurity", "DocHub report: access denials", "Ay başına erişim reddi. Yalnız yönetici.", """  key Month     : abap.numc(6);
       Denied    : abap.int4;"""),
+    ("RptSla", "DocHub report: workflow SLA", "Dönemde biten görevler adım başına: ortalama, SLA, gecikme oranı.", """  key StepName  : zdh_text;
+      AvgHours  : abap.dec(11,1);
+      SlaHours  : abap.int4;
+      LatePct   : abap.dec(7,1);
+      Done      : abap.int4;"""),
 ]
 for name, label, note, body in RPT:
     cname = f"ZC_DH_{name}"
@@ -236,7 +241,7 @@ EXPOSE = [
     ("ZC_DH_RptVolume", "RptVolume"), ("ZC_DH_RptRepo", "RptRepo"), ("ZC_DH_RptSector", "RptSector"),
     ("ZC_DH_RptUnit", "RptUnit"), ("ZC_DH_RptActivity", "RptActivity"),
     ("ZC_DH_RptActivityUser", "RptActivityUser"), ("ZC_DH_RptQuality", "RptQuality"),
-    ("ZC_DH_RptRetention", "RptRetention"), ("ZC_DH_RptSecurity", "RptSecurity"),
+    ("ZC_DH_RptRetention", "RptRetention"), ("ZC_DH_RptSecurity", "RptSecurity"), ("ZC_DH_RptSla", "RptSla"),
     ("ZC_DH_Dash", "Dash"), ("ZC_DH_ReportSub", "ReportSub"),
     ("ZI_DH_OrgText", "OrgName"), ("ZI_DH_DocTypeText", "DocTypeName"), ("ZC_DH_Repo", "Repo"),
 ]

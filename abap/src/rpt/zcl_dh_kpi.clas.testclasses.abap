@@ -19,12 +19,14 @@ CLASS ltcl_kpi DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
     METHODS uplm_counts_new_docs_in_month FOR TESTING.
     METHODS miss_counts_doc_missing_value FOR TESTING.
     METHODS snapshot_overwrites_same_day FOR TESTING.
+    METHODS kpi_pending_and_sla FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_kpi IMPLEMENTATION.
   METHOD class_setup.
     go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #(
-      ( 'ZDH_DOC' ) ( 'ZDH_DOC_VER' ) ( 'ZDH_DTFLD' ) ( 'ZDH_INDEX' ) ( 'ZDH_KPI_SNAP' ) ) ).
+      ( 'ZDH_DOC' ) ( 'ZDH_DOC_VER' ) ( 'ZDH_DTFLD' ) ( 'ZDH_INDEX' ) ( 'ZDH_KPI_SNAP' )
+      ( 'ZDH_WF_INST' ) ( 'ZDH_WF_TASK' ) ) ).
   ENDMETHOD.
 
   METHOD class_teardown.
@@ -95,5 +97,23 @@ CLASS ltcl_kpi IMPLEMENTATION.
     zcl_dh_kpi=>snapshot( '20261130' ).
     SELECT COUNT(*) FROM zdh_kpi_snap WHERE snap_date = '20261130' INTO @DATA(lv_rows).
     cl_abap_unit_assert=>assert_equals( act = lv_rows exp = 4 ).
+  ENDMETHOD.
+
+  METHOD kpi_pending_and_sla.
+    DATA lt_inst TYPE STANDARD TABLE OF zdh_wf_inst WITH EMPTY KEY.
+    DATA lt_task TYPE STANDARD TABLE OF zdh_wf_task WITH EMPTY KEY.
+    " İki açık görev → PEND 2. Son 30 günde biten iki görevden biri geç → SLA %50.
+    lt_inst = VALUE #( ( inst_id = c_d1 flow_id = 'WF01' ver = 1 doc_id = c_d1 status = 'R' ) ).
+    lt_task = VALUE #( inst_id = c_d1 step_id = 'n2'
+      ( task_id = c_d1 status = 'O' opened_at = ts( '20261128' ) due_at = ts( '20261129' ) )
+      ( task_id = c_d2 status = 'O' opened_at = ts( '20261128' ) due_at = ts( '20261129' ) )
+      ( task_id = c_d3 status = 'D' decision = 'A' opened_at = ts( '20261124' ) due_at = ts( '20261125' ) decided_at = ts( '20261124' ) )
+      ( task_id = '000000000000000000000000000000D4' status = 'D' decision = 'A' opened_at = ts( '20261124' )
+        due_at = ts( '20261125' ) decided_at = ts( '20261126' ) ) ).
+    go_env->insert_test_data( lt_inst ).
+    go_env->insert_test_data( lt_task ).
+    DATA(lt_kpi) = zcl_dh_kpi=>compute( '20261130' ).
+    cl_abap_unit_assert=>assert_equals( act = value_of( it_kpi = lt_kpi iv_kpi = zcl_dh_kpi=>gc_kpi-pend ) exp = 2 ).
+    cl_abap_unit_assert=>assert_equals( act = value_of( it_kpi = lt_kpi iv_kpi = zcl_dh_kpi=>gc_kpi-sla ) exp = '50.0' ).
   ENDMETHOD.
 ENDCLASS.

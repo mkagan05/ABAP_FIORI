@@ -19,7 +19,7 @@ sap.ui.define([
 		{ key: "stor", code: "REPO", sets: ["KpiSnap", "RptRepo"] },
 		{ key: "unit", code: "UNIT", sets: ["RptUnit"] },
 		{ key: "act", code: "ACTIVITY", sets: ["RptActivity", "RptActivityUser"], admin: true },
-		{ key: "sla", code: "", sets: [] },
+		{ key: "sla", code: "", sets: ["RptSla"] },
 		{ key: "qual", code: "QUALITY", sets: ["RptQuality"] },
 		{ key: "ret", code: "RETENTION", sets: ["RptRetention"] },
 		{ key: "sec", code: "SECURITY", sets: ["RptSecurity"], admin: true }
@@ -85,7 +85,9 @@ sap.ui.define([
 			["uploads", "rptColUploads", "number"]],
 		qual: [["type", "rptColType", "string"], ["docs", "rptColDocs", "number"], ["missing", "rptColMissing", "number"],
 			["ratio", "rptColRatio", "percent"]],
-		sec: [["month", "rptColPeriod", "string"], ["denied", "rptColDenied", "number"]]
+		sec: [["month", "rptColPeriod", "string"], ["denied", "rptColDenied", "number"]],
+		sla: [["step", "rptColStep", "string"], ["avg", "rptColAvgH", "number"], ["sla", "rptColSlaH", "number"],
+			["late", "rptColLate", "percent"]]
 	};
 	COLUMNS.stor = COLUMNS.vol;
 
@@ -194,6 +196,10 @@ sap.ui.define([
 					return (oData.RptQuality || []).map(function (o) {
 						return { type: typeName(oCtx, o.Doctype), docs: num(o.DocCount), missing: num(o.Missing), ratio: num(o.Ratio) };
 					});
+				case "sla":
+					return (oData.RptSla || []).map(function (o) {
+						return { step: o.StepName, avg: num(o.AvgHours), sla: num(o.SlaHours), late: num(o.LatePct) };
+					});
 				case "ret":
 					var mRow = {};
 					(oData.RptRetention || []).forEach(function (o) {
@@ -231,7 +237,7 @@ sap.ui.define([
 		 * @param {object} oData küme adı → satırlar
 		 * @param {function} fnText i18n
 		 * @param {object} oCtx {today, typeNames, repoNames, capGb}
-		 * @returns {object|null} ECharts seçeneği; verisi olmayan rapor (sla) için null
+		 * @returns {object|null} ECharts seçeneği; bilinmeyen rapor için null
 		 */
 		option: function (sKey, oData, fnText, oCtx) {
 			var aMonths = DashModel.months(oCtx.today), aLabels = aMonths.map(function (m) { return m.label; });
@@ -287,6 +293,16 @@ sap.ui.define([
 					return chartOptions.stackedBar(aYears, [
 						{ name: fnText("rptDestroy"), data: aYears.map(function (y) { return mD[y]; }) },
 						{ name: fnText("rptReview"), data: aYears.map(function (y) { return mR[y]; }) }]);
+				case "sla":
+					var aS = oData.RptSla || [], aHi = [];
+					aS.forEach(function (o, i) {
+						if (num(o.SlaHours) && num(o.AvgHours) > num(o.SlaHours)) {
+							aHi.push(i);
+						}
+					});
+					return chartOptions.barWithStepLine(aS.map(function (o) { return o.StepName; }),
+						{ name: fnText("rptColAvgH"), data: aS.map(function (o) { return num(o.AvgHours); }), highlight: aHi },
+						{ name: fnText("rptColSlaH"), data: aS.map(function (o) { return num(o.SlaHours); }) }, { unit: fnText("rptUnitHour") });
 				case "sec":
 					var mDen = {};
 					(oData.RptSecurity || []).forEach(function (o) { mDen[o.Month] = num(o.Denied); });

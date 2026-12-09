@@ -18,6 +18,10 @@
 									icon="{= ${dash>/hidden/repo} ? '' : 'sap-icon://accept' }"/>
 								<MenuItem id="dashCardSector" key="sector" text="{i18n>dashSector}"
 									icon="{= ${dash>/hidden/sector} ? '' : 'sap-icon://accept' }"/>
+								<MenuItem id="dashCardFlow" key="flow" text="{i18n>dashFlow}"
+									icon="{= ${dash>/hidden/flow} ? '' : 'sap-icon://accept' }"/>
+								<MenuItem id="dashCardTasks" key="tasks" text="{i18n>dashTasks}"
+									icon="{= ${dash>/hidden/tasks} ? '' : 'sap-icon://accept' }"/>
 								<MenuItem id="dashCardActivity" key="activity" text="{i18n>dashActivity}"
 									icon="{= ${dash>/hidden/activity} ? '' : 'sap-icon://accept' }"/>
 							</Menu>
@@ -30,7 +34,7 @@
 				</HBox>
 			</HBox>
 
-			<grid:CSSGrid id="dashKpis" gridTemplateColumns="repeat(auto-fit, minmax(13rem, 1fr))" gridGap="1rem"
+			<grid:CSSGrid id="dashKpis" gridTemplateColumns="repeat(auto-fit, minmax(9.5rem, 1fr))" gridGap="1rem"
 				class="zdhGridRow"/>
 
 			<grid:CSSGrid id="dashRow2" gridTemplateColumns="2fr 1fr" gridGap="1rem" class="zdhGridRow zdhGridStack">
@@ -52,13 +56,53 @@
 				</f:Card>
 			</grid:CSSGrid>
 
-			<grid:CSSGrid id="dashRow3" gridTemplateColumns="2fr 1fr" gridGap="1rem" class="zdhGridRow zdhGridStack">
+			<grid:CSSGrid id="dashRow3" gridTemplateColumns="1fr 1fr" gridGap="1rem" class="zdhGridRow zdhGridStack">
 				<f:Card id="dashCardSectorCard" visible="{= !${dash>/hidden/sector} }">
 					<f:header>
 						<card:Header id="dashSectorHeader" title="{i18n>dashSector}" subtitle="{i18n>dashSectorHint}"/>
 					</f:header>
 					<f:content>
 						<zdh:EChart id="dashChartSector" option="{dash>/charts/sector}" height="320px"/>
+					</f:content>
+				</f:Card>
+				<f:Card id="dashCardFlowCard" visible="{= !${dash>/hidden/flow} }">
+					<f:header>
+						<card:Header id="dashFlowHeader" title="{i18n>dashFlow}" subtitle="{i18n>dashFlowHint}"/>
+					</f:header>
+					<f:content>
+						<VBox id="dashFlowBox" width="100%">
+							<zdh:EChart id="dashChartFlow" option="{dash>/charts/flow}" height="320px"
+								visible="{= !!${dash>/charts/flow} }"/>
+							<Text id="dashFlowEmpty" text="{i18n>dashFlowEmpty}" class="zdhHint sapUiSmallMargin"
+								visible="{= !${dash>/charts/flow} }"/>
+						</VBox>
+					</f:content>
+				</f:Card>
+			</grid:CSSGrid>
+
+			<grid:CSSGrid id="dashRow4" gridTemplateColumns="1fr 1fr" gridGap="1rem" class="zdhGridRow zdhGridStack">
+				<f:Card id="dashCardTasksCard" visible="{= !${dash>/hidden/tasks} }">
+					<f:header>
+						<card:Header id="dashTasksHeader" title="{i18n>dashTasks}">
+							<card:toolbar>
+								<Button id="dashAllTasks" text="{i18n>dashAll}" type="Transparent" press=".onAllTasks"/>
+							</card:toolbar>
+						</card:Header>
+					</f:header>
+					<f:content>
+						<List id="dashTaskList" items="{dash>/tasks}" showSeparators="Inner"
+							noDataText="{i18n>dashNoTasks}" width="100%">
+							<CustomListItem type="Navigation" press=".onTask">
+								<HBox alignItems="Center" class="zdhActivityItem">
+									<core:Icon src="sap-icon://pending" class="zdhActivityIcon"/>
+									<VBox class="zdhActivityText">
+										<Text text="{dash>title}" class="zdhActivityTitle" wrapping="false"/>
+										<Text text="{dash>doc}" class="zdhActivitySub" wrapping="false"/>
+									</VBox>
+									<ObjectStatus text="{dash>pill}" state="{dash>pillState}" inverted="true"/>
+								</HBox>
+							</CustomListItem>
+						</List>
 					</f:content>
 				</f:Card>
 				<f:Card id="dashCardActivityCard" visible="{= !${dash>/hidden/activity} }">

@@ -1,7 +1,8 @@
 sap.ui.define([
 	"sap/ui/core/format/NumberFormat",
-	"sap/ui/core/format/DateFormat"
-], function (NumberFormat, DateFormat) {
+	"sap/ui/core/format/DateFormat",
+	"zdh/lib/chartOptions"
+], function (NumberFormat, DateFormat, chartOptions) {
 	"use strict";
 
 	var GB = Math.pow(1024, 3);
@@ -9,8 +10,13 @@ sap.ui.define([
 		{ key: "DOCS", label: "dashKpiDocs", target: "explorer", color: "" },
 		{ key: "BYTES", label: "dashKpiBytes", target: "repos", color: "#7858FF" },
 		{ key: "UPLM", label: "dashKpiUplm", target: "reports", color: "" },
+		{ key: "PEND", label: "dashKpiPend", target: "tasks", color: "#E9730C" },
+		{ key: "SLA", label: "flKpiSla", target: "flows", color: "#E9730C" },
 		{ key: "MISS", label: "dashKpiMiss", target: "doctypes", color: "#D20A0A" }
 	];
+	var SLA_TARGET = 95;
+	// Prototip "flows" renkleri (FlowsModel.COLORS ile aynı).
+	var SLA_COLORS = { O: "#3BB27B", R: "#E9B10C", L: "#AA0808" };
 	var ICONS = { CREATE: "sap-icon://upload", NEWVER: "sap-icon://upload", UPDATE: "sap-icon://edit",
 		TRASH: "sap-icon://delete", DELETE: "sap-icon://delete", RESTORE: "sap-icon://undo" };
 
@@ -54,7 +60,7 @@ sap.ui.define([
 		 * @param {function} fnText i18n
 		 * @returns {object[]} {key, label, value, note, tone, spark, sparkColor, target}; veri yoksa value "" ve spark null
 		 */
-		kpiTiles: function (aSnap, fnText) {
+		kpiTiles: function (aSnap, fnText, oLive) {
 			var mSeries = {};
 			(aSnap || []).slice().sort(function (a, b) {
 				return a.SnapDate < b.SnapDate ? -1 : 1;
@@ -79,10 +85,27 @@ sap.ui.define([
 				}
 				return undefined;
 			}
+			var oL = oLive || {};
 			return TILES.map(function (t) {
 				var n = last(t.key), nPrev = previous(t.key), sValue = "", sNote = "", sTone = "None";
+				// Akış ve görev sayıları canlıdır (prototip dash): varsa servis değeri gece görüntüsünün yerine.
+				var nLive = t.key === "PEND" ? oL.pend : t.key === "SLA" ? oL.sla : undefined;
+				var aSpark = mSeries[t.key] ? mSeries[t.key].slice(-12).map(function (o) { return o.value; }) : null;
+				if (nLive !== undefined && nLive !== null) {
+					n = Number(nLive);
+				}
 				if (n !== undefined) {
 					switch (t.key) {
+						case "PEND":
+							sValue = integer(n);
+							sNote = oL.late !== undefined ? fnText("dashNotePend", [integer(oL.late)]) : "";
+							sTone = oL.late > 0 ? "Warning" : "None";
+							break;
+						case "SLA":
+							sValue = fnText("flPct", [decimal(n, 1)]);
+							sNote = fnText("flTarget", [String(SLA_TARGET)]);
+							sTone = n < SLA_TARGET ? "Warning" : "Good";
+							break;
 						case "BYTES":
 							sValue = n >= 1024 * GB ? decimal(n / (1024 * GB), 2) + " TB" : integer(n / GB) + " GB";
 							sNote = nPrev ? fnText("dashNoteBytes", [percentChange(n, nPrev)]) : "";
@@ -103,10 +126,35 @@ sap.ui.define([
 				}
 				return {
 					key: t.key, label: fnText(t.label), value: sValue, note: sNote, tone: sTone, target: t.target,
-					sparkColor: t.color,
-					spark: n === undefined ? null : mSeries[t.key].slice(-12).map(function (o) { return o.value; })
+					sparkColor: t.color, spark: aSpark
 				};
 			});
+		},
+
+		/**
+		 * Akış durumu (prototip c-flow): açık örnekler akış başına Zamanında / Riskte / Gecikmiş.
+		 * @param {object[]} aInst ZC_DH_FlowInstance satırları {FlowName, Status, SlaState}
+		 * @param {function} fnText i18n
+		 * @returns {object|null} yığılmış çubuk seçeneği; açık örnek yoksa null
+		 */
+		flowStatus: function (aInst, fnText) {
+			var aFlows = [], m = {};
+			(aInst || []).filter(function (i) { return i.Status === "R"; }).forEach(function (i) {
+				if (!m[i.FlowName]) {
+					m[i.FlowName] = { O: 0, R: 0, L: 0 };
+					aFlows.push(i.FlowName);
+				}
+				m[i.FlowName][SLA_COLORS[i.SlaState] ? i.SlaState : "O"]++;
+			});
+			if (!aFlows.length) {
+				return null;
+			}
+			var oOption = chartOptions.stackedBar(aFlows, [["O", "flOnTime"], ["R", "flRisk"], ["L", "flLate"]].map(function (a) {
+				return { name: fnText(a[1]), color: SLA_COLORS[a[0]], data: aFlows.map(function (f) { return m[f][a[0]]; }) };
+			}));
+			// Akış adları uzun: hepsi görünsün, sütun genişliğinde satır kırılsın.
+			oOption.xAxis.axisLabel = { interval: 0, width: 110, overflow: "break" };
+			return oOption;
 		},
 
 		/**

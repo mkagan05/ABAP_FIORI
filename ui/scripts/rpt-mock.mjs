@@ -24,6 +24,7 @@ const SETS = [
 	["RptQuality", [["Doctype", S(20), 1], ["DocCount", I], ["Missing", I], ["Ratio", D(7, 2)]], true],
 	["RptRetention", [["Year", S(4), 1], ["Doctype", S(20), 1], ["Destroy", I], ["Review", I]], true],
 	["RptSecurity", [["Month", S(6), 1], ["Denied", I]], true],
+	["RptSla", [["StepName", S(80), 1], ["AvgHours", D(11, 1)], ["SlaHours", I], ["LatePct", D(7, 1)], ["Done", I]], true],
 	["Dash", [["Uname", S(12), 1], ["Hidden", "Edm.String"]]],
 	["ReportSub", [["SubId", G, 1], ["Uname", S(12)], ["Report", S(10)], ["Filter", "Edm.String"], ["Weekday", "Edm.Byte"],
 		["Hour", "Edm.Byte"], ["Active", B]]],
@@ -81,13 +82,15 @@ const SP = {
 	DOCS: [1110, 1131, 1150, 1170, 1186, 1203, 1219, 1234, 1248, 1261, 1272, 1284].map((v) => v * 1000),
 	BYTES: [1.9, 1.95, 2.0, 2.05, 2.1, 2.14, 2.19, 2.24, 2.28, 2.32, 2.37, 2.41].map((v) => Math.round(v * 1024 * GB)),
 	UPLM: [29, 31, 33, 30, 34, 36, 32, 35, 37, 36, 36.6, 38.9].map((v) => Math.round(v * 1000)),
-	MISS: [1800, 1720, 1650, 1600, 1510, 1490, 1420, 1380, 1330, 1290, 1240, 1203]
+	MISS: [1800, 1720, 1650, 1600, 1510, 1490, 1420, 1380, 1330, 1290, 1240, 1203],
+	PEND: [120, 131, 118, 140, 152, 139, 128, 133, 149, 160, 151, 146],
+	SLA: [94, 95.1, 93.8, 92, 91.4, 93.3, 94.2, 93.6, 92.1, 91.7, 92.8, 92.4]
 };
 const monthEnd = (m) => new Date(Date.UTC(+m.slice(0, 4), +m.slice(4), 0)).toISOString().slice(0, 10);
 const KpiSnap = [];
 for (const [kpi, values] of Object.entries(SP)) {
 	SNAP_MONTHS.forEach((m, i) => KpiSnap.push({ SnapDate: monthEnd(m), Kpi: kpi, Value: values[i] }));
-	const today = { DOCS: 1284530, BYTES: Math.round(2.42 * 1024 * GB), UPLM: 9840, MISS: 1203 }[kpi];
+	const today = { DOCS: 1284530, BYTES: Math.round(2.42 * 1024 * GB), UPLM: 9840, MISS: 1203, PEND: 146, SLA: 92.4 }[kpi];
 	KpiSnap.push({ SnapDate: "2026-12-08", Kpi: kpi, Value: today });
 }
 
@@ -133,6 +136,10 @@ const share = (kind) => { const ts = TYPES.filter((t) => (kind === "R") === (t[5
 	for (const [id, f] of share("K")) { rows[id] = { Year: String(y), Doctype: id, Destroy: 0, Review: Math.round(REVIEW[i] * f) }; }
 	RptRetention.push(...Object.values(rows));
 });
+// Prototip reports "sla": adım, ortalama (sa), SLA (sa), gecikme oranı.
+const RptSla = [["İndeks kontrolü", 3.2, 8, 4, 412], ["Birim müdürü onayı", 11.8, 16, 9, 233], ["Müdür + finans direktörü", 21.4, 24, 17, 96],
+	["Hukuk incelemesi", 29.6, 24, 38, 58], ["İK doğrulaması", 6.1, 8, 3, 141]]
+	.map(([n, a, h, l, d]) => ({ StepName: n, AvgHours: a, SlaHours: h, LatePct: l, Done: d }));
 const RptSecurity = [41, 38, 52, 47, 33, 29, 36, 61, 44, 39, 35, 28].map((v, i) => ({ Month: MONTHS[i], Denied: v }));
 const ACT = [["MAYDIN", "Murat Aydın", "UPDATE", "Fatura 2026/11-0815", "ZFI_INV", "09:42"],
 	["ARAKHIMOVA", "Aziza Rakhimova", "CREATE", "Ödeme emri 4471", "ZFI_PAY", "09:31"],
@@ -149,7 +156,7 @@ const DocTypeName = TYPES.map((t) => ({ Doctype: t[0], Text: t[1] }));
 const Repo = REPOS.map(([id, name]) => ({ RepoId: id, Descr: name, StorageKind: "CS", Active: true }));
 
 const DATA = { KpiSnap, RecentActivity, RptVolume, RptRepo, RptSector, RptUnit, RptActivity, RptActivityUser, RptQuality,
-	RptRetention, RptSecurity, Dash: [], ReportSub: [], OrgName, DocTypeName, Repo };
+	RptRetention, RptSecurity, RptSla, Dash: [], ReportSub: [], OrgName, DocTypeName, Repo };
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(join(OUT, "data"), { recursive: true });
 writeFileSync(join(OUT, "metadata.xml"), metadata);

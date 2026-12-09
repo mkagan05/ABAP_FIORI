@@ -1,6 +1,7 @@
 "! <p class="shorttext synchronized">DocHub nightly KPI snapshot</p>
 "! Gösterge paneli rakamları: her gece ZDH_KPI_JOB ile ZDH_KPI_SNAP'e yazılır.
-"! Yalnız toplamlar tutulur (belge bilgisi yok).
+"! Yalnız toplamlar tutulur (belge bilgisi yok). PEND açık görev sayısı, SLA son 30 günde biten görevlerin
+"! zamanında oranı (ZCL_DH_WF_STAT); biten görev yoksa SLA satırı yazılmaz.
 CLASS zcl_dh_kpi DEFINITION PUBLIC FINAL CREATE PUBLIC.
   PUBLIC SECTION.
     TYPES: BEGIN OF ty_kpi,
@@ -13,6 +14,8 @@ CLASS zcl_dh_kpi DEFINITION PUBLIC FINAL CREATE PUBLIC.
                  bytes TYPE zdh_kpi VALUE 'BYTES',
                  uplm  TYPE zdh_kpi VALUE 'UPLM',
                  miss  TYPE zdh_kpi VALUE 'MISS',
+                 pend  TYPE zdh_kpi VALUE 'PEND',
+                 sla   TYPE zdh_kpi VALUE 'SLA',
                END OF gc_kpi.
 
     "! KPI değerlerini iv_date gününe göre hesaplar (UPLM: iv_date'in ayı, sistem saat dilimi).
@@ -61,10 +64,26 @@ CLASS zcl_dh_kpi IMPLEMENTATION.
       WHERE d~status = 'A' AND f~required = @abap_true AND i~doc_id IS NULL
       INTO @DATA(lv_miss).
 
+    SELECT COUNT(*) FROM zdh_wf_task WHERE status = 'O' INTO @DATA(lv_pend).
+
+    " SLA: iv_date gününün sonuna kadar son 30 gün.
+    DATA lv_end_s TYPE timestamp.
+    DATA lv_end TYPE timestampl.
+    CONVERT DATE iv_date TIME '235959' INTO TIME STAMP lv_end_s TIME ZONE sy-zonlo.
+    lv_end = lv_end_s.
+    SELECT SINGLE @abap_true FROM zdh_wf_task
+      WHERE status = 'D' AND decision <> 'F'
+        AND decided_at >= @( cl_abap_tstmp=>subtractsecs( tstmp = lv_end secs = zcl_dh_wf_stat=>gc_window_days * 86400 ) )
+      INTO @DATA(lv_any_done).
+
     rt = VALUE #( ( kpi = gc_kpi-docs value = lv_docs )
                   ( kpi = gc_kpi-bytes value = lv_bytes )
                   ( kpi = gc_kpi-uplm value = lv_uplm )
-                  ( kpi = gc_kpi-miss value = lv_miss ) ).
+                  ( kpi = gc_kpi-miss value = lv_miss )
+                  ( kpi = gc_kpi-pend value = lv_pend ) ).
+    IF lv_any_done = abap_true.
+      APPEND VALUE #( kpi = gc_kpi-sla value = NEW zcl_dh_wf_stat( iv_now = lv_end )->kpi( )-sla_pct ) TO rt.
+    ENDIF.
   ENDMETHOD.
 
   METHOD snapshot.

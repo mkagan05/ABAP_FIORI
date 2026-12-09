@@ -14,7 +14,8 @@
   "ChangedBy": "KAGAN",
   "ChangedAt": "2026-12-01T09:00:00.0000000Z",
   "LocalLastChanged": "2026-12-01T09:00:00.0000000Z",
-  "TrashedAt": null
+  "TrashedAt": null,
+  "WfId": "WF01"
  },
  {
   "DocId": "00000000-0000-0000-0000-0000000000d2",
@@ -31,7 +32,8 @@
   "ChangedBy": "KAGAN",
   "ChangedAt": "2026-12-02T09:00:00.0000000Z",
   "LocalLastChanged": "2026-12-02T09:00:00.0000000Z",
-  "TrashedAt": null
+  "TrashedAt": null,
+  "WfId": ""
  },
  {
   "DocId": "00000000-0000-0000-0000-0000000000d3",
@@ -48,6 +50,7 @@
   "ChangedBy": "KAGAN",
   "ChangedAt": "2026-12-03T09:00:00.0000000Z",
   "LocalLastChanged": "2026-12-03T09:00:00.0000000Z",
-  "TrashedAt": null
+  "TrashedAt": null,
+  "WfId": ""
  }
 ]

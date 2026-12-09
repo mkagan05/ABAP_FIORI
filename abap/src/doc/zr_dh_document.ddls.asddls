@@ -9,6 +9,7 @@ define root view entity ZR_DH_Document
   association [0..*] to ZI_DH_DocVisible  as _Visible     on $projection.DocId = _Visible.DocId
   association [0..1] to ZI_DH_DocTypeText as _DocTypeText on $projection.Doctype = _DocTypeText.Doctype
   association [0..1] to ZI_DH_OrgText     as _OrgText     on $projection.OrgId = _OrgText.OrgId
+  association [0..1] to ZR_DH_DocType     as _DocType     on $projection.Doctype = _DocType.Doctype
 {
   key doc_id             as DocId,
       doctype            as Doctype,
@@ -36,5 +37,6 @@ define root view entity ZR_DH_Document
       _Objects,
       _Visible,
       _DocTypeText,
-      _OrgText
+      _OrgText,
+      _DocType
 }

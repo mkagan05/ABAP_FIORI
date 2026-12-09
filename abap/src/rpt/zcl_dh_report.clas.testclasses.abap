@@ -35,13 +35,15 @@ CLASS ltcl_report DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLES
     METHODS activity_weekday_hour FOR TESTING.
     METHODS activity_requires_admin FOR TESTING.
     METHODS security_requires_admin FOR TESTING.
+    METHODS sla_report_avg_and_late_rate FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_report IMPLEMENTATION.
   METHOD class_setup.
     go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #(
       ( 'ZDH_DOC' ) ( 'ZDH_DOC_VER' ) ( 'ZDH_DTYPE' ) ( 'ZDH_DTFLD' ) ( 'ZDH_INDEX' ) ( 'ZDH_ORG' )
-      ( 'ZDH_ORG_FLAT' ) ( 'ZDH_ACCESS_LOG' ) ( 'ZDH_AUDIT' ) ( 'ZI_DH_DOCVISIBLE' ) ) ).
+      ( 'ZDH_ORG_FLAT' ) ( 'ZDH_ACCESS_LOG' ) ( 'ZDH_AUDIT' ) ( 'ZI_DH_DOCVISIBLE' )
+      ( 'ZDH_WF_INST' ) ( 'ZDH_WF_TASK' ) ( 'ZDH_WF_STEP' ) ) ).
   ENDMETHOD.
 
   METHOD class_teardown.
@@ -196,5 +198,34 @@ CLASS ltcl_report IMPLEMENTATION.
     cl_abap_unit_assert=>assert_initial( cut( )->security( period( ) ) ).
     DATA(lt_rows) = cut( iv_admin = abap_true )->security( period( ) ).
     cl_abap_unit_assert=>assert_equals( act = lt_rows[ month = '202611' ]-denied exp = 1 ).
+  ENDMETHOD.
+
+  METHOD sla_report_avg_and_late_rate.
+    DATA lt_inst TYPE STANDARD TABLE OF zdh_wf_inst WITH EMPTY KEY.
+    DATA lt_step TYPE STANDARD TABLE OF zdh_wf_step WITH EMPTY KEY.
+    DATA lt_task TYPE STANDARD TABLE OF zdh_wf_task WITH EMPTY KEY.
+    " I1 görünür D1'de, I2 görünmez D4'te. T1 4 sa zamanında, T2 10 sa gecikmiş; devredilen T3 ve I2'nin
+    " görevi sayılmaz → İndeks kontrolü: ortalama 7,0 sa, SLA 8, gecikme %50,0.
+    lt_inst = VALUE #( flow_id = 'WF01' ver = 1 status = 'R' ( inst_id = c_s1 doc_id = c_d1 ) ( inst_id = c_s2 doc_id = c_d4 ) ).
+    lt_step = VALUE #( ( flow_id = 'WF01' ver = 1 step_id = 'n2' kind = 'task' name = 'İndeks kontrolü' sla_h = 8 ) ).
+    lt_task = VALUE #( step_id = 'n2' status = 'D'
+      ( task_id = c_d1 inst_id = c_s1 decision = 'A' opened_at = ts( iv_date = '20261110' iv_time = '080000' )
+        due_at = ts( iv_date = '20261110' iv_time = '160000' ) decided_at = ts( iv_date = '20261110' iv_time = '120000' ) )
+      ( task_id = c_d2 inst_id = c_s1 decision = 'A' opened_at = ts( iv_date = '20261111' iv_time = '080000' )
+        due_at = ts( iv_date = '20261111' iv_time = '160000' ) decided_at = ts( iv_date = '20261111' iv_time = '180000' ) )
+      ( task_id = c_d3 inst_id = c_s1 decision = 'F' opened_at = ts( iv_date = '20261112' iv_time = '080000' )
+        due_at = ts( iv_date = '20261112' iv_time = '160000' ) decided_at = ts( iv_date = '20261113' iv_time = '080000' ) )
+      ( task_id = c_d4 inst_id = c_s2 decision = 'A' opened_at = ts( iv_date = '20261112' iv_time = '080000' )
+        due_at = ts( iv_date = '20261112' iv_time = '160000' ) decided_at = ts( iv_date = '20261114' iv_time = '080000' ) ) ).
+    go_env->insert_test_data( lt_inst ).
+    go_env->insert_test_data( lt_step ).
+    go_env->insert_test_data( lt_task ).
+    DATA(lt_rows) = cut( )->sla( period( ) ).
+    cl_abap_unit_assert=>assert_equals( act = lines( lt_rows ) exp = 1 ).
+    cl_abap_unit_assert=>assert_equals( act = lt_rows[ 1 ]-step_name exp = 'İndeks kontrolü' ).
+    cl_abap_unit_assert=>assert_equals( act = lt_rows[ 1 ]-avg_hours exp = '7.0' ).
+    cl_abap_unit_assert=>assert_equals( act = lt_rows[ 1 ]-sla_hours exp = 8 ).
+    cl_abap_unit_assert=>assert_equals( act = lt_rows[ 1 ]-late_pct exp = '50.0' ).
+    cl_abap_unit_assert=>assert_equals( act = lt_rows[ 1 ]-done exp = 2 ).
   ENDMETHOD.
 ENDCLASS.

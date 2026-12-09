@@ -20,7 +20,9 @@ sap.ui.define(["zdh/main/screens/reports/ReportModel"], function (ReportModel) {
 		RptActivityUser: [{ Uname: "U1", Name: "Murat Aydın", Views: 120, Downloads: 20, Uploads: 3 }],
 		RptQuality: [{ Doctype: "INV", DocCount: 402100, Missing: 512, Ratio: 0.13 }],
 		RptRetention: [{ Year: "2028", Doctype: "INV", Destroy: 10, Review: 0 }, { Year: "2027", Doctype: "INV", Destroy: 5, Review: 2 }],
-		RptSecurity: [{ Month: "202611", Denied: 35 }]
+		RptSecurity: [{ Month: "202611", Denied: 35 }],
+		RptSla: [{ StepName: "İndeks kontrolü", AvgHours: 3.2, SlaHours: 8, LatePct: 4, Done: 50 },
+			{ StepName: "Hukuk incelemesi", AvgHours: 29.6, SlaHours: 24, LatePct: 38, Done: 12 }]
 	};
 
 	QUnit.module("ReportModel");
@@ -75,11 +77,10 @@ sap.ui.define(["zdh/main/screens/reports/ReportModel"], function (ReportModel) {
 	});
 
 	QUnit.test("option for each report has series", function (assert) {
-		ReportModel.REPORTS.filter(function (r) { return r.key !== "sla"; }).forEach(function (r) {
+		ReportModel.REPORTS.forEach(function (r) {
 			var o = ReportModel.option(r.key, DATA, text, CTX);
 			assert.ok(o && o.series && o.series.length > 0, r.key);
 		});
-		assert.strictEqual(ReportModel.option("sla", {}, text, CTX), null, "akış verisi yok");
 	});
 
 	QUnit.test("storage: actual, dashed forecast and capacity line", function (assert) {
@@ -98,6 +99,21 @@ sap.ui.define(["zdh/main/screens/reports/ReportModel"], function (ReportModel) {
 
 	QUnit.test("each report knows its entity sets", function (assert) {
 		assert.deepEqual(ReportModel.sets("vol"), ["RptVolume", "RptRepo"]);
-		assert.deepEqual(ReportModel.sets("sla"), []);
+		assert.deepEqual(ReportModel.sets("sla"), ["RptSla"]);
+	});
+
+	QUnit.test("sla report rows", function (assert) {
+		var aCols = ReportModel.columns("sla", DATA, text, CTX);
+		assert.deepEqual(aCols.map(function (c) { return c.label; }), ["rptColStep", "rptColAvgH", "rptColSlaH", "rptColLate"]);
+		assert.deepEqual(ReportModel.rows("sla", DATA, CTX)[1], { step: "Hukuk incelemesi", avg: 29.6, sla: 24, late: 38 });
+	});
+
+	QUnit.test("sla chart: bars above SLA red, dashed SLA step line", function (assert) {
+		var o = ReportModel.option("sla", DATA, text, CTX);
+		assert.deepEqual(o.xAxis.data, ["İndeks kontrolü", "Hukuk incelemesi"]);
+		assert.notOk(o.series[0].data[0].itemStyle, "SLA altında");
+		assert.ok(o.series[0].data[1].itemStyle, "SLA üstünde kırmızı");
+		assert.deepEqual(o.series[1].data, [8, 24]);
+		assert.equal(o.series[1].lineStyle.type, "dashed");
 	});
 });

@@ -17,6 +17,13 @@
 					"odataVersion": "4.0",
 					"localUri": "localService/metadata.xml"
 				}
+			},
+			"wfService": {
+				"uri": "/sap/opu/odata4/sap/zui_dh_wf_o4/srvd/sap/zui_dh_wf/0001/",
+				"type": "OData",
+				"settings": {
+					"odataVersion": "4.0"
+				}
 			}
 		},
 		"crossNavigation": {
@@ -75,6 +82,9 @@
 			"cozy": true
 		},
 		"models": {
+			"cfg": {
+				"type": "sap.ui.model.json.JSONModel"
+			},
 			"i18n": {
 				"type": "sap.ui.model.resource.ResourceModel",
 				"settings": {
@@ -189,6 +199,12 @@
 											"press": "zdh.explorer.ext.controller.NewVersion.onPress",
 											"text": "{i18n>newVersion}",
 											"visible": true,
+											"enabled": true
+										},
+										"startFlow": {
+											"press": "zdh.explorer.ext.controller.StartFlow.onPress",
+											"text": "{i18n>startFlow}",
+											"visible": "{= !!%{WfId} }",
 											"enabled": true
 										}
 									}

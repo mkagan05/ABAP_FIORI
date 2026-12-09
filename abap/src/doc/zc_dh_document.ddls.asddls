@@ -10,6 +10,8 @@ define root view entity ZC_DH_Document
       @ObjectModel.text.element: ['DocTypeText']
       Doctype,
       _DocTypeText.Text as DocTypeText,
+      // Belge türüne atanmış akış; nesne sayfasında "Akış başlat" yalnız doluysa görünür.
+      _DocType.WfId     as WfId,
       Title,
       @ObjectModel.text.element: ['OrgText']
       OrgId,

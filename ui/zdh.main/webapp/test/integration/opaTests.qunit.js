@@ -29,8 +29,9 @@ sap.ui.define([
 		Then.onTheShell.iSeeMenuSelected("dash");
 		Then.onTheShell.iSeeTaskBadge("7");
 		Then.onTheDashboard.iSeeDashboard();
-		Then.onTheDashboard.iSeeKpiTilesWithValues(4);
-		Then.onTheDashboard.iSeeCharts(3);
+		Then.onTheDashboard.iSeeKpiTilesWithValues(6);
+		Then.onTheDashboard.iSeeKpiValue("PEND", "149");
+		Then.onTheDashboard.iSeeCharts(4);
 		Then.onTheDashboard.iSeeActivityItems(1);
 	});
 
@@ -61,6 +62,13 @@ sap.ui.define([
 		Then.onTheReports.iSeeTableRows(7, "Document type");
 	});
 
+	opaTest("SLA raporu grafikle", function (Given, When, Then) {
+		When.onTheReports.iSelectReport("sla");
+		Then.onTheShell.iSeeHash(/reports\?r=sla/);
+		Then.onTheReports.iSeeChart();
+		Then.onTheReports.iSeeTableRows(5, "Step");
+	});
+
 	opaTest("derin bağlantı r=RETENTION saklama raporunu açar", function (Given, When, Then) {
 		When.onTheReports.iOpenHash("#DocHub-manage&/reports?r=RETENTION");
 		Then.onTheReports.iSeeReport("ret");
@@ -81,6 +89,14 @@ sap.ui.define([
 		When.onTheReports.iSubscribe();
 		Then.onTheDashboard.iSeeToast("Will be emailed every Monday at 08:00");
 		Then.onTheReports.iSeeSubscriptions("REPO", 1);
+	});
+
+	opaTest("panelde bekleyen işlerim", function (Given, When, Then) {
+		When.onTheShell.iSelectMenu("dash");
+		Then.onTheDashboard.iSeeMyTasks(5);
+		When.onTheDashboard.iPressMyTask(0);
+		Then.onTheShell.iSeeHash(/#DocHub-manage&\/tasks\?t=/);
+		Then.onTheTasks.iSeeDetailOf("Hukuk müdürü + finans onayı");
 	});
 
 	opaTest("görevlerim ilk görevi seçili açar", function (Given, When, Then) {
