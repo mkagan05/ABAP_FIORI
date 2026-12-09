@@ -19,5 +19,12 @@
   "IsActiveEntity": true,
   "HasActiveEntity": false,
   "HasDraftEntity": false
+ },
+ {
+  "ConfKey": "STORAGE_CAP_GB",
+  "ConfValue": "3000",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
  }
 ]

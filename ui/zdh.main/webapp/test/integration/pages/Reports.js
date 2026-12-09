@@ -65,6 +65,19 @@ sap.ui.define([
 						errorMessage: "Rapor grafiği yok"
 					});
 				},
+				iSeeSeriesCount: function (iCount) {
+					return this.waitFor({
+						id: /reportChart$/,
+						check: function (aCharts) {
+							var o = aCharts[0].getOption();
+							return !!o && o.series.length === iCount;
+						},
+						success: function () {
+							Opa5.assert.ok(true, iCount + " seri");
+						},
+						errorMessage: "Grafikte " + iCount + " seri yok"
+					});
+				},
 				iSeeTableRows: function (iMin, sFirstColumn) {
 					return this.waitFor({
 						id: /reportTable$/,

@@ -63,6 +63,11 @@ sap.ui.define([
 		Then.onTheReports.iSeeTableRows(5, "Document type");
 	});
 
+	opaTest("depolama raporu kapasite çizgisini gösterir", function (Given, When, Then) {
+		When.onTheReports.iSelectReport("stor");
+		Then.onTheReports.iSeeReport("stor").and.iSeeSeriesCount(3);
+	});
+
 	opaTest("abone olunca abonelik kaydedilir", function (Given, When, Then) {
 		When.onTheReports.iSubscribe();
 		Then.onTheDashboard.iSeeToast("Will be emailed every Monday at 08:00");

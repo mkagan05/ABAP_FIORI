@@ -21,6 +21,7 @@ Sistem bilgileri `docs/sistem-bilgileri.md` içindedir.
 | 7 | Launchpad içeriği | Ön uç | Geliştirici / Basis |
 | 8 | Content Server deposu (bilgiler gelince) | Arka uç | Basis |
 | 9 | Kabul testi | Ön uç (tarayıcı) | İki test kullanıcısı |
+| 10 | Gösterge paneli ve raporlar (M1) | Arka uç + ön uç | Geliştirici / Basis |
 
 ---
 
@@ -335,3 +336,69 @@ Hazırlık için `DH_TEST_A` ile DocHub Yapılandırma'da şunları yapın. Her 
 | B6 | Yönetim adresini elle aç (`#DocHubAdmin-manage`) | Listeler boş ya da yetki mesajı. Kaydetme `040` ile reddedilir. |
 
 Kabul sonucunu bu iki tabloya ✔/✘ yazarak bana iletin. ✘ olan satırlar için ekran görüntüsü ile `/IWFND/ERROR_LOG` (ön uç) ya da `/IWBEP/ERROR_LOG` (arka uç) kaydını ekleyin.
+
+---
+
+## 10. Gösterge paneli ve raporlar (M1)
+
+Kod `ZDOCHUB_RPT` paketindedir (abapGit alt klasörü `rpt`). 1–7. adımlar yapılmışsa abapGit çekişi bu paketi de getirir.
+
+### 10.1 Etkinleştirme ve birim testleri (arka uç)
+
+1. `ZDOCHUB_RPT` içindeki nesneleri etkinleştirin. Sıra sorun çıkarırsa önce tablolar (`ZDH_KPI_SNAP`, `ZDH_DASH`, `ZDH_RPT_SUB`), sonra CDS, sonra davranış tanımları.
+2. ABAP Unit çalıştırın: `ZCL_DH_KPI`, `ZCL_DH_REPORT`, `ZCL_DH_MAIL`.
+
+**Tamam sayılır:** üç sınıfın testleri yeşil.
+
+### 10.2 Servis bağlaması
+
+4\. adımdaki yolu izleyin, yalnız adlar farklıdır:
+
+| Alan | Değer |
+| --- | --- |
+| Servis tanımı | `ZUI_DH_RPT` |
+| Bağlama adı | `ZUI_DH_RPT_O4` |
+| Tür | OData V4 - UI |
+| Paket | `ZDOCHUB_RPT` |
+
+Ön uçta `/IWFND/V4_ADMIN` → **Publish Service Groups** ile `ZUI_DH_RPT_O4` grubunu aynı sistem takma adıyla yayınlayın. Uygulamanın beklediği adres:
+
+```
+/sap/opu/odata4/sap/zui_dh_rpt_o4/srvd/sap/zui_dh_rpt/0001/
+```
+
+**Tamam sayılır:** `$metadata` açılıyor; içinde `KpiSnap`, `RecentActivity`, `RptVolume` … `RptSecurity`, `Dash`, `ReportSub` varlık kümeleri var.
+
+### 10.3 Yapılandırma değerleri (`ZDH_CONFIG`)
+
+DocHub Yapılandırma → Ayarlar ekranından girin (Düzenle → Kaydet).
+
+| Anahtar | Örnek | Anlamı |
+| --- | --- | --- |
+| `APP_URL` | `https://<ön-uç>/sap/bc/ui2/flp#DocHub-manage&/` | Abonelik e-postasındaki bağlantının ön eki. Rota öncesine kadar tam adres; `&/` ile biter. Mutlaka girin: boşsa bağlantı göreli kalır ve e-postadan açılmaz. |
+| `STORAGE_CAP_GB` | `3000` | Depolama raporundaki kapasite çizgisi (GB). Boşsa çizgi çizilmez. |
+
+### 10.4 Arka plan işleri (SM36)
+
+| İş | Program | Zaman | Not |
+| --- | --- | --- | --- |
+| `ZDH_KPI_JOB` | `ZDH_KPI_JOB` | Her gün 02:00 | Panel KPI görüntüsünü (`ZDH_KPI_SNAP`) yazar. İlk kurulumda bir kez elle çalıştırın, yoksa panel kutucukları boş kalır. |
+| `ZDH_RPT_JOB` | `ZDH_RPT_JOB` | Her saat başı | Rapor aboneliklerini gönderir. Gün/saat sistem saat diliminde eşleşir; rapor alıcının yetkisi, dili (SU01) ve saat dilimiyle hesaplanır. `P_TEST` işaretliyse gönderim yapmaz, yalnız o saatte gönderilecek abonelikleri listeler. |
+
+İşin kullanıcısı bir sistem kullanıcısıdır; parolası bu belgeye yazılmaz.
+
+### 10.5 E-posta ön koşulu (SAPconnect)
+
+Abonelikler `CL_BCS` ile gönderilir. Basis, SCOT'ta SMTP düğümünü tanımlamış ve SOST'ta gönderim işini planlamış olmalıdır. Alıcının e-posta adresi SU01'den okunur; adresi olmayan kullanıcıya gönderim yapılmaz ve iş listesine `ZDH/069` mesajı yazılır.
+
+### 10.6 Ön uç
+
+UI dağıtımını (6. adım) yeniden yapın; `zdh.main` artık rapor servisini ve `sap.ui.export`, `sap.f`, `sap.ui.layout` kütüphanelerini kullanır.
+
+### 10.7 Kontrol
+
+1. FLP → DocHub: açılış sayfası Gösterge paneli. KPI kutucukları dolu (`ZDH_KPI_JOB` çalıştıysa).
+2. **Kartlar** ile bir kartı gizleyin → **Düzeni kaydet** → sayfayı yenileyin: kart gizli kalır.
+3. Raporlar → her rapor açılıyor; **Excel** dosya indiriyor.
+4. Bir rapora **Abone ol** (gün ve saat olarak bugünü ve içinde bulunulan saati seçin) → aynı saat içinde `ZDH_RPT_JOB`'ı `P_TEST` işaretli çalıştırın: abonelik konusuyla listede görünür.
+5. Yönetici olmayan kullanıcıda “Kullanıcı etkinliği” ve “Erişim reddi ve güvenlik” raporları listede yok.

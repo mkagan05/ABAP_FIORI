@@ -154,3 +154,19 @@ Plan yürütme defterinden (ledger) aynen aktarıldı. Her satır: karar — ger
 - Menu: Ruling: UI5 1.108 has no NavigationListGroup, so the menu is a flat NavigationList with header items styled via `data-zdh-group` (CSS) — cost if wrong: header items are technically selectable; the controller ignores them.
 - Shell: global search writes the text into the explorer filter bar's basic search (`$search`) through `AppNav.setListSearch`.
 - Shell: minor (deferred): task/notification badges show no counts until the workflow engine exists; the FLP title still shows the nested app's title.
+
+## M1: Gösterge paneli ve raporlar
+
+Plan: `docs/superpowers/plans/2026-12-09-m1-panel-raporlar.md` (Ruling 1–6 orada). Uygulama sırasında verilen ek kararlar:
+
+- Ruling: KPI “Bu ay yüklenen” kutucuğunun alt notu “Geçen ay: n”; eksik indeks kutucuğunun notu “Oran: %n” ve eşiğe göre renk — prototipteki notlar statik metin — yanlışsa: yalnız i18n metni değişir.
+- Ruling: “Kullanıcı etkinliği” raporu da (Güvenlik gibi) yalnız yöneticiye görünür — başka kullanıcıların adlarını gösterir — yanlışsa: bölüm yöneticileri bu raporu göremez.
+- Ruling: `Dash` ve `ReportSub` taslaksız (draft yok) — tek alanlı kişisel kayıtlar, Düzenle/Kaydet adımı gereksiz — yanlışsa: eşzamanlı iki sekmede son yazan kazanır.
+- Ruling: Rapor ekranında dönem “Son 12 ay” süzgeç göndermez (arka uç varsayılanı son 12 ay, içinde bulunulan ay dahil); “Son 6 ay” ve “Bu yıl” FromMonth/ToMonth gönderir — yanlışsa: istemci ile arka uç “12 ay” tanımı ayrışır.
+- Ruling: Sahte serviste (mockserver) satırda tutulmayan süzgeç alanları yok sayılır — yalnız yerel deneme için — yanlışsa: yerelde süzgeç sonucu gerçek sistemden farklı görünür.
+- Ruling: Boş veri durumu OPA yerine QUnit ile sınanır (`ReportModel` boş satır → boş durum metni) — sahte veriyi boşaltmak diğer senaryoları bozar — yanlışsa: boş durum ekranı yalnız elle görülür.
+- Ruling: Abonelik e-postasındaki bağlantı `APP_URL` + `reports?r=<KOD>`; ekran hem UI anahtarını (`stor`) hem rapor kodunu (`REPO`) kabul eder — yanlışsa: bağlantı listedeki ilk rapora düşer.
+- Ruling: `STORAGE_CAP_GB` ana servisin `Config` varlığından okunur (rapor servisine ayrıca eklenmedi) — `ZC_DH_Config` zaten herkese okunur listede — yanlışsa: kapasite çizgisi görünmez, rapor yine çalışır.
+- Ruling: Planın “kalan” maddeleri taşındı: SLA raporu verisi ve akış kartları M2'ye, içerik sunucusu yanıt süresi M7'ye (bkz. plan Ruling 2).
+- Görsel: rapor ızgarasının ikinci sütunu `minmax(0, 1fr)`; `1fr` geniş grafikte sütunu ekrandan taşırıyordu.
+

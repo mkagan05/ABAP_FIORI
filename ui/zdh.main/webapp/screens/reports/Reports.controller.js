@@ -36,8 +36,10 @@ sap.ui.define([
 			return this.getOwnerComponent().getModel("i18n").getResourceBundle().getText(sKey, aArgs);
 		},
 
-		_rows: function (sPath, iMax, aFilters, aSorters) {
-			return this.getOwnerComponent().getModel("rpt").bindList(sPath, null, aSorters, aFilters).requestContexts(0, iMax)
+		/** bMain: ana servis (varsayılan model); yoksa rapor servisi. */
+		_rows: function (sPath, iMax, aFilters, aSorters, bMain) {
+			var oComp = this.getOwnerComponent();
+			return (bMain ? oComp.getModel() : oComp.getModel("rpt")).bindList(sPath, null, aSorters, aFilters).requestContexts(0, iMax)
 				.then(function (aCtx) {
 					return aCtx.map(function (c) { return c.getObject(); });
 				}, function () {
@@ -51,7 +53,9 @@ sap.ui.define([
 			if (!this._pLists) {
 				this._pLists = Promise.all([
 					this._rows("/RptSector", 2000), this._rows("/Repo", 100), this._rows("/DocTypeName", 500),
-					this._rows("/Config", 1, [new Filter("ConfKey", FilterOperator.EQ, "STORAGE_CAP_GB")])
+					// ZDH_CONFIG ana serviste (ZUI_DH_MAIN) durur; rapor servisinde yok.
+					this._rows("/Config", 1, [new Filter("ConfKey", FilterOperator.EQ, "STORAGE_CAP_GB"),
+						new Filter("IsActiveEntity", FilterOperator.EQ, true)], null, true)
 				]).then(function (a) {
 					var sAll = that._text("rptAll"), mSector = {};
 					a[0].forEach(function (o) { mSector[o.SectorId] = o.SectorText || o.SectorId; });
