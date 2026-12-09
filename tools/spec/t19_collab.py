@@ -80,8 +80,15 @@ OBJECTS = [
         indexes=[("USR", ["CLIENT", "UNAME", "IS_READ"])])),
 ]
 
-from abapgit_gen import clas_xml  # noqa: E402
+from abapgit_gen import clas_xml, ddls_xml  # noqa: E402
 OBJECTS += [(K, clas_xml("ZCL_DH_CHECKOUT", "DocHub document check-out rules", tests=True))]
 OBJECTS += [(K, clas_xml("ZCL_DH_PBKDF2", "DocHub PBKDF2-HMAC-SHA256", tests=True)),
             (K, clas_xml("ZCL_DH_NOTIF", "DocHub in-app notifications", tests=True)),
             (K, clas_xml("ZCL_DH_SHARE", "DocHub sharing rules and access", tests=True))]
+OBJECTS += [(K, clas_xml("ZCL_DH_DOC_TRACK", "DocHub document tracking timeline", tests=True)),
+            (K, clas_xml("ZCL_DH_DOC_ACCESS", "DocHub who can access and related documents", tests=True))]
+OBJECTS += [(K, ddls_xml("ZC_DH_DocTrack", "DocHub document tracking event", "Q")),
+            (K, ddls_xml("ZC_DH_DocTrackSummary", "DocHub document tracking summary", "Q")),
+            (K, ddls_xml("ZC_DH_DocAccess", "DocHub who can access a document", "Q")),
+            (K, ddls_xml("ZC_DH_DocRelated", "DocHub related documents", "Q")),
+            (K, clas_xml("ZCL_DH_Q_COLLAB", "DocHub document collaboration queries"))]
