@@ -126,8 +126,29 @@ sap.ui.define(["./markupGeom"], function (markupGeom) {
 		});
 	}
 
+	/**
+	 * Ekrandaki (döndürülmüş, sol üst kökenli) oranları PDF kullanıcı uzayına çevirir.
+	 * pdf.js görünümü /Rotate'i uygular ve kutunun kökenini (MediaBox/CropBox) yok sayar; burada ikisi de hesaba katılır.
+	 * @param {{x:number,y:number,width:number,height:number}} oBox görünen kutu (CropBox)
+	 * @param {number} iRot sayfanın /Rotate değeri (0, 90, 180, 270)
+	 * @returns {{w:number,h:number,rot:number,pt:function(number,number):number[]}} ekran boyutu (pt) ve dönüşüm
+	 */
+	function pageMap(oBox, iRot) {
+		var r = ((Math.round((iRot || 0) / 90) * 90) % 360 + 360) % 360;
+		var x0 = oBox.x, y0 = oBox.y, W = oBox.width, H = oBox.height;
+		var pt = function (u, v) {
+			switch (r) {
+				case 90: return [x0 + v * W, y0 + u * H];
+				case 180: return [x0 + (1 - u) * W, y0 + v * H];
+				case 270: return [x0 + (1 - v) * W, y0 + (1 - u) * H];
+				default: return [x0 + u * W, y0 + (1 - v) * H];
+			}
+		};
+		return { w: r % 180 ? H : W, h: r % 180 ? W : H, rot: r, pt: pt };
+	}
+
 	function drawMarks(PDFLib, oDoc, oPage, aMarks, fnText) {
-		var oSize = oPage.getSize(), W = oSize.width, H = oSize.height;
+		var oMap = pageMap(oPage.getCropBox(), oPage.getRotation().angle);
 		return aMarks.reduce(function (p, oMark) {
 			return p.then(function () {
 				var g = markupGeom.geom(oMark);
@@ -136,16 +157,22 @@ sap.ui.define(["./markupGeom"], function (markupGeom) {
 				}
 				var oColor = hexRgb(PDFLib, oMark.Color);
 				if (oMark.Kind === "H") {
-					oPage.drawRectangle({ x: g.x * W, y: H - (g.y + g.h) * H, width: g.w * W, height: g.h * H, color: oColor, opacity: 0.35 });
+					var a = oMap.pt(g.x, g.y), b = oMap.pt(g.x + g.w, g.y + g.h);
+					oPage.drawRectangle({ x: Math.min(a[0], b[0]), y: Math.min(a[1], b[1]), width: Math.abs(b[0] - a[0]),
+						height: Math.abs(b[1] - a[1]), color: oColor, opacity: 0.35 });
 				} else if (oMark.Kind === "D" && g.pts && g.pts.length > 1) {
-					var sPath = g.pts.map(function (a, i) {
-						return (i ? "L" : "M") + (a[0] * W).toFixed(2) + " " + (a[1] * H).toFixed(2);
+					// drawSvgPath y'yi ters çevirir: (0,0) kökenli SVG'de y = -Y.
+					var sPath = g.pts.map(function (q, i) {
+						var c = oMap.pt(q[0], q[1]);
+						return (i ? "L" : "M") + c[0].toFixed(2) + " " + (-c[1]).toFixed(2);
 					}).join(" ");
-					oPage.drawSvgPath(sPath, { x: 0, y: H, borderColor: oColor, borderWidth: 2 });
+					oPage.drawSvgPath(sPath, { x: 0, y: 0, borderColor: oColor, borderWidth: 2 });
 				} else if (oMark.Kind === "N" || oMark.Kind === "S") {
 					return label(oMark, fnText).then(function (o) {
 						return oDoc.embedPng(o.png).then(function (oImg) {
-							oPage.drawImage(oImg, { x: g.x * W + o.dx, y: H - (g.y * H + o.dy) - o.h, width: o.w, height: o.h });
+							// Etiketin ekrandaki sol alt köşesi; görsel sayfanın dönüşü kadar döndürülür ki ekranda dik dursun.
+							var c = oMap.pt((g.x * oMap.w + o.dx) / oMap.w, (g.y * oMap.h + o.dy + o.h) / oMap.h);
+							oPage.drawImage(oImg, { x: c[0], y: c[1], width: o.w, height: o.h, rotate: PDFLib.degrees(oMap.rot) });
 						});
 					});
 				}
@@ -181,6 +208,8 @@ sap.ui.define(["./markupGeom"], function (markupGeom) {
 	 * @public
 	 */
 	return {
+		pageMap: pageMap,
+
 		/**
 		 * @param {{bytes:Uint8Array, kind:string, marks:object[], fnText:function(string):string}} mArgs
 		 *   kind: pdf | image | tiff

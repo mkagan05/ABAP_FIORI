@@ -56,6 +56,27 @@ sap.ui.define(["zdh/lib/markupPdf"], function (markupPdf) {
 		});
 	});
 
+	[90, 180, 270].forEach(function (iRot) {
+		QUnit.test("döndürülmüş (" + iRot + "°) ve kaydırılmış sayfa kutusunda vurgu ekrandaki yerine çizilir", function (assert) {
+			return lib().then(function () {
+				return PDFLib.PDFDocument.create();
+			}).then(function (oDoc) {
+				var oPage = oDoc.addPage([200, 100]);
+				oPage.setMediaBox(50, 20, 200, 100);
+				oPage.setRotation(PDFLib.degrees(iRot));
+				return oDoc.save();
+			}).then(function (aBytes) {
+				return markupPdf.build({ bytes: aBytes, kind: "pdf", marks: [HL], fnText: function (s) { return s; } });
+			}).then(function (aOut) {
+				return Promise.all([pixel(aOut, 0.3, 0.3), pixel(aOut, 0.9, 0.9), pixel(aOut, 0.55, 0.45)]);
+			}).then(function (a) {
+				assert.ok(a[0][0] > 240 && a[0][1] > 200 && a[0][2] < 200, "vurgu sarımsı: " + Array.from(a[0]));
+				assert.ok(a[1][0] > 250 && a[1][1] > 250 && a[1][2] > 250, "dışı beyaz: " + Array.from(a[1]));
+				assert.ok(a[2][2] < 200, "vurgunun alt-sağ köşesi de sarı: " + Array.from(a[2]));
+			});
+		});
+	});
+
 	QUnit.test("PNG kaynaktan tek sayfalık PDF; not ve damga görsel olarak gömülür", function (assert) {
 		var oCanvas = document.createElement("canvas");
 		oCanvas.width = 300;
