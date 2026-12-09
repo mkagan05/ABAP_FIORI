@@ -253,3 +253,44 @@ Bütün dalın bağımsız incelemesinde bulunan kritik ve önemli hatalar tek g
 - **Akış izleme sıralaması:** `AgeHours` sanal alandır ve sunucuda sıralanamaz. Sunucu `StartedAt`'e göre okur, en eski önce sıralaması istemcide yapılır.
 - **Sayfalama:** `zcl_dh_q_wf` `$skip`/`$top` değerlerini uygular. Yeni `scripts/check-query-paging.mjs` her sorgu sağlayıcısının sayfalamayı okumasını denetler.
 - **E-posta hatası:** Adresi olmayan alıcı artık kaydetme aşamasında `MESSAGE` göndermez; `ZDH_AUDIT`'e `WF / MAIL_ERR` olarak yazılır. (`missing_address_audited`)
+
+## M3: Paylaşım ve iş birliği
+
+Plan: `docs/superpowers/plans/2026-12-09-m3-paylasim.md`. Uygulama sırasında verilen kararlar (biçim: karar — neden — yanlışsa maliyeti):
+
+### Arka uç
+
+- Ruling: Belge kilidi örnek yetkisinde uygulanır (güncelleme, dizin/klasör/nesne, yeni sürüm, çöpe taşıma → 097) — her işleyicide ayrı denetim gerekmez — yanlışsa: bağımlı varlıkta kaçak yazma.
+- Ruling: `CheckedOutByMe` `ZR_DH_Document`'ta `$session.user` ile CASE; kilitleyen adı `ZI_DH_WfUserVH`'den — yanlışsa: etkinleştirmede sanal alana çevrilir; belge paketi akış paketine bağımlı.
+- Ruling: Parola alanı olmayan e-posta paylaşımı `SHARE_NOPW_MAX_CONF` üstünde tek kullanımlık kod ister — aynı e-postayla gönderilen parola bir şey korumaz — yanlışsa: alıcıya bir kod adımı fazla.
+- Ruling: Onay bekleyen e-posta paylaşımı onaylanınca yeni jeton üretilir — düz jeton saklanmaz — yanlışsa: maliyet yok (ilk jeton hiç gönderilmemişti).
+- Ruling: Yönetici (admin) de onaylar/reddeder; birim yöneticisi kendi biriminin belgesini onaysız paylaşır — kuyruk takılmasın — yanlışsa: dört göz ilkesi yöneticide gevşer.
+- Ruling: Kod özeti paylaşım kimliğiyle tuzlanır; kişi izninin bitişi `EXPIRES_AT`'in UTC günü — yanlışsa: uzak doğu saat diliminde izin bir gün kayabilir.
+- Ruling: Geçerli kişi izni belgeyi engelli klasörde ya da kişinin gizlilik düzeyi üstünde olsa da gösterir — paylaşan `SH` sahibiydi ve kişiyi açıkça seçti — yanlışsa: iç paylaşım klasör engelini aşar. İzin `DL` ve `SH` vermez; “Düzenleme” izni `CH` kadardır.
+- Ruling: Takipçi/anma bildirimleri her kullanıcı için görünürlüğü yeniden denetler; görev bildirimi e-postanın alıcısına (vekil varsa vekile) düşer.
+- Ruling: `ZC_DH_DocRelated` özel varlık (sorgu sağlayıcı) — klasör başına 20 satır ve satır görünürlüğü birleşim görünümüyle yazılamaz — yanlışsa: `$filter` sunucuya inmez (listeler küçük).
+- Ruling: İz bölümünde açılış = ilk başarılı açılış + sayı; engellenen açılış sayılmaz; iç paylaşım ve UPDATE/ASSIGN/TRASH denetim satırları iz olayı değildir.
+- Ruling: Erişim bölümündeki yönetici satırları PFCG tablolarından (`AGR_USERS` × `AGR_1251`, `ZDH_APP` ACTVT 02/`*`) okunur — rol dışı elle verilen profil görünmez.
+- Ruling: `createShare` sonucu `ZA_DH_ShareResult`; bağlantı adresi yalnız L türünde ve yalnız oluşturma yanıtında döner — jeton saklanmaz — yanlışsa: bağlantıyı kaybeden yeniden paylaşır.
+- Ruling: `ZDH_SHARE`'e `HAS_PW` sütunu eklendi — liste parolalıyı ayırsın, özet açığa çıkmasın.
+- Ruling: Günlük grafikte “iç” = o gün oluşturulan kişi paylaşımları, “dış” = başarılı açılışlar; KPI “alıcılar” = açılmış farklı paylaşım; e-posta paylaşanın dilinde — yanlışsa: alıcı dili M7'de alan ister.
+- Ruling: Yorum en çok 1000 karakter (113), etiket belge başına en çok 20, küçük harf, `#`/boşluk yok (011), ilişki kaynak belgede `CH` ister.
+- Ruling: Dış sayfalar `X-Frame-Options: DENY`, içerik yanıtı `SAMEORIGIN` (görüntüleyici gömebilsin); sayfa CSP'si betiksiz, satır içi stile izinli.
+- Ruling: Parola + kod birlikte istendiğinde ara durum saklanmaz; parola gizli alanla taşınır ve her istekte yeniden denetlenir. Yanlış adrese kod isteği aynı sayfayı verir (adres sızdırılmaz). Görüntüleme sınırı geçerli 30 dakikalık geçişte yeniden uygulanmaz.
+- Ruling: ABAP Unit geliştirme ortamında çalışmadı; testler abaplint ve elle izlemeyle doğrulandı — sistemde 12.1'de çalıştırılmalı.
+
+### Arayüz (zdh.main, zdh.explorer)
+
+- Ruling: “Kişi ile paylaş” yalnız kullanıcı seçer (prototip “kişi, birim veya rol” der) — birim/rol yetkisi rollerle verilir — yanlışsa: birime toplu paylaşım yok.
+- Ruling: Bitiş tarihi seçilen günün 23:59:59 UTC'si — gün seçimi saatsiz.
+- Ruling: Akış geçmişi `zdh.lib/flowTimeline`'a taşındı; belge sayfasında grafik olmadığından gelecek adımlar listelenmez.
+- Ruling: Dolap yolu yalnız yöneticide tam (Folder DCL yönetici); diğerleri klasör adını görür.
+- Ruling: Belge sayfası iş birliği bölümleri tek “doc” JSON modeline okunur ve her değişiklikten sonra yeniden okunur — sayfa açılışında ~10 okuma.
+- Ruling: “Teslim et” = yeni sürüm yükleme (kilit arka uçta kalkar), “Kilidi bırak” = checkIn. “Değişiklikleri incele” (M4), “Yetki analizinde aç” (M7) ve e-imza bölümü (planlı şerit) sonraki aşamalarda.
+- Ruling: Özel başlık eylemleri `position After` zinciriyle sıralanır (FE 1.108 sırasız eylemleri ters dizer).
+- Ruling: Klasör paylaşımında `DocTitle` klasör adıdır (`ZI_DH_FolderText`).
+- Ruling: Bildirim metni `nt<Kind>` (+ `_<alt tür>` SHARE_APPR/FOLLOW) ve JSON parametrelerden; bilinmeyen tür “Yeni bildirim” gösterir.
+- Ruling: “Uzatma istekleri” notu “—” (M3'te uzatma isteği yok); “Rol yetkilerinde düzenle” yalnız yöneticiye görünür.
+- Ruling: `toDocument` artık `window.location.hash` ile gider — FE 1.108 RouterProxy, gezgin bileşeni yüklüyken `componentTargetInfo` ile “sHash.split is not a function” atıyordu — yanlışsa: her açılışta bir geçmiş kaydı fazla.
+- Ruling: Paylaşımlar tablosu dar kartta Tür/İzin sütunlarını alt satıra alır (`contextualWidth=Auto`, 56rem).
+- Ruling: Ekran görüntüleri alındı (paylaşımlar, zil, belge sayfası); prototip `#doc-4756`/`#shares` ile piksel karşılaştırması yapılmadı — görsel küçük farklar kalabilir.

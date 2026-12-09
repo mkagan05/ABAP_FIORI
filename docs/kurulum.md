@@ -474,9 +474,61 @@ UI dağıtımını (6. adım) yeniden yapın: `zdh.main` (Görevlerim, Akış iz
 
 ## 12. Paylaşım ve iş birliği (M3)
 
-> Bu bölüm M3 bitince tamamlanır (servis bağlaması, yapılandırma anahtarları, kontrol listesi).
+Kod `ZDOCHUB_COLLAB` paketindedir (abapGit alt klasörü `collab`). Paylaşım, yorum, etiket, favori, takip, ilişkili belgeler, bildirim zili, belge kilidi (teslim al/teslim et) ve kurum dışı bağlantı sayfası bu adımlarla açılır.
 
-### 12.1 Dış bağlantı servisi (SICF)
+### 12.1 Etkinleştirme ve birim testleri (arka uç)
+
+1. `ZDOCHUB_CORE` içinde `ZDH_ACTION` alan adını (yeni değer `SH` Paylaş), `ZDH` ileti sınıfını (097–119) ve `ZCL_DH_AUTH`'u etkinleştirin.
+2. `ZDOCHUB_DOC` içinde `ZDH_DOC` tablosunu (yeni kilit sütunları), sonra `ZR_DH_Document`, `ZI_DH_DocVisible`, `ZC_DH_Document` ve davranış tanımlarını yeniden etkinleştirin. Tablo yapısı değiştiği için SE14'te ayar gerekebilir (tablo boş değilse **Activate and adjust database**, verileri koruyarak).
+3. `ZDOCHUB_COLLAB` içindeki nesneleri etkinleştirin. Sıra sorun çıkarırsa önce tablolar (`ZDH_SHARE`, `ZDH_SHARE_OPEN`, `ZDH_SHARE_OTP`, `ZDH_SHARE_PASS`, `ZDH_DOC_GRANT`, `ZDH_COMMENT`, `ZDH_TAG`, `ZDH_FAV`, `ZDH_FOLLOW`, `ZDH_DOC_REL`, `ZDH_NOTIF`), sonra CDS, sonra davranış tanımları ve servis tanımı `ZUI_DH_COLLAB`.
+4. `ZDOCHUB_RPT` (`ZCL_DH_MAIL`, `ZDH_RPT_SUB`) ve `ZDOCHUB_WF` (`ZCL_DH_WF_NOTIFY`: görev bildirimi artık zile de düşer) içindeki değişen nesneleri yeniden etkinleştirin.
+5. ABAP Unit çalıştırın: `ZCL_DH_SHARE`, `ZCL_DH_SHARE_HTTP`, `ZCL_DH_PBKDF2`, `ZCL_DH_CHECKOUT`, `ZCL_DH_NOTIF`, `ZCL_DH_DOC_ACCESS`, `ZCL_DH_DOC_TRACK`, `ZBP_R_DH_SHARE`, `ZBP_R_DH_COMMENT`, `ZBP_R_DH_TAG`, `ZBP_R_DH_FAVORITE`, `ZBP_R_DH_FOLLOW`, `ZBP_R_DH_DOCRELATION`, `ZBP_R_DH_NOTIFICATION`, ayrıca `ZCL_DH_AUTH`, `ZBP_R_DH_DOCUMENT` ve `ZCL_DH_WF_NOTIFY`.
+
+> Bu testler geliştirme ortamında çalıştırılamadı (yalnız abaplint denetimi yapıldı). Sistemde ilk kez burada çalışacaklar; kırmızı test çıkarsa bildirin.
+
+**Tamam sayılır:** tüm testler yeşil.
+
+### 12.2 Servis bağlaması
+
+4\. adımdaki yolu izleyin:
+
+| Alan | Değer |
+| --- | --- |
+| Servis tanımı | `ZUI_DH_COLLAB` |
+| Bağlama adı | `ZUI_DH_COLLAB_O4` |
+| Tür | OData V4 - UI |
+| Paket | `ZDOCHUB_COLLAB` |
+
+Ön uçta `/IWFND/V4_ADMIN` → **Publish Service Groups** ile `ZUI_DH_COLLAB_O4` grubunu yayınlayın. Beklenen adres:
+
+```
+/sap/opu/odata4/sap/zui_dh_collab_o4/srvd/sap/zui_dh_collab/0001/
+```
+
+`ZDH_USER` ve `ZDH_ADMIN` rollerinin menüsüne (5.1) `ZUI_DH_COLLAB_O4` grubunu ekleyip profili yeniden üretin. Hem `zdh.main` (Paylaşımlar, zil) hem `zdh.explorer` (belge sayfası bölümleri) bu adresi kullanır.
+
+**Tamam sayılır:** `$metadata` açılıyor; içinde `Share`, `ShareKpi`, `ShareRules`, `ShareOpenDaily`, `Comment`, `Tag`, `Favorite`, `Follow`, `DocRelation`, `DocRelated`, `DocTrack`, `DocAccess`, `DocAccessLog`, `Notification`, `NotifCount` varlık kümeleri var.
+
+### 12.3 Paylaş yetkisi (`SH`)
+
+DocHub Yapılandırma → Roller ve yetkiler ekranında paylaşabilecek rollerde **Paylaş** sütununu işaretleyin. `SH` yetkisi olmayan kullanıcı belge sayfasında **Paylaş** düğmesini kullanamaz (ileti 100). Paylaşılan kişiye verilen tek belgelik izin (`ZDH_DOC_GRANT`) silme ve paylaşma yetkisi vermez.
+
+### 12.4 Paylaşım kuralları (`ZDH_CONFIG`)
+
+DocHub Yapılandırma → Ayarlar ekranından girin. Gizlilik düzeyleri: 0 Genel, 1 Kuruma özel, 2 Gizli, 3–4 Çok gizli.
+
+| Anahtar | Önerilen | Anlamı |
+| --- | --- | --- |
+| `SHARE_BASE_URL` | `https://<dış-adres>/sap/bc/zdh_share` | Kurum dışından görünen bağlantı adresi (12.5). **Boşsa bağlantı ve e-posta paylaşımı kapalıdır** (ileti 101); kişiye paylaşım çalışır. |
+| `SHARE_MAX_DAYS` | `30` | Dış paylaşımın en uzun süresi (gün). |
+| `SHARE_DOMAINS` | `*.uz,*.gov.uz` | E-postayla paylaşılabilecek alan adları, virgülle. Boş = tüm alan adları. |
+| `SHARE_EXT_MAX_CONF` | `1` | Dışarı paylaşılabilecek en yüksek gizlilik. `1`: “Kuruma özel”e kadar; “Gizli” ve üstü dışarı çıkamaz. |
+| `SHARE_NOPW_MAX_CONF` | `0` | Parolasız bağlantının en yüksek gizliliği. `0`: yalnız “Genel”. Üstündeki e-posta paylaşımı tek kullanımlık kod ister. |
+| `SHARE_APPROVE_CONF` | `1` | Bu ve üstü gizlilikteki dış paylaşım birim yöneticisinin onayını bekler (yönetici kendi biriminin belgesini paylaşırsa onay gerekmez). `5` yazılırsa onay kapalıdır. |
+
+Bildirimlerdeki bağlantılar 10.3'teki `APP_URL`'den kurulur.
+
+### 12.5 Dış bağlantı servisi (SICF)
 
 Dış alıcılar SAP'ye kullanıcıyla girmez; bağlantı `/sap/bc/zdh_share/<jeton>` adresinde açılır.
 
@@ -490,3 +542,22 @@ Dış alıcılar SAP'ye kullanıcıyla girmez; bağlantı `/sap/bc/zdh_share/<je
 7. Tek kullanımlık kod e-postası SAPconnect ile gider (bkz. 10.5).
 
 Kontrol: tarayıcıda `https://<adres>/sap/bc/zdh_share/deneme` → "Link not found" sayfası (404) ve yanıt başlıklarında `Cache-Control: no-store`, `X-Frame-Options: DENY`.
+
+> **Güvenlik uyarısı.** Bu düğüm kimlik doğrulamasız açılan tek DocHub yoludur. Web Dispatcher/ters vekilde yalnız `/sap/bc/zdh_share/` önekini dışarı açın; `/sap/opu/`, `/sap/bc/ui2/`, `/sap/bc/ui5_ui5/` ve diğer yollar iç ağda kalmalı. Hizmet kullanıcısı iletişim (System) türünde olmalı, iletişim dışı girişi kapalı kalmalı ve parolası düzenli değiştirilmeli. Jetonlar yalnız SHA-256 özeti, parolalar PBKDF2 ile, kodlar tuzlu özet olarak saklanır; düz metin bağlantı yalnız oluşturma anında bir kez gösterilir.
+
+### 12.6 E-posta
+
+Paylaşım e-postası, tek kullanımlık kod ve onay sonucu e-postaları `CL_BCS` ile gider; 10.5'teki SAPconnect ön koşulu geçerlidir. Gönderim kuyruğu SOST'ta izlenir. E-posta, paylaşanın oturum dilindedir.
+
+### 12.7 Ön uç
+
+UI dağıtımını (6. adım) yeniden yapın: `zdh.main` (Paylaşımlar ekranı, bildirim zili) ve `zdh.explorer` (belge sayfasında Paylaş, Teslim al / Teslim et, e-posta, bağlantı, favori, etiket, yorumlar, ilişkili belgeler, iz, erişim bölümleri).
+
+### 12.8 Kontrol
+
+1. Bir belgede **Teslim al** → başlıkta kilit çipi; başka kullanıcıyla aynı belgeye yeni sürüm yüklemeyi deneyin → ileti 097. Sahibi **Teslim et** (yeni sürümle) ya da **Kilidi bırak** ile açar.
+2. Belgeye yorum yazın ve `@` ile bir kullanıcıyı anın → o kullanıcının zilinde “sizi andı” bildirimi; tıklayınca belge açılır, sayı bir azalır.
+3. **Paylaş** → **Süreli bağlantı** (Genel belgede) → bağlantıyı kurum dışındaki bir cihazda açın → belge görüntüleyicide açılır; Paylaşımlar ekranında açılma sayısı artar, belgenin **İz** bölümünde açılış görünür.
+4. “Kuruma özel” bir belgeyi e-postayla paylaşın → paylaşım “Onay bekliyor”; birim yöneticisi Paylaşımlar ekranında **Onayla** → alıcıya e-posta gider, bağlantı kod ister.
+5. Paylaşımlar ekranında bir bağlantıyı **İptal et** → bağlantı “This link was revoked” sayfasını gösterir.
+6. “Gizli” bir belgeyi dışarı paylaşmayı deneyin → izin verilmez (ileti 102 ya da paylaşım iletişim kutusunda seçenek kapalı).
