@@ -66,4 +66,21 @@ sap.ui.define(["zdh/explorer/ext/controller/StatusFilter"], function (StatusFilt
 			assert.deepEqual(oBar.log, []);
 		});
 	});
+
+	QUnit.test("genel arama metni filtre çubuğunun arama alanına yazılır ve arama tetiklenir", function (assert) {
+		var oBar = fakeBar();
+		return StatusFilter.search(oBar, "F-26050").then(function () {
+			assert.deepEqual(oBar.log, [
+				"set " + JSON.stringify({ $search: [{ operator: "Contains", values: ["F-26050"] }] }),
+				"search"
+			]);
+		});
+	});
+
+	QUnit.test("boş arama metni hiçbir şey yapmaz", function (assert) {
+		var oBar = fakeBar();
+		return StatusFilter.search(oBar, "").then(function () {
+			assert.deepEqual(oBar.log, []);
+		});
+	});
 });

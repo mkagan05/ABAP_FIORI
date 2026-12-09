@@ -2,8 +2,11 @@ sap.ui.define([
 	"sap/ui/core/UIComponent",
 	"zdh/lib/AppNav",
 	"zdh/main/model/Menu",
-	"zdh/main/model/AppPaths"
-], function (UIComponent, AppNav, Menu, AppPaths) {
+	"sap/ui/core/Core",
+	"zdh/lib/ODataHttp",
+	"zdh/main/model/AppPaths",
+	"zdh/main/model/LanguagePref"
+], function (UIComponent, AppNav, Menu, Core, ODataHttp, AppPaths, LanguagePref) {
 	"use strict";
 
 	/**
@@ -20,12 +23,69 @@ sap.ui.define([
 				sap.ui.loader.config({ paths: mPaths });
 			}
 			UIComponent.prototype.init.apply(this, arguments);
-			this.getModel("view").setData({ expanded: true, selectedKey: "docs" });
-			this.getModel("menu").setData({ groups: Menu.build(false) });
+			this._oHttp = new ODataHttp(this.getManifestEntry("/sap.app/dataSources/mainService/uri"));
+			this.getModel("view").setData({
+				expanded: true, selectedKey: "explorer", tabs: [], tab: "", soon: {},
+				language: LanguagePref.normalize(this._uiLanguage()), initials: "", uname: ""
+			});
+			this._setMenu(false);
 			AppNav.setShell(this);
 			this.getRouter().attachRouteMatched(this._onRouteMatched, this);
-			this.getRouter().initialize();
+			// DocHub dili (ZDH_USER_PREF) iç içe uygulamalar yüklenmeden arayüze uygulanır.
+			this.languageApplied = this._applyUserLanguage().then(function () {
+				this.getRouter().initialize();
+			}.bind(this));
 			this.adminChecked = this._checkAdmin();
+		},
+
+		_setMenu: function (bAdmin) {
+			var aGroups = Menu.build(bAdmin);
+			this.getModel("menu").setData({ groups: aGroups, items: Menu.flatten(aGroups) });
+		},
+
+		_uiLanguage: function () {
+			// ui5lint-disable-next-line no-deprecated-api -- hedef sürüm 1.108: Localization 1.120'de geldi
+			return Core.getConfiguration().getLanguage();
+		},
+
+		_applyUserLanguage: function () {
+			var oView = this.getModel("view"),
+				that = this;
+			return LanguagePref.current(this._oHttp).then(function (o) {
+				oView.setProperty("/uname", o.uname);
+				oView.setProperty("/initials", that._initials(o.uname));
+				if (o.lang && LanguagePref.normalize(that._uiLanguage()) !== o.lang) {
+					// ui5lint-disable-next-line no-deprecated-api -- hedef sürüm 1.108
+					Core.getConfiguration().setLanguage(o.lang);
+				}
+				oView.setProperty("/language", o.lang || LanguagePref.normalize(that._uiLanguage()));
+			});
+		},
+
+		/** @returns {string} profil düğmesi için baş harfler (Launchpad kullanıcısı, yoksa SAP kullanıcı adı) */
+		_initials: function (sUname) {
+			var oContainer = sap.ui.require("sap/ushell/Container"),
+				sName = "";
+			try {
+				sName = oContainer && oContainer.getUser ? oContainer.getUser().getFullName() : "";
+			} catch (e) {
+				sName = "";
+			}
+			var aWords = (sName || sUname || "").trim().split(/\s+/).filter(Boolean);
+			return aWords.length > 1 ? (aWords[0][0] + aWords[aWords.length - 1][0]).toUpperCase() :
+				(aWords[0] || "").slice(0, 2).toUpperCase();
+		},
+
+		/**
+		 * Üst çubuktaki dil seçimi: tercihi kaydeder ve sayfayı yeniden yükler (veri çevirileri de yeni dille gelir).
+		 * @param {string} sLang tr | en | ru | uz
+		 * @returns {Promise} kaydedilince çözülür
+		 */
+		switchLanguage: function (sLang) {
+			var sUname = this.getModel("view").getProperty("/uname");
+			return LanguagePref.save(this._oHttp, sUname, sLang).then(function () {
+				window.location.reload();
+			});
 		},
 
 		exit: function () {
@@ -35,15 +95,29 @@ sap.ui.define([
 
 		/** Çöp kutusu, belge gezgininin Status = T süzgeçli hâlidir (aynı bileşen örneği). */
 		_onRouteMatched: function (oEvent) {
-			AppNav.setListStatus(oEvent.getParameter("name") === "trash" ? "T" : "");
+			var sName = oEvent.getParameter("name");
+			AppNav.setListStatus(sName === "trash" ? "T" : "");
+			if (sName === "soon") {
+				this._showSoon(oEvent.getParameter("arguments").key);
+			}
+		},
+
+		/** Yapım aşamasındaki ekran: başlık ve prototipteki açıklama. */
+		_showSoon: function (sKey) {
+			var oItem = Menu.item(sKey),
+				oBundle = this.getModel("i18n").getResourceBundle();
+			this.getModel("view").setProperty("/soon", {
+				title: oItem ? oBundle.getText(oItem.textKey) : sKey,
+				lead: oItem ? oBundle.getText("lead_" + sKey) : ""
+			});
 		},
 
 		/** Yönetici menüsü: AdminCheck yalnız ZDH_APP 02 yetkilisine satır döndürür. */
 		_checkAdmin: function () {
-			var oMenu = this.getModel("menu");
+			var that = this;
 			return this.getModel().bindList("/AdminCheck").requestContexts(0, 1).then(function (aContexts) {
 				var bAdmin = aContexts.length > 0;
-				oMenu.setProperty("/groups", Menu.build(bAdmin));
+				that._setMenu(bAdmin);
 				return bAdmin;
 			}, function () {
 				return false;
@@ -73,7 +147,7 @@ sap.ui.define([
 		 * Elements yönlendirmesini başlatılmadan bozar; karma ise bileşen açılırken kendi rotasını eşleştirir.
 		 * @param {string} sPath yönetim uygulamasındaki liste karması (varlık kümesi adı)
 		 */
-		_navToAdmin: function (sPath) {
+		navToAdminPath: function (sPath) {
 			window.location.hash = this._hashPrefix() + "admin&/a/" + sPath;
 		},
 
@@ -87,7 +161,9 @@ sap.ui.define([
 				return;
 			}
 			if (oItem.target.path) {
-				this._navToAdmin(oItem.target.path);
+				this.navToAdminPath(oItem.target.path);
+			} else if (oItem.target.route === "soon") {
+				this.getRouter().navTo("soon", { key: oItem.target.key });
 			} else {
 				this.getRouter().navTo(oItem.target.route);
 			}

@@ -10,44 +10,76 @@ sap.ui.define(["zdh/main/model/Menu"], function (Menu) {
 
 	QUnit.module("Menu");
 
-	QUnit.test("yönetici prototipteki grupları ve yapılmış öğeleri görür", function (assert) {
+	QUnit.test("yönetici prototipteki 7 grubu ve 26 öğeyi prototip sırasıyla görür", function (assert) {
 		assert.deepEqual(keys(Menu.build(true)), [
-			"content:docs,cabinet,upload",
-			"config:doctypes,cabinettpl,valuelists,repos,config",
-			"auth:org,roles,users",
-			"system:audit,accesslog,trash,settings"
+			"general:dash,tasks,reports",
+			"content:explorer,cabinets,evrak,upload,shares",
+			"quality:qpanel,qdocs,qcr,qack",
+			"config:doctypes,cabtpl,repos",
+			"workflow:designer,review,flows",
+			"auth:org,roles,users,effective",
+			"system:integ,audit,trash,config"
 		]);
 	});
 
-	QUnit.test("yönetici olmayan yalnız içerik, çöp kutusu ve ayarlarını görür", function (assert) {
+	QUnit.test("yönetici olmayan yönetim öğelerini görmez", function (assert) {
 		assert.deepEqual(keys(Menu.build(false)), [
-			"content:docs,cabinet,upload",
-			"system:trash,settings"
+			"general:dash,tasks,reports",
+			"content:explorer,cabinets,evrak,upload,shares",
+			"quality:qpanel,qdocs,qcr,qack",
+			"workflow:review",
+			"system:trash"
 		]);
 	});
 
 	QUnit.test("her öğenin metni ve simgesi var", function (assert) {
 		Menu.build(true).forEach(function (oGroup) {
-			assert.ok(oGroup.textKey, oGroup.key);
+			assert.ok(oGroup.textKey && oGroup.icon, oGroup.key);
 			oGroup.items.forEach(function (o) {
-				assert.ok(o.textKey && o.icon && o.route, o.key);
+				assert.ok(o.textKey && o.icon && o.target, o.key);
 			});
 		});
 	});
 
-	QUnit.test("yönetim sayfaları yönetim bileşeninin yollarına gider", function (assert) {
+	QUnit.test("hedefler: kabuk yolu, yönetim karması ya da yapım aşamasındaki ekran", function (assert) {
+		assert.deepEqual(Menu.item("explorer").target, { route: "docs" });
+		assert.deepEqual(Menu.item("cabinets").target, { route: "cabinet" });
+		assert.deepEqual(Menu.item("trash").target, { route: "trash" });
 		assert.deepEqual(Menu.item("doctypes").target, { route: "admin", path: "DocType" });
-		assert.deepEqual(Menu.item("settings").target, { route: "admin", path: "UserPref" });
-		assert.deepEqual(Menu.item("docs").target, { route: "docs" });
+		assert.deepEqual(Menu.item("config").target, { route: "admin", path: "Config" });
+		assert.deepEqual(Menu.item("dash").target, { route: "soon", key: "dash" });
+	});
+
+	QUnit.test("alt sekmeler: belge türleri + seçim listeleri, denetim + KVKK erişim günlüğü", function (assert) {
+		assert.deepEqual(Menu.item("doctypes").tabs.map(function (o) { return o.path; }), ["DocType", "ValueList"]);
+		assert.deepEqual(Menu.item("audit").tabs.map(function (o) { return o.path; }), ["Audit", "AccessLog"]);
+		assert.notOk(Menu.item("users").tabs, "sekmesiz öğe");
 	});
 
 	QUnit.test("karmadan seçili menü öğesi bulunur", function (assert) {
-		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/docs&/d/Document(DocId=1)"), "docs");
+		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/docs&/d/Document(DocId=1)"), "explorer");
+		assert.strictEqual(Menu.keyFromHash("#DocHub-manage"), "explorer");
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/trash"), "trash");
+		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/cabinet"), "cabinets");
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/admin&/a/DocType(Doctype='X',IsActiveEntity=true)"), "doctypes");
+		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/admin&/a/ValueList"), "doctypes", "alt sekme üst öğeyi seçer");
+		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/admin&/a/AccessLog"), "audit");
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/admin&/a/UserRole"), "users");
-		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/cabinet"), "cabinet");
-		assert.strictEqual(Menu.keyFromHash("#DocHub-manage"), "docs");
+		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/soon/qpanel"), "qpanel");
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/admin&/a/"), "");
+	});
+
+	QUnit.test("karmadan alt sekme bulunur", function (assert) {
+		assert.strictEqual(Menu.tabFromHash("#DocHub-manage&/admin&/a/ValueList(1)"), "ValueList");
+		assert.strictEqual(Menu.tabFromHash("#DocHub-manage&/docs"), "");
+	});
+
+	QUnit.test("düz liste: grup başlığı (simgesiz) ardından simgeli öğeler", function (assert) {
+		var aFlat = Menu.flatten(Menu.build(false));
+		assert.deepEqual(aFlat.slice(0, 5).map(function (o) { return o.key + "|" + (o.header ? "H" : o.icon); }), [
+			"grp:general|H", "dash|sap-icon://business-objects-experience", "tasks|sap-icon://task",
+			"reports|sap-icon://bar-chart", "grp:content|H"
+		]);
+		assert.strictEqual(aFlat[0].icon, "", "başlıkta simge yok");
 	});
 });

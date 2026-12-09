@@ -13,6 +13,7 @@ sap.ui.define(function () {
 		tests: {
 			"unit/Menu": { title: "Menü" },
 			"unit/AppPaths": { title: "Uygulama yolları" },
+			"unit/LanguagePref": { title: "Dil tercihi" },
 			"integration/opaTests": { title: "DocHub kabuğu OPA", timeout: 400 }
 		}
 	};

@@ -4,6 +4,8 @@ sap.ui.define(["sap/m/library"], function (mobileLibrary) {
 	var oShell = null;
 	var sListStatus = "";
 	var aListListeners = [];
+	var sPendingSearch = "";
+	var aSearchListeners = [];
 
 	/**
 	 * Uygulamalar arası gezinme. DocHub ana uygulaması (zdh.main) açıkken kendini kabuk olarak kaydeder;
@@ -72,6 +74,37 @@ sap.ui.define(["sap/m/library"], function (mobileLibrary) {
 		/** @param {function(string)} fnListener */
 		offListStatus: function (fnListener) {
 			aListListeners = aListListeners.filter(function (fn) {
+				return fn !== fnListener;
+			});
+		},
+
+		/**
+		 * Kabuğun genel arama çubuğu: metni belge gezginine iletir. Gezgin henüz açık değilse metin
+		 * bekletilir ve gezgin açılınca takeListSearch ile bir kez alınır.
+		 * @param {string} sText aranan metin
+		 */
+		setListSearch: function (sText) {
+			sPendingSearch = sText || "";
+			aSearchListeners.slice().forEach(function (fnListener) {
+				fnListener(sPendingSearch);
+			});
+		},
+
+		/** @returns {string} bekleyen arama metni (alındıktan sonra silinir) */
+		takeListSearch: function () {
+			var s = sPendingSearch;
+			sPendingSearch = "";
+			return s;
+		},
+
+		/** @param {function(string)} fnListener arama gelince çağrılır */
+		onListSearch: function (fnListener) {
+			aSearchListeners.push(fnListener);
+		},
+
+		/** @param {function(string)} fnListener */
+		offListSearch: function (fnListener) {
+			aSearchListeners = aSearchListeners.filter(function (fn) {
 				return fn !== fnListener;
 			});
 		}

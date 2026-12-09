@@ -1,7 +1,10 @@
-sap.ui.define(["sap/ui/core/mvc/Controller", "zdh/main/model/Menu"], function (Controller, Menu) {
+sap.ui.define([
+	"sap/ui/core/mvc/Controller",
+	"sap/m/MessageToast",
+	"zdh/main/model/Menu",
+	"zdh/lib/AppNav"
+], function (Controller, MessageToast, Menu, AppNav) {
 	"use strict";
-
-	var GROUP_ICONS = { content: "sap-icon://documents", config: "sap-icon://wrench", auth: "sap-icon://locked", system: "sap-icon://it-system" };
 
 	return Controller.extend("zdh.main.controller.Shell", {
 		onInit: function () {
@@ -16,10 +19,6 @@ sap.ui.define(["sap/ui/core/mvc/Controller", "zdh/main/model/Menu"], function (C
 
 		text: function (sKey) {
 			return sKey ? this.getOwnerComponent().getModel("i18n").getResourceBundle().getText(sKey) : "";
-		},
-
-		groupIcon: function (sKey) {
-			return GROUP_ICONS[sKey] || "";
 		},
 
 		onToggleMenu: function () {
@@ -38,12 +37,46 @@ sap.ui.define(["sap/ui/core/mvc/Controller", "zdh/main/model/Menu"], function (C
 			this.getOwnerComponent().navToItem(sKey);
 		},
 
+		onTabSelect: function (oEvent) {
+			this.getOwnerComponent().navToAdminPath(oEvent.getParameter("key"));
+		},
+
+		/** Genel arama: belge gezginini açar ve metni filtre çubuğunun arama alanına yazar. */
+		onSearch: function (oEvent) {
+			var sText = (oEvent.getParameter("query") || "").trim();
+			if (oEvent.getParameter("clearButtonPressed") || !sText) {
+				return;
+			}
+			AppNav.setListSearch(sText);
+			this.getOwnerComponent().navToItem("explorer");
+		},
+
+		onTasks: function () {
+			this.getOwnerComponent().navToItem("tasks");
+		},
+
+		onNotifications: function () {
+			MessageToast.show(this.text("noNotifications"));
+		},
+
+		onLanguage: function (oEvent) {
+			this.getOwnerComponent().switchLanguage(oEvent.getParameter("selectedItem").getKey());
+		},
+
+		onProfile: function () {
+			this.getOwnerComponent().navToAdminPath("UserPref");
+		},
+
 		_syncSelection: function () {
-			var sKey = Menu.keyFromHash(window.location.hash);
-			var oView = this.getOwnerComponent().getModel("view");
+			var sHash = window.location.hash,
+				sKey = Menu.keyFromHash(sHash),
+				oView = this.getOwnerComponent().getModel("view"),
+				oItem = sKey && Menu.item(sKey);
 			if (sKey) {
 				oView.setProperty("/selectedKey", sKey);
 			}
+			oView.setProperty("/tabs", (oItem && oItem.tabs) || []);
+			oView.setProperty("/tab", Menu.tabFromHash(sHash));
 			// Bağlama yazılmadan seçili kalmış grup başlığını düzelt.
 			this.byId("sideNav").setSelectedKey(oView.getProperty("/selectedKey"));
 		}

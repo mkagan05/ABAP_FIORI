@@ -194,6 +194,11 @@
 						"name": "admin",
 						"prefix": "a"
 					}
+				},
+				{
+					"name": "soon",
+					"pattern": "soon/{key}",
+					"target": "soon"
 				}
 			],
 			"targets": {
@@ -228,8 +233,21 @@
 					"options": {
 						"manifest": true
 					}
+				},
+				"soon": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.view.Soon",
+					"id": "soon"
 				}
 			}
+		},
+		"resources": {
+			"css": [
+				{
+					"uri": "css/style.css"
+				}
+			]
 		}
 	}
 }

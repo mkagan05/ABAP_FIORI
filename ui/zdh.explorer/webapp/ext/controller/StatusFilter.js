@@ -30,6 +30,21 @@ sap.ui.define([], function () {
 			return oBar.setConditions({ Status: aConditions }).then(function () {
 				oBar.search();
 			});
+		},
+
+		/**
+		 * Kabuğun genel arama metnini filtre çubuğunun arama alanına ($search) yazar ve arar.
+		 * @param {{setConditions: function(object): Promise, search: function()}} oBar filtre çubuğu bağdaştırıcısı
+		 * @param {string} sText aranan metin
+		 * @returns {Promise} uygulandıktan sonra çözülür
+		 */
+		search: function (oBar, sText) {
+			if (!sText) {
+				return Promise.resolve();
+			}
+			return oBar.setConditions({ $search: [{ operator: "Contains", values: [sText] }] }).then(function () {
+				oBar.search();
+			});
 		}
 	};
 });

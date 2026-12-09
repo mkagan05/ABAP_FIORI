@@ -6,6 +6,7 @@ sap.ui.define(["zdh/lib/AppNav", "sap/m/library"], function (AppNav, mobileLibra
 		afterEach: function () {
 			AppNav.clearShell();
 			AppNav.setListStatus("");
+			AppNav.takeListSearch();
 		}
 	});
 
@@ -45,5 +46,16 @@ sap.ui.define(["zdh/lib/AppNav", "sap/m/library"], function (AppNav, mobileLibra
 		AppNav.setListStatus("T");
 		assert.deepEqual(aSeen, ["T", ""]);
 		assert.strictEqual(AppNav.listStatus(), "T", "son değer okunabilir (geç açılan liste için)");
+	});
+
+	QUnit.test("genel arama: abone metni alır, liste açılınca bekleyen metin bir kez alınır", function (assert) {
+		var aSeen = [];
+		var fnListener = function (sText) { aSeen.push(sText); };
+		AppNav.onListSearch(fnListener);
+		AppNav.setListSearch("F-26050");
+		AppNav.offListSearch(fnListener);
+		assert.deepEqual(aSeen, ["F-26050"]);
+		assert.strictEqual(AppNav.takeListSearch(), "F-26050", "geç açılan liste bekleyen aramayı alır");
+		assert.strictEqual(AppNav.takeListSearch(), "", "ikinci kez alınmaz");
 	});
 });

@@ -19,7 +19,8 @@ sap.ui.define([
 			height: 1000,
 			timeout: 180
 		});
-		Then.onTheShell.iSeeMenuGroups(["grp:content", "grp:config", "grp:auth", "grp:system"]);
+		Then.onTheShell.iSeeMenuGroups(["grp:general", "grp:content", "grp:quality", "grp:config", "grp:workflow",
+			"grp:auth", "grp:system"]);
 		Then.onTheShell.iSeeTableWithRows("SearchResult", 3);
 		Then.onTheShell.iSeeStatusFilter("A");
 	});
@@ -37,10 +38,30 @@ sap.ui.define([
 	});
 
 	opaTest("belge gezginine dönünce varsayılan süzgeç geri gelir", function (Given, When, Then) {
-		When.onTheShell.iSelectMenu("docs");
+		When.onTheShell.iSelectMenu("explorer");
 		Then.onTheShell.iSeeHash(/#DocHub-manage&\/docs/);
 		Then.onTheShell.iSeeStatusFilter("A");
 		Then.onTheShell.iSeeTableWithRows("SearchResult", 3);
+	});
+
+	opaTest("belge türleri sayfasında seçim listeleri sekmesi", function (Given, When, Then) {
+		When.onTheShell.iSelectMenu("doctypes");
+		Then.onTheShell.iSeeHash(/#DocHub-manage&\/admin&\/a\/DocType/);
+		When.onTheShell.iSelectTab("ValueList");
+		Then.onTheShell.iSeeHash(/#DocHub-manage&\/admin&\/a\/ValueList/);
+		Then.onTheShell.iSeeMenuSelected("doctypes");
+	});
+
+	opaTest("yapılmamış ekran yer tutucu sayfayla açılır", function (Given, When, Then) {
+		When.onTheShell.iSelectMenu("qpanel");
+		Then.onTheShell.iSeeHash(/#DocHub-manage&\/soon\/qpanel/);
+		Then.onTheShell.iSeeSoonTitle("Quality dashboard");
+	});
+
+	opaTest("genel arama belge gezgininde arar", function (Given, When, Then) {
+		When.onTheShell.iSearchGlobally("Fatura");
+		Then.onTheShell.iSeeHash(/#DocHub-manage&\/docs/);
+		Then.onTheShell.iSeeBasicSearch("Fatura");
 		Then.iTeardownMyApp();
 	});
 });

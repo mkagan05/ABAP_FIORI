@@ -2,48 +2,94 @@ sap.ui.define([], function () {
 	"use strict";
 
 	/**
-	 * Sol menü: prototipin (MAKİ) grupları, Aşama 1'de yapılmış ekranlarla. Yapılmamış ekranlar
-	 * (gösterge paneli, görevler, raporlar, akışlar, paylaşımlar, entegrasyonlar) menüde yok.
-	 * target.route: kabuğun yolu; target.child: yönetim bileşenindeki Fiori elements yolu.
+	 * Sol menü: prototipteki (ui/prototype/core.js MENU) 7 grup ve öğeler, aynı sıra ve anahtarlarla.
+	 * target.route: kabuğun yolu; target.path: yönetim bileşenindeki liste karması (varlık kümesi);
+	 * target.route "soon": ekran henüz yapım aşamasında (yer tutucu sayfa).
+	 * tabs: aynı menü öğesinin altındaki yönetim sayfaları (üst çubukta sekme olarak görünür).
 	 * admin: yalnız ZDH_APP 02 yetkilisine (AdminCheck) gösterilir; asıl denetim arka uçtadır.
 	 */
 	var GROUPS = [
-		{ key: "content", textKey: "grpContent", items: [
-			{ key: "docs", textKey: "navDocs", icon: "sap-icon://documents", target: { route: "docs" } },
-			{ key: "cabinet", textKey: "navCabinet", icon: "sap-icon://folder", target: { route: "cabinet" } },
-			{ key: "upload", textKey: "navUpload", icon: "sap-icon://upload", target: { route: "upload" } }
+		{ key: "general", textKey: "grpGeneral", icon: "sap-icon://home", items: [
+			{ key: "dash", textKey: "navDash", icon: "sap-icon://business-objects-experience" },
+			{ key: "tasks", textKey: "navTasks", icon: "sap-icon://task" },
+			{ key: "reports", textKey: "navReports", icon: "sap-icon://bar-chart" }
 		] },
-		{ key: "config", textKey: "grpConfig", admin: true, items: [
-			{ key: "doctypes", textKey: "navDocTypes", icon: "sap-icon://document-text", entity: "DocType" },
-			{ key: "cabinettpl", textKey: "navCabinetTpl", icon: "sap-icon://tree", entity: "CabinetTpl" },
-			{ key: "valuelists", textKey: "navValueLists", icon: "sap-icon://list", entity: "ValueList" },
-			{ key: "repos", textKey: "navRepos", icon: "sap-icon://database", entity: "Repo" },
-			{ key: "config", textKey: "navConfig", icon: "sap-icon://action-settings", entity: "Config" }
+		{ key: "content", textKey: "grpContent", icon: "sap-icon://documents", items: [
+			{ key: "explorer", textKey: "navExplorer", icon: "sap-icon://search", route: "docs" },
+			{ key: "cabinets", textKey: "navCabinets", icon: "sap-icon://folder", route: "cabinet" },
+			{ key: "evrak", textKey: "navEvrak", icon: "sap-icon://inbox" },
+			{ key: "upload", textKey: "navUpload", icon: "sap-icon://upload", route: "upload" },
+			{ key: "shares", textKey: "navShares", icon: "sap-icon://share-2" }
 		] },
-		{ key: "auth", textKey: "grpAuth", admin: true, items: [
-			{ key: "org", textKey: "navOrg", icon: "sap-icon://org-chart", entity: "Org" },
-			{ key: "roles", textKey: "navRoles", icon: "sap-icon://role", entity: "Role" },
-			{ key: "users", textKey: "navUsers", icon: "sap-icon://group", entity: "UserRole" }
+		{ key: "quality", textKey: "grpQuality", icon: "sap-icon://quality-issue", items: [
+			{ key: "qpanel", textKey: "navQPanel", icon: "sap-icon://shield" },
+			{ key: "qdocs", textKey: "navQDocs", icon: "sap-icon://course-book" },
+			{ key: "qcr", textKey: "navQCr", icon: "sap-icon://request" },
+			{ key: "qack", textKey: "navQAck", icon: "sap-icon://accept" }
 		] },
-		{ key: "system", textKey: "grpSystem", items: [
-			{ key: "audit", textKey: "navAudit", icon: "sap-icon://history", entity: "Audit", admin: true },
-			{ key: "accesslog", textKey: "navAccessLog", icon: "sap-icon://shield", entity: "AccessLog", admin: true },
-			{ key: "trash", textKey: "navTrash", icon: "sap-icon://delete", target: { route: "trash" } },
-			{ key: "settings", textKey: "navSettings", icon: "sap-icon://user-settings", entity: "UserPref" }
+		{ key: "config", textKey: "grpConfig", icon: "sap-icon://wrench", admin: true, items: [
+			{ key: "doctypes", textKey: "navDocTypes", icon: "sap-icon://tag", tabs: [
+				{ path: "DocType", textKey: "navDocTypes" },
+				{ path: "ValueList", textKey: "tabValueLists" }
+			] },
+			{ key: "cabtpl", textKey: "navCabTpl", icon: "sap-icon://grid", path: "CabinetTpl" },
+			{ key: "repos", textKey: "navRepos", icon: "sap-icon://it-host", path: "Repo" }
+		] },
+		{ key: "workflow", textKey: "grpWorkflow", icon: "sap-icon://process", items: [
+			{ key: "designer", textKey: "navDesigner", icon: "sap-icon://org-chart", admin: true },
+			{ key: "review", textKey: "navReview", icon: "sap-icon://inspection" },
+			{ key: "flows", textKey: "navFlows", icon: "sap-icon://line-charts", admin: true }
+		] },
+		{ key: "auth", textKey: "grpAuth", icon: "sap-icon://locked", admin: true, items: [
+			{ key: "org", textKey: "navOrg", icon: "sap-icon://org-chart", path: "Org" },
+			{ key: "roles", textKey: "navRoles", icon: "sap-icon://shield", path: "Role" },
+			{ key: "users", textKey: "navUsers", icon: "sap-icon://group", path: "UserRole" },
+			{ key: "effective", textKey: "navEffective", icon: "sap-icon://key" }
+		] },
+		{ key: "system", textKey: "grpSystem", icon: "sap-icon://it-system", items: [
+			{ key: "integ", textKey: "navInteg", icon: "sap-icon://connected", admin: true },
+			{ key: "audit", textKey: "navAudit", icon: "sap-icon://activity-items", admin: true, tabs: [
+				{ path: "Audit", textKey: "navAudit" },
+				{ path: "AccessLog", textKey: "tabAccessLog" }
+			] },
+			{ key: "trash", textKey: "navTrash", icon: "sap-icon://delete", route: "trash" },
+			{ key: "config", textKey: "navConfig", icon: "sap-icon://action-settings", admin: true, path: "Config" }
 		] }
 	];
 
+	function adminPath(oItem) {
+		return oItem.path || (oItem.tabs && oItem.tabs[0].path);
+	}
+
+	function target(oItem) {
+		if (oItem.route) {
+			return { route: oItem.route };
+		}
+		var sPath = adminPath(oItem);
+		return sPath ? { route: "admin", path: sPath } : { route: "soon", key: oItem.key };
+	}
+
 	function withTarget(oItem) {
 		var oCopy = Object.assign({}, oItem);
-		oCopy.route = oItem.entity ? "admin" : oItem.target.route;
-		oCopy.target = oItem.entity ? { route: "admin", path: oItem.entity } : oItem.target;
+		oCopy.target = target(oItem);
 		return oCopy;
+	}
+
+	function eachItem(fn) {
+		GROUPS.forEach(function (oGroup) {
+			oGroup.items.forEach(fn);
+		});
+	}
+
+	/** @returns {string} karmadaki yönetim varlık kümesi adı ("…&/admin&/a/<Varlık>(…)") */
+	function adminEntity(aParts) {
+		return ((aParts[2] || "").replace(/^a\//, "").match(/^[A-Za-z]+/) || [""])[0];
 	}
 
 	var Menu = {
 		/**
 		 * @param {boolean} bAdmin kullanıcı yönetici mi
-		 * @returns {object[]} görünen gruplar ve öğeleri
+		 * @returns {object[]} görünen gruplar ve öğeleri (hedefleriyle); boş kalan grup gösterilmez
 		 */
 		build: function (bAdmin) {
 			return GROUPS.filter(function (oGroup) {
@@ -52,22 +98,39 @@ sap.ui.define([], function () {
 				return {
 					key: oGroup.key,
 					textKey: oGroup.textKey,
+					icon: oGroup.icon,
 					items: oGroup.items.filter(function (o) {
 						return bAdmin || !o.admin;
 					}).map(withTarget)
 				};
+			}).filter(function (oGroup) {
+				return oGroup.items.length > 0;
 			});
+		},
+
+		/**
+		 * Sol menü için düz liste (UI5 1.108'de NavigationListGroup yok): grup başlığı + öğeleri.
+		 * @param {object[]} aGroups build() sonucu
+		 * @returns {object[]} {key, textKey, icon, header}
+		 */
+		flatten: function (aGroups) {
+			var aFlat = [];
+			aGroups.forEach(function (oGroup) {
+				aFlat.push({ key: "grp:" + oGroup.key, textKey: oGroup.textKey, icon: "", header: true });
+				oGroup.items.forEach(function (o) {
+					aFlat.push({ key: o.key, textKey: o.textKey, icon: o.icon, header: false });
+				});
+			});
+			return aFlat;
 		},
 
 		/** @returns {object|undefined} menü öğesi (hedefiyle) */
 		item: function (sKey) {
 			var oFound;
-			GROUPS.forEach(function (oGroup) {
-				oGroup.items.forEach(function (o) {
-					if (o.key === sKey) {
-						oFound = withTarget(o);
-					}
-				});
+			eachItem(function (o) {
+				if (o.key === sKey) {
+					oFound = withTarget(o);
+				}
 			});
 			return oFound;
 		},
@@ -79,23 +142,41 @@ sap.ui.define([], function () {
 		 */
 		keyFromHash: function (sHash) {
 			var aParts = (sHash || "").split("&/");
-			var sRoute = (aParts[1] || "docs").split("?")[0];
+			var sRoute = (aParts[1] || "").split("?")[0];
+			var sKey = "";
 			if (sRoute === "" || sRoute === "docs") {
-				return "docs";
+				return "explorer";
+			}
+			if (sRoute.indexOf("soon/") === 0) {
+				return Menu.item(sRoute.slice(5)) ? sRoute.slice(5) : "";
 			}
 			if (sRoute !== "admin") {
-				return Menu.item(sRoute) ? sRoute : "";
-			}
-			var sEntity = ((aParts[2] || "").replace(/^a\//, "").match(/^[A-Za-z]+/) || [""])[0];
-			var sKey = "";
-			GROUPS.forEach(function (oGroup) {
-				oGroup.items.forEach(function (o) {
-					if (o.entity && o.entity === sEntity) {
+				eachItem(function (o) {
+					if (o.route === sRoute) {
 						sKey = o.key;
 					}
 				});
+				return sKey;
+			}
+			var sEntity = adminEntity(aParts);
+			eachItem(function (o) {
+				var bTab = (o.tabs || []).some(function (t) {
+					return t.path === sEntity;
+				});
+				if (sEntity && (o.path === sEntity || bTab)) {
+					sKey = o.key;
+				}
 			});
 			return sKey;
+		},
+
+		/**
+		 * @param {string} sHash location.hash
+		 * @returns {string} yönetim sayfalarında karmadaki varlık kümesi (alt sekme anahtarı); değilse ""
+		 */
+		tabFromHash: function (sHash) {
+			var aParts = (sHash || "").split("&/");
+			return (aParts[1] || "").split("?")[0] === "admin" ? adminEntity(aParts) : "";
 		}
 	};
 	return Menu;

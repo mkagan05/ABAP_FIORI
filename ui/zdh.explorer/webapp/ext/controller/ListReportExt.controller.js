@@ -23,7 +23,9 @@ sap.ui.define([
 				this._oFacets = new FacetPanel(this.base);
 				this._sStatus = "";
 				this._fnStatus = this.applyStatus.bind(this);
+				this._fnSearch = this.applySearch.bind(this);
 				AppNav.onListStatus(this._fnStatus);
+				AppNav.onListSearch(this._fnSearch);
 			},
 
 			onAfterRendering: function () {
@@ -38,13 +40,16 @@ sap.ui.define([
 					if (aDocId && aDocId[0]) {
 						this.openDocument(aDocId[0]);
 					}
-					this.applyStatus(AppNav.listStatus());
+					this.applyStatus(AppNav.listStatus()).then(function () {
+						return this.applySearch(AppNav.takeListSearch());
+					}.bind(this));
 				}
 			},
 
 			onExit: function () {
 				this._oFacets.destroy();
 				AppNav.offListStatus(this._fnStatus);
+				AppNav.offListSearch(this._fnSearch);
 			},
 
 			routing: {
@@ -65,21 +70,38 @@ sap.ui.define([
 		 * @returns {Promise} uygulandıktan sonra çözülür
 		 */
 		applyStatus: function (sStatus) {
-			var sPrevious = this._sStatus,
-				oFilterBar = this.base.getView().byId("fe::FilterBar::SearchResult");
+			var sPrevious = this._sStatus;
 			this._sStatus = sStatus || "";
+			return this._withBar(function (oBar) {
+				return StatusFilter.apply(oBar, sStatus, sPrevious, DEFAULT_STATUS);
+			});
+		},
+
+		/**
+		 * Kabuğun genel arama metnini uygular.
+		 * @param {string} sText aranan metin
+		 * @returns {Promise} uygulandıktan sonra çözülür
+		 */
+		applySearch: function (sText) {
+			return this._withBar(function (oBar) {
+				return StatusFilter.search(oBar, sText);
+			});
+		},
+
+		_withBar: function (fn) {
+			var oFilterBar = this.base.getView().byId("fe::FilterBar::SearchResult");
 			if (!oFilterBar) {
 				return Promise.resolve();
 			}
 			return oFilterBar.initialized().then(function () {
-				return StatusFilter.apply({
+				return fn({
 					setConditions: function (oFilter) {
 						return StateUtil.applyExternalState(oFilterBar, { filter: oFilter });
 					},
 					search: function () {
 						oFilterBar.triggerSearch();
 					}
-				}, sStatus, sPrevious, DEFAULT_STATUS);
+				});
 			});
 		},
 

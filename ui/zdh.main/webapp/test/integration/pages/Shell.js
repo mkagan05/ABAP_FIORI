@@ -1,7 +1,8 @@
 sap.ui.define([
 	"sap/ui/test/Opa5",
-	"sap/ui/test/actions/Press"
-], function (Opa5, Press) {
+	"sap/ui/test/actions/Press",
+	"sap/ui/test/actions/EnterText"
+], function (Opa5, Press, EnterText) {
 	"use strict";
 
 	function hash() {
@@ -19,6 +20,27 @@ sap.ui.define([
 						},
 						actions: new Press(),
 						errorMessage: "Menü öğesi yok: " + sKey
+					});
+				},
+				iSelectTab: function (sKey) {
+					return this.waitFor({
+						controlType: "sap.m.IconTabFilter",
+						matchers: function (oTab) {
+							return oTab.getKey() === sKey;
+						},
+						success: function (aTabs) {
+							var oHeader = aTabs[0].getParent();
+							oHeader.setSelectedKey(sKey);
+							oHeader.fireSelect({ key: sKey, item: aTabs[0], selectedKey: sKey });
+						},
+						errorMessage: "Sekme yok: " + sKey
+					});
+				},
+				iSearchGlobally: function (sText) {
+					return this.waitFor({
+						id: /globalSearch$/,
+						actions: new EnterText({ text: sText, pressEnterKey: true }),
+						errorMessage: "Genel arama alanı yok"
 					});
 				}
 			},
@@ -62,6 +84,42 @@ sap.ui.define([
 							Opa5.assert.ok(true, sIdPart + " tablosu en az " + iMinRows + " satır");
 						},
 						errorMessage: "Tablo yok ya da boş: " + sIdPart
+					});
+				},
+				iSeeMenuSelected: function (sKey) {
+					return this.waitFor({
+						controlType: "sap.tnt.SideNavigation",
+						check: function (aNavs) {
+							return aNavs[0].getSelectedKey() === sKey;
+						},
+						success: function () {
+							Opa5.assert.ok(true, "seçili menü " + sKey);
+						},
+						errorMessage: "Seçili menü " + sKey + " değil"
+					});
+				},
+				iSeeSoonTitle: function (sText) {
+					return this.waitFor({
+						controlType: "sap.m.Title",
+						matchers: function (oTitle) {
+							return /soonHeading$/.test(oTitle.getId()) && oTitle.getText() === sText;
+						},
+						success: function () {
+							Opa5.assert.ok(true, "yer tutucu: " + sText);
+						},
+						errorMessage: "Yer tutucu başlığı yok: " + sText
+					});
+				},
+				iSeeBasicSearch: function (sText) {
+					return this.waitFor({
+						controlType: "sap.ui.mdc.FilterBar",
+						check: function (aBars) {
+							return aBars[0].getSearch() === sText;
+						},
+						success: function () {
+							Opa5.assert.ok(true, "arama: " + sText);
+						},
+						errorMessage: "Filtre çubuğunda arama metni yok: " + sText
 					});
 				},
 				iSeeStatusFilter: function (sValue) {

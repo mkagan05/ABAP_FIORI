@@ -1,22 +1,50 @@
 <mvc:View controllerName="zdh.main.controller.Shell" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:tnt="sap.tnt"
-	displayBlock="true" height="100%">
+	xmlns:core="sap.ui.core" displayBlock="true" height="100%">
 	<tnt:ToolPage id="toolPage" sideExpanded="{view>/expanded}">
 		<tnt:header>
 			<tnt:ToolHeader id="header">
-				<Button id="menuToggle" icon="sap-icon://menu2" type="Transparent" press=".onToggleMenu" tooltip="{i18n>toggleMenu}"/>
-				<core:Icon xmlns:core="sap.ui.core" src="sap-icon://document" size="1.25rem" class="sapUiTinyMarginEnd"/>
-				<Title id="brand" text="{i18n>appTitle}" level="H1" wrapping="false"/>
-				<Text text="{i18n>appSubtitle}" wrapping="false"/>
+				<Button id="menuToggle" icon="sap-icon://menu2" type="Transparent" press=".onToggleMenu" tooltip="{i18n>toggleMenu}">
+					<layoutData><OverflowToolbarLayoutData priority="NeverOverflow"/></layoutData>
+				</Button>
+				<core:Icon id="logo" src="sap-icon://document-text" size="1.1rem" color="#FFFFFF" class="zdhLogo"/>
+				<Title id="brand" text="{i18n>appTitle}" level="H1" wrapping="false" class="zdhBrand"/>
+				<Text id="brandSub" text="{i18n>appSubtitle}" wrapping="false" class="zdhBrandSub"/>
+				<ToolbarSpacer/>
+				<SearchField id="globalSearch" width="26rem" placeholder="{i18n>searchPlaceholder}" search=".onSearch"
+					ariaLabelledBy="globalSearchLabel">
+					<layoutData><OverflowToolbarLayoutData priority="High" shrinkable="true" minWidth="12rem"/></layoutData>
+				</SearchField>
+				<core:InvisibleText id="globalSearchLabel" text="{i18n>searchPlaceholder}"/>
+				<Button id="tasksButton" icon="sap-icon://task" type="Transparent" tooltip="{i18n>navTasks}" press=".onTasks"/>
+				<Button id="notificationsButton" icon="sap-icon://bell" type="Transparent" tooltip="{i18n>notifications}" press=".onNotifications"/>
+				<Select id="languageSelect" width="5rem" selectedKey="{view>/language}" change=".onLanguage" tooltip="{i18n>language}">
+					<core:Item key="tr" text="TR"/>
+					<core:Item key="en" text="EN"/>
+					<core:Item key="ru" text="RU"/>
+					<core:Item key="uz" text="UZ"/>
+				</Select>
+				<Avatar id="avatar" initials="{view>/initials}" displaySize="XS" backgroundColor="Accent6" press=".onProfile"
+					tooltip="{i18n>profile}"/>
 			</tnt:ToolHeader>
 		</tnt:header>
+		<tnt:subHeader>
+			<tnt:ToolHeader id="subHeader" visible="{= ${view>/tabs}.length > 0 }">
+				<IconTabHeader id="tabs" selectedKey="{view>/tab}" select=".onTabSelect" mode="Inline"
+					items="{ path: 'view>/tabs', templateShareable: false }">
+					<items>
+						<IconTabFilter key="{view>path}" text="{ path: 'view>textKey', formatter: '.text' }"/>
+					</items>
+				</IconTabHeader>
+			</tnt:ToolHeader>
+		</tnt:subHeader>
 		<tnt:sideContent>
 			<tnt:SideNavigation id="sideNav" selectedKey="{view>/selectedKey}" itemSelect=".onItemSelect"
 				ariaLabel="{i18n>mainMenu}">
-				<tnt:NavigationList id="navList" items="{ path: 'menu>/groups', templateShareable: false }">
-					<tnt:NavigationListItem text="{ path: 'menu>textKey', formatter: '.text' }" key="grp:{menu>key}"
-						icon="{ path: 'menu>key', formatter: '.groupIcon' }" hasExpander="false" expanded="true"
-						items="{ path: 'menu>items', templateShareable: false }">
-						<tnt:NavigationListItem text="{ path: 'menu>textKey', formatter: '.text' }" icon="{menu>icon}" key="{menu>key}"/>
+				<tnt:NavigationList id="navList" items="{ path: 'menu>/items', templateShareable: false }">
+					<tnt:NavigationListItem text="{ path: 'menu>textKey', formatter: '.text' }" icon="{menu>icon}" key="{menu>key}">
+						<tnt:customData>
+							<core:CustomData key="zdh-group" value="{= ${menu>header} ? 'true' : 'false' }" writeToDom="true"/>
+						</tnt:customData>
 					</tnt:NavigationListItem>
 				</tnt:NavigationList>
 			</tnt:SideNavigation>

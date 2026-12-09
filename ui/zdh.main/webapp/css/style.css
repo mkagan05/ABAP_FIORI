@@ -1,0 +1,47 @@
+/* Prototip düzeni (ui/prototype/index.html) SAP Horizon temasının üstünde */
+.zdhLogo {
+	width: 2rem;
+	height: 2rem;
+	border-radius: 0.5rem;
+	background: #1D2D3E;
+	line-height: 2rem;
+	text-align: center;
+	margin: 0 0.5rem 0 0.25rem;
+}
+.zdhBrand.sapMTitle {
+	font-weight: 700;
+	font-size: 1.0625rem;
+}
+.zdhBrandSub.sapMText {
+	color: var(--sapContent_LabelColor);
+	font-size: 0.8125rem;
+}
+/* Grup başlığı: küçük, büyük harf, gri; seçilemez görünür */
+.sapTntSideNavigation li[data-zdh-group="true"] {
+	pointer-events: none;
+}
+.sapTntSideNavigation li[data-zdh-group="true"] .sapTntNavLIGroup,
+.sapTntSideNavigation li[data-zdh-group="true"] > div {
+	min-height: 2rem;
+	background: transparent;
+	box-shadow: none;
+}
+.sapTntSideNavigation li[data-zdh-group="true"] .sapTntNavLIText {
+	font-size: 0.6875rem;
+	font-weight: 600;
+	color: var(--sapContent_LabelColor);
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+}
+.sapTntSideNavigationNotExpanded li[data-zdh-group="true"] {
+	display: none;
+}
+.sapTntSideNavigation li[data-zdh-group="false"] .sapTntNavLIText {
+	font-weight: 400;
+}
+.sapTntSideNavigation li[data-zdh-group="false"] .sapTntNavLIItemSelected .sapTntNavLIText {
+	font-weight: 600;
+}
+.sapTntSideNavigation li[data-zdh-group="true"] .sapTntNavLIText {
+	margin-left: -1.75rem;
+}
