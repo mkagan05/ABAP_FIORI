@@ -356,3 +356,38 @@ Ekran görüntüleri `#review` ile yan yana karşılaştırıldı. Düzen (başl
 - İşaretli PDF sayfa dönüşünü (/Rotate 90/180/270) ve kırpma kutusunun başlangıcını hesaba katar.
 - `ZDH_OO_SECRET`: varyant kaydetme kapalı (değer varyantta düz metin kalırdı); anahtarın içindeki boşluklar korunur.
 - Ruling: Gezgin, okuyucu için nihai akış sırasında güncel ara sürümü göremediğinden Office/işaretleme bayraklarını v1.0'a dek kapalı tutar — okuyucu zaten düzenleyemez; inceleme altındaki sözleşmede yalnız okuyucu işaretleme yapamaz.
+
+## M5: Gelen-giden evrak
+
+Plan: `docs/superpowers/plans/2026-12-09-m5-evrak.md`. Uygulama sırasında verilen kararlar (biçim: karar — neden — yanlışsa maliyeti):
+
+### Arka uç
+
+- Ruling: Numara biçimi `REG_IN_FMT` / `REG_OUT_FMT` boşsa `GLN-{YYYY}-{NNNNNN}` / `GDN-{YYYY}-{NNNNNN}`. 138 yalnız sıra yeri (`{N…}`) olmayan biçimde verilir. Neden: yeni kurulmuş sistemde kayıt yapılabilmeli. Yanlışsa maliyeti: yok.
+- Ruling: `REG_CALENDAR` bozuk ya da tanımsızsa Pazartesi–Cuma sayılır; iş günü döngüsü 60 günde durur. Neden: yanlış yazılmış takvim kaydı engellememeli. Yanlışsa: takvim düzelene dek tatiller sayılmaz.
+- Ruling: Evrak BO'su `ZDH_REG` kalıcı tablolu, `with additional save`. Yönetilen oluşturma/değiştirme/silme ve kilit hazır gelir; eylemler tamponlanır ve `save_modified`'da uygulanır. Neden: yönetilen BO'da kilit kalıcı tablo ister. Yanlışsa: aynı değişiklik kümesinde oluştur+kaydet satır yazılmadan numara alırdı (ekran bunu yapmaz).
+- Ruling: Belgeler ve günlük ayrı kümelerdir (`RegDoc`, `RegLog`; DCL `ZI_DH_RegVisible`), gezinme değildir. Birim ve kabinet yolları `ZI_DH_RegPath`'ten gelir. `reply` yeni taslağın anahtarını (`ZA_DH_RegKey`) döndürür. Sorumlu kişi birim izni olmadan da CH eylemlerini yapar. Taslağı kaydeden onu değiştirip silebilir.
+- Ruling: Numara, klasör ve durum kayıtta (save) yazılır; eylem sonucu etkileşim evresinde okunur. Ekran her eylemden sonra kaydı yeniden okur.
+- Ruling: `ZEV_IN` / `ZEV_OUT` dizin alanları aranabilir ama zorunlu değil. `RTYPE` değer listesi yok, değerleri alan adı taşır. Neden: dosya numara oluşmadan yüklenir; zorunluluğu evrak formu taşır. Yanlışsa: evrak ekranı dışından yüklenen dosyada bu değerler eksik kalabilir.
+- Ruling: BO kuralları `ZCL_DH_REG` test sınıflarında sınanır (OSQL test ikizleri, CDS test ortamı). Varsayılan değer belirleme ve DCL elle izlendi. ABAP Unit geliştirme ortamında çalışmadı; testler abaplint ve izlemeyle doğrulandı, sistemde 14.1'de çalıştırılmalı.
+- Ruling: `ZUI_DH_REG` ayrıca `ZI_DH_OrgText` (`OrgName`) ve `ZI_DH_FolderText` (`FolderName`) sunar. Neden: ekran yalnız evrak modeliyle çalışsın. Yanlışsa: iki değer yardımı iki serviste yinelenir.
+- Ruling: Bildirim bağlantısı `registry?id=<32 hane>`. Ekran bunu tireli GUID'e çevirir; zildeki ortak `linkTarget` bu biçimi açar.
+- Ruling: Giden yazının onayı (WF06) belge sayfasından elle başlatılır (`M`). **Gönder** akış sürerken 141, reddedildiyse 142 verir. Akış hiç başlatılmadıysa gönderim serbesttir. Yanlışsa: onaysız giden yazı gönderilebilir — kurum isterse türün başlatmasını `A` yapın.
+
+### Arayüz (zdh.lib, zdh.main)
+
+- Ruling: Gizlilik varsayılanı `ConfLevel` "1" (Kuruma özel). Planın "conf 2" değeri uygulamadaki eşlemeyle çelişiyordu (conf2 = Gizli). "Gizli" etiketi 2 ve üstünde görünür.
+- Ruling: Ekran evrak verisini `ODataHttp` ile okur ve yazar (liste, KPI, belgeler, günlük, eylemler). Neden: eylem sonrası yeniden okuma ve dosya yükleme sırası tek yerde. Yanlışsa: V4 model önbelleği kullanılmaz (liste 1000 satırla sınırlı).
+- Ruling: Satır seçimi adresi değiştirmez; adres yalnız bildirimden gelen `id`'yi taşır.
+- Ruling: Barkod etiketi (Code 128-B, `zdh.lib`) tarayıcının yazdırma penceresinde basılır. Etiket yazıcısı sürücüsü kurulumda seçilir.
+- Ruling: **Kapat** onay ister ve notu boş gönderir.
+- Ruling: Sahte servis sabit tarihler ve yapay belge kimlikleri kullanır. Sahte servisten açılan dosya ana sahte belgeler arasında bulunmaz.
+
+### Prototiple karşılaştırma (M5, `#evrak`)
+
+Ekran görüntüleri `#evrak` ile yan yana karşılaştırıldı. Düzen aynı: başlık düğmeleri, dört KPI, sekmeli liste + detay kartı + "Havale ve cevap" zaman çizelgesi, kayıt formu. Farklar:
+
+- Ruling: Sekmeler (Gelen / Giden / Tümü) `SegmentedButton` ile gösterilir, prototipte sekme şeridi var. İşlev aynı.
+- Ruling: Detay kartında prototipteki 4 düğmeye ek olarak **Dosya ekle** ve **Kapat** var (spec §9.1 eylemleri). Taslakta **Kaydet / Düzenle / Sil** görünür.
+- Ruling: İlk satırın rozeti "Havale edildi"dir; prototipte "Kaydedildi" yazar ama zaman çizelgesi havale edilmiş gösterir. Rozet durum alanından gelir.
+- Prototipteki "Yayındaki karşılığı" şeridi kaldırıldı.

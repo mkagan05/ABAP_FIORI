@@ -673,3 +673,92 @@ UI dağıtımını (6. adım) yeniden yapın: `zdh.lib` (işaret katmanı, işar
 3. WF02 benzeri bir sözleşme akışında inceleme görevini **Belge inceleme** ekranında açın → değişiklikler yazar renkleriyle listelenir → birini **Kabul et**, sayaç azalır → iki sürümü **Karşılaştır** → **Turu tamamla**: açık değişiklik varsa akış yeni tura döner, yoksa onaya geçer.
 4. Onaylar bittikten sonra 5 dakika içinde belge **v1.0 (Nihai)** olur ve kilitlenir; yeni sürüm yükleme ve düzenleme 129 iletisiyle reddedilir. Office belgesinde v1.0 dosyasının PDF/A olduğunu doğrulayın (ör. Acrobat **Standartlar** paneli ya da veraPDF).
 5. `OO_URL` boşken **Tarayıcıda düzenle** → ileti 126 (düzenleme kapalı) — kurulum bitmeden kullanıcıya açılmaz.
+
+## 14. Gelen-giden evrak (M5)
+
+Kod `ZDOCHUB_REG` paketindedir (abapGit alt klasörü `reg`). Resmî gelen ve giden yazıların kaydı, yıl bazlı numara (GLN-/GDN-), birime havale, cevap süresi, cevap yazma, gönderme, kabinete dosyalama ve barkod etiketi bu adımlarla açılır.
+
+### 14.1 Etkinleştirme ve birim testleri (arka uç)
+
+1. `ZDOCHUB_CORE` içinde `ZDH` ileti sınıfını (137–144) ve `ZCL_DH_SETUP`'ı; `ZDOCHUB_COLLAB` içinde `ZDH_NOTIF_KIND` alan adını (yeni değer `REG`) etkinleştirin.
+2. `ZDOCHUB_REG` içindeki nesneleri etkinleştirin. Sıra sorun çıkarırsa:
+   1. Alan adları `ZDH_REG_*` ve tablolar `ZDH_REG`, `ZDH_REG_DOC`, `ZDH_REG_LOG`, `ZDH_NUM`.
+   2. Sınıflar `ZIF_DH_CALENDAR`, `ZCL_DH_CALENDAR`, `ZCL_DH_NUMBER`, `ZCL_DH_REG`.
+   3. CDS `ZI_DH_RegVisible`, `ZI_DH_RegPath`, `ZI_DH_RegDocCount`, `ZR_DH_Registry`, `ZC_DH_Registry`, `ZC_DH_RegDoc`, `ZC_DH_RegLog` (ve DCL'leri), soyut varlıklar `ZA_DH_Reg*`, özel varlık `ZC_DH_RegKpi` ve `ZCL_DH_Q_REG`.
+   4. Davranış tanımları `ZR_DH_Registry` / `ZC_DH_Registry`, `ZBP_R_DH_REGISTRY`, son olarak servis tanımı `ZUI_DH_REG`.
+3. ABAP Unit çalıştırın: `ZCL_DH_REG`, `ZCL_DH_NUMBER`, `ZCL_DH_CALENDAR`, `ZCL_DH_SETUP`.
+
+> Bu testler geliştirme ortamında çalıştırılamadı (yalnız abaplint denetimi yapıldı). Sistemde ilk kez burada çalışacaklar; kırmızı test çıkarsa bildirin.
+
+**Tamam sayılır:** tüm testler yeşil.
+
+### 14.2 Servis bağlaması
+
+4\. adımdaki yolu izleyin:
+
+| Alan | Değer |
+| --- | --- |
+| Servis tanımı | `ZUI_DH_REG` |
+| Bağlama adı | `ZUI_DH_REG_O4` |
+| Tür | OData V4 - UI |
+| Paket | `ZDOCHUB_REG` |
+
+Ön uçta `/IWFND/V4_ADMIN` → **Publish Service Groups** ile `ZUI_DH_REG_O4` grubunu yayınlayın. Uygulamanın beklediği adres:
+
+```
+/sap/opu/odata4/sap/zui_dh_reg_o4/srvd/sap/zui_dh_reg/0001/
+```
+
+`ZDH_USER` ve `ZDH_ADMIN` rollerinin menüsüne (5.1) `ZUI_DH_REG_O4` grubunu ekleyip profili yeniden üretin.
+
+**Tamam sayılır:** `$metadata` açılıyor; içinde `Registry`, `RegDoc`, `RegLog`, `RegKpi`, `UserName`, `OrgName`, `FolderName` varlık kümeleri ve `register`, `route`, `reply`, `send`, `close`, `fileToCabinet`, `attach` eylemleri var.
+
+### 14.3 Kurulum verileri (`ZDH_SETUP`)
+
+SE38 → `ZDH_SETUP` raporunu yeniden çalıştırın. Rapor var olan kayıtlara dokunmaz, yalnız eksikleri ekler:
+
+- Belge türleri **`ZEV_IN`** (Gelen evrak) ve **`ZEV_OUT`** (Giden evrak), dizin alanları ile birlikte. Gelen türün alanları: evrak no, gönderen, gönderen sayısı, konu, evrak türü, cevap son tarihi. Giden türün alanları: evrak no, alıcı, konu, ilgi sayısı.
+- Taslak akışlar **WF05** (Birim yöneticisi havalesi, SLA 8 saat) ve **WF06** (Birim yöneticisi onayı, SLA 24 saat).
+- Kabinet klasörü **Gelen-giden evrak** ve `ZDH_CONFIG` `REG_FOLDER`.
+
+Türlerin içerik deposu `REG_REPO` doluysa oradan, boşsa geliştirme deposundan (`ZD`) alınır. Raporu çalıştırmadan önce `REG_REPO`'yu girin (14.4). Sonra Yapılandırma → Belge türleri ekranında depoyu, saklama süresini (120 ay) ve gizlilik varsayılanını gözden geçirin.
+
+### 14.4 Yapılandırma (`ZDH_CONFIG`)
+
+| Anahtar | Örnek | Anlamı |
+| --- | --- | --- |
+| `REG_REPO` | OAC0 depo kimliği | Evrak dosyalarının deposu. Content Server bilgileri gelince girin. |
+| `REG_FOLDER` | (kurulum yazar) | Kayıtlı evrakın otomatik dosyalandığı kök klasör. Altında yıl ve ay klasörleri kendiliğinden açılır. |
+| `REG_IN_FMT` | `GLN-{YYYY}-{NNNNNN}` | Gelen evrak numarası. `{YYYY}` yıl, `{N…}` sıfır dolgulu sıra (N sayısı kadar hane). Boşsa bu varsayılan kullanılır. Sıra yeri olmayan biçim 138 iletisiyle reddedilir. |
+| `REG_OUT_FMT` | `GDN-{YYYY}-{NNNNNN}` | Giden evrak numarası. Kurallar aynı. |
+| `REG_CALENDAR` | `TR` | Cevap süresinin iş günü hesabında kullanılan fabrika takvimi (SCAL). Boşsa ya da tanımsızsa Pazartesi–Cuma sayılır. |
+
+Sayaçlar `ZDH_NUM` tablosunda nesne ve yıl bazında tutulur ve her yıl 1'den başlar. Canlıya geçişte eski sistemden süren numara gerekiyorsa SE16'da o yılın satırına son numarayı girin.
+
+### 14.5 Akışlar ve yetkiler
+
+1. **Akışlar.** Akış tasarımcısında WF05 ve WF06'yı açın. Atama “Belgenin birimi yöneticisi” olarak gelir. Gerekiyorsa adımları değiştirin, sonra **Doğrula** → **Yayınla**. Türler bu akışlara elle başlatma (`M`) ile bağlıdır. WF06 giden yazının onayıdır: akış sürerken **Gönder** 141, akış reddedildiyse 142 iletisiyle kapalıdır.
+2. **Birim yöneticileri.** Havale edilen birimin yöneticisi (11.3) havale bildirimini ve sorumluluğu alır. Yöneticisi boş birime havalede sorumlu kişiyi havale penceresinden seçin.
+3. **İzinler.** Yapılandırma → Roller ve yetkiler ekranında evrak birimlerinde çalışacak rollere `ZEV_IN` ve `ZEV_OUT` türleri için izin verin. Görüntüle yetkisi listeyi, değiştir yetkisi havale/cevap/gönder/kapat işlemlerini, sil yetkisi taslak silmeyi açar. Kişi kendi kaydettiği ve sorumlu olduğu evrakı izinsiz de görür. Gizli evrakı yalnız gizlilik seviyesi yeterli olanlar görür.
+
+### 14.6 Ön uç
+
+UI dağıtımını (6. adım) yeniden yapın:
+
+- `zdh.lib`: Code 128 barkod.
+- `zdh.main`: **İçerik → Gelen-giden evrak** ekranı.
+
+Zildeki evrak bildirimleri bu ekranda ilgili kaydı açar.
+
+### 14.7 Kontrol
+
+1. **Gelen evrakı kaydet** → gönderen, konu ve birim girin, dosya ekleyin → **Kaydet ve havale et**. Beklenen:
+   - Numara `GLN-<yıl>-000001` olur ve durum “Havale edildi”.
+   - Cevap süresi iş günüyle hesaplanır.
+   - Barkod etiketi yazdırma penceresi açılır.
+   - Dosya “Gelen-giden evrak / <yıl> / <ay>” klasöründe görünür.
+2. Birim yöneticisinin zilinde bildirim görünür. Bildirimi açın → kayıt seçili gelir. **Havale et** ile başka birime aktarın → zaman çizelgesi ve birim değişir.
+3. **Cevap yaz** → giden taslak açılır; ilgi sayısı ve “Ynt: …” konusu dolu gelir. **Kaydet** ile giden kaydedin → durum “Onayda”. Belge sayfasından WF06'yı başlatıp onaylayın → **Gönder**. Beklenen: giden “Gönderildi”, ilgili gelen “Cevaplandı”.
+4. **Kabinete dosyala** ile başka bir klasör seçin → evrakın dosyaları o klasöre de bağlanır.
+5. Süresi geçmiş bir kayıtta durum “Süresi geçti” görünür ve “Geciken” sayacı artar.
+6. Yetkisi olmayan bir kullanıcı bu kaydı listede görmez.
