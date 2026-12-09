@@ -28,6 +28,7 @@ sap.ui.define(function () {
 			markupGeom: { title: "markupGeom" },
 			MarkupLayer: { title: "MarkupLayer" },
 			markupPdf: { title: "markupPdf (pdf-lib)" },
+			barcode128: { title: "barcode128" },
 			OfficeEditor: { title: "OfficeEditor" },
 			textDiff: { title: "textDiff" }
 		}
