@@ -473,10 +473,10 @@
  "WF02-1": {
   "steps": [
    {
-    "id": "n1",
+    "id": "s1",
     "kind": "start",
-    "name": "Sözleşme yüklendi",
-    "sub": "ZSD_CTR, ZLG_CTR · otomatik",
+    "name": "Sözleşme taslağı yüklendi",
+    "sub": "ZLG_CTR · kabinetten veya SAP'den",
     "x": 380,
     "y": 44,
     "assign": "",
@@ -490,46 +490,46 @@
     "settings": ""
    },
    {
-    "id": "n2",
+    "id": "s2",
     "kind": "review",
     "name": "Hukuk incelemesi",
-    "sub": "Hukuk müşaviri",
+    "sub": "Online düzenleme · değişiklik izleme",
     "x": 380,
-    "y": 140,
-    "assign": "user",
+    "y": 132,
+    "assign": "sector",
     "role": "",
-    "user": "ZKOC",
+    "user": "",
     "rule": "",
     "sla": 24,
     "slaAct": "n",
     "decisions": "AB",
     "form": "ro",
-    "settings": ""
+    "settings": "{\"mode\":\"track\",\"who\":\"Hukuk müşaviri (belgenin sektörü)\"}"
    },
    {
-    "id": "n3",
-    "kind": "task",
-    "name": "Birim müdürü onayı",
-    "sub": "Birim yöneticisi · belgenin birimi",
+    "id": "s3",
+    "kind": "review",
+    "name": "Karşı taraf görüşü",
+    "sub": "Süreli bağlantı · yorum ve öneri",
     "x": 380,
-    "y": 240,
-    "assign": "unitmgr",
+    "y": 226,
+    "assign": "prev",
     "role": "",
     "user": "",
     "rule": "",
-    "sla": 16,
-    "slaAct": "d",
-    "decisions": "ARB",
+    "sla": 72,
+    "slaAct": "n",
+    "decisions": "AB",
     "form": "ro",
-    "settings": ""
+    "settings": "{\"mode\":\"suggest\",\"who\":\"Dış taraf (e-posta doğrulamalı)\",\"ext\":true}"
    },
    {
-    "id": "n4",
-    "kind": "mail",
-    "name": "Bilgilendirme",
-    "sub": "Belgeyi yükleyene e-posta",
+    "id": "s4",
+    "kind": "gateway",
+    "name": "Açık değişiklik var mı?",
+    "sub": "Kabul bekleyen değişiklik sayısı > 0",
     "x": 380,
-    "y": 340,
+    "y": 326,
     "assign": "",
     "role": "",
     "user": "",
@@ -541,12 +541,63 @@
     "settings": ""
    },
    {
-    "id": "n5",
-    "kind": "end",
-    "name": "Onaylandı",
-    "sub": "Belge durumu: Onaylandı",
+    "id": "s5",
+    "kind": "parallel",
+    "name": "Hukuk müdürü + finans onayı",
+    "sub": "Paralel · ikisi de onaylamalı",
     "x": 380,
-    "y": 430,
+    "y": 428,
+    "assign": "role",
+    "role": "00000000-0000-0000-0000-0000000000c3",
+    "user": "",
+    "rule": "all",
+    "sla": 24,
+    "slaAct": "d",
+    "decisions": "AR",
+    "form": "ro",
+    "settings": ""
+   },
+   {
+    "id": "s6",
+    "kind": "esign",
+    "name": "E-imza",
+    "sub": "Planlandı · iki taraf imzalar",
+    "x": 380,
+    "y": 518,
+    "assign": "",
+    "role": "",
+    "user": "",
+    "rule": "",
+    "sla": 48,
+    "slaAct": "",
+    "decisions": "",
+    "form": "",
+    "settings": ""
+   },
+   {
+    "id": "s7",
+    "kind": "final",
+    "name": "Nihai sürüm",
+    "sub": "v1.0 · kilitli · PDF/A",
+    "x": 380,
+    "y": 608,
+    "assign": "",
+    "role": "",
+    "user": "",
+    "rule": "",
+    "sla": 0,
+    "slaAct": "",
+    "decisions": "",
+    "form": "",
+    "settings": ""
+   },
+   {
+    "id": "s8",
+    "kind": "end",
+    "name": "Kabinete dosyalandı",
+    "sub": "Sözleşmeler / … / Ana sözleşme",
+    "x": 380,
+    "y": 690,
     "assign": "",
     "role": "",
     "user": "",
@@ -560,8 +611,8 @@
   ],
   "edges": [
    {
-    "src": "n1",
-    "tgt": "n2",
+    "src": "s1",
+    "tgt": "s2",
     "label": "",
     "ret": false,
     "cond": {
@@ -572,8 +623,8 @@
     }
    },
    {
-    "src": "n2",
-    "tgt": "n3",
+    "src": "s2",
+    "tgt": "s3",
     "label": "",
     "ret": false,
     "cond": {
@@ -584,8 +635,8 @@
     }
    },
    {
-    "src": "n3",
-    "tgt": "n4",
+    "src": "s3",
+    "tgt": "s4",
     "label": "",
     "ret": false,
     "cond": {
@@ -596,8 +647,20 @@
     }
    },
    {
-    "src": "n4",
-    "tgt": "n5",
+    "src": "s4",
+    "tgt": "s5",
+    "label": "Hayır",
+    "ret": false,
+    "cond": {
+     "field": "",
+     "op": "",
+     "low": "",
+     "high": ""
+    }
+   },
+   {
+    "src": "s6",
+    "tgt": "s7",
     "label": "",
     "ret": false,
     "cond": {
@@ -608,14 +671,50 @@
     }
    },
    {
-    "src": "n3",
-    "tgt": "n2",
-    "label": "İade",
+    "src": "s5",
+    "tgt": "s6",
+    "label": "",
+    "ret": false,
+    "cond": {
+     "field": "",
+     "op": "",
+     "low": "",
+     "high": ""
+    }
+   },
+   {
+    "src": "s7",
+    "tgt": "s8",
+    "label": "",
+    "ret": false,
+    "cond": {
+     "field": "",
+     "op": "",
+     "low": "",
+     "high": ""
+    }
+   },
+   {
+    "src": "s4",
+    "tgt": "s2",
+    "label": "Evet: yeni tur",
     "ret": true,
     "cond": {
-     "field": "",
-     "op": "",
-     "low": "",
+     "field": "OPENCHG",
+     "op": "GT",
+     "low": "0",
+     "high": ""
+    }
+   },
+   {
+    "src": "s5",
+    "tgt": "s2",
+    "label": "Reddet: revizyon",
+    "ret": true,
+    "cond": {
+     "field": "DECISION",
+     "op": "EQ",
+     "low": "R",
      "high": ""
     }
    }
@@ -624,10 +723,10 @@
  "WF02-2": {
   "steps": [
    {
-    "id": "n1",
+    "id": "s1",
     "kind": "start",
-    "name": "Sözleşme yüklendi",
-    "sub": "ZSD_CTR, ZLG_CTR · otomatik",
+    "name": "Sözleşme taslağı yüklendi",
+    "sub": "ZLG_CTR · kabinetten veya SAP'den",
     "x": 380,
     "y": 44,
     "assign": "",
@@ -641,46 +740,46 @@
     "settings": ""
    },
    {
-    "id": "n2",
+    "id": "s2",
     "kind": "review",
     "name": "Hukuk incelemesi",
-    "sub": "Hukuk müşaviri",
+    "sub": "Online düzenleme · değişiklik izleme",
     "x": 380,
-    "y": 140,
-    "assign": "user",
+    "y": 132,
+    "assign": "sector",
     "role": "",
-    "user": "ZKOC",
+    "user": "",
     "rule": "",
     "sla": 24,
     "slaAct": "n",
     "decisions": "AB",
     "form": "ro",
-    "settings": ""
+    "settings": "{\"mode\":\"track\",\"who\":\"Hukuk müşaviri (belgenin sektörü)\"}"
    },
    {
-    "id": "n3",
-    "kind": "task",
-    "name": "Birim müdürü onayı",
-    "sub": "Birim yöneticisi · belgenin birimi",
+    "id": "s3",
+    "kind": "review",
+    "name": "Karşı taraf görüşü",
+    "sub": "Süreli bağlantı · yorum ve öneri",
     "x": 380,
-    "y": 240,
-    "assign": "unitmgr",
+    "y": 226,
+    "assign": "prev",
     "role": "",
     "user": "",
     "rule": "",
-    "sla": 16,
-    "slaAct": "d",
-    "decisions": "ARB",
+    "sla": 72,
+    "slaAct": "n",
+    "decisions": "AB",
     "form": "ro",
-    "settings": ""
+    "settings": "{\"mode\":\"suggest\",\"who\":\"Dış taraf (e-posta doğrulamalı)\",\"ext\":true}"
    },
    {
-    "id": "n4",
-    "kind": "mail",
-    "name": "Bilgilendirme",
-    "sub": "Belgeyi yükleyene e-posta",
+    "id": "s4",
+    "kind": "gateway",
+    "name": "Açık değişiklik var mı?",
+    "sub": "Kabul bekleyen değişiklik sayısı > 0",
     "x": 380,
-    "y": 340,
+    "y": 326,
     "assign": "",
     "role": "",
     "user": "",
@@ -692,12 +791,63 @@
     "settings": ""
    },
    {
-    "id": "n5",
-    "kind": "end",
-    "name": "Onaylandı",
-    "sub": "Belge durumu: Onaylandı",
+    "id": "s5",
+    "kind": "parallel",
+    "name": "Hukuk müdürü + finans onayı",
+    "sub": "Paralel · ikisi de onaylamalı",
     "x": 380,
-    "y": 430,
+    "y": 428,
+    "assign": "role",
+    "role": "00000000-0000-0000-0000-0000000000c3",
+    "user": "",
+    "rule": "all",
+    "sla": 24,
+    "slaAct": "d",
+    "decisions": "AR",
+    "form": "ro",
+    "settings": ""
+   },
+   {
+    "id": "s6",
+    "kind": "esign",
+    "name": "E-imza",
+    "sub": "Planlandı · iki taraf imzalar",
+    "x": 380,
+    "y": 518,
+    "assign": "",
+    "role": "",
+    "user": "",
+    "rule": "",
+    "sla": 48,
+    "slaAct": "",
+    "decisions": "",
+    "form": "",
+    "settings": ""
+   },
+   {
+    "id": "s7",
+    "kind": "final",
+    "name": "Nihai sürüm",
+    "sub": "v1.0 · kilitli · PDF/A",
+    "x": 380,
+    "y": 608,
+    "assign": "",
+    "role": "",
+    "user": "",
+    "rule": "",
+    "sla": 0,
+    "slaAct": "",
+    "decisions": "",
+    "form": "",
+    "settings": ""
+   },
+   {
+    "id": "s8",
+    "kind": "end",
+    "name": "Kabinete dosyalandı",
+    "sub": "Sözleşmeler / … / Ana sözleşme",
+    "x": 380,
+    "y": 690,
     "assign": "",
     "role": "",
     "user": "",
@@ -711,8 +861,8 @@
   ],
   "edges": [
    {
-    "src": "n1",
-    "tgt": "n2",
+    "src": "s1",
+    "tgt": "s2",
     "label": "",
     "ret": false,
     "cond": {
@@ -723,8 +873,8 @@
     }
    },
    {
-    "src": "n2",
-    "tgt": "n3",
+    "src": "s2",
+    "tgt": "s3",
     "label": "",
     "ret": false,
     "cond": {
@@ -735,8 +885,8 @@
     }
    },
    {
-    "src": "n3",
-    "tgt": "n4",
+    "src": "s3",
+    "tgt": "s4",
     "label": "",
     "ret": false,
     "cond": {
@@ -747,8 +897,20 @@
     }
    },
    {
-    "src": "n4",
-    "tgt": "n5",
+    "src": "s4",
+    "tgt": "s5",
+    "label": "Hayır",
+    "ret": false,
+    "cond": {
+     "field": "",
+     "op": "",
+     "low": "",
+     "high": ""
+    }
+   },
+   {
+    "src": "s6",
+    "tgt": "s7",
     "label": "",
     "ret": false,
     "cond": {
@@ -759,14 +921,50 @@
     }
    },
    {
-    "src": "n3",
-    "tgt": "n2",
-    "label": "İade",
+    "src": "s5",
+    "tgt": "s6",
+    "label": "",
+    "ret": false,
+    "cond": {
+     "field": "",
+     "op": "",
+     "low": "",
+     "high": ""
+    }
+   },
+   {
+    "src": "s7",
+    "tgt": "s8",
+    "label": "",
+    "ret": false,
+    "cond": {
+     "field": "",
+     "op": "",
+     "low": "",
+     "high": ""
+    }
+   },
+   {
+    "src": "s4",
+    "tgt": "s2",
+    "label": "Evet: yeni tur",
     "ret": true,
     "cond": {
-     "field": "",
-     "op": "",
-     "low": "",
+     "field": "OPENCHG",
+     "op": "GT",
+     "low": "0",
+     "high": ""
+    }
+   },
+   {
+    "src": "s5",
+    "tgt": "s2",
+    "label": "Reddet: revizyon",
+    "ret": true,
+    "cond": {
+     "field": "DECISION",
+     "op": "EQ",
+     "low": "R",
      "high": ""
     }
    }
@@ -893,6 +1091,197 @@
     "id": "n3",
     "kind": "end",
     "name": "Ödendi",
+    "sub": "",
+    "x": 380,
+    "y": 240,
+    "assign": "",
+    "role": "",
+    "user": "",
+    "rule": "",
+    "sla": 0,
+    "slaAct": "",
+    "decisions": "",
+    "form": "",
+    "settings": ""
+   }
+  ],
+  "edges": [
+   {
+    "src": "n1",
+    "tgt": "n2",
+    "label": "",
+    "ret": false,
+    "cond": {
+     "field": "",
+     "op": "",
+     "low": "",
+     "high": ""
+    }
+   },
+   {
+    "src": "n2",
+    "tgt": "n3",
+    "label": "",
+    "ret": false,
+    "cond": {
+     "field": "",
+     "op": "",
+     "low": "",
+     "high": ""
+    }
+   }
+  ]
+ },
+ "WF05-2": {
+  "steps": [
+   {
+    "id": "n1",
+    "kind": "start",
+    "name": "Evrak kaydedildi",
+    "sub": "ZEV_IN · otomatik",
+    "x": 380,
+    "y": 44,
+    "assign": "",
+    "role": "",
+    "user": "",
+    "rule": "",
+    "sla": 0,
+    "slaAct": "",
+    "decisions": "",
+    "form": "",
+    "settings": ""
+   },
+   {
+    "id": "n2",
+    "kind": "task",
+    "name": "Birime havale",
+    "sub": "Evrak birimi",
+    "x": 380,
+    "y": 140,
+    "assign": "role",
+    "role": "00000000-0000-0000-0000-0000000000c4",
+    "user": "",
+    "rule": "",
+    "sla": 4,
+    "slaAct": "n",
+    "decisions": "AB",
+    "form": "edit",
+    "settings": ""
+   },
+   {
+    "id": "n3",
+    "kind": "task",
+    "name": "Cevap yazısı",
+    "sub": "Birim yöneticisi",
+    "x": 380,
+    "y": 240,
+    "assign": "unitmgr",
+    "role": "",
+    "user": "",
+    "rule": "",
+    "sla": 48,
+    "slaAct": "n",
+    "decisions": "A",
+    "form": "ro",
+    "settings": ""
+   },
+   {
+    "id": "n4",
+    "kind": "end",
+    "name": "Dosyalandı",
+    "sub": "",
+    "x": 380,
+    "y": 340,
+    "assign": "",
+    "role": "",
+    "user": "",
+    "rule": "",
+    "sla": 0,
+    "slaAct": "",
+    "decisions": "",
+    "form": "",
+    "settings": ""
+   }
+  ],
+  "edges": [
+   {
+    "src": "n1",
+    "tgt": "n2",
+    "label": "",
+    "ret": false,
+    "cond": {
+     "field": "",
+     "op": "",
+     "low": "",
+     "high": ""
+    }
+   },
+   {
+    "src": "n2",
+    "tgt": "n3",
+    "label": "",
+    "ret": false,
+    "cond": {
+     "field": "",
+     "op": "",
+     "low": "",
+     "high": ""
+    }
+   },
+   {
+    "src": "n3",
+    "tgt": "n4",
+    "label": "",
+    "ret": false,
+    "cond": {
+     "field": "",
+     "op": "",
+     "low": "",
+     "high": ""
+    }
+   }
+  ]
+ },
+ "WF06-1": {
+  "steps": [
+   {
+    "id": "n1",
+    "kind": "start",
+    "name": "Giden evrak taslağı",
+    "sub": "ZEV_OUT · otomatik",
+    "x": 380,
+    "y": 44,
+    "assign": "",
+    "role": "",
+    "user": "",
+    "rule": "",
+    "sla": 0,
+    "slaAct": "",
+    "decisions": "",
+    "form": "",
+    "settings": ""
+   },
+   {
+    "id": "n2",
+    "kind": "task",
+    "name": "Birim müdürü onayı",
+    "sub": "Birim yöneticisi · belgenin birimi",
+    "x": 380,
+    "y": 140,
+    "assign": "unitmgr",
+    "role": "",
+    "user": "",
+    "rule": "",
+    "sla": 8,
+    "slaAct": "n",
+    "decisions": "ARB",
+    "form": "ro",
+    "settings": ""
+   },
+   {
+    "id": "n3",
+    "kind": "end",
+    "name": "Gönderildi",
     "sub": "",
     "x": 380,
     "y": 240,

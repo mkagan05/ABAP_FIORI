@@ -39,12 +39,12 @@ sap.ui.define(["sap/ui/model/odata/v4/ODataModel"], function (ODataModel) {
 		});
 	});
 
-	QUnit.test("Flow 4 akış (6 sürüm), WF01 grafiği 8 adım", function (assert) {
+	QUnit.test("Flow 6 akış (8 sürüm), WF01 grafiği 8 adım", function (assert) {
 		var oModel = model();
 		return oModel.bindList("/Flow").requestContexts(0, 100).then(function (a) {
-			assert.equal(a.length, 6, "satır");
+			assert.equal(a.length, 8, "satır");
 			var aIds = a.map(function (c) { return c.getProperty("FlowId"); });
-			assert.equal(aIds.filter(function (s, i) { return aIds.indexOf(s) === i; }).length, 4, "akış");
+			assert.equal(aIds.filter(function (s, i) { return aIds.indexOf(s) === i; }).length, 6, "akış");
 			var oFn = oModel.bindContext("/Flow(FlowId='WF01',Ver=3)/com.sap.gateway.srvd.zui_dh_wf.v0001.getGraph(...)");
 			return run(oFn).then(function () {
 				var oGraph = JSON.parse(oFn.getBoundContext().getProperty("Graph"));

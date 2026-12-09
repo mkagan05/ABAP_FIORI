@@ -76,5 +76,31 @@
   "Running": 0,
   "AvgHours": 0,
   "SlaPct": 0
+ },
+ {
+  "FlowId": "WF05",
+  "Ver": 2,
+  "Status": "P",
+  "Name": "Gelen evrak havale",
+  "Doctypes": "ZEV_IN",
+  "Owner": "MYUSUPOVA",
+  "ChangedBy": "MYUSUPOVA",
+  "ChangedAt": "2026-11-18T09:00:00.0000000Z",
+  "Running": 42,
+  "AvgHours": 6.4,
+  "SlaPct": 94
+ },
+ {
+  "FlowId": "WF06",
+  "Ver": 1,
+  "Status": "P",
+  "Name": "Giden evrak onayı",
+  "Doctypes": "ZEV_OUT",
+  "Owner": "MYUSUPOVA",
+  "ChangedBy": "MYUSUPOVA",
+  "ChangedAt": "2026-11-18T09:00:00.0000000Z",
+  "Running": 9,
+  "AvgHours": 4.1,
+  "SlaPct": 98.2
  }
 ]

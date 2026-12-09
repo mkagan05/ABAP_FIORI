@@ -26,5 +26,13 @@
  {
   "Doctype": "ZDM_DRW",
   "Text": "Teknik çizim"
+ },
+ {
+  "Doctype": "ZEV_IN",
+  "Text": "Gelen evrak"
+ },
+ {
+  "Doctype": "ZEV_OUT",
+  "Text": "Giden evrak"
  }
 ]

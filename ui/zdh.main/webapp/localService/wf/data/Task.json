@@ -28,7 +28,7 @@
  {
   "TaskId": "00000000-0000-0000-0000-000000007a01",
   "InstId": "00000000-0000-0000-0000-000000001a01",
-  "StepId": "n2",
+  "StepId": "s2",
   "StepName": "Hukuk incelemesi",
   "StepKind": "review",
   "Decisions": "AB",
@@ -158,10 +158,10 @@
  {
   "TaskId": "00000000-0000-0000-0000-000000007a06",
   "InstId": "00000000-0000-0000-0000-000000001a06",
-  "StepId": "n3",
-  "StepName": "Birim müdürü onayı",
-  "StepKind": "task",
-  "Decisions": "ARB",
+  "StepId": "s5",
+  "StepName": "Hukuk müdürü + finans onayı",
+  "StepKind": "parallel",
+  "Decisions": "AR",
   "FlowId": "WF02",
   "FlowName": "Sözleşme onayı",
   "FlowVer": 2,

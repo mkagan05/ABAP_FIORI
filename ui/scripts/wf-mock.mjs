@@ -83,7 +83,8 @@ const USERS = { DKARIMOV: "Dilshod Karimov", ARAKHIMOVA: "Aziza Rakhimova", MAYD
 	[ME]: "Test Kullanıcısı" };
 const UNAMES = Object.keys(USERS).filter((u) => u !== ME);
 const TYPES = [["ZFI_INV", "Gelen fatura"], ["ZFI_PAY", "Ödeme belgesi"], ["ZSD_CTR", "Satış sözleşmesi"],
-	["ZMM_PO", "Satınalma siparişi eki"], ["ZHR_PER", "Personel özlük belgesi"], ["ZLG_CTR", "Hukuki sözleşme"], ["ZDM_DRW", "Teknik çizim"]];
+	["ZMM_PO", "Satınalma siparişi eki"], ["ZHR_PER", "Personel özlük belgesi"], ["ZLG_CTR", "Hukuki sözleşme"], ["ZDM_DRW", "Teknik çizim"],
+	["ZEV_IN", "Gelen evrak"], ["ZEV_OUT", "Giden evrak"]];
 const ROLES = [["Sistem yöneticisi"], ["Arşiv yöneticisi"], ["Birim yöneticisi"], ["Belge sorumlusu"], ["Finans onaycısı"],
 	["Okuyucu"], ["Denetçi"], ["İK belge sorumlusu"], ["Akış tasarımcısı"]].map(([t], i) => ({ RoleId: guid(0xc1 + i), Text: t }));
 const ROLE = { mgr: guid(0xc3), clerk: guid(0xc4), fin: guid(0xc5), hr: guid(0xc8) };
@@ -112,21 +113,46 @@ const WF01 = {
 };
 const WF01v2 = { steps: WF01.steps.filter((s) => s.id !== "n7"),
 	edges: WF01.edges.filter((e) => e.src !== "n7" && e.tgt !== "n7").concat([edge("n6", "n8")]) };
+// WF02: prototip D.flowGraphs.WF02 (screens4).
 const WF02 = {
-	steps: [step("n1", "start", "Sözleşme yüklendi", "ZSD_CTR, ZLG_CTR · otomatik", 380, 44),
-		step("n2", "review", "Hukuk incelemesi", "Hukuk müşaviri", 380, 140,
-			{ assign: "user", user: "ZKOC", sla: 24, slaAct: "n", decisions: "AB", form: "ro" }),
-		step("n3", "task", "Birim müdürü onayı", "Birim yöneticisi · belgenin birimi", 380, 240,
-			{ assign: "unitmgr", sla: 16, slaAct: "d", decisions: "ARB", form: "ro" }),
-		step("n4", "mail", "Bilgilendirme", "Belgeyi yükleyene e-posta", 380, 340),
-		step("n5", "end", "Onaylandı", "Belge durumu: Onaylandı", 380, 430)],
-	edges: [edge("n1", "n2"), edge("n2", "n3"), edge("n3", "n4"), edge("n4", "n5"), edge("n3", "n2", "İade", true)]
+	steps: [step("s1", "start", "Sözleşme taslağı yüklendi", "ZLG_CTR · kabinetten veya SAP'den", 380, 44),
+		step("s2", "review", "Hukuk incelemesi", "Online düzenleme · değişiklik izleme", 380, 132,
+			{ assign: "sector", sla: 24, slaAct: "n", decisions: "AB", form: "ro",
+				settings: JSON.stringify({ mode: "track", who: "Hukuk müşaviri (belgenin sektörü)" }) }),
+		step("s3", "review", "Karşı taraf görüşü", "Süreli bağlantı · yorum ve öneri", 380, 226,
+			{ assign: "prev", sla: 72, slaAct: "n", decisions: "AB", form: "ro",
+				settings: JSON.stringify({ mode: "suggest", who: "Dış taraf (e-posta doğrulamalı)", ext: true }) }),
+		step("s4", "gateway", "Açık değişiklik var mı?", "Kabul bekleyen değişiklik sayısı > 0", 380, 326),
+		step("s5", "parallel", "Hukuk müdürü + finans onayı", "Paralel · ikisi de onaylamalı", 380, 428,
+			{ assign: "role", role: ROLE.mgr, rule: "all", sla: 24, slaAct: "d", decisions: "AR", form: "ro" }),
+		step("s6", "esign", "E-imza", "Planlandı · iki taraf imzalar", 380, 518, { sla: 48 }),
+		step("s7", "final", "Nihai sürüm", "v1.0 · kilitli · PDF/A", 380, 608),
+		step("s8", "end", "Kabinete dosyalandı", "Sözleşmeler / … / Ana sözleşme", 380, 690)],
+	edges: [edge("s1", "s2"), edge("s2", "s3"), edge("s3", "s4"), edge("s4", "s5", "Hayır"), edge("s6", "s7"), edge("s5", "s6"),
+		edge("s7", "s8"), edge("s4", "s2", "Evet: yeni tur", true, { field: "OPENCHG", op: "GT", low: "0", high: "" }),
+		edge("s5", "s2", "Reddet: revizyon", true, { field: "DECISION", op: "EQ", low: "R", high: "" })]
 };
 const WF03 = {
 	steps: [step("n1", "start", "Belge yüklendi", "ZHR_PER · otomatik", 380, 44),
 		step("n2", "task", "İK doğrulaması", "İK belge sorumlusu · belgenin birimi", 380, 140,
 			{ assign: "role", role: ROLE.hr, sla: 8, slaAct: "n", decisions: "ARB", form: "edit" }),
 		step("n3", "end", "Doğrulandı", "Belge durumu: Arşivlendi", 380, 240)],
+	edges: [edge("n1", "n2"), edge("n2", "n3")]
+};
+const WF05 = {
+	steps: [step("n1", "start", "Evrak kaydedildi", "ZEV_IN · otomatik", 380, 44),
+		step("n2", "task", "Birime havale", "Evrak birimi", 380, 140,
+			{ assign: "role", role: ROLE.clerk, sla: 4, slaAct: "n", decisions: "AB", form: "edit" }),
+		step("n3", "task", "Cevap yazısı", "Birim yöneticisi", 380, 240,
+			{ assign: "unitmgr", sla: 48, slaAct: "n", decisions: "A", form: "ro" }),
+		step("n4", "end", "Dosyalandı", "", 380, 340)],
+	edges: [edge("n1", "n2"), edge("n2", "n3"), edge("n3", "n4")]
+};
+const WF06 = {
+	steps: [step("n1", "start", "Giden evrak taslağı", "ZEV_OUT · otomatik", 380, 44),
+		step("n2", "task", "Birim müdürü onayı", "Birim yöneticisi · belgenin birimi", 380, 140,
+			{ assign: "unitmgr", sla: 8, slaAct: "n", decisions: "ARB", form: "ro" }),
+		step("n3", "end", "Gönderildi", "", 380, 240)],
 	edges: [edge("n1", "n2"), edge("n2", "n3")]
 };
 const WF04 = {
@@ -143,7 +169,9 @@ const FLOWS = [
 	["WF02", 1, "O", "Sözleşme onayı", "ZSD_CTR,ZLG_CTR", 0, 0, 0, "2026-03-14", WF02],
 	["WF02", 2, "P", "Sözleşme onayı", "ZSD_CTR,ZLG_CTR", 31, 41.2, 86.1, "2026-10-04", WF02],
 	["WF03", 1, "P", "Personel belgesi doğrulama", "ZHR_PER", 22, 9.8, 97.3, "2026-09-12", WF03],
-	["WF04", 1, "D", "Ödeme talimatı onayı", "ZFI_PAY", 0, 0, 0, "2026-12-02", WF04]
+	["WF04", 1, "D", "Ödeme talimatı onayı", "ZFI_PAY", 0, 0, 0, "2026-12-02", WF04],
+	["WF05", 2, "P", "Gelen evrak havale", "ZEV_IN", 42, 6.4, 94.0, "2026-11-18", WF05],
+	["WF06", 1, "P", "Giden evrak onayı", "ZEV_OUT", 9, 4.1, 98.2, "2026-11-18", WF06]
 ];
 const Flow = FLOWS.map(([id, ver, st, name, types, run, avg, sla, changed]) => ({
 	FlowId: id, Ver: ver, Status: st, Name: name, Doctypes: types, Owner: "MYUSUPOVA", ChangedBy: "MYUSUPOVA",
@@ -160,10 +188,10 @@ const slaState = (opened, due, now) => (due < now ? "L" : (now - opened) >= 0.75
 const DOCS = [["Fatura 2026/11-0815", "ZFI_INV"], ["Satış sözleşmesi SC-2026-118", "ZSD_CTR"], ["Fatura 2026/11-0799", "ZFI_INV"],
 	["Fatura 2026/12-0012", "ZFI_INV"], ["İş sözleşmesi · N. Saidova", "ZHR_PER"], ["Fatura 2026/12-0031", "ZFI_INV"],
 	["Kira sözleşmesi Tashkent City", "ZLG_CTR"]];
-const TASKS = [["T1", "WF01", "n4", "ARAKHIMOVA", 120, 420, "H"], ["T2", "WF02", "n2", "BTURSUNOV", 300, 1440, "N"],
+const TASKS = [["T1", "WF01", "n4", "ARAKHIMOVA", 120, 420, "H"], ["T2", "WF02", "s2", "BTURSUNOV", 300, 1440, "N"],
 	["T3", "WF01", "n4", "SALIYEV", 1440, -120, "H"], ["T4", "WF01", "n2", "ARAKHIMOVA", 180, 300, "N"],
 	["T5", "WF03", "n2", "NSAIDOVA", 360, 1440, "N"], ["T6", "WF01", "n5", "MAYDIN", 30, 4320, "N"],
-	["T7", "WF02", "n3", "ZKOC", 2880, -1440, "H"]];
+	["T7", "WF02", "s5", "ZKOC", 2880, -1440, "H"]];
 // Belge: ilk üçü ana sahte servisteki belgeler (önizleme için), diğerleri yalnız başlıkla.
 const docId = (i) => guid(i < 3 ? 0xd1 + i : 0xd10 + i);
 const Task = TASKS.map(([, flow, sid, from, age, due, prio], i) => {
@@ -177,8 +205,22 @@ const Task = TASKS.map(([, flow, sid, from, age, due, prio], i) => {
 });
 
 // Örnekler (D.instances): görevlerin 7 örneği + 11 örnek daha. Prototip örnekleri gibi yaş > 24 sa gecikmiş.
-const STEPNAMES = [["WF01", "n2"], ["WF01", "n4"], ["WF01", "n5"], ["WF02", "n2"], ["WF03", "n2"], ["WF02", "n3"]];
+const STEPNAMES = [["WF01", "n2"], ["WF01", "n4"], ["WF01", "n5"], ["WF02", "s2"], ["WF03", "n2"], ["WF02", "s5"]];
 const FlowInstance = [], WfLog = [];
+const USER_KINDS = ["task", "parallel", "review"];
+/** Başlangıçtan hedef adıma en kısa yol (iade kenarları hariç), adım nesneleri. */
+function pathTo(g, target) {
+	const start = g.steps.find((s) => s.kind === "start").id;
+	const prev = { [start]: null }, queue = [start];
+	while (queue.length) {
+		const id = queue.shift();
+		if (id === target) { break; }
+		g.edges.filter((e) => e.src === id && !e.ret && !(e.tgt in prev)).forEach((e) => { prev[e.tgt] = id; queue.push(e.tgt); });
+	}
+	const ids = [];
+	for (let id = target; id; id = prev[id]) { ids.unshift(id); }
+	return ids.map((id) => g.steps.find((s) => s.id === id));
+}
 const log = (inst, no, min, sid, ev, user, detail, flow, doc) => WfLog.push({
 	InstId: inst, LogNo: no, DocId: doc, FlowId: flow, At: at(min), StepId: sid, StepName: sid ? stepOf(flow, sid).name : "",
 	Event: ev, Uname: user, UserName: USERS[user] || user, Detail: detail
@@ -208,18 +250,22 @@ for (let k = 0; k < 18; k++) {
 		StartedAt: at(startedMin), EndedAt: done ? at(-30) : null, Round: 1, AgeHours: age,
 		SlaState: done ? "" : age > 24 ? "L" : age > 18 ? "R" : "O"
 	});
-	// Geçmiş: başlangıç, varsa önceki görev adımının onayı, bekleyen adımın ataması.
-	log(inst, 1, startedMin, "n1", "START", from, "", flow, doc);
+	// Geçmiş: başlangıçtan bekleyen adıma giden yol (iade olmayan kenarlar): görev adımları onaylandı,
+	// koşul ve otomatik adımlar geçildi; sonra bekleyen adımın ataması.
+	const g = GRAPHS[`${flow}-${pubVer(flow)}`];
+	const path = pathTo(g, sid);
+	log(inst, 1, startedMin, path[0].id, "START", from, "", flow, doc);
 	let no = 2;
-	if (sid !== "n2") {
-		const g = GRAPHS[`${flow}-${pubVer(flow)}`];
-		const prev = g.steps.find((s) => s.id === "n2");
-		log(inst, no++, startedMin + 5, "n2", "ASSIGN", from, from, flow, doc);
-		log(inst, no++, startedMin + 50, "n2", "DECIDE", from, "A", flow, doc);
-		if (prev.kind === "task" && g.steps.some((s) => s.id === "n3" && s.kind === "gateway")) {
-			log(inst, no++, startedMin + 50, "n3", "SKIP", "", "Evet", flow, doc);
+	path.slice(1, -1).forEach((s, j) => {
+		const min = startedMin + 10 + j * 40;
+		if (USER_KINDS.includes(s.kind)) {
+			log(inst, no++, min, s.id, "ASSIGN", from, from, flow, doc);
+			log(inst, no++, min + 30, s.id, "DECIDE", from, "A", flow, doc);
+		} else {
+			const out = g.edges.find((e) => e.src === s.id && e.tgt === path[j + 2].id);
+			log(inst, no++, min, s.id, "SKIP", "", out.label, flow, doc);
 		}
-	}
+	});
 	if (done) {
 		log(inst, no++, -40, sid, "DECIDE", who, "A", flow, doc);
 		log(inst, no++, -30, "", "END", "", "C", flow, doc);
@@ -312,6 +358,7 @@ module.exports = {
 `,
 	"FlowInstance.js": `const { shiftRows, fail, addLog, iso, USERS, ME } = require("./_common");
 const rows = require("./FlowInstance.json");
+const GRAPHS = require("./graphs.json");
 module.exports = {
 	getInitialDataSet: () => shiftRows(rows, ["StartedAt", "EndedAt"]),
 	async executeAction(action, data, keys) {
@@ -322,11 +369,14 @@ module.exports = {
 			const flows = (await oFlow.getAllEntries()).filter((f) => f.FlowId === data.FlowId && f.Status === "P");
 			if (!flows.length) { fail(this, "075", "Akış " + data.FlowId + " yayında değil"); }
 			const inst = "00000000-0000-0000-0001-" + String(all.length + 1).padStart(12, "0");
+			const g = GRAPHS[flows[0].FlowId + "-" + flows[0].Ver];
+			const start = g.steps.find((s) => s.kind === "start");
+			const first = g.steps.find((s) => s.id === g.edges.find((e) => e.src === start.id).tgt);
 			const row = { InstId: inst, FlowId: data.FlowId, FlowName: flows[0].Name, Ver: flows[0].Ver, DocId: data.DocId, DocTitle: "",
-				Doctype: "", Status: "R", StepId: "n2", StepName: "", Assignee: ME, AssigneeName: USERS[ME], OpenTasks: 1, StartedBy: ME,
-				StartedAt: iso(Date.now()), EndedAt: null, Round: 1, AgeHours: 0, SlaState: "O" };
+				Doctype: "", Status: "R", StepId: first.id, StepName: first.name, Assignee: ME, AssigneeName: USERS[ME], OpenTasks: 1,
+				StartedBy: ME, StartedAt: iso(Date.now()), EndedAt: null, Round: 1, AgeHours: 0, SlaState: "O" };
 			await this.base.addEntry(row);
-			await addLog(this, row, "n1", "START", ME, "");
+			await addLog(this, Object.assign({}, row, { StepName: start.name }), start.id, "START", ME, "");
 			return null;
 		}
 		const [row] = await this.base.fetchEntries(keys);
