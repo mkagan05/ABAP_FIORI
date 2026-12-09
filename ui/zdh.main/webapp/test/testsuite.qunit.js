@@ -16,6 +16,7 @@ sap.ui.define(function () {
 			"unit/LanguagePref": { title: "Dil tercihi" },
 			"unit/RptMock": { title: "Rapor servisi" },
 			"unit/DashModel": { title: "Gösterge paneli modeli" },
+			"unit/ReportModel": { title: "Rapor modeli" },
 			"integration/opaTests": { title: "DocHub kabuğu OPA", timeout: 400 }
 		}
 	};

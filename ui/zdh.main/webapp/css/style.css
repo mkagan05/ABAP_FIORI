@@ -63,3 +63,4 @@
 .zdhActivityTitle { font-weight: 600; }
 .zdhActivitySub { color: var(--sapContent_LabelColor); font-size: var(--sapFontSmallSize); }
 .zdhActivityTime { color: var(--sapContent_LabelColor); font-size: var(--sapFontSmallSize); flex: none; }
+.zdhFilterBar { background: var(--sapGroup_ContentBackground); border-radius: var(--sapElement_BorderCornerRadius); padding: 0 0.5rem; }

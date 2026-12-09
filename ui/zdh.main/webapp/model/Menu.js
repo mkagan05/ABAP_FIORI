@@ -12,7 +12,7 @@ sap.ui.define([], function () {
 		{ key: "general", textKey: "grpGeneral", icon: "sap-icon://home", items: [
 			{ key: "dash", textKey: "navDash", icon: "sap-icon://business-objects-experience", route: "dash" },
 			{ key: "tasks", textKey: "navTasks", icon: "sap-icon://task" },
-			{ key: "reports", textKey: "navReports", icon: "sap-icon://bar-chart" }
+			{ key: "reports", textKey: "navReports", icon: "sap-icon://bar-chart", route: "reports" }
 		] },
 		{ key: "content", textKey: "grpContent", icon: "sap-icon://documents", items: [
 			{ key: "explorer", textKey: "navExplorer", icon: "sap-icon://search", route: "docs" },

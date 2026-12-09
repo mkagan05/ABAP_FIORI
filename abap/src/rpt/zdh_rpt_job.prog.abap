@@ -2,6 +2,8 @@
 *& DocHub rapor abonelikleri. SM36: her saat başı (docs/kurulum.md).
 *& Abonelik günü/saati sistem saat diliminde (sy-zonlo) eşleşir; rapor
 *& kullanıcının yetkisi ve saat dilimiyle hesaplanır, SU01 dilinde gönderilir.
+*& ZDH_CONFIG APP_URL rota öncesine kadar tam adres, ör.
+*& https://fiori.sirket.local/sap/bc/ui2/flp#DocHub-manage&/
 *&---------------------------------------------------------------------*
 REPORT zdh_rpt_job.
 
@@ -29,7 +31,7 @@ CLASS lcl_job IMPLEMENTATION.
     DATA(lv_url) = zcl_dh_config=>get_instance( )->get_value( 'APP_URL' ).
 
     LOOP AT zcl_dh_mail=>due( iv_weekday = lv_weekday iv_hour = CONV i( lv_time(2) ) ) INTO DATA(ls_sub).
-      DATA(ls_mail) = mail_for( is_sub = ls_sub iv_link = |{ lv_url }#reports?r={ ls_sub-report }| ).
+      DATA(ls_mail) = mail_for( is_sub = ls_sub iv_link = |{ lv_url }reports?r={ ls_sub-report }| ).
       IF iv_test = abap_true.
         WRITE: / ls_sub-uname, ls_mail-subject.
         CONTINUE.

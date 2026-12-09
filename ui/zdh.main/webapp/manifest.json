@@ -179,6 +179,11 @@
 					"target": "dash"
 				},
 				{
+					"name": "reports",
+					"pattern": "reports:?query:",
+					"target": "reports"
+				},
+				{
 					"name": "docs",
 					"pattern": "docs",
 					"target": {
@@ -262,6 +267,12 @@
 					"viewType": "XML",
 					"name": "zdh.main.screens.dash.Dash",
 					"id": "dash"
+				},
+				"reports": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.reports.Reports",
+					"id": "reports"
 				},
 				"soon": {
 					"type": "View",

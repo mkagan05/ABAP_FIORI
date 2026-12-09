@@ -156,4 +156,19 @@ writeFileSync(join(OUT, "metadata.xml"), metadata);
 for (const [name, rows] of Object.entries(DATA)) {
 	writeFileSync(join(OUT, "data", `${name}.json`), JSON.stringify(rows, null, 1) + "\n");
 }
+// Rapor kümeleri: süzgeç alanı satırda yoksa (FromMonth, SectorId …) süzme yok sayılır; arka uçta
+// sorgu sınıfı (ZCL_DH_Q_REPORT) süzer. Satırda olan alanlar (RepoId, Doctype …) gerçekten süzülür.
+const HEAD = "// Üretildi: ui/scripts/rpt-mock.mjs. Yalnız yerel test.\n";
+for (const [name, , filters] of SETS.filter((x) => x[2])) {
+	writeFileSync(join(OUT, "data", `${name}.js`), HEAD +
+		`const rows = require("./${name}.json");\n` +
+		"module.exports = {\n" +
+		"\tgetInitialDataSet: () => JSON.parse(JSON.stringify(rows)),\n" +
+		"\tcheckFilterValue(type, value, literal, operator, request) {\n" +
+		"\t\treturn value === null || value === undefined ? true : this.base.checkFilterValue(type, value, literal, operator, request);\n" +
+		"\t}\n};\n");
+}
+// Abonelik: anahtar (SubId) sunucuda üretilir.
+writeFileSync(join(OUT, "data", "ReportSub.js"), HEAD + "module.exports = {\n\tgetInitialDataSet: () => [],\n" +
+	"\taddEntry(entry, request) {\n\t\treturn this.base.addEntry(entry, request);\n\t}\n};\n");
 console.log(`${OUT} yazıldı (${Object.keys(DATA).length} küme)`);

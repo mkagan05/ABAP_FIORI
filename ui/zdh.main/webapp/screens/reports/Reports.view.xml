@@ -1,0 +1,82 @@
+<mvc:View controllerName="zdh.main.screens.reports.Reports" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:f="sap.f"
+	xmlns:card="sap.f.cards" xmlns:grid="sap.ui.layout.cssgrid" xmlns:zdh="zdh.lib" xmlns:core="sap.ui.core"
+	displayBlock="true" height="100%">
+	<Page id="reportsPage" showHeader="false" class="zdhScreen">
+		<VBox id="reportsBox" class="zdhScreenBody">
+			<HBox id="reportsHead" justifyContent="SpaceBetween" alignItems="Start" wrap="Wrap" class="zdhScreenHead">
+				<VBox id="reportsHeadText" class="zdhScreenHeadText">
+					<Title id="reportsTitle" text="{i18n>navReports}" level="H2" titleStyle="H3"/>
+					<Text id="reportsLead" text="{i18n>lead_reports}" class="zdhLead"/>
+				</VBox>
+				<Button id="reportNew" text="{i18n>rptNew}" icon="sap-icon://add" enabled="false" tooltip="{i18n>rptNewLater}"/>
+			</HBox>
+
+			<grid:CSSGrid id="reportsGrid" gridTemplateColumns="17rem minmax(0, 1fr)" gridGap="1rem" class="zdhGridStack">
+				<f:Card id="reportListCard">
+					<f:content>
+						<List id="reportList" mode="SingleSelectMaster" items="{rep>/list}" selectionChange=".onSelectReport"
+							showSeparators="Inner" width="100%">
+							<StandardListItem title="{rep>title}" description="{rep>hint}" icon="sap-icon://bar-chart" wrapping="true">
+								<customData>
+									<core:CustomData key="report" value="{rep>key}"/>
+								</customData>
+							</StandardListItem>
+						</List>
+					</f:content>
+				</f:Card>
+
+				<VBox id="reportMain">
+					<OverflowToolbar id="reportFilters" class="zdhFilterBar">
+						<Label id="periodLabel" text="{i18n>rptPeriod}" labelFor="periodSelect"/>
+						<Select id="periodSelect" selectedKey="{rep>/ui/period}">
+							<core:Item key="12" text="{i18n>rptLast12}"/>
+							<core:Item key="6" text="{i18n>rptLast6}"/>
+							<core:Item key="y" text="{i18n>rptThisYear}"/>
+						</Select>
+						<Label id="sectorLabel" text="{i18n>rptSector}" labelFor="sectorSelect"/>
+						<Select id="sectorSelect" selectedKey="{rep>/ui/sector}" items="{rep>/sectors}" forceSelection="false">
+							<core:Item key="{rep>key}" text="{rep>text}"/>
+						</Select>
+						<Label id="repoLabel" text="{i18n>rptRepo}" labelFor="repoSelect"/>
+						<Select id="repoSelect" selectedKey="{rep>/ui/repo}" items="{rep>/repos}" forceSelection="false">
+							<core:Item key="{rep>key}" text="{rep>text}"/>
+						</Select>
+						<Label id="typeLabel" text="{i18n>rptType}" labelFor="typeSelect"/>
+						<Select id="typeSelect" selectedKey="{rep>/ui/doctype}" items="{rep>/types}" forceSelection="false">
+							<core:Item key="{rep>key}" text="{rep>text}"/>
+						</Select>
+						<Button id="reportApply" text="{i18n>rptApply}" type="Emphasized" press=".onApply"/>
+					</OverflowToolbar>
+
+					<f:Card id="reportChartCard" class="sapUiSmallMarginTop">
+						<f:header>
+							<card:Header id="reportChartHeader" title="{rep>/title}" subtitle="{rep>/hint}">
+								<card:toolbar>
+									<HBox id="reportCardActions">
+										<Button id="reportExcel" text="{i18n>rptExcel}" icon="sap-icon://excel-attachment" type="Transparent"
+											press=".onExcel" enabled="{= !${rep>/empty} }"/>
+										<Button id="reportSubscribe" text="{i18n>rptSubscribe}" icon="sap-icon://email" type="Transparent"
+											press=".onSubscribe" enabled="{= !!${rep>/code} }"/>
+									</HBox>
+								</card:toolbar>
+							</card:Header>
+						</f:header>
+						<f:content>
+							<VBox id="reportChartBox" width="100%">
+								<zdh:EChart id="reportChart" option="{rep>/option}" height="340px" visible="{= !${rep>/empty} }"/>
+								<IllustratedMessage id="reportEmpty" illustrationType="sapIllus-NoData" title="{rep>/emptyText}"
+									visible="{rep>/empty}" enableVerticalResponsiveness="true"/>
+							</VBox>
+						</f:content>
+					</f:Card>
+
+					<f:Card id="reportTableCard" class="sapUiSmallMarginTop" visible="{= !${rep>/empty} }">
+						<f:content>
+							<Table id="reportTable" growing="true" growingThreshold="50" width="100%"/>
+						</f:content>
+					</f:Card>
+				</VBox>
+			</grid:CSSGrid>
+		</VBox>
+	</Page>
+</mvc:View>

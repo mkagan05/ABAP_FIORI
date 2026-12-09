@@ -12,12 +12,6 @@ sap.ui.define([
 
 	var CARDS = ["inflow", "repo", "sector", "activity"];
 
-	/** @returns {string} kullanıcının yerel bugünü YYYY-MM-DD */
-	function today() {
-		var d = new Date();
-		return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-	}
-
 	/**
 	 * Gösterge paneli (prototip "dash"): KPI kutucukları gece görüntüsünden (ZC_DH_KpiSnap), grafikler
 	 * rapor servisinden (ZUI_DH_RPT), son etkinlik görünür belgelerin denetim kaydından. Kart görünürlüğü
@@ -71,7 +65,7 @@ sap.ui.define([
 			]).then(function (a) {
 				var oModel = that.getView().getModel("dash"),
 					oDonut = DashModel.repoDonut(a[2], that._names(a[3], "RepoId", "Descr")),
-					oMonthly = DashModel.monthly(a[1], DashModel.months(today())),
+					oMonthly = DashModel.monthly(a[1], DashModel.months(DashModel.today())),
 					oSector = DashModel.sectorMatrix(a[4], that._names(a[5], "Doctype", "Text"));
 				that._applyTiles(a[0]);
 				oModel.setProperty("/charts", {

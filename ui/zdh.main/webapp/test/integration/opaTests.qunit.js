@@ -3,7 +3,8 @@ sap.ui.define([
 	"sap/ui/test/Opa5",
 	"sap/ui/test/opaQunit",
 	"./pages/Shell",
-	"./pages/Dash"
+	"./pages/Dash",
+	"./pages/Reports"
 ], function (Opa5, opaTest) {
 	"use strict";
 
@@ -39,6 +40,32 @@ sap.ui.define([
 		Then.onTheShell.iSeeHash(/#DocHub-manage&\/docs/);
 		Then.onTheShell.iSeeTableWithRows("SearchResult", 3);
 		Then.onTheShell.iSeeStatusFilter("A");
+	});
+
+	opaTest("raporlar menüsü belge hacmi raporunu açar", function (Given, When, Then) {
+		When.onTheShell.iSelectMenu("reports");
+		Then.onTheShell.iSeeHash(/#DocHub-manage&\/reports/);
+		Then.onTheReports.iSeeReport("vol");
+		Then.onTheReports.iSeeChart();
+		Then.onTheReports.iSeeTableRows(6, "Repository");
+	});
+
+	opaTest("indeks kalitesi raporu tabloyla", function (Given, When, Then) {
+		When.onTheReports.iSelectReport("qual");
+		Then.onTheShell.iSeeHash(/reports\?r=qual/);
+		Then.onTheReports.iSeeChart();
+		Then.onTheReports.iSeeTableRows(7, "Document type");
+	});
+
+	opaTest("derin bağlantı r=RETENTION saklama raporunu açar", function (Given, When, Then) {
+		When.onTheReports.iOpenHash("#DocHub-manage&/reports?r=RETENTION");
+		Then.onTheReports.iSeeReport("ret");
+		Then.onTheReports.iSeeTableRows(5, "Document type");
+	});
+
+	opaTest("abone olunca abonelik kaydedilir", function (Given, When, Then) {
+		When.onTheReports.iSubscribe();
+		Then.onTheDashboard.iSeeToast("Will be emailed every Monday at 08:00");
 	});
 
 	opaTest("yönetim ekranı ilk seferde kabuğun içinde açılır", function (Given, When, Then) {

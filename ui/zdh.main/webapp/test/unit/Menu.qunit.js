@@ -48,6 +48,7 @@ sap.ui.define(["zdh/main/model/Menu"], function (Menu) {
 		assert.deepEqual(Menu.item("doctypes").target, { route: "admin", path: "DocType" });
 		assert.deepEqual(Menu.item("config").target, { route: "admin", path: "Config" });
 		assert.deepEqual(Menu.item("dash").target, { route: "dash" });
+		assert.deepEqual(Menu.item("reports").target, { route: "reports" });
 		assert.deepEqual(Menu.item("tasks").target, { route: "soon", key: "tasks" });
 	});
 
@@ -61,6 +62,7 @@ sap.ui.define(["zdh/main/model/Menu"], function (Menu) {
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/docs&/d/Document(DocId=1)"), "explorer");
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage"), "dash", "boş karma: gösterge paneli");
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/dash"), "dash");
+		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/reports?r=qual"), "reports");
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/trash"), "trash");
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/cabinet"), "cabinets");
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/admin&/a/DocType(Doctype='X',IsActiveEntity=true)"), "doctypes");

@@ -42,6 +42,12 @@ sap.ui.define([
 	 * Metinler fnText(anahtar, [değişkenler]) ile alınır.
 	 */
 	var DashModel = {
+		/** @returns {string} kullanıcının yerel bugünü YYYY-MM-DD */
+		today: function () {
+			var d = new Date();
+			return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+		},
+
 		/**
 		 * KPI kutucukları. Her KPI'nın son görüntüsü değer, tarihe göre son 12 görüntüsü kıvılcım grafiktir.
 		 * @param {object[]} aSnap ZC_DH_KpiSnap satırları {SnapDate, Kpi, Value}
