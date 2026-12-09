@@ -1,5 +1,6 @@
 @EndUserText.label: 'DocHub collaboration service'
 define service ZUI_DH_COLLAB {
+  expose ZC_DH_Markup           as Markup;
   expose ZC_DH_Comment          as Comment;
   expose ZC_DH_Tag              as Tag;
   expose ZC_DH_Favorite         as Favorite;

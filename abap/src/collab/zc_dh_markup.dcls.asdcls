@@ -1,0 +1,6 @@
+@EndUserText.label: 'Markup access'
+@MappingRole: true
+define role ZC_DH_MARKUP {
+  grant select on ZC_DH_Markup
+    where _Visible.Uname = aspect user;
+}

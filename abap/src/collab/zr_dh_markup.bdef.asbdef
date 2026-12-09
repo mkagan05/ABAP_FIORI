@@ -1,0 +1,32 @@
+managed implementation in class zbp_r_dh_markup unique;
+strict ( 2 );
+
+define behavior for ZR_DH_Markup alias Markup
+persistent table zdh_markup
+lock master
+authorization master ( global, instance )
+{
+  create;
+  update;
+  delete;
+
+  field ( numbering : managed, readonly ) MarkId;
+  field ( readonly ) CreatedBy, CreatedAt;
+  determination setCreated on modify { create; }
+  validation validateMarkup on save { create; update; }
+
+  mapping for zdh_markup
+    {
+      MarkId           = mark_id;
+      DocId            = doc_id;
+      VerNo            = ver_no;
+      Page             = page;
+      Kind             = kind;
+      Geom             = geom;
+      Color            = color;
+      Text             = text;
+      Stamp            = stamp;
+      CreatedBy        = created_by;
+      CreatedAt        = created_at;
+    }
+}

@@ -126,8 +126,8 @@ def _user_assoc(field):
             f"_{field}User")
 
 
-def _inst_auth(alias, cond, ops=("delete",)):
-    """Örnek yetkisi: koşul (ls_row üzerinde) doğruysa izin; değilse 040 iletisi."""
+def _inst_auth(alias, cond, ops=("delete",), msgno="040"):
+    """Örnek yetkisi: koşul (ls_row üzerinde) doğruysa izin; değilse msgno iletisi (varsayılan 040)."""
     fields = sorted(set(re.findall(r"ls_row-(\w+)", cond)))
     sets = "\n".join(f"                      %{op} = COND #( WHEN requested_authorizations-%{op} = if_abap_behv=>mk-on THEN lv_auth )"
                      for op in ops)
@@ -144,7 +144,7 @@ def _inst_auth(alias, cond, ops=("delete",)):
 {sets} )
              TO result.
       IF lv_auth = if_abap_behv=>auth-unauthorized.
-        APPEND VALUE #( %tky = ls_row-%tky %msg = zcx_dh=>create( iv_msgno = '040' ) ) TO reported-{alias.lower()}.
+        APPEND VALUE #( %tky = ls_row-%tky %msg = zcx_dh=>create( iv_msgno = '{msgno}' ) ) TO reported-{alias.lower()}.
       ENDIF.
     ENDLOOP.
   ENDMETHOD.
@@ -315,7 +315,48 @@ DOCREL = Bo(
 """ + _inst_auth("DocRelation", "ls_row-CreatedBy = sy-uname OR lo_auth->is_admin( ) = abap_true "
                  "OR lo_auth->can_doc( iv_doc_id = ls_row-DocId iv_action = 'CH' ) = abap_true"))
 
-for _bo in (COMMENT, TAG, FAVORITE, FOLLOW, DOCREL):
+# İşaret (plan M4 Ruling 1): belgeyi gören ekler; metin ve geometriyi yalnız sahibi değiştirir, sahibi ya da yönetici siler.
+MARKUP = Bo(
+    folder=K, pool="ZBP_R_DH_MARKUP", auth="self", audit=False, instance_auth=True,
+    root_ops="create; update; delete;", dcl="_Visible.Uname = aspect user",
+    root=Ent("Markup", "Markup", "zdh_markup",
+             [("mark_id", "MarkId"), ("doc_id", "DocId"), ("ver_no", "VerNo"), ("page", "Page"), ("kind", "Kind"),
+              ("geom", "Geom"), ("color", "Color"), ("text", "Text"), ("stamp", "Stamp"),
+              ("created_by", "CreatedBy"), ("created_at", "CreatedAt")],
+             ["mark_id"], "Markup", uuid_key="mark_id", readonly=["CreatedBy", "CreatedAt"],
+             title="Kind", assocs=[_VISIBLE, _user_assoc("CreatedBy")],
+             proj_extra_fields=["_CreatedByUser.Name as CreatedByName"],
+             extra_bdef="  determination setCreated on modify { create; }\n"
+                        "  validation validateMarkup on save { create; update; }"),
+    children=[],
+    handler_defs=_defs("Markup", [("set_created", "setCreated")], [("validate_markup", "validateMarkup")]),
+    handler_impls=_stamp("Markup", ["CreatedBy", "CreatedAt"]) + f"""
+  METHOD validate_markup.
+    READ ENTITIES OF zr_dh_markup IN LOCAL MODE
+      ENTITY Markup ALL FIELDS WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_rows).
+    DATA(lo_auth) = zcl_dh_auth=>get( ).
+    LOOP AT lt_rows INTO DATA(ls_row).
+      IF lo_auth->can_read( ls_row-DocId ) = abap_false.
+        {_fail("Markup", "zcx_dh=>create( iv_msgno = '040' )")}
+        CONTINUE.
+      ENDIF.
+      TRY.
+          zcl_dh_markup=>validate( VALUE #( mark_id = ls_row-MarkId doc_id = ls_row-DocId ver_no = ls_row-VerNo
+                                            page = ls_row-Page kind = ls_row-Kind geom = ls_row-Geom
+                                            color = ls_row-Color text = ls_row-Text stamp = ls_row-Stamp ) ).
+        CATCH zcx_dh INTO DATA(lx).
+          {_fail("Markup", "lx")}
+      ENDTRY.
+    ENDLOOP.
+  ENDMETHOD.
+""" + _inst_auth("Markup", "ls_row-CreatedBy = sy-uname OR ( lo_auth->is_admin( ) = abap_true "
+                 "AND requested_authorizations-%update <> if_abap_behv=>mk-on )",
+                 ops=("update", "delete"), msgno="131"))
+
+OBJECTS += [(K, clas_xml("ZCL_DH_MARKUP", "DocHub document markup rules", tests=True))]
+
+for _bo in (COMMENT, TAG, FAVORITE, FOLLOW, DOCREL, MARKUP):
     OBJECTS += build(_bo, tests=True)
 
 # ---------------------------------------------------------------- Elle yazılı: paylaşım, bildirim, salt okuma görünümleri
@@ -351,7 +392,7 @@ OBJECTS += [
 
 # ---------------------------------------------------------------- Servis ZUI_DH_COLLAB (bağlama ZUI_DH_COLLAB_O4: docs/kurulum.md)
 COLLAB_EXPOSE = [
-    ("ZC_DH_Comment", "Comment"), ("ZC_DH_Tag", "Tag"), ("ZC_DH_Favorite", "Favorite"), ("ZC_DH_Follow", "Follow"),
+    ("ZC_DH_Markup", "Markup"), ("ZC_DH_Comment", "Comment"), ("ZC_DH_Tag", "Tag"), ("ZC_DH_Favorite", "Favorite"), ("ZC_DH_Follow", "Follow"),
     ("ZC_DH_DocRelation", "DocRelation"), ("ZC_DH_DocRelated", "DocRelated"), ("ZC_DH_DocGrant", "DocGrant"),
     ("ZC_DH_Share", "Share"), ("ZC_DH_ShareOpen", "ShareOpen"), ("ZC_DH_ShareKpi", "ShareKpi"),
     ("ZC_DH_ShareOpenDaily", "ShareOpenDaily"), ("ZC_DH_ShareRules", "ShareRules"),
