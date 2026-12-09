@@ -41,8 +41,21 @@ CLASS zcl_dh_q_content IMPLEMENTATION.
       RETURN.
     ENDIF.
 
+    " Ara sürümleri (v0.x) yalnız düzenleyebilenler görür; okuyucuya en son yayımlanmış sürüm verilir,
+    " yoksa içerik yoktur (sürüm listesi ve inceleme ekranıyla aynı kural, plan M4 Ruling 7).
+    DATA(lv_ver_no) = iv_ver_no.
+    SELECT SINGLE is_interim FROM zdh_doc_ver WHERE doc_id = @iv_doc_id AND ver_no = @iv_ver_no INTO @DATA(lv_interim).
+    IF lv_interim = abap_true AND zcl_dh_auth=>get( )->can_doc( iv_doc_id = iv_doc_id iv_action = 'CH' ) = abap_false.
+      SELECT MAX( ver_no ) FROM zdh_doc_ver
+        WHERE doc_id = @iv_doc_id AND ver_no < @iv_ver_no AND is_interim = @abap_false
+        INTO @lv_ver_no.
+      IF lv_ver_no = 0.
+        RETURN.
+      ENDIF.
+    ENDIF.
+
     SELECT SINGLE file_name, mime, repo_id, storage_id, content FROM zdh_doc_ver
-      WHERE doc_id = @iv_doc_id AND ver_no = @iv_ver_no
+      WHERE doc_id = @iv_doc_id AND ver_no = @lv_ver_no
       INTO @DATA(ls_ver).
     IF sy-subrc <> 0.
       RETURN.
@@ -65,7 +78,7 @@ CLASS zcl_dh_q_content IMPLEMENTATION.
 
     IF is_kvkk( iv_doc_id ) = abap_true.
       zcl_dh_audit=>log_access_committed( iv_doc_id = iv_doc_id
-                                iv_ver_no = iv_ver_no
+                                iv_ver_no = lv_ver_no
                                 iv_action = COND string( WHEN iv_download = abap_true THEN `DOWN` ELSE `PREV` ) ).
     ENDIF.
   ENDMETHOD.

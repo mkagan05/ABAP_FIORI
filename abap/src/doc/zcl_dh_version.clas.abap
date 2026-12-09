@@ -103,21 +103,25 @@ CLASS zcl_dh_version IMPLEMENTATION.
 
   METHOD is_editing.
     SELECT SINGLE @abap_true FROM zdh_oo_sess
-      WHERE doc_id = @iv_doc AND status = 'O' AND mode <> 'C' AND expires_at > @iv_now INTO @rv.
+      WHERE doc_id = @iv_doc AND status = 'O' AND ( mode = 'T' OR mode = 'S' ) AND expires_at > @iv_now INTO @rv.
   ENDMETHOD.
 
   METHOD write.
     IF iv_content IS INITIAL.
       RAISE EXCEPTION zcx_dh=>create( iv_msgno = '133' iv_v1 = `content` ).
     ENDIF.
-    SELECT SINGLE cur_ver FROM zdh_doc WHERE doc_id = @iv_doc INTO @DATA(lv_cur).
+    SELECT SINGLE cur_ver, final_lock FROM zdh_doc WHERE doc_id = @iv_doc INTO @DATA(ls_doc).
     IF sy-subrc <> 0.
       RAISE EXCEPTION zcx_dh=>create( iv_msgno = '133' iv_v1 = `doc` ).
     ENDIF.
-    SELECT SINGLE repo_id FROM zdh_doc_ver WHERE doc_id = @iv_doc AND ver_no = @lv_cur INTO @DATA(lv_repo).
+    " Nihai sürümden sonra hiçbir yol (geç gelen OnlyOffice kaydı dahil) sürüm yazamaz.
+    IF ls_doc-final_lock = abap_true.
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '129' ).
+    ENDIF.
+    SELECT SINGLE repo_id FROM zdh_doc_ver WHERE doc_id = @iv_doc AND ver_no = @ls_doc-cur_ver INTO @DATA(lv_repo).
     DATA(ls_label) = COND ty_label( WHEN iv_label IS NOT INITIAL THEN VALUE #( label = iv_label )
                                     ELSE next_label( iv_doc ) ).
-    rv = lv_cur + 1.
+    rv = ls_doc-cur_ver + 1.
     DATA(ls_row) = VALUE zdh_doc_ver( doc_id      = iv_doc
                                       ver_no      = rv
                                       file_name   = iv_file_name
@@ -142,6 +146,10 @@ CLASS zcl_dh_version IMPLEMENTATION.
         zcl_dh_audit=>log( iv_obj_type = 'DOC' iv_obj_id = iv_doc iv_action = 'STORE_PEND' iv_detail = lx_store->get_text( ) ).
     ENDTRY.
     INSERT zdh_doc_ver FROM @ls_row.
+    IF sy-subrc <> 0.
+      " Eşzamanlı yazım aynı sürüm numarasını aldı: belge ilerletilmez.
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '133' iv_v1 = |{ rv }| ).
+    ENDIF.
     UPDATE zdh_doc SET cur_ver = @rv, changed_by = @iv_user, changed_at = @iv_now WHERE doc_id = @iv_doc.
     zcl_dh_audit=>log( iv_obj_type = 'DOC' iv_obj_id = iv_doc iv_action = 'NEWVER' iv_detail = |{ rv } { ls_label-label }| ).
   ENDMETHOD.

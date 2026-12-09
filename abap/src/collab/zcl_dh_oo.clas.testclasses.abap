@@ -111,6 +111,12 @@ CLASS ltcl_oo DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
     METHODS callback_alg_none_rejected FOR TESTING RAISING zcx_dh.
     METHODS callback_foreign_url_rejected FOR TESTING RAISING zcx_dh.
     METHODS callback_body_token_accepted FOR TESTING RAISING zcx_dh.
+    METHODS callback_retry_idempotent FOR TESTING RAISING zcx_dh.
+    METHODS callback_expired_rejected FOR TESTING RAISING zcx_dh.
+    METHODS callback_after_final_rejected FOR TESTING RAISING zcx_dh.
+    METHODS forcesave_keeps_shared_key FOR TESTING RAISING zcx_dh.
+    METHODS view_session_not_editing FOR TESTING RAISING zcx_dh.
+    METHODS view_close_keeps_checkout FOR TESTING RAISING zcx_dh.
 ENDCLASS.
 
 CLASS ltcl_oo IMPLEMENTATION.
@@ -413,5 +419,77 @@ CLASS ltcl_oo IMPLEMENTATION.
     DATA(lv_key) = CONV string( opened( )-session-doc_key ).
     cl_abap_unit_assert=>assert_equals( act = callback( iv_key = lv_key iv_status = 2 iv_header = abap_false ) exp = `{"error":0}` ).
     cl_abap_unit_assert=>assert_equals( act = versions( ) exp = 2 ).
+  ENDMETHOD.
+  METHOD callback_retry_idempotent.
+    " Document Server yanıtı kaybolunca durum 2'yi yineler: ikinci kez sürüm yazılmaz.
+    DATA(lv_key) = CONV string( opened( )-session-doc_key ).
+    callback( iv_key = lv_key iv_status = 2 ).
+    cl_abap_unit_assert=>assert_equals( act = callback( iv_key = lv_key iv_status = 2 ) exp = `{"error":0}` ).
+    cl_abap_unit_assert=>assert_equals( act = versions( ) exp = 2 ).
+  ENDMETHOD.
+
+  METHOD callback_expired_rejected.
+    DATA(lv_key) = CONV string( opened( )-session-doc_key ).
+    UPDATE zdh_oo_sess SET expires_at = '20261209090000' WHERE doc_key = @lv_key.
+    cl_abap_unit_assert=>assert_equals( act = callback( iv_key = lv_key iv_status = 2 ) exp = `{"error":1}` ).
+    cl_abap_unit_assert=>assert_equals( act = versions( ) exp = 1 ).
+    cl_abap_unit_assert=>assert_equals( act = callback( iv_key = lv_key iv_status = 6 ) exp = `{"error":1}` ).
+  ENDMETHOD.
+
+  METHOD callback_after_final_rejected.
+    " Açık kalmış sekme nihai sürümden sonra kaydedemez (129 → error 1, denetimde).
+    DATA(lv_key) = CONV string( opened( )-session-doc_key ).
+    UPDATE zdh_doc SET final_lock = @abap_true WHERE doc_id = @c_docx.
+    DATA(lv_audits) = audits( ).
+    cl_abap_unit_assert=>assert_equals( act = callback( iv_key = lv_key iv_status = 2 ) exp = `{"error":1}` ).
+    cl_abap_unit_assert=>assert_equals( act = versions( ) exp = 1 ).
+    cl_abap_unit_assert=>assert_equals( act = audits( ) exp = lv_audits + 1 ).
+  ENDMETHOD.
+
+  METHOD forcesave_keeps_shared_key.
+    " Ara kayıttan (durum 6) sonra güncel sürüm ilerler; ortak düzenleme anahtarı yine paylaşılır.
+    DATA lt_sess TYPE STANDARD TABLE OF zdh_oo_sess WITH EMPTY KEY.
+    DATA lt_ver TYPE STANDARD TABLE OF zdh_doc_ver WITH EMPTY KEY.
+    lt_sess = VALUE #( ( sess_id = '000000000000000000000000000000B2' doc_id = c_docx ver_no = 1
+                         doc_key = |{ c_docx }-1-f0f0f0f0f0| uname = 'MURAT' mode = 'T' status = 'O'
+                         expires_at = '20261209170000' ) ).
+    lt_ver = VALUE #( ( doc_id = c_docx ver_no = 2 repo_id = 'CS' storage_id = 'S1' ver_label = 'v1.1'
+                        file_name = 'sozlesme.docx' ) ).
+    go_env->insert_test_data( lt_sess ).
+    go_env->insert_test_data( lt_ver ).
+    UPDATE zdh_doc SET co_by = 'MURAT', cur_ver = 2 WHERE doc_id = @c_docx.
+    DATA(ls_open) = zcl_dh_oo=>open( iv_doc = c_docx iv_mode = 'T' iv_user = sy-uname iv_now = c_now ).
+    cl_abap_unit_assert=>assert_equals( act = ls_open-session-doc_key exp = |{ c_docx }-1-f0f0f0f0f0| ).
+    cl_abap_unit_assert=>assert_false( ls_open-check_out ).
+  ENDMETHOD.
+
+  METHOD view_session_not_editing.
+    " Yalnız görüntüleme oturumu düzenleme sayılmaz: 128'i tetiklemez, teslim alınmış belgeye anahtar vermez.
+    DATA lt_sess TYPE STANDARD TABLE OF zdh_oo_sess WITH EMPTY KEY.
+    lt_sess = VALUE #( ( sess_id = '000000000000000000000000000000B3' doc_id = c_docx ver_no = 1
+                         doc_key = |{ c_docx }-1-0a0a0a0a0a| uname = 'OTHER' mode = 'V' status = 'O'
+                         expires_at = '20261209170000' ) ).
+    go_env->insert_test_data( lt_sess ).
+    cl_abap_unit_assert=>assert_false( zcl_dh_version=>is_editing( iv_doc = c_docx iv_now = c_now ) ).
+    UPDATE zdh_doc SET co_by = 'OTHER' WHERE doc_id = @c_docx.
+    expect( iv_doc = c_docx iv_mode = 'T' iv_msgno = '098' ).
+  ENDMETHOD.
+
+  METHOD view_close_keeps_checkout.
+    " Görüntüleme oturumunun kapanması (durum 4) masaüstü teslim almasını bırakmaz; kendi anahtarıyla açılır.
+    DATA lt_sess TYPE STANDARD TABLE OF zdh_oo_sess WITH EMPTY KEY.
+    lt_sess = VALUE #( ( sess_id = '000000000000000000000000000000B4' doc_id = c_docx ver_no = 1
+                         doc_key = |{ c_docx }-1-0b0b0b0b0b| uname = 'MURAT' mode = 'T' status = 'O'
+                         expires_at = '20261209170000' ) ).
+    go_env->insert_test_data( lt_sess ).
+    DATA(ls_open) = zcl_dh_oo=>open( iv_doc = c_docx iv_mode = 'V' iv_user = sy-uname iv_now = c_now ).
+    cl_abap_unit_assert=>assert_differs( act = ls_open-session-doc_key exp = |{ c_docx }-1-0b0b0b0b0b| ).
+    zcl_dh_oo=>persist( ls_open ).
+    UPDATE zdh_doc SET co_by = @sy-uname WHERE doc_id = @c_docx.
+    cl_abap_unit_assert=>assert_equals( act = callback( iv_key = CONV #( ls_open-session-doc_key ) iv_status = 4 )
+                                        exp = `{"error":0}` ).
+    cl_abap_unit_assert=>assert_equals( act = holder( ) exp = sy-uname ).
+    cl_abap_unit_assert=>assert_equals( act = callback( iv_key = CONV #( ls_open-session-doc_key ) iv_status = 2 )
+                                        exp = `{"error":1}` ).
   ENDMETHOD.
 ENDCLASS.

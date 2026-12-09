@@ -41,13 +41,17 @@ CLASS ltcl_content DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLE
     METHODS register_view_non_kvkk_no_log FOR TESTING.
     METHODS denied_read_is_audited FOR TESTING.
     METHODS allowed_read_not_denied FOR TESTING.
+    METHODS interim_reader_gets_released FOR TESTING.
+    METHODS interim_only_reader_not_found FOR TESTING.
+    METHODS interim_editor_gets_interim FOR TESTING.
+    METHODS add_interim.
 ENDCLASS.
 
 CLASS ltcl_content IMPLEMENTATION.
   METHOD class_setup.
     go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #(
       ( 'ZDH_DOC' ) ( 'ZDH_DOC_VER' ) ( 'ZDH_DTYPE' ) ( 'ZDH_ACCESS_LOG' ) ( 'ZDH_REPO' ) ( 'T000' )
-      ( 'ZI_DH_DOCVISIBLE' ) ( 'ZDH_AUDIT' ) ) ).
+      ( 'ZI_DH_DOCVISIBLE' ) ( 'ZDH_AUDIT' ) ( 'ZI_DH_USERSCOPE' ) ( 'ZDH_DOC_GRANT' ) ) ).
   ENDMETHOD.
 
   METHOD class_teardown.
@@ -155,5 +159,38 @@ CLASS ltcl_content IMPLEMENTATION.
     zcl_dh_q_content=>read_content( iv_doc_id = c_plain_doc iv_ver_no = 1 ).
     SELECT COUNT(*) FROM zdh_audit WHERE obj_id = @c_plain_doc AND action = 'DENY' INTO @DATA(lv_cnt).
     cl_abap_unit_assert=>assert_equals( act = lv_cnt exp = 0 ).
+  ENDMETHOD.
+  METHOD add_interim.
+    " Nihai akıştaki belge: v1.0 yayımlı, v0.1 (sürüm 2) ara sürüm ve güncel.
+    DATA lt_ver TYPE STANDARD TABLE OF zdh_doc_ver WITH EMPTY KEY.
+    lt_ver = VALUE #( ( doc_id = c_plain_doc ver_no = 2 repo_id = 'CS' mime = 'application/pdf' file_name = 'inv-taslak.pdf'
+                        storage_id = 'S3' is_interim = abap_true ) ).
+    go_env->insert_test_data( lt_ver ).
+    UPDATE zdh_doc SET cur_ver = 2 WHERE doc_id = @c_plain_doc.
+    make_visible( c_plain_doc ).
+  ENDMETHOD.
+
+  METHOD interim_reader_gets_released.
+    " Okuyucu (CH yok) ara sürümü göremez: en son yayımlanmış sürüm verilir.
+    add_interim( ).
+    DATA(ls_content) = zcl_dh_q_content=>read_content( iv_doc_id = c_plain_doc iv_ver_no = 2 ).
+    cl_abap_unit_assert=>assert_true( ls_content-found ).
+    cl_abap_unit_assert=>assert_equals( act = ls_content-file_name exp = 'inv.pdf' ).
+  ENDMETHOD.
+
+  METHOD interim_only_reader_not_found.
+    UPDATE zdh_doc_ver SET is_interim = @abap_true WHERE doc_id = @c_pend_doc.
+    make_visible( c_pend_doc ).
+    cl_abap_unit_assert=>assert_false( zcl_dh_q_content=>read_content( iv_doc_id = c_pend_doc iv_ver_no = 1 )-found ).
+  ENDMETHOD.
+
+  METHOD interim_editor_gets_interim.
+    DATA lt_scope TYPE STANDARD TABLE OF zi_dh_userscope WITH EMPTY KEY.
+    add_interim( ).
+    SELECT SINGLE org_id, conf_level FROM zdh_doc WHERE doc_id = @c_plain_doc INTO @DATA(ls_doc).
+    lt_scope = VALUE #( ( uname = sy-uname orgid = ls_doc-org_id conflevel = '4' doctype = 'INVOICE' action = 'CH' ) ).
+    go_env->insert_test_data( lt_scope ).
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_q_content=>read_content( iv_doc_id = c_plain_doc iv_ver_no = 2 )-file_name
+                                        exp = 'inv-taslak.pdf' ).
   ENDMETHOD.
 ENDCLASS.

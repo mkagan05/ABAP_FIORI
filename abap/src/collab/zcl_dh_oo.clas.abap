@@ -201,12 +201,15 @@ CLASS zcl_dh_oo IMPLEMENTATION.
     ENDIF.
     DATA(lv_key) = secret( ).
 
-    " Ortak düzenleme: aynı sürümde açık oturum varsa anahtar paylaşılır; teslim alanın
-    " oturumu yoksa başkası düzenleyemez (098).
+    " Ortak düzenleme: belgede açık düzenleme oturumu (T/S) varsa anahtar paylaşılır; ara kayıt
+    " güncel sürümü ilerletse de anahtar aynı kalır. Görüntüleme (V) kendi anahtarıyla açılır ve
+    " anahtar vermez. Teslim alanın düzenleme oturumu yoksa başkası düzenleyemez (098).
     SELECT SINGLE doc_key FROM zdh_oo_sess
-      WHERE doc_id = @iv_doc AND ver_no = @ls_doc-cur_ver AND status = 'O' AND mode <> 'C'
-        AND expires_at > @iv_now
+      WHERE doc_id = @iv_doc AND status = 'O' AND ( mode = 'T' OR mode = 'S' ) AND expires_at > @iv_now
       INTO @DATA(lv_doc_key).
+    IF lv_edit = abap_false.
+      CLEAR lv_doc_key.
+    ENDIF.
     IF lv_edit = abap_true.
       IF ls_doc-co_by IS INITIAL.
         rs-check_out = abap_true.
@@ -330,13 +333,31 @@ CLASS zcl_dh_oo IMPLEMENTATION.
       RETURN.
     ENDIF.
     DATA(ls_first) = lt_sess[ 1 ].
-    DATA(lt_users) = ls_cb-users.
-    LOOP AT lt_sess INTO DATA(ls_s).
+    " Yalnız düzenleme oturumları (T/S) kaydeder ve teslim almayı bırakır; görüntüleme anahtarı bırakmaz.
+    DATA lt_users TYPE string_table.
+    DATA(lv_live) = abap_false.
+    LOOP AT lt_sess INTO DATA(ls_s) WHERE mode <> 'V'.
       INSERT CONV string( ls_s-uname ) INTO TABLE lt_users.
+      IF ls_s-status = 'O' AND ls_s-expires_at > iv_now.
+        lv_live = abap_true.
+      ENDIF.
     ENDLOOP.
+    IF lt_users IS NOT INITIAL.
+      APPEND LINES OF ls_cb-users TO lt_users.
+    ENDIF.
 
     CASE ls_cb-status.
       WHEN 2 OR 6.
+        IF lv_live = abap_false.
+          " Yineleme: kaydedilmiş (S) oturumun durum 2'si yeniden yazılmaz. Süresi geçmiş, kapanmış
+          " ya da yalnız görüntüleme anahtarı kaydedemez.
+          IF ls_cb-status = 2 AND line_exists( lt_sess[ status = 'S' ] ).
+            rv = `{"error":0}`.
+          ELSE.
+            rv = reject( iv_doc = ls_first-doc_id iv_detail = |session { ls_cb-key }| ).
+          ENDIF.
+          RETURN.
+        ENDIF.
         " SSRF: dosya yalnız yapılandırılmış Document Server'dan indirilir.
         IF origin( ls_cb-url ) IS INITIAL OR origin( ls_cb-url ) <> origin( config_url( gc_cfg-url ) ).
           rv = reject( iv_doc = ls_first-doc_id iv_detail = |url { ls_cb-url }| ).
@@ -404,7 +425,8 @@ CLASS zcl_dh_oo IMPLEMENTATION.
 
   METHOD force_save.
     SELECT SINGLE doc_key FROM zdh_oo_sess
-      WHERE doc_id = @iv_doc AND status = 'O' AND mode <> 'C' AND expires_at > @iv_now INTO @DATA(lv_doc_key).
+      WHERE doc_id = @iv_doc AND status = 'O' AND ( mode = 'T' OR mode = 'S' ) AND expires_at > @iv_now
+      INTO @DATA(lv_doc_key).
     IF sy-subrc <> 0.
       RAISE EXCEPTION zcx_dh=>create( iv_msgno = '133' iv_v1 = `session` ).
     ENDIF.
