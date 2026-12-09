@@ -8,7 +8,8 @@ sap.ui.define([
 	"./pages/Tasks",
 	"./pages/Flows",
 	"./pages/Designer",
-	"./pages/Shares"
+	"./pages/Shares",
+	"./pages/Review"
 ], function (Opa5, opaTest) {
 	"use strict";
 
@@ -234,6 +235,38 @@ sap.ui.define([
 		When.onTheShell.iSearchGlobally("Fatura");
 		Then.onTheShell.iSeeHash(/#DocHub-manage&\/docs/);
 		Then.onTheShell.iSeeBasicSearch("Fatura");
+	});
+
+	opaTest("menüden belge inceleme: inceleme bekleyen görevlerim", function (Given, When, Then) {
+		When.onTheShell.iSelectMenu("review");
+		Then.onTheShell.iSeeHash(/#DocHub-manage&\/review/);
+		Then.onTheReview.iSeeReviewTasks(1);
+	});
+
+	opaTest("inceleme: WF02 adımları, 6 değişiklik; Kabul et → Kabul edildi, sayaç 5", function (Given, When, Then) {
+		When.onTheReview.iPressReviewTask(0);
+		Then.onTheShell.iSeeHash(/#DocHub-manage&\/review\?d=00000000-0000-0000-0000-0000000000d5&t=/);
+		Then.onTheReview.iSeeSteps(["Hukuk incelemesi", "Karşı taraf görüşü", "Açık değişiklik var mı?", "Hukuk müdürü + finans onayı",
+			"E-imza", "Nihai sürüm"], "Hukuk incelemesi");
+		Then.onTheReview.iSeeChanges(6);
+		Then.onTheReview.iSeePending("Pending changes: 6");
+		When.onTheReview.iAcceptChange(0);
+		Then.onTheReview.iSeeChangeState(0, "Accepted");
+		Then.onTheReview.iSeePending("Pending changes: 5");
+	});
+
+	opaTest("karşılaştır v0.3 ↔ v0.4: eklenen metin görünür", function (Given, When, Then) {
+		When.onTheReview.iCompare(3, 4);
+		Then.onTheReview.iSeeDiffInsert("45 (kırk beş)");
+		When.onTheReview.iPress("rvDiffClose");
+	});
+
+	opaTest("turu tamamla açık değişiklikle yeni tura döner; tümünü kabul et", function (Given, When, Then) {
+		When.onTheReview.iPress("rvComplete");
+		Then.onTheDashboard.iSeeToast("Open changes remain: the workflow returns to a new review round");
+		When.onTheReview.iPress("rvAcceptAll");
+		Then.onTheDashboard.iSeeToast("All changes accepted");
+		Then.onTheReview.iSeePending("Pending changes: 0");
 		Then.iTeardownMyApp();
 	});
 });

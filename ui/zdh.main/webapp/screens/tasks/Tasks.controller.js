@@ -175,7 +175,8 @@ sap.ui.define([
 		},
 
 		onOpenReview: function () {
-			this.getOwnerComponent().navToItem("review");
+			var o = this.getView().getModel("tk").getProperty("/sel");
+			this.getOwnerComponent().getRouter().navTo("review", { "?query": { d: o.DocId, t: o.TaskId } });
 		},
 
 		/** Kullanıcı listesi (vekâlet ve devretme seçimi) bir kez okunur. */

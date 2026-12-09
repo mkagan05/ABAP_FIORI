@@ -37,7 +37,7 @@ sap.ui.define([], function () {
 		] },
 		{ key: "workflow", textKey: "grpWorkflow", icon: "sap-icon://process", items: [
 			{ key: "designer", textKey: "navDesigner", icon: "sap-icon://org-chart", admin: true, route: "designer" },
-			{ key: "review", textKey: "navReview", icon: "sap-icon://inspection" },
+			{ key: "review", textKey: "navReview", icon: "sap-icon://inspection", route: "review" },
 			{ key: "flows", textKey: "navFlows", icon: "sap-icon://line-charts", admin: true, route: "flows" }
 		] },
 		{ key: "auth", textKey: "grpAuth", icon: "sap-icon://locked", admin: true, items: [

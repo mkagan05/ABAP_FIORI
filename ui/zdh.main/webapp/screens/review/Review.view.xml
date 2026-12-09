@@ -1,0 +1,153 @@
+<mvc:View controllerName="zdh.main.screens.review.Review" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:f="sap.f"
+	xmlns:grid="sap.ui.layout.cssgrid" xmlns:core="sap.ui.core" displayBlock="true" height="100%">
+	<Page id="rvPage" showHeader="false" class="zdhScreen">
+		<VBox id="rvBox" class="zdhScreenBody" busy="{rv>/busy}" busyIndicatorDelay="0">
+			<HBox id="rvHead" justifyContent="SpaceBetween" alignItems="Start" wrap="Wrap" class="zdhScreenHead">
+				<VBox id="rvHeadText" class="zdhScreenHeadText">
+					<HBox id="rvTitleRow" alignItems="Center" wrap="Wrap">
+						<Title id="rvTitle" text="{= ${rv>/title} || ${i18n>navReview} }" level="H2" titleStyle="H3"/>
+						<ObjectStatus id="rvFlowChip" text="{rv>/flowChip}" state="Information" inverted="true" class="sapUiSmallMarginBegin"
+							visible="{= !!${rv>/flowChip} }"/>
+						<ObjectStatus id="rvPendingChip" text="{rv>/pendingText}" state="{= ${rv>/pending} > 0 ? 'Warning' : 'Success' }"
+							inverted="true" class="sapUiSmallMarginBegin" visible="{= ${rv>/mode} === 'doc' }"/>
+					</HBox>
+					<Text id="rvLead" text="{i18n>lead_review}" class="zdhLead"/>
+				</VBox>
+				<HBox id="rvHeadActions" wrap="Wrap" visible="{= ${rv>/mode} === 'doc' }">
+					<Button id="rvOpenDoc" text="{i18n>rvOpenDoc}" icon="sap-icon://document" press=".onOpenDocument" class="sapUiTinyMarginEnd"/>
+					<Button id="rvSaveInterim" text="{i18n>rvSaveInterim}" icon="sap-icon://save" press=".onSaveInterim"
+						enabled="{rv>/editing}" class="sapUiTinyMarginEnd"/>
+					<Button id="rvAcceptAll" text="{i18n>rvAcceptAll}" icon="sap-icon://accept" press=".onAcceptAll"
+						enabled="{= ${rv>/pending} > 0 &amp;&amp; ${rv>/canAct} }" class="sapUiTinyMarginEnd"/>
+					<Button id="rvComplete" text="{i18n>rvComplete}" type="Emphasized" icon="sap-icon://complete" press=".onComplete"
+						enabled="{= !${rv>/noTask} }"/>
+				</HBox>
+			</HBox>
+
+			<!-- Liste kipi: inceleme bekleyen görevlerim -->
+			<f:Card id="rvTaskCard" visible="{= ${rv>/mode} === 'list' }">
+				<f:content>
+					<List id="rvTaskList" items="{rv>/tasks}" noDataText="{i18n>rvNoTasks}" headerText="{i18n>rvMyTasks}" width="100%">
+						<StandardListItem id="rvTaskItem" title="{rv>title}" description="{rv>flow} · {rv>step}" info="{rv>due}"
+							icon="sap-icon://inspection" type="Navigation" press=".onTaskPress"/>
+					</List>
+				</f:content>
+			</f:Card>
+
+			<!-- Belge kipi -->
+			<VBox id="rvDoc" visible="{= ${rv>/mode} === 'doc' }">
+				<MessageStrip id="rvNoTaskStrip" text="{i18n>rvNoTask}" type="Information" showIcon="true" visible="{rv>/noTask}"
+					class="sapUiSmallMarginBottom"/>
+				<f:Card id="rvStepsCard" class="sapUiSmallMarginBottom" visible="{= ${rv>/steps}.length > 0 }">
+					<f:content>
+						<FlexBox id="rvSteps" items="{rv>/steps}" wrap="Wrap" alignItems="Center" class="zdhRvSteps">
+							<HBox id="rvStep" alignItems="Center" class="zdhRvStep">
+								<customData>
+									<core:CustomData key="label" value="{rv>label}"/>
+									<core:CustomData key="state" value="{rv>state}" writeToDom="true"/>
+								</customData>
+								<Text id="rvStepNo" text="{rv>no}" class="zdhRvStepNo"/>
+								<Text id="rvStepLabel" text="{rv>label}" class="zdhRvStepLabel"/>
+							</HBox>
+						</FlexBox>
+					</f:content>
+				</f:Card>
+
+				<grid:CSSGrid id="rvGrid" gridTemplateColumns="1fr minmax(18rem, 24rem)" gridGap="1rem" class="zdhGridRow zdhGridStack zdhAlignStart">
+					<f:Card id="rvTextCard">
+						<f:content>
+							<VBox id="rvTextBox" class="sapUiSmallMargin">
+								<OverflowToolbar id="rvTextBar" design="Transparent">
+									<Title id="rvTextTitle" text="{i18n>rvText}" level="H3"/>
+									<ToolbarSpacer id="rvTextSpacer"/>
+									<CheckBox id="rvShow" text="{i18n>rvShowChanges}" selected="{rv>/show}" select=".onShowChanges"/>
+									<Button id="rvOpenWord" text="{i18n>rvOpenWord}" icon="sap-icon://doc-attachment" press=".onOpenWord"
+										enabled="{rv>/canAct}"/>
+									<Button id="rvEditOnline" text="{i18n>rvEditOnline}" icon="sap-icon://edit" press=".onEditOnline"
+										enabled="{rv>/canAct}"/>
+								</OverflowToolbar>
+								<VBox id="rvParas" items="{rv>/paras}" class="zdhRvDoc">
+									<VBox id="rvPara" class="sapUiSmallMarginTop">
+										<Title id="rvParaTitle" text="{rv>title}" level="H4" visible="{= !!${rv>title} }"/>
+										<FormattedText id="rvParaText" htmlText="{rv>html}"/>
+									</VBox>
+								</VBox>
+							</VBox>
+						</f:content>
+					</f:Card>
+
+					<VBox id="rvSide">
+						<f:Card id="rvChangesCard" class="sapUiSmallMarginBottom">
+							<f:content>
+								<List id="rvChangeList" items="{rv>/changes}" headerText="{i18n>rvChanges}" noDataText="{i18n>rvNoChanges}"
+									width="100%">
+									<CustomListItem id="rvChange">
+										<VBox id="rvChangeBox" class="sapUiSmallMargin">
+											<HBox id="rvChangeHead" justifyContent="SpaceBetween" alignItems="Center">
+												<ObjectStatus id="rvChangeKind" text="{rv>kindText}"
+													state="{= ${rv>kind} === 'ins' ? 'Success' : 'Error' }"/>
+												<Text id="rvChangeMeta" text="{rv>meta}" class="zdhLead"/>
+											</HBox>
+											<Text id="rvChangeAuthor" text="{rv>author}" class="zdhRvAuthor"/>
+											<Text id="rvChangeText" text="{rv>text}" wrapping="true"/>
+											<HBox id="rvChangeActs" visible="{rv>pending}" class="sapUiTinyMarginTop">
+												<Button id="rvAccept" text="{i18n>rvAccept}" type="Accept" press=".onAccept" enabled="{rv>/canAct}"
+													class="sapUiTinyMarginEnd"/>
+												<Button id="rvReject" text="{i18n>rvReject}" type="Reject" press=".onReject" enabled="{rv>/canAct}"/>
+											</HBox>
+											<ObjectStatus id="rvChangeState" text="{rv>stateText}" state="{rv>state}" visible="{= !${rv>pending} }"/>
+										</VBox>
+									</CustomListItem>
+								</List>
+							</f:content>
+						</f:Card>
+
+						<f:Card id="rvVersionsCard" class="sapUiSmallMarginBottom">
+							<f:content>
+								<VBox id="rvVersionsBox" class="sapUiSmallMargin">
+									<Title id="rvVersionsTitle" text="{i18n>rvVersions}" level="H3"/>
+									<List id="rvVersionList" items="{rv>/versions}" width="100%">
+										<ObjectListItem id="rvVersion" title="{rv>label}" number="{rv>at}">
+											<firstStatus>
+												<ObjectStatus id="rvVersionState" text="{rv>stateText}" state="{rv>state}"/>
+											</firstStatus>
+											<attributes>
+												<ObjectAttribute id="rvVersionAuthor" text="{rv>author}"/>
+												<ObjectAttribute id="rvVersionNote" text="{rv>note}"/>
+											</attributes>
+										</ObjectListItem>
+									</List>
+									<HBox id="rvCmpRow" alignItems="Center" wrap="Wrap" class="sapUiTinyMarginTop">
+										<Select id="rvCmpA" items="{rv>/cmpVersions}" selectedKey="{rv>/cmpA}" width="7rem">
+											<core:Item id="rvCmpAItem" key="{rv>key}" text="{rv>text}"/>
+										</Select>
+										<Text id="rvCmpArrow" text="↔" class="sapUiTinyMarginBeginEnd"/>
+										<Select id="rvCmpB" items="{rv>/cmpVersions}" selectedKey="{rv>/cmpB}" width="7rem">
+											<core:Item id="rvCmpBItem" key="{rv>key}" text="{rv>text}"/>
+										</Select>
+										<Button id="rvCompare" text="{i18n>rvCompare}" press=".onCompare" class="sapUiTinyMarginBegin"/>
+									</HBox>
+								</VBox>
+							</f:content>
+						</f:Card>
+
+						<f:Card id="rvRulesCard">
+							<f:content>
+								<VBox id="rvRulesBox" class="sapUiSmallMargin">
+									<Title id="rvRulesTitle" text="{i18n>rvRules}" level="H3"/>
+									<Text id="rvRulesHint" text="{i18n>rvRulesHint}" class="zdhLead"/>
+									<VBox id="rvRules" items="{rv>/rules}">
+										<HBox id="rvRule" alignItems="Start" class="sapUiTinyMarginTop">
+											<core:Icon id="rvRuleIcon" src="sap-icon://locked" class="sapUiTinyMarginEnd"/>
+											<Text id="rvRuleText" text="{rv>text}"/>
+										</HBox>
+									</VBox>
+								</VBox>
+							</f:content>
+						</f:Card>
+					</VBox>
+				</grid:CSSGrid>
+			</VBox>
+		</VBox>
+	</Page>
+</mvc:View>

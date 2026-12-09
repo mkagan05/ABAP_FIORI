@@ -23,6 +23,7 @@ sap.ui.define(function () {
 			"unit/FlowGraph": { title: "Akış grafiği" },
 			"unit/DashModel": { title: "Gösterge paneli modeli" },
 			"unit/ReportModel": { title: "Rapor modeli" },
+			"unit/ReviewModel": { title: "Belge inceleme modeli" },
 			"integration/opaTests": { title: "DocHub kabuğu OPA", timeout: 400 }
 		}
 	};

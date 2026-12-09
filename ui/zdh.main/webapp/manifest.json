@@ -221,6 +221,11 @@
 					"target": "tasks"
 				},
 				{
+					"name": "review",
+					"pattern": "review:?query:",
+					"target": "review"
+				},
+				{
 					"name": "flows",
 					"pattern": "flows",
 					"target": "flows"
@@ -331,6 +336,12 @@
 					"viewType": "XML",
 					"name": "zdh.main.screens.tasks.Tasks",
 					"id": "tasks"
+				},
+				"review": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.review.Review",
+					"id": "review"
 				},
 				"flows": {
 					"type": "View",
