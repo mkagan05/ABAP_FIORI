@@ -40,6 +40,13 @@
 				"settings": {
 					"odataVersion": "4.0"
 				}
+			},
+			"collabService": {
+				"uri": "/sap/opu/odata4/sap/zui_dh_collab_o4/srvd/sap/zui_dh_collab/0001/",
+				"type": "OData",
+				"settings": {
+					"odataVersion": "4.0"
+				}
 			}
 		},
 		"crossNavigation": {
@@ -137,6 +144,15 @@
 			},
 			"wf": {
 				"dataSource": "wfService",
+				"preload": false,
+				"settings": {
+					"synchronizationMode": "None",
+					"operationMode": "Server",
+					"autoExpandSelect": true
+				}
+			},
+			"collab": {
+				"dataSource": "collabService",
 				"preload": false,
 				"settings": {
 					"synchronizationMode": "None",

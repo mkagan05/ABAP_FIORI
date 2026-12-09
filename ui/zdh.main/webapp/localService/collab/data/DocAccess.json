@@ -1,0 +1,62 @@
+[
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d1",
+  "Uname": "ARAKHIMOVA",
+  "SourceKind": "R",
+  "RoleId": "00000000-0000-0000-0000-0000000000c4",
+  "UserName": "Aziza Rakhimova",
+  "Actions": "RD,UP,CH",
+  "AllActions": false,
+  "RoleName": "Belge sorumlusu",
+  "Scope": "U",
+  "ValidTo": null
+ },
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d1",
+  "Uname": "MAYDIN",
+  "SourceKind": "R",
+  "RoleId": "00000000-0000-0000-0000-0000000000c3",
+  "UserName": "Murat Aydın",
+  "Actions": "RD,SH",
+  "AllActions": false,
+  "RoleName": "Birim yöneticisi",
+  "Scope": "U",
+  "ValidTo": null
+ },
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d1",
+  "Uname": "SIVANOV",
+  "SourceKind": "R",
+  "RoleId": "00000000-0000-0000-0000-0000000000c5",
+  "UserName": "Sergey Ivanov",
+  "Actions": "RD",
+  "AllActions": false,
+  "RoleName": "Finans onaycısı",
+  "Scope": "A",
+  "ValidTo": null
+ },
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d1",
+  "Uname": "OSMIRNOVA",
+  "SourceKind": "R",
+  "RoleId": "00000000-0000-0000-0000-0000000000c7",
+  "UserName": "Olga Smirnova",
+  "Actions": "RD",
+  "AllActions": false,
+  "RoleName": "Denetçi",
+  "Scope": "A",
+  "ValidTo": null
+ },
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d1",
+  "Uname": "DKARIMOV",
+  "SourceKind": "A",
+  "RoleId": "00000000-0000-0000-0000-000000000000",
+  "UserName": "Dilshod Karimov",
+  "Actions": "RD,UP,CH,DL,SH",
+  "AllActions": true,
+  "RoleName": "",
+  "Scope": "",
+  "ValidTo": null
+ }
+]

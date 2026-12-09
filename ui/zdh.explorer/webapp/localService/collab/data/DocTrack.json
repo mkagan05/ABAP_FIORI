@@ -1,0 +1,112 @@
+[
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d1",
+  "EventNo": 1,
+  "At": "2026-11-28T04:14:00.0000000Z",
+  "Kind": "UPLOAD",
+  "Uname": "ARAKHIMOVA",
+  "UserName": "Aziza Rakhimova",
+  "Detail": "v1 · Fiori",
+  "OpenCount": 0
+ },
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d1",
+  "EventNo": 2,
+  "At": "2026-11-28T04:20:00.0000000Z",
+  "Kind": "OPEN",
+  "Uname": "ARAKHIMOVA",
+  "UserName": "Aziza Rakhimova",
+  "Detail": "",
+  "OpenCount": 1
+ },
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d1",
+  "EventNo": 3,
+  "At": "2026-11-28T06:02:00.0000000Z",
+  "Kind": "INDEX",
+  "Uname": "ARAKHIMOVA",
+  "UserName": "Aziza Rakhimova",
+  "Detail": "Masraf yeri",
+  "OpenCount": 0
+ },
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d1",
+  "EventNo": 4,
+  "At": "2026-11-28T06:03:00.0000000Z",
+  "Kind": "FLOW",
+  "Uname": "ARAKHIMOVA",
+  "UserName": "Aziza Rakhimova",
+  "Detail": "Gelen fatura onayı · v3",
+  "OpenCount": 0
+ },
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d1",
+  "EventNo": 5,
+  "At": "2026-11-28T10:47:00.0000000Z",
+  "Kind": "DECIDE",
+  "Uname": "MAYDIN",
+  "UserName": "Murat Aydın",
+  "Detail": "A · Birim müdürü onayı",
+  "OpenCount": 0
+ },
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d1",
+  "EventNo": 6,
+  "At": "2026-11-30T08:10:00.0000000Z",
+  "Kind": "VERSION",
+  "Uname": "ARAKHIMOVA",
+  "UserName": "Aziza Rakhimova",
+  "Detail": "v2",
+  "OpenCount": 0
+ },
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d1",
+  "EventNo": 7,
+  "At": "2026-12-02T05:30:00.0000000Z",
+  "Kind": "MAIL",
+  "Uname": "ARAKHIMOVA",
+  "UserName": "Aziza Rakhimova",
+  "Detail": "legal@navoimetall.uz",
+  "OpenCount": 0
+ },
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d1",
+  "EventNo": 8,
+  "At": "2026-12-02T06:04:00.0000000Z",
+  "Kind": "COMMENT",
+  "Uname": "ARAKHIMOVA",
+  "UserName": "Aziza Rakhimova",
+  "Detail": "",
+  "OpenCount": 0
+ },
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d1",
+  "EventNo": 9,
+  "At": "2026-12-02T07:11:00.0000000Z",
+  "Kind": "OPEN",
+  "Uname": "",
+  "UserName": "",
+  "Detail": "legal@navoimetall.uz",
+  "OpenCount": 2
+ },
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d1",
+  "EventNo": 10,
+  "At": "2026-12-02T09:31:00.0000000Z",
+  "Kind": "COMMENT",
+  "Uname": "MAYDIN",
+  "UserName": "Murat Aydın",
+  "Detail": "",
+  "OpenCount": 0
+ },
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d1",
+  "EventNo": 11,
+  "At": "2026-12-03T03:12:00.0000000Z",
+  "Kind": "COMMENT",
+  "Uname": "SIVANOV",
+  "UserName": "Sergey Ivanov",
+  "Detail": "",
+  "OpenCount": 0
+ }
+]

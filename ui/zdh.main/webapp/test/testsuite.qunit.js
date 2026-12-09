@@ -16,6 +16,7 @@ sap.ui.define(function () {
 			"unit/LanguagePref": { title: "Dil tercihi" },
 			"unit/RptMock": { title: "Rapor servisi" },
 			"unit/WfMock": { title: "Akış servisi" },
+			"unit/CollabMock": { title: "İşbirliği servisi" },
 			"unit/TaskModel": { title: "Görev modeli" },
 			"unit/FlowsModel": { title: "Akış izleme modeli" },
 			"unit/FlowGraph": { title: "Akış grafiği" },
