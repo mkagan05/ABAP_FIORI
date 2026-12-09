@@ -303,3 +303,36 @@ Plan: `docs/superpowers/plans/2026-12-09-m3-paylasim.md`. Uygulama sırasında v
 - **Çöpteki belge:** Belge çöpteyse ya da gizliliği dış sınırın üstüne çıktıysa bağlantı kapanır (`UNAVAIL`, 410). (`trashed_or_raised_unavailable`)
 - **Parola tahmini:** 15 dakikada 10 yanlış paroladan sonra parola denenmez, PBKDF2 çalışmaz (429). (`password_guesses_throttled`, `password_throttle_window`)
 - Ruling: Filigran/“yalnız görüntüle” dosyayı korumuyor — M3'te sunucu tarafı PDF filigranı yok; paylaşım penceresi filigran seçiliyken bunu açıkça söyler, `kurulum.md` 12.5 uyarır — yanlışsa: alıcı görüntülenen PDF'i kaydedebilir (M4 PDF yazıcısı gelene dek).
+
+## M4: İşaretleme, tarayıcıda Office düzenleme, belge inceleme
+
+Plan: `docs/superpowers/plans/2026-12-09-m4-isaretleme-office.md`. Uygulama sırasında verilen kararlar (biçim: karar — neden — yanlışsa maliyeti):
+
+### Arka uç
+
+- Ruling: OnlyOffice JWT anahtarı `ZDH_SECRET`'te SSF zarfıyla (uygulama `ZDHOO`) durur; yalnız `ZDH_OO_SECRET` raporuyla girilir (gizli alan, `ZDH_APP` 02, en az 32 karakter, denetime yalnız anahtar adı). Tablonun yetki grubu `ZDHS` kurulumda SE54'te verilir (abapGit taşımaz) — yanlışsa: SE16 şifreli veriyi gösterir.
+- Ruling: İşareti yalnız sahibi değiştirir; sahibi ya da yönetici siler (131). Ekranın “benim mi” bilgisi CDS'te `IsMine` (`$session.user`) — istemcide kullanıcı kimliği yok.
+- Ruling: Sürüm etiketleri son kilitli ana sürümden sayılır (nihai akışa giren v1.0 belge v0.1…v0.n ara sürümleri yazar, nihai adım v1.0'ı yazar; prototip birebir). Etiket tek yerde (`save_modified` → `zcl_dh_version=>next_label`) verilir.
+- Ruling: Nihai kilit (`FINAL_LOCK`) güncellemeyi, dizin/klasör/nesneyi, teslim almayı ve yeni sürümü 129 ile kapatır; çöpe taşıma `DL` yetkisine bağlı kalır — spec içeriği kilitler, yaşam döngüsünü değil.
+- Ruling: DOCX değişiklik izleme `word/document.xml` üzerinde `w:` önekli düzenli ifadelerle işlenir (iXML DOM yerine); paragraf işareti düzeltmeleri listelenmez, tümünü kabulde kaldırılır — yanlışsa: başka önek kullanan üreticide değişiklik görünmez.
+- Ruling: `decideChanges`, `editOnline`, `forceSave`, `logMarkedPdf` mevcut Belge BO'sunun eylemleri; çalışma durumu `ZC_DH_DocWork` salt okunur özel varlık — ikinci bir yönetilen BO ve kilit gerekmez.
+- Ruling: Karar sürümü notu Türkçe yazılır (“<n> değişiklik kabul edildi · <not>”) — yanlışsa: diğer dillerde not Türkçe görünür.
+- Ruling: Yeni ileti 136 (“OnlyOffice imzası geçersiz: &1”) — planın 125–135 aralığında reddedilen JWT için ileti yoktu.
+- Ruling: `editOnline` önce yetkiyi, sonra kilidi (129), sonra dosya türünü (125), OnlyOffice adresini (126) ve anahtarı (127) denetler — yetkisiz kullanıcı kurulum hakkında bir şey öğrenmez.
+- Ruling: Oturum satırı eylemin içinden ikinci DB bağlantısıyla (`R/3*ZDH_OO`) yazılır — Document Server dosyayı LUW kaydedilmeden ister; geri çağırma yazımları ICF hizmet kullanıcısıyla doğrudan tablolara (`zcl_dh_version=>write`) gider, sürümü yükleyen imzalı `users` listesindeki ilk düzenleyicidir.
+- Ruling: `forceSave` Document Server komut servisini eylemin etkileşim evresinden HTTP ile çağırır — yanlışsa: strict(2) bunu örtük commit sayarsa “Ara sürüm kaydet” arka plana taşınmalı (kurulumda denetleyin).
+- Ruling: Koşullu dönüş kenarı (WF02 “Evet: yeni tur”) normal yolda değerlendirilir ve yeni tur açar (round+1); koşulsuz dönüş kenarları yalnız B'de izlenir.
+- Ruling: Nihai adım isteği `MODIFY` ile yazar (yeni turdan sonraki ikinci nihai adım öncekinin yerini alır; geçmiş akış günlüğünde). İş açık değişiklikleri yeniden sayar (132 → X); açık düzenleyici isteği sonraki çalışmaya bırakır; hata alan istek X olur ve kendiliğinden yeniden denenmez (kurulum 13.9).
+- Ruling: PDF, görsel ve Office dışı dosyalar nihai sürüme olduğu gibi kopyalanır (denetim `FINAL_NOCONV`). PDF/A için `pdf.pdfa=true` gönderilir; Document Server sürümü yok sayarsa çıktı sıradan PDF'tir — kurulumda 13.11 ile denetleyin.
+- Ruling: İşaretli PDF indirmesi erişim günlüğüne `MPDF` yazar ve etkinlik raporlarında indirme sayılır.
+- Ruling: ABAP Unit geliştirme ortamında çalışmadı; testler abaplint ve elle izlemeyle doğrulandı — sistemde 13.1'de çalıştırılmalı.
+
+### Arayüz (zdh.lib, zdh.explorer, zdh.main)
+
+- Ruling: İşaretli PDF tarayıcıda `pdf-lib` (MIT) ile üretilir; vurgu dikdörtgen, kalem SVG yolu, not ve damga 3× çözünürlükte PNG olarak gömülür. Döndürülmüş PDF sayfaları dikkate alınmaz (ertelenen küçük konu).
+- Ruling: Başlık eylemlerinin görünürlüğü manifestte tanımlı “work” modelinden gelir (DocWork: dosya türü, düzenleme yetkisi, nihai kilit).
+- Ruling: “Karşılaştır” Sürümler tablosunda tek seçimli tablo eylemi (FE v4 1.108'de satır içi özel düğme özel sütun parçası ister); adres `review?d=…&cmp=<VerNo>`, inceleme ekranı seçilen sürümü bir öncekiyle karşılaştırır.
+- Ruling: İnceleme ekranında kararlaştırılan değişiklikler yerel olarak “Kabul edildi / Reddedildi” görünür; sunucu kararlaştırılanları yeni ara sürüme taşımaz, yeniden yüklemede yalnız açıklar listelenir (kararlar sürüm notunda).
+- Ruling: “Tümünü kabul et” `Ids` boş gönderir (güncel sürümdeki tüm açık değişiklikler) — tek karardan sonra açık değişiklikler yeni ara sürüme geçer, eski kimlikler 133 verirdi.
+- Ruling: “Turu tamamla” inceleme görevini onaylar; akış koşullu kenarla açık değişiklik varsa yeni tura döner. Açık düzenleyici kapatılır ve kayıt 30 sn beklenir (sonra 128).
+- Ruling: OnlyOffice testlerde sahte `DocsAPI` (`test/fakeOnlyOffice/api.js`) ile çalışır; gerçek düzenleyici yalnız sistemde denenebilir.

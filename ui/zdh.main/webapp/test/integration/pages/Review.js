@@ -18,6 +18,11 @@ sap.ui.define([
 				iPress: function (sId) {
 					return this.waitFor({ id: new RegExp(sId + "$"), actions: new Press(), errorMessage: "Düğme yok: " + sId });
 				},
+				iOpenHash: function (sHash) {
+					return this.waitFor({
+						success: function () { Opa5.getWindow().location.hash = "#" + sHash; }
+					});
+				},
 				iPressReviewTask: function (iIndex) {
 					return this.waitFor({
 						id: /rvTaskList$/,

@@ -267,6 +267,12 @@ sap.ui.define([
 		When.onTheReview.iPress("rvAcceptAll");
 		Then.onTheDashboard.iSeeToast("All changes accepted");
 		Then.onTheReview.iSeePending("Pending changes: 0");
+	});
+
+	opaTest("belge sayfasından Karşılaştır: cmp=4 önceki sürümle karşılaştırmayı açar", function (Given, When, Then) {
+		When.onTheReview.iOpenHash("DocHub-manage&/review?d=00000000-0000-0000-0000-0000000000d5&cmp=4");
+		Then.onTheReview.iSeeDiffInsert("45 (kırk beş)");
+		When.onTheReview.iPress("rvDiffClose");
 		Then.iTeardownMyApp();
 	});
 });
