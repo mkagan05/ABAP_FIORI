@@ -87,4 +87,15 @@ sap.ui.define(["zdh/main/model/Menu"], function (Menu) {
 		]);
 		assert.strictEqual(aFlat[0].icon, "", "başlıkta simge yok");
 	});
+
+	QUnit.test("Menu badge from count", function (assert) {
+		var aFlat = Menu.flatten(Menu.build(false));
+		var aBadged = Menu.withBadges(aFlat, { tasks: 7 });
+		assert.strictEqual(aBadged.filter(function (o) { return o.key === "tasks"; })[0].badge, "7");
+		assert.strictEqual(aBadged.filter(function (o) { return o.key === "dash"; })[0].badge, "", "sayısız öğe boş");
+		assert.strictEqual(aFlat[2].badge, undefined, "girdi değişmez");
+		assert.strictEqual(Menu.badgeText(0), "", "sıfır gösterilmez");
+		assert.strictEqual(Menu.badgeText(120), "99+");
+		assert.strictEqual(Menu.badgeText(undefined), "");
+	});
 });

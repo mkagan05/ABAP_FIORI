@@ -25,6 +25,7 @@ sap.ui.define([
 		Then.onTheShell.iSeeMenuGroups(["grp:general", "grp:content", "grp:quality", "grp:config", "grp:workflow",
 			"grp:auth", "grp:system"]);
 		Then.onTheShell.iSeeMenuSelected("dash");
+		Then.onTheShell.iSeeTaskBadge("7");
 		Then.onTheDashboard.iSeeDashboard();
 		Then.onTheDashboard.iSeeKpiTilesWithValues(4);
 		Then.onTheDashboard.iSeeCharts(3);
@@ -104,6 +105,7 @@ sap.ui.define([
 		When.onTheTasks.iRememberTaskCount().and.iPress("taskApprove");
 		Then.onTheDashboard.iSeeToast("Decision saved: Approved");
 		Then.onTheTasks.iSeeOneTaskLess();
+		Then.onTheShell.iSeeTaskBadge("6");
 	});
 
 	opaTest("vekâlet kaydedilir", function (Given, When, Then) {

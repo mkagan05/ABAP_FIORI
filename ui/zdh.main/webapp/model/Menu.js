@@ -124,6 +124,28 @@ sap.ui.define([], function () {
 			return aFlat;
 		},
 
+		/**
+		 * Rozet metni: 0 ya da boş → "", 99'dan büyük → "99+".
+		 * @param {number} iCount sayı
+		 * @returns {string} metin
+		 */
+		badgeText: function (iCount) {
+			var i = Number(iCount) || 0;
+			return i <= 0 ? "" : i > 99 ? "99+" : String(i);
+		},
+
+		/**
+		 * Düz listeye rozetler (kopya): mCounts = { öğe anahtarı: sayı }.
+		 * @param {object[]} aFlat flatten() sonucu
+		 * @param {object} mCounts sayılar
+		 * @returns {object[]} badge alanlı yeni liste
+		 */
+		withBadges: function (aFlat, mCounts) {
+			return aFlat.map(function (o) {
+				return Object.assign({}, o, { badge: Menu.badgeText(mCounts[o.key]) });
+			});
+		},
+
 		/** @returns {object|undefined} menü öğesi (hedefiyle) */
 		item: function (sKey) {
 			var oFound;

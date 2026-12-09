@@ -15,7 +15,12 @@
 					<layoutData><OverflowToolbarLayoutData priority="High" shrinkable="true" minWidth="12rem"/></layoutData>
 				</SearchField>
 				<core:InvisibleText id="globalSearchLabel" text="{i18n>searchPlaceholder}"/>
-				<Button id="tasksButton" icon="sap-icon://task" type="Transparent" tooltip="{i18n>navTasks}" press=".onTasks"/>
+				<Button id="tasksButton" icon="sap-icon://task" type="Transparent" tooltip="{i18n>navTasks}" press=".onTasks"
+					class="zdhBadgeBtn">
+					<customData>
+						<core:CustomData key="zdh-badge" value="{view>/taskCount}" writeToDom="true"/>
+					</customData>
+				</Button>
 				<Button id="notificationsButton" icon="sap-icon://bell" type="Transparent" tooltip="{i18n>notifications}" press=".onNotifications"/>
 				<Select id="languageSelect" width="5rem" selectedKey="{view>/language}" change=".onLanguage" tooltip="{i18n>language}">
 					<core:Item key="tr" text="TR"/>
@@ -44,6 +49,7 @@
 					<tnt:NavigationListItem text="{ path: 'menu>textKey', formatter: '.text' }" icon="{menu>icon}" key="{menu>key}">
 						<tnt:customData>
 							<core:CustomData key="zdh-group" value="{= ${menu>header} ? 'true' : 'false' }" writeToDom="true"/>
+							<core:CustomData key="zdh-badge" value="{menu>badge}" writeToDom="true"/>
 						</tnt:customData>
 					</tnt:NavigationListItem>
 				</tnt:NavigationList>

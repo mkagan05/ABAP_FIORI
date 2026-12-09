@@ -5,8 +5,10 @@ sap.ui.define([
 	"sap/ui/core/Core",
 	"zdh/lib/ODataHttp",
 	"zdh/main/model/AppPaths",
-	"zdh/main/model/LanguagePref"
-], function (UIComponent, AppNav, Menu, Core, ODataHttp, AppPaths, LanguagePref) {
+	"zdh/main/model/LanguagePref",
+	"sap/ui/model/Filter",
+	"sap/ui/model/FilterOperator"
+], function (UIComponent, AppNav, Menu, Core, ODataHttp, AppPaths, LanguagePref, Filter, FilterOperator) {
 	"use strict";
 
 	/**
@@ -26,8 +28,9 @@ sap.ui.define([
 			this._oHttp = new ODataHttp(this.getManifestEntry("/sap.app/dataSources/mainService/uri"));
 			this.getModel("view").setData({
 				expanded: true, selectedKey: "dash", tabs: [], tab: "", soon: {}, admin: false,
-				language: LanguagePref.normalize(this._uiLanguage()), initials: "", uname: ""
+				language: LanguagePref.normalize(this._uiLanguage()), initials: "", uname: "", taskCount: ""
 			});
+			this._mCounts = {};
 			this._setMenu(false);
 			AppNav.setShell(this);
 			this.getRouter().attachRouteMatched(this._onRouteMatched, this);
@@ -36,11 +39,42 @@ sap.ui.define([
 				this.getRouter().initialize();
 			}.bind(this));
 			this.adminChecked = this._checkAdmin();
+			// Açık görev sayısı: açılışta, dakikada bir ve karar sonrası ("tasksChanged").
+			this.getEventBus().subscribe("zdh", "tasksChanged", this.refreshTaskCount, this);
+			this._iTaskTimer = setInterval(this.refreshTaskCount.bind(this), 60000);
+			this.refreshTaskCount();
+		},
+
+		exit: function () {
+			clearInterval(this._iTaskTimer);
+			this.getEventBus().unsubscribe("zdh", "tasksChanged", this.refreshTaskCount, this);
 		},
 
 		_setMenu: function (bAdmin) {
 			var aGroups = Menu.build(bAdmin);
-			this.getModel("menu").setData({ groups: aGroups, items: Menu.flatten(aGroups) });
+			this.getModel("menu").setData({ groups: aGroups, items: Menu.withBadges(Menu.flatten(aGroups), this._mCounts) });
+		},
+
+		/**
+		 * Kullanıcının açık görev sayısı (ZC_DH_Task yalnız atanana ve vekiline görünür): menü rozeti ve
+		 * üst çubuktaki görev düğmesi. Servis yoksa sessizce boş kalır.
+		 * @returns {Promise<number>} sayı
+		 */
+		refreshTaskCount: function () {
+			var that = this, oWf = this.getModel("wf");
+			var oBinding = oWf.bindList("/Task", null, null, [new Filter("Status", FilterOperator.EQ, "O")], { $count: true });
+			return oBinding.requestContexts(0, 1).then(function () {
+				var iCount = oBinding.getCount() || 0;
+				that._mCounts.tasks = iCount;
+				that.getModel("view").setProperty("/taskCount", Menu.badgeText(iCount));
+				var oMenu = that.getModel("menu");
+				oMenu.setProperty("/items", Menu.withBadges(oMenu.getProperty("/items"), that._mCounts));
+				oBinding.destroy();
+				return iCount;
+			}, function () {
+				oBinding.destroy();
+				return 0;
+			});
 		},
 
 		_uiLanguage: function () {

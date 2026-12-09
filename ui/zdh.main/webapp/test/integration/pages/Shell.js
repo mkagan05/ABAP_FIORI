@@ -86,6 +86,22 @@ sap.ui.define([
 						errorMessage: "Tablo yok ya da boş: " + sIdPart
 					});
 				},
+				iSeeTaskBadge: function (sCount) {
+					return this.waitFor({
+						controlType: "sap.tnt.NavigationListItem",
+						matchers: function (oItem) { return oItem.getKey() === "tasks"; },
+						check: function (aItems) {
+							var oLi = aItems[0].getDomRef();
+							var oBtn = Opa5.getJQuery()("[id$='tasksButton']")[0];
+							return !!oLi && oLi.getAttribute("data-zdh-badge") === sCount &&
+								!!oBtn && oBtn.getAttribute("data-zdh-badge") === sCount;
+						},
+						success: function () {
+							Opa5.assert.ok(true, "görev rozeti ve üst çubuk: " + sCount);
+						},
+						errorMessage: "Görev rozeti " + sCount + " değil"
+					});
+				},
 				iSeeMenuSelected: function (sKey) {
 					return this.waitFor({
 						controlType: "sap.tnt.SideNavigation",
