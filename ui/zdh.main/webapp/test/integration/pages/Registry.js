@@ -8,6 +8,10 @@ sap.ui.define([
 	function byId(sId) {
 		return new RegExp(sId + "$");
 	}
+	// Havale ve kabinet pencereleri statik alanda; ekran denetimleri değil.
+	function inDialog(sId) {
+		return /^rg(Route|File)[A-Z]/.test(sId);
+	}
 	function table(a) {
 		return a.filter(function (o) { return /rgTable$/.test(o.getId()); })[0];
 	}
@@ -18,7 +22,7 @@ sap.ui.define([
 				iPress: function (sId) {
 					return this.waitFor({
 						id: byId(sId),
-						searchOpenDialogs: true,
+						searchOpenDialogs: inDialog(sId),
 						matchers: function (o) { return o.getEnabled ? o.getEnabled() : true; },
 						actions: new Press(),
 						errorMessage: "düğme yok: " + sId
@@ -45,13 +49,13 @@ sap.ui.define([
 					});
 				},
 				iEnterText: function (sId, sText) {
-					return this.waitFor({ id: byId(sId), searchOpenDialogs: true, actions: new EnterText({ text: sText }),
+					return this.waitFor({ id: byId(sId), searchOpenDialogs: inDialog(sId), actions: new EnterText({ text: sText }),
 						errorMessage: "alan yok: " + sId });
 				},
 				iSelectKey: function (sId, sKey) {
 					return this.waitFor({
 						id: byId(sId),
-						searchOpenDialogs: true,
+						searchOpenDialogs: inDialog(sId),
 						check: function (a) { return a[0].getItems().some(function (i) { return i.getKey() === sKey; }); },
 						success: function (a) {
 							a[0].setSelectedKey(sKey);
