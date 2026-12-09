@@ -60,6 +60,16 @@ CLASS zcl_dh_q_wf IMPLEMENTATION.
       io_response->set_total_number_of_records( lines( ct_rows ) ).
     ENDIF.
     IF io_request->is_data_requested( ) = abap_true.
+      " Sayfalama okunmazsa RAP isteği keser; $skip/$top burada uygulanır (zcl_dh_q_report ile aynı).
+      DATA(lo_paging) = io_request->get_paging( ).
+      DATA(lv_offset) = lo_paging->get_offset( ).
+      DATA(lv_size) = lo_paging->get_page_size( ).
+      IF lv_offset > 0.
+        DELETE ct_rows TO lv_offset.
+      ENDIF.
+      IF lv_size <> if_rap_query_paging=>page_size_unlimited AND lines( ct_rows ) > lv_size.
+        DELETE ct_rows FROM lv_size + 1.
+      ENDIF.
       io_response->set_data( ct_rows ).
     ENDIF.
   ENDMETHOD.

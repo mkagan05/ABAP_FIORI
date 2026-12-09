@@ -76,12 +76,21 @@ sap.ui.define(["zdh/main/screens/flows/FlowsModel"], function (FlowsModel) {
 			{ InstId: "00000000-0000-0000-0000-000000001a00", Status: "R", SlaState: "L", AgeHours: "46.1", FlowName: "F", DocTitle: "D" },
 			{ InstId: "00000000-0000-0000-0000-000000001a01", Status: "R", SlaState: "R", AgeHours: 19 },
 			{ InstId: "00000000-0000-0000-0000-000000001a02", Status: "R", SlaState: "O", AgeHours: 2 },
-			{ InstId: "00000000-0000-0000-0000-000000001a03", Status: "C", SlaState: "", AgeHours: 30 }
+			{ InstId: "00000000-0000-0000-0000-000000001a03", Status: "C", SlaState: "", AgeHours: 1 }
 		], text);
 		assert.deepEqual(a.map(function (o) { return o.slaText + ":" + o.slaState; }),
 			["flLate:Error", "flRisk:Warning", "flOnTime:Success", "flDone:Success"]);
 		assert.equal(a[0].short, "00001A00");
 		assert.equal(a[0].age, "flHours(46.1)");
 		assert.ok(a[0].late && !a[3].late);
+	});
+
+	QUnit.test("instanceRows: en eski önce (AgeHours sanal alan; sunucuda sıralanamaz)", function (assert) {
+		var a = FlowsModel.instanceRows([
+			{ InstId: "a", Status: "R", SlaState: "O", AgeHours: 2 },
+			{ InstId: "b", Status: "R", SlaState: "L", AgeHours: "46.1" },
+			{ InstId: "c", Status: "R", SlaState: "R", AgeHours: 19 }
+		], text);
+		assert.deepEqual(a.map(function (o) { return o.InstId; }), ["b", "c", "a"]);
 	});
 });

@@ -54,7 +54,7 @@ sap.ui.define([
 				soft(WfApi.read(oWf, "/FlowDaily", null, [new Sorter("Day")], 60)),
 				soft(WfApi.read(oWf, "/Flow", null, null, 500)),
 				soft(WfApi.read(oWf, "/FlowInstance", [new Filter("Status", FilterOperator.EQ, "R")],
-					[new Sorter("AgeHours", true)], 500))
+					[new Sorter("StartedAt")], 500))
 			]).then(function (a) {
 				oFl.setProperty("/kpis", FlowsModel.kpiTiles(a[0] && a[0][0], fnText));
 				oFl.setProperty("/charts", {

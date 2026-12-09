@@ -239,3 +239,17 @@ Plan: `docs/superpowers/plans/2026-12-09-m2-akis.md`. Uygulama sırasında veril
 - Ruling: Belge, türünün akışını (`WfId`, `ZR_DH_DocType` ilişkisiyle) taşır; **Akış başlat** yalnız doluysa görünür, akış servisini HTTP ile çağırır (adres manifestteki `wfService`, `cfg` modeli; FE ExtensionAPI yalnız manifest modellerini verir) ve sunucu iletisini (089) olduğu gibi gösterir.
 - Ruling: Paneldeki içerik sunucusu yanıt süresi kartı M7'de (M1 kararı); 3. satır sektör + akış durumu.
 - Ruling: ABAP Unit bu ortamda çalıştırılamaz; ABAP değişiklikleri abaplint ile doğrulandı — yanlışsa: birim hataları sistemde görülür (kontrol noktası: `ZCL_DH_WF_*` ABAP Unit).
+
+### M2 son inceleme düzeltmeleri
+
+Bütün dalın bağımsız incelemesinde bulunan kritik ve önemli hatalar tek geçişte düzeltildi; her birine önce başarısız olan bir test yazıldı.
+
+- **Vekâlet:** Görev artık asıl kişiye yazılır; vekil, karar ve görünürlük anında o günün vekâletine göre çözülür. Asıl kişi görevi görmeye ve karar vermeye devam eder, süresi biten vekil göremez. E-posta o günün vekiline gider. (`zcl_dh_wf_engine` testleri `principal_decides_in_subst`, `expired_subst_cannot_decide`)
+- **Gecikme işi:** Görev yalnız hâlâ açık ve gecikmesi işlenmemişse yazılır (koşullu `UPDATE`). Böylece “herhangi biri” kuralında kardeş görevin otomatik onayı iptal edilen görevleri yeniden açmaz, akış iki kez ilerlemez. (`escalate_parallel_any_once`)
+- **Kullanıcı yardımı:** `UserName` kümesi `ZUI_DH_WF` servisinde açıldı. Yeni `scripts/check-mock-services.mjs` sahte servislerin gerçek servis tanımında olmayan küme sunmasını engeller.
+- **Eşzamanlı karar:** Karar, devir ve yeniden atama örnek satırını kilitler (`SELECT … FOR UPDATE`), denetimi kilitten sonra tekrarlar ve görevi yalnız açıksa kapatır. Aynı göreve ikinci karar 073 alır. Günlük numarası (MAX+1) da bu kilidin altında verilir.
+- **İade döngüsü:** Kendi iade kenarı olmayan adımın iadesi, grafikte iade olmayan gelen kenarlardan geriye yürür ve bu örnekte karar verilmiş en yakın görev adımına döner. Önceden son karar günlüğüne bakılıyordu; bir iade döngüsünden sonra akış ileri gidiyordu. (`return_after_rework_goes_back`)
+- **Akış geçmişi:** Zaman çizelgesi arka ucun ayrıntı biçimini okur: karar `"<karar> <not>"`, devir `"<eski>><yeni>"`, gecikme `"<eylem> <yönetici>"`. Gecikme olayları yeni `tkEsc_n/d/a` metinleriyle gösterilir. Sahte servis de aynı biçimi yazar.
+- **Akış izleme sıralaması:** `AgeHours` sanal alandır ve sunucuda sıralanamaz. Sunucu `StartedAt`'e göre okur, en eski önce sıralaması istemcide yapılır.
+- **Sayfalama:** `zcl_dh_q_wf` `$skip`/`$top` değerlerini uygular. Yeni `scripts/check-query-paging.mjs` her sorgu sağlayıcısının sayfalamayı okumasını denetler.
+- **E-posta hatası:** Adresi olmayan alıcı artık kaydetme aşamasında `MESSAGE` göndermez; `ZDH_AUDIT`'e `WF / MAIL_ERR` olarak yazılır. (`missing_address_audited`)

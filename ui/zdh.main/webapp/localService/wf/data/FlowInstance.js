@@ -32,7 +32,7 @@ module.exports = {
 			if (!data.ToUser) { fail(this, "011", "Devredilecek kişi geçersiz"); }
 			const patch = { Assignee: data.ToUser, AssigneeName: USERS[data.ToUser] || data.ToUser };
 			await this.base.updateEntry(keys, patch);
-			await addLog(this, row, row.StepId, "FORWARD", ME, data.ToUser);
+			await addLog(this, row, row.StepId, "FORWARD", ME, row.Assignee + ">" + data.ToUser);
 			return Object.assign({}, row, patch);
 		}
 		return data;

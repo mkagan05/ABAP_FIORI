@@ -70,9 +70,12 @@ CLASS ltcl_engine DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLES
     METHODS parallel_majority FOR TESTING RAISING zcx_dh.
     METHODS parallel_all_one_reject FOR TESTING RAISING zcx_dh.
     METHODS return_goes_back_round FOR TESTING RAISING zcx_dh.
+    METHODS return_after_rework_goes_back FOR TESTING RAISING zcx_dh.
     METHODS reject_ends_instance FOR TESTING RAISING zcx_dh.
     METHODS reject_edge_followed FOR TESTING RAISING zcx_dh.
     METHODS substitute_gets_task FOR TESTING RAISING zcx_dh.
+    METHODS principal_decides_in_subst FOR TESTING RAISING zcx_dh.
+    METHODS expired_subst_cannot_decide FOR TESTING RAISING zcx_dh.
     METHODS unassignable_goes_to_owner FOR TESTING RAISING zcx_dh.
     METHODS esign_logged_skipped FOR TESTING RAISING zcx_dh.
     METHODS open_instance_keeps_version FOR TESTING RAISING zcx_dh.
@@ -88,6 +91,7 @@ CLASS ltcl_engine DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLES
     METHODS escalate_notify_once FOR TESTING RAISING zcx_dh.
     METHODS escalate_delegate_to_manager FOR TESTING RAISING zcx_dh.
     METHODS escalate_auto_approve FOR TESTING RAISING zcx_dh.
+    METHODS escalate_parallel_any_once FOR TESTING RAISING zcx_dh.
     METHODS remind_open_tasks FOR TESTING RAISING zcx_dh.
     METHODS auto_start_for_auto_type FOR TESTING RAISING zcx_dh.
     METHODS manual_type_not_started FOR TESTING RAISING zcx_dh.
@@ -286,6 +290,27 @@ CLASS ltcl_engine IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = inst( lv_inst )-round exp = 2 ).
   ENDMETHOD.
 
+  METHOD return_after_rework_goes_back.
+    " t1 -> t2 -> t3; t3 iade kenarıyla t2'ye döner. t2 iade ederse t1'e gitmeli, t3'e değil (son karar t3'te olsa da).
+    put_flow( iv_flow = 'RW' iv_ver = 1 iv_json =
+      `{"steps":[{"id":"s","kind":"start"},` &&
+      `{"id":"t1","kind":"task","assign":"user","user":"CHECKER","decisions":"A"},` &&
+      `{"id":"t2","kind":"task","assign":"user","user":"UNITMGR","decisions":"A,B"},` &&
+      `{"id":"t3","kind":"task","assign":"user","user":"FINDIR","decisions":"A,B"},{"id":"e","kind":"end"}],` &&
+      `"edges":[{"src":"s","tgt":"t1"},{"src":"t1","tgt":"t2"},{"src":"t2","tgt":"t3"},{"src":"t3","tgt":"e"},` &&
+      `{"src":"t3","tgt":"t2","ret":true}]}` ).
+    DATA(lv_inst) = zcl_dh_wf_engine=>start( iv_doc = c_d1 iv_flow = 'RW' iv_user = 'UPLOADER' ).
+    zcl_dh_wf_engine=>decide( iv_task = only_task( lv_inst )-task_id iv_decision = 'A' iv_user = 'CHECKER' ).
+    zcl_dh_wf_engine=>decide( iv_task = only_task( lv_inst )-task_id iv_decision = 'A' iv_user = 'UNITMGR' ).
+    zcl_dh_wf_engine=>decide( iv_task = only_task( lv_inst )-task_id iv_decision = 'B' iv_note = `Eksik`
+                              iv_user = 'FINDIR' ).
+    cl_abap_unit_assert=>assert_equals( act = only_task( lv_inst )-step_id exp = 't2' ).
+    zcl_dh_wf_engine=>decide( iv_task = only_task( lv_inst )-task_id iv_decision = 'B' iv_note = `Kaynak eksik`
+                              iv_user = 'UNITMGR' ).
+    cl_abap_unit_assert=>assert_equals( act = only_task( lv_inst )-step_id exp = 't1' ).
+    cl_abap_unit_assert=>assert_equals( act = inst( lv_inst )-round exp = 3 ).
+  ENDMETHOD.
+
   METHOD reject_ends_instance.
     put_flow( ).
     DATA(lv_inst) = zcl_dh_wf_engine=>start( iv_doc = c_d2 iv_flow = 'WF01' iv_user = 'UPLOADER' ).
@@ -315,9 +340,38 @@ CLASS ltcl_engine IMPLEMENTATION.
     put_flow( ).
     DATA(lv_inst) = zcl_dh_wf_engine=>start( iv_doc = c_d2 iv_flow = 'WF01' iv_user = 'UPLOADER' ).
     DATA(ls_task) = only_task( lv_inst ).
-    cl_abap_unit_assert=>assert_equals( act = ls_task-assignee exp = 'SUBCHK' ).
-    cl_abap_unit_assert=>assert_equals( act = ls_task-orig_assignee exp = 'CHECKER' ).
+    cl_abap_unit_assert=>assert_equals( act = ls_task-assignee exp = 'CHECKER' msg = 'görev asıl kişide kalır' ).
     zcl_dh_wf_engine=>decide( iv_task = ls_task-task_id iv_decision = 'A' iv_user = 'SUBCHK' ).
+    cl_abap_unit_assert=>assert_equals( act = only_task( lv_inst )-step_id exp = 'n4' ).
+  ENDMETHOD.
+
+  METHOD principal_decides_in_subst.
+    " Vekâlet sürerken asıl kişi de görevi görür ve karar verebilir (Review Focus 1).
+    DATA lt_subst TYPE STANDARD TABLE OF zdh_subst WITH EMPTY KEY.
+    lt_subst = VALUE #( ( uname = 'CHECKER' date_from = '20261201' date_to = '20261231' subst = 'SUBCHK' ) ).
+    go_env->insert_test_data( lt_subst ).
+    put_flow( ).
+    DATA(lv_inst) = zcl_dh_wf_engine=>start( iv_doc = c_d2 iv_flow = 'WF01' iv_user = 'UPLOADER' ).
+    zcl_dh_wf_engine=>decide( iv_task = only_task( lv_inst )-task_id iv_decision = 'A' iv_user = 'CHECKER' ).
+    cl_abap_unit_assert=>assert_equals( act = only_task( lv_inst )-step_id exp = 'n4' ).
+  ENDMETHOD.
+
+  METHOD expired_subst_cannot_decide.
+    " Görev vekâlet içinde açıldı; süre bitince vekil karar veremez, asıl kişi verir.
+    DATA lt_subst TYPE STANDARD TABLE OF zdh_subst WITH EMPTY KEY.
+    lt_subst = VALUE #( ( uname = 'CHECKER' date_from = '20261201' date_to = '20261209' subst = 'SUBCHK' ) ).
+    go_env->insert_test_data( lt_subst ).
+    put_flow( ).
+    DATA(lv_inst) = zcl_dh_wf_engine=>start( iv_doc = c_d2 iv_flow = 'WF01' iv_user = 'UPLOADER' ).
+    DATA(lv_task) = only_task( lv_inst )-task_id.
+    zcl_dh_wf_engine=>set_test_seams( io_notify = mo_notify iv_now = '20261211080000' ).
+    TRY.
+        zcl_dh_wf_engine=>decide( iv_task = lv_task iv_decision = 'A' iv_user = 'SUBCHK' ).
+        cl_abap_unit_assert=>fail( 'süresi geçmiş vekil karar verdi' ).
+      CATCH zcx_dh INTO DATA(lx).
+        cl_abap_unit_assert=>assert_equals( act = msgno( lx ) exp = '074' ).
+    ENDTRY.
+    zcl_dh_wf_engine=>decide( iv_task = lv_task iv_decision = 'A' iv_user = 'CHECKER' ).
     cl_abap_unit_assert=>assert_equals( act = only_task( lv_inst )-step_id exp = 'n4' ).
   ENDMETHOD.
 
@@ -490,6 +544,24 @@ CLASS ltcl_engine IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = only_task( lv_inst )-step_id exp = 'n4' ).
     SELECT SINGLE decision FROM zdh_wf_task WHERE inst_id = @lv_inst AND step_id = 'n2' INTO @DATA(lv_decision).
     cl_abap_unit_assert=>assert_equals( act = lv_decision exp = 'A' ).
+  ENDMETHOD.
+
+  METHOD escalate_parallel_any_once.
+    " İki kardeş görev de gecikmiş, adım "herhangi biri" + otomatik onay: ilk onay kardeşi iptal eder (C);
+    " iş eski satırı geri yazıp onu yeniden açmamalı ve adımı ikinci kez ilerletmemeli (M2 incelemesi #2).
+    put_flow( iv_json = replace( val = wf01_json( ) sub = `"rule":"all","sla":24,"decisions":"A,R"`
+                                 with = `"rule":"any","sla":24,"slaAct":"a","decisions":"A,R"` ) ).
+    DATA(lv_inst) = zcl_dh_wf_engine=>start( iv_doc = c_d1 iv_flow = 'WF01' iv_user = 'UPLOADER' ).
+    zcl_dh_wf_engine=>decide( iv_task = only_task( lv_inst )-task_id iv_decision = 'A' iv_user = 'CHECKER' ).
+    cl_abap_unit_assert=>assert_equals( act = lines( open_tasks( lv_inst ) ) exp = 2 ).
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_wf_engine=>escalate( CONV #( '20261211000000' ) ) exp = 1 ).
+    SELECT COUNT(*) FROM zdh_wf_task WHERE inst_id = @lv_inst AND step_id = 'n5' AND decision = 'A' INTO @DATA(lv_ok).
+    cl_abap_unit_assert=>assert_equals( act = lv_ok exp = 1 msg = 'yalnız bir otomatik onay' ).
+    SELECT COUNT(*) FROM zdh_wf_task WHERE inst_id = @lv_inst AND step_id = 'n5' AND status = 'C' INTO @DATA(lv_cancel).
+    cl_abap_unit_assert=>assert_equals( act = lv_cancel exp = 1 msg = 'kardeş iptal kalır' ).
+    cl_abap_unit_assert=>assert_initial( open_tasks( lv_inst ) ).
+    SELECT COUNT(*) FROM zdh_wf_log WHERE inst_id = @lv_inst AND step_id = 'n6' INTO @DATA(lv_next).
+    cl_abap_unit_assert=>assert_equals( act = lv_next exp = 1 msg = 'sonraki adıma bir kez geçildi' ).
   ENDMETHOD.
 
   METHOD remind_open_tasks.

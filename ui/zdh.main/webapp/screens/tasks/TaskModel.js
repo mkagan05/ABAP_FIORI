@@ -107,17 +107,26 @@ sap.ui.define([], function () {
 						aOut.push({ title: name(l.StepId), text: l.UserName + " · " + oFmt.date(oAt) + " " + oFmt.time(oAt), state: "done" });
 						break;
 					case "DECIDE":
-						aOut.push({ title: name(l.StepId), text: l.UserName + " · " + oFmt.text("tkDec" + l.Detail),
-							state: l.Detail === "R" ? "bad" : "done" });
+						// Arka uç ayrıntısı "<karar> <not>" (SLA otomatik onayında "A SLA").
+						var sDetail = l.Detail || "", iSp = sDetail.indexOf(" ");
+						var sDec = iSp < 0 ? sDetail : sDetail.slice(0, iSp), sNote = iSp < 0 ? "" : sDetail.slice(iSp + 1).trim();
+						aOut.push({ title: name(l.StepId), text: l.UserName + " · " + oFmt.text("tkDec" + sDec) + (sNote ? " · " + sNote : ""),
+							state: sDec === "R" ? "bad" : "done" });
 						break;
 					case "SKIP":
 						aOut.push({ title: name(l.StepId), text: l.Detail ? oFmt.text("tkCond", [l.Detail]) : oFmt.text("tkSkipped"),
 							state: "done" });
 						break;
 					case "FORWARD":
-						aOut.push({ title: name(l.StepId), text: l.UserName + " · " + oFmt.text("tkForwardedTo", [l.Detail]), state: "done" });
+						// "<eski>><yeni>"
+						aOut.push({ title: name(l.StepId), text: l.UserName + " · " + oFmt.text("tkForwardedTo", [String(l.Detail || "").split(">").pop()]),
+							state: "done" });
 						break;
 					case "ESCALATE":
+						// "<eylem> <yönetici>": n bildir, d yöneticiye devret, a otomatik onayla
+						var aEsc = String(l.Detail || "").split(" ");
+						aOut.push({ title: name(l.StepId), text: oFmt.text("tkEsc_" + (aEsc[0] || "n"), [aEsc[1] || ""]), state: "bad" });
+						break;
 					case "ERROR":
 						aOut.push({ title: name(l.StepId), text: l.Detail || "", state: "bad" });
 						break;

@@ -75,8 +75,7 @@ CLASS ltcl_assign IMPLEMENTATION.
     rt = zcl_dh_wf_assign=>resolve( is_step       = VALUE #( assign = iv_assign role_id = iv_role uname = iv_uname )
                                     iv_org        = iv_org
                                     iv_prev_actor = iv_prev
-                                    iv_owner      = 'OWNER'
-                                    iv_date       = '20261209' ).
+                                    iv_owner      = 'OWNER' ).
   ENDMETHOD.
 
   METHOD names.
@@ -129,9 +128,12 @@ CLASS ltcl_assign IMPLEMENTATION.
     DATA lt_subst TYPE STANDARD TABLE OF zdh_subst WITH EMPTY KEY.
     lt_subst = VALUE #( ( uname = 'UNITMGR' date_from = '20261208' date_to = '20261214' subst = 'SUBUSER' ) ).
     go_env->insert_test_data( lt_subst ).
+    " Görev asıl kişide kalır; vekil okuma ve karar anında (ZI_DH_TaskVisible, can_decide) çözülür.
+    " Böylece asıl kişi görmeye devam eder, süre bitince vekil görmez (Review Focus 1).
     DATA(lt_list) = resolve( iv_assign = 'unitmgr' iv_org = c_u1 ).
-    cl_abap_unit_assert=>assert_equals( act = lt_list[ 1 ]-assignee exp = 'SUBUSER' ).
+    cl_abap_unit_assert=>assert_equals( act = lt_list[ 1 ]-assignee exp = 'UNITMGR' ).
     cl_abap_unit_assert=>assert_equals( act = lt_list[ 1 ]-orig_assignee exp = 'UNITMGR' ).
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_wf_assign=>substitute( iv_uname = 'UNITMGR' iv_date = '20261209' ) exp = 'SUBUSER' ).
   ENDMETHOD.
 
   METHOD subst_expired_not_resolved.

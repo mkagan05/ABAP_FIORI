@@ -85,16 +85,32 @@ sap.ui.define(["zdh/main/screens/tasks/TaskModel"], function (TaskModel) {
 
 	QUnit.test("timeline: red kötü, iade sonrası tekrar eden adım, bitmiş örnek", function (assert) {
 		var aLog = LOG.concat([
-			{ LogNo: 6, Event: "DECIDE", StepId: "n4", UserName: "Murat", Detail: "B", At: at(9, 9, 50) },
+			{ LogNo: 6, Event: "DECIDE", StepId: "n4", UserName: "Murat", Detail: "B Satıcı eksik", At: at(9, 9, 50) },
 			{ LogNo: 7, Event: "ASSIGN", StepId: "n2", UserName: "Aziza", At: at(9, 9, 50) },
-			{ LogNo: 8, Event: "DECIDE", StepId: "n2", UserName: "Aziza", Detail: "R", At: at(9, 9, 55) },
+			{ LogNo: 8, Event: "DECIDE", StepId: "n2", UserName: "Aziza", Detail: "R Tutar hatalı", At: at(9, 9, 55) },
 			{ LogNo: 9, Event: "END", StepId: "", UserName: "", Detail: "J", At: at(9, 9, 55) }
 		]);
 		var a = TaskModel.timeline(aLog, GRAPH, "", FMT);
 		assert.deepEqual(a.map(function (o) { return o.state; }), ["done", "done", "done", "done", "bad", "bad"]);
-		assert.equal(a[3].text, "Murat · tkDecB");
-		assert.equal(a[4].text, "Aziza · tkDecR");
+		assert.equal(a[3].text, "Murat · tkDecB · Satıcı eksik", "arka uç ayrıntısı: <karar> <not>");
+		assert.equal(a[4].text, "Aziza · tkDecR · Tutar hatalı");
 		assert.equal(a[5].title, "tkEnded_J");
+	});
+
+	QUnit.test("timeline: devir, gecikme ve SLA onayı arka uç biçiminde", function (assert) {
+		var aLog = LOG.concat([
+			{ LogNo: 6, Event: "FORWARD", StepId: "n4", UserName: "Murat", Detail: "MURAT>FINDIR", At: at(9, 9, 50) },
+			{ LogNo: 7, Event: "ESCALATE", StepId: "n4", UserName: "", Detail: "d SECMGR", At: at(9, 10) },
+			{ LogNo: 8, Event: "ESCALATE", StepId: "n4", UserName: "", Detail: "n SECMGR", At: at(9, 10) },
+			{ LogNo: 9, Event: "DECIDE", StepId: "n4", UserName: "BATCH", Detail: "A SLA", At: at(9, 11) }
+		]);
+		var a = TaskModel.timeline(aLog, GRAPH, "", FMT);
+		assert.equal(a[3].text, "Murat · tkForwardedTo(FINDIR)");
+		assert.equal(a[4].text, "tkEsc_d(SECMGR)");
+		assert.equal(a[4].state, "bad");
+		assert.equal(a[5].text, "tkEsc_n(SECMGR)");
+		assert.equal(a[6].text, "BATCH · tkDecA · SLA");
+		assert.equal(a[6].state, "done");
 	});
 
 	QUnit.test("timeline: grafik yoksa yalnız geçmiş", function (assert) {

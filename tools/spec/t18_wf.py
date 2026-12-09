@@ -207,7 +207,7 @@ WF_EXPOSE = [
     ("ZC_DH_Flow", "Flow"), ("ZC_DH_Task", "Task"), ("ZC_DH_FlowInstance", "FlowInstance"),
     ("ZC_DH_WfLog", "WfLog"), ("ZC_DH_Subst", "Subst"), ("ZC_DH_FlowKpi", "FlowKpi"),
     ("ZC_DH_FlowBottleneck", "FlowBottleneck"), ("ZC_DH_FlowDaily", "FlowDaily"),
-    ("ZI_DH_DocTypeText", "DocTypeName"), ("ZI_DH_RoleText", "RoleName"),
+    ("ZI_DH_DocTypeText", "DocTypeName"), ("ZI_DH_RoleText", "RoleName"), ("ZI_DH_WfUserVH", "UserName"),
 ]
 OBJECTS += [
     (W, ("zui_dh_wf.srvd.xml", _wrap("LCL_OBJECT_SRVD", _aff_meta("SRVD", "ZUI_DH_WF", "SRVD/SRV",

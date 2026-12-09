@@ -2,7 +2,7 @@
 "! Adımın kime düşeceğini belgenin biriminden çözer (plan M2 Task 3, Ruling 4).
 "! unitmgr: birimin yöneticisi; role: rolü taşıyan ve kapsamı birimi içeren herkes;
 "! sector: birimin S türündeki üstünün yöneticisi; user: adımdaki kişi; prev: önceki karar vericinin biriminin yöneticisi.
-"! Kimse çıkmazsa birimin yöneticisi, o da yoksa akış sahibi (note doludur). Her kişiye o günün vekâleti uygulanır.
+"! Kimse çıkmazsa birimin yöneticisi, o da yoksa akış sahibi (note doludur). Görev asıl kişiye yazılır; vekâlet okuma ve karar anında çözülür.
 CLASS zcl_dh_wf_assign DEFINITION PUBLIC FINAL CREATE PUBLIC.
   PUBLIC SECTION.
     TYPES: BEGIN OF ty_assignee,
@@ -17,7 +17,6 @@ CLASS zcl_dh_wf_assign DEFINITION PUBLIC FINAL CREATE PUBLIC.
                 iv_org        TYPE zdh_uuid
                 iv_prev_actor TYPE syuname OPTIONAL
                 iv_owner      TYPE syuname
-                iv_date       TYPE d DEFAULT sy-datum
       RETURNING VALUE(rt)     TYPE tt_assignee.
     "! O gün geçerli vekil; yoksa kişinin kendisi.
     CLASS-METHODS substitute
@@ -75,10 +74,11 @@ CLASS zcl_dh_wf_assign IMPLEMENTATION.
       ENDIF.
     ENDIF.
 
+    " Görev asıl kişiye yazılır; vekil okuma (ZI_DH_TaskVisible) ve karar (can_decide) anında, o günün
+    " vekâletine göre çözülür: asıl kişi görmeye devam eder, süresi biten vekil görmez (Review Focus 1).
     LOOP AT lt_users INTO DATA(lv_user).
-      DATA(lv_to) = substitute( iv_uname = lv_user iv_date = iv_date ).
-      IF NOT line_exists( rt[ assignee = lv_to ] ).
-        APPEND VALUE #( assignee = lv_to orig_assignee = lv_user note = lv_note ) TO rt.
+      IF NOT line_exists( rt[ assignee = lv_user ] ).
+        APPEND VALUE #( assignee = lv_user orig_assignee = lv_user note = lv_note ) TO rt.
       ENDIF.
     ENDLOOP.
   ENDMETHOD.

@@ -101,7 +101,10 @@ sap.ui.define([
 
 		/** Açık örnekler: SLA hapı (tamamlanan yeşil), bekleme, kısa kimlik (GUID'in son 8 hanesi). */
 		instanceRows: function (aInst, fnText) {
-			return (aInst || []).map(function (i) {
+			// AgeHours sanal alandır; sunucu ona göre sıralayamaz, sıralama burada (en eski önce).
+			return (aInst || []).slice().sort(function (a, b) {
+				return (Number(b.AgeHours) || 0) - (Number(a.AgeHours) || 0);
+			}).map(function (i) {
 				var aSla = i.Status === "C" ? ["flDone", "Success"] : SLA[i.SlaState] || SLA.O;
 				return Object.assign({}, i, {
 					short: String(i.InstId).replace(/-/g, "").slice(-8).toUpperCase(),

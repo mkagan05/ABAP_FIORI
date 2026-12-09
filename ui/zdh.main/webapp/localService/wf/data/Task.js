@@ -13,14 +13,14 @@ module.exports = {
 			}
 			const patch = { Status: "D", Decision: data.Decision, Note: data.Note || "", DecidedAt: iso(Date.now()) };
 			await this.base.updateEntry(keys, patch);
-			await addLog(this, row, row.StepId, "DECIDE", row.Assignee, data.Decision);
+			await addLog(this, row, row.StepId, "DECIDE", row.Assignee, (data.Decision + " " + (data.Note || "")).trim());
 			return Object.assign({}, row, patch);
 		}
 		if (action.name === "forward") {
 			if (!data.ToUser || data.ToUser === row.Assignee) { fail(this, "011", "Devredilecek kişi geçersiz: " + (data.ToUser || "")); }
 			const patch = { Status: "D", Decision: "F", DecidedAt: iso(Date.now()) };
 			await this.base.updateEntry(keys, patch);
-			await addLog(this, row, row.StepId, "FORWARD", row.Assignee, data.ToUser);
+			await addLog(this, row, row.StepId, "FORWARD", row.Assignee, row.Assignee + ">" + data.ToUser);
 			return Object.assign({}, row, patch);
 		}
 		return data;

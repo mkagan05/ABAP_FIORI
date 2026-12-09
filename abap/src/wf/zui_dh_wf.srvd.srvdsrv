@@ -10,4 +10,5 @@ define service ZUI_DH_WF {
   expose ZC_DH_FlowDaily        as FlowDaily;
   expose ZI_DH_DocTypeText      as DocTypeName;
   expose ZI_DH_RoleText         as RoleName;
+  expose ZI_DH_WfUserVH         as UserName;
 }

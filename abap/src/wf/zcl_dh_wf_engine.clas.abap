@@ -241,13 +241,21 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
 
   METHOD decide.
     DATA(ls_task) = check_decide( iv_task = iv_task iv_decision = iv_decision iv_note = iv_note iv_user = iv_user ).
+    " Örnek satırı kilitlenir (for_inst); aynı örnekteki eşzamanlı kararlar sıraya girer. Kilitten sonra
+    " görev yeniden okunur: arada karar verildiyse 073; paralel adımda kardeşlerin kesin durumu görülür.
     DATA(lo_engine) = for_inst( ls_task-inst_id ).
+    ls_task = check_decide( iv_task = iv_task iv_decision = iv_decision iv_note = iv_note iv_user = iv_user ).
     ls_task-status = 'D'.
     ls_task-decision = iv_decision.
     ls_task-note = iv_note.
     ls_task-decided_at = now( ).
     ls_task-decided_by = iv_user.
-    UPDATE zdh_wf_task FROM @ls_task.
+    UPDATE zdh_wf_task SET status = 'D', decision = @iv_decision, note = @iv_note,
+                           decided_at = @ls_task-decided_at, decided_by = @iv_user
+      WHERE task_id = @iv_task AND status = 'O'.
+    IF sy-dbcnt = 0.
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '073' ).
+    ENDIF.
     lo_engine->log( iv_step = ls_task-step_id iv_event = 'DECIDE' iv_user = iv_user
                     iv_detail = condense( |{ iv_decision } { iv_note }| ) ).
     lo_engine->complete_step( is_task = ls_task iv_decision = iv_decision iv_actor = iv_user ).
@@ -263,14 +271,20 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
   METHOD forward.
     DATA(ls_old) = check_forward( iv_task = iv_task iv_to = iv_to iv_user = iv_user ).
     DATA(lo_engine) = for_inst( ls_old-inst_id ).
+    ls_old = check_forward( iv_task = iv_task iv_to = iv_to iv_user = iv_user ).
     DATA(ls_new) = ls_old.
     ls_old-status = 'D'.
     ls_old-decision = 'F'.
     ls_old-decided_at = now( ).
     ls_old-decided_by = iv_user.
-    UPDATE zdh_wf_task FROM @ls_old.
+    UPDATE zdh_wf_task SET status = 'D', decision = 'F', decided_at = @ls_old-decided_at, decided_by = @iv_user
+      WHERE task_id = @iv_task AND status = 'O'.
+    IF sy-dbcnt = 0.
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '073' ).
+    ENDIF.
     ls_new-task_id = uuid( ).
-    ls_new-assignee = zcl_dh_wf_assign=>substitute( iv_uname = iv_to iv_date = today( ) ).
+    " Vekil okuma/karar anında çözülür (ZCL_DH_WF_ASSIGN=>resolve ile aynı kural).
+    ls_new-assignee = iv_to.
     INSERT zdh_wf_task FROM @ls_new.
     lo_engine->log( iv_step = ls_old-step_id iv_event = 'FORWARD' iv_user = iv_user
                     iv_detail = |{ ls_old-assignee }>{ ls_new-assignee }| ).
@@ -281,14 +295,18 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD reassign.
+    SELECT SINGLE inst_id FROM zdh_wf_task WHERE task_id = @iv_task INTO @DATA(lv_inst).
+    IF sy-subrc <> 0.
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '073' ).
+    ENDIF.
+    DATA(lo_engine) = for_inst( lv_inst ).
     SELECT SINGLE * FROM zdh_wf_task WHERE task_id = @iv_task INTO @DATA(ls_task).
     IF sy-subrc <> 0 OR ls_task-status <> 'O'.
       RAISE EXCEPTION zcx_dh=>create( iv_msgno = '073' ).
     ENDIF.
-    DATA(lo_engine) = for_inst( ls_task-inst_id ).
     DATA(lv_from) = ls_task-assignee.
-    ls_task-assignee = zcl_dh_wf_assign=>substitute( iv_uname = iv_to iv_date = today( ) ).
-    UPDATE zdh_wf_task FROM @ls_task.
+    ls_task-assignee = iv_to.
+    UPDATE zdh_wf_task SET assignee = @iv_to WHERE task_id = @iv_task AND status = 'O'.
     lo_engine->log( iv_step = ls_task-step_id iv_event = 'FORWARD' iv_user = iv_user
                     iv_detail = |{ lv_from }>{ ls_task-assignee }| ).
     DATA(lo_notify) = notifier( ).
@@ -334,8 +352,14 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
       IF lv_mgr IS INITIAL OR lv_mgr = ls_task-assignee.
         lv_mgr = lo_engine->mv_owner.
       ENDIF.
+      " Koşullu yazım: bu döngüde kardeş görev (ör. "herhangi biri" kuralında) iptal edildiyse ya da kullanıcı
+      " arada karar verdiyse satır artık açık değildir; eski satır geri yazılmaz, görev atlanır.
+      UPDATE zdh_wf_task SET escalated = @abap_true
+        WHERE task_id = @ls_task-task_id AND status = 'O' AND escalated = @abap_false.
+      IF sy-dbcnt = 0.
+        CONTINUE.
+      ENDIF.
       ls_task-escalated = abap_true.
-      UPDATE zdh_wf_task FROM @ls_task.
       lo_engine->log( iv_step = ls_task-step_id iv_event = 'ESCALATE' iv_detail = |{ lv_act } { lv_mgr }| ).
       TRY.
           CASE lv_act.
@@ -348,7 +372,11 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
               ls_task-decision = 'A'.
               ls_task-decided_at = lv_now.
               ls_task-decided_by = sy-uname.
-              UPDATE zdh_wf_task FROM @ls_task.
+              UPDATE zdh_wf_task SET status = 'D', decision = 'A', decided_at = @lv_now, decided_by = @sy-uname
+                WHERE task_id = @ls_task-task_id AND status = 'O'.
+              IF sy-dbcnt = 0.
+                CONTINUE.
+              ENDIF.
               lo_engine->log( iv_step = ls_task-step_id iv_event = 'DECIDE' iv_user = sy-uname iv_detail = `A SLA` ).
               lo_engine->complete_step( is_task = ls_task iv_decision = 'A' iv_actor = ls_task-assignee ).
             WHEN OTHERS.
@@ -544,8 +572,7 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
     DATA(lt_who) = zcl_dh_wf_assign=>resolve( is_step       = is_step
                                               iv_org        = ms_doc-org_id
                                               iv_prev_actor = iv_actor
-                                              iv_owner      = mv_owner
-                                              iv_date       = today( ) ).
+                                              iv_owner      = mv_owner ).
     IF lt_who IS INITIAL.
       fail( iv_msgno = '084' iv_step = is_step-step_id ).
       RETURN.
@@ -604,11 +631,32 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD previous_task_step.
-    SELECT step_id FROM zdh_wf_log
-      WHERE inst_id = @ms_inst-inst_id AND event = 'DECIDE' AND step_id <> @iv_current
-      ORDER BY log_no DESCENDING
-      INTO @rv_id UP TO 1 ROWS.
-    ENDSELECT.
+    " Grafikte geriye (iade olmayan gelen kenarlar) yürür; bu örnekte karar verilmiş en yakın görev adımı.
+    " Son karar günlüğüne bakmak bir iade döngüsünden sonra ileriye gönderiyordu (t3 -> t2 iadesinden sonra t2 iade).
+    DATA lt_queue TYPE STANDARD TABLE OF zdh_wf_step_id WITH EMPTY KEY.
+    DATA lt_seen TYPE SORTED TABLE OF zdh_wf_step_id WITH UNIQUE KEY table_line.
+    SELECT DISTINCT step_id FROM zdh_wf_log
+      WHERE inst_id = @ms_inst-inst_id AND event = 'DECIDE'
+      INTO TABLE @DATA(lt_decided).
+    DATA(lt_edges) = mo_graph->graph( )-edges.
+    APPEND iv_current TO lt_queue.
+    INSERT iv_current INTO TABLE lt_seen.
+    WHILE lt_queue IS NOT INITIAL.
+      DATA(lv_at) = lt_queue[ 1 ].
+      DELETE lt_queue INDEX 1.
+      LOOP AT lt_edges INTO DATA(ls_edge) WHERE tgt = lv_at AND is_return = abap_false.
+        INSERT ls_edge-src INTO TABLE lt_seen.
+        IF sy-subrc <> 0.
+          CONTINUE.
+        ENDIF.
+        DATA(lv_kind) = mo_graph->step( ls_edge-src )-kind.
+        IF ( lv_kind = 'task' OR lv_kind = 'parallel' ) AND line_exists( lt_decided[ step_id = ls_edge-src ] ).
+          rv_id = ls_edge-src.
+          RETURN.
+        ENDIF.
+        APPEND ls_edge-src TO lt_queue.
+      ENDLOOP.
+    ENDWHILE.
   ENDMETHOD.
 
   METHOD log.
@@ -654,7 +702,9 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD for_inst.
-    SELECT SINGLE * FROM zdh_wf_inst WHERE inst_id = @iv_inst INTO @DATA(ls_inst).
+    " FOR UPDATE: örnek satırı bu LUW'un sonuna dek kilitlenir; aynı örnekte karar, devir, iş ve günlük
+    " numarası (log, MAX+1) sıraya girer (M2 incelemesi #4).
+    SELECT SINGLE FOR UPDATE * FROM zdh_wf_inst WHERE inst_id = @iv_inst INTO @DATA(ls_inst).
     IF sy-subrc <> 0 OR ls_inst-status <> 'R'.
       RAISE EXCEPTION zcx_dh=>create( iv_msgno = '073' ).
     ENDIF.

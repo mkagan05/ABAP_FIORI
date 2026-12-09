@@ -28,7 +28,8 @@ CLASS zcl_dh_wf_notify DEFINITION PUBLIC FINAL CREATE PRIVATE.
       RETURNING VALUE(rv) TYPE sylangu.
     CLASS-METHODS deliver
       IMPORTING is_mail TYPE zcl_dh_mail=>ty_mail
-                iv_to   TYPE syuname.
+                iv_to   TYPE syuname
+                iv_inst TYPE zdh_uuid.
     CLASS-METHODS link
       IMPORTING iv_route  TYPE string
       RETURNING VALUE(rv) TYPE string.
@@ -113,24 +114,32 @@ CLASS zcl_dh_wf_notify IMPLEMENTATION.
     TRY.
         zcl_dh_mail=>send( is_mail = is_mail iv_to_uname = iv_to ).
       CATCH zcx_dh INTO DATA(lx_error).
-        " Adresi olmayan kullanıcı ya da gönderim hatası akışı durdurmaz.
-        MESSAGE lx_error TYPE 'S'.
+        " Adresi olmayan kullanıcı ya da gönderim hatası akışı durdurmaz. RAP kaydetme aşamasında MESSAGE
+        " yasak: hata akış örneğine bağlı denetim kaydına yazılır.
+        zcl_dh_audit=>log( iv_obj_type = 'WF' iv_obj_id = iv_inst iv_action = 'MAIL_ERR'
+                           iv_detail = |{ iv_to }: { lx_error->get_text( ) }| ).
     ENDTRY.
   ENDMETHOD.
 
   METHOD zif_dh_wf_notify~task_opened.
-    deliver( is_mail = task_mail( is_task = is_task iv_kind = gc_kind-new iv_langu = langu_of( is_task-assignee ) )
-             iv_to   = is_task-assignee ).
+    " Bugün vekâlet varsa işi vekil yapar: e-posta ona gider.
+    DATA(lv_to) = zcl_dh_wf_assign=>substitute( iv_uname = is_task-assignee iv_date = sy-datum ).
+    deliver( is_mail = task_mail( is_task = is_task iv_kind = gc_kind-new iv_langu = langu_of( lv_to ) )
+             iv_to   = lv_to
+             iv_inst = is_task-inst_id ).
   ENDMETHOD.
 
   METHOD zif_dh_wf_notify~task_overdue.
     deliver( is_mail = task_mail( is_task = is_task iv_kind = gc_kind-late iv_langu = langu_of( iv_to ) )
-             iv_to   = iv_to ).
+             iv_to   = iv_to
+             iv_inst = is_task-inst_id ).
   ENDMETHOD.
 
   METHOD zif_dh_wf_notify~task_reminder.
-    deliver( is_mail = task_mail( is_task = is_task iv_kind = gc_kind-reminder iv_langu = langu_of( is_task-assignee ) )
-             iv_to   = is_task-assignee ).
+    DATA(lv_to) = zcl_dh_wf_assign=>substitute( iv_uname = is_task-assignee iv_date = sy-datum ).
+    deliver( is_mail = task_mail( is_task = is_task iv_kind = gc_kind-reminder iv_langu = langu_of( lv_to ) )
+             iv_to   = lv_to
+             iv_inst = is_task-inst_id ).
   ENDMETHOD.
 
   METHOD zif_dh_wf_notify~step_mail.
@@ -140,6 +149,7 @@ CLASS zcl_dh_wf_notify IMPLEMENTATION.
       RETURN.
     ENDIF.
     deliver( is_mail = step_mail_text( is_inst = is_inst is_step = is_step iv_langu = langu_of( lv_to ) )
-             iv_to   = lv_to ).
+             iv_to   = lv_to
+             iv_inst = is_inst-inst_id ).
   ENDMETHOD.
 ENDCLASS.
