@@ -24,6 +24,7 @@ sap.ui.define(function () {
 			"unit/DashModel": { title: "Gösterge paneli modeli" },
 			"unit/ReportModel": { title: "Rapor modeli" },
 			"unit/ReviewModel": { title: "Belge inceleme modeli" },
+			"unit/RegistryModel": { title: "Evrak modeli" },
 			"integration/opaTests": { title: "DocHub kabuğu OPA", timeout: 400 }
 		}
 	};

@@ -1,0 +1,142 @@
+sap.ui.define([
+	"sap/ui/core/format/NumberFormat",
+	"sap/ui/core/format/DateFormat"
+], function (NumberFormat, DateFormat) {
+	"use strict";
+
+	// Ek A durum renkleri; X = süresi geçti (StatusShown).
+	var STATE = { H: "info", W: "warn", A: "good", C: "neutral", X: "bad", P: "warn", S: "good", D: "neutral" };
+	var DATE = DateFormat.getDateInstance({ style: "medium" });
+
+	function int(n) {
+		var v = Number(n);
+		return NumberFormat.getIntegerInstance({ groupingEnabled: true }).format(isNaN(v) ? 0 : v);
+	}
+	function date(s) {
+		return s ? DATE.format(new Date(String(s).slice(0, 10) + "T00:00:00"), false) : "";
+	}
+	function last(aLog, sEvent) {
+		var a = (aLog || []).filter(function (l) { return l.Event === sEvent; });
+		return a.length ? a[a.length - 1] : null;
+	}
+	function step(sTitle, sSub, bDone, bCurrent) {
+		return { title: sTitle, sub: sSub || "", state: bDone ? "done" : (bCurrent ? "current" : "todo") };
+	}
+
+	/**
+	 * Gelen-giden evrak ekranının saf hesapları (prototip "evrak", plan M5 Ruling 12). fnText(sKey, aArgs) i18n metni verir.
+	 * @namespace zdh.main.screens.registry.RegistryModel
+	 */
+	var RegistryModel = {
+		/** @returns {string} good|warn|bad|info|neutral */
+		statusState: function (sStatusShown) {
+			return STATE[sStatusShown] || "neutral";
+		},
+
+		/**
+		 * Tablo satırları. Sekme in/out/all; taslaklar (tarihsiz) üstte, sonra kayıt tarihi ve numara azalan.
+		 * @returns {object[]} satırlar
+		 */
+		rows: function (aRegs, sTab, fnText) {
+			var sDir = sTab === "out" ? "O" : (sTab === "in" ? "I" : "");
+			return (aRegs || []).filter(function (r) {
+				return !sDir || r.Dir === sDir;
+			}).sort(function (a, b) {
+				var sA = a.RegDate || "9999", sB = b.RegDate || "9999";
+				if (sA !== sB) { return sA < sB ? 1 : -1; }
+				return (a.RegNo || "") < (b.RegNo || "") ? 1 : ((a.RegNo || "") > (b.RegNo || "") ? -1 : 0);
+			}).map(function (r) {
+				var iConf = Number(r.ConfLevel) || 0;
+				return {
+					id: r.RegId,
+					dir: r.Dir,
+					no: r.RegNo || fnText("rgDraftNo"),
+					date: date(r.RegDate),
+					party: r.Party || "",
+					subj: r.Subject || "",
+					typeText: r.Rtype ? fnText("rgType" + r.Rtype) : "",
+					chText: r.Channel ? fnText("rgCh" + r.Channel) : "",
+					orgPath: r.OrgPath || "",
+					due: r.DueDate ? date(r.DueDate) : "—",
+					statusText: fnText("rgSt" + (r.StatusShown || r.Status)),
+					state: RegistryModel.statusState(r.StatusShown || r.Status),
+					conf: iConf,
+					confPill: iConf >= 2 ? fnText("conf" + iConf) : ""
+				};
+			});
+		},
+
+		/**
+		 * Havale ve cevap zaman çizelgesi: gelen için prototipin 5 adımı, giden için Taslak, Onay, Gönderildi.
+		 * @param {function} fnDate tarih biçimleyici
+		 * @returns {object[]} {title, sub, state: done|current|todo}
+		 */
+		timeline: function (oReg, aLog, fnText, fnDate) {
+			var s = oReg.Status;
+			if (oReg.Dir === "O") {
+				return [
+					step(fnText("rgTlDraft"), "", s !== "D", s === "D"),
+					step(fnText("rgTlApproval"), "", s === "S", s === "P"),
+					step(fnText("rgTlSent"), oReg.RegNo || "", s === "S", false)
+				];
+			}
+			var oR = last(aLog, "R"), oH = last(aLog, "H"), oA = last(aLog, "A");
+			var bReg = s !== "D", bDone = s === "A" || s === "C";
+			return [
+				step(fnText("rgTlRegistered"),
+					oR ? [oR.UserName, oR.OrgPath, fnDate(oR.Ts)].filter(Boolean).join(" · ") : "", bReg, !bReg),
+				step(fnText("rgTlRouted"),
+					[oReg.OrgPath || (oH && oH.OrgPath), oReg.RespName || (oH && oH.RespName)].filter(Boolean).join(" · "), bReg, false),
+				step(fnText("rgTlReplying"), fnText("rgTlDue", [oReg.DueDate ? fnDate(oReg.DueDate) : "—"]), bDone,
+					s === "H" || s === "W"),
+				step(fnText("rgTlAnswered"), oA ? oA.Note : "", bDone, false),
+				step(fnText("rgTlClosed"), "", s === "C", false)
+			];
+		},
+
+		/** Dört KPI (Ruling 12): bugün gelen, cevap bekleyen, süresi geçen, bu ay giden. */
+		kpis: function (oKpi, fnText) {
+			var o = oKpi || {}, b = !!oKpi;
+			return [
+				{ key: "TODAY", label: fnText("rgKpiToday"), value: b ? int(o.TodayIn) : "",
+					note: b ? fnText("rgKpiYesterday", [int(o.YesterdayIn)]) : "", state: "neutral" },
+				{ key: "WAITING", label: fnText("rgKpiWaiting"), value: b ? int(o.Waiting) : "",
+					note: b ? fnText("rgKpiDueWeek", [int(o.DueThisWeek)]) : "", state: "warn" },
+				{ key: "OVERDUE", label: fnText("rgKpiOverdue"), value: b ? int(o.Overdue) : "",
+					note: b ? fnText("rgKpiOldest", [int(o.OldestOverdueDays)]) : "", state: "bad" },
+				{ key: "MONTHOUT", label: fnText("rgKpiMonthOut"), value: b ? int(o.MonthOut) : "",
+					note: b ? fnText("rgKpiPending", [int(o.PendingOut)]) : "", state: "neutral" }
+			];
+		},
+
+		/** Cevap süresi seçenekleri (ZDH_REG_DUE_RULE). */
+		dueOptions: function (fnText) {
+			return ["", "W3", "W10", "D30"].map(function (k) {
+				return { key: k, text: fnText("rgDue" + (k || "None")) };
+			});
+		},
+
+		/** Form başlangıcı; gelen: Resmî yazı, Kargo, 10 iş günü, Kuruma özel (conf1). */
+		formDefaults: function (sDir, oToday) {
+			var bIn = sDir !== "O";
+			var sYear = String((oToday || new Date()).getFullYear());
+			return {
+				Dir: bIn ? "I" : "O",
+				Party: "",
+				ExtNo: "",
+				Subject: "",
+				Rtype: bIn ? "RY" : "",
+				Channel: bIn ? "K" : "",
+				OrgId: "",
+				Resp: "",
+				ConfLevel: "1",
+				DueRule: bIn ? "W10" : "",
+				RefId: null,
+				RefNo: "",
+				previewNo: (bIn ? "GLN-" : "GDN-") + sYear + "-……",
+				printLabel: bIn
+			};
+		}
+	};
+	return RegistryModel;
+});
