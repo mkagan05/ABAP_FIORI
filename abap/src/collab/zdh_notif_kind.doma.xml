@@ -83,6 +83,13 @@
      <DOMVALUE_L>ACK</DOMVALUE_L>
      <DDTEXT>Read acknowledgement</DDTEXT>
     </DD07V>
+    <DD07V>
+     <DOMNAME>ZDH_NOTIF_KIND</DOMNAME>
+     <VALPOS>0011</VALPOS>
+     <DDLANGUAGE>E</DDLANGUAGE>
+     <DOMVALUE_L>REG</DOMVALUE_L>
+     <DDTEXT>Correspondence routed to you</DDTEXT>
+    </DD07V>
    </DD07V_TAB>
   </asx:values>
  </asx:abap>

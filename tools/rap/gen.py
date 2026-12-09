@@ -38,6 +38,8 @@ class Ent:
     assocs: List[Tuple[str, str]] = field(default_factory=list)
     # ZC'de ek öğeler (ör. "_User.Name as UserName"); ZR'de karşılığı yok.
     proj_extra_fields: List[str] = field(default_factory=list)
+    # Hesaplanan salt okunur öğeler: (CDS ifadesi, ad); ZR'de "ifade as ad", ZC'de ad; eşlemede yok.
+    calc_fields: List[Tuple[str, str]] = field(default_factory=list)
 
     def name(self, cat): return f"Z{cat}_DH_{self.view}"
     def cds(self, col): return dict(self.fields)[col]
@@ -113,6 +115,7 @@ def _r_view(bo: Bo, e: Ent, is_root: bool) -> str:
     for col, name in e.fields:
         pre = f"      {sem[col]}\n" if is_root and bo.draft and col in sem else ""
         body.append(f"{pre}  {'key ' if col in e.keys else '    '}{col:<18} as {name}")
+    body += [f"      {expr} as {name}" for expr, name in e.calc_fields]
     assocs = [f"_{c.alias}" for c in bo.children] if is_root else [f"_{bo.root.alias}"]
     body += [f"      {a}" for a in assocs + [n for _, n in e.assocs]]
     lines.append(",\n".join(body))
@@ -131,6 +134,7 @@ def _c_view(bo: Bo, e: Ent, is_root: bool) -> str:
         lines += [f"define view entity {e.name('C')}", f"  as projection on {e.name('R')}"]
     lines.append("{")
     body = [f"  {'key ' if col in e.keys else '    '}{name}" for col, name in e.fields]
+    body += [f"      {name}" for _, name in e.calc_fields]
     body += [f"      {x}" for x in e.proj_extra_fields] + [f"      {n}" for _, n in e.assocs]
     if is_root:
         body += [f"      _{c.alias} : redirected to composition child {c.name('C')}" for c in bo.children]

@@ -596,6 +596,54 @@
      <MSGNR>136</MSGNR>
      <TEXT>OnlyOffice signature invalid: &amp;1</TEXT>
     </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>137</MSGNR>
+     <TEXT>Required field is empty: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>138</MSGNR>
+     <TEXT>Registry number could not be assigned: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>139</MSGNR>
+     <TEXT>Registry entry not found</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>140</MSGNR>
+     <TEXT>Not possible in this status: &amp;1 → &amp;2</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>141</MSGNR>
+     <TEXT>The approval flow of the outgoing letter is still running</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>142</MSGNR>
+     <TEXT>The approval flow of the outgoing letter was rejected</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>143</MSGNR>
+     <TEXT>Document cannot be linked to this entry: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>144</MSGNR>
+     <TEXT>Folder not found</TEXT>
+    </T100>
    </T100>
    <T100_TEXTS>
     <item>
@@ -1577,6 +1625,86 @@
      <SPRSL>R</SPRSL>
      <MSGNR>136</MSGNR>
      <TEXT>Неверная подпись OnlyOffice: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>137</MSGNR>
+     <TEXT>Zorunlu alan boş: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>137</MSGNR>
+     <TEXT>Обязательное поле не заполнено: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>138</MSGNR>
+     <TEXT>Evrak numarası verilemedi: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>138</MSGNR>
+     <TEXT>Не удалось присвоить регистрационный номер: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>139</MSGNR>
+     <TEXT>Evrak bulunamadı</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>139</MSGNR>
+     <TEXT>Регистрационная запись не найдена</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>140</MSGNR>
+     <TEXT>Bu durumda yapılamaz: &amp;1 → &amp;2</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>140</MSGNR>
+     <TEXT>Невозможно в этом статусе: &amp;1 → &amp;2</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>141</MSGNR>
+     <TEXT>Giden evrakın onay akışı sürüyor</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>141</MSGNR>
+     <TEXT>Процесс согласования исходящего письма ещё идёт</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>142</MSGNR>
+     <TEXT>Giden evrakın onay akışı reddedildi</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>142</MSGNR>
+     <TEXT>Процесс согласования исходящего письма отклонён</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>143</MSGNR>
+     <TEXT>Belge bu evraka bağlanamaz: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>143</MSGNR>
+     <TEXT>Документ нельзя привязать к этой записи: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>144</MSGNR>
+     <TEXT>Klasör bulunamadı</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>144</MSGNR>
+     <TEXT>Папка не найдена</TEXT>
     </item>
    </T100_TEXTS>
   </asx:values>

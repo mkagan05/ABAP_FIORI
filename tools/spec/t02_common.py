@@ -102,6 +102,14 @@ MESSAGES = [
     ("134", "This file has no change tracking", "Bu dosyada değişiklik izleme yok", "В этом файле нет отслеживания изменений"),
     ("135", "Markup limit: &1 per page", "İşaret sınırı: sayfa başına &1", "Лимит пометок: &1 на страницу"),
     ("136", "OnlyOffice signature invalid: &1", "OnlyOffice imzası geçersiz: &1", "Неверная подпись OnlyOffice: &1"),
+    ("137", "Required field is empty: &1", "Zorunlu alan boş: &1", "Обязательное поле не заполнено: &1"),
+    ("138", "Registry number could not be assigned: &1", "Evrak numarası verilemedi: &1", "Не удалось присвоить регистрационный номер: &1"),
+    ("139", "Registry entry not found", "Evrak bulunamadı", "Регистрационная запись не найдена"),
+    ("140", "Not possible in this status: &1 → &2", "Bu durumda yapılamaz: &1 → &2", "Невозможно в этом статусе: &1 → &2"),
+    ("141", "The approval flow of the outgoing letter is still running", "Giden evrakın onay akışı sürüyor", "Процесс согласования исходящего письма ещё идёт"),
+    ("142", "The approval flow of the outgoing letter was rejected", "Giden evrakın onay akışı reddedildi", "Процесс согласования исходящего письма отклонён"),
+    ("143", "Document cannot be linked to this entry: &1", "Belge bu evraka bağlanamaz: &1", "Документ нельзя привязать к этой записи: &1"),
+    ("144", "Folder not found", "Klasör bulunamadı", "Папка не найдена"),
 ]
 
 OBJECTS = [

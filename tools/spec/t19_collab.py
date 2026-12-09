@@ -23,7 +23,8 @@ OBJECTS = [
              values=[("TASK", "Task assigned"), ("SLA", "SLA exceeded"), ("CERT", "Certificate warning"),
                      ("MENTION", "Mentioned"), ("SHARE", "Shared with you"), ("SHARE_READ", "Share opened"),
                      ("SHARE_APPR", "Share approval"), ("FOLLOW", "Followed document changed"),
-                     ("CR", "Change request decision"), ("ACK", "Read acknowledgement")])),
+                     ("CR", "Change request decision"), ("ACK", "Read acknowledgement"),
+                     ("REG", "Correspondence routed to you")])),
     (K, dtel("ZDH_NOTIF_KIND", "DocHub notification kind", domain="ZDH_NOTIF_KIND")),
     # ---------------------------------------------------------------- Belge çevresi
     (K, tabl("ZDH_COMMENT", "DocHub document comment", [
@@ -327,8 +328,10 @@ MARKUP = Bo(
              [("mark_id", "MarkId"), ("doc_id", "DocId"), ("ver_no", "VerNo"), ("page", "Page"), ("kind", "Kind"),
               ("geom", "Geom"), ("color", "Color"), ("text", "Text"), ("stamp", "Stamp"),
               ("created_by", "CreatedBy"), ("created_at", "CreatedAt")],
-             ["mark_id"], "Markup", uuid_key="mark_id", readonly=["CreatedBy", "CreatedAt"],
+             ["mark_id"], "Markup", uuid_key="mark_id", readonly=["CreatedBy", "CreatedAt", "IsMine"],
              title="Kind", assocs=[_VISIBLE, _user_assoc("CreatedBy")],
+             # Arayüz: yalnız sahibinin işaretinde sil düğmesi açık (sunucu 131 ile yine denetler).
+             calc_fields=[("cast( case when created_by = $session.user then 'X' else ' ' end as abap_boolean )", "IsMine")],
              proj_extra_fields=["_CreatedByUser.Name as CreatedByName"],
              extra_bdef="  determination setCreated on modify { create; }\n"
                         "  validation validateMarkup on save { create; update; }"),
