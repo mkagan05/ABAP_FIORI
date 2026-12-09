@@ -36,14 +36,14 @@ CLASS zcl_dh_mail DEFINITION PUBLIC FINAL CREATE PUBLIC.
       IMPORTING is_mail     TYPE ty_mail
                 iv_to_uname TYPE syuname
       RAISING   zcx_dh.
-
-  PRIVATE SECTION.
+    "! ZDH ileti metni alıcının dilinde (yoksa İngilizce), &1/&2 doldurulmuş.
     CLASS-METHODS text
       IMPORTING iv_msgno  TYPE symsgno
                 iv_langu  TYPE sylangu
                 iv_v1     TYPE simple OPTIONAL
                 iv_v2     TYPE simple OPTIONAL
       RETURNING VALUE(rv) TYPE string.
+    "! HTML metin kaçışı.
     CLASS-METHODS html
       IMPORTING iv_value  TYPE any
       RETURNING VALUE(rv) TYPE string.

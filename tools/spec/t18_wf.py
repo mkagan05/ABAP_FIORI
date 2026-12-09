@@ -1,7 +1,7 @@
 """M2: akış motoru (paket ZDOCHUB_WF). Plan: docs/superpowers/plans/2026-12-09-m2-akis.md."""
 import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-from abapgit_gen import tabl, doma, dtel, _wrap, _el  # noqa: E402
+from abapgit_gen import tabl, doma, dtel, _wrap, _el, prog_xml  # noqa: E402
 
 W = "wf"
 OBJECTS = [
@@ -92,3 +92,4 @@ from abapgit_gen import intf_xml  # noqa: E402
 OBJECTS += [(W, intf_xml("ZIF_DH_WF_NOTIFY", "DocHub flow notifications")),
             (W, clas_xml("ZCL_DH_WF_ENGINE", "DocHub flow engine", tests=True))]
 OBJECTS += [(W, clas_xml("ZCL_DH_WF_NOTIFY", "DocHub flow notification mails", tests=True))]
+OBJECTS += [(W, prog_xml("ZDH_WF_JOB", "DocHub flow SLA escalation (hourly)", [("P_TEST", "Test run (rolled back)")]))]

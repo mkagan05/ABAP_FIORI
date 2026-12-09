@@ -56,6 +56,9 @@ MESSAGES = [
     ("088", "Overdue task: &1", "Gecikmiş görev: &1", "Просроченная задача: &1"),
     ("089", "The document already has an open flow", "Belgenin açık akışı var", "У документа уже есть открытый процесс"),
     ("090", "You cannot be your own substitute", "Vekil kendisi olamaz", "Нельзя назначить заместителем себя"),
+    ("091", "Task reminder: &1", "Görev hatırlatması: &1", "Напоминание о задаче: &1"),
+    ("092", "Document: &1", "Belge: &1", "Документ: &1"),
+    ("093", "Due: &1", "Son tarih: &1", "Срок: &1"),
 ]
 
 OBJECTS = [

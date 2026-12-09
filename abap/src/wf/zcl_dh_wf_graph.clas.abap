@@ -25,6 +25,10 @@ CLASS zcl_dh_wf_graph DEFINITION PUBLIC FINAL CREATE PRIVATE.
       IMPORTING iv_flow   TYPE zdh_wf_id
                 iv_ver    TYPE i
       RETURNING VALUE(ro) TYPE REF TO zcl_dh_wf_graph.
+    "! Edm.Guid metni (küçük harf, tireli); boş GUID boş metin.
+    CLASS-METHODS guid_text
+      IMPORTING iv_guid        TYPE zdh_uuid
+      RETURNING VALUE(rv_text) TYPE string.
     METHODS graph RETURNING VALUE(rs) TYPE ty_graph.
     METHODS step
       IMPORTING iv_id     TYPE zdh_wf_step_id
@@ -70,9 +74,6 @@ CLASS zcl_dh_wf_graph DEFINITION PUBLIC FINAL CREATE PRIVATE.
              edges TYPE STANDARD TABLE OF ty_jedge WITH EMPTY KEY,
            END OF ty_json.
     DATA ms_graph TYPE ty_graph.
-    CLASS-METHODS guid_text
-      IMPORTING iv_guid        TYPE zdh_uuid
-      RETURNING VALUE(rv_text) TYPE string.
 ENDCLASS.
 
 CLASS zcl_dh_wf_graph IMPLEMENTATION.

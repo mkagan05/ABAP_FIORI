@@ -320,6 +320,24 @@
      <MSGNR>090</MSGNR>
      <TEXT>You cannot be your own substitute</TEXT>
     </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>091</MSGNR>
+     <TEXT>Task reminder: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>092</MSGNR>
+     <TEXT>Document: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>093</MSGNR>
+     <TEXT>Due: &amp;1</TEXT>
+    </T100>
    </T100>
    <T100_TEXTS>
     <item>
@@ -841,6 +859,36 @@
      <SPRSL>R</SPRSL>
      <MSGNR>090</MSGNR>
      <TEXT>Нельзя назначить заместителем себя</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>091</MSGNR>
+     <TEXT>Görev hatırlatması: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>091</MSGNR>
+     <TEXT>Напоминание о задаче: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>092</MSGNR>
+     <TEXT>Belge: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>092</MSGNR>
+     <TEXT>Документ: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>093</MSGNR>
+     <TEXT>Son tarih: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>093</MSGNR>
+     <TEXT>Срок: &amp;1</TEXT>
     </item>
    </T100_TEXTS>
   </asx:values>

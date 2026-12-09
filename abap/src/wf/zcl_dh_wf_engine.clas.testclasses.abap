@@ -85,6 +85,10 @@ CLASS ltcl_engine DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLES
     METHODS second_start_fails_089 FOR TESTING RAISING zcx_dh.
     METHODS doctype_not_in_flow_076 FOR TESTING.
     METHODS unpublished_flow_075 FOR TESTING.
+    METHODS escalate_notify_once FOR TESTING RAISING zcx_dh.
+    METHODS escalate_delegate_to_manager FOR TESTING RAISING zcx_dh.
+    METHODS escalate_auto_approve FOR TESTING RAISING zcx_dh.
+    METHODS remind_open_tasks FOR TESTING RAISING zcx_dh.
 ENDCLASS.
 
 CLASS ltcl_engine IMPLEMENTATION.
@@ -447,5 +451,41 @@ CLASS ltcl_engine IMPLEMENTATION.
       CATCH zcx_dh INTO DATA(lx).
         cl_abap_unit_assert=>assert_equals( act = msgno( lx ) exp = '075' ).
     ENDTRY.
+  ENDMETHOD.
+  METHOD escalate_notify_once.
+    " n2 8 saat SLA: 08:00 açıldı, 16:00 son. 17:00'de CHECKER'ın birim yöneticisine bir kez bildirilir.
+    put_flow( ).
+    DATA(lv_inst) = zcl_dh_wf_engine=>start( iv_doc = c_d2 iv_flow = 'WF01' iv_user = 'UPLOADER' ).
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_wf_engine=>escalate( CONV #( '20261209150000' ) ) exp = 0 ).
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_wf_engine=>escalate( CONV #( '20261209170000' ) ) exp = 1 ).
+    cl_abap_unit_assert=>assert_table_contains( line = `LATE UNITMGR` table = mo_notify->mt_events ).
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_wf_engine=>escalate( CONV #( '20261209180000' ) ) exp = 0 ).
+    cl_abap_unit_assert=>assert_true( only_task( lv_inst )-escalated ).
+  ENDMETHOD.
+
+  METHOD escalate_delegate_to_manager.
+    put_flow( iv_json = replace( val = wf01_json( ) sub = `"sla":8,"decisions":"A,B"` with = `"sla":8,"slaAct":"d","decisions":"A,B"` ) ).
+    DATA(lv_inst) = zcl_dh_wf_engine=>start( iv_doc = c_d2 iv_flow = 'WF01' iv_user = 'UPLOADER' ).
+    zcl_dh_wf_engine=>escalate( CONV #( '20261209170000' ) ).
+    DATA(ls_task) = only_task( lv_inst ).
+    cl_abap_unit_assert=>assert_equals( act = ls_task-assignee exp = 'UNITMGR' ).
+    cl_abap_unit_assert=>assert_equals( act = ls_task-step_id exp = 'n2' ).
+    cl_abap_unit_assert=>assert_table_contains( line = `OPEN UNITMGR` table = mo_notify->mt_events ).
+  ENDMETHOD.
+
+  METHOD escalate_auto_approve.
+    put_flow( iv_json = replace( val = wf01_json( ) sub = `"sla":8,"decisions":"A,B"` with = `"sla":8,"slaAct":"a","decisions":"A,B"` ) ).
+    DATA(lv_inst) = zcl_dh_wf_engine=>start( iv_doc = c_d2 iv_flow = 'WF01' iv_user = 'UPLOADER' ).
+    zcl_dh_wf_engine=>escalate( CONV #( '20261209170000' ) ).
+    cl_abap_unit_assert=>assert_equals( act = only_task( lv_inst )-step_id exp = 'n4' ).
+    SELECT SINGLE decision FROM zdh_wf_task WHERE inst_id = @lv_inst AND step_id = 'n2' INTO @DATA(lv_decision).
+    cl_abap_unit_assert=>assert_equals( act = lv_decision exp = 'A' ).
+  ENDMETHOD.
+
+  METHOD remind_open_tasks.
+    DATA(lv_inst) = to_parallel( ).
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_wf_engine=>remind( iv_inst = lv_inst iv_user = 'FLOWOWNER' ) exp = 2 ).
+    cl_abap_unit_assert=>assert_table_contains( line = `REMIND FINDIR` table = mo_notify->mt_events ).
+    cl_abap_unit_assert=>assert_table_contains( line = `REMIND MGR2` table = mo_notify->mt_events ).
   ENDMETHOD.
 ENDCLASS.
