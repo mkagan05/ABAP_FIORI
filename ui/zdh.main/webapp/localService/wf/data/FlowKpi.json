@@ -1,0 +1,11 @@
+[
+ {
+  "Id": "1",
+  "Open": 137,
+  "StartedToday": 41,
+  "AvgHours": 19.6,
+  "SlaPct": 92.4,
+  "LateSteps": 23,
+  "TopLateStep": "Hukuk incelemesi"
+ }
+]

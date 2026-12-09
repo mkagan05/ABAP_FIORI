@@ -37,6 +37,10 @@ server:
             metadataPath: ./webapp/localService/rpt/metadata.xml
             mockdataPath: ./webapp/localService/rpt/data
             generateMockData: false
+          - urlPath: /sap/opu/odata4/sap/zui_dh_wf_o4/srvd/sap/zui_dh_wf/0001
+            metadataPath: ./webapp/localService/wf/metadata.xml
+            mockdataPath: ./webapp/localService/wf/data
+            generateMockData: false
     # Test kancası: içerik (VersionContent/Content) ve DocView isteklerini karşılar, sayar
     - name: dochub-sibling-apps
       beforeMiddleware: sap-fe-mockserver

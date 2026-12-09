@@ -1,0 +1,80 @@
+[
+ {
+  "FlowId": "WF01",
+  "Ver": 2,
+  "Status": "O",
+  "Name": "Gelen fatura onayı",
+  "Doctypes": "ZFI_INV",
+  "Owner": "MYUSUPOVA",
+  "ChangedBy": "MYUSUPOVA",
+  "ChangedAt": "2026-06-02T09:00:00.0000000Z",
+  "Running": 0,
+  "AvgHours": 0,
+  "SlaPct": 0
+ },
+ {
+  "FlowId": "WF01",
+  "Ver": 3,
+  "Status": "P",
+  "Name": "Gelen fatura onayı",
+  "Doctypes": "ZFI_INV",
+  "Owner": "MYUSUPOVA",
+  "ChangedBy": "MYUSUPOVA",
+  "ChangedAt": "2026-11-21T09:00:00.0000000Z",
+  "Running": 84,
+  "AvgHours": 19.6,
+  "SlaPct": 92.4
+ },
+ {
+  "FlowId": "WF02",
+  "Ver": 1,
+  "Status": "O",
+  "Name": "Sözleşme onayı",
+  "Doctypes": "ZSD_CTR,ZLG_CTR",
+  "Owner": "MYUSUPOVA",
+  "ChangedBy": "MYUSUPOVA",
+  "ChangedAt": "2026-03-14T09:00:00.0000000Z",
+  "Running": 0,
+  "AvgHours": 0,
+  "SlaPct": 0
+ },
+ {
+  "FlowId": "WF02",
+  "Ver": 2,
+  "Status": "P",
+  "Name": "Sözleşme onayı",
+  "Doctypes": "ZSD_CTR,ZLG_CTR",
+  "Owner": "MYUSUPOVA",
+  "ChangedBy": "MYUSUPOVA",
+  "ChangedAt": "2026-10-04T09:00:00.0000000Z",
+  "Running": 31,
+  "AvgHours": 41.2,
+  "SlaPct": 86.1
+ },
+ {
+  "FlowId": "WF03",
+  "Ver": 1,
+  "Status": "P",
+  "Name": "Personel belgesi doğrulama",
+  "Doctypes": "ZHR_PER",
+  "Owner": "MYUSUPOVA",
+  "ChangedBy": "MYUSUPOVA",
+  "ChangedAt": "2026-09-12T09:00:00.0000000Z",
+  "Running": 22,
+  "AvgHours": 9.8,
+  "SlaPct": 97.3
+ },
+ {
+  "FlowId": "WF04",
+  "Ver": 1,
+  "Status": "D",
+  "Name": "Ödeme talimatı onayı",
+  "Doctypes": "ZFI_PAY",
+  "Owner": "MYUSUPOVA",
+  "ChangedBy": "MYUSUPOVA",
+  "ChangedAt": "2026-12-02T09:00:00.0000000Z",
+  "Running": 0,
+  "AvgHours": 0,
+  "SlaPct": 0
+ }
+]
