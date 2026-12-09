@@ -1,0 +1,20 @@
+@Metadata.layer: #CORE
+@UI.headerInfo: { typeName: 'Dashboard layout', typeNamePlural: 'Dashboard layout', title: { value: 'Uname' } }
+annotate entity ZC_DH_Dash with
+{
+  @UI.facet: [
+    { id: 'General', purpose: #STANDARD, type: #IDENTIFICATION_REFERENCE, label: 'General', position: 10 }
+  ]
+  @UI: { lineItem: [{ position: 10 }], identification: [{ position: 10 }], selectionField: [{ position: 10 }] }
+  Uname;
+
+  @UI: { lineItem: [{ position: 20 }], identification: [{ position: 20 }] }
+  Hidden;
+
+  @UI.hidden: true
+  LocalLastChanged;
+
+  @UI.hidden: true
+  LastChanged;
+
+}

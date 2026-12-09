@@ -1,0 +1,5 @@
+@EndUserText.label: 'DocHub KPI snapshot access'
+@MappingRole: true
+define role ZC_DH_KPISNAP {
+  grant select on ZC_DH_KpiSnap;
+}
