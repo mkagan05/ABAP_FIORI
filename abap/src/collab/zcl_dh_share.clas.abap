@@ -1,0 +1,537 @@
+"! <p class="shorttext synchronized">DocHub sharing rules and access</p>
+"! Paylaşım (plan M3 Task 3, Ruling 1–6; spec §6.7). Kurallar ZDH_CONFIG'ten; jeton, parola ve
+"! tek kullanımlık kod yalnız özetle saklanır. prepare etkileşim aşamasında (tablolara yazmaz),
+"! persist kayıt aşamasında çağrılır; açılış yöntemleri dış bağlantı işleyicisinin LUW'unda.
+"! COMMIT çağıranındır.
+CLASS zcl_dh_share DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    TYPES: BEGIN OF ty_req,
+             doc_id      TYPE zdh_uuid,
+             kind        TYPE zdh_share_kind,
+             recipients  TYPE string_table,
+             perm        TYPE zdh_share_perm,
+             expires_at  TYPE timestampl,
+             password    TYPE string,
+             max_views   TYPE i,
+             watermark   TYPE abap_bool,
+             otp_req     TYPE abap_bool,
+             notify_read TYPE abap_bool,
+             subject     TYPE string,
+             message     TYPE string,
+           END OF ty_req.
+    TYPES: BEGIN OF ty_prepared,
+             share    TYPE zdh_share,
+             "! Düz jeton: yalnız burada, bir kez (bağlantı ve e-posta için); saklanmaz.
+             token    TYPE string,
+             url      TYPE string,
+             approver TYPE syuname,
+             doc      TYPE zdh_doc,
+           END OF ty_prepared.
+    TYPES tt_prepared TYPE STANDARD TABLE OF ty_prepared WITH EMPTY KEY.
+
+    CONSTANTS:
+      BEGIN OF gc_key,
+        base_url     TYPE zdh_config-conf_key VALUE 'SHARE_BASE_URL',
+        max_days     TYPE zdh_config-conf_key VALUE 'SHARE_MAX_DAYS',
+        domains      TYPE zdh_config-conf_key VALUE 'SHARE_DOMAINS',
+        ext_max_conf TYPE zdh_config-conf_key VALUE 'SHARE_EXT_MAX_CONF',
+        nopw_max     TYPE zdh_config-conf_key VALUE 'SHARE_NOPW_MAX_CONF',
+        approve_conf TYPE zdh_config-conf_key VALUE 'SHARE_APPROVE_CONF',
+      END OF gc_key.
+    CONSTANTS gc_default_max_days TYPE i VALUE 30.
+    CONSTANTS gc_default_ext_max_conf TYPE i VALUE 1.
+    CONSTANTS gc_default_nopw_max TYPE i VALUE 0.
+    CONSTANTS gc_default_approve_conf TYPE i VALUE 1.
+    CONSTANTS gc_pbkdf2_iterations TYPE i VALUE 10000.
+    CONSTANTS gc_otp_seconds TYPE i VALUE 600.
+    CONSTANTS gc_otp_tries TYPE i VALUE 5.
+    CONSTANTS gc_pass_seconds TYPE i VALUE 1800.
+
+    "! Kuralları denetler, satırları ve jetonları hazırlar; yazmaz.
+    "! @raising zcx_dh | 100 izin, 101 adres, 102 gizlilik, 103 alan adı, 104 süre, 105 parola, 106 adres biçimi
+    CLASS-METHODS prepare
+      IMPORTING is_req       TYPE ty_req
+                iv_user      TYPE syuname DEFAULT sy-uname
+                iv_now       TYPE timestampl
+      RETURNING VALUE(rt)    TYPE tt_prepared
+      RAISING   zcx_dh.
+    "! Paylaşım satırları, iç izinler ve bildirimler.
+    CLASS-METHODS persist IMPORTING it_prepared TYPE tt_prepared.
+    "! Açılabilir mi: boş = evet; NOTFOUND REVOKED PENDING EXPIRED LIMIT.
+    CLASS-METHODS evaluate
+      IMPORTING is_share         TYPE zdh_share
+                iv_now           TYPE timestampl
+      RETURNING VALUE(rv_reason) TYPE char10.
+    CLASS-METHODS find
+      IMPORTING iv_token     TYPE string
+      RETURNING VALUE(rs)    TYPE zdh_share.
+    CLASS-METHODS check_password
+      IMPORTING is_share    TYPE zdh_share
+                iv_password TYPE string
+      RETURNING VALUE(rv)   TYPE abap_bool.
+    "! Yeni kod (öncekini geçersiz kılar). E-posta: alıcıya bağlı paylaşımda yalnız alıcı; bağlantıda izinli alan adı.
+    CLASS-METHODS issue_otp
+      IMPORTING iv_share       TYPE zdh_uuid
+                iv_email       TYPE string
+                iv_now         TYPE timestampl
+      RETURNING VALUE(rv_code) TYPE n6
+      RAISING   zcx_dh.
+    CLASS-METHODS verify_otp
+      IMPORTING iv_share  TYPE zdh_uuid
+                iv_code   TYPE n6
+                iv_now    TYPE timestampl
+      RETURNING VALUE(rv) TYPE abap_bool.
+    "! Parola ve kod geçildikten sonra 30 dakikalık geçiş (çerez değeri).
+    CLASS-METHODS issue_pass
+      IMPORTING iv_share       TYPE zdh_uuid
+                iv_now         TYPE timestampl
+      RETURNING VALUE(rv_pass) TYPE string.
+    CLASS-METHODS pass_valid
+      IMPORTING iv_pass   TYPE string
+                iv_share  TYPE zdh_uuid
+                iv_now    TYPE timestampl
+      RETURNING VALUE(rv) TYPE abap_bool.
+    "! Açılış günlüğü; başarılıysa görüntüleme sayacı artar, ilk açılışta istenmişse SHARE_READ bildirimi.
+    CLASS-METHODS log_open
+      IMPORTING iv_share  TYPE zdh_uuid
+                iv_now    TYPE timestampl
+                iv_ip     TYPE csequence
+                iv_result TYPE char1
+                iv_reason TYPE char10.
+    "! Yalnız oluşturan ya da yönetici (100). İç paylaşımın izni de kalkar.
+    CLASS-METHODS revoke
+      IMPORTING iv_share TYPE zdh_uuid
+                iv_user  TYPE syuname DEFAULT sy-uname
+      RAISING   zcx_dh.
+    "! Onay bekleyen dış paylaşım: belgenin biriminin yöneticisi ya da yönetici (108).
+    "! @parameter rv_token | Onaylanan e-posta paylaşımı için yeni jeton (e-posta bununla gider)
+    CLASS-METHODS decide
+      IMPORTING iv_share        TYPE zdh_uuid
+                iv_approve      TYPE abap_bool
+                iv_user         TYPE syuname DEFAULT sy-uname
+                iv_now          TYPE timestampl
+      RETURNING VALUE(rv_token) TYPE string
+      RAISING   zcx_dh.
+    CLASS-METHODS sha256
+      IMPORTING iv_text        TYPE csequence
+      RETURNING VALUE(rv_hash) TYPE zdh_share-token_hash.
+    CLASS-METHODS url
+      IMPORTING iv_token     TYPE string
+      RETURNING VALUE(rv)    TYPE string.
+    "! Alan adı izinli mi: liste boşsa hepsi; "*.uz" alt alan adlarını da kapsar.
+    CLASS-METHODS domain_allowed
+      IMPORTING iv_email  TYPE string
+      RETURNING VALUE(rv) TYPE abap_bool.
+
+  PRIVATE SECTION.
+    CLASS-METHODS cfg_int
+      IMPORTING iv_key    TYPE zdh_config-conf_key
+                iv_def    TYPE i
+      RETURNING VALUE(rv) TYPE i.
+    CLASS-METHODS random_bytes
+      IMPORTING iv_length TYPE i
+      RETURNING VALUE(rv) TYPE xstring.
+    CLASS-METHODS new_token RETURNING VALUE(rv) TYPE string.
+    CLASS-METHODS new_id RETURNING VALUE(rv) TYPE zdh_uuid.
+    CLASS-METHODS is_email
+      IMPORTING iv_email  TYPE string
+      RETURNING VALUE(rv) TYPE abap_bool.
+    CLASS-METHODS otp_hash
+      IMPORTING iv_share  TYPE zdh_uuid
+                iv_code   TYPE n6
+      RETURNING VALUE(rv) TYPE zdh_share-token_hash.
+    CLASS-METHODS doc_link
+      IMPORTING iv_doc    TYPE zdh_uuid
+      RETURNING VALUE(rv) TYPE string.
+ENDCLASS.
+
+CLASS zcl_dh_share IMPLEMENTATION.
+  METHOD prepare.
+    DATA lv_external TYPE abap_bool.
+
+    SELECT SINGLE * FROM zdh_doc WHERE doc_id = @is_req-doc_id INTO @DATA(ls_doc).
+    IF sy-subrc <> 0 OR zcl_dh_auth=>get( iv_user )->can( iv_action  = 'SH'
+                                                          iv_doctype = ls_doc-doctype
+                                                          iv_org_id  = ls_doc-org_id ) = abap_false.
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '100' ).
+    ENDIF.
+    lv_external = xsdbool( is_req-kind = 'E' OR is_req-kind = 'L' ).
+    DATA(lv_conf) = CONV i( ls_doc-conf_level ).
+
+    IF lv_external = abap_true.
+      IF zcl_dh_config=>get_instance( )->get_value( gc_key-base_url ) IS INITIAL.
+        RAISE EXCEPTION zcx_dh=>create( iv_msgno = '101' ).
+      ENDIF.
+      IF lv_conf > cfg_int( iv_key = gc_key-ext_max_conf iv_def = gc_default_ext_max_conf ).
+        RAISE EXCEPTION zcx_dh=>create( iv_msgno = '102' ).
+      ENDIF.
+    ENDIF.
+
+    " Süre: gelecekte ve en çok SHARE_MAX_DAYS gün.
+    DATA(lv_max_days) = cfg_int( iv_key = gc_key-max_days iv_def = gc_default_max_days ).
+    TRY.
+        DATA(lv_seconds) = cl_abap_tstmp=>subtract( tstmp1 = is_req-expires_at tstmp2 = iv_now ).
+      CATCH cx_parameter_invalid_range cx_parameter_invalid_type.
+        lv_seconds = -1.
+    ENDTRY.
+    IF lv_seconds <= 0 OR ( lv_external = abap_true AND lv_seconds > lv_max_days * 86400 ).
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '104' iv_v1 = lv_max_days ).
+    ENDIF.
+
+    DATA(lv_needs_pw) = xsdbool( lv_conf > cfg_int( iv_key = gc_key-nopw_max iv_def = gc_default_nopw_max ) ).
+    IF is_req-kind = 'L' AND lv_needs_pw = abap_true AND is_req-password IS INITIAL.
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '105' ).
+    ENDIF.
+
+    " Alıcılar: e-postada her adres ayrı paylaşım (ayrı jeton, ayrı açılış günlüğü).
+    DATA(lt_to) = is_req-recipients.
+    LOOP AT lt_to ASSIGNING FIELD-SYMBOL(<lv_to>).
+      <lv_to> = condense( <lv_to> ).
+    ENDLOOP.
+    DELETE lt_to WHERE table_line IS INITIAL.
+    IF is_req-kind = 'L'.
+      lt_to = VALUE #( ( `` ) ).
+    ELSEIF lt_to IS INITIAL.
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '106' iv_v1 = `` ).
+    ENDIF.
+    IF is_req-kind = 'E'.
+      LOOP AT lt_to INTO DATA(lv_mail).
+        IF is_email( lv_mail ) = abap_false.
+          RAISE EXCEPTION zcx_dh=>create( iv_msgno = '106' iv_v1 = lv_mail ).
+        ENDIF.
+        IF domain_allowed( lv_mail ) = abap_false.
+          RAISE EXCEPTION zcx_dh=>create( iv_msgno = '103' iv_v1 = segment( val = lv_mail sep = `@` index = 2 ) ).
+        ENDIF.
+      ENDLOOP.
+    ENDIF.
+
+    " Onay: belirli gizlilikteki dış paylaşım birim yöneticisine gider (yönetici kendisi paylaşıyorsa gerekmez).
+    DATA(lv_status) = CONV zdh_share_status( 'A' ).
+    DATA lv_approver TYPE syuname.
+    IF lv_external = abap_true
+       AND lv_conf >= cfg_int( iv_key = gc_key-approve_conf iv_def = gc_default_approve_conf ).
+      lv_approver = zcl_dh_wf_assign=>manager_of( ls_doc-org_id ).
+      IF lv_approver <> iv_user.
+        lv_status = 'P'.
+      ENDIF.
+    ENDIF.
+
+    DATA lv_salt TYPE xstring.
+    DATA lv_hash TYPE xstring.
+    IF is_req-password IS NOT INITIAL AND lv_external = abap_true.
+      lv_salt = random_bytes( 16 ).
+      lv_hash = zcl_dh_pbkdf2=>derive( iv_password = is_req-password iv_salt = lv_salt
+                                       iv_iterations = gc_pbkdf2_iterations iv_length = 32 ).
+    ENDIF.
+
+    LOOP AT lt_to INTO DATA(lv_recipient).
+      DATA(ls_prep) = VALUE ty_prepared( doc = ls_doc approver = COND #( WHEN lv_status = 'P' THEN lv_approver ) ).
+      ls_prep-share = VALUE #( share_id    = new_id( )
+                               target_kind = 'D'
+                               target_id   = ls_doc-doc_id
+                               kind        = is_req-kind
+                               recipient   = COND #( WHEN is_req-kind = 'I' THEN to_upper( lv_recipient )
+                                                     ELSE to_lower( lv_recipient ) )
+                               perm        = COND #( WHEN is_req-perm IS INITIAL THEN 'V' ELSE is_req-perm )
+                               expires_at  = is_req-expires_at
+                               pw_hash     = lv_hash
+                               pw_salt     = lv_salt
+                               max_views   = COND #( WHEN lv_external = abap_true THEN is_req-max_views )
+                               watermark   = is_req-watermark
+                               " E-postada parola alanı yok: parola gereken gizlilikte alıcıya kod zorunlu.
+                               otp_req     = xsdbool( is_req-otp_req = abap_true
+                                                      OR ( is_req-kind = 'E' AND lv_needs_pw = abap_true ) )
+                               notify_read = is_req-notify_read
+                               status      = lv_status
+                               subject     = is_req-subject
+                               message     = is_req-message
+                               created_by  = iv_user
+                               created_at  = iv_now ).
+      IF lv_external = abap_true.
+        ls_prep-token = new_token( ).
+        ls_prep-url = url( ls_prep-token ).
+        ls_prep-share-token_hash = sha256( ls_prep-token ).
+      ENDIF.
+      APPEND ls_prep TO rt.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD persist.
+    DATA lt_share TYPE STANDARD TABLE OF zdh_share WITH EMPTY KEY.
+    LOOP AT it_prepared INTO DATA(ls_prep).
+      APPEND ls_prep-share TO lt_share.
+      IF ls_prep-share-kind = 'I'.
+        CONVERT TIME STAMP ls_prep-share-expires_at TIME ZONE 'UTC' INTO DATE DATA(lv_valid_to).
+        MODIFY zdh_doc_grant FROM @( VALUE zdh_doc_grant( doc_id     = ls_prep-share-target_id
+                                              uname      = ls_prep-share-recipient
+                                              perm       = ls_prep-share-perm
+                                              valid_to   = lv_valid_to
+                                              granted_by = ls_prep-share-created_by
+                                              granted_at = ls_prep-share-created_at
+                                              share_id   = ls_prep-share-share_id ) ).
+        zcl_dh_notif=>add( iv_user   = CONV #( ls_prep-share-recipient )
+                           iv_kind   = 'SHARE'
+                           it_params = VALUE #( ( CONV #( ls_prep-doc-title ) ) ( CONV #( ls_prep-share-created_by ) ) )
+                           iv_link   = doc_link( ls_prep-share-target_id )
+                           iv_actor  = ls_prep-share-created_by ).
+      ENDIF.
+      IF ls_prep-share-status = 'P'.
+        zcl_dh_notif=>add( iv_user   = ls_prep-approver
+                           iv_kind   = 'SHARE_APPR'
+                           it_params = VALUE #( ( `ASK` ) ( CONV #( ls_prep-doc-title ) )
+                                                ( CONV #( ls_prep-share-recipient ) ) ( CONV #( ls_prep-share-created_by ) ) )
+                           iv_link   = `shares`
+                           iv_actor  = ls_prep-share-created_by ).
+      ENDIF.
+    ENDLOOP.
+    INSERT zdh_share FROM TABLE @lt_share.
+  ENDMETHOD.
+
+  METHOD evaluate.
+    IF is_share IS INITIAL.
+      rv_reason = 'NOTFOUND'.
+    ELSEIF is_share-status = 'X' OR is_share-status = 'J'.
+      rv_reason = 'REVOKED'.
+    ELSEIF is_share-status = 'P'.
+      rv_reason = 'PENDING'.
+    ELSEIF iv_now > is_share-expires_at.
+      rv_reason = 'EXPIRED'.
+    ELSEIF is_share-max_views > 0 AND is_share-views >= is_share-max_views.
+      rv_reason = 'LIMIT'.
+    ENDIF.
+  ENDMETHOD.
+
+  METHOD find.
+    IF iv_token IS INITIAL.
+      RETURN.
+    ENDIF.
+    DATA(lv_hash) = sha256( iv_token ).
+    SELECT SINGLE * FROM zdh_share WHERE token_hash = @lv_hash INTO @rs.
+  ENDMETHOD.
+
+  METHOD check_password.
+    IF is_share-pw_hash IS INITIAL.
+      rv = abap_true.
+      RETURN.
+    ENDIF.
+    IF iv_password IS INITIAL.
+      RETURN.
+    ENDIF.
+    DATA(lv_hash) = zcl_dh_pbkdf2=>derive( iv_password = iv_password iv_salt = CONV xstring( is_share-pw_salt )
+                                           iv_iterations = gc_pbkdf2_iterations iv_length = 32 ).
+    rv = xsdbool( lv_hash = CONV xstring( is_share-pw_hash ) ).
+  ENDMETHOD.
+
+  METHOD issue_otp.
+    DATA lv_rnd TYPE x LENGTH 4.
+    SELECT SINGLE * FROM zdh_share WHERE share_id = @iv_share INTO @DATA(ls_share).
+    DATA(lv_mail) = to_lower( condense( iv_email ) ).
+    IF is_email( lv_mail ) = abap_false
+       OR ( ls_share-kind = 'E' AND lv_mail <> to_lower( ls_share-recipient ) ).
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '106' iv_v1 = iv_email ).
+    ENDIF.
+    IF ls_share-kind = 'L' AND domain_allowed( lv_mail ) = abap_false.
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '103' iv_v1 = segment( val = lv_mail sep = `@` index = 2 ) ).
+    ENDIF.
+    lv_rnd = random_bytes( 4 ).
+    DATA(lv_int) = CONV i( lv_rnd ).
+    rv_code = CONV n6( abs( lv_int MOD 1000000 ) ).
+    MODIFY zdh_share_otp FROM @( VALUE zdh_share_otp( share_id   = iv_share
+                                          code_hash  = otp_hash( iv_share = iv_share iv_code = rv_code )
+                                          expires_at = cl_abap_tstmp=>add( tstmp = iv_now secs = gc_otp_seconds )
+                                          tries      = 0 ) ).
+  ENDMETHOD.
+
+  METHOD verify_otp.
+    SELECT SINGLE * FROM zdh_share_otp WHERE share_id = @iv_share INTO @DATA(ls_otp).
+    IF sy-subrc <> 0 OR iv_now > ls_otp-expires_at OR ls_otp-tries >= gc_otp_tries.
+      RETURN.
+    ENDIF.
+    IF otp_hash( iv_share = iv_share iv_code = iv_code ) <> ls_otp-code_hash.
+      UPDATE zdh_share_otp SET tries = tries + 1 WHERE share_id = @iv_share.
+      RETURN.
+    ENDIF.
+    DELETE FROM zdh_share_otp WHERE share_id = @iv_share.
+    rv = abap_true.
+  ENDMETHOD.
+
+  METHOD issue_pass.
+    rv_pass = new_token( ).
+    INSERT zdh_share_pass FROM @( VALUE zdh_share_pass( pass_hash  = sha256( rv_pass )
+                                           share_id   = iv_share
+                                           expires_at = cl_abap_tstmp=>add( tstmp = iv_now secs = gc_pass_seconds ) ) ).
+  ENDMETHOD.
+
+  METHOD pass_valid.
+    IF iv_pass IS INITIAL.
+      RETURN.
+    ENDIF.
+    DATA(lv_hash) = sha256( iv_pass ).
+    SELECT SINGLE @abap_true FROM zdh_share_pass
+      WHERE pass_hash = @lv_hash AND share_id = @iv_share AND expires_at >= @iv_now
+      INTO @rv.
+  ENDMETHOD.
+
+  METHOD log_open.
+    SELECT SINGLE * FROM zdh_share WHERE share_id = @iv_share INTO @DATA(ls_share).
+    IF sy-subrc <> 0.
+      RETURN.
+    ENDIF.
+    SELECT MAX( open_no ) FROM zdh_share_open WHERE share_id = @iv_share INTO @DATA(lv_no).
+    INSERT zdh_share_open FROM @( VALUE zdh_share_open( share_id = iv_share
+                                           open_no  = lv_no + 1
+                                           at       = iv_now
+                                           ip       = iv_ip
+                                           result   = iv_result
+                                           reason   = iv_reason ) ).
+    IF iv_result <> 'O'.
+      RETURN.
+    ENDIF.
+    UPDATE zdh_share SET views = views + 1 WHERE share_id = @iv_share.
+    IF ls_share-views = 0 AND ls_share-notify_read = abap_true.
+      SELECT SINGLE title FROM zdh_doc WHERE doc_id = @ls_share-target_id INTO @DATA(lv_title).
+      zcl_dh_notif=>add( iv_user   = ls_share-created_by
+                         iv_kind   = 'SHARE_READ'
+                         it_params = VALUE #( ( CONV #( lv_title ) ) ( CONV #( ls_share-recipient ) ) )
+                         iv_link   = doc_link( ls_share-target_id )
+                         iv_actor  = space ).
+    ENDIF.
+  ENDMETHOD.
+
+  METHOD revoke.
+    SELECT SINGLE * FROM zdh_share WHERE share_id = @iv_share INTO @DATA(ls_share).
+    IF sy-subrc <> 0
+       OR ( ls_share-created_by <> iv_user AND zcl_dh_auth=>get( iv_user )->is_admin( ) = abap_false ).
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '100' ).
+    ENDIF.
+    UPDATE zdh_share SET status = 'X' WHERE share_id = @iv_share.
+    IF ls_share-kind = 'I'.
+      DELETE FROM zdh_doc_grant WHERE doc_id = @ls_share-target_id AND share_id = @iv_share.
+    ENDIF.
+  ENDMETHOD.
+
+  METHOD decide.
+    SELECT SINGLE * FROM zdh_share WHERE share_id = @iv_share INTO @DATA(ls_share).
+    IF sy-subrc <> 0 OR ls_share-status <> 'P'.
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '108' ).
+    ENDIF.
+    SELECT SINGLE org_id, title FROM zdh_doc WHERE doc_id = @ls_share-target_id INTO @DATA(ls_doc).
+    IF zcl_dh_wf_assign=>manager_of( ls_doc-org_id ) <> iv_user
+       AND zcl_dh_auth=>get( iv_user )->is_admin( ) = abap_false.
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '108' ).
+    ENDIF.
+    DATA(lv_status) = COND zdh_share_status( WHEN iv_approve = abap_true THEN 'A' ELSE 'J' ).
+    " E-postayla gidecek bağlantının jetonu saklanmadığından onayda yenisi verilir.
+    DATA(lv_hash) = ls_share-token_hash.
+    IF iv_approve = abap_true AND ls_share-kind = 'E'.
+      rv_token = new_token( ).
+      lv_hash = sha256( rv_token ).
+    ENDIF.
+    UPDATE zdh_share SET status = @lv_status, decided_by = @iv_user, decided_at = @iv_now, token_hash = @lv_hash
+      WHERE share_id = @iv_share.
+    zcl_dh_notif=>add( iv_user   = ls_share-created_by
+                       iv_kind   = 'SHARE_APPR'
+                       it_params = VALUE #( ( COND #( WHEN iv_approve = abap_true THEN `OK` ELSE `NO` ) )
+                                            ( CONV #( ls_doc-title ) ) ( CONV #( ls_share-recipient ) ) )
+                       iv_link   = `shares`
+                       iv_actor  = iv_user ).
+  ENDMETHOD.
+
+  METHOD sha256.
+    TRY.
+        cl_abap_message_digest=>calculate_hash_for_char( EXPORTING if_algorithm  = 'SHA256'
+                                                                   if_data       = iv_text
+                                                         IMPORTING ef_hashxstring = DATA(lv_hash) ).
+        rv_hash = lv_hash.
+      CATCH cx_abap_message_digest.
+        CLEAR rv_hash.
+    ENDTRY.
+  ENDMETHOD.
+
+  METHOD url.
+    DATA(lv_base) = zcl_dh_config=>get_instance( )->get_value( gc_key-base_url ).
+    WHILE lv_base IS NOT INITIAL AND substring( val = lv_base off = strlen( lv_base ) - 1 len = 1 ) = `/`.
+      lv_base = substring( val = lv_base len = strlen( lv_base ) - 1 ).
+    ENDWHILE.
+    rv = |{ lv_base }/{ iv_token }|.
+  ENDMETHOD.
+
+  METHOD domain_allowed.
+    DATA(lv_domain) = to_lower( segment( val = iv_email sep = `@` index = 2 ) ).
+    DATA(lv_list) = to_lower( zcl_dh_config=>get_instance( )->get_value( gc_key-domains ) ).
+    IF lv_list IS INITIAL.
+      rv = abap_true.
+      RETURN.
+    ENDIF.
+    SPLIT lv_list AT `,` INTO TABLE DATA(lt_patterns).
+    LOOP AT lt_patterns INTO DATA(lv_pattern).
+      lv_pattern = condense( lv_pattern ).
+      IF lv_pattern IS INITIAL.
+        CONTINUE.
+      ENDIF.
+      IF strlen( lv_pattern ) > 2 AND lv_pattern(2) = `*.`.
+        DATA(lv_suffix) = substring( val = lv_pattern off = 1 ).
+        IF strlen( lv_domain ) > strlen( lv_suffix )
+           AND substring( val = lv_domain off = strlen( lv_domain ) - strlen( lv_suffix ) ) = lv_suffix.
+          rv = abap_true.
+          RETURN.
+        ENDIF.
+      ELSEIF lv_domain = lv_pattern.
+        rv = abap_true.
+        RETURN.
+      ENDIF.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD cfg_int.
+    DATA(lv_value) = zcl_dh_config=>get_instance( )->get_value( iv_key ).
+    IF lv_value IS INITIAL OR lv_value CN '0123456789'.
+      rv = iv_def.
+    ELSE.
+      rv = lv_value.
+    ENDIF.
+  ENDMETHOD.
+
+  METHOD random_bytes.
+    CALL FUNCTION 'GENERATE_SEC_RANDOM'
+      EXPORTING
+        length         = iv_length
+      IMPORTING
+        random         = rv
+      EXCEPTIONS
+        invalid_length = 1
+        no_memory      = 2
+        internal_error = 3
+        OTHERS         = 4.
+    IF sy-subrc <> 0.
+      " Güvenli rastgele üretilemezse jeton verilmez (boş jeton find ile hiçbir şeye eşleşmez).
+      CLEAR rv.
+    ENDIF.
+  ENDMETHOD.
+
+  METHOD new_token.
+    DATA(lv_b64) = cl_web_http_utility=>encode_x_base64( random_bytes( 32 ) ).
+    rv = translate( val = lv_b64 from = `+/` to = `-_` ).
+    REPLACE ALL OCCURRENCES OF `=` IN rv WITH ``.
+  ENDMETHOD.
+
+  METHOD new_id.
+    TRY.
+        rv = cl_system_uuid=>create_uuid_x16_static( ).
+      CATCH cx_uuid_error.
+        CLEAR rv.
+    ENDTRY.
+  ENDMETHOD.
+
+  METHOD is_email.
+    rv = xsdbool( matches( val = iv_email regex = `[^@\s]+@[^@\s]+\.[^@\s]+` ) ).
+  ENDMETHOD.
+
+  METHOD otp_hash.
+    rv = sha256( |{ iv_share }{ iv_code }| ).
+  ENDMETHOD.
+
+  METHOD doc_link.
+    rv = |doc/{ iv_doc }|.
+  ENDMETHOD.
+ENDCLASS.
