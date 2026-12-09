@@ -137,6 +137,12 @@ CLASS lsc_doctype IMPLEMENTATION.
       IF ls_upd-%control-RetAction = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` RetAction`.
       ENDIF.
+      IF ls_upd-%control-WfId = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` WfId`.
+      ENDIF.
+      IF ls_upd-%control-WfStart = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` WfStart`.
+      ENDIF.
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
                          iv_action   = 'UPDATE' iv_detail = |DocType { ls_upd-Doctype }:{ lv_fields }| ).
     ENDLOOP.

@@ -8,6 +8,7 @@ define root view entity ZR_DH_Org
       parent_id          as ParentId,
       code               as Code,
       kind               as Kind,
+      manager            as Manager,
       @Semantics.systemDateTime.localInstanceLastChangedAt: true
       local_last_changed as LocalLastChanged,
       @Semantics.systemDateTime.lastChangedAt: true

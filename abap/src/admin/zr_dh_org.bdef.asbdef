@@ -30,6 +30,7 @@ etag master LocalLastChanged
       ParentId         = parent_id;
       Code             = code;
       Kind             = kind;
+      Manager          = manager;
       LocalLastChanged = local_last_changed;
       LastChanged      = last_changed;
     }

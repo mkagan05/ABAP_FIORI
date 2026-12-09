@@ -93,7 +93,7 @@ CLASS lsc_org IMPLEMENTATION.
   METHOD save_org.
     DATA lv_fields TYPE string.
     LOOP AT create-org INTO DATA(ls_new).
-      INSERT zdh_org FROM @( VALUE zdh_org( org_id = ls_new-OrgId parent_id = ls_new-ParentId code = ls_new-Code kind = ls_new-Kind local_last_changed = ls_new-LocalLastChanged last_changed = ls_new-LastChanged ) ).
+      INSERT zdh_org FROM @( VALUE zdh_org( org_id = ls_new-OrgId parent_id = ls_new-ParentId code = ls_new-Code kind = ls_new-Kind manager = ls_new-Manager local_last_changed = ls_new-LocalLastChanged last_changed = ls_new-LastChanged ) ).
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_new-OrgId
                          iv_action   = 'CREATE' iv_detail = |Org { ls_new-OrgId }| ).
     ENDLOOP.
@@ -107,6 +107,9 @@ CLASS lsc_org IMPLEMENTATION.
       ENDIF.
       IF ls_upd-%control-Kind = if_abap_behv=>mk-on.
         ls_row-kind = ls_upd-Kind.
+      ENDIF.
+      IF ls_upd-%control-Manager = if_abap_behv=>mk-on.
+        ls_row-manager = ls_upd-Manager.
       ENDIF.
       IF ls_upd-%control-LocalLastChanged = if_abap_behv=>mk-on.
         ls_row-local_last_changed = ls_upd-LocalLastChanged.
@@ -124,6 +127,9 @@ CLASS lsc_org IMPLEMENTATION.
       ENDIF.
       IF ls_upd-%control-Kind = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` Kind`.
+      ENDIF.
+      IF ls_upd-%control-Manager = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` Manager`.
       ENDIF.
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_upd-OrgId
                          iv_action   = 'UPDATE' iv_detail = |Org { ls_upd-OrgId }:{ lv_fields }| ).

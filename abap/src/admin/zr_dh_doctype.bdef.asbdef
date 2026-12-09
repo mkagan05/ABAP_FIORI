@@ -38,6 +38,8 @@ etag master LocalLastChanged
       VersionMode      = version_mode;
       Active           = active;
       RetAction        = ret_action;
+      WfId             = wf_id;
+      WfStart          = wf_start;
       LocalLastChanged = local_last_changed;
       LastChanged      = last_changed;
     }

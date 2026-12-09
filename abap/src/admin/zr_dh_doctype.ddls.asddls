@@ -15,6 +15,8 @@ define root view entity ZR_DH_DocType
       version_mode       as VersionMode,
       active             as Active,
       ret_action         as RetAction,
+      wf_id              as WfId,
+      wf_start           as WfStart,
       @Semantics.systemDateTime.localInstanceLastChangedAt: true
       local_last_changed as LocalLastChanged,
       @Semantics.systemDateTime.lastChangedAt: true

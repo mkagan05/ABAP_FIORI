@@ -101,7 +101,7 @@ DOCTYPE = Bo(
     root=Ent("DocType", "DocType", "zdh_dtype",
              [("doctype", "Doctype"), ("repo_id", "RepoId"), ("retention_months", "RetentionMonths"),
               ("kvkk", "Kvkk"), ("conf_default", "ConfDefault"), ("version_mode", "VersionMode"),
-              ("active", "Active"), ("ret_action", "RetAction")],
+              ("active", "Active"), ("ret_action", "RetAction"), ("wf_id", "WfId"), ("wf_start", "WfStart")],
              ["doctype"], "Document type", title="Doctype",
              value_helps={"RepoId": ("ZC_DH_Repo", "RepoId")},
              extra_bdef="  validation validateRepo on save { create; update; field RepoId; }"),
@@ -187,7 +187,8 @@ ORG = Bo(
         RETURN.
     ENDTRY.""",
     root=Ent("Org", "Org", "zdh_org",
-             [("org_id", "OrgId"), ("parent_id", "ParentId"), ("code", "Code"), ("kind", "Kind")],
+             [("org_id", "OrgId"), ("parent_id", "ParentId"), ("code", "Code"), ("kind", "Kind"),
+              ("manager", "Manager")],
              ["org_id"], "Organization unit", uuid_key="org_id", title="Code",
              value_helps={"ParentId": ("ZC_DH_Org", "OrgId")},
              extra_bdef="  validation validateParent on save { create; update; field ParentId; }"),

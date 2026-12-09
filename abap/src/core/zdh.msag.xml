@@ -206,6 +206,120 @@
      <MSGNR>071</MSGNR>
      <TEXT>First &amp;1 of &amp;2 rows</TEXT>
     </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>072</MSGNR>
+     <TEXT>Write a comment to reject or return</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>073</MSGNR>
+     <TEXT>The task is already closed</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>074</MSGNR>
+     <TEXT>This task is not assigned to you</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>075</MSGNR>
+     <TEXT>Flow &amp;1 is not published</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>076</MSGNR>
+     <TEXT>Document type &amp;1 is not linked to flow &amp;2</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>077</MSGNR>
+     <TEXT>No path found after step &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>078</MSGNR>
+     <TEXT>Loop: stopped after step &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>079</MSGNR>
+     <TEXT>The flow needs exactly one start step</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>080</MSGNR>
+     <TEXT>The flow has no end step</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>081</MSGNR>
+     <TEXT>Step &amp;1 has no outgoing connection</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>082</MSGNR>
+     <TEXT>Step &amp;1 cannot be reached from the start</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>083</MSGNR>
+     <TEXT>Condition &amp;1 has more than one unconditional branch</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>084</MSGNR>
+     <TEXT>Step &amp;1 has no assignment</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>085</MSGNR>
+     <TEXT>E-signature provider not selected (step &amp;1)</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>086</MSGNR>
+     <TEXT>Step &amp;1 cannot be executed yet and will be skipped</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>087</MSGNR>
+     <TEXT>New task: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>088</MSGNR>
+     <TEXT>Overdue task: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>089</MSGNR>
+     <TEXT>The document already has an open flow</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>090</MSGNR>
+     <TEXT>You cannot be your own substitute</TEXT>
+    </T100>
    </T100>
    <T100_TEXTS>
     <item>
@@ -537,6 +651,196 @@
      <SPRSL>R</SPRSL>
      <MSGNR>071</MSGNR>
      <TEXT>Первые &amp;1 из &amp;2 строк</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>072</MSGNR>
+     <TEXT>Reddet ve iade için açıklama yazın</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>072</MSGNR>
+     <TEXT>Для отклонения или возврата укажите комментарий</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>073</MSGNR>
+     <TEXT>Görev zaten kapandı</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>073</MSGNR>
+     <TEXT>Задача уже закрыта</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>074</MSGNR>
+     <TEXT>Bu görev size atanmadı</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>074</MSGNR>
+     <TEXT>Эта задача назначена не вам</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>075</MSGNR>
+     <TEXT>Akış &amp;1 yayında değil</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>075</MSGNR>
+     <TEXT>Процесс &amp;1 не опубликован</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>076</MSGNR>
+     <TEXT>Belge türü &amp;1 akış &amp;2'ye bağlı değil</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>076</MSGNR>
+     <TEXT>Тип документа &amp;1 не связан с процессом &amp;2</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>077</MSGNR>
+     <TEXT>&amp;1 adımından sonra yol bulunamadı</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>077</MSGNR>
+     <TEXT>Не найден путь после шага &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>078</MSGNR>
+     <TEXT>Döngü: &amp;1 adımından sonra durdu</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>078</MSGNR>
+     <TEXT>Цикл: остановлено после шага &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>079</MSGNR>
+     <TEXT>Akışta tek bir başlangıç adımı olmalı</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>079</MSGNR>
+     <TEXT>В процессе должен быть ровно один начальный шаг</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>080</MSGNR>
+     <TEXT>Akışta bitiş adımı yok</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>080</MSGNR>
+     <TEXT>В процессе нет конечного шага</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>081</MSGNR>
+     <TEXT>&amp;1 adımının çıkışı yok</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>081</MSGNR>
+     <TEXT>У шага &amp;1 нет исходящей связи</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>082</MSGNR>
+     <TEXT>&amp;1 adımına başlangıçtan ulaşılamıyor</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>082</MSGNR>
+     <TEXT>Шаг &amp;1 недостижим от начала</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>083</MSGNR>
+     <TEXT>&amp;1 koşulunda birden fazla koşulsuz dal var</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>083</MSGNR>
+     <TEXT>У условия &amp;1 более одной безусловной ветви</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>084</MSGNR>
+     <TEXT>&amp;1 adımının ataması yok</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>084</MSGNR>
+     <TEXT>У шага &amp;1 нет назначения</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>085</MSGNR>
+     <TEXT>E-imza adımının sağlayıcısı seçilmedi (&amp;1)</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>085</MSGNR>
+     <TEXT>Не выбран поставщик эл. подписи (шаг &amp;1)</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>086</MSGNR>
+     <TEXT>&amp;1 adımı henüz çalıştırılamaz, atlanır</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>086</MSGNR>
+     <TEXT>Шаг &amp;1 пока не выполняется и будет пропущен</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>087</MSGNR>
+     <TEXT>Yeni görev: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>087</MSGNR>
+     <TEXT>Новая задача: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>088</MSGNR>
+     <TEXT>Gecikmiş görev: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>088</MSGNR>
+     <TEXT>Просроченная задача: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>089</MSGNR>
+     <TEXT>Belgenin açık akışı var</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>089</MSGNR>
+     <TEXT>У документа уже есть открытый процесс</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>090</MSGNR>
+     <TEXT>Vekil kendisi olamaz</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>090</MSGNR>
+     <TEXT>Нельзя назначить заместителем себя</TEXT>
     </item>
    </T100_TEXTS>
   </asx:values>

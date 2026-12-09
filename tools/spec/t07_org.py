@@ -8,7 +8,7 @@ OBJECTS = [
     (C, dtel("ZDH_ORG_KIND", "DocHub org unit kind", domain="ZDH_ORG_KIND")),
     (C, tabl("ZDH_ORG", "DocHub organization unit", [
         ("CLIENT", "MANDT", True), ("ORG_ID", "ZDH_UUID", True), ("PARENT_ID", "ZDH_UUID", False),
-        ("CODE", "CHAR(20)", False), ("KIND", "ZDH_ORG_KIND", False)] + DRAFT_ETAG)),
+        ("CODE", "CHAR(20)", False), ("KIND", "ZDH_ORG_KIND", False), ("MANAGER", "SYUNAME", False)] + DRAFT_ETAG)),
     (C, tabl("ZDH_ORGT", "DocHub organization unit text", [
         ("CLIENT", "MANDT", True), ("ORG_ID", "ZDH_UUID", True), ("LANG", "ZDH_LANG", True),
         ("TEXT", "ZDH_TEXT", False)])),

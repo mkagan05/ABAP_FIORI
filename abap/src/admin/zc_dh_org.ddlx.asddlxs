@@ -19,6 +19,9 @@ annotate entity ZC_DH_Org with
   @UI: { lineItem: [{ position: 30 }], identification: [{ position: 30 }] }
   Kind;
 
+  @UI: { lineItem: [{ position: 40 }], identification: [{ position: 40 }] }
+  Manager;
+
   @UI.hidden: true
   LocalLastChanged;
 

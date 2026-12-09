@@ -9,6 +9,7 @@ define root view entity ZC_DH_Org
       ParentId,
       Code,
       Kind,
+      Manager,
       LocalLastChanged,
       LastChanged,
       _OrgTx : redirected to composition child ZC_DH_OrgTx
