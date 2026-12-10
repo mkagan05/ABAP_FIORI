@@ -121,6 +121,7 @@ MESSAGES = [
     ("153", "Change request decision: &1 · &2", "Değişiklik talebi kararı: &1 · &2", "Решение по запросу на изменение: &1 · &2"),
     ("154", "A unit is required for the specific units scope", "Belirli birimler kapsamında birim zorunlu", "Для области «Отдельные подразделения» требуется подразделение"),
     ("155", "SAP OM synchronisation is not set up", "SAP OM eşitlemesi kurulu değil", "Синхронизация с SAP OM не настроена"),
+    ("156", "A lock reason is required", "Kilit nedeni zorunlu", "Требуется причина блокировки"),
 ]
 
 OBJECTS = [

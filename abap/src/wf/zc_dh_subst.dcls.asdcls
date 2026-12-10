@@ -2,5 +2,5 @@
 @MappingRole: true
 define role ZC_DH_SUBST {
   grant select on ZC_DH_Subst
-    where Uname = aspect user;
+    where Uname = aspect user or ( ) = aspect pfcg_auth( ZDH_APP, ACTVT = '02' );
 }

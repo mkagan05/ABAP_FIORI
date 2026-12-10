@@ -338,6 +338,21 @@
 					"target": "qack"
 				},
 				{
+					"name": "org",
+					"pattern": "org",
+					"target": "org"
+				},
+				{
+					"name": "users",
+					"pattern": "users:?query:",
+					"target": "users"
+				},
+				{
+					"name": "effective",
+					"pattern": "effective:?query:",
+					"target": "soon"
+				},
+				{
 					"name": "soon",
 					"pattern": "soon/{key}",
 					"target": "soon"
@@ -453,6 +468,18 @@
 					"viewType": "XML",
 					"name": "zdh.main.screens.quality.Qack",
 					"id": "qack"
+				},
+				"org": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.auth.Org",
+					"id": "org"
+				},
+				"users": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.auth.Users",
+					"id": "users"
 				}
 			}
 		},

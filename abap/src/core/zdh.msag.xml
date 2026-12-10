@@ -710,6 +710,12 @@
      <MSGNR>155</MSGNR>
      <TEXT>SAP OM synchronisation is not set up</TEXT>
     </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>156</MSGNR>
+     <TEXT>A lock reason is required</TEXT>
+    </T100>
    </T100>
    <T100_TEXTS>
     <item>
@@ -1881,6 +1887,16 @@
      <SPRSL>R</SPRSL>
      <MSGNR>155</MSGNR>
      <TEXT>Синхронизация с SAP OM не настроена</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>156</MSGNR>
+     <TEXT>Kilit nedeni zorunlu</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>156</MSGNR>
+     <TEXT>Требуется причина блокировки</TEXT>
     </item>
    </T100_TEXTS>
   </asx:values>

@@ -75,7 +75,9 @@ sap.ui.define(["zdh/main/model/Menu"], function (Menu) {
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/admin&/a/DocType(Doctype='X',IsActiveEntity=true)"), "doctypes");
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/admin&/a/ValueList"), "doctypes", "alt sekme üst öğeyi seçer");
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/admin&/a/AccessLog"), "audit");
-		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/admin&/a/UserRole"), "users");
+		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/admin&/a/Repo"), "repos");
+		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/users?u=ARAKHIMOVA"), "users");
+		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/org"), "org");
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/soon/effective"), "effective");
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/qdocs?id=00000000000000000000000000008c00"), "qdocs");
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/qpanel"), "qpanel");

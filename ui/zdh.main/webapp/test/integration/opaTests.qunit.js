@@ -11,7 +11,8 @@ sap.ui.define([
 	"./pages/Shares",
 	"./pages/Review",
 	"./pages/Registry",
-	"./pages/Quality"
+	"./pages/Quality",
+	"./pages/Auth"
 ], function (Opa5, opaTest) {
 	"use strict";
 
@@ -178,9 +179,9 @@ sap.ui.define([
 	});
 
 	opaTest("yönetim ekranı ilk seferde kabuğun içinde açılır", function (Given, When, Then) {
-		When.onTheShell.iSelectMenu("users");
-		Then.onTheShell.iSeeHash(/#DocHub-manage&\/admin&\/a\/UserRole/);
-		Then.onTheShell.iSeeTableWithRows("UserRole", 1);
+		When.onTheShell.iSelectMenu("repos");
+		Then.onTheShell.iSeeHash(/#DocHub-manage&\/admin&\/a\/Repo/);
+		Then.onTheShell.iSeeTableWithRows("Repo", 1);
 	});
 
 	opaTest("çöp kutusu belge gezginini Status = T ile gösterir", function (Given, When, Then) {
@@ -206,7 +207,7 @@ sap.ui.define([
 
 	opaTest("yapılmamış ekran yer tutucu sayfayla açılır", function (Given, When, Then) {
 		When.onTheShell.iSelectMenu("effective");
-		Then.onTheShell.iSeeHash(/#DocHub-manage&\/soon\/effective/);
+		Then.onTheShell.iSeeHash(/#DocHub-manage&\/effective/);
 		Then.onTheShell.iSeeSoonTitle("Authorization analysis");
 	});
 
@@ -451,6 +452,53 @@ sap.ui.define([
 		When.onTheQuality.iStubSpreadsheet();
 		When.onTheQuality.iPress("qaExcel");
 		Then.onTheQuality.iSeeSpreadsheetBuilt(10);
+	});
+
+	opaTest("organizasyon: ağaç, sektör ayrıntısı ve kişileri", function (Given, When, Then) {
+		When.onTheShell.iSelectMenu("org");
+		Then.onTheShell.iSeeHash(/#DocHub-manage&\/org/);
+		Then.onTheAuth.iSeeTreeNodes(19);
+		When.onTheAuth.iSelectOrgNode("EN");
+		Then.onTheAuth.iSeeDetail("Type", "Sector");
+		Then.onTheAuth.iSeeRows("orgUsers", 3);
+	});
+
+	opaTest("organizasyon: birim ekle ağaca yeni düğüm ekler", function (Given, When, Then) {
+		When.onTheAuth.iPress("orgAdd");
+		When.onTheAuth.iEnterText("orgNewCode", "EN-QA");
+		When.onTheAuth.iEnterText("orgNewName", "Quality assurance");
+		When.onTheAuth.iPress("orgNewSave");
+		Then.onTheAuth.iSeeTreeNodes(20);
+		Then.onTheDashboard.iSeeToast("Unit added: Quality assurance");
+	});
+
+	opaTest("kullanıcılar: rol atamaları ve rol ata", function (Given, When, Then) {
+		When.onTheShell.iSelectMenu("users");
+		Then.onTheShell.iSeeHash(/#DocHub-manage&\/users/);
+		Then.onTheAuth.iSeeRows("usTable", 12);
+		When.onTheAuth.iSelectUser("ARAKHIMOVA");
+		Then.onTheAuth.iSeeRows("usAssigns", 2);
+		When.onTheAuth.iPress("usAssign");
+		When.onTheAuth.iSelectKey("usAsRole", "00000000-0000-0000-0000-0000000000b6");
+		When.onTheAuth.iSelectKey("usAsScope", "A");
+		When.onTheAuth.iPress("usAsSave");
+		Then.onTheAuth.iSeeRows("usAssigns", 3);
+	});
+
+	opaTest("kullanıcılar: kilitle nedensiz olmaz, kilidi aç", function (Given, When, Then) {
+		When.onTheAuth.iPress("usLock");
+		When.onTheAuth.iPress("usLkSave");
+		Then.onTheAuth.iSeeFieldError("usLkReason");
+		When.onTheAuth.iEnterText("usLkReason", "Annual leave");
+		When.onTheAuth.iPress("usLkSave");
+		Then.onTheAuth.iSeeText("usStatus", "Locked");
+		When.onTheAuth.iPress("usUnlock");
+		Then.onTheAuth.iSeeText("usStatus", "Active");
+	});
+
+	opaTest("kullanıcılar: etkin yetkilerini gör", function (Given, When, Then) {
+		When.onTheAuth.iPress("usEffective");
+		Then.onTheShell.iSeeHash(/#DocHub-manage&\/effective\?user=ARAKHIMOVA/);
 	});
 
 	opaTest("belge sayfasından Karşılaştır: cmp=4 önceki sürümle karşılaştırmayı açar", function (Given, When, Then) {

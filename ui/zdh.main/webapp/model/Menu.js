@@ -41,10 +41,10 @@ sap.ui.define([], function () {
 			{ key: "flows", textKey: "navFlows", icon: "sap-icon://line-charts", admin: true, route: "flows" }
 		] },
 		{ key: "auth", textKey: "grpAuth", icon: "sap-icon://locked", admin: true, items: [
-			{ key: "org", textKey: "navOrg", icon: "sap-icon://org-chart", path: "Org" },
+			{ key: "org", textKey: "navOrg", icon: "sap-icon://org-chart", route: "org" },
 			{ key: "roles", textKey: "navRoles", icon: "sap-icon://shield", path: "Role" },
-			{ key: "users", textKey: "navUsers", icon: "sap-icon://group", path: "UserRole" },
-			{ key: "effective", textKey: "navEffective", icon: "sap-icon://key" }
+			{ key: "users", textKey: "navUsers", icon: "sap-icon://group", route: "users" },
+			{ key: "effective", textKey: "navEffective", icon: "sap-icon://key", route: "effective" }
 		] },
 		{ key: "system", textKey: "grpSystem", icon: "sap-icon://it-system", items: [
 			{ key: "integ", textKey: "navInteg", icon: "sap-icon://connected", admin: true },

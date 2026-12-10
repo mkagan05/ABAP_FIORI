@@ -147,7 +147,10 @@ _SUBST_DEFS = """    METHODS validate_owner FOR VALIDATE ON SAVE
       IMPORTING keys REQUEST requested_authorizations FOR Subst RESULT result."""
 _SUBST_IMPLS = """
   METHOD validate_owner.
-    " Kullanıcı yalnız kendi vekâletini yazar.
+    " Kullanıcı yalnız kendi vekâletini yazar; yönetici (ZDH_APP 02) Kullanıcılar ekranından herkesinkini (M7a).
+    IF zcl_dh_auth=>get( )->is_admin( ) = abap_true.
+      RETURN.
+    ENDIF.
     READ ENTITIES OF zr_dh_subst IN LOCAL MODE
       ENTITY Subst FIELDS ( Uname ) WITH CORRESPONDING #( keys )
       RESULT DATA(lt_rows).
@@ -179,8 +182,9 @@ _SUBST_IMPLS = """
     READ ENTITIES OF zr_dh_subst IN LOCAL MODE
       ENTITY Subst FIELDS ( Uname ) WITH CORRESPONDING #( keys )
       RESULT DATA(lt_rows) FAILED failed.
+    DATA(lv_admin) = zcl_dh_auth=>get( )->is_admin( ).
     LOOP AT lt_rows INTO DATA(ls_row).
-      DATA(lv_auth) = COND abp_behv_auth( WHEN ls_row-Uname = sy-uname THEN if_abap_behv=>auth-allowed
+      DATA(lv_auth) = COND abp_behv_auth( WHEN ls_row-Uname = sy-uname OR lv_admin = abap_true THEN if_abap_behv=>auth-allowed
                                           ELSE if_abap_behv=>auth-unauthorized ).
       APPEND VALUE #( %tky    = ls_row-%tky
                       %update = COND #( WHEN requested_authorizations-%update = if_abap_behv=>mk-on THEN lv_auth )
@@ -194,7 +198,7 @@ _SUBST_IMPLS = """
 """
 SUBST = Bo(
     folder=W, pool="ZBP_R_DH_SUBST", auth="self", audit=False, instance_auth=True,
-    dcl="Uname = aspect user",
+    dcl="Uname = aspect user or ( ) = aspect pfcg_auth( ZDH_APP, ACTVT = '02' )",
     root=Ent("Subst", "Subst", "zdh_subst",
              [("uname", "Uname"), ("date_from", "DateFrom"), ("subst", "Subst"), ("date_to", "DateTo")],
              ["uname", "date_from"], "Substitution", title="Subst",

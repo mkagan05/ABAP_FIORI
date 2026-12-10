@@ -179,6 +179,9 @@ sap.ui.define([
 			AppNav.setListStatus(sName === "trash" ? "T" : "");
 			if (sName === "soon") {
 				this._showSoon(oEvent.getParameter("arguments").key);
+			} else if (sName === "effective") {
+				// Yetki analizi ekranı Task 7'de; o zamana dek yer tutucu (karma "effective?user=" korunur).
+				this._showSoon("effective");
 			}
 		},
 

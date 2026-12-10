@@ -383,6 +383,11 @@ USER = Bo(
     READ ENTITIES OF zr_dh_user IN LOCAL MODE
       ENTITY User BY \\_UserLock ALL FIELDS WITH CORRESPONDING #( keys ) RESULT DATA(lt_locks).
     LOOP AT keys INTO DATA(ls_key).
+      IF condense( ls_key-%param-Reason ) = ''.
+        APPEND VALUE #( %tky = ls_key-%tky ) TO failed-user.
+        APPEND VALUE #( %tky = ls_key-%tky %msg = zcx_dh=>create( iv_msgno = '156' ) ) TO reported-user.
+        CONTINUE.
+      ENDIF.
       " Zaten kilitliyse yalnız gerekçe güncellenir.
       IF line_exists( lt_locks[ Uname = ls_key-Uname ] ).
         MODIFY ENTITIES OF zr_dh_user IN LOCAL MODE

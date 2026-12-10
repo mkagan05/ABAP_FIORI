@@ -26,5 +26,19 @@
   "IsActiveEntity": true,
   "HasActiveEntity": false,
   "HasDraftEntity": false
+ },
+ {
+  "ConfKey": "COMPANY_NAME",
+  "ConfValue": "Namuna Holding",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "ConfKey": "COMPANY_CODE",
+  "ConfValue": "1000",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
  }
 ]
