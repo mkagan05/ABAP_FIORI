@@ -11,9 +11,10 @@ module.exports = {
 		const [q] = await oDoc.fetchEntries({ QdocId: entry.QdocId });
 		if (!q) { c.fail(this, "145", "Kontrollü doküman bulunamadı"); }
 		if (q.Status === "W") { c.fail(this, "140", "Bu durumda yapılamaz: W → changeRequest"); }
-		const n = (await this.base.getAllEntries()).length;
+		const all = await this.base.getAllEntries();
+		const n = all.length;
 		return this.base.addEntry(Object.assign({ Prio: "N" }, entry, {
-			CrId: entry.CrId || "00000000-0000-0000-0000-" + (0x8d80 + n).toString(16).padStart(12, "0"), CrNo: c.nextCr(),
+			CrId: entry.CrId || "00000000-0000-0000-0000-" + (0x8d80 + n).toString(16).padStart(12, "0"), CrNo: c.nextCr(all),
 			QdocCode: q.Code, QdocTitle: q.DocTitle, Status: "N", CreatedBy: c.ME, CreatedByName: c.USERS[c.ME],
 			CreatedAt: c.iso(Date.now()), DecBy: "", DecByName: "", DecAt: null, DecNote: "", CanDecide: true }));
 	},

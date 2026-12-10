@@ -181,6 +181,11 @@ sap.ui.define([
 			return { byStatus: byStatus, byDoc: byDoc, byMonth: byMonth };
 		},
 
+		/** Revizyon özeti; akışın nihai sürümüyle yürürlüğe girende (on_final, talepsiz) özet boştur → "Nihai sürüm". */
+		revSummary: function (sSummary, fnText) {
+			return sSummary || fnText("qdRevFinal");
+		},
+
 		/** Doküman kodu ipucu: kategori öneki (PR-, TL- …). */
 		codeHint: function (sCat) {
 			return sCat ? sCat + "-" : "";

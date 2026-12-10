@@ -213,9 +213,11 @@ const UNITS = ${JSON.stringify(UNITS)};
 const ME = "${ME}";
 const iso = (ms) => new Date(ms).toISOString().replace(/\\.(\\d{3})Z$/, ".$10000Z");
 const today = () => new Date().toISOString().slice(0, 10);
-let crCounter = 10;
-function nextCr() {
-	return "DDT-" + today().slice(0, 4) + "-" + String(crCounter++).padStart(4, "0");
+// Kiracı (sap-client) başına: o kiracının bu yılki en büyük numarası + 1 (ZDH_NUM yıl sayacı gibi).
+function nextCr(all) {
+	const pre = "DDT-" + today().slice(0, 4) + "-";
+	const max = all.filter((x) => (x.CrNo || "").startsWith(pre)).reduce((m, x) => Math.max(m, Number(x.CrNo.slice(pre.length)) || 0), 0);
+	return pre + String(max + 1).padStart(4, "0");
 }
 function fail(base, code, message) {
 	base.throwError(message, 400, { error: { code: "ZDH_MSG/" + code, message: message } });
@@ -350,9 +352,10 @@ module.exports = {
 		const [q] = await oDoc.fetchEntries({ QdocId: entry.QdocId });
 		if (!q) { c.fail(this, "145", "Kontrollü doküman bulunamadı"); }
 		if (q.Status === "W") { c.fail(this, "140", "Bu durumda yapılamaz: W → changeRequest"); }
-		const n = (await this.base.getAllEntries()).length;
+		const all = await this.base.getAllEntries();
+		const n = all.length;
 		return this.base.addEntry(Object.assign({ Prio: "N" }, entry, {
-			CrId: entry.CrId || "00000000-0000-0000-0000-" + (0x8d80 + n).toString(16).padStart(12, "0"), CrNo: c.nextCr(),
+			CrId: entry.CrId || "00000000-0000-0000-0000-" + (0x8d80 + n).toString(16).padStart(12, "0"), CrNo: c.nextCr(all),
 			QdocCode: q.Code, QdocTitle: q.DocTitle, Status: "N", CreatedBy: c.ME, CreatedByName: c.USERS[c.ME],
 			CreatedAt: c.iso(Date.now()), DecBy: "", DecByName: "", DecAt: null, DecNote: "", CanDecide: true }));
 	},

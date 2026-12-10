@@ -98,6 +98,7 @@ sap.ui.define([
 				}
 				oState.setProperty("/revs", (a[0].value || []).map(function (r) {
 					return Object.assign({}, r, { revText: fnText("qdRev", [r.Rev]), from: that._date(r.EffFrom),
+						Summary: QualityModel.revSummary(r.Summary, fnText),
 						to: r.EffTo ? that._date(r.EffTo) : "—" });
 				}));
 				oState.setProperty("/dist", (a[1].value || []).map(function (r) {

@@ -5,9 +5,11 @@ const UNITS = [{"code":"HQ-KAL","OrgId":"00000000-0000-0000-0000-0000000008a0","
 const ME = "TESTUSER";
 const iso = (ms) => new Date(ms).toISOString().replace(/\.(\d{3})Z$/, ".$10000Z");
 const today = () => new Date().toISOString().slice(0, 10);
-let crCounter = 10;
-function nextCr() {
-	return "DDT-" + today().slice(0, 4) + "-" + String(crCounter++).padStart(4, "0");
+// Kiracı (sap-client) başına: o kiracının bu yılki en büyük numarası + 1 (ZDH_NUM yıl sayacı gibi).
+function nextCr(all) {
+	const pre = "DDT-" + today().slice(0, 4) + "-";
+	const max = all.filter((x) => (x.CrNo || "").startsWith(pre)).reduce((m, x) => Math.max(m, Number(x.CrNo.slice(pre.length)) || 0), 0);
+	return pre + String(max + 1).padStart(4, "0");
 }
 function fail(base, code, message) {
 	base.throwError(message, 400, { error: { code: "ZDH_MSG/" + code, message: message } });

@@ -806,4 +806,5 @@ export default {
 	qaColDue: "Son tarih",
 	qaColAt: "Onay zamanı",
 	qaColStatus: "Durum",
+	qdRevFinal: "Nihai sürüm",
 };

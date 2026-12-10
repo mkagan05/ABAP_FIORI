@@ -123,4 +123,10 @@ sap.ui.define(["zdh/main/screens/quality/QualityModel", "sap/ui/core/Locale"], f
 		assert.equal(QualityModel.codeHint("PR"), "PR-");
 		assert.equal(QualityModel.codeHint(""), "");
 	});
+
+	QUnit.test("revSummary: boş özet nihai sürüm metnine düşer (on_final)", function (assert) {
+		assert.equal(QualityModel.revSummary("Saklama süreleri güncellendi", T), "Saklama süreleri güncellendi");
+		assert.equal(QualityModel.revSummary("", T), "qdRevFinal");
+		assert.equal(QualityModel.revSummary(null, T), "qdRevFinal");
+	});
 });
