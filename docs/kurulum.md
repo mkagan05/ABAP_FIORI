@@ -969,3 +969,65 @@ Yeni tablo alanı yoktur; abapGit çekmesi yeter.
 1. **C3:** Bir role evrak izinlerinden (`ZDH_ROLE_APP`, alan `REG`) G dışında bir izin verin (ör. `I`), "Gizli evrakı görür" (`G`) vermeyin. Bu roldeki kişi kendi birimindeki gizlilik 2 ve üstü evrakı listede görmez, eylem de yapamaz (040). `G` verilince görür. "Tüm birimlerin evrakını görür" (`A`) verilince kapsamı dışındaki birimlerin evrakı da listelenir. Rolünde hiç evrak izni satırı olmayan kişide eski (M5) kural sürer.
 2. **C5:** Açık değişiklik talebi olan dokümanı **Yürürlükten kaldır** → talep sahibinin zilinde ve e-postasında ret bildirimi görünür.
 3. **C10:** İki tarayıcıda aynı taslak evrakı açın. Birinde **Düzenle → Taslak kaydet**, ötekinde aynı taslağı yenilemeden kaydedin. Beklenen: ikinci kayıt reddedilir (412, "başka kullanıcı değiştirdi" anlamında ileti); yeniledikten sonra kaydedilir. Kalite dokümanında da eylem (ör. **Gözden geçirildi**) eski görüntüden yapılınca aynı ret gelir.
+
+## 18. Yetkilendirme ekranları (M7a)
+
+Ekranlar: **Organizasyon**, **Roller ve izinler**, **Kullanıcılar**, **Yetki analizi**. Rol atamasına kapsam (kendi birimi, sektör, belirli birim, tüm şirket) ve geçerlilik tarihi eklenir. Rolün uygulama izinleri (paylaşım, evrak, menü, kabinet) ve alan kısıtları (gizle, maskele, salt okunur) bu sürümde zorlanır.
+
+Tüm adımlar SAP GUI ya da ADT'de yapılır. Parola, anahtar ya da sertifika istenmez.
+
+### 18.1 Etkinleştirme sırası
+
+abapGit çekmesi toplu etkinleştirir. Takılan nesne olursa şu sırayla elle etkinleştirin:
+
+1. `ZDOCHUB_CORE`:
+   1. İleti sınıfı `ZDH` (154 kapsam/birim, 155 OM eşitlemesi kurulu değil, 156 kilit nedeni zorunlu).
+   2. Alan adı `ZDH_ACTION` (yeni değerler `DW` indir, `PR` yazdır, `WF` akış başlat, `SG` imzala). `ZDH_SCOPE` alan adı ve veri öğesi.
+   3. Tablolar `ZDH_USER`, `ZDH_USER_LOCK`, `ZDH_ROLE_APP`, `ZDH_FLD_RULE`. Değişen tablolar `ZDH_USER_ROLE` (`SCOPE`, `VALID_FROM`, `VALID_TO`), `ZDH_ORG` (`COST_CENTER`, `COMP_CODE`), `ZDH_ROLET` (`DESCR`). Eski atama satırlarında `SCOPE` boş kalır; boş kapsam "belirli birim" (eski kural) sayılır.
+   4. CDS: `ZI_DH_OrgAll`, `ZI_DH_RoleCover`, `ZI_DH_UserScope`, `ZI_DH_UserRoleCount`, `ZI_DH_UserFieldRule`, `ZI_DH_MyFieldRule`.
+   5. Sınıf `ZCL_DH_AUTH`, rapor `ZDH_PERM_SEED`.
+2. `ZDOCHUB_ADMIN`:
+   1. Taslak tabloları `ZDH_USER_D`, `ZDH_USER_LOCK_D`, `ZDH_ROLE_APP_D`, `ZDH_FLD_RULE_D` ve değişen `ZDH_ORG_D`, `ZDH_ROLET_D`, `ZDH_USER_ROLE_D`.
+   2. `ZI_DH_UserInfo`; `ZR_DH_User`, `ZR_DH_UserLock`, `ZR_DH_RoleApp`, `ZR_DH_FieldRule` ve değişen `ZR_DH_Org`, `ZR_DH_Role`, `ZR_DH_RoleTx`, `ZR_DH_UserRole`.
+   3. Soyut varlıklar `ZA_DH_Count`, `ZA_DH_LockReason`; özel varlıklar `ZC_DH_EffAuth`, `ZC_DH_AuthStep` ve sorgu sınıfı `ZCL_DH_Q_AUTH`.
+   4. Projeksiyonlar (`ZC_DH_User`, `ZC_DH_UserLock`, `ZC_DH_RoleApp`, `ZC_DH_FieldRule`, değişen `ZC_DH_Org`, `ZC_DH_Role`, `ZC_DH_RoleTx`, `ZC_DH_UserRole`), DCL'leri ve DDLX'leri.
+   5. Davranış tanımları `ZR_DH_User`, `ZC_DH_User`, `ZR_DH_Org`, `ZC_DH_Org`, `ZR_DH_Role`, `ZC_DH_Role`, `ZR_DH_UserRole`, `ZC_DH_UserRole` ve havuzları `ZBP_R_DH_USER`, `ZBP_R_DH_ORG`, `ZBP_R_DH_ROLE`, `ZBP_R_DH_USERROLE`.
+3. `ZDOCHUB_DOC`: `ZR_DH_DocIndex`, `ZC_DH_DocIndex` (DCL ile), yeni `ZC_DH_DocIndexMasked` (DCL, DDLX), `ZC_DH_Document`, `ZR_DH_Document` davranış tanımı ve `ZBP_R_DH_DOCUMENT`, `ZCL_DH_Q_CONTENT`. En son servis tanımı `ZUI_DH_MAIN` (yeni kümeler `User`, `UserLock`, `RoleApp`, `FieldRule`, `EffAuth`, `AuthStep`, `DocIndexMasked`).
+4. Değişen sınıflar: `ZCL_DH_SHARE`, `ZCL_DH_SHARE_HTTP`, `ZCL_DH_DOC_ACCESS` (`ZDOCHUB_COLLAB`); `ZCL_DH_REG`, `ZI_DH_RegVisible`, `ZI_DH_UserRegApp` (`ZDOCHUB_REG`); `ZBP_R_DH_FLOWINSTANCE`, `ZBP_R_DH_SUBST`, `ZC_DH_Subst` DCL'i, `ZCL_DH_WF_ASSIGN` (`ZDOCHUB_WF`); `ZCL_DH_QDM` (`ZDOCHUB_QM`).
+5. `ZUI_DH_MAIN_O4` servis bağlamasını açıp **Publish** deyin (yeni kümeler bağlamaya ancak yeniden yayımlayınca girer).
+
+> Şu yapılar sistemde ilk kez etkinleştirmede doğrulanacak. Hata verirlerse metni bildirin:
+>
+> - `ZC_DH_DocIndex` DCL'inde `RuleRank is null` koşulu. Reddedilirse `RuleRank`, `ZR_DH_DocIndex`'te `coalesce` ile 0'a çevrilip koşul `RuleRank <= 1` yapılır.
+> - `ZI_DH_UserFieldRule` içinde `ON ... or Rule.doctype = '*'` (M7a Task 11 ile aynı yapı).
+> - `ZC_DH_DocIndexMasked` içinde `lpad`, `right`, `length`.
+> - Projeksiyon `ZC_DH_Document` içinde yeni ilişki `_IndexMasked`.
+
+### 18.2 Birim testleri
+
+ABAP Unit çalıştırın: `ZCL_DH_AUTH` (`ltcl_explain`, `ltcl_scope`, `ltcl_mask` dahil), `ZCL_DH_Q_AUTH`, `ZCL_DH_SHARE`, `ZCL_DH_REG`, `ZCL_DH_Q_CONTENT`, `ZBP_R_DH_FLOWINSTANCE`, `ZCL_DH_DOC_ACCESS`, `ZCL_DH_WF_ASSIGN`, `ZCL_DH_QDM`.
+
+> Testler geliştirme ortamında çalıştırılamadı; yalnız abaplint denetimi yapıldı. Kırmızı test çıkarsa test adını ve iletiyi bildirin.
+
+### 18.3 Veri hazırlığı
+
+1. **İzin tohumu (zorunlu).** M7a ile indirme (`DW`) ve akış başlatma (`WF`) rolde ayrı izin oldu. Tohumsuz kurulumda belgeyi görebilen kişi indiremez ve akış başlatamaz.
+   1. SE38 → `ZDH_PERM_SEED` → **P_TEST** işaretli çalıştırın. Rapor, `RD` izni olan her rol ve belge türü için eksik `DW`/`WF` satırlarını listeler, hiçbir şey yazmaz.
+   2. Listeyi gözden geçirin. Uygunsa **P_TEST** boş bırakıp yeniden çalıştırın. Rapor tekrar çalıştırılabilir; var olan satıra dokunmaz.
+   3. İndirmemesi gereken roller varsa **Roller ve izinler** ekranında o rolün **İndir** sütunundaki işaretleri kaldırıp **Kaydet** deyin.
+2. **Şirket adı ve kodu.** SM30 ya da yönetim uygulamasındaki **Ayarlar** (`Config`) ekranında iki anahtar girin: `COMPANY_NAME` (ör. şirketin tam adı) ve `COMPANY_CODE` (SAP şirket kodu). Girilmezse organizasyon ağacının kökü "Şirket" diye görünür.
+3. **Kişi eşitleme.** **Kullanıcılar** ekranında **SAP'den eşitle**. Diyalog kullanıcısı (`USTYP = A`) olup kilitli olmayan ve DocHub'da olmayan SAP kullanıcıları eklenir. Rol atamaları elle yapılır.
+4. **SAP OM eşitlemesi (isteğe bağlı).** **Organizasyon** ekranındaki **SAP OM'den eşitle** düğmesi, sistemde `ZCL_DH_ORG_SYNC` sınıfı (statik `RUN` yöntemi, sonuç sayısı döner) varsa çalışır. Yoksa ileti 155 gelir; birimler elle bakılır. Bu sınıf DocHub'la gelmez, OM yapınıza göre yazılmalıdır.
+5. **Kişilerin ana birimi.** "Kendi birimi" ve "sektör" kapsamları kişinin ana birimine (`ZDH_USER.ORG_ID`) bakar. Ana birimi boş kişide bu iki kapsam hiçbir belge göstermez (Yetki analizinde 4. adım "Ana birim tanımlı değil"). Eşitlemeden sonra **Kullanıcılar** ekranında her kişinin birimini kontrol edin.
+
+### 18.4 Kontrol
+
+1. **Organizasyon:** ağaçta şirket, sektörler ve birimler görünür; sayılar birimin ve altının kişileridir. **Birim ekle** ile yeni birim ağaca eklenir.
+2. **Kullanıcılar:** bir kişiye **Rol ata** ile kapsamı "Tümü" (tüm şirket) olan bir rol verin; atama listesinde görünür. Kapsamı "Belirli birimler" seçip birim boş bırakırsanız kayıt reddedilir. **Kilitle** nedensiz kaydedilmez; nedenli kilitten sonra durum "Kilitli", **Kilidi aç** ile "Aktif".
+3. **Yetki analizi:** kilitli bir kişi seçin; izni olan hücreler `✕`, hücreye tıklayınca "Reddedildi". Kilitsiz kişide `✓` hücresi "İzinli" ve kaynak rolleri (rol · kapsam) gösterir. **Belge ile test et** alanına bir belge başlığı ya da 32 haneli belge kimliği girin: "Görebilir"/"Göremez"; olmayan değerde "Belge bulunamadı.".
+4. **Roller ve izinler:** bir rolde matris onay kutusunu değiştirip **Kaydet** → "Rol kaydedildi, değişiklik denetim günlüğüne yazıldı". SE16 `ZDH_ROLE_PERM`'de satır değişir; denetim günlüğünde kayıt vardır.
+5. **Paylaşım izinleri:** bir rolün **Paylaşım** sekmesinde yalnız "Kurum içi kişiyle paylaşabilir"i işaretleyin. Bu roldeki kişi dış e-posta paylaşımı yapamaz (100). "En uzun bağlantı süresi" 7 gün iken 30 günlük bağlantı reddedilir (104). Rolünde hiç paylaşım satırı olmayan kişide eski kurallar sürer.
+6. **Evrak izinleri:** **Kabinet ve evrak** sekmesinde yalnız "Giden evrak kaydet"i işaretleyin; bu roldeki kişi gelen evrak oluşturamaz (040). "Havale et" verilmeyen kişi havale edemez (040).
+7. **Menü:** yönetici olmayan bir kişiye **Uygulama izinleri**nden yalnız "Organizasyon yönetimi"ni verin; sol menüde Yetki grubunda yalnız Organizasyon görünür.
+8. **Alan kısıtı:** bir role `ZFI_INV` için bir dizin alanına "Maskele" kuralı ekleyin. Yalnız bu role sahip kişi belgenin **Index** tablosunda alanı görmez; **Masked index** tablosunda değer `******7890` biçiminde görünür. Kişiye kuralsız ikinci bir rol verilince alan normal görünür (en serbest kural kazanır). "Salt okunur" kuralında alan görünür ama düzenlenemez.
+9. **İndirme ve akış:** `ZDH_PERM_SEED` sonrası belge indirme ve **Akış başlat** eskisi gibi çalışır. Bir rolde **İndir** kaldırılınca yalnız o role sahip kişi indiremez (içerik boş döner, denetim günlüğüne `DENY`).

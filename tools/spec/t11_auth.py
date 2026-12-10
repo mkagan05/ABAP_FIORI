@@ -1,6 +1,6 @@
 import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-from abapgit_gen import clas_xml, ddls_xml, suso, tabl, DRAFT_ETAG  # noqa: E402
+from abapgit_gen import prog_xml, clas_xml, ddls_xml, suso, tabl, DRAFT_ETAG  # noqa: E402
 C, D = "core", "doc"
 OBJECTS = [
     # M7a Ruling 2: kişi kaydı (ana birim), DocHub kilidi, rol uygulama izinleri, alan kısıtları.
@@ -29,4 +29,5 @@ OBJECTS = [
     (D, ddls_xml("ZI_DH_DocVisible", "DocHub documents visible to a user")),
     (D, ddls_xml("ZI_DH_DocEditor", "DocHub documents a user may change")),
     (C, clas_xml("ZCL_DH_AUTH", "DocHub authorization", tests=True)),
+    (C, prog_xml("ZDH_PERM_SEED", "DocHub M7a DW/WF permission seed", [("P_TEST", "Test run (rolled back)")])),
 ]

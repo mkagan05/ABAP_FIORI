@@ -2,23 +2,24 @@
 	xmlns:card="sap.f.cards" xmlns:grid="sap.ui.layout.cssgrid" xmlns:core="sap.ui.core" displayBlock="true" height="100%">
 	<Page id="rlPage" showHeader="false" class="zdhScreen">
 		<VBox id="rlBox" class="zdhScreenBody">
-			<HBox id="rlHead" class="zdhScreenHead" justifyContent="SpaceBetween" alignItems="Start" wrap="Wrap">
+			<HBox id="rlHead" class="zdhScreenHead" justifyContent="SpaceBetween" alignItems="Start">
 				<VBox id="rlHeadText">
 					<Title id="rlTitle" text="{i18n>navRoles}" level="H2" titleStyle="H3"/>
 					<Text id="rlLead" text="{i18n>lead_roles}" class="zdhLead"/>
 				</VBox>
 				<HBox id="rlActions" class="sapUiTinyMarginTop">
+					<layoutData><FlexItemData id="rlActionsFlex" shrinkFactor="0"/></layoutData>
 					<Button id="rlAnalysis" text="{i18n>rlAnalysis}" icon="sap-icon://key" press=".onAnalysis" class="sapUiTinyMarginEnd"/>
 					<Button id="rlNew" text="{i18n>rlNew}" icon="sap-icon://add" type="Emphasized" press=".onNew"/>
 				</HBox>
 			</HBox>
 
-			<grid:CSSGrid id="rlMain" gridTemplateColumns="18rem 1fr" gridGap="1rem" class="zdhGridRow zdhGridStack">
+			<grid:CSSGrid id="rlMain" gridTemplateColumns="18rem minmax(0, 1fr)" gridGap="1rem" class="zdhGridRow zdhGridStack">
 				<f:Card id="rlListCard">
 					<f:content>
 						<List id="rlList" items="{au>/roles}" mode="SingleSelectMaster" selectionChange=".onRoleSelect" width="100%"
 							busy="{au>/busy}" busyIndicatorDelay="0">
-							<StandardListItem id="rlItem" title="{au>Text}" description="{au>Code}" counter="{au>count}"/>
+							<StandardListItem id="rlItem" title="{au>Text}" icon="sap-icon://shield" tooltip="{au>Code}" counter="{au>count}"/>
 						</List>
 					</f:content>
 				</f:Card>

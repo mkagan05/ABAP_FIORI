@@ -2,12 +2,13 @@
 	xmlns:card="sap.f.cards" xmlns:grid="sap.ui.layout.cssgrid" xmlns:core="sap.ui.core" displayBlock="true" height="100%">
 	<Page id="orgPage" showHeader="false" class="zdhScreen">
 		<VBox id="orgBox" class="zdhScreenBody">
-			<HBox id="orgHead" class="zdhScreenHead" justifyContent="SpaceBetween" alignItems="Start" wrap="Wrap">
+			<HBox id="orgHead" class="zdhScreenHead" justifyContent="SpaceBetween" alignItems="Start">
 				<VBox id="orgHeadText">
 					<Title id="orgTitle" text="{i18n>navOrg}" level="H2" titleStyle="H3"/>
 					<Text id="orgLead" text="{i18n>lead_org}" class="zdhLead"/>
 				</VBox>
 				<HBox id="orgActions" class="sapUiTinyMarginTop">
+					<layoutData><FlexItemData id="orgActionsFlex" shrinkFactor="0"/></layoutData>
 					<Button id="orgSync" text="{i18n>orgSyncOm}" icon="sap-icon://synchronize" press=".onSync" class="sapUiTinyMarginEnd"
 						enabled="{= !${au>/busy} }"/>
 					<Button id="orgAdd" text="{i18n>orgAdd}" icon="sap-icon://add" type="Emphasized" press=".onAdd"
@@ -16,7 +17,7 @@
 			</HBox>
 			<MessageStrip id="orgAssumption" text="{i18n>orgAssumption}" type="Information" showIcon="true" class="sapUiSmallMarginBottom"/>
 
-			<grid:CSSGrid id="orgMain" gridTemplateColumns="20rem 1fr" gridGap="1rem" class="zdhGridRow zdhGridStack">
+			<grid:CSSGrid id="orgMain" gridTemplateColumns="20rem minmax(0, 1fr)" gridGap="1rem" class="zdhGridRow zdhGridStack">
 				<f:Card id="orgTreeCard">
 					<f:content>
 						<Tree id="orgTree" items="{path: 'au>/tree', parameters: {arrayNames: ['children']}}" mode="SingleSelectMaster"

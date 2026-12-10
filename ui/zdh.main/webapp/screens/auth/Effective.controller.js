@@ -156,8 +156,9 @@ sap.ui.define([
 				var o = aSteps[0];
 				var bOk = o.Verdict === "P";
 				that._oState.setProperty("/cell/stepsFor", fnText("efStepsFor", [o.DocTitle || sDoc, fnText("act_RD")]));
+				var sPath = o.OrgId ? AuthModel.path(that._oCore.mOrg, o.OrgId) : "";
 				that._oState.setProperty("/test", { shown: true, verdict: fnText(bOk ? "efCanView" : "efCannotView"),
-					state: bOk ? "Success" : "Error", text: o.DocTitle || sDoc });
+					state: bOk ? "Success" : "Error", text: [o.DocTitle || sDoc, sPath].filter(Boolean).join(" · ") });
 			}).catch(function (e) {
 				that._oState.setProperty("/testing", false);
 				that._fail(e);

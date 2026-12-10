@@ -36,36 +36,36 @@
 				</f:content>
 			</f:Card>
 
-			<grid:CSSGrid id="efMain" gridTemplateColumns="2fr 1fr" gridGap="1rem" class="zdhGridRow zdhGridStack">
+			<grid:CSSGrid id="efMain" gridTemplateColumns="minmax(0, 2fr) minmax(0, 1fr)" gridGap="1rem" class="zdhGridRow zdhGridStack">
 				<f:Card id="efMatrixCard">
 					<f:content>
 						<Table id="efMatrix" items="{au>/rows}" width="100%" fixedLayout="false" busy="{au>/busy}" busyIndicatorDelay="0">
 							<columns>
 								<Column id="efColType"><Text id="efColTypeText" text="{i18n>rlColType}"/></Column>
-								<Column id="efColRD" hAlign="Center"><Text id="efColRDText" text="{i18n>act_RD}" wrapping="true"/></Column>
-								<Column id="efColDW" hAlign="Center"><Text id="efColDWText" text="{i18n>act_DW}" wrapping="true"/></Column>
-								<Column id="efColUP" hAlign="Center"><Text id="efColUPText" text="{i18n>act_UP}" wrapping="true"/></Column>
-								<Column id="efColCH" hAlign="Center"><Text id="efColCHText" text="{i18n>act_CH}" wrapping="true"/></Column>
-								<Column id="efColDL" hAlign="Center"><Text id="efColDLText" text="{i18n>act_DL}" wrapping="true"/></Column>
-								<Column id="efColPR" hAlign="Center"><Text id="efColPRText" text="{i18n>act_PR}" wrapping="true"/></Column>
-								<Column id="efColSH" hAlign="Center"><Text id="efColSHText" text="{i18n>act_SH}" wrapping="true"/></Column>
-								<Column id="efColWF" hAlign="Center"><Text id="efColWFText" text="{i18n>act_WF}" wrapping="true"/></Column>
-								<Column id="efColSG" hAlign="Center"><Text id="efColSGText" text="{i18n>act_SG}" wrapping="true"/></Column>
-								<Column id="efColScope" minScreenWidth="64rem" demandPopin="true">
+								<Column id="efColRD" hAlign="Center"><Text id="efColRDText" text="{i18n>act_RD}" wrapping="true" wrappingType="Hyphenated"/></Column>
+								<Column id="efColDW" hAlign="Center"><Text id="efColDWText" text="{i18n>act_DW}" wrapping="true" wrappingType="Hyphenated"/></Column>
+								<Column id="efColUP" hAlign="Center"><Text id="efColUPText" text="{i18n>act_UP}" wrapping="true" wrappingType="Hyphenated"/></Column>
+								<Column id="efColCH" hAlign="Center"><Text id="efColCHText" text="{i18n>act_CH}" wrapping="true" wrappingType="Hyphenated"/></Column>
+								<Column id="efColDL" hAlign="Center"><Text id="efColDLText" text="{i18n>act_DL}" wrapping="true" wrappingType="Hyphenated"/></Column>
+								<Column id="efColPR" hAlign="Center"><Text id="efColPRText" text="{i18n>act_PR}" wrapping="true" wrappingType="Hyphenated"/></Column>
+								<Column id="efColSH" hAlign="Center"><Text id="efColSHText" text="{i18n>act_SH}" wrapping="true" wrappingType="Hyphenated"/></Column>
+								<Column id="efColWF" hAlign="Center"><Text id="efColWFText" text="{i18n>act_WF}" wrapping="true" wrappingType="Hyphenated"/></Column>
+								<Column id="efColSG" hAlign="Center"><Text id="efColSGText" text="{i18n>act_SG}" wrapping="true" wrappingType="Hyphenated"/></Column>
+								<Column id="efColScope">
 									<Text id="efColScopeText" text="{i18n>efColScope}"/>
 								</Column>
 							</columns>
 							<ColumnListItem id="efRow">
-								<ObjectIdentifier id="efType" title="{au>text}" text="{au>Doctype}"/>
-								<Button id="efRD" text="{au>RD}" type="Transparent" press=".onCell"><customData><core:CustomData key="action" value="RD"/></customData></Button>
-								<Button id="efDW" text="{au>DW}" type="Transparent" press=".onCell"><customData><core:CustomData key="action" value="DW"/></customData></Button>
-								<Button id="efUP" text="{au>UP}" type="Transparent" press=".onCell"><customData><core:CustomData key="action" value="UP"/></customData></Button>
-								<Button id="efCH" text="{au>CH}" type="Transparent" press=".onCell"><customData><core:CustomData key="action" value="CH"/></customData></Button>
-								<Button id="efDL" text="{au>DL}" type="Transparent" press=".onCell"><customData><core:CustomData key="action" value="DL"/></customData></Button>
-								<Button id="efPR" text="{au>PR}" type="Transparent" press=".onCell"><customData><core:CustomData key="action" value="PR"/></customData></Button>
-								<Button id="efSH" text="{au>SH}" type="Transparent" press=".onCell"><customData><core:CustomData key="action" value="SH"/></customData></Button>
-								<Button id="efWF" text="{au>WF}" type="Transparent" press=".onCell"><customData><core:CustomData key="action" value="WF"/></customData></Button>
-								<Button id="efSG" text="{au>SG}" type="Transparent" press=".onCell"><customData><core:CustomData key="action" value="SG"/></customData></Button>
+								<ObjectIdentifier id="efType" title="{au>text}" tooltip="{au>Doctype}"/>
+								<ObjectStatus id="efRD" text="{au>RD}" active="true" press=".onCell" state="{= ${au>RD} === '✓' ? 'Success' : ${au>RD} === '✕' ? 'Error' : 'None' }"><customData><core:CustomData key="action" value="RD"/></customData></ObjectStatus>
+								<ObjectStatus id="efDW" text="{au>DW}" active="true" press=".onCell" state="{= ${au>DW} === '✓' ? 'Success' : ${au>DW} === '✕' ? 'Error' : 'None' }"><customData><core:CustomData key="action" value="DW"/></customData></ObjectStatus>
+								<ObjectStatus id="efUP" text="{au>UP}" active="true" press=".onCell" state="{= ${au>UP} === '✓' ? 'Success' : ${au>UP} === '✕' ? 'Error' : 'None' }"><customData><core:CustomData key="action" value="UP"/></customData></ObjectStatus>
+								<ObjectStatus id="efCH" text="{au>CH}" active="true" press=".onCell" state="{= ${au>CH} === '✓' ? 'Success' : ${au>CH} === '✕' ? 'Error' : 'None' }"><customData><core:CustomData key="action" value="CH"/></customData></ObjectStatus>
+								<ObjectStatus id="efDL" text="{au>DL}" active="true" press=".onCell" state="{= ${au>DL} === '✓' ? 'Success' : ${au>DL} === '✕' ? 'Error' : 'None' }"><customData><core:CustomData key="action" value="DL"/></customData></ObjectStatus>
+								<ObjectStatus id="efPR" text="{au>PR}" active="true" press=".onCell" state="{= ${au>PR} === '✓' ? 'Success' : ${au>PR} === '✕' ? 'Error' : 'None' }"><customData><core:CustomData key="action" value="PR"/></customData></ObjectStatus>
+								<ObjectStatus id="efSH" text="{au>SH}" active="true" press=".onCell" state="{= ${au>SH} === '✓' ? 'Success' : ${au>SH} === '✕' ? 'Error' : 'None' }"><customData><core:CustomData key="action" value="SH"/></customData></ObjectStatus>
+								<ObjectStatus id="efWF" text="{au>WF}" active="true" press=".onCell" state="{= ${au>WF} === '✓' ? 'Success' : ${au>WF} === '✕' ? 'Error' : 'None' }"><customData><core:CustomData key="action" value="WF"/></customData></ObjectStatus>
+								<ObjectStatus id="efSG" text="{au>SG}" active="true" press=".onCell" state="{= ${au>SG} === '✓' ? 'Success' : ${au>SG} === '✕' ? 'Error' : 'None' }"><customData><core:CustomData key="action" value="SG"/></customData></ObjectStatus>
 								<Text id="efScope" text="{au>scope}"/>
 							</ColumnListItem>
 						</Table>

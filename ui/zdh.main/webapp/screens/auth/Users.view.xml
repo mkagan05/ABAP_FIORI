@@ -2,12 +2,13 @@
 	xmlns:card="sap.f.cards" xmlns:grid="sap.ui.layout.cssgrid" xmlns:core="sap.ui.core" displayBlock="true" height="100%">
 	<Page id="usPage" showHeader="false" class="zdhScreen">
 		<VBox id="usBox" class="zdhScreenBody">
-			<HBox id="usHead" class="zdhScreenHead" justifyContent="SpaceBetween" alignItems="Start" wrap="Wrap">
+			<HBox id="usHead" class="zdhScreenHead" justifyContent="SpaceBetween" alignItems="Start">
 				<VBox id="usHeadText">
 					<Title id="usTitle" text="{i18n>navUsers}" level="H2" titleStyle="H3"/>
 					<Text id="usLead" text="{i18n>lead_users}" class="zdhLead"/>
 				</VBox>
 				<HBox id="usActions" class="sapUiTinyMarginTop">
+					<layoutData><FlexItemData id="usActionsFlex" shrinkFactor="0"/></layoutData>
 					<Button id="usSync" text="{i18n>usSync}" icon="sap-icon://synchronize" press=".onSync" enabled="{= !${au>/busy} }"/>
 				</HBox>
 			</HBox>
@@ -44,7 +45,7 @@
 				</f:content>
 			</f:Card>
 
-			<grid:CSSGrid id="usMain" gridTemplateColumns="3fr 2fr" gridGap="1rem" class="zdhGridRow zdhGridStack">
+			<grid:CSSGrid id="usMain" gridTemplateColumns="minmax(0, 3fr) minmax(0, 2fr)" gridGap="1rem" class="zdhGridRow zdhGridStack">
 				<f:Card id="usTableCard">
 					<f:content>
 						<Table id="usTable" items="{au>/rows}" width="100%" contextualWidth="Auto" popinLayout="GridSmall"
@@ -52,7 +53,7 @@
 							<columns>
 								<Column id="usColUser"><Text id="usColUserText" text="{i18n>auColUser}"/></Column>
 								<Column id="usColOrg"><Text id="usColOrgText" text="{i18n>auColSectorUnit}"/></Column>
-								<Column id="usColRoles" minScreenWidth="56rem" demandPopin="true">
+								<Column id="usColRoles">
 									<Text id="usColRolesText" text="{i18n>auColRoles}"/>
 								</Column>
 								<Column id="usColLang" width="5.5rem"><Text id="usColLangText" text="{i18n>auColLang}"/></Column>
@@ -111,7 +112,7 @@
 										<columns>
 											<Column id="usAColRole"><Text id="usAColRoleText" text="{i18n>auColRole}"/></Column>
 											<Column id="usAColScope" width="11rem"><Text id="usAColScopeText" text="{i18n>auColScope}"/></Column>
-											<Column id="usAColValid" minScreenWidth="40rem" demandPopin="true">
+											<Column id="usAColValid">
 												<Text id="usAColValidText" text="{i18n>auColValidity}"/>
 											</Column>
 											<Column id="usAColAct" width="3rem" hAlign="End"/>

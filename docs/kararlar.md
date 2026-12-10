@@ -525,3 +525,53 @@ Eski kural (M5): kişi evrakı, havale biriminde (`ZI_DH_UserScope`) evrak tür�
 - Ruling: Evrak taslağı düzenlemesinde ilk kayıt okunan ETag'i gönderir (başkası değiştirdiyse 412, sunucu iletisi gösterilir). Yanıtın ETag'i saklanır; yeniden denemede ve kendi kaydının ardından **Kaydet ve havale et**, dosya bağlama `*` kullanır. **Hatırlat** (panel) `*` gönderir (veri değiştirmez). Yanlışsa: kendi kaydı ile kayıt eylemi arasında başkasının değişikliği fark edilmez (saniyeler).
 - Ruling: Sahte servis `$metadata`'sı `Registry` ve `QDoc` kümelerinde `Core.OptimisticConcurrency` (`ChangedAt`) taşır. Sahte sunucunun ETag doğrulaması (`validateETag`) kapalı kalır: açılırsa tüm servis için katı eşitlik ister, `*`'ı ve eylem içindeki ikincil satır güncellemelerini reddeder. Sahte veride ETag olmadığından ekran `*` gönderir. Yanlışsa: 412 yolu yerelde sınanmaz (ODataHttp birim testi If-Match başlığını sınar).
 - Kalan: `ZC_DH_Document` projeksiyonunda `use etag` yok (temel BO'da `etag master LocalLastChanged` var); belge ekranları `*` gönderiyor. Belge düzenleme yolları (gezgin, V4 model, Office) geniş olduğu için bu işe katılmadı. Kalite talepleri (`QCr`) ve okuma onayları (`QAck`) ETag'siz kaldı: eylemleri durum denetimiyle korunuyor.
+
+## M7a: Yetkilendirme ekranları
+
+Plan: `docs/superpowers/plans/2026-12-10-m7a-yetki.md`. Kurulum: `docs/kurulum.md` §18. Uygulama sırasında verilen kararlar (biçim: karar — neden — yanlışsa maliyeti):
+
+### Yetki modeli (ZCL_DH_AUTH, CDS)
+
+- Ruling: Eski `ZI_DH_UserScope` kullanıcıları (`ZCL_DH_DOC_ACCESS`, `ZCL_DH_WF_ASSIGN`, kalite dağıtımı) `ZI_DH_RoleCover`'a geçti; akış ve kalite önce kişinin ana birimine (`ZDH_USER`) bakar, eski rol-birim kuralı yedek kalır. Klasör izin görünümleri eski modelde kaldı. — Mevcut atamalar çalışmaya devam eder, geçerlilik ve kilit uygulanır. — Yanlışsa: klasör izinleri kapsam türünü yok sayar (M7d'de ele alınır).
+- Ruling: Açıklamanın 2. adımı (hukuki kilit) her zaman "uygulanmaz"; `ZDH_DOC`'ta hukuki kilit alanı yok. — Yanlışsa: kilit nedeniyle engellenen silme açıklanmaz.
+- Ruling: Karar = 1–2. adımda engel yok ve (6. adım belgeye özel izin geçti ya da 3–5'te engel yok); statik `decide( )`. Plan "ilk engel" diyordu, ama geçerli belgeye özel izin kapsamın önüne geçer (M3). — Yanlışsa: ekran ilk engeli değil `decide`'ı kullanmalı (kullanıyor).
+- Ruling: Açıklama ayrıntıları kod olarak döner (`LOCKED`, `NOPERM`, `SCOPE`, `NOHOME`, `CONF`, `GRANT:V`, `FIELDS:…`), istemci çevirir.
+- Ruling: `app_allowed` alanda satır yoksa `abap_undefined` döner (eski davranış); çağıranlar `has_area` ya da `<> abap_false` ile sınar.
+- Ruling: Alan kısıtı en serbest kural: kişinin kuralsız bir rolü alanı serbest bırakır; `'*'` türündeki kural her türe uygulanır. CDS `ZI_DH_UserFieldRule` / `ZI_DH_MyFieldRule` ile ABAP `field_rule` aynı kuralı izler.
+- Ruling: Maskeleme projeksiyonda yapılamadığı için (RAP projeksiyonu ifade almaz): `ZC_DH_DocIndex` DCL'i "maskele" ve "gizle" kurallı satırları hiç vermez; maskeli değer yeni salt okunur `ZC_DH_DocIndexMasked` (`DocIndexMasked`, belge nesne sayfasında "Masked index") ile gelir. 4 ve daha kısa değer tümüyle `****`. "Salt okunur" kuralı `ValueC`'yi özellik denetimiyle kilitler. — Ham değer sunucudan çıkmaz. — Yanlışsa: DCL'deki `is null` 7.57'de reddedilirse alan `ZR_DH_DocIndex`'e `coalesce` ile taşınır (kurulum §18.1).
+- Ruling: Yalnız metin alanı (`ValueC`) maskelenir; dizin tablosu yalnız onu gösterir.
+
+### Rol izinlerinin zorlanması
+
+- Ruling: Rolde ilgili alanın (SHARE, REG) hiç satırı yoksa eski davranış sürer (geriye uyum).
+- Ruling: Paylaşım: iç `INT`, dış e-posta `EXT`, bağlantı `LINK`, parolasız bağlantı `NOPW`, indirme izni `DL` ister (100). Rolün `MAXDAYS` sınırı her türde (iç dahil) geçerli, genel `SHARE_MAX_DAYS` yalnız dışta (eski kural). — Yanlışsa: iç paylaşım rol sınırına takılır.
+- Ruling: `MAXCONF` ölçeği 1 genel / 2 kuruma özel / 3 gizli; belgenin gizlilik seviyesi (0'dan) değer − 1'i aşamaz; yalnız dış paylaşımda (102). — Yanlışsa: bir seviye kayma.
+- Ruling: `FOLDER` kodu saklanır ve gösterilir, zorlanmaz (paylaşım isteğinde klasör yok). — M7d'de klasör paylaşımıyla bağlanır.
+- Ruling: `REVOKE` başkasının paylaşımını yalnız hedef belgeyi görebilen kişiye iptal ettirir. Plan koşulsuz diyordu. — Yanlışsa: REVOKE'lu kişi göremediği belgenin paylaşımını iptal edemez.
+- Ruling: Evrak: oluşturma `I`/`O`, havale `H`, iptal (taslak silme) `X` (040). Havale edilen sorumlu da `H` ister. `G`/`A` C3'te görünürlükte uygulanır. — Yanlışsa: REG satırı olup `H`'si olmayan sorumlu kendi evrakını havale edemez.
+- Ruling: İndirme rolde `DW`, akış başlatma `WF` ister; iç paylaşımla verilen "indirebilir"/"düzenleyebilir" izni `DW` sayılır. Kurulumda `ZDH_PERM_SEED` `RD`'li her rol ve türe eksik `DW`/`WF`'yi ekler (eski davranış korunur). — Yanlışsa (tohum atlanırsa): indirme ve akış başlatma kapanır.
+- Ruling: Kabinet (`CAB`) satırları saklanır ve gösterilir; zorlanması M7d. Kabinet satırının kodu kök klasör kimliğidir (tiresiz, büyük harf).
+
+### Servis
+
+- Ruling: Kişi kilidi taslak alt varlığı `UserLock` (`ZDH_USER_LOCK`, kişi başına 0..1); kilitle/kilidi aç düz oluştur/sil. Kilit nedeni arka uçta da zorunlu (156).
+- Ruling: Özel varlıklarda (`EffAuth`, `AuthStep`) DCL yok; `ZCL_DH_Q_AUTH` yalnız kişinin kendisine ya da yöneticiye satır verir; `Uname` süzgeci yoksa boş sonuç.
+- Ruling: `AuthStep` `DocNo` = belge kimliği (32 onaltılık) ya da tam başlık (büyük/küçük harf duyarsız); `ZDH_DOC`'ta belge numarası yok. Tür verilmezse belgenin türü kullanılır. — Yanlışsa: kullanıcı kimlik ya da başlık girmeli.
+- Ruling: `syncFromOm` isteğe bağlı `ZCL_DH_ORG_SYNC=>RUN`'ı dinamik çağırır; yoksa 155.
+- Ruling: `RoleApp`/`FieldRule` okuma herkese açık (`RolePerm` gibi), yazma yalnız yöneticiye. — Yanlışsa: rol alan kuralları OData'da herkese görünür.
+- Ruling: `UserRole` DCL'i kişinin kendi satırlarını okumasına açıldı (menü uygulama izinleri istemcide `UserRole` + `RoleApp`'tan hesaplanır; yeni özel varlık yok).
+- Ruling: Vekâlet (`ZR_DH_Subst`) yöneticiye açıldı (prototipte vekâleti Kullanıcılar ekranında yönetici verir).
+
+### Arayüz
+
+- Ruling: Sahte veri prototiple aynı: 9 rol (R01–R09), 13 birim; ağaç 19 düğüm, EN sektöründe 3 kişi. Plan 10/15 diyordu.
+- Ruling: `EffAuth`/`AuthStep` sahte sonuçları `_auth.js`'te ZCL_DH_AUTH kurallarının JS kopyasıyla hesaplanır. — Yanlışsa: ABAP ve JS kuralları elle eşit tutulmalı.
+- Ruling: Rol kaydı tek taslakta fark uygular (düzenle → alt satır sil/ekle/güncelle → etkinleştir); matris düzenlenirken açık taslak tutulmaz. — Yanlışsa: eşzamanlı iki yöneticide son kaydeden kazanır (ETag yine denetler).
+- Ruling: Organizasyon "Bu düzeye bağlı kurallar" kartı yalnız ipucu gösterir (birim başına klasör kuralı varlığı yok; M7d).
+- Ruling: "Kullanıcı ekle" yok; kişiler SAP'den eşitlenir. Organizasyon kartındaki "Kullanıcı ekle" Kullanıcılar ekranına, "Düzenle" yönetim uygulamasının birim sayfasına gider.
+- Ruling: Şirket adı ve kodu `ZDH_CONFIG` `COMPANY_NAME` / `COMPANY_CODE`; yoksa kök "Şirket".
+- Ruling: Yeni atama varsayılanı gizlilik 2, alt birimler dahil; "Belirli birimler" dışındaki kapsamlarda birim boş.
+- Ruling: OPA testleri ekranla aynı adımda yazıldı; kırmızı ayrı koşturulmadı (ilk koşular gerçek hataları yakaladı).
+- Ruling: Prototipten kalan küçük farklar bilerek bırakıldı: Organizasyon "Varsayım" şeridi bilgi tonunda (prototip uyarı); 0 kişili birimde sayaç gizli; birim kural çipleri yok (M7d). Roller sekme çubuğu dar ekranda "Daha fazla"ya taşar. Kullanıcılar'da "Ara" düğmesi yok (arama yazarken süzer), rol çipleri yerine metin. Varsayılan seçili rol ilk rol (R01; prototip R04). — Yanlışsa: görsel düzeltme, veri/izin etkisi yok.
+- Ruling: Yetki analizi matris hücreleri düğme yerine tıklanabilir `ObjectStatus` (✓ yeşil, ✕ kırmızı); kapsam sütunu dar ekranda alt satıra düşmez.
+- Ruling: `ZDH_PERM_SEED` raporu: RD izni olan her rol/belge türü için eksik DW ve WF satırlarını ekler (varsayılan test kipi, geri alır). İndirme ve akış başlatma artık rol izni istediği için kurulumda bir kez çalıştırılır. — Yanlışsa: indirme/akış izni olmaması gereken rollere geniş izin verir; rapor çıktısı kontrol edilip test kipinde gözden geçirilmeli.
