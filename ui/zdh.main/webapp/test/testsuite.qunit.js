@@ -25,6 +25,7 @@ sap.ui.define(function () {
 			"unit/ReportModel": { title: "Rapor modeli" },
 			"unit/ReviewModel": { title: "Belge inceleme modeli" },
 			"unit/RegistryModel": { title: "Evrak modeli" },
+			"unit/QmMock": { title: "Kalite servisi" },
 			"integration/opaTests": { title: "DocHub kabuğu OPA", timeout: 400 }
 		}
 	};

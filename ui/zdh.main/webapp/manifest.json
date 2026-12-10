@@ -54,6 +54,13 @@
 				"settings": {
 					"odataVersion": "4.0"
 				}
+			},
+			"qmService": {
+				"uri": "/sap/opu/odata4/sap/zui_dh_qm_o4/srvd/sap/zui_dh_qm/0001/",
+				"type": "OData",
+				"settings": {
+					"odataVersion": "4.0"
+				}
 			}
 		},
 		"crossNavigation": {
@@ -169,6 +176,15 @@
 			},
 			"reg": {
 				"dataSource": "regService",
+				"preload": false,
+				"settings": {
+					"synchronizationMode": "None",
+					"operationMode": "Server",
+					"autoExpandSelect": true
+				}
+			},
+			"qm": {
+				"dataSource": "qmService",
 				"preload": false,
 				"settings": {
 					"synchronizationMode": "None",
