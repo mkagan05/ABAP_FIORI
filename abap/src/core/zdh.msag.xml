@@ -644,6 +644,60 @@
      <MSGNR>144</MSGNR>
      <TEXT>Folder not found</TEXT>
     </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>145</MSGNR>
+     <TEXT>Controlled document not found</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>146</MSGNR>
+     <TEXT>Document code already in use: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>147</MSGNR>
+     <TEXT>A reason is required</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>148</MSGNR>
+     <TEXT>You can acknowledge only for yourself</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>149</MSGNR>
+     <TEXT>Change request not found</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>150</MSGNR>
+     <TEXT>Document cannot be linked to a controlled document: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>151</MSGNR>
+     <TEXT>Read acknowledgement pending: &amp;1 Rev.&amp;2</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>152</MSGNR>
+     <TEXT>New change request: &amp;1 · &amp;2</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>153</MSGNR>
+     <TEXT>Change request decision: &amp;1 · &amp;2</TEXT>
+    </T100>
    </T100>
    <T100_TEXTS>
     <item>
@@ -1705,6 +1759,96 @@
      <SPRSL>R</SPRSL>
      <MSGNR>144</MSGNR>
      <TEXT>Папка не найдена</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>145</MSGNR>
+     <TEXT>Kontrollü doküman bulunamadı</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>145</MSGNR>
+     <TEXT>Контролируемый документ не найден</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>146</MSGNR>
+     <TEXT>Doküman kodu zaten kullanılıyor: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>146</MSGNR>
+     <TEXT>Код документа уже используется: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>147</MSGNR>
+     <TEXT>Açıklama zorunlu</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>147</MSGNR>
+     <TEXT>Требуется пояснение</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>148</MSGNR>
+     <TEXT>Okuma onayı yalnız kendi adınıza verilebilir</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>148</MSGNR>
+     <TEXT>Подтвердить ознакомление можно только за себя</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>149</MSGNR>
+     <TEXT>Değişiklik talebi bulunamadı</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>149</MSGNR>
+     <TEXT>Запрос на изменение не найден</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>150</MSGNR>
+     <TEXT>Belge kontrollü dokümana bağlanamaz: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>150</MSGNR>
+     <TEXT>Документ нельзя привязать к контролируемому документу: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>151</MSGNR>
+     <TEXT>Okuma onayı bekleniyor: &amp;1 Rev.&amp;2</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>151</MSGNR>
+     <TEXT>Ожидается подтверждение ознакомления: &amp;1 ред.&amp;2</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>152</MSGNR>
+     <TEXT>Yeni değişiklik talebi: &amp;1 · &amp;2</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>152</MSGNR>
+     <TEXT>Новый запрос на изменение: &amp;1 · &amp;2</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>153</MSGNR>
+     <TEXT>Değişiklik talebi kararı: &amp;1 · &amp;2</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>153</MSGNR>
+     <TEXT>Решение по запросу на изменение: &amp;1 · &amp;2</TEXT>
     </item>
    </T100_TEXTS>
   </asx:values>

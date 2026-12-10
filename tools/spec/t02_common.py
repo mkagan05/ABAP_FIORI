@@ -110,6 +110,15 @@ MESSAGES = [
     ("142", "The approval flow of the outgoing letter was rejected", "Giden evrakın onay akışı reddedildi", "Процесс согласования исходящего письма отклонён"),
     ("143", "Document cannot be linked to this entry: &1", "Belge bu evraka bağlanamaz: &1", "Документ нельзя привязать к этой записи: &1"),
     ("144", "Folder not found", "Klasör bulunamadı", "Папка не найдена"),
+    ("145", "Controlled document not found", "Kontrollü doküman bulunamadı", "Контролируемый документ не найден"),
+    ("146", "Document code already in use: &1", "Doküman kodu zaten kullanılıyor: &1", "Код документа уже используется: &1"),
+    ("147", "A reason is required", "Açıklama zorunlu", "Требуется пояснение"),
+    ("148", "You can acknowledge only for yourself", "Okuma onayı yalnız kendi adınıza verilebilir", "Подтвердить ознакомление можно только за себя"),
+    ("149", "Change request not found", "Değişiklik talebi bulunamadı", "Запрос на изменение не найден"),
+    ("150", "Document cannot be linked to a controlled document: &1", "Belge kontrollü dokümana bağlanamaz: &1", "Документ нельзя привязать к контролируемому документу: &1"),
+    ("151", "Read acknowledgement pending: &1 Rev.&2", "Okuma onayı bekleniyor: &1 Rev.&2", "Ожидается подтверждение ознакомления: &1 ред.&2"),
+    ("152", "New change request: &1 · &2", "Yeni değişiklik talebi: &1 · &2", "Новый запрос на изменение: &1 · &2"),
+    ("153", "Change request decision: &1 · &2", "Değişiklik talebi kararı: &1 · &2", "Решение по запросу на изменение: &1 · &2"),
 ]
 
 OBJECTS = [
