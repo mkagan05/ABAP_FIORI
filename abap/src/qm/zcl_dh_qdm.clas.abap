@@ -317,9 +317,15 @@ CLASS zcl_dh_qdm IMPLEMENTATION.
     " Geri çekilen doküman okunmaz; açık talepler gerekçeyle reddedilir.
     DELETE FROM zdh_qack WHERE qdoc_id = @iv_qdoc AND status = 'P'.
     DATA(lv_note) = CONV zdh_qcr-dec_note( iv_reason ).
+    SELECT * FROM zdh_qcr WHERE qdoc_id = @iv_qdoc AND ( status = 'N' OR status = 'A' ) INTO TABLE @DATA(lt_open).
     UPDATE zdh_qcr SET status = 'R', dec_by = @sy-uname, dec_at = @iv_now, dec_note = @lv_note,
                        changed_at = @iv_now
       WHERE qdoc_id = @iv_qdoc AND ( status = 'N' OR status = 'A' ).
+    " C5: talep sahibi reddi cr_reject'teki gibi bildirim (ve e-posta) ile öğrenir.
+    LOOP AT lt_open INTO DATA(ls_cr).
+      ls_cr-status = 'R'.
+      cr_notify( is_cr = ls_cr iv_to = ls_cr-created_by iv_msgno = '153' ).
+    ENDLOOP.
   ENDMETHOD.
 
   METHOD apply_remind.
