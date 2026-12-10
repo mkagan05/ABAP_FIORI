@@ -411,7 +411,7 @@ Ekran görüntüleri `#evrak` ile yan yana karşılaştırıldı. Düzen aynı: 
 - Gönderme, ilgili gelen evrakı kilitlemeden "Cevaplandı" yapar. Eşzamanlı havaleyle nadiren çakışabilir; günlük numarası `MAX+1`.
 - Yeni ayın ilk eşzamanlı kayıtlarında yıl/ay klasörü yinelenebilir; her yeni klasör etkin klasör tablosunu yeniden kurar.
 - Silinen taslağın yüklenmiş belgeleri yetim kalır.
-- BO'da ETag yok: eşzamanlı taslak düzenlemesinde son yazan kazanır.
+- ~~BO'da ETag yok: eşzamanlı taslak düzenlemesinde son yazan kazanır.~~ Yapıldı: C10 (aşağıda).
 - **Kabinete dosyala** durum denetimi yapmaz, hedef klasör yetkisini de aramaz.
 - **Cevap yaz** "Cevap bekleniyor" durumunda yinelenebilir; birden çok cevap taslağı açılır.
 - ASCII dışı karakterli numara biçiminde barkod etiketi hata verir.
@@ -470,7 +470,7 @@ Ekran görüntüleri 1440 genişlikte prototiple yan yana karşılaştırıldı.
 - **Açık kalan talepler:** yayın, dokümanın bağlı olsun olmasın kabul edilmiş (`A`) tüm taleplerini "Tamamlandı" yapar. Geri çekme açık (`N`, `A`) talepleri kaldırma gerekçesiyle "Reddedildi" yapar; talep sahibine ayrıca bildirim gitmez.
 - **Değişiklik özeti:** elle **Yürürlüğe al** özet ister (147; pencerede zorunlu alan). Boş özet yalnız "Nihai sürüm" adımından gelir ve "Nihai sürüm" olarak gösterilir.
 - Ruling: Eski bekleyen onaylar ayrı bir "geçersiz" durumu yerine silinir. Neden: alan değer listesine yeni durum gerekmez, onaylanmamış satır okuma kaydı değildir. Yanlışsa: eski revizyonda kimin hiç onaylamadığı geçmişte görünmez (denetim günlüğü yayını tutar).
-- Ruling: Geri çekmede reddedilen talep sahibine bildirim gönderilmez. Neden: kaldırma zaten dağıtım dışı bir karar; çok sayıda bildirim gürültü olur. Yanlışsa: talep sahibi reddi yalnız ekranda görür.
+- Ruling: Geri çekmede reddedilen talep sahibine bildirim gönderilmez. Neden: kaldırma zaten dağıtım dışı bir karar; çok sayıda bildirim gürültü olur. Yanlışsa: talep sahibi reddi yalnız ekranda görür. **Değişti (C5):** artık bildirim gider (aşağıda).
 - Ruling: ABAP birim testleri (`release_drops_old_pending`, `release_closes_all_accepted`, `withdraw_drops_pending_crs`) burada çalıştırılamadı; abaplint ve izlemeyle doğrulandı, sistemde 15.2'de çalıştırılmalı. Sahte servis ve arayüz testleri kırmızı → yeşil görüldü.
 
 ### Ertelenen küçük konular (M6)
@@ -484,3 +484,30 @@ Ekran görüntüleri 1440 genişlikte prototiple yan yana karşılaştırıldı.
 - `tools/spec/__pycache__/*.pyc` depoda izleniyor.
 - `qcr?new=1` sayfa yenilenince pencereyi yeniden açar.
 - "Dokümana göre" yatay çubuklarda en büyük değer altta.
+
+## Bekleyen kararların uygulanması (C3, C5, C10)
+
+Kaynak: `docs/bekleyen-kararlar.md` bölüm C. Biçim: karar — neden — yanlışsa maliyeti.
+
+### C3 zorlaması
+
+Eski kural (M5): kişi evrakı, havale biriminde (`ZI_DH_UserScope`) evrak türü için `RD` ve evrakın gizlilik seviyesine yeten atamayla görür; sorumlu ve kaydeden her zaman görür.
+
+- Ruling: Yeni görünüm `ZI_DH_UserRegApp` kişi başına tek satır verir: geçerli (`VALID_FROM`/`VALID_TO`), kilitsiz (`ZDH_USER_LOCK`) rol atamalarında `ZDH_ROLE_APP` alan `REG` satırı varsa `SeeConf` (`G`) ve `SeeAll` (`A`) rollerin birleşimi (en büyük). Hiç REG satırı yoksa kişi görünümde yoktur ve `ZI_DH_RegVisible` eski kuralı uygular (Ruling 5 geriye uyum). Satırın varlığı izindir; `VALUE` okunmaz. `zcl_dh_auth`'a dokunulmadı (orada `has_area`/`app_allowed` ayrı işte geliyor); iki yerde aynı kural varsa ileride `ZI_DH_UserRegApp` ortak kullanılabilir. Yanlışsa: REG izni yalnız I/O/H/X için tanımlanmış rolün kişisi gizli evrakı görmez hale gelir (aşağıdaki "gizli" tanımı).
+- Ruling: "Gizli" = gizlilik seviyesi 2 ve üstü (ekranda "Gizli" etiketi de 2'den başlar). REG satırı olan kişi `G` olmadan 2+ evrakı birimi kapsamda olsa da görmez; atamanın gizlilik seviyesi de ayrıca aranır (`G` seviyeyi yükseltmez, yalnız kapıyı açar). Yanlışsa: `G`'yi seviye yükseltici bekleyen kurulumda seviyesi düşük atama gizliyi yine görmez.
+- Ruling: `A` yalnız birim koşulunu kaldırır: türde `RD` ve atama gizlilik seviyesi yine aranır, gizli için `G` yine gerekir. `ZI_DH_RegVisible`'a ikinci bir birleşim dalı eklendi (birimsiz eşleşme, `SeeAll = 1`). Yanlışsa: `A`'yı "her şeyi görür" bekleyen kurulumda türde okuma izni olmayan kişi evrakı göremez.
+- Ruling: Sorumlu kişi ve kaydeden `G`/`A`'dan bağımsız olarak kendi evrakını görmeye devam eder. Neden: havale edilen kişi işini yapabilmeli. Yanlışsa: `G`'siz sorumlu gizli evrakı görür.
+- Ruling: Eylem yetkisi (`ZCL_DH_REG=>CAN_ACT`) aynı `G` kapısını uygular: REG satırı olan, `G`'si olmayan kişi 2+ evrakta eylem yapamaz (040), "listede görünmeyen evraka eylem de yapılamaz" ilkesiyle (M5 son inceleme). `A` eylem yetkisi vermez (birimde CH/UP yine gerekir). Sorumlu kişinin CH istisnası sürer. Yanlışsa: `G`'siz birim çalışanı gizli evrakı artık havale edemez.
+- Ruling (test): `ltcl_visible` `ZI_DH_UserRegApp`'i ikizler (`cl_cds_test_environment` ilk düzey bağımlılık); `ltcl_reg_app` görünümü tablo ikizleriyle sınar (rollerin birleşimi, başka alan, süresi dolmuş rol, kilitli kişi); `ltcl_flow` `conf_reg_rows_no_g_040`, `conf_reg_rows_with_g_ok`. Burada çalıştırılamadı; abaplint ve izlemeyle doğrulandı (kurulum 16.1).
+
+### C5: geri çekmede talep sahibine bildirim
+
+- Ruling: `apply_withdraw` açık (`N`, `A`) talepleri reddederken her talep sahibine `cr_reject` ile aynı bildirimi (`CR`, ileti 153, e-posta) gönderir. Kapanmış talebe gitmez; geri çeken kişi talep sahibiyse kendine bildirim gitmez (`zcl_dh_notif=>add` kuralı). Sahte servis bildirim üretmediği için değişmedi. Test: `withdraw_notifies_requesters`. Yanlışsa: bir fazla bildirim.
+
+### C10: ETag
+
+- Ruling: `ZR_DH_Registry` ve `ZR_DH_QDoc` `etag master ChangedAt` (taslaksız, kalıcı tablolu BO'lar; toplam ETag yalnız taslakta gerekir). Yeni `LOCAL_LAST_CHANGED` sütunu eklenmedi: `CHANGED_AT` her eylemde (`apply_*`, `set_status`) zaten yazılıyor, yönetilen güncellemede `@Semantics.systemDateTime.lastChangedAt` ile çerçeve doldurur ve ek kayıt da ilerletir (QDoc'taki örnekle aynı). Tablo değişmediği için kurulum adımı yok. `ZR_DH_QDist` `etag dependent by _QDoc`; projeksiyonlarda `use etag`. Yanlışsa: `use etag`/`etag master` etkinleştirme hatası (kurulum 16.1) ya da dosya ekleme/kabinete dosyalama ETag'i ilerletmez (başlık alanı değiştirmedikleri için bilinçli).
+- Ruling: `ODataHttp` `patch`/`del`/`post` isteğe bağlı ETag alır. PATCH/DELETE If-Match = ETag ya da `*` (eskisi gibi). POST yalnız ETag verilirse If-Match taşır: evrak ve kalite dokümanı eylemleri satırın `@odata.etag`'ini (`ODataHttp.etag`, yoksa `*`) gönderir; oluşturma, `QDoc(…)/_Dist` oluşturma ve ETag'siz varlıkların (QCr, QAck) eylemleri If-Match göndermez. Yanlışsa: Gateway bağlı eylemde If-Match'i zorunlu tutmuyorsa etkisiz; ETag'siz varlıkta `*` reddediliyorsa hiç gönderilmediği için sorun yok.
+- Ruling: Evrak taslağı düzenlemesinde ilk kayıt okunan ETag'i gönderir (başkası değiştirdiyse 412, sunucu iletisi gösterilir). Yanıtın ETag'i saklanır; yeniden denemede ve kendi kaydının ardından **Kaydet ve havale et**, dosya bağlama `*` kullanır. **Hatırlat** (panel) `*` gönderir (veri değiştirmez). Yanlışsa: kendi kaydı ile kayıt eylemi arasında başkasının değişikliği fark edilmez (saniyeler).
+- Ruling: Sahte servis `$metadata`'sı `Registry` ve `QDoc` kümelerinde `Core.OptimisticConcurrency` (`ChangedAt`) taşır. Sahte sunucunun ETag doğrulaması (`validateETag`) kapalı kalır: açılırsa tüm servis için katı eşitlik ister, `*`'ı ve eylem içindeki ikincil satır güncellemelerini reddeder. Sahte veride ETag olmadığından ekran `*` gönderir. Yanlışsa: 412 yolu yerelde sınanmaz (ODataHttp birim testi If-Match başlığını sınar).
+- Kalan: `ZC_DH_Document` projeksiyonunda `use etag` yok (temel BO'da `etag master LocalLastChanged` var); belge ekranları `*` gönderiyor. Belge düzenleme yolları (gezgin, V4 model, Office) geniş olduğu için bu işe katılmadı. Kalite talepleri (`QCr`) ve okuma onayları (`QAck`) ETag'siz kaldı: eylemleri durum denetimiyle korunuyor.

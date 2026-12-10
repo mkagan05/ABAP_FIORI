@@ -892,3 +892,21 @@ Kalite paneli menüsündeki rozet kullanıcının bekleyen okuma onayı sayısı
 8. **Yürürlükten kaldır** açıklama ister. Kaldırılan doküman `CH` yetkisi olmayan kullanıcının listesinden kalkar. Bekleyen okuma onayları ve rozetler kalkar; açık talepler kaldırma gerekçesiyle “Reddedildi” olur.
 9. **Gözden geçirildi (değişiklik yok)** sonraki gözden geçirme tarihini aralık kadar ileri alır. Tarihi geçmiş doküman panelde “Gecikmiş” görünür.
 10. **Önemli:** 2., 3. ya da 6. adımda durum değişmiyorsa bildirin. Bu eylemler M5'teki gibi ek kaydetmeye dayanır (14.7 madde 8).
+
+## 16. Gizli/tüm birim evrak izni, geri çekme bildirimi, ETag (bekleyen kararlar C3, C5, C10)
+
+Yeni tablo alanı yoktur; abapGit çekmesi yeter.
+
+### 16.1 Etkinleştirme ve birim testleri (arka uç)
+
+1. `ZDOCHUB_REG` içinde yeni CDS `ZI_DH_UserRegApp`'i, sonra `ZI_DH_RegVisible`'ı ve `ZCL_DH_REG`'i etkinleştirin. `ZI_DH_UserRegApp` `ZDH_ROLE_APP` (M7a) tablosunu okur; önce o tablo etkin olmalı.
+2. Davranış tanımlarını yeniden etkinleştirin: `ZR_DH_Registry`, `ZC_DH_Registry`, `ZBP_R_DH_REGISTRY`, `ZR_DH_QDoc`, `ZC_DH_QDoc`, `ZBP_R_DH_QDOC`. İkisi artık `etag master ChangedAt` taşır, projeksiyonlar `use etag`.
+3. ABAP Unit: `ZCL_DH_REG` (`ltcl_visible`, `ltcl_reg_app`, `ltcl_flow` yeni testleri), `ZCL_DH_QDM` (`withdraw_notifies_requesters`).
+
+> Testler geliştirme ortamında çalıştırılamadı (yalnız abaplint). `use etag` ya da `etag master` etkinleştirme hatası verirse hata metnini bildirin.
+
+### 16.2 Kontrol
+
+1. **C3:** Bir role evrak izinlerinden (`ZDH_ROLE_APP`, alan `REG`) G dışında bir izin verin (ör. `I`), "Gizli evrakı görür" (`G`) vermeyin. Bu roldeki kişi kendi birimindeki gizlilik 2 ve üstü evrakı listede görmez, eylem de yapamaz (040). `G` verilince görür. "Tüm birimlerin evrakını görür" (`A`) verilince kapsamı dışındaki birimlerin evrakı da listelenir. Rolünde hiç evrak izni satırı olmayan kişide eski (M5) kural sürer.
+2. **C5:** Açık değişiklik talebi olan dokümanı **Yürürlükten kaldır** → talep sahibinin zilinde ve e-postasında ret bildirimi görünür.
+3. **C10:** İki tarayıcıda aynı taslak evrakı açın. Birinde **Düzenle → Taslak kaydet**, ötekinde aynı taslağı yenilemeden kaydedin. Beklenen: ikinci kayıt reddedilir (412, "başka kullanıcı değiştirdi" anlamında ileti); yeniledikten sonra kaydedilir. Kalite dokümanında da eylem (ör. **Gözden geçirildi**) eski görüntüden yapılınca aynı ret gelir.

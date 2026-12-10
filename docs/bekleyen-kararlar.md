@@ -35,14 +35,14 @@ Ayrıntılı gerekçeler `docs/kararlar.md`'de, kurulum adımları `docs/kurulum
 |---|---|---|---|
 | C1 | Prototipin 9 eylemi için 4 yeni yetki kodu: **İndir, Yazdır, Akış başlat, İmzala**. İndirme ve akış başlatma artık ayrı izin ister; kurulum tohumu her "Görüntüle" iznine İndir ve Yazdır'ı da ekler. | Tohum çalıştırılmazsa eski roller indiremez. | Onaylayın (prototiple birebir). |
 | C2 | Rolün paylaşım / evrak / uygulama izni **hiç tanımlı değilse eski davranış** sürer (geriye uyum). | Rol tanımlanmadıkça kısıtlama işlemez. | Onaylayın; kurulum tohumu prototipteki varsayılanları yazar. |
-| C3 | Rol izinlerindeki **"Gizli evrakı görür" ve "Tüm birimlerin evrakını görür"** yalnız gösteriliyor, zorlanmıyor (M5 görünürlük kuralı kalıyor). | Bu iki işaret beklenen etkiyi yapmaz. | M7 sonunda zorlayalım (orta iş). |
+| C3 | Rol izinlerindeki **"Gizli evrakı görür" ve "Tüm birimlerin evrakını görür"** yalnız gösteriliyor, zorlanmıyor (M5 görünürlük kuralı kalıyor). | Bu iki işaret beklenen etkiyi yapmaz. | **Yapıldı** (`ZI_DH_UserRegApp`; REG satırı olan kişide gizli 2+ için G, A kapsam dışı birimleri açar; satırı yoksa M5 kuralı; eylemde de G — kararlar "C3 zorlaması"). |
 | C4 | **Kabinet izinleri (V/C/U/A/X)** rol ekranında saklanıyor; zorlama Kabinetler ekranıyla (M7d) gelecek. | M7d'ye dek etkisiz. | Plan böyle; onaylayın. |
-| C5 | Geri çekilen kontrollü dokümanın açık talepleri **bildirimsiz reddediliyor**. | Talep sahibi reddi yalnız ekranda görür. | Bildirim eklemek isterseniz küçük iş; önerim: bildirim gönderilsin. |
+| C5 | Geri çekilen kontrollü dokümanın açık talepleri **bildirimsiz reddediliyor**. | Talep sahibi reddi yalnız ekranda görür. | **Yapıldı** (talep sahibine `cr_reject` ile aynı bildirim ve e-posta). |
 | C6 | Eski revizyonun bekleyen okuma onayları **siliniyor** (ayrı "geçersiz" durumu yok). | Kimin eski revizyonu hiç okumadığı geçmişte görünmez. | Denetim (ISO) için gerekiyorsa "geçersiz" durumu ekleyelim; yoksa böyle kalsın. |
 | C7 | Okuma onayı rozeti **Kalite paneli** menüsünde (prototip öyle). | — | Onaylayın. |
 | C8 | Parolasız e-posta paylaşımı belli gizlilik üstünde **tek kullanımlık kod** ister. | Alıcıya bir adım fazla. | Onaylayın (güvenlik). |
 | C9 | Filigran / "yalnız görüntüle" dış paylaşımda dosyayı tam korumuyor (sunucu tarafı PDF filigranı yok). | Alıcı görüntülenen PDF'i kaydedebilir. | Sunucu tarafında filigranlı PDF üretelim (orta iş) ya da kabul edin. |
-| C10 | **ETag yok** (evrak taslakları, kalite dokümanları): eşzamanlı düzenlemede son yazan kazanır. | Nadir veri ezilmesi. | Çok kullanıcılı yoğun kullanım bekleniyorsa ETag ekleyelim; yoksa kabul. |
+| C10 | **ETag yok** (evrak taslakları, kalite dokümanları): eşzamanlı düzenlemede son yazan kazanır. | Nadir veri ezilmesi. | **Yapıldı** (evrak ve kalite dokümanı `etag master ChangedAt`; ekran okunan ETag'i If-Match ile gönderir. Kalan: belge projeksiyonunda `use etag`). |
 | C11 | Kayıt aşamasında beklenmeyen veri tutarsızlığında **kısa döküm** (RAP kaydı başarısız olamaz). | Kullanıcı anlaşılır ileti yerine genel hata görür. | Kabul (kurallar etkileşimde denetleniyor, nadir). |
 
 ## D. Ertelenen küçük konular (toplu öneri)
