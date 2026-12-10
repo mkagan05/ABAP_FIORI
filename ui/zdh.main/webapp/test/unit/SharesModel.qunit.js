@@ -83,6 +83,8 @@ sap.ui.define(["zdh/main/screens/shares/SharesModel"], function (SharesModel) {
 		assert.equal(fnN("FOLLOW", ["COMMENT", "Fatura 1", "SIVANOV"]), "ntFOLLOW_COMMENT(Fatura 1|SIVANOV)");
 		assert.equal(SharesModel.notifText({ Kind: "TASK", Params: "bozuk" }, T), "ntTASK", "bozuk parametre");
 		assert.equal(fnN("REG", ["GLN-2026-004531", "Teslimat programı"]), "ntREG(GLN-2026-004531|Teslimat programı)");
+		assert.equal(fnN("ACK", ["PR-SAT-003", "6"]), "ntACK(PR-SAT-003|6)");
+		assert.equal(fnN("CR", ["DDT-2026-0010", "PR-KYS-001", "N"]), "ntCR(DDT-2026-0010|PR-KYS-001|N)");
 		var done = assert.async();
 		var aKeys = SharesModel.NOTIF_KEYS;
 		Promise.all(["", "_en", "_tr", "_ru", "_uz"].map(function (s) {

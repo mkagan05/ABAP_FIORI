@@ -43,12 +43,15 @@ sap.ui.define([
 			// ("tasksChanged", "notifChanged").
 			this.getEventBus().subscribe("zdh", "tasksChanged", this.refreshTaskCount, this);
 			this.getEventBus().subscribe("zdh", "notifChanged", this.refreshNotifCount, this);
+			this.getEventBus().subscribe("zdh", "ackChanged", this.refreshAckCount, this);
 			this._iTaskTimer = setInterval(function () {
 				this.refreshTaskCount();
 				this.refreshNotifCount();
+				this.refreshAckCount();
 			}.bind(this), 60000);
 			this.refreshTaskCount();
 			this.refreshNotifCount();
+			this.refreshAckCount();
 		},
 
 		_setMenu: function (bAdmin) {
@@ -68,6 +71,27 @@ sap.ui.define([
 				var iCount = oBinding.getCount() || 0;
 				that._mCounts.tasks = iCount;
 				that.getModel("view").setProperty("/taskCount", Menu.badgeText(iCount));
+				var oMenu = that.getModel("menu");
+				oMenu.setProperty("/items", Menu.withBadges(oMenu.getProperty("/items"), that._mCounts));
+				oBinding.destroy();
+				return iCount;
+			}, function () {
+				oBinding.destroy();
+				return 0;
+			});
+		},
+
+		/**
+		 * Bekleyen okuma onayım (QAck IsMine, Status P; gecikmiş dahil): Kalite paneli menü rozeti ("ackChanged").
+		 * @returns {Promise<number>} sayı
+		 */
+		refreshAckCount: function () {
+			var that = this;
+			var oBinding = this.getModel("qm").bindList("/QAck", null, null, [new Filter("IsMine", FilterOperator.EQ, true),
+				new Filter("Status", FilterOperator.EQ, "P")], { $count: true });
+			return oBinding.requestContexts(0, 1).then(function () {
+				var iCount = oBinding.getCount() || 0;
+				that._mCounts.qpanel = iCount;
 				var oMenu = that.getModel("menu");
 				oMenu.setProperty("/items", Menu.withBadges(oMenu.getProperty("/items"), that._mCounts));
 				oBinding.destroy();
@@ -144,6 +168,7 @@ sap.ui.define([
 			clearInterval(this._iTaskTimer);
 			this.getEventBus().unsubscribe("zdh", "tasksChanged", this.refreshTaskCount, this);
 			this.getEventBus().unsubscribe("zdh", "notifChanged", this.refreshNotifCount, this);
+			this.getEventBus().unsubscribe("zdh", "ackChanged", this.refreshAckCount, this);
 			AppNav.clearShell();
 			AppNav.setListStatus("");
 		},

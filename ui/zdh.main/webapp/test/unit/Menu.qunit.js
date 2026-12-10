@@ -53,6 +53,8 @@ sap.ui.define(["zdh/main/model/Menu"], function (Menu) {
 		assert.deepEqual(Menu.item("flows").target, { route: "flows" });
 		assert.deepEqual(Menu.item("designer").target, { route: "designer" });
 		assert.deepEqual(Menu.item("review").target, { route: "review" });
+		assert.deepEqual(Menu.item("qpanel").target, { route: "qpanel" });
+		assert.deepEqual(Menu.item("qdocs").target, { route: "qdocs" });
 	});
 
 	QUnit.test("alt sekmeler: belge türleri + seçim listeleri, denetim + KVKK erişim günlüğü", function (assert) {
@@ -72,7 +74,9 @@ sap.ui.define(["zdh/main/model/Menu"], function (Menu) {
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/admin&/a/ValueList"), "doctypes", "alt sekme üst öğeyi seçer");
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/admin&/a/AccessLog"), "audit");
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/admin&/a/UserRole"), "users");
-		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/soon/qpanel"), "qpanel");
+		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/soon/effective"), "effective");
+		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/qdocs?id=00000000000000000000000000008c00"), "qdocs");
+		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/qpanel"), "qpanel");
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/admin&/a/"), "");
 	});
 

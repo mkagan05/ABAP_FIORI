@@ -1,0 +1,135 @@
+<mvc:View controllerName="zdh.main.screens.quality.QualityPanel" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:f="sap.f"
+	xmlns:card="sap.f.cards" xmlns:grid="sap.ui.layout.cssgrid" xmlns:zdh="zdh.lib" displayBlock="true" height="100%">
+	<Page id="qpPage" showHeader="false" class="zdhScreen">
+		<VBox id="qpBox" class="zdhScreenBody">
+			<HBox id="qpHead" justifyContent="SpaceBetween" alignItems="Start" wrap="Wrap" class="zdhScreenHead">
+				<VBox id="qpHeadText">
+					<Title id="qpTitle" text="{i18n>navQPanel}" level="H2" titleStyle="H3"/>
+					<Text id="qpLead" text="{i18n>lead_qpanel}" class="zdhLead"/>
+				</VBox>
+				<HBox id="qpHeadActs">
+					<Button id="qpDocs" text="{i18n>qpDocs}" icon="sap-icon://course-book" press=".onDocs" class="sapUiTinyMarginEnd"/>
+					<Button id="qpNewCr" text="{i18n>qpNewCr}" icon="sap-icon://request" type="Emphasized" press=".onNewCr"/>
+				</HBox>
+			</HBox>
+
+			<grid:CSSGrid id="qpKpis" gridTemplateColumns="repeat(auto-fit, minmax(11rem, 1fr))" gridGap="1rem" class="zdhGridRow"
+				items="{qp>/kpis}">
+				<zdh:KpiTile id="qpKpi" label="{qp>label}" value="{qp>value}" note="{qp>note}" tone="{qp>tone}" press=".onKpi"/>
+			</grid:CSSGrid>
+
+			<f:Card id="qpMineCard" class="zdhGridRow">
+				<f:header>
+					<card:Header id="qpMineHeader" title="{i18n>qpMineT}" statusText="{qp>/mineText}"/>
+				</f:header>
+				<f:content>
+					<Table id="qpMine" items="{qp>/mine}" width="100%" contextualWidth="Auto" popinLayout="GridSmall" busy="{qp>/busy}"
+						busyIndicatorDelay="0" noDataText="{i18n>qpMineNone}">
+						<columns>
+							<Column id="qpMineColCode" width="9rem"><Text id="qpMineColCodeT" text="{i18n>qpColCode}"/></Column>
+							<Column id="qpMineColDoc"><Text id="qpMineColDocT" text="{i18n>qpColDoc}"/></Column>
+							<Column id="qpMineColRev" width="6rem" hAlign="End"><Text id="qpMineColRevT" text="{i18n>qpColRev}"/></Column>
+							<Column id="qpMineColDue" width="9rem" minScreenWidth="32rem" demandPopin="true">
+								<Text id="qpMineColDueT" text="{i18n>qpColDue}"/>
+							</Column>
+							<Column id="qpMineColActs" width="20rem" minScreenWidth="40rem" demandPopin="true">
+								<Text id="qpMineColActsT" text=""/>
+							</Column>
+						</columns>
+						<ColumnListItem id="qpMineItem">
+							<Text id="qpMineCode" text="{qp>QdocCode}" class="zdhMono"/>
+							<Text id="qpMineTitle" text="{qp>QdocTitle}"/>
+							<Text id="qpMineRev" text="{qp>revText}"/>
+							<VBox id="qpMineDueBox">
+								<ObjectStatus id="qpMineStatus" text="{qp>statusText}" state="{qp>valueState}" inverted="true"/>
+								<Text id="qpMineDue" text="{qp>due}" class="zdhSub"/>
+							</VBox>
+							<HBox id="qpMineActs" wrap="Wrap">
+								<Button id="qpRead" text="{i18n>qpRead}" icon="sap-icon://show" press=".onRead" class="sapUiTinyMarginEnd"/>
+								<Button id="qpAck" text="{i18n>qpAck}" icon="sap-icon://accept" type="Emphasized" press=".onAck"/>
+							</HBox>
+						</ColumnListItem>
+					</Table>
+				</f:content>
+			</f:Card>
+
+			<grid:CSSGrid id="qpMid" gridTemplateColumns="1fr 1fr" gridGap="1rem" class="zdhGridRow zdhGridStack">
+				<f:Card id="qpCalCard">
+					<f:header>
+						<card:Header id="qpCalHeader" title="{i18n>qpCalT}"/>
+					</f:header>
+					<f:content>
+						<Table id="qpCalendar" items="{qp>/calendar}" width="100%" contextualWidth="Auto" popinLayout="GridSmall"
+							busy="{qp>/busy}" busyIndicatorDelay="0">
+							<columns>
+								<Column id="qpCalColCode" width="12rem"><Text id="qpCalColCodeT" text="{i18n>qpColCode}"/></Column>
+								<Column id="qpCalColDoc"><Text id="qpCalColDocT" text="{i18n>qpColDoc}"/></Column>
+								<Column id="qpCalColNext" width="10rem"><Text id="qpCalColNextT" text="{i18n>qpColNext}"/></Column>
+							</columns>
+							<ColumnListItem id="qpCalItem" type="Active" press=".onCalendar">
+								<VBox id="qpCalCodeBox">
+									<Text id="qpCalCode" text="{qp>code}" class="zdhMono"/>
+									<Text id="qpCalOrg" text="{qp>org}" class="zdhSub"/>
+								</VBox>
+								<Text id="qpCalTitle" text="{qp>title}"/>
+								<VBox id="qpCalNextBox">
+									<ObjectStatus id="qpCalPill" text="{qp>pillText}" state="{qp>valueState}" inverted="true"/>
+									<Text id="qpCalNext" text="{qp>next}" class="zdhSub"/>
+								</VBox>
+							</ColumnListItem>
+						</Table>
+					</f:content>
+				</f:Card>
+				<f:Card id="qpAckCard">
+					<f:header>
+						<card:Header id="qpAckHeader" title="{i18n>qpAckT}"/>
+					</f:header>
+					<f:content>
+						<Table id="qpAckStatus" items="{qp>/ackStatus}" width="100%" contextualWidth="Auto" popinLayout="GridSmall"
+							busy="{qp>/busy}" busyIndicatorDelay="0">
+							<columns>
+								<Column id="qpAckColCode" width="9rem"><Text id="qpAckColCodeT" text="{i18n>qpColCode}"/></Column>
+								<Column id="qpAckColDone"><Text id="qpAckColDoneT" text="{i18n>qpColAcked}"/></Column>
+								<Column id="qpAckColLate" width="6rem" hAlign="End"><Text id="qpAckColLateT" text="{i18n>qpColLate}"/></Column>
+								<Column id="qpAckColAct" width="3.5rem"><Text id="qpAckColActT" text=""/></Column>
+							</columns>
+							<ColumnListItem id="qpAckItem">
+								<VBox id="qpAckCodeBox">
+									<Text id="qpAckCode" text="{qp>code}" class="zdhMono"/>
+									<Text id="qpAckRev" text="{qp>revText}" class="zdhSub"/>
+								</VBox>
+								<VBox id="qpAckBarBox">
+									<ProgressIndicator id="qpAckBar" percentValue="{qp>pct}" displayValue="{qp>pct}%" showValue="false"
+										state="{qp>valueState}" height="0.5rem"/>
+									<Text id="qpAckText" text="{qp>text}" class="zdhSub"/>
+								</VBox>
+								<ObjectNumber id="qpAckLate" number="{qp>late}" state="{= ${qp>late} > 0 ? 'Error' : 'None' }"/>
+								<Button id="qpRemind" icon="sap-icon://email" type="Transparent" tooltip="{i18n>qpRemind}" press=".onRemind"
+									visible="{= ${qp>pct} &lt; 100 }"/>
+							</ColumnListItem>
+						</Table>
+					</f:content>
+				</f:Card>
+			</grid:CSSGrid>
+
+			<grid:CSSGrid id="qpCharts" gridTemplateColumns="1fr 1fr" gridGap="1rem" class="zdhGridRow zdhGridStack">
+				<f:Card id="qpChCatCard">
+					<f:header>
+						<card:Header id="qpChCatHeader" title="{i18n>qpChCat}"/>
+					</f:header>
+					<f:content>
+						<zdh:EChart id="qpChCat" option="{qp>/charts/cat}" height="260px"/>
+					</f:content>
+				</f:Card>
+				<f:Card id="qpChStCard">
+					<f:header>
+						<card:Header id="qpChStHeader" title="{i18n>qpChSt}"/>
+					</f:header>
+					<f:content>
+						<zdh:EChart id="qpChSt" option="{qp>/charts/st}" height="260px"/>
+					</f:content>
+				</f:Card>
+			</grid:CSSGrid>
+		</VBox>
+	</Page>
+</mvc:View>

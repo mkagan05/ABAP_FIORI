@@ -10,7 +10,8 @@ sap.ui.define([
 	"./pages/Designer",
 	"./pages/Shares",
 	"./pages/Review",
-	"./pages/Registry"
+	"./pages/Registry",
+	"./pages/Quality"
 ], function (Opa5, opaTest) {
 	"use strict";
 
@@ -204,9 +205,9 @@ sap.ui.define([
 	});
 
 	opaTest("yapılmamış ekran yer tutucu sayfayla açılır", function (Given, When, Then) {
-		When.onTheShell.iSelectMenu("qpanel");
-		Then.onTheShell.iSeeHash(/#DocHub-manage&\/soon\/qpanel/);
-		Then.onTheShell.iSeeSoonTitle("Quality dashboard");
+		When.onTheShell.iSelectMenu("effective");
+		Then.onTheShell.iSeeHash(/#DocHub-manage&\/soon\/effective/);
+		Then.onTheShell.iSeeSoonTitle("Authorization analysis");
 	});
 
 	opaTest("paylaşımlar ekranı 6 satır ve 4 KPI", function (Given, When, Then) {
@@ -337,6 +338,75 @@ sap.ui.define([
 		When.onTheRegistry.iStubPrintWindow();
 		When.onTheRegistry.iPress("rgLabel");
 		Then.onTheRegistry.iSeeLabelPrinted("GLN-2026-00");
+	});
+
+	opaTest("kalite paneli: menüden 6 KPI, %91 okuma onayı, benim 1 bekleyen onayım", function (Given, When, Then) {
+		When.onTheShell.iSelectMenu("qpanel");
+		Then.onTheShell.iSeeHash(/#DocHub-manage&\/qpanel/);
+		Then.onTheShell.iSeeMenuSelected("qpanel");
+		Then.onTheQuality.iSeePanel(6, "91%", 1);
+		Then.onTheQuality.iSeeMenuBadge("qpanel", "1");
+		Then.onTheQuality.iSeeRows("qpAckStatus", 5);
+	});
+
+	opaTest("Okudum, anladım: onay kaydedilir, satır ve menü rozeti kalkar", function (Given, When, Then) {
+		When.onTheQuality.iPressRowButton("qpMine", 0, "qpAck");
+		When.onTheQuality.iPress("qpAckOk");
+		Then.onTheDashboard.iSeeToast("Your acknowledgement was recorded");
+		Then.onTheQuality.iSeeRows("qpMine", 0);
+		Then.onTheQuality.iSeeMenuBadge("qpanel", "");
+	});
+
+	opaTest("takvim satırı kontrollü dokümanı seçili açar", function (Given, When, Then) {
+		When.onTheQuality.iPressRow("qpCalendar", 0);
+		Then.onTheShell.iSeeHash(/#DocHub-manage&\/qdocs\?id=0{28}8c01/);
+		Then.onTheShell.iSeeMenuSelected("qdocs");
+		Then.onTheQuality.iSeeText("qdDetCode", "PR-SAT-003");
+	});
+
+	opaTest("kontrollü dokümanlar: 8 satır, Yürürlükte 5; PR-KYS-001'in 4 revizyonu ve dağıtım listesi", function (Given, When, Then) {
+		Then.onTheQuality.iSeeRows("qdTable", 8);
+		When.onTheQuality.iSelectSegment("qdTabs", "eff");
+		Then.onTheQuality.iSeeRows("qdTable", 5);
+		When.onTheQuality.iSelectSegment("qdTabs", "all");
+		When.onTheQuality.iPressCode("PR-KYS-001");
+		Then.onTheQuality.iSeeText("qdDetCode", "PR-KYS-001");
+		Then.onTheQuality.iSeeRows("qdRevTable", 4);
+		When.onTheQuality.iSelectSegment("qdSubTabs", "dist");
+		Then.onTheQuality.iSeeRows("qdDistTable", 4);
+		When.onTheQuality.iSelectSegment("qdSubTabs", "rev");
+	});
+
+	opaTest("TL-URT-014 yürürlüğe alınır: Rev.3 ve 36 kişiye okuma onayı", function (Given, When, Then) {
+		When.onTheQuality.iPressCode("TL-URT-014");
+		When.onTheQuality.iPress("qdRelease");
+		When.onTheQuality.iEnterText("qdRelSummary", "Kalıp temizliği adımı eklendi");
+		When.onTheQuality.iPress("qdRelOk");
+		Then.onTheDashboard.iSeeToast("Released: Rev.3 · read acknowledgement sent to 36 people");
+		Then.onTheQuality.iSeeText("qdDetStatus", "Effective");
+	});
+
+	opaTest("Revizyon başlat; nedensiz kaldırma alan hatası verir", function (Given, When, Then) {
+		When.onTheQuality.iPressCode("PR-KYS-001");
+		When.onTheQuality.iPress("qdStartRev");
+		Then.onTheDashboard.iSeeToast("Revision started; readers continue to see the effective revision");
+		When.onTheQuality.iPressCode("PL-KAL-001");
+		When.onTheQuality.iPress("qdWithdraw");
+		When.onTheQuality.iPress("qdWdOk");
+		Then.onTheQuality.iSeeFieldError("qdWdReason");
+		When.onTheQuality.iPress("qdWdCancel");
+	});
+
+	opaTest("Yeni kayıt: kodsuz alan hatası, kodlu taslak oluşur", function (Given, When, Then) {
+		When.onTheQuality.iPress("qdNew");
+		When.onTheQuality.iPress("qdNewOk");
+		Then.onTheQuality.iSeeFieldError("qdNewCode");
+		When.onTheQuality.iSelectKey("qdNewDoc", "00000000-0000-0000-0000-000000001299");
+		When.onTheQuality.iEnterText("qdNewCode", "PR-KYS-002");
+		When.onTheQuality.iPress("qdNewOk");
+		Then.onTheDashboard.iSeeToast("Controlled document created (draft)");
+		Then.onTheQuality.iSeeRows("qdTable", 9);
+		Then.onTheQuality.iSeeText("qdDetCode", "PR-KYS-002");
 	});
 
 	opaTest("belge sayfasından Karşılaştır: cmp=4 önceki sürümle karşılaştırmayı açar", function (Given, When, Then) {

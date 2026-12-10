@@ -318,6 +318,16 @@
 					}
 				},
 				{
+					"name": "qpanel",
+					"pattern": "qpanel",
+					"target": "qpanel"
+				},
+				{
+					"name": "qdocs",
+					"pattern": "qdocs:?query:",
+					"target": "qdocs"
+				},
+				{
 					"name": "soon",
 					"pattern": "soon/{key}",
 					"target": "soon"
@@ -409,6 +419,18 @@
 					"viewType": "XML",
 					"name": "zdh.main.screens.registry.Registry",
 					"id": "registry"
+				},
+				"qpanel": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.quality.QualityPanel",
+					"id": "qpanel"
+				},
+				"qdocs": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.quality.Qdocs",
+					"id": "qdocs"
 				}
 			}
 		},

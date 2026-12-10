@@ -1,0 +1,42 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:grid="sap.ui.layout.cssgrid">
+	<Dialog id="qdNewDialog" title="{i18n>qdNewTitle}" contentWidth="36rem">
+		<grid:CSSGrid id="qdNewGrid" gridTemplateColumns="1fr 1fr" gridGap="0.75rem 1rem" class="sapUiSmallMargin">
+			<VBox id="qdNewDocBox">
+				<layoutData><grid:GridItemLayoutData gridColumn="1 / -1"/></layoutData>
+				<Label id="qdNewDocL" text="{i18n>qdDocL}" required="true" labelFor="qdNewDoc"/>
+				<Select id="qdNewDoc" selectedKey="{qd>/nw/DocId}" items="{qd>/picks}" width="100%" forceSelection="false"
+					valueState="{qd>/err/DocId}" valueStateText="{i18n>qdRequired}" change=".onFieldChange">
+					<core:Item id="qdNewDocItem" key="{qd>DocId}" text="{qd>Title}"/>
+				</Select>
+			</VBox>
+			<VBox id="qdNewCodeBox">
+				<Label id="qdNewCodeL" text="{i18n>qdColCode}" required="true" labelFor="qdNewCode"/>
+				<Input id="qdNewCode" value="{qd>/nw/Code}" maxLength="30" placeholder="{qd>/nw/hint}" class="zdhMono"
+					valueState="{qd>/err/Code}" valueStateText="{i18n>qdRequired}" liveChange=".onFieldChange"/>
+			</VBox>
+			<VBox id="qdNewCatBox">
+				<Label id="qdNewCatL" text="{i18n>qdCatL}" labelFor="qdNewCat"/>
+				<Select id="qdNewCat" selectedKey="{qd>/nw/Cat}" items="{qd>/cats}" width="100%" change=".onNewCat">
+					<core:Item id="qdNewCatItem" key="{qd>key}" text="{qd>text}"/>
+				</Select>
+			</VBox>
+			<VBox id="qdNewProcBox">
+				<Label id="qdNewProcL" text="{i18n>qdProcL}" labelFor="qdNewProc"/>
+				<Input id="qdNewProc" value="{qd>/nw/Proc}" maxLength="60"/>
+			</VBox>
+			<VBox id="qdNewMonthsBox">
+				<Label id="qdNewMonthsL" text="{i18n>qdMonthsL}" labelFor="qdNewMonths"/>
+				<StepInput id="qdNewMonths" value="{qd>/nw/ReviewMonths}" min="1" max="120" width="100%"/>
+			</VBox>
+			<CheckBox id="qdNewAck" text="{i18n>qdColAckReq}" selected="{qd>/nw/AckReq}">
+				<layoutData><grid:GridItemLayoutData gridColumn="1 / -1"/></layoutData>
+			</CheckBox>
+		</grid:CSSGrid>
+		<beginButton>
+			<Button id="qdNewOk" text="{i18n>qdSave}" type="Emphasized" press=".onNewOk" enabled="{= !${qd>/saving} }"/>
+		</beginButton>
+		<endButton>
+			<Button id="qdNewCancel" text="{i18n>qpCancel}" press=".onDialogCancel"/>
+		</endButton>
+	</Dialog>
+</core:FragmentDefinition>

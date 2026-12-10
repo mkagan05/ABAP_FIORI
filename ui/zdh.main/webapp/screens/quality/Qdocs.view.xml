@@ -1,0 +1,179 @@
+<mvc:View controllerName="zdh.main.screens.quality.Qdocs" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:f="sap.f"
+	xmlns:card="sap.f.cards" xmlns:grid="sap.ui.layout.cssgrid" xmlns:form="sap.ui.layout.form" displayBlock="true" height="100%">
+	<Page id="qdPage" showHeader="false" class="zdhScreen">
+		<VBox id="qdBox" class="zdhScreenBody">
+			<HBox id="qdHead" justifyContent="SpaceBetween" alignItems="Start" wrap="Wrap" class="zdhScreenHead">
+				<VBox id="qdHeadText">
+					<Title id="qdTitle" text="{i18n>navQDocs}" level="H2" titleStyle="H3"/>
+					<Text id="qdLead" text="{i18n>lead_qdocs}" class="zdhLead"/>
+				</VBox>
+				<HBox id="qdHeadActs">
+					<Button id="qdExcel" text="{i18n>qdExcel}" icon="sap-icon://excel-attachment" press=".onExcel" class="sapUiTinyMarginEnd"/>
+					<Button id="qdNew" text="{i18n>qdNew}" icon="sap-icon://add" type="Emphasized" press=".onNew"/>
+				</HBox>
+			</HBox>
+
+			<grid:CSSGrid id="qdMain" gridTemplateColumns="2fr 1fr" gridGap="1rem" class="zdhGridRow zdhGridStack">
+				<f:Card id="qdTableCard">
+					<f:content>
+						<VBox id="qdTableBox" width="100%">
+							<SegmentedButton id="qdTabs" selectedKey="{qd>/tab}" selectionChange=".onTab" class="sapUiSmallMargin">
+								<items>
+									<SegmentedButtonItem id="qdTabAll" key="all" text="{i18n>qdTabAll}"/>
+									<SegmentedButtonItem id="qdTabEff" key="eff" text="{i18n>qdTabEff}"/>
+									<SegmentedButtonItem id="qdTabWip" key="wip" text="{i18n>qdTabWip}"/>
+									<SegmentedButtonItem id="qdTabOld" key="old" text="{i18n>qdTabOld}"/>
+								</items>
+							</SegmentedButton>
+							<Table id="qdTable" items="{qd>/rows}" width="100%" mode="SingleSelectMaster" contextualWidth="Auto"
+								popinLayout="GridSmall" busy="{qd>/busy}" busyIndicatorDelay="0" selectionChange=".onSelect">
+								<columns>
+									<Column id="qdColCode" width="9rem"><Text id="qdColCodeT" text="{i18n>qdColCode}"/></Column>
+									<Column id="qdColDoc"><Text id="qdColDocT" text="{i18n>qdColDoc}"/></Column>
+									<Column id="qdColCat" width="8rem" minScreenWidth="40rem" demandPopin="true">
+										<Text id="qdColCatT" text="{i18n>qdColCat}"/>
+									</Column>
+									<Column id="qdColRev" width="5rem" hAlign="End"><Text id="qdColRevT" text="{i18n>qdColRev}"/></Column>
+									<Column id="qdColStatus" width="9rem"><Text id="qdColStatusT" text="{i18n>qdColStatus}"/></Column>
+									<Column id="qdColEff" width="7.5rem" minScreenWidth="48rem" demandPopin="true">
+										<Text id="qdColEffT" text="{i18n>qdColEff}"/>
+									</Column>
+									<Column id="qdColNext" width="7.5rem" minScreenWidth="36rem" demandPopin="true">
+										<Text id="qdColNextT" text="{i18n>qdColNext}"/>
+									</Column>
+								</columns>
+								<ColumnListItem id="qdItem" type="Active" selected="{= ${qd>id} === ${qd>/selId} }">
+									<Text id="qdRowCode" text="{qd>code}" class="zdhMono"/>
+									<VBox id="qdRowDocBox">
+										<Text id="qdRowTitle" text="{qd>title}"/>
+										<Text id="qdRowProc" text="{qd>proc}" class="zdhSub"/>
+									</VBox>
+									<Text id="qdRowCat" text="{qd>cat}"/>
+									<Text id="qdRowRev" text="{qd>rev}"/>
+									<ObjectStatus id="qdRowStatus" text="{qd>statusText}" state="{qd>valueState}" inverted="true"/>
+									<Text id="qdRowEff" text="{qd>eff}"/>
+									<ObjectStatus id="qdRowNext" text="{qd>next}" state="{= ${qd>late} ? 'Error' : 'None' }"/>
+								</ColumnListItem>
+							</Table>
+						</VBox>
+					</f:content>
+				</f:Card>
+
+				<VBox id="qdSide">
+					<f:Card id="qdDetCard" class="sapUiSmallMarginBottom">
+						<f:content>
+							<VBox id="qdDetail" class="sapUiSmallMargin" width="100%">
+								<Text id="qdNoSel" text="{i18n>qdNoSel}" visible="{= !${qd>/sel/QdocId} }"/>
+								<VBox id="qdDetBody" visible="{= !!${qd>/sel/QdocId} }">
+									<HBox id="qdDetHead" alignItems="Center" justifyContent="SpaceBetween">
+										<Title id="qdDetCode" text="{qd>/sel/Code}" level="H3" class="zdhMono"/>
+										<ObjectStatus id="qdDetStatus" text="{qd>/selRow/statusText}" state="{qd>/selRow/valueState}" inverted="true"/>
+									</HBox>
+									<form:SimpleForm id="qdDetForm" editable="false" layout="ResponsiveGridLayout" breakpointM="320"
+										labelSpanXL="5" labelSpanL="5" labelSpanM="5" labelSpanS="12" adjustLabelSpan="false"
+										columnsXL="1" columnsL="1" columnsM="1" emptySpanXL="0" emptySpanL="0" emptySpanM="0">
+										<Label id="qdDetDocL" text="{i18n>qdDocL}"/>
+										<Link id="qdDetDoc" text="{qd>/sel/DocTitle}" press=".onOpenDoc" wrapping="true"/>
+										<Label id="qdDetCatL" text="{i18n>qdCatL}"/>
+										<Text id="qdDetCat" text="{qd>/selRow/cat}"/>
+										<Label id="qdDetProcL" text="{i18n>qdProcL}"/>
+										<Text id="qdDetProc" text="{qd>/sel/Proc}"/>
+										<Label id="qdDetOrgL" text="{i18n>qdOrgL}"/>
+										<Text id="qdDetOrg" text="{qd>/sel/OrgPath}"/>
+										<Label id="qdDetRevL" text="{i18n>qdRevL}"/>
+										<Text id="qdDetRev" text="{qd>/selRow/rev}"/>
+										<Label id="qdDetEffL" text="{i18n>qdEffL}"/>
+										<Text id="qdDetEff" text="{= ${qd>/selRow/eff} || '—' }"/>
+										<Label id="qdDetMonthsL" text="{i18n>qdMonthsL}"/>
+										<Text id="qdDetMonths" text="{qd>/sel/ReviewMonths}"/>
+										<Label id="qdDetNextL" text="{i18n>qdNextL}"/>
+										<Text id="qdDetNext" text="{= ${qd>/selRow/next} || '—' }"/>
+										<Label id="qdDetCrL" text="{i18n>qdCrL}" visible="{= !!${qd>/sel/CrNo} }"/>
+										<Link id="qdDetCr" text="{qd>/sel/CrNo}" visible="{= !!${qd>/sel/CrNo} }" press=".onOpenCr" class="zdhMono"/>
+										<Label id="qdDetWdL" text="{i18n>qdWdReasonL}" visible="{= ${qd>/sel/Status} === 'W' }"/>
+										<Text id="qdDetWd" text="{qd>/sel/WdReason}" visible="{= ${qd>/sel/Status} === 'W' }"/>
+									</form:SimpleForm>
+									<HBox id="qdDetActs" wrap="Wrap" visible="{= !!${qd>/sel/CanEdit} }">
+										<Button id="qdStartRev" text="{i18n>qdStartRev}" icon="sap-icon://edit" press=".onStartRev"
+											visible="{= ${qd>/sel/Status} === 'E' }" class="sapUiTinyMarginEnd sapUiTinyMarginBottom"/>
+										<Button id="qdReviewed" text="{i18n>qdReviewed}" icon="sap-icon://accept" press=".onReviewed"
+											visible="{= ${qd>/sel/Status} === 'E' }" class="sapUiTinyMarginEnd sapUiTinyMarginBottom"/>
+										<Button id="qdRemind" text="{i18n>qdRemind}" icon="sap-icon://email" press=".onRemind"
+											visible="{= ${qd>/sel/Status} === 'E' &amp;&amp; ${qd>/sel/AckTotal} > ${qd>/sel/AckDone} }"
+											class="sapUiTinyMarginEnd sapUiTinyMarginBottom"/>
+										<Button id="qdRelease" text="{i18n>qdRelease}" icon="sap-icon://accept" type="Emphasized" press=".onRelease"
+											visible="{= ${qd>/sel/Status} === 'T' || ${qd>/sel/Status} === 'R' }"
+											class="sapUiTinyMarginEnd sapUiTinyMarginBottom"/>
+										<Button id="qdSendReview" text="{i18n>qdSendReview}" icon="sap-icon://inspection" press=".onSendReview"
+											visible="{= ${qd>/sel/Status} === 'T' || ${qd>/sel/Status} === 'R' }"
+											class="sapUiTinyMarginEnd sapUiTinyMarginBottom"/>
+										<Button id="qdWithdraw" text="{i18n>qdWithdraw}" type="Reject" press=".onWithdraw"
+											visible="{= ${qd>/sel/Status} === 'E' || ${qd>/sel/Status} === 'R' }" class="sapUiTinyMarginBottom"/>
+										<Text id="qdWdHint" text="{i18n>qdWdHint}" visible="{= ${qd>/sel/Status} === 'W' }" class="zdhSub"/>
+									</HBox>
+								</VBox>
+							</VBox>
+						</f:content>
+					</f:Card>
+
+					<f:Card id="qdSubCard" visible="{= !!${qd>/sel/QdocId} }">
+						<f:content>
+							<VBox id="qdSubBox" width="100%">
+								<SegmentedButton id="qdSubTabs" selectedKey="{qd>/subTab}" class="sapUiSmallMargin">
+									<items>
+										<SegmentedButtonItem id="qdSubRev" key="rev" text="{i18n>qdSubRev}"/>
+										<SegmentedButtonItem id="qdSubDist" key="dist" text="{i18n>qdSubDist}"/>
+									</items>
+								</SegmentedButton>
+								<Table id="qdRevTable" items="{qd>/revs}" width="100%" contextualWidth="Auto" popinLayout="GridSmall"
+									visible="{= ${qd>/subTab} === 'rev' }">
+									<columns>
+										<Column id="qdRevColNo" width="4.5rem"><Text id="qdRevColNoT" text="{i18n>qdColRevNo}"/></Column>
+										<Column id="qdRevColFrom" width="7rem"><Text id="qdRevColFromT" text="{i18n>qdColFrom}"/></Column>
+										<Column id="qdRevColTo" width="7rem" minScreenWidth="30rem" demandPopin="true">
+											<Text id="qdRevColToT" text="{i18n>qdColTo}"/>
+										</Column>
+										<Column id="qdRevColSum" minScreenWidth="24rem" demandPopin="true">
+											<Text id="qdRevColSumT" text="{i18n>qdColSummary}"/>
+										</Column>
+										<Column id="qdRevColBy" minScreenWidth="36rem" demandPopin="true">
+											<Text id="qdRevColByT" text="{i18n>qdColRelBy}"/>
+										</Column>
+									</columns>
+									<ColumnListItem id="qdRevItem">
+										<Text id="qdRevNo" text="{qd>revText}"/>
+										<Text id="qdRevFrom" text="{qd>from}"/>
+										<Text id="qdRevTo" text="{qd>to}"/>
+										<Text id="qdRevSum" text="{qd>Summary}"/>
+										<Text id="qdRevBy" text="{qd>RelByName}"/>
+									</ColumnListItem>
+								</Table>
+								<VBox id="qdDistBox" visible="{= ${qd>/subTab} === 'dist' }" width="100%">
+									<Table id="qdDistTable" items="{qd>/dist}" width="100%" contextualWidth="Auto" popinLayout="GridSmall">
+										<columns>
+											<Column id="qdDistColKind" width="9rem"><Text id="qdDistColKindT" text="{i18n>qdColKind}"/></Column>
+											<Column id="qdDistColWho"><Text id="qdDistColWhoT" text="{i18n>qdColWho}"/></Column>
+											<Column id="qdDistColAck" width="6rem"><Text id="qdDistColAckT" text="{i18n>qdColAckReq}"/></Column>
+											<Column id="qdDistColAct" width="3rem"><Text id="qdDistColActT" text=""/></Column>
+										</columns>
+										<ColumnListItem id="qdDistItem">
+											<Text id="qdDistKindT" text="{qd>kindText}"/>
+											<Text id="qdDistWhoT" text="{qd>WhoText}"/>
+											<ObjectStatus id="qdDistAck" text="{= ${qd>AckReq} ? ${i18n>qdActive} : ${i18n>qdPassive} }"
+												state="{= ${qd>AckReq} ? 'Success' : 'None' }" inverted="true"/>
+											<Button id="qdDistDel" icon="sap-icon://decline" type="Transparent" tooltip="{i18n>qdDistDel}"
+												press=".onDistDel" visible="{qd>/distEditable}"/>
+										</ColumnListItem>
+									</Table>
+									<Button id="qdDistAdd" text="{i18n>qdDistAdd}" icon="sap-icon://add" press=".onDistAdd"
+										visible="{qd>/distEditable}" class="sapUiSmallMargin"/>
+								</VBox>
+							</VBox>
+						</f:content>
+					</f:Card>
+				</VBox>
+			</grid:CSSGrid>
+			<MessageStrip id="qdAssume" text="{i18n>qdAssume}" type="Information" showIcon="true" class="zdhGridRow"/>
+		</VBox>
+	</Page>
+</mvc:View>
