@@ -21,13 +21,13 @@ Ayrıntılı gerekçeler `docs/kararlar.md`'de, kurulum adımları `docs/kurulum
 
 | # | Konu | Risk | Önerim |
 |---|---|---|---|
-| B1 | **ABAP Unit testleri** (tüm sınıflar) | Burada SAP sistemi yok; testler abaplint ve kod izlemeyle doğrulandı. | Kurulumdaki her bölümün "ABAP Unit" adımını çalıştırın; kırmızı olanı bana iletin. |
-| B2 | Yalnız eylem içeren isteklerde **ek kaydetme (`save_modified`)** çağrılıyor mu (M5, M6) | Çağrılmazsa eylemler (havale, yürürlüğe alma, onay) etkisiz kalır. | Kurulum 14.7 ve 15.7 kontrol adımları bunu yakalar; olumsuzsa her eyleme `ChangedAt` güncellemesi eklerim (hazır çözüm). |
-| B3 | İlişki koşulunda `$session.user` (M6 `CanEdit`/`CanDecide`) | Etkinleştirmede reddedilebilir. | Reddedilirse yol süzgecine geçerim (kararlar M6). |
-| B4 | `bintohex` ve `UNION` içinde kullanımı (M6 dağıtım adları) | Etkinleştirme hatası. | Hata verirse ABAP tarafında ad çözümüne geçerim. |
-| B5 | Gerçek `$metadata` ile sahte servis karşılaştırması (kontrol noktası C) | Alan adı/tip farkı ekranda boş sütun. | İlk kurulumda servis metadata'sını bana verin, farkları kapatırım. |
-| B6 | Sertifika bitiş tarihi (STRUST), başarısız giriş sayısı (SM20), Content Server disk doluluğu | Okunamazsa "—" gösterilir. | Kabul; okunamazsa elle girilen tarih (`ZDH_SERVER`). |
-| B7 | **M7a yeni yetki modeli**: "Tümü" kapsamı `ZI_DH_OrgAll` eşitlik birleşimi, geçerlilik `$session.system_date` | Etkinleştirmede CDS kısıtı. | Kurulumdaki yetki kontrol adımıyla doğrulanır. |
+| B1 | **Doğrulama paketi hazır (ZDH_VERIFY, kurulum §16).** **ABAP Unit testleri** (tüm sınıflar) | Burada SAP sistemi yok; testler abaplint ve kod izlemeyle doğrulandı. | Kurulumdaki her bölümün "ABAP Unit" adımını çalıştırın; kırmızı olanı bana iletin. |
+| B2 | **Doğrulama paketi hazır (ZDH_VERIFY, kurulum §16).** Yalnız eylem içeren isteklerde **ek kaydetme (`save_modified`)** çağrılıyor mu (M5, M6) | Çağrılmazsa eylemler (havale, yürürlüğe alma, onay) etkisiz kalır. | Kurulum 14.7 ve 15.7 kontrol adımları bunu yakalar; olumsuzsa her eyleme `ChangedAt` güncellemesi eklerim (hazır çözüm). |
+| B3 | **Doğrulama paketi hazır (ZDH_VERIFY, kurulum §16).** İlişki koşulunda `$session.user` (M6 `CanEdit`/`CanDecide`) | Etkinleştirmede reddedilebilir. | Reddedilirse yol süzgecine geçerim (kararlar M6). |
+| B4 | **Doğrulama paketi hazır (ZDH_VERIFY, kurulum §16).** `bintohex` ve `UNION` içinde kullanımı (M6 dağıtım adları) | Etkinleştirme hatası. | Hata verirse ABAP tarafında ad çözümüne geçerim. |
+| B5 | **Doğrulama paketi hazır (ZDH_VERIFY, kurulum §16).** Gerçek `$metadata` ile sahte servis karşılaştırması (kontrol noktası C) | Alan adı/tip farkı ekranda boş sütun. | İlk kurulumda servis metadata'sını bana verin, farkları kapatırım. |
+| B6 | **Doğrulama paketi hazır (ZDH_VERIFY, kurulum §16).** Sertifika bitiş tarihi (STRUST), başarısız giriş sayısı (SM20), Content Server disk doluluğu | Okunamazsa "—" gösterilir. | Kabul; okunamazsa elle girilen tarih (`ZDH_SERVER`). |
+| B7 | **Doğrulama paketi hazır (ZDH_VERIFY, kurulum §16).** **M7a yeni yetki modeli**: "Tümü" kapsamı `ZI_DH_OrgAll` eşitlik birleşimi, geçerlilik `$session.system_date` | Etkinleştirmede CDS kısıtı. | Kurulumdaki yetki kontrol adımıyla doğrulanır. |
 
 ## C. Benim verdiğim ve sizin onayınızı bekleyen iş kuralı kararları
 
