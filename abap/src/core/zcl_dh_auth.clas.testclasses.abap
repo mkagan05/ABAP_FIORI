@@ -429,3 +429,258 @@ CLASS ltcl_scope IMPLEMENTATION.
     cl_abap_unit_assert=>assert_initial( orgs( ) ).
   ENDMETHOD.
 ENDCLASS.
+
+"! Yetki açıklaması, matris, uygulama izinleri ve alan kuralları (plan M7a Ruling 4–6).
+"! Kapsam görünümü satırları doğrudan verilir (görünümün kuralları ltcl_scope'ta).
+CLASS ltcl_explain DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
+  PRIVATE SECTION.
+    CONSTANTS: c_user TYPE syuname VALUE 'ALICE',
+               c_r1   TYPE zdh_uuid VALUE '000000000000000000000000000000E1',
+               c_r2   TYPE zdh_uuid VALUE '000000000000000000000000000000E2',
+               c_u1   TYPE zdh_uuid VALUE '000000000000000000000000000000B1',
+               c_u3   TYPE zdh_uuid VALUE '000000000000000000000000000000B3',
+               c_doc  TYPE zdh_uuid VALUE '000000000000000000000000000000D1'.
+    CLASS-DATA go_env TYPE REF TO if_osql_test_environment.
+    CLASS-METHODS class_setup.
+    CLASS-METHODS class_teardown.
+    METHODS setup.
+    "! R1 kapsam O (ALICE ana birimi U1), ZFI_INV/RD; kapsam görünümü U1 satırı.
+    METHODS given_r1_own_unit IMPORTING iv_conf TYPE zdh_conf_level DEFAULT '4'.
+    METHODS given_doc IMPORTING iv_org  TYPE zdh_uuid
+                                iv_conf TYPE zdh_conf_level DEFAULT '1'.
+    METHODS steps
+      IMPORTING iv_action TYPE zdh_action DEFAULT 'RD'
+                iv_doc    TYPE zdh_uuid OPTIONAL
+      RETURNING VALUE(rt) TYPE zcl_dh_auth=>tt_step.
+    METHODS explain_allowed_seven_steps FOR TESTING.
+    METHODS explain_locked_first FOR TESTING.
+    METHODS explain_no_role_perm FOR TESTING.
+    METHODS explain_out_of_scope_doc FOR TESTING.
+    METHODS explain_conf_level FOR TESTING.
+    METHODS explain_grant_overrides_scope FOR TESTING.
+    METHODS explain_no_home_unit FOR TESTING.
+    METHODS explain_expired_role_no_perm FOR TESTING.
+    METHODS matrix_cells_and_sources FOR TESTING.
+    METHODS matrix_locked_marks_cells FOR TESTING.
+    METHODS app_allowed_legacy_and_union FOR TESTING.
+    METHODS app_value_max_over_roles FOR TESTING.
+    METHODS field_rule_most_permissive FOR TESTING.
+    METHODS field_rule_all_restricted FOR TESTING.
+ENDCLASS.
+
+CLASS ltcl_explain IMPLEMENTATION.
+  METHOD class_setup.
+    go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #(
+      ( 'ZDH_USER' ) ( 'ZDH_USER_LOCK' ) ( 'ZDH_USER_ROLE' ) ( 'ZDH_ROLE_PERM' ) ( 'ZI_DH_ROLECOVER' )
+      ( 'ZDH_DOC' ) ( 'ZDH_DOC_GRANT' ) ( 'ZDH_FLD_RULE' ) ( 'ZDH_ROLE_APP' ) ( 'ZDH_DTYPE' ) ) ).
+  ENDMETHOD.
+
+  METHOD class_teardown.
+    go_env->destroy( ).
+  ENDMETHOD.
+
+  METHOD setup.
+    DATA lt_dt TYPE STANDARD TABLE OF zdh_dtype WITH EMPTY KEY.
+    go_env->clear_doubles( ).
+    lt_dt = VALUE #( ( doctype = 'ZFI_INV' ) ( doctype = 'ZHR_CV' ) ).
+    go_env->insert_test_data( lt_dt ).
+  ENDMETHOD.
+
+  METHOD given_r1_own_unit.
+    DATA lt_user TYPE STANDARD TABLE OF zdh_user WITH EMPTY KEY.
+    DATA lt_ur TYPE STANDARD TABLE OF zdh_user_role WITH EMPTY KEY.
+    DATA lt_perm TYPE STANDARD TABLE OF zdh_role_perm WITH EMPTY KEY.
+    DATA lt_cover TYPE STANDARD TABLE OF zi_dh_rolecover WITH EMPTY KEY.
+    lt_user = VALUE #( ( uname = c_user org_id = c_u1 ) ).
+    lt_ur = VALUE #( ( uname = c_user role_id = c_r1 scope = 'O' conf_level = iv_conf ) ).
+    lt_perm = VALUE #( ( role_id = c_r1 doctype = 'ZFI_INV' action = 'RD' ) ).
+    lt_cover = VALUE #( ( uname = c_user roleid = c_r1 orgid = c_u1 conflevel = iv_conf scope = 'O' ) ).
+    go_env->insert_test_data( lt_user ).
+    go_env->insert_test_data( lt_ur ).
+    go_env->insert_test_data( lt_perm ).
+    go_env->insert_test_data( lt_cover ).
+  ENDMETHOD.
+
+  METHOD given_doc.
+    DATA lt_doc TYPE STANDARD TABLE OF zdh_doc WITH EMPTY KEY.
+    lt_doc = VALUE #( ( doc_id = c_doc doctype = 'ZFI_INV' org_id = iv_org conf_level = iv_conf status = 'A' ) ).
+    go_env->insert_test_data( lt_doc ).
+  ENDMETHOD.
+
+  METHOD steps.
+    rt = zcl_dh_auth=>get( c_user )->explain( iv_doctype = 'ZFI_INV' iv_action = iv_action iv_doc_id = iv_doc ).
+  ENDMETHOD.
+
+  METHOD explain_allowed_seven_steps.
+    given_r1_own_unit( ).
+    given_doc( c_u1 ).
+    DATA(lt) = steps( iv_doc = c_doc ).
+    cl_abap_unit_assert=>assert_equals( act = lines( lt ) exp = 7 ).
+    cl_abap_unit_assert=>assert_equals( act = lt[ 3 ]-result exp = 'P' ).
+    cl_abap_unit_assert=>assert_equals( act = lt[ 4 ]-result exp = 'P' ).
+    cl_abap_unit_assert=>assert_true( zcl_dh_auth=>decide( lt ) ).
+  ENDMETHOD.
+
+  METHOD explain_locked_first.
+    DATA lt_lock TYPE STANDARD TABLE OF zdh_user_lock WITH EMPTY KEY.
+    given_r1_own_unit( ).
+    lt_lock = VALUE #( ( uname = c_user locked_by = 'ADMIN' ) ).
+    go_env->insert_test_data( lt_lock ).
+    DATA(lt) = steps( ).
+    cl_abap_unit_assert=>assert_equals( act = lt[ 1 ]-result exp = 'F' ).
+    cl_abap_unit_assert=>assert_equals( act = lt[ 1 ]-detail exp = `LOCKED` ).
+    cl_abap_unit_assert=>assert_false( zcl_dh_auth=>decide( lt ) ).
+  ENDMETHOD.
+
+  METHOD explain_no_role_perm.
+    given_r1_own_unit( ).
+    DATA(lt) = steps( iv_action = 'DL' ).
+    cl_abap_unit_assert=>assert_equals( act = lt[ 3 ]-result exp = 'F' ).
+    cl_abap_unit_assert=>assert_equals( act = lt[ 3 ]-detail exp = `NOPERM` ).
+    " Belge verilmedi: 2, 4, 5, 6 uygulanmaz.
+    cl_abap_unit_assert=>assert_equals( act = lt[ 4 ]-result exp = 'N' ).
+    cl_abap_unit_assert=>assert_false( zcl_dh_auth=>decide( lt ) ).
+  ENDMETHOD.
+
+  METHOD explain_out_of_scope_doc.
+    given_r1_own_unit( ).
+    given_doc( c_u3 ).
+    DATA(lt) = steps( iv_doc = c_doc ).
+    cl_abap_unit_assert=>assert_equals( act = lt[ 4 ]-result exp = 'F' ).
+    cl_abap_unit_assert=>assert_equals( act = lt[ 4 ]-detail exp = `SCOPE` ).
+    cl_abap_unit_assert=>assert_false( zcl_dh_auth=>decide( lt ) ).
+  ENDMETHOD.
+
+  METHOD explain_conf_level.
+    given_r1_own_unit( '2' ).
+    given_doc( iv_org = c_u1 iv_conf = '3' ).
+    DATA(lt) = steps( iv_doc = c_doc ).
+    cl_abap_unit_assert=>assert_equals( act = lt[ 4 ]-result exp = 'P' ).
+    cl_abap_unit_assert=>assert_equals( act = lt[ 5 ]-result exp = 'F' ).
+    cl_abap_unit_assert=>assert_equals( act = lt[ 5 ]-detail exp = `CONF` ).
+    cl_abap_unit_assert=>assert_false( zcl_dh_auth=>decide( lt ) ).
+  ENDMETHOD.
+
+  METHOD explain_grant_overrides_scope.
+    DATA lt_grant TYPE STANDARD TABLE OF zdh_doc_grant WITH EMPTY KEY.
+    given_r1_own_unit( ).
+    given_doc( c_u3 ).
+    lt_grant = VALUE #( ( doc_id = c_doc uname = c_user perm = 'V' valid_to = '99991231' ) ).
+    go_env->insert_test_data( lt_grant ).
+    DATA(lt) = steps( iv_doc = c_doc ).
+    cl_abap_unit_assert=>assert_equals( act = lt[ 4 ]-result exp = 'F' ).
+    cl_abap_unit_assert=>assert_equals( act = lt[ 6 ]-result exp = 'P' ).
+    cl_abap_unit_assert=>assert_equals( act = lt[ 6 ]-detail exp = `GRANT:V` ).
+    cl_abap_unit_assert=>assert_true( zcl_dh_auth=>decide( lt ) ).
+    " Özel izin silmeyi kapsamaz.
+    cl_abap_unit_assert=>assert_false( zcl_dh_auth=>decide( steps( iv_action = 'DL' iv_doc = c_doc ) ) ).
+  ENDMETHOD.
+
+  METHOD explain_no_home_unit.
+    DATA lt_ur TYPE STANDARD TABLE OF zdh_user_role WITH EMPTY KEY.
+    DATA lt_perm TYPE STANDARD TABLE OF zdh_role_perm WITH EMPTY KEY.
+    lt_ur = VALUE #( ( uname = c_user role_id = c_r1 scope = 'O' conf_level = '4' ) ).
+    lt_perm = VALUE #( ( role_id = c_r1 doctype = 'ZFI_INV' action = 'RD' ) ).
+    go_env->insert_test_data( lt_ur ).
+    go_env->insert_test_data( lt_perm ).
+    given_doc( c_u1 ).
+    DATA(lt) = steps( iv_doc = c_doc ).
+    cl_abap_unit_assert=>assert_equals( act = lt[ 4 ]-result exp = 'F' ).
+    cl_abap_unit_assert=>assert_equals( act = lt[ 4 ]-detail exp = `NOHOME` ).
+  ENDMETHOD.
+
+  METHOD explain_expired_role_no_perm.
+    DATA lt_ur TYPE STANDARD TABLE OF zdh_user_role WITH EMPTY KEY.
+    DATA lt_perm TYPE STANDARD TABLE OF zdh_role_perm WITH EMPTY KEY.
+    lt_ur = VALUE #( ( uname = c_user role_id = c_r1 scope = 'A' valid_to = '20200101' ) ).
+    lt_perm = VALUE #( ( role_id = c_r1 doctype = 'ZFI_INV' action = 'RD' ) ).
+    go_env->insert_test_data( lt_ur ).
+    go_env->insert_test_data( lt_perm ).
+    DATA(lt) = steps( ).
+    cl_abap_unit_assert=>assert_equals( act = lt[ 3 ]-result exp = 'F' ).
+  ENDMETHOD.
+
+  METHOD matrix_cells_and_sources.
+    DATA lt_ur TYPE STANDARD TABLE OF zdh_user_role WITH EMPTY KEY.
+    DATA lt_perm TYPE STANDARD TABLE OF zdh_role_perm WITH EMPTY KEY.
+    lt_ur = VALUE #( ( uname = c_user role_id = c_r1 scope = 'O' )
+                     ( uname = c_user role_id = c_r2 scope = 'A' ) ).
+    lt_perm = VALUE #( ( role_id = c_r1 doctype = 'ZFI_INV' action = 'RD' )
+                       ( role_id = c_r2 doctype = 'ZFI_INV' action = 'RD' ) ).
+    go_env->insert_test_data( lt_ur ).
+    go_env->insert_test_data( lt_perm ).
+    DATA(lt) = zcl_dh_auth=>get( c_user )->matrix( ).
+    cl_abap_unit_assert=>assert_equals( act = lines( lt ) exp = 18 ).
+    DATA(ls_rd) = lt[ doctype = 'ZFI_INV' action = 'RD' ].
+    cl_abap_unit_assert=>assert_true( ls_rd-allowed ).
+    cl_abap_unit_assert=>assert_equals( act = lines( ls_rd-sources ) exp = 2 ).
+    cl_abap_unit_assert=>assert_false( lt[ doctype = 'ZFI_INV' action = 'DL' ]-allowed ).
+    cl_abap_unit_assert=>assert_false( lt[ doctype = 'ZHR_CV' action = 'RD' ]-allowed ).
+  ENDMETHOD.
+
+  METHOD matrix_locked_marks_cells.
+    DATA lt_lock TYPE STANDARD TABLE OF zdh_user_lock WITH EMPTY KEY.
+    given_r1_own_unit( ).
+    lt_lock = VALUE #( ( uname = c_user locked_by = 'ADMIN' ) ).
+    go_env->insert_test_data( lt_lock ).
+    DATA(lt) = zcl_dh_auth=>get( c_user )->matrix( ).
+    DATA(ls_rd) = lt[ doctype = 'ZFI_INV' action = 'RD' ].
+    cl_abap_unit_assert=>assert_false( ls_rd-allowed ).
+    cl_abap_unit_assert=>assert_true( ls_rd-locked ).
+    cl_abap_unit_assert=>assert_equals( act = lines( ls_rd-sources ) exp = 1 ).
+  ENDMETHOD.
+
+  METHOD app_allowed_legacy_and_union.
+    DATA lt_app TYPE STANDARD TABLE OF zdh_role_app WITH EMPTY KEY.
+    DATA lt_ur TYPE STANDARD TABLE OF zdh_user_role WITH EMPTY KEY.
+    lt_ur = VALUE #( ( uname = c_user role_id = c_r1 scope = 'A' ) ( uname = c_user role_id = c_r2 scope = 'A' ) ).
+    go_env->insert_test_data( lt_ur ).
+    DATA(lo) = zcl_dh_auth=>get( c_user ).
+    " Satır yok: eski davranış (Ruling 5).
+    cl_abap_unit_assert=>assert_false( lo->has_area( 'SHARE' ) ).
+    cl_abap_unit_assert=>assert_equals( act = lo->app_allowed( iv_area = 'SHARE' iv_code = 'EXT' ) exp = abap_undefined ).
+    lt_app = VALUE #( ( role_id = c_r1 area = 'SHARE' code = 'INT' value = 1 )
+                      ( role_id = c_r2 area = 'SHARE' code = 'LINK' value = 1 ) ).
+    go_env->insert_test_data( lt_app ).
+    cl_abap_unit_assert=>assert_true( lo->has_area( 'SHARE' ) ).
+    cl_abap_unit_assert=>assert_equals( act = lo->app_allowed( iv_area = 'SHARE' iv_code = 'LINK' ) exp = abap_true ).
+    cl_abap_unit_assert=>assert_equals( act = lo->app_allowed( iv_area = 'SHARE' iv_code = 'EXT' ) exp = abap_false ).
+  ENDMETHOD.
+
+  METHOD app_value_max_over_roles.
+    DATA lt_app TYPE STANDARD TABLE OF zdh_role_app WITH EMPTY KEY.
+    DATA lt_ur TYPE STANDARD TABLE OF zdh_user_role WITH EMPTY KEY.
+    lt_ur = VALUE #( ( uname = c_user role_id = c_r1 scope = 'A' ) ( uname = c_user role_id = c_r2 scope = 'A' ) ).
+    lt_app = VALUE #( ( role_id = c_r1 area = 'SHARE' code = 'MAXDAYS' value = 7 )
+                      ( role_id = c_r2 area = 'SHARE' code = 'MAXDAYS' value = 30 ) ).
+    go_env->insert_test_data( lt_ur ).
+    go_env->insert_test_data( lt_app ).
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_auth=>get( c_user )->app_value( iv_area = 'SHARE' iv_code = 'MAXDAYS' )
+                                        exp = 30 ).
+  ENDMETHOD.
+
+  METHOD field_rule_most_permissive.
+    DATA lt_rule TYPE STANDARD TABLE OF zdh_fld_rule WITH EMPTY KEY.
+    DATA lt_ur TYPE STANDARD TABLE OF zdh_user_role WITH EMPTY KEY.
+    lt_ur = VALUE #( ( uname = c_user role_id = c_r1 scope = 'A' ) ( uname = c_user role_id = c_r2 scope = 'A' ) ).
+    lt_rule = VALUE #( ( role_id = c_r1 doctype = 'ZFI_INV' fieldname = 'IBAN' rule = 'M' ) ).
+    go_env->insert_test_data( lt_ur ).
+    go_env->insert_test_data( lt_rule ).
+    cl_abap_unit_assert=>assert_initial( zcl_dh_auth=>get( c_user )->field_rule( iv_doctype = 'ZFI_INV' iv_field = 'IBAN' ) ).
+  ENDMETHOD.
+
+  METHOD field_rule_all_restricted.
+    DATA lt_rule TYPE STANDARD TABLE OF zdh_fld_rule WITH EMPTY KEY.
+    DATA lt_ur TYPE STANDARD TABLE OF zdh_user_role WITH EMPTY KEY.
+    lt_ur = VALUE #( ( uname = c_user role_id = c_r1 scope = 'A' ) ( uname = c_user role_id = c_r2 scope = 'A' ) ).
+    lt_rule = VALUE #( ( role_id = c_r1 doctype = 'ZFI_INV' fieldname = 'IBAN' rule = 'H' )
+                       ( role_id = c_r2 doctype = 'ZFI_INV' fieldname = 'IBAN' rule = 'M' ) ).
+    go_env->insert_test_data( lt_ur ).
+    go_env->insert_test_data( lt_rule ).
+    DATA(lo) = zcl_dh_auth=>get( c_user ).
+    cl_abap_unit_assert=>assert_equals( act = lo->field_rule( iv_doctype = 'ZFI_INV' iv_field = 'IBAN' ) exp = 'M' ).
+    " 7. adım alan kurallarını listeler, engellemez.
+    DATA(lt) = lo->explain( iv_doctype = 'ZFI_INV' iv_action = 'RD' ).
+    cl_abap_unit_assert=>assert_equals( act = lt[ 7 ]-detail exp = `FIELDS:IBAN=M` ).
+  ENDMETHOD.
+ENDCLASS.
