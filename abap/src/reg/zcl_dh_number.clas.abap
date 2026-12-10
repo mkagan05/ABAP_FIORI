@@ -6,6 +6,7 @@ CLASS zcl_dh_number DEFINITION PUBLIC FINAL CREATE PRIVATE.
       BEGIN OF gc_object,
         reg_in  TYPE char10 VALUE 'REG_IN',
         reg_out TYPE char10 VALUE 'REG_OUT',
+        qcr     TYPE char10 VALUE 'QCR',
       END OF gc_object.
     "! @raising zcx_dh | 138 biçimde sıra yeri yok ya da sayaç yazılamadı
     CLASS-METHODS next
@@ -26,13 +27,15 @@ ENDCLASS.
 CLASS zcl_dh_number IMPLEMENTATION.
   METHOD format.
     DATA(lv_key) = SWITCH zdh_config-conf_key( iv_object WHEN gc_object-reg_in THEN 'REG_IN_FMT'
-                                                          WHEN gc_object-reg_out THEN 'REG_OUT_FMT' ).
+                                                          WHEN gc_object-reg_out THEN 'REG_OUT_FMT'
+                                                          WHEN gc_object-qcr THEN 'QCR_FMT' ).
     IF lv_key IS NOT INITIAL.
       rv = condense( zcl_dh_config=>get_instance( )->get_value( lv_key ) ).
     ENDIF.
     IF rv IS INITIAL.
       rv = SWITCH #( iv_object WHEN gc_object-reg_in THEN `GLN-{YYYY}-{NNNNNN}`
-                               WHEN gc_object-reg_out THEN `GDN-{YYYY}-{NNNNNN}` ).
+                               WHEN gc_object-reg_out THEN `GDN-{YYYY}-{NNNNNN}`
+                               WHEN gc_object-qcr THEN `DDT-{YYYY}-{NNNN}` ).
     ENDIF.
   ENDMETHOD.
 

@@ -60,4 +60,6 @@ OBJECTS = [
         ("CLIENT", "MANDT", True), ("QDOC_ID", "ZDH_UUID", True), ("REV", "INT2", True), ("UNAME", "SYUNAME", True),
         ("DUE_DATE", "DATS", False), ("STATUS", "ZDH_QACK_STATUS", False), ("ACK_AT", "TIMESTAMPL", False)],
         indexes=[("USR", ["CLIENT", "UNAME", "STATUS"])])),
+    # ---------------------------------------------------------------- Kurallar (Task 2)
+    (Q, clas_xml("ZCL_DH_QDM", "DocHub quality document rules", tests=True)),
 ]

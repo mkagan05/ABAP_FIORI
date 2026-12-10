@@ -12,6 +12,7 @@ CLASS ltcl_number DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLES
     METHODS number_bad_format_138 FOR TESTING.
     METHODS check_format_bad_138 FOR TESTING.
     METHODS check_format_default_ok FOR TESTING RAISING zcx_dh.
+    METHODS number_qcr_default FOR TESTING RAISING zcx_dh.
 ENDCLASS.
 
 CLASS ltcl_number IMPLEMENTATION.
@@ -88,5 +89,10 @@ CLASS ltcl_number IMPLEMENTATION.
 
   METHOD check_format_default_ok.
     zcl_dh_number=>check_format( 'REG_OUT' ).
+  ENDMETHOD.
+  METHOD number_qcr_default.
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_number=>next( iv_object = zcl_dh_number=>gc_object-qcr
+                                                                   iv_date   = '20261204' )
+                                        exp = `DDT-2026-0001` ).
   ENDMETHOD.
 ENDCLASS.
