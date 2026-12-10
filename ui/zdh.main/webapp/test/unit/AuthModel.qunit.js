@@ -83,4 +83,19 @@ sap.ui.define(["zdh/main/screens/auth/AuthModel"], function (AuthModel) {
 		assert.equal(AuthModel.ACTIONS.length, 9);
 		assert.deepEqual(AuthModel.ACTIONS[4], ["X", "DL"]);
 	});
+	QUnit.test("diff eklenen, silinen, değişen", function (assert) {
+		var fnKey = function (r) { return r.Area + "|" + r.Code; };
+		var d = AuthModel.diff([{ Area: "APP", Code: "ORG", Value: 1 }, { Area: "SHARE", Code: "MAXDAYS", Value: 7 }],
+			[{ Area: "SHARE", Code: "MAXDAYS", Value: 30 }, { Area: "APP", Code: "ROLE", Value: 1 }], fnKey);
+		assert.deepEqual(d.add, [{ Area: "APP", Code: "ROLE", Value: 1 }]);
+		assert.deepEqual(d.del, [{ Area: "APP", Code: "ORG", Value: 1 }]);
+		assert.deepEqual(d.upd, [{ Area: "SHARE", Code: "MAXDAYS", Value: 30 }]);
+	});
+
+	QUnit.test("permRows matristen RolePerm satırları; cabBits harf bitleri", function (assert) {
+		var a = AuthModel.permRows([{ Doctype: "*", RD: true, DW: false }, { Doctype: "ZFI_INV", RD: true, WF: true }]);
+		assert.deepEqual(a, [{ Doctype: "*", Action: "RD" }, { Doctype: "ZFI_INV", Action: "RD" }, { Doctype: "ZFI_INV", Action: "WF" }]);
+		assert.equal(AuthModel.cabBits({ V: true, U: true, X: true }), 21);
+		assert.deepEqual(AuthModel.cabFlags(21), { V: true, C: false, U: true, A: false, X: true });
+	});
 });

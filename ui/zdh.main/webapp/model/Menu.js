@@ -28,27 +28,27 @@ sap.ui.define([], function () {
 			{ key: "qack", textKey: "navQAck", icon: "sap-icon://accept", route: "qack" }
 		] },
 		{ key: "config", textKey: "grpConfig", icon: "sap-icon://wrench", admin: true, items: [
-			{ key: "doctypes", textKey: "navDocTypes", icon: "sap-icon://tag", tabs: [
+			{ key: "doctypes", textKey: "navDocTypes", icon: "sap-icon://tag", app: "DTYPE", tabs: [
 				{ path: "DocType", textKey: "navDocTypes" },
 				{ path: "ValueList", textKey: "tabValueLists" }
 			] },
 			{ key: "cabtpl", textKey: "navCabTpl", icon: "sap-icon://grid", path: "CabinetTpl" },
-			{ key: "repos", textKey: "navRepos", icon: "sap-icon://it-host", path: "Repo" }
+			{ key: "repos", textKey: "navRepos", icon: "sap-icon://it-host", app: "REPO", path: "Repo" }
 		] },
 		{ key: "workflow", textKey: "grpWorkflow", icon: "sap-icon://process", items: [
-			{ key: "designer", textKey: "navDesigner", icon: "sap-icon://org-chart", admin: true, route: "designer" },
+			{ key: "designer", textKey: "navDesigner", icon: "sap-icon://org-chart", admin: true, app: "FLOW", route: "designer" },
 			{ key: "review", textKey: "navReview", icon: "sap-icon://inspection", route: "review" },
-			{ key: "flows", textKey: "navFlows", icon: "sap-icon://line-charts", admin: true, route: "flows" }
+			{ key: "flows", textKey: "navFlows", icon: "sap-icon://line-charts", admin: true, app: "FLOW", route: "flows" }
 		] },
 		{ key: "auth", textKey: "grpAuth", icon: "sap-icon://locked", admin: true, items: [
-			{ key: "org", textKey: "navOrg", icon: "sap-icon://org-chart", route: "org" },
-			{ key: "roles", textKey: "navRoles", icon: "sap-icon://shield", path: "Role" },
-			{ key: "users", textKey: "navUsers", icon: "sap-icon://group", route: "users" },
-			{ key: "effective", textKey: "navEffective", icon: "sap-icon://key", route: "effective" }
+			{ key: "org", textKey: "navOrg", icon: "sap-icon://org-chart", app: "ORG", route: "org" },
+			{ key: "roles", textKey: "navRoles", icon: "sap-icon://shield", app: "ROLE", route: "roles" },
+			{ key: "users", textKey: "navUsers", icon: "sap-icon://group", app: "ROLE", route: "users" },
+			{ key: "effective", textKey: "navEffective", icon: "sap-icon://key", app: "ROLE", route: "effective" }
 		] },
 		{ key: "system", textKey: "grpSystem", icon: "sap-icon://it-system", items: [
 			{ key: "integ", textKey: "navInteg", icon: "sap-icon://connected", admin: true },
-			{ key: "audit", textKey: "navAudit", icon: "sap-icon://activity-items", admin: true, tabs: [
+			{ key: "audit", textKey: "navAudit", icon: "sap-icon://activity-items", admin: true, app: "AUDIT", tabs: [
 				{ path: "Audit", textKey: "navAudit" },
 				{ path: "AccessLog", textKey: "tabAccessLog" }
 			] },
@@ -88,19 +88,23 @@ sap.ui.define([], function () {
 
 	var Menu = {
 		/**
-		 * @param {boolean} bAdmin kullanıcı yönetici mi
+		 * @param {boolean} bAdmin kullanıcı yönetici mi (ZDH_APP 02)
+		 * @param {object} [mApp] kişinin rollerindeki APP izinleri ({DTYPE: 1, …}); yönetici olmayana öğe açar
 		 * @returns {object[]} görünen gruplar ve öğeleri (hedefleriyle); boş kalan grup gösterilmez
 		 */
-		build: function (bAdmin) {
-			return GROUPS.filter(function (oGroup) {
-				return bAdmin || !oGroup.admin;
-			}).map(function (oGroup) {
+		build: function (bAdmin, mApp) {
+			var m = mApp || {};
+			// Yönetici grubundaki ya da yönetici işaretli öğe: PFCG yöneticisi ya da rolünde öğenin APP izni olan kişi.
+			function visible(oGroup, o) {
+				return bAdmin || (!oGroup.admin && !o.admin) || (!!o.app && !!m[o.app]);
+			}
+			return GROUPS.map(function (oGroup) {
 				return {
 					key: oGroup.key,
 					textKey: oGroup.textKey,
 					icon: oGroup.icon,
 					items: oGroup.items.filter(function (o) {
-						return bAdmin || !o.admin;
+						return visible(oGroup, o);
 					}).map(withTarget)
 				};
 			}).filter(function (oGroup) {

@@ -7,6 +7,9 @@ define view entity ZR_DH_DocIndex
   association to parent ZR_DH_Document  as _Document  on $projection.DocId = _Document.DocId
   association [0..1] to ZI_DH_FieldText as _FieldText on  $projection.Doctype   = _FieldText.Doctype
                                                      and $projection.Fieldname = _FieldText.Fieldname
+  // M7a Ruling 6: oturum kişisinin bu alandaki kuralı (yoksa serbest).
+  association [0..1] to ZI_DH_MyFieldRule as _Rule  on  $projection.Doctype   = _Rule.Doctype
+                                                     and $projection.Fieldname = _Rule.Fieldname
 {
   key Idx.doc_id    as DocId,
   key Idx.fieldname as Fieldname,
@@ -16,5 +19,6 @@ define view entity ZR_DH_DocIndex
       Idx.value_d   as ValueD,
       Idx.value_s   as ValueS,
       _Document,
-      _FieldText
+      _FieldText,
+      _Rule
 }

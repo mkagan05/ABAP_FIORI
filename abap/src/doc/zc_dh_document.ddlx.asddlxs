@@ -10,6 +10,8 @@ annotate entity ZC_DH_Document with
   @UI.facet: [
     { id: 'General',  purpose: #STANDARD, type: #IDENTIFICATION_REFERENCE, label: 'General', position: 10 },
     { id: 'Index',    purpose: #STANDARD, type: #LINEITEM_REFERENCE, label: 'Index',    position: 20, targetElement: '_Index' },
+    { id: 'IndexMasked', purpose: #STANDARD, type: #LINEITEM_REFERENCE, label: 'Masked index', position: 21,
+      targetElement: '_IndexMasked' },
     { id: 'Versions', purpose: #STANDARD, type: #LINEITEM_REFERENCE, label: 'Versions', position: 30, targetElement: '_Versions' },
     { id: 'Folders',  purpose: #STANDARD, type: #LINEITEM_REFERENCE, label: 'Folders',  position: 40, targetElement: '_Folders' }
   ]

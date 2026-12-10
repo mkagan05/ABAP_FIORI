@@ -2,5 +2,6 @@
 @MappingRole: true
 define role ZC_DH_DOCINDEX {
   grant select on ZC_DH_DocIndex
-    where _Document._Visible.Uname = aspect user;
+    where _Document._Visible.Uname = aspect user
+      and ( RuleRank is null or RuleRank = 1 );
 }

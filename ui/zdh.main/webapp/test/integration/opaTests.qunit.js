@@ -206,9 +206,9 @@ sap.ui.define([
 	});
 
 	opaTest("yapılmamış ekran yer tutucu sayfayla açılır", function (Given, When, Then) {
-		When.onTheShell.iSelectMenu("effective");
-		Then.onTheShell.iSeeHash(/#DocHub-manage&\/effective/);
-		Then.onTheShell.iSeeSoonTitle("Authorization analysis");
+		When.onTheShell.iSelectMenu("integ");
+		Then.onTheShell.iSeeHash(/#DocHub-manage&\/soon\/integ/);
+		Then.onTheShell.iSeeSoonTitle("Integrations");
 	});
 
 	opaTest("paylaşımlar ekranı 6 satır ve 4 KPI", function (Given, When, Then) {
@@ -499,6 +499,41 @@ sap.ui.define([
 	opaTest("kullanıcılar: etkin yetkilerini gör", function (Given, When, Then) {
 		When.onTheAuth.iPress("usEffective");
 		Then.onTheShell.iSeeHash(/#DocHub-manage&\/effective\?user=ARAKHIMOVA/);
+	});
+
+	opaTest("yetki analizi: kaynak roller ve belge ile test", function (Given, When, Then) {
+		Then.onTheAuth.iSeeRowValue("efMatrix", "Doctype", "ZFI_INV", "DW", "✓");
+		When.onTheAuth.iPressCell("efMatrix", "Doctype", "ZFI_INV", "efDW");
+		Then.onTheAuth.iSeeText("efVerdict", "Permitted");
+		Then.onTheAuth.iSeeRows("efSources", 2);
+		When.onTheAuth.iEnterText("efDoc", "Fatura 2026-001");
+		When.onTheAuth.iPress("efTest");
+		Then.onTheAuth.iSeeText("efVerdictDoc", "Can view");
+		When.onTheAuth.iEnterText("efDoc", "XYZ");
+		When.onTheAuth.iPress("efTest");
+		Then.onTheAuth.iSeeText("efResultText", "Document not found.");
+	});
+
+	opaTest("yetki analizi: kilitli kullanıcıda izin reddedilir", function (Given, When, Then) {
+		When.onTheAuth.iSelectKey("efUser", "SALIYEV");
+		Then.onTheAuth.iSeeRowValue("efMatrix", "Doctype", "ZFI_INV", "RD", "✕");
+		When.onTheAuth.iPressCell("efMatrix", "Doctype", "ZFI_INV", "efRD");
+		Then.onTheAuth.iSeeText("efVerdict", "Denied");
+	});
+
+	opaTest("roller: izin matrisi, kaydet ve alan kısıtları", function (Given, When, Then) {
+		When.onTheShell.iSelectMenu("roles");
+		Then.onTheShell.iSeeHash(/#DocHub-manage&\/roles/);
+		When.onTheAuth.iPressRow("rlList", "Code", "R04");
+		Then.onTheAuth.iSeeRowFlags("rlMatrix", "Doctype", "ZFI_INV", ["RD", "DW", "UP", "CH", "PR", "WF"],
+			["RD", "DW", "UP", "CH", "DL", "PR", "SH", "WF", "SG"]);
+		When.onTheAuth.iPressCell("rlMatrix", "Doctype", "ZDM_DRW", "rlMxWF");
+		When.onTheAuth.iPress("rlSave");
+		Then.onTheDashboard.iSeeToast("Role saved, change written to the audit log");
+		When.onTheAuth.iSelectTab("rlTabs", "fields");
+		Then.onTheAuth.iSeeRows("rlRules", 4);
+		When.onTheAuth.iSelectTab("rlTabs", "users");
+		Then.onTheAuth.iSeeRows("rlUsers", 6);
 	});
 
 	opaTest("belge sayfasından Karşılaştır: cmp=4 önceki sürümle karşılaştırmayı açar", function (Given, When, Then) {

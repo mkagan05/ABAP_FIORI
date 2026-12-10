@@ -108,4 +108,14 @@ sap.ui.define(["zdh/main/model/Menu"], function (Menu) {
 		assert.strictEqual(Menu.badgeText(120), "99+");
 		assert.strictEqual(Menu.badgeText(undefined), "");
 	});
+	QUnit.test("APP izni olmayan admin olmayan kullanıcı yetki grubunu görmez", function (assert) {
+		function keys(aGroups) {
+			return aGroups.map(function (g) { return g.key + ":" + g.items.map(function (o) { return o.key; }).join(","); });
+		}
+		assert.notOk(keys(Menu.build(false, {})).some(function (s) { return s.indexOf("auth:") === 0; }), "izinsiz: grup yok");
+		assert.ok(keys(Menu.build(false, { ROLE: 1 })).indexOf("auth:roles,users,effective") >= 0, "ROLE: org hariç");
+		assert.ok(keys(Menu.build(false, { FLOW: 1 })).indexOf("workflow:designer,review,flows") >= 0, "FLOW: tasarımcı ve izleme");
+		assert.ok(keys(Menu.build(false, { DTYPE: 1 })).indexOf("config:doctypes") >= 0, "DTYPE: yalnız belge türleri");
+		assert.ok(keys(Menu.build(true, {})).indexOf("auth:org,roles,users,effective") >= 0, "PFCG yöneticisi her şeyi görür");
+	});
 });

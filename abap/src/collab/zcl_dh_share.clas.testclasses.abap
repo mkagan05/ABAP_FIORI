@@ -89,6 +89,15 @@ CLASS ltcl_share DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS
     METHODS otp_reissue_keeps_tries FOR TESTING RAISING zcx_dh.
     METHODS otp_three_issues_per_hour FOR TESTING RAISING zcx_dh.
     METHODS password_throttle_window FOR TESTING RAISING zcx_dh.
+    " Rol paylaşım izinleri (plan M7a Task 7, Ruling 5)
+    "! Kişiye geçerli bir rol ve o rolün SHARE satırlarını verir (kod=değer).
+    METHODS grant_share IMPORTING iv_user TYPE syuname iv_codes TYPE string_table.
+    METHODS share_legacy_without_rows FOR TESTING RAISING zcx_dh.
+    METHODS share_ext_needs_ext_code FOR TESTING.
+    METHODS share_max_days_capped FOR TESTING.
+    METHODS share_max_conf_capped FOR TESTING.
+    METHODS share_nopw_needs_code FOR TESTING.
+    METHODS share_revoke_code FOR TESTING RAISING zcx_dh.
 ENDCLASS.
 
 CLASS ltcl_share IMPLEMENTATION.
@@ -96,7 +105,7 @@ CLASS ltcl_share IMPLEMENTATION.
     go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #(
       ( 'ZDH_SHARE' ) ( 'ZDH_SHARE_OPEN' ) ( 'ZDH_SHARE_OTP' ) ( 'ZDH_SHARE_PASS' ) ( 'ZDH_DOC_GRANT' )
       ( 'ZDH_NOTIF' ) ( 'ZDH_DOC' ) ( 'ZDH_CONFIG' ) ( 'ZDH_ORG' ) ( 'ZI_DH_USERSCOPE' )
-      ( 'ZI_DH_DOCVISIBLE' ) ( 'USR02' ) ) ).
+      ( 'ZI_DH_DOCVISIBLE' ) ( 'USR02' ) ( 'ZDH_USER_ROLE' ) ( 'ZDH_ROLE_APP' ) ) ).
   ENDMETHOD.
 
   METHOD class_teardown.
@@ -568,5 +577,57 @@ CLASS ltcl_share IMPLEMENTATION.
     zcl_dh_share=>log_open( iv_share = lv_id iv_now = c_now iv_ip = `x` iv_result = 'B' iv_reason = 'PASSWORD' ).
     cl_abap_unit_assert=>assert_true( zcl_dh_share=>pw_throttled( iv_share = lv_id iv_now = '20261209101500' ) ).
     cl_abap_unit_assert=>assert_false( zcl_dh_share=>pw_throttled( iv_share = lv_id iv_now = '20261209101501' ) ).
+  ENDMETHOD.
+  " ---------------------------------------------------------------- Rol paylaşım izinleri
+  METHOD grant_share.
+    DATA lt_ur TYPE STANDARD TABLE OF zdh_user_role WITH EMPTY KEY.
+    DATA lt_app TYPE STANDARD TABLE OF zdh_role_app WITH EMPTY KEY.
+    DATA(lv_role) = CONV zdh_uuid( |000000000000000000000000000000{ COND string( WHEN iv_user = 'BOB' THEN `B2` ELSE `B1` ) }| ).
+    lt_ur = VALUE #( ( uname = iv_user role_id = lv_role org_id = c_org ) ).
+    LOOP AT iv_codes INTO DATA(lv_code).
+      SPLIT lv_code AT '=' INTO DATA(lv_c) DATA(lv_v).
+      APPEND VALUE #( role_id = lv_role area = 'SHARE' code = lv_c value = COND i( WHEN lv_v IS INITIAL THEN 1 ELSE lv_v ) )
+        TO lt_app.
+    ENDLOOP.
+    go_env->insert_test_data( lt_ur ).
+    go_env->insert_test_data( lt_app ).
+  ENDMETHOD.
+
+  METHOD share_legacy_without_rows.
+    " Rolünde SHARE satırı olmayan kişi eskisi gibi bağlantı ve e-posta paylaşımı yapar (Review Focus 5).
+    cl_abap_unit_assert=>assert_equals( act = lines( create( req( ) ) ) exp = 1 ).
+    cl_abap_unit_assert=>assert_equals( act = lines( create( req( iv_kind = 'E' iv_to = `legal@navoimetall.uz` ) ) ) exp = 1 ).
+  ENDMETHOD.
+
+  METHOD share_ext_needs_ext_code.
+    grant_share( iv_user = 'ALICE' iv_codes = VALUE #( ( `INT` ) ( `LINK` ) ) ).
+    expect_msg( is_req = req( iv_kind = 'E' iv_to = `legal@navoimetall.uz` ) iv_msgno = '100' ).
+  ENDMETHOD.
+
+  METHOD share_max_days_capped.
+    " Genel üst sınır 30 gün; rol 7 gün: 30 günlük istek 104.
+    grant_share( iv_user = 'ALICE' iv_codes = VALUE #( ( `LINK` ) ( `MAXDAYS=7` ) ) ).
+    expect_msg( is_req = req( iv_expires = '20270108100000' ) iv_msgno = '104' ).
+  ENDMETHOD.
+
+  METHOD share_max_conf_capped.
+    " MAXCONF 1 = yalnız genel belgeler dışarı; kuruma özel (1) belge 102.
+    grant_share( iv_user = 'ALICE' iv_codes = VALUE #( ( `EXT` ) ( `MAXCONF=1` ) ) ).
+    expect_msg( is_req = req( iv_doc = c_int iv_kind = 'E' iv_to = `legal@navoimetall.uz` ) iv_msgno = '102' ).
+  ENDMETHOD.
+
+  METHOD share_nopw_needs_code.
+    grant_share( iv_user = 'ALICE' iv_codes = VALUE #( ( `LINK` ) ) ).
+    expect_msg( is_req = req( ) iv_msgno = '100' ).
+  ENDMETHOD.
+
+  METHOD share_revoke_code.
+    DATA(ls) = first( req( ) )-share.
+    cl_abap_unit_assert=>assert_false( zcl_dh_share=>can_revoke( is_share = ls iv_user = 'BOB' ) ).
+    grant_share( iv_user = 'BOB' iv_codes = VALUE #( ( `REVOKE` ) ) ).
+    cl_abap_unit_assert=>assert_true( zcl_dh_share=>can_revoke( is_share = ls iv_user = 'BOB' ) ).
+    " Belgeyi göremeyen kişi REVOKE ile de iptal edemez.
+    grant_share( iv_user = 'CAROL' iv_codes = VALUE #( ( `REVOKE` ) ) ).
+    cl_abap_unit_assert=>assert_false( zcl_dh_share=>can_revoke( is_share = ls iv_user = 'CAROL' ) ).
   ENDMETHOD.
 ENDCLASS.

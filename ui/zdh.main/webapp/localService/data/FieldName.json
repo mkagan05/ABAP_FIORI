@@ -1,7 +1,27 @@
 [
-  {
-    "Doctype": "INVOICE",
-    "Fieldname": "VENDOR",
-    "Text": "Vendor"
-  }
+ {
+  "Doctype": "INVOICE",
+  "Fieldname": "VENDOR",
+  "Text": "Vendor"
+ },
+ {
+  "Doctype": "ZHR_PER",
+  "Fieldname": "ZZ_SAL",
+  "Text": "Gross salary"
+ },
+ {
+  "Doctype": "ZHR_PER",
+  "Fieldname": "PERNR",
+  "Text": "Personnel no."
+ },
+ {
+  "Doctype": "ZFI_INV",
+  "Fieldname": "WRBTR",
+  "Text": "Amount"
+ },
+ {
+  "Doctype": "ZLG_CTR",
+  "Fieldname": "ZZ_PARTY",
+  "Text": "Counterparty"
+ }
 ]

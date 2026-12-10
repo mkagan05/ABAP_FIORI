@@ -103,7 +103,10 @@ CLASS lhc_flowinstance IMPLEMENTATION.
   METHOD start_flow.
     LOOP AT keys INTO DATA(ls_key).
       TRY.
-          IF zcl_dh_auth=>get( )->can_read( ls_key-%param-DocId ) = abap_false.
+          " Görmek ve rolde bu türde akış başlatma (WF) izni (plan M7a Task 7).
+          DATA(lo_auth) = zcl_dh_auth=>get( ).
+          IF lo_auth->can_read( ls_key-%param-DocId ) = abap_false
+             OR lo_auth->can_doc( iv_doc_id = ls_key-%param-DocId iv_action = 'WF' ) = abap_false.
             RAISE EXCEPTION zcx_dh=>create( iv_msgno = '040' ).
           ENDIF.
           IF line_exists( lcl_buffer=>gt_ops[ kind = 'S' doc = ls_key-%param-DocId ] ).

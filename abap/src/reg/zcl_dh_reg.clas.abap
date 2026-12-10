@@ -60,6 +60,10 @@ CLASS zcl_dh_reg DEFINITION PUBLIC FINAL CREATE PRIVATE.
       IMPORTING iv_action TYPE zdh_action
                 is_reg    TYPE zdh_reg
       RETURNING VALUE(rv) TYPE abap_bool.
+    "! Rollerde REG satırı yoksa doğru (eski davranış); varsa rollerin birleşimi (Ruling 5).
+    CLASS-METHODS reg_code_ok
+      IMPORTING iv_code   TYPE csequence
+      RETURNING VALUE(rv) TYPE abap_bool.
     "! @raising zcx_dh | 144 klasör yok
     CLASS-METHODS check_folder
       IMPORTING iv_folder TYPE zdh_uuid
@@ -221,7 +225,8 @@ CLASS zcl_dh_reg IMPLEMENTATION.
   METHOD check_create.
     check_required( is_reg ).
     IF zcl_dh_auth=>get( )->can( iv_action = 'UP' iv_doctype = doctype( is_reg-dir ) iv_org_id = is_reg-org_id )
-       = abap_false.
+       = abap_false
+       OR reg_code_ok( COND #( WHEN is_reg-dir = 'O' THEN `O` ELSE `I` ) ) = abap_false.
       RAISE EXCEPTION zcx_dh=>create( iv_msgno = '040' ).
     ENDIF.
   ENDMETHOD.
@@ -250,6 +255,12 @@ CLASS zcl_dh_reg IMPLEMENTATION.
     ENDIF.
   ENDMETHOD.
 
+  METHOD reg_code_ok.
+    DATA(lo_auth) = zcl_dh_auth=>get( ).
+    rv = xsdbool( lo_auth->has_area( 'REG' ) = abap_false
+                  OR lo_auth->app_allowed( iv_area = 'REG' iv_code = iv_code ) = abap_true ).
+  ENDMETHOD.
+
   METHOD check_action.
     rs_reg = read( iv_reg ).
     " Dosya eklemek yüklemedir (kayıt memuru yalnız UP taşır); gizlilik seviyesi her eylemde aranır.
@@ -264,6 +275,12 @@ CLASS zcl_dh_reg IMPLEMENTATION.
     " Cevap birimde giden evrak taslağı açar; yükleme izni yoksa taslak tamamlanamazdı.
     IF lv_ok = abap_true AND iv_action = `reply`.
       lv_ok = can_act( iv_action = 'UP' is_reg = VALUE #( dir = 'O' org_id = rs_reg-org_id ) ).
+    ENDIF.
+    " Rol evrak izinleri (Ruling 5): havale H, silme (iptal) X; satırı olmayan rolde eski davranış.
+    IF lv_ok = abap_true AND iv_action = `route`.
+      lv_ok = reg_code_ok( `H` ).
+    ELSEIF lv_ok = abap_true AND iv_action = `delete`.
+      lv_ok = reg_code_ok( `X` ).
     ENDIF.
     IF lv_ok = abap_false.
       RAISE EXCEPTION zcx_dh=>create( iv_msgno = '040' ).

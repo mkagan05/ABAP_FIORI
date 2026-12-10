@@ -12,7 +12,7 @@ CLASS zcl_dh_q_content DEFINITION PUBLIC FINAL CREATE PUBLIC.
              content   TYPE xstring,
            END OF ty_content.
 
-    "! Yetki yoksa ya da sürüm yoksa found = abap_false ve saklama yeri okunmaz.
+    "! Yetki yoksa ya da sürüm yoksa found = abap_false ve saklama yeri okunmaz. İndirme DW ister.
     CLASS-METHODS read_content
       IMPORTING iv_doc_id   TYPE zdh_uuid
                 iv_ver_no   TYPE i
@@ -37,6 +37,11 @@ CLASS zcl_dh_q_content IMPLEMENTATION.
   METHOD read_content.
     IF zcl_dh_auth=>get( )->can_read( iv_doc_id ) = abap_false.
       " Güvenlik raporu (erişim reddi) için kaydedilir.
+      zcl_dh_audit=>log_committed( iv_obj_type = 'DOC' iv_obj_id = iv_doc_id iv_action = 'DENY' ).
+      RETURN.
+    ENDIF.
+    " İndirme rolde DW (ya da iç paylaşımla D/E izni) ister; önizleme RD ile (plan M7a Task 7).
+    IF iv_download = abap_true AND zcl_dh_auth=>get( )->can_doc( iv_doc_id = iv_doc_id iv_action = 'DW' ) = abap_false.
       zcl_dh_audit=>log_committed( iv_obj_type = 'DOC' iv_obj_id = iv_doc_id iv_action = 'DENY' ).
       RETURN.
     ENDIF.

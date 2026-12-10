@@ -140,6 +140,7 @@ CLASS zcl_dh_auth IMPLEMENTATION.
       RETURN.
     ENDIF.
     rv = SWITCH #( iv_action WHEN 'RD' THEN abap_true
+                             WHEN 'DW' THEN xsdbool( lv_perm = 'D' OR lv_perm = 'E' )
                              WHEN 'UP' OR 'CH' THEN xsdbool( lv_perm = 'E' )
                              ELSE abap_false ).
   ENDMETHOD.

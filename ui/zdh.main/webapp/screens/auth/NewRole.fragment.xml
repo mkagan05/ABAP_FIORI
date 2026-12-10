@@ -1,0 +1,18 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+	<Dialog id="rlNrDialog" title="{i18n>rlNew}" contentWidth="28rem" busy="{au>/saving}" busyIndicatorDelay="0">
+		<form:SimpleForm id="rlNrForm" editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+			<Label id="rlNrCodeLabel" text="{i18n>rlNewCode}" required="true"/>
+			<Input id="rlNrCode" value="{au>/newRole/code}" maxLength="20" valueState="{au>/newRole/codeState}"/>
+			<Label id="rlNrNameLabel" text="{i18n>rlNewName}" required="true"/>
+			<Input id="rlNrName" value="{au>/newRole/name}" maxLength="60" valueState="{au>/newRole/nameState}"/>
+			<Label id="rlNrDescrLabel" text="{i18n>rlNewDescr}"/>
+			<TextArea id="rlNrDescr" value="{au>/newRole/descr}" rows="2" maxLength="255" width="100%"/>
+		</form:SimpleForm>
+		<beginButton>
+			<Button id="rlNrSave" text="{i18n>auSave}" type="Emphasized" press=".onNewRoleSave"/>
+		</beginButton>
+		<endButton>
+			<Button id="rlNrCancel" text="{i18n>auCancel}" press=".onDialogCancel"/>
+		</endButton>
+	</Dialog>
+</core:FragmentDefinition>

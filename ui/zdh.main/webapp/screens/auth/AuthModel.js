@@ -115,8 +115,53 @@ sap.ui.define([], function () {
 		return RULE_ORDER.indexOf(s);
 	}
 
+	/**
+	 * Satır kümesi farkı (taslağa yazılacaklar): anahtar yalnız yenide → add, yalnız eskide → del, Value değişti → upd.
+	 * @returns {{add: object[], del: object[], upd: object[]}}
+	 */
+	function diff(aOld, aNew, fnKey) {
+		var mOld = {}, mNew = {};
+		(aOld || []).forEach(function (r) { mOld[fnKey(r)] = r; });
+		(aNew || []).forEach(function (r) { mNew[fnKey(r)] = r; });
+		return {
+			add: (aNew || []).filter(function (r) { return !mOld[fnKey(r)]; }),
+			del: (aOld || []).filter(function (r) { return !mNew[fnKey(r)]; }),
+			upd: (aNew || []).filter(function (r) {
+				var o = mOld[fnKey(r)];
+				return o && r.Value !== undefined && Number(o.Value) !== Number(r.Value);
+			})
+		};
+	}
+
+	/** Matris satırları ({Doctype, RD: true, …}) → RolePerm satırları, eylem sırası ACTIONS'taki gibi. */
+	function permRows(aMatrix) {
+		var a = [];
+		(aMatrix || []).forEach(function (m) {
+			ACTIONS.forEach(function (p) {
+				if (m[p[1]]) { a.push({ Doctype: m.Doctype, Action: p[1] }); }
+			});
+		});
+		return a;
+	}
+
+	// Kabinet izin harfleri ve bitleri (V=1, C=2, U=4, A=8, X=16).
+	var CAB = ["V", "C", "U", "A", "X"];
+	function cabBits(mFlags) {
+		return CAB.reduce(function (n, c, i) { return n + (mFlags && mFlags[c] ? 1 << i : 0); }, 0);
+	}
+	function cabFlags(iBits) {
+		var m = {};
+		CAB.forEach(function (c, i) { m[c] = (Number(iBits) & (1 << i)) !== 0; });
+		return m;
+	}
+
 	return {
 		ACTIONS: ACTIONS,
+		CAB: CAB,
+		diff: diff,
+		permRows: permRows,
+		cabBits: cabBits,
+		cabFlags: cabFlags,
 		orgMap: orgMap,
 		path: path,
 		subtree: subtree,

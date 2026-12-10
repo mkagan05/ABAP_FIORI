@@ -154,7 +154,7 @@ CLASS zcl_dh_share DEFINITION PUBLIC FINAL CREATE PUBLIC.
       RAISING   zcx_dh.
     "! Geçerli kurallar (yapılandırma, yoksa varsayılan).
     CLASS-METHODS rules RETURNING VALUE(rs) TYPE ty_rules.
-    "! Oluşturan ya da yönetici.
+    "! Oluşturan, yönetici ya da rolünde SHARE REVOKE olan ve belgeyi görebilen kişi.
     CLASS-METHODS can_revoke
       IMPORTING is_share  TYPE zdh_share
                 iv_user   TYPE syuname DEFAULT sy-uname
@@ -244,6 +244,22 @@ CLASS zcl_dh_share IMPLEMENTATION.
     ENDIF.
     lv_external = xsdbool( is_req-kind = 'E' OR is_req-kind = 'L' ).
     DATA(lv_conf) = CONV i( ls_doc-conf_level ).
+    " Rol paylaşım izinleri (Ruling 5): rollerde SHARE satırı yoksa eski davranış.
+    DATA(lv_role_rules) = lo_auth->has_area( 'SHARE' ).
+    IF lv_role_rules = abap_true.
+      DATA(lv_need) = SWITCH string( is_req-kind WHEN 'I' THEN `INT` WHEN 'E' THEN `EXT` ELSE `LINK` ).
+      IF lo_auth->app_allowed( iv_area = 'SHARE' iv_code = lv_need ) = abap_false
+         OR ( is_req-kind = 'L' AND is_req-password IS INITIAL
+              AND lo_auth->app_allowed( iv_area = 'SHARE' iv_code = `NOPW` ) = abap_false )
+         OR ( is_req-perm = 'D' AND lo_auth->app_allowed( iv_area = 'SHARE' iv_code = `DL` ) = abap_false ).
+        RAISE EXCEPTION zcx_dh=>create( iv_msgno = '100' ).
+      ENDIF.
+      " MAXCONF 1 genel, 2 kuruma özel, 3 gizli: belge seviyesi (0'dan) değer - 1'i aşamaz.
+      DATA(lv_role_conf) = lo_auth->app_value( iv_area = 'SHARE' iv_code = `MAXCONF` ).
+      IF lv_external = abap_true AND lv_role_conf > 0 AND lv_conf > lv_role_conf - 1.
+        RAISE EXCEPTION zcx_dh=>create( iv_msgno = '102' ).
+      ENDIF.
+    ENDIF.
 
     IF lv_external = abap_true.
       IF zcl_dh_config=>get_instance( )->get_value( gc_key-base_url ) IS INITIAL.
@@ -256,12 +272,19 @@ CLASS zcl_dh_share IMPLEMENTATION.
 
     " Süre: gelecekte ve en çok SHARE_MAX_DAYS gün.
     DATA(lv_max_days) = cfg_int( iv_key = gc_key-max_days iv_def = gc_default_max_days ).
+    " Rolün MAXDAYS değeri her türde (iç dahil) üst sınırdır; genel sınırdan büyükse genel geçerli.
+    DATA(lv_role_days) = COND i( WHEN lv_role_rules = abap_true
+                                 THEN lo_auth->app_value( iv_area = 'SHARE' iv_code = `MAXDAYS` ) ).
+    DATA(lv_cap_all) = xsdbool( lv_role_days > 0 ).
+    IF lv_cap_all = abap_true.
+      lv_max_days = nmin( val1 = lv_max_days val2 = lv_role_days ).
+    ENDIF.
     TRY.
         DATA(lv_seconds) = cl_abap_tstmp=>subtract( tstmp1 = is_req-expires_at tstmp2 = iv_now ).
       CATCH cx_parameter_invalid_range cx_parameter_invalid_type.
         lv_seconds = -1.
     ENDTRY.
-    IF lv_seconds <= 0 OR ( lv_external = abap_true AND lv_seconds > lv_max_days * 86400 ).
+    IF lv_seconds <= 0 OR ( ( lv_external = abap_true OR lv_cap_all = abap_true ) AND lv_seconds > lv_max_days * 86400 ).
       RAISE EXCEPTION zcx_dh=>create( iv_msgno = '104' iv_v1 = lv_max_days ).
     ENDIF.
 
@@ -577,7 +600,12 @@ CLASS zcl_dh_share IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD can_revoke.
-    rv = xsdbool( is_share-created_by = iv_user OR zcl_dh_auth=>get( iv_user )->is_admin( ) = abap_true ).
+    DATA(lo_auth) = zcl_dh_auth=>get( iv_user ).
+    rv = xsdbool( is_share-created_by = iv_user OR lo_auth->is_admin( ) = abap_true ).
+    " Rolünde SHARE REVOKE olan kişi başkasının paylaşımını da iptal eder; yalnız görebildiği belgede.
+    IF rv = abap_false AND lo_auth->app_allowed( iv_area = 'SHARE' iv_code = `REVOKE` ) = abap_true.
+      rv = lo_auth->can_read( is_share-target_id ).
+    ENDIF.
   ENDMETHOD.
 
   METHOD can_decide.

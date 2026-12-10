@@ -16,4 +16,6 @@ annotate entity ZC_DH_DocIndex with
   ValueD;
   @UI.hidden: true
   Doctype;
+  @UI.hidden: true
+  RuleRank;
 }

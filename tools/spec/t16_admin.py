@@ -327,7 +327,8 @@ ROLE = Bo(
 
 # ---------------------------------------------------------------- User role assignment
 USERROLE = Bo(
-    folder=A, draft=True, pool="ZBP_R_DH_USERROLE", dcl="( ) = aspect pfcg_auth( ZDH_APP, ACTVT = '02' )",
+    # Kişi kendi atamalarını okur (menüdeki uygulama izinleri, M7a); yazma BO yetkisinde yalnız yöneticiye.
+    folder=A, draft=True, pool="ZBP_R_DH_USERROLE", dcl="Uname = aspect user or ( ) = aspect pfcg_auth( ZDH_APP, ACTVT = '02' )",
     root=Ent("UserRole", "UserRole", "zdh_user_role",
              [("uname", "Uname"), ("role_id", "RoleId"), ("org_id", "OrgId"), ("incl_sub", "InclSub"),
               ("conf_level", "ConfLevel"), ("scope", "Scope"), ("valid_from", "ValidFrom"), ("valid_to", "ValidTo")],

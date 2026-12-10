@@ -30,12 +30,14 @@ CLASS ltcl_instance DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARML
     METHODS setup.
     METHODS teardown.
     METHODS put_flow IMPORTING iv_owner TYPE syuname.
-    METHODS visible.
+    "! Belge görünür; iv_wf ile türde akış başlatma (WF) izni de verilir.
+    METHODS visible IMPORTING iv_wf TYPE abap_bool DEFAULT abap_true.
     METHODS start_rap RETURNING VALUE(rv_inst) TYPE zdh_uuid RAISING zcx_dh.
     METHODS commit_ok RETURNING VALUE(rv_ok) TYPE abap_bool.
     METHODS start_flow_static_action FOR TESTING.
     METHODS start_flow_invisible_doc_040 FOR TESTING.
     METHODS start_flow_twice_fails_089 FOR TESTING RAISING zcx_dh.
+    METHODS start_flow_needs_wf FOR TESTING.
     METHODS remind_by_flow_owner FOR TESTING RAISING zcx_dh.
     METHODS reassign_needs_owner_or_admin FOR TESTING RAISING zcx_dh.
     METHODS reassign_by_admin FOR TESTING RAISING zcx_dh.
@@ -46,7 +48,8 @@ CLASS ltcl_instance IMPLEMENTATION.
     go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #(
       ( 'ZDH_DOC' ) ( 'ZDH_INDEX' ) ( 'ZDH_ORG' ) ( 'ZDH_ORG_FLAT' ) ( 'ZDH_USER_ROLE' ) ( 'ZDH_SUBST' )
       ( 'ZDH_WF' ) ( 'ZDH_WF_STEP' ) ( 'ZDH_WF_EDGE' ) ( 'ZDH_WF_INST' ) ( 'ZDH_WF_TASK' ) ( 'ZDH_WF_LOG' )
-      ( 'ZDH_AUDIT' ) ( 'ZDH_NOTIF' ) ( 'ZI_DH_DOCVISIBLE' ) ( 'ZR_DH_FLOWINSTANCE' ) ) ).
+      ( 'ZDH_AUDIT' ) ( 'ZDH_NOTIF' ) ( 'ZI_DH_DOCVISIBLE' ) ( 'ZR_DH_FLOWINSTANCE' ) ( 'ZI_DH_USERSCOPE' )
+      ( 'ZDH_DOC_GRANT' ) ) ).
   ENDMETHOD.
 
   METHOD class_teardown.
@@ -90,8 +93,25 @@ CLASS ltcl_instance IMPLEMENTATION.
 
   METHOD visible.
     DATA lt_vis TYPE STANDARD TABLE OF zi_dh_docvisible WITH EMPTY KEY.
+    DATA lt_scope TYPE STANDARD TABLE OF zi_dh_userscope WITH EMPTY KEY.
     lt_vis = VALUE #( ( docid = c_doc uname = sy-uname ) ).
     go_env->insert_test_data( lt_vis ).
+    IF iv_wf = abap_true.
+      lt_scope = VALUE #( ( uname = sy-uname doctype = 'ZFI_INV' action = 'WF' conflevel = '4' ) ).
+      go_env->insert_test_data( lt_scope ).
+    ENDIF.
+  ENDMETHOD.
+
+  METHOD start_flow_needs_wf.
+    " Belgeyi görmek yetmez: rolde bu türde WF (akış başlat) izni gerekir (plan M7a Task 7).
+    put_flow( 'FLOWOWNER' ).
+    visible( abap_false ).
+    MODIFY ENTITIES OF zr_dh_flowinstance ENTITY FlowInstance
+      EXECUTE startFlow FROM VALUE #( ( %cid = 'S' %param = VALUE #( DocId = c_doc FlowId = 'T1' ) ) )
+      FAILED DATA(ls_failed) REPORTED DATA(ls_reported).
+    cl_abap_unit_assert=>assert_not_initial( ls_failed-flowinstance ).
+    cl_abap_unit_assert=>assert_equals( act = ls_reported-flowinstance[ 1 ]-%msg->if_t100_message~t100key-msgno
+                                        exp = '040' ).
   ENDMETHOD.
 
   METHOD start_rap.

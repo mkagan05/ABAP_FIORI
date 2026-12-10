@@ -54,8 +54,8 @@ sap.ui.define([
 			this.refreshAckCount();
 		},
 
-		_setMenu: function (bAdmin) {
-			var aGroups = Menu.build(bAdmin);
+		_setMenu: function (bAdmin, mApp) {
+			var aGroups = Menu.build(bAdmin, mApp);
 			this.getModel("menu").setData({ groups: aGroups, items: Menu.withBadges(Menu.flatten(aGroups), this._mCounts) });
 		},
 
@@ -179,9 +179,6 @@ sap.ui.define([
 			AppNav.setListStatus(sName === "trash" ? "T" : "");
 			if (sName === "soon") {
 				this._showSoon(oEvent.getParameter("arguments").key);
-			} else if (sName === "effective") {
-				// Yetki analizi ekranı Task 7'de; o zamana dek yer tutucu (karma "effective?user=" korunur).
-				this._showSoon("effective");
 			}
 		},
 
@@ -202,10 +199,48 @@ sap.ui.define([
 				var bAdmin = aContexts.length > 0;
 				that._setMenu(bAdmin);
 				that.getModel("view").setProperty("/admin", bAdmin);
-				return bAdmin;
+				if (bAdmin) {
+					return true;
+				}
+				return that.languageApplied.then(that._appPerms.bind(that)).then(function (mApp) {
+					that._setMenu(false, mApp);
+					return false;
+				});
 			}, function () {
 				return false;
 			});
+		},
+
+		/**
+		 * Kişinin geçerli rollerindeki uygulama izinleri (ZDH_ROLE_APP, alan APP): {DTYPE: 1, ROLE: 1, …}.
+		 * Hiç satır yoksa boş nesne (yalnız PFCG yöneticisi yönetim öğelerini görür). Okunamazsa boş.
+		 * @returns {Promise<object>} izin haritası
+		 */
+		_appPerms: function () {
+			var oHttp = this._oHttp, sUname = this.getModel("view").getProperty("/uname");
+			if (!sUname) {
+				return Promise.resolve({});
+			}
+			var sToday = new Date().toISOString().slice(0, 10);
+			var sUser = encodeURIComponent("Uname eq '" + sUname.replace(/'/g, "''") + "' and IsActiveEntity eq true");
+			var sApp = encodeURIComponent("Area eq 'APP' and IsActiveEntity eq true");
+			return Promise.all([oHttp.get("UserRole?$filter=" + sUser), oHttp.get("RoleApp?$filter=" + sApp + "&$top=5000")])
+				.then(function (a) {
+					var mRoles = {}, mApp = {};
+					(a[0].value || []).forEach(function (r) {
+						if ((!r.ValidFrom || r.ValidFrom <= sToday) && (!r.ValidTo || r.ValidTo >= sToday)) {
+							mRoles[r.RoleId] = true;
+						}
+					});
+					(a[1].value || []).forEach(function (r) {
+						if (mRoles[r.RoleId] && Number(r.Value) > 0) {
+							mApp[r.Code] = Math.max(mApp[r.Code] || 0, Number(r.Value));
+						}
+					});
+					return mApp;
+				}, function () {
+					return {};
+				});
 		},
 
 		/** @returns {string} Launchpad niyeti ("#DocHub-manage&/") ya da uygulama tek başınaysa "#" */

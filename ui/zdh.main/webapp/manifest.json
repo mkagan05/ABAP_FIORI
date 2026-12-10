@@ -348,9 +348,14 @@
 					"target": "users"
 				},
 				{
+					"name": "roles",
+					"pattern": "roles:?query:",
+					"target": "roles"
+				},
+				{
 					"name": "effective",
 					"pattern": "effective:?query:",
-					"target": "soon"
+					"target": "effective"
 				},
 				{
 					"name": "soon",
@@ -480,6 +485,18 @@
 					"viewType": "XML",
 					"name": "zdh.main.screens.auth.Users",
 					"id": "users"
+				},
+				"roles": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.auth.Roles",
+					"id": "roles"
+				},
+				"effective": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.auth.Effective",
+					"id": "effective"
 				}
 			}
 		},

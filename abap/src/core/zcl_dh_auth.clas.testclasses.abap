@@ -684,3 +684,77 @@ CLASS ltcl_explain IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = lt[ 7 ]-detail exp = `FIELDS:IBAN=M` ).
   ENDMETHOD.
 ENDCLASS.
+
+"! ZC_DH_DocIndexMasked ve ZI_DH_UserFieldRule (plan M7a Task 7, Ruling 6): maske son 4 karakteri açık bırakır;
+"! kuralsız bir rol alanı serbest bırakır (maskeli satır yok).
+CLASS ltcl_mask DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
+  PRIVATE SECTION.
+    CONSTANTS: c_doc TYPE zdh_uuid VALUE '000000000000000000000000000000D1',
+               c_r1  TYPE zdh_uuid VALUE '000000000000000000000000000000B1',
+               c_r2  TYPE zdh_uuid VALUE '000000000000000000000000000000B2'.
+    CLASS-DATA go_env TYPE REF TO if_cds_test_environment.
+    CLASS-METHODS class_setup.
+    CLASS-METHODS class_teardown.
+    METHODS setup.
+    METHODS given IMPORTING iv_value TYPE csequence iv_roles TYPE i DEFAULT 1.
+    METHODS masked RETURNING VALUE(rt) TYPE string_table.
+    METHODS field_rule_mask_last4 FOR TESTING.
+    METHODS field_rule_mask_short_value FOR TESTING.
+    METHODS field_rule_mask_free_role FOR TESTING.
+ENDCLASS.
+
+CLASS ltcl_mask IMPLEMENTATION.
+  METHOD class_setup.
+    go_env = cl_cds_test_environment=>create( i_for_entity = 'ZC_DH_DOCINDEXMASKED'
+                                              i_select_base_dependencies = abap_true ).
+  ENDMETHOD.
+
+  METHOD class_teardown.
+    go_env->destroy( ).
+  ENDMETHOD.
+
+  METHOD setup.
+    go_env->clear_doubles( ).
+  ENDMETHOD.
+
+  METHOD given.
+    DATA lt_idx TYPE STANDARD TABLE OF zdh_index WITH EMPTY KEY.
+    DATA lt_doc TYPE STANDARD TABLE OF zdh_doc WITH EMPTY KEY.
+    DATA lt_dt TYPE STANDARD TABLE OF zdh_dtype WITH EMPTY KEY.
+    DATA lt_ur TYPE STANDARD TABLE OF zdh_user_role WITH EMPTY KEY.
+    DATA lt_rule TYPE STANDARD TABLE OF zdh_fld_rule WITH EMPTY KEY.
+    lt_idx = VALUE #( ( doc_id = c_doc fieldname = 'IBAN' value_c = iv_value ) ).
+    lt_doc = VALUE #( ( doc_id = c_doc doctype = 'ZFI_INV' ) ).
+    lt_dt = VALUE #( ( doctype = 'ZFI_INV' ) ).
+    lt_ur = VALUE #( ( uname = sy-uname role_id = c_r1 ) ).
+    IF iv_roles > 1.
+      APPEND VALUE #( uname = sy-uname role_id = c_r2 ) TO lt_ur.
+    ENDIF.
+    lt_rule = VALUE #( ( role_id = c_r1 doctype = 'ZFI_INV' fieldname = 'IBAN' rule = 'M' ) ).
+    go_env->insert_test_data( lt_idx ).
+    go_env->insert_test_data( lt_doc ).
+    go_env->insert_test_data( lt_dt ).
+    go_env->insert_test_data( lt_ur ).
+    go_env->insert_test_data( lt_rule ).
+  ENDMETHOD.
+
+  METHOD masked.
+    SELECT ValueMasked FROM zc_dh_docindexmasked WHERE DocId = @c_doc INTO TABLE @rt.
+  ENDMETHOD.
+
+  METHOD field_rule_mask_last4.
+    given( `1234567890` ).
+    cl_abap_unit_assert=>assert_equals( act = masked( ) exp = VALUE string_table( ( `******7890` ) ) ).
+  ENDMETHOD.
+
+  METHOD field_rule_mask_short_value.
+    given( `123` ).
+    cl_abap_unit_assert=>assert_equals( act = masked( ) exp = VALUE string_table( ( `****` ) ) ).
+  ENDMETHOD.
+
+  METHOD field_rule_mask_free_role.
+    " İkinci rolde kural yok: en serbest kazanır, alan maskelenmez (Review Focus 4).
+    given( iv_value = `1234567890` iv_roles = 2 ).
+    cl_abap_unit_assert=>assert_initial( masked( ) ).
+  ENDMETHOD.
+ENDCLASS.

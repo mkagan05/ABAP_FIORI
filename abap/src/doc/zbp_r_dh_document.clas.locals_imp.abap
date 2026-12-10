@@ -674,9 +674,24 @@ CLASS lhc_index DEFINITION INHERITING FROM cl_abap_behavior_handler.
       IMPORTING keys FOR IndexValue~setSearchValue.
     METHODS validate_index_value FOR VALIDATE ON SAVE
       IMPORTING keys FOR IndexValue~validateIndexValue.
+    METHODS get_instance_features FOR INSTANCE FEATURES
+      IMPORTING keys REQUEST requested_features FOR IndexValue RESULT result ##NEEDED.
 ENDCLASS.
 
 CLASS lhc_index IMPLEMENTATION.
+
+  METHOD get_instance_features.
+    READ ENTITIES OF zr_dh_document IN LOCAL MODE
+      ENTITY IndexValue FIELDS ( Doctype Fieldname ) WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_index).
+    DATA(lo_auth) = zcl_dh_auth=>get( ).
+    result = VALUE #( FOR r IN lt_index
+                      ( %tky          = r-%tky
+                        %field-ValueC = COND #( WHEN lo_auth->field_rule( iv_doctype = r-Doctype
+                                                                          iv_field   = r-Fieldname ) IS INITIAL
+                                                THEN if_abap_behv=>fc-f-unrestricted
+                                                ELSE if_abap_behv=>fc-f-read_only ) ) ).
+  ENDMETHOD.
 
   METHOD set_search_value.
     DATA lt_update TYPE TABLE FOR UPDATE zr_dh_document\\IndexValue.

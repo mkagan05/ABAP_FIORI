@@ -13,6 +13,7 @@ CLASS ltcl_query DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS
     METHODS query_other_user_needs_admin FOR TESTING.
     METHODS query_step_rows_with_doc FOR TESTING.
     METHODS query_step_docno_not_found FOR TESTING.
+    METHODS query_step_doctype_from_doc FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_query IMPLEMENTATION.
@@ -82,5 +83,13 @@ CLASS ltcl_query IMPLEMENTATION.
   METHOD query_step_docno_not_found.
     cl_abap_unit_assert=>assert_initial( zcl_dh_q_auth=>step_rows( iv_uname = 'ALICE' iv_doctype = 'ZFI_INV'
                                                                    iv_action = 'RD' iv_docno = 'YOK-1' ) ).
+  ENDMETHOD.
+  METHOD query_step_doctype_from_doc.
+    " "Belge ile test et": tür verilmez, belgenin türü kullanılır.
+    DATA(lt) = zcl_dh_q_auth=>step_rows( iv_uname = 'ALICE' iv_doctype = '' iv_action = 'RD'
+                                          iv_docno = 'fatura 450004712' ).
+    cl_abap_unit_assert=>assert_equals( act = lines( lt ) exp = 7 ).
+    cl_abap_unit_assert=>assert_equals( act = lt[ 1 ]-doctype exp = 'ZFI_INV' ).
+    cl_abap_unit_assert=>assert_equals( act = lt[ 1 ]-verdict exp = 'P' ).
   ENDMETHOD.
 ENDCLASS.

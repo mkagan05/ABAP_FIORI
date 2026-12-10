@@ -267,10 +267,12 @@ module.exports = {
 	getInitialDataSet: () => [],
 	async getAllEntries(req) {
 		const d = await A.load(this.base);
-		const [uname, doctype, action, no] = ["Uname", "Doctype", "Action", "DocNo"].map((n) => A.filterValue(req, n));
-		if (!uname || !doctype || !action) { return []; }
+		const [uname, dt, action, no] = ["Uname", "Doctype", "Action", "DocNo"].map((n) => A.filterValue(req, n));
 		const doc = no ? A.findDoc(d, no) : null;
 		if (no && !doc) { return []; }
+		// Belgeyle testte tür verilmezse belgenin türü kullanılır (ZCL_DH_Q_AUTH ile aynı).
+		const doctype = dt || (doc ? doc.Doctype : "");
+		if (!uname || !doctype || !action) { return []; }
 		const steps = A.explain(d, uname, doctype, action, doc);
 		const verdict = A.decide(steps) ? "P" : "F";
 		return steps.map((s) => Object.assign(s, { Uname: uname, Doctype: doctype, Action: action, Verdict: verdict,
@@ -331,4 +333,35 @@ module.exports = {
 		{ ConfKey: "COMPANY_CODE", ConfValue: "1000", ...ACTIVE });
 	writeFileSync(f, JSON.stringify(cfg, null, 1) + "\n");
 }
+// Alan kısıtı adları (ZI_DH_FieldText): prototipteki dört kısıtlı alan.
+{
+	const f = join(OUT, "FieldName.json");
+	const keep = JSON.parse(readFileSync(f, "utf8")).filter((r) => !["ZZ_SAL", "PERNR", "WRBTR", "ZZ_PARTY"].includes(r.Fieldname));
+	keep.push({ Doctype: "ZHR_PER", Fieldname: "ZZ_SAL", Text: "Gross salary" }, { Doctype: "ZHR_PER", Fieldname: "PERNR", Text: "Personnel no." },
+		{ Doctype: "ZFI_INV", Fieldname: "WRBTR", Text: "Amount" }, { Doctype: "ZLG_CTR", Fieldname: "ZZ_PARTY", Text: "Counterparty" });
+	writeFileSync(f, JSON.stringify(keep, null, 1) + "\n");
+}
+writeFileSync(join(OUT, "Role.js"), `// Üretildi: ui/scripts/auth-mock.mjs. Yalnız yerel test.
+"use strict";
+// copy: ZBP_R_DH_ROLE gibi "<kod>_COPY" adlı yeni rol; izinler, metinler, uygulama izinleri ve alan kuralları kopyalanır.
+const ACT = { IsActiveEntity: true, HasActiveEntity: false, HasDraftEntity: false };
+let seq = 0;
+const newId = () => "00000000-0000-0000-0009-" + (Date.now() % 1e8).toString(16).padStart(8, "0") + (++seq).toString(16).padStart(4, "0");
+module.exports = {
+	getInitialDataSet: () => require("./Role.json"),
+	async executeAction(action, data, keys) {
+		if (action.name !== "copy") { return undefined; }
+		const [src] = await this.base.fetchEntries(keys);
+		const id = newId();
+		const row = Object.assign({}, src, ACT, { RoleId: id, Code: String(src.Code).slice(0, 15) + "_COPY" });
+		await this.base.addEntry(row);
+		for (const name of ["RolePerm", "RoleText", "RoleApp", "FieldRule"]) {
+			const o = await this.base.getEntityInterface(name);
+			const rows = (await o.fetchEntries({ RoleId: src.RoleId, IsActiveEntity: true })) || [];
+			for (const r of rows) { await o.addEntry(Object.assign({}, r, ACT, { RoleId: id })); }
+		}
+		return row;
+	}
+};
+`);
 console.log(`${OUT}: yetki verisi yazıldı`);

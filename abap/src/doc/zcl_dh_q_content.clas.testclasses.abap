@@ -30,11 +30,14 @@ CLASS ltcl_content DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLE
     CLASS-METHODS class_teardown.
     METHODS setup.
     METHODS teardown.
-    METHODS make_visible IMPORTING iv_doc_id TYPE zdh_uuid.
+    "! Belge görünür; iv_dw ile türde indirme (DW) izni de verilir.
+    METHODS make_visible IMPORTING iv_doc_id TYPE zdh_uuid iv_dw TYPE abap_bool DEFAULT abap_false.
     METHODS log_actions IMPORTING iv_doc_id TYPE zdh_uuid RETURNING VALUE(rt) TYPE string_table.
     METHODS unauthorized_no_row_no_read FOR TESTING.
     METHODS kvkk_type_logs_prev FOR TESTING.
     METHODS kvkk_download_logs_down FOR TESTING.
+    METHODS download_needs_dw FOR TESTING.
+    METHODS download_by_share_grant FOR TESTING.
     METHODS non_kvkk_type_logs_nothing FOR TESTING.
     METHODS pending_content_read_from_db FOR TESTING.
     METHODS register_view_logs_view FOR TESTING.
@@ -88,8 +91,13 @@ CLASS ltcl_content IMPLEMENTATION.
 
   METHOD make_visible.
     DATA lt_vis TYPE STANDARD TABLE OF zi_dh_docvisible WITH EMPTY KEY.
+    DATA lt_scope TYPE STANDARD TABLE OF zi_dh_userscope WITH EMPTY KEY.
     lt_vis = VALUE #( ( docid = iv_doc_id uname = sy-uname ) ).
     go_env->insert_test_data( lt_vis ).
+    IF iv_dw = abap_true.
+      lt_scope = VALUE #( ( uname = sy-uname doctype = '*' action = 'DW' conflevel = '4' ) ).
+      go_env->insert_test_data( lt_scope ).
+    ENDIF.
   ENDMETHOD.
 
   METHOD log_actions.
@@ -104,6 +112,25 @@ CLASS ltcl_content IMPLEMENTATION.
     cl_abap_unit_assert=>assert_initial( log_actions( c_kvkk_doc ) ).
   ENDMETHOD.
 
+  METHOD download_needs_dw.
+    " Önizleme RD ile; indirme rolde DW ister (plan M7a Task 7). İzin yoksa saklama yeri okunmaz.
+    make_visible( c_plain_doc ).
+    DATA(ls_content) = zcl_dh_q_content=>read_content( iv_doc_id = c_plain_doc iv_ver_no = 1 iv_download = abap_true ).
+    cl_abap_unit_assert=>assert_false( ls_content-found ).
+    cl_abap_unit_assert=>assert_equals( act = mo_storage->mv_reads exp = 0 ).
+    cl_abap_unit_assert=>assert_true( zcl_dh_q_content=>read_content( iv_doc_id = c_plain_doc iv_ver_no = 1 )-found ).
+  ENDMETHOD.
+
+  METHOD download_by_share_grant.
+    " İç paylaşımla "indirebilir" (D) izni verilen kişi rolde DW olmadan da indirir.
+    DATA lt_grant TYPE STANDARD TABLE OF zdh_doc_grant WITH EMPTY KEY.
+    make_visible( c_plain_doc ).
+    lt_grant = VALUE #( ( doc_id = c_plain_doc uname = sy-uname perm = 'D' valid_to = '99991231' ) ).
+    go_env->insert_test_data( lt_grant ).
+    cl_abap_unit_assert=>assert_true( zcl_dh_q_content=>read_content( iv_doc_id = c_plain_doc iv_ver_no = 1
+                                                                       iv_download = abap_true )-found ).
+  ENDMETHOD.
+
   METHOD kvkk_type_logs_prev.
     make_visible( c_kvkk_doc ).
     DATA(ls_content) = zcl_dh_q_content=>read_content( iv_doc_id = c_kvkk_doc iv_ver_no = 1 ).
@@ -114,7 +141,7 @@ CLASS ltcl_content IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD kvkk_download_logs_down.
-    make_visible( c_kvkk_doc ).
+    make_visible( iv_doc_id = c_kvkk_doc iv_dw = abap_true ).
     zcl_dh_q_content=>read_content( iv_doc_id = c_kvkk_doc iv_ver_no = 1 iv_download = abap_true ).
     cl_abap_unit_assert=>assert_equals( act = log_actions( c_kvkk_doc ) exp = VALUE string_table( ( `DOWN` ) ) ).
   ENDMETHOD.

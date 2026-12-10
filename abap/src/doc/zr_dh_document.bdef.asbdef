@@ -98,6 +98,8 @@ etag dependent by _Document
 
   field ( readonly ) DocId, Doctype, ValueS, ValueN, ValueD;
   field ( mandatory : create, readonly : update ) Fieldname;
+  // M7a Ruling 6: kişinin rollerinde alan kuralı (R salt okunur; M, H zaten görünmez) varsa değer değiştirilemez.
+  field ( features : instance ) ValueC;
 
   association _Document;
 

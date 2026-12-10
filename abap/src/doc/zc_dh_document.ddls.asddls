@@ -5,6 +5,8 @@
 define root view entity ZC_DH_Document
   provider contract transactional_query
   as projection on ZR_DH_Document
+  // M7a Ruling 6: maskelenmiş dizin değerleri (salt okunur; ham değer ZC_DH_DocIndex'te verilmez).
+  association [0..*] to ZC_DH_DocIndexMasked as _IndexMasked on $projection.DocId = _IndexMasked.DocId
 {
   key DocId,
       @ObjectModel.text.element: ['DocTypeText']
@@ -34,6 +36,7 @@ define root view entity ZC_DH_Document
       _Index    : redirected to composition child ZC_DH_DocIndex,
       _Folders  : redirected to composition child ZC_DH_DocFolder,
       _Objects  : redirected to composition child ZC_DH_DocObject,
+      _IndexMasked,
       _Visible,
       _Editor,
       _DocTypeText,

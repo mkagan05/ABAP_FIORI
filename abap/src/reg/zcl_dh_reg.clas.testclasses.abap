@@ -203,6 +203,15 @@ CLASS ltcl_flow DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
     METHODS register_bad_format_138 FOR TESTING.
     METHODS register_writes_index FOR TESTING RAISING zcx_dh.
     METHODS attach_writes_index FOR TESTING RAISING zcx_dh.
+    " Rol evrak izinleri (plan M7a Task 7, Ruling 5)
+    "! Oturum kişisine geçerli bir rol ve o rolün REG satırlarını verir.
+    METHODS grant_reg IMPORTING iv_codes TYPE string_table.
+    METHODS create_in IMPORTING iv_dir TYPE zdh_reg_dir RETURNING VALUE(rx) TYPE REF TO zcx_dh.
+    METHODS reg_legacy_without_rows FOR TESTING RAISING zcx_dh.
+    METHODS reg_incoming_needs_i FOR TESTING.
+    METHODS reg_outgoing_with_o_ok FOR TESTING RAISING zcx_dh.
+    METHODS reg_route_needs_h FOR TESTING.
+    METHODS reg_delete_needs_x FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_flow IMPLEMENTATION.
@@ -211,7 +220,7 @@ CLASS ltcl_flow IMPLEMENTATION.
       ( 'ZDH_REG' ) ( 'ZDH_REG_DOC' ) ( 'ZDH_REG_LOG' ) ( 'ZDH_NUM' ) ( 'ZDH_CONFIG' ) ( 'ZDH_ORG' )
       ( 'ZDH_FOLDER' ) ( 'ZDH_FOLDERT' ) ( 'ZDH_FOLDER_DOC' ) ( 'ZDH_FOLDER_ACL' ) ( 'ZDH_FOLDER_EFF' )
       ( 'ZDH_NOTIF' ) ( 'ZDH_WF_INST' ) ( 'ZDH_DOC' ) ( 'ZI_DH_DOCVISIBLE' ) ( 'ZI_DH_USERSCOPE' )
-      ( 'ZDH_INDEX' ) ( 'ZI_DH_USERREGAPP' ) ) ).
+      ( 'ZDH_INDEX' ) ( 'ZI_DH_USERREGAPP' ) ( 'ZDH_USER_ROLE' ) ( 'ZDH_ROLE_APP' ) ) ).
   ENDMETHOD.
 
   METHOD class_teardown.
@@ -611,6 +620,60 @@ CLASS ltcl_flow IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = lv_no exp = 'GDN-2026-001200' ).
     SELECT SINGLE value_c FROM zdh_index WHERE doc_id = @c_doc_o AND fieldname = 'REFNO' INTO @DATA(lv_ref).
     cl_abap_unit_assert=>assert_equals( act = lv_ref exp = 'GLN-2026-004530' ).
+  ENDMETHOD.
+  " ---------------------------------------------------------------- Rol evrak izinleri
+  METHOD grant_reg.
+    DATA lt_ur TYPE STANDARD TABLE OF zdh_user_role WITH EMPTY KEY.
+    DATA lt_app TYPE STANDARD TABLE OF zdh_role_app WITH EMPTY KEY.
+    CONSTANTS lc_role TYPE zdh_uuid VALUE '000000000000000000000000000000B1'.
+    lt_ur = VALUE #( ( uname = sy-uname role_id = lc_role org_id = c_org ) ).
+    lt_app = VALUE #( FOR lv_c IN iv_codes ( role_id = lc_role area = 'REG' code = lv_c value = 1 ) ).
+    go_env->insert_test_data( lt_ur ).
+    go_env->insert_test_data( lt_app ).
+  ENDMETHOD.
+
+  METHOD create_in.
+    TRY.
+        zcl_dh_reg=>check_create( VALUE #( dir = iv_dir party = 'Kurum' subject = 'Konu' org_id = c_org
+                                           rtype = 'RY' channel = 'K' ) ).
+      CATCH zcx_dh INTO rx.
+    ENDTRY.
+  ENDMETHOD.
+
+  METHOD reg_legacy_without_rows.
+    " Rolünde REG satırı olmayan kişi: birim UP yeter (Review Focus 5).
+    cl_abap_unit_assert=>assert_not_bound( create_in( 'I' ) ).
+    cl_abap_unit_assert=>assert_not_bound( create_in( 'O' ) ).
+  ENDMETHOD.
+
+  METHOD reg_incoming_needs_i.
+    grant_reg( VALUE #( ( `O` ) ) ).
+    expect( ix = create_in( 'I' ) iv_msgno = '040' ).
+  ENDMETHOD.
+
+  METHOD reg_outgoing_with_o_ok.
+    grant_reg( VALUE #( ( `O` ) ) ).
+    cl_abap_unit_assert=>assert_not_bound( create_in( 'O' ) ).
+  ENDMETHOD.
+
+  METHOD reg_route_needs_h.
+    reg( iv_id = c_in iv_dir = 'I' iv_status = 'H' iv_no = 'GLN-2026-004530' iv_resp = 'ALICE' ).
+    grant_reg( VALUE #( ( `I` ) ( `O` ) ) ).
+    TRY.
+        zcl_dh_reg=>check_action( iv_reg = c_in iv_action = `route` ).
+      CATCH zcx_dh INTO DATA(lx).
+    ENDTRY.
+    expect( ix = lx iv_msgno = '040' ).
+  ENDMETHOD.
+
+  METHOD reg_delete_needs_x.
+    reg( iv_id = c_new iv_dir = 'O' iv_status = 'D' ).
+    grant_reg( VALUE #( ( `O` ) ( `H` ) ) ).
+    TRY.
+        zcl_dh_reg=>check_action( iv_reg = c_new iv_action = `delete` ).
+      CATCH zcx_dh INTO DATA(lx).
+    ENDTRY.
+    expect( ix = lx iv_msgno = '040' ).
   ENDMETHOD.
 ENDCLASS.
 

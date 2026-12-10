@@ -14,6 +14,7 @@ CLASS zcl_dh_q_auth DEFINITION PUBLIC FINAL CREATE PUBLIC.
       IMPORTING iv_uname  TYPE syuname
       RETURNING VALUE(rt) TYPE tt_eff.
     "! iv_docno: belge kimliği (32 onaltılık) ya da başlığı (büyük/küçük harf duyarsız); bulunamazsa 0 satır.
+    "! Belge verilip tür verilmezse belgenin türü kullanılır ("Belge ile test et").
     CLASS-METHODS step_rows
       IMPORTING iv_uname   TYPE syuname
                 iv_doctype TYPE zdh_doctype
@@ -55,11 +56,13 @@ CLASS zcl_dh_q_auth IMPLEMENTATION.
       WHEN 'ZC_DH_AUTHSTEP'.
         DATA(lv_doctype) = CONV zdh_doctype( filter_value( it_ranges = lt_ranges iv_name = `DOCTYPE` ) ).
         DATA(lv_action) = CONV zdh_action( filter_value( it_ranges = lt_ranges iv_name = `ACTION` ) ).
-        IF lv_uname IS NOT INITIAL AND lv_doctype IS NOT INITIAL AND lv_action IS NOT INITIAL.
+        DATA(lv_docno) = filter_value( it_ranges = lt_ranges iv_name = `DOCNO` ).
+        IF lv_uname IS NOT INITIAL AND ( lv_doctype IS NOT INITIAL OR lv_docno IS NOT INITIAL )
+           AND lv_action IS NOT INITIAL.
           lt_step = step_rows( iv_uname   = lv_uname
                                iv_doctype = lv_doctype
                                iv_action  = lv_action
-                               iv_docno   = filter_value( it_ranges = lt_ranges iv_name = `DOCNO` ) ).
+                               iv_docno   = lv_docno ).
         ENDIF.
         respond( EXPORTING io_request = io_request io_response = io_response CHANGING ct_rows = lt_step ).
     ENDCASE.
@@ -89,19 +92,26 @@ CLASS zcl_dh_q_auth IMPLEMENTATION.
     IF may_view( iv_uname ) = abap_false.
       RETURN.
     ENDIF.
+    DATA(lv_doctype) = iv_doctype.
     IF iv_docno IS NOT INITIAL.
       lv_doc = find_doc( iv_docno ).
       IF lv_doc IS INITIAL.
         RETURN.
       ENDIF.
-      SELECT SINGLE title, org_id FROM zdh_doc WHERE doc_id = @lv_doc INTO @DATA(ls_doc).
+      SELECT SINGLE title, org_id, doctype FROM zdh_doc WHERE doc_id = @lv_doc INTO @DATA(ls_doc).
+      IF lv_doctype IS INITIAL.
+        lv_doctype = ls_doc-doctype.
+      ENDIF.
     ENDIF.
-    DATA(lt_steps) = zcl_dh_auth=>get( iv_uname )->explain( iv_doctype = iv_doctype iv_action = iv_action
+    IF lv_doctype IS INITIAL.
+      RETURN.
+    ENDIF.
+    DATA(lt_steps) = zcl_dh_auth=>get( iv_uname )->explain( iv_doctype = lv_doctype iv_action = iv_action
                                                             iv_doc_id = lv_doc ).
     DATA(lv_verdict) = COND char1( WHEN zcl_dh_auth=>decide( lt_steps ) = abap_true THEN 'P' ELSE 'F' ).
     LOOP AT lt_steps INTO DATA(ls_step).
       APPEND VALUE #( uname    = iv_uname
-                      doctype  = iv_doctype
+                      doctype  = lv_doctype
                       action   = iv_action
                       no       = ls_step-no
                       result   = ls_step-result
