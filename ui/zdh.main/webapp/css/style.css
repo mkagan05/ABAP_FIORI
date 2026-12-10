@@ -164,3 +164,8 @@
 .zdhRvStepNo { margin-right: 0.375rem; opacity: 0.7; }
 .zdhRvDoc .sapMFT { line-height: 1.6; }
 .zdhRvAuthor { font-weight: bold; }
+
+/* Kalite paneli: 6 KPI tek satır (prototip grid6); kutucuğun 10rem alt sınırı burada sütun genişliğine bırakılır. */
+.zdhKpiRow6 .zdhKpi {
+	min-width: 0;
+}

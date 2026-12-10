@@ -21,16 +21,16 @@
 						<Table id="qcTable" items="{qc>/rows}" width="100%" mode="SingleSelectMaster" contextualWidth="Auto"
 							popinLayout="GridSmall" busy="{qc>/busy}" busyIndicatorDelay="0" selectionChange=".onSelect">
 							<columns>
-								<Column id="qcColNo" width="9.5rem"><Text id="qcColNoT" text="{i18n>qcColNo}"/></Column>
-								<Column id="qcColDoc" width="8rem"><Text id="qcColDocT" text="{i18n>qcColDoc}"/></Column>
+								<Column id="qcColNo" width="8.5rem"><Text id="qcColNoT" text="{i18n>qcColNo}"/></Column>
+								<Column id="qcColDoc" width="7rem"><Text id="qcColDocT" text="{i18n>qcColDoc}"/></Column>
 								<Column id="qcColReason" minScreenWidth="36rem" demandPopin="true">
 									<Text id="qcColReasonT" text="{i18n>qcColReason}"/>
 								</Column>
-								<Column id="qcColPrio" width="6rem" minScreenWidth="44rem" demandPopin="true">
+								<Column id="qcColPrio" width="5rem" minScreenWidth="36rem" demandPopin="true">
 									<Text id="qcColPrioT" text="{i18n>qcColPrio}"/>
 								</Column>
-								<Column id="qcColStatus" width="8rem"><Text id="qcColStatusT" text="{i18n>qcColStatus}"/></Column>
-								<Column id="qcColBy" minScreenWidth="48rem" demandPopin="true"><Text id="qcColByT" text="{i18n>qcColBy}"/></Column>
+								<Column id="qcColStatus" width="7rem"><Text id="qcColStatusT" text="{i18n>qcColStatus}"/></Column>
+								<Column id="qcColBy" minScreenWidth="40rem" demandPopin="true"><Text id="qcColByT" text="{i18n>qcColBy}"/></Column>
 							</columns>
 							<ColumnListItem id="qcItem" type="Active" selected="{= ${qc>CrId} === ${qc>/selId} }">
 								<VBox id="qcRowNoBox">

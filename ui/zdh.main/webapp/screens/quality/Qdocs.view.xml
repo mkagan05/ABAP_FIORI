@@ -28,17 +28,17 @@
 							<Table id="qdTable" items="{qd>/rows}" width="100%" mode="SingleSelectMaster" contextualWidth="Auto"
 								popinLayout="GridSmall" busy="{qd>/busy}" busyIndicatorDelay="0" selectionChange=".onSelect">
 								<columns>
-									<Column id="qdColCode" width="9rem"><Text id="qdColCodeT" text="{i18n>qdColCode}"/></Column>
+									<Column id="qdColCode" width="7rem"><Text id="qdColCodeT" text="{i18n>qdColCode}"/></Column>
 									<Column id="qdColDoc"><Text id="qdColDocT" text="{i18n>qdColDoc}"/></Column>
-									<Column id="qdColCat" width="8rem" minScreenWidth="40rem" demandPopin="true">
+									<Column id="qdColCat" width="6.5rem" minScreenWidth="52rem" demandPopin="true">
 										<Text id="qdColCatT" text="{i18n>qdColCat}"/>
 									</Column>
-									<Column id="qdColRev" width="5rem" hAlign="End"><Text id="qdColRevT" text="{i18n>qdColRev}"/></Column>
-									<Column id="qdColStatus" width="9rem"><Text id="qdColStatusT" text="{i18n>qdColStatus}"/></Column>
-									<Column id="qdColEff" width="7.5rem" minScreenWidth="48rem" demandPopin="true">
+									<Column id="qdColRev" width="4.75rem" hAlign="End"><Text id="qdColRevT" text="{i18n>qdColRev}"/></Column>
+									<Column id="qdColStatus" width="7rem"><Text id="qdColStatusT" text="{i18n>qdColStatus}"/></Column>
+									<Column id="qdColEff" width="6.5rem" minScreenWidth="36rem" demandPopin="true">
 										<Text id="qdColEffT" text="{i18n>qdColEff}"/>
 									</Column>
-									<Column id="qdColNext" width="7.5rem" minScreenWidth="36rem" demandPopin="true">
+									<Column id="qdColNext" width="6.5rem" minScreenWidth="28rem" demandPopin="true">
 										<Text id="qdColNextT" text="{i18n>qdColNext}"/>
 									</Column>
 								</columns>
@@ -130,7 +130,7 @@
 									<columns>
 										<Column id="qdRevColNo" width="4.5rem"><Text id="qdRevColNoT" text="{i18n>qdColRevNo}"/></Column>
 										<Column id="qdRevColFrom" width="7rem"><Text id="qdRevColFromT" text="{i18n>qdColFrom}"/></Column>
-										<Column id="qdRevColTo" width="7rem" minScreenWidth="30rem" demandPopin="true">
+										<Column id="qdRevColTo" width="7rem" minScreenWidth="20rem" demandPopin="true">
 											<Text id="qdRevColToT" text="{i18n>qdColTo}"/>
 										</Column>
 										<Column id="qdRevColSum" minScreenWidth="24rem" demandPopin="true">

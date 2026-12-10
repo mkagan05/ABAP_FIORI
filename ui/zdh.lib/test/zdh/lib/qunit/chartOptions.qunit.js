@@ -39,6 +39,12 @@ sap.ui.define(["zdh/lib/chartOptions"], function (chartOptions) {
 		assert.strictEqual(o.series[0].label.formatter({ name: "Z1", value: 0 }), "Z1\n0 GB");
 	});
 
+	QUnit.test("donut dilim rengi verilirse itemStyle olur", function (assert) {
+		var o = chartOptions.donut([{ name: "Onaylandı", value: 5, color: "#256F3A" }, { name: "Bekliyor", value: 3 }]);
+		assert.deepEqual(o.series[0].data[0].itemStyle, { color: "#256F3A" });
+		assert.strictEqual(o.series[0].data[1].itemStyle, undefined);
+	});
+
 	QUnit.test("line kesikli ve alanlı seri", function (assert) {
 		var o = chartOptions.line(["a", "b"], [{ name: "T", data: [null, 2], dashed: true }, { name: "G", data: [1, 2], area: true }], { min: 1800 });
 		assert.strictEqual(o.series[0].lineStyle.type, "dashed");

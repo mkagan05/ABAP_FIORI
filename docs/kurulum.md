@@ -764,3 +764,129 @@ Zildeki evrak bildirimleri bu ekranda ilgili kaydı açar.
 6. Yetkisi olmayan bir kullanıcı bu kaydı listede görmez; gizlilik seviyesi yetmeyen kullanıcı da göremez ve eylem yapamaz (040).
 7. Kayıttan sonra belge gezgininde evrak numarasıyla arayın → dosya bulunur (`REGNO` dizini).
 8. **Önemli:** 1. adımda havale ve numara oluşmuyorsa (durum taslakta kalıyorsa) bildirin: yalnız eylem içeren isteklerde ek kaydetmenin çağrılması gerekir (kararlar: M5 son inceleme).
+
+## 15. Kalite doküman yönetimi (M6)
+
+Kod `ZDOCHUB_QM` paketindedir (abapGit alt klasörü `qm`). ISO 9001 madde 7.5 için şu işlevler bu adımlarla açılır:
+
+- Kontrollü dokümanlar: kod, kategori, revizyon, yürürlük, gözden geçirme takvimi, dağıtım listesi.
+- Okuma onayları ve hatırlatmaları.
+- Değişiklik talepleri.
+- Kalite paneli.
+
+### 15.1 Etkinleştirme ve birim testleri (arka uç)
+
+1. `ZDOCHUB_CORE` içinde `ZDH` ileti sınıfını (145–153) etkinleştirin. `ZDOCHUB_COLLAB` içinde `ZDH_NOTIF_KIND` alan adını etkinleştirin (yeni değerler `ACK`, `CR`).
+2. `ZDOCHUB_REG` içindeki `ZCL_DH_NUMBER`'ı (yeni nesne `QCR`) ve `ZDOCHUB_COLLAB` içindeki `ZCL_DH_FINAL`'ı yeniden etkinleştirin. Nihai sürüm artık bağlı kontrollü dokümanı yürürlüğe alır.
+3. `ZDOCHUB_QM` içindeki nesneleri etkinleştirin. Sıra sorun çıkarırsa şu sırayı izleyin:
+   1. Alan adları ve veri öğeleri: `ZDH_QDOC_STATUS`, `ZDH_QDOC_CAT`, `ZDH_QDIST_KIND`, `ZDH_QCR_STATUS`, `ZDH_QCR_REASON`, `ZDH_QCR_PRIO`, `ZDH_QACK_STATUS`.
+   2. Tablolar: `ZDH_QDOC`, `ZDH_QREV`, `ZDH_QDIST`, `ZDH_QCR`, `ZDH_QACK`.
+   3. Sınıf: `ZCL_DH_QDM`.
+   4. Görünür kılma görünümleri: `ZI_DH_QDocCh`, `ZI_DH_QDocVisible`, `ZI_DH_QAckCount`, `ZI_DH_QDecider`, `ZI_DH_QWho`.
+   5. İş nesneleri `ZR_DH_QDoc`, `ZR_DH_QDist`, `ZR_DH_QCr`, `ZR_DH_QAck` ve projeksiyonları `ZC_DH_QDoc`, `ZC_DH_QDist`, `ZC_DH_QRev`, `ZC_DH_QCr`, `ZC_DH_QAck`, `ZC_DH_QDocPick`, DCL'leriyle birlikte.
+   6. Soyut varlıklar: `ZA_DH_QRelease`, `ZA_DH_QCount`, `ZA_DH_QNote`.
+   7. Davranış tanımları ve havuzları `ZBP_R_DH_QDOC`, `ZBP_R_DH_QCR`, `ZBP_R_DH_QACK`; en son servis tanımı `ZUI_DH_QM`.
+4. ABAP Unit çalıştırın: `ZCL_DH_QDM`, `ZCL_DH_NUMBER`, `ZCL_DH_FINAL`.
+
+> Bu testler geliştirme ortamında çalıştırılamadı; yalnız abaplint denetimi yapıldı. Sistemde ilk kez burada çalışacaklar; kırmızı test çıkarsa bildirin. Şu yapıların sistemde ilk kez etkinleştirmede doğrulanması gerekir:
+>
+> - İlişki koşulunda `$session.user` (`_MyCh`, `_MyDec`).
+> - `ZI_DH_QWho` içinde `bintohex`.
+> - Projeksiyon görünümünde hesaplanan alanlar.
+>
+> Etkinleştirme hatası verirlerse bildirin.
+
+**Tamam sayılır:** tüm nesneler etkin, tüm testler yeşil.
+
+### 15.2 Servis bağlaması
+
+4\. adımdaki yolu izleyin:
+
+| Alan | Değer |
+| --- | --- |
+| Servis tanımı | `ZUI_DH_QM` |
+| Bağlama adı | `ZUI_DH_QM_O4` |
+| Tür | OData V4 - UI |
+| Paket | `ZDOCHUB_QM` |
+
+Ön uçta `/IWFND/V4_ADMIN` → **Publish Service Groups** ile `ZUI_DH_QM_O4` grubunu yayınlayın. Uygulamanın beklediği adres:
+
+```
+/sap/opu/odata4/sap/zui_dh_qm_o4/srvd/sap/zui_dh_qm/0001/
+```
+
+`ZDH_USER` ve `ZDH_ADMIN` rollerinin menüsüne (5.1) `ZUI_DH_QM_O4` grubunu ekleyin ve profili yeniden üretin. Okuma onayı her kullanıcıyı ilgilendirdiği için grup `ZDH_USER`'da da bulunmalıdır.
+
+**Tamam sayılır:** `$metadata` açılıyor. İçinde şunlar bulunmalı:
+
+- Varlık kümeleri: `QDoc`, `QDist`, `QRev`, `QCr`, `QAck`, `RoleName`, `OrgName`, `UserName`, `DocPick`.
+- Eylemler: `release`, `startRevision`, `reviewed`, `withdraw`, `remind`, `accept`, `reject`, `acknowledge`.
+
+### 15.3 Yapılandırma (`ZDH_CONFIG`)
+
+| Anahtar | Varsayılan | Anlamı |
+| --- | --- | --- |
+| `QACK_DAYS` | `7` | Yürürlüğe almadan sonra okuma onayı için tanınan gün. Son tarih = yürürlük tarihi + bu süre. Son tarihi geçen onay “Gecikti” görünür. |
+| `QCR_FMT` | `DDT-{YYYY}-{NNNN}` | Değişiklik talebi numarası. Kurallar `REG_IN_FMT` ile aynıdır (14.4). Sayaç `ZDH_NUM`'da `QCR` nesnesi ve yıl bazında tutulur. |
+
+İki anahtar da boşsa varsayılan kullanılır; girmek zorunlu değildir. E-postalardaki bağlantı `APP_URL`'den kurulur (10.3).
+
+### 15.4 Yetkiler ve birim yöneticileri
+
+1. **Kalite sorumluları.** Kontrollü dokümanı oluşturmak, yürürlüğe almak, revizyona açmak, kaldırmak ve dağıtım listesini değiştirmek için gereken yetki, belgenin türünde ve biriminde **değiştir** (`CH`) iznidir. İzin gizlilik seviyesiyle birlikte aranır. Alternatif olarak belgeye `E` (düzenle) paylaşımı verilebilir. Yapılandırma → Roller ve yetkiler ekranında kalite rolüne kontrollü dokümanların belge türleri için `CH` verin.
+2. **Okuyucular.** Yürürlükteki ve revizyondaki kontrollü dokümanı, belgeyi görebilen herkes görür. Yürürlükten kalkmış dokümanı yalnız `CH` yetkilisi görür.
+3. **Değişiklik talebi kararı.** Kararı dokümanın sahip biriminin yöneticisi (11.3) ya da `CH` yetkilisi verir. Talebi, kontrollü dokümanı görebilen herkes görür. Yöneticisi boş birimde talebi yalnız `CH` yetkilisi karara bağlar ve yeni talep bildirimi gitmez. Kalite birimlerinin yöneticilerini Yetkilendirme → Organizasyon ekranında doldurun.
+4. **Dağıtım listesi.** Okuma onayı yalnız “Okuma onayı gerekli” işaretli satırlara gider:
+   - Rol satırı rolün tüm kullanıcılarına.
+   - Birim satırı birim ve alt birimlerindeki tüm kullanıcılara (`ZDH_ORG_FLAT`).
+   - Kişi satırı o kişiye.
+   - Aynı kişi birden çok satırdan gelse de bir kez sayılır.
+
+### 15.5 Akış bağlantısı
+
+Kontrollü dokümana bağlı belgenin onay akışı **Nihai sürüm** adımına (v1.0 kilidi) ulaşınca doküman kendiliğinden yürürlüğe girer:
+
+- Belge taslak (T) ya da revizyonda (R) olmalıdır.
+- Yürürlük tarihi o gündür.
+- Okuma onayları dağıtılır.
+
+Bunun için ek ayar gerekmez. Akışı olmayan belgede kalite sorumlusu **Yürürlüğe al** düğmesini kullanır.
+
+### 15.6 Ön uç
+
+UI dağıtımını (6. adım) yeniden yapın. `zdh.main` içinde **Kalite** grubunun dört ekranı açılır:
+
+- Kalite paneli
+- Kontrollü dokümanlar
+- Değişiklik talepleri
+- Okuma onayları
+
+Kalite paneli menüsündeki rozet kullanıcının bekleyen okuma onayı sayısıdır ve dakikada bir yenilenir. Zildeki okuma onayı bildirimi Kalite panelini, değişiklik talebi bildirimi ilgili talebi açar.
+
+### 15.7 Kontrol
+
+1. **Kontrollü dokümanlar → Yeni kayıt.** Bir belge seçin, kod girin (örn. `PR-KYS-001`) → **Kaydet**. Beklenen: “Taslak” durumunda satır.
+2. **Dağıtım listesi → Ekle.** Bir birim ekleyin (“Okuma onayı gerekli” işaretli) → **Yürürlüğe al** → tarih ve özet girin. Beklenen:
+   - Bildirimde “Rev.1 · N kişiye okuma onayı gönderildi” yazar.
+   - Birimdeki kişilere e-posta ve zil bildirimi gider.
+   - Bu kişilerin Kalite paneli menüsünde rozet çıkar, “Okuma onayı beklediğim dokümanlar” tablosunda satır görünür.
+3. Bu kişilerden biriyle **Okudum, anladım** → **Onaylıyorum**. Beklenen:
+   - Satır kalkar ve rozet düşer.
+   - Okuma onayları ekranında satır “Onaylandı” olur.
+   - Paneldeki oran artar.
+4. **Hatırlatma gönder**: onaylamamış kişilere e-posta gider. Gönderilen sayı bildirimde yazar.
+5. **Değişiklik talepleri → Oluştur.** Beklenen:
+   - Numara `DDT-<yıl>-0001` olur.
+   - Sahip birimin yöneticisine bildirim ve e-posta gider.
+6. Yöneticiyle **Kabul et**. Beklenen:
+   - Doküman “Revizyonda” olur ve talep numarası ayrıntıda görünür.
+   - Talep edene bildirim gider.
+   - Okuyucular hâlâ yürürlükteki revizyonu görür.
+   - Notsuz **Reddet** uyarı verir.
+7. Revizyondaki belgenin akışını başlatıp nihai sürüme kadar götürün. Beklenen:
+   - Doküman kendiliğinden “Yürürlükte” olur ve revizyon numarası bir artar.
+   - Talep “Tamamlandı” olur.
+   - Okuma onayları yeni revizyon için yeniden dağıtılır.
+8. **Yürürlükten kaldır** açıklama ister. Kaldırılan doküman `CH` yetkisi olmayan kullanıcının listesinden kalkar.
+9. **Gözden geçirildi (değişiklik yok)** sonraki gözden geçirme tarihini aralık kadar ileri alır. Tarihi geçmiş doküman panelde “Gecikmiş” görünür.
+10. **Önemli:** 2., 3. ya da 6. adımda durum değişmiyorsa bildirin. Bu eylemler M5'teki gibi ek kaydetmeye dayanır (14.7 madde 8).

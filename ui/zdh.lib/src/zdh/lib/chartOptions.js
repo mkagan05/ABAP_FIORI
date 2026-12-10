@@ -47,7 +47,7 @@ sap.ui.define(["./echartsTheme"], function (echartsTheme) {
 			};
 		},
 
-		/** Halka grafik. */
+		/** Halka grafik; öğede color verilirse dilim o renkte. */
 		donut: function (aItems, oOpts) {
 			var sUnit = (oOpts && oOpts.unit) ? " " + oOpts.unit : "";
 			return {
@@ -56,7 +56,7 @@ sap.ui.define(["./echartsTheme"], function (echartsTheme) {
 					type: "pie", radius: ["48%", "72%"], avoidLabelOverlap: true,
 					// Dar kartta yalnız kod (" · " öncesi) etikette; tam ad ipucunda.
 					label: { formatter: function (p) { return String(p.name).split(" · ")[0] + "\n" + p.value + sUnit; } },
-					data: aItems.map(function (x) { return { name: x.name, value: x.value }; })
+					data: aItems.map(function (x) { return { name: x.name, value: x.value, itemStyle: x.color ? { color: x.color } : undefined }; })
 				}]
 			};
 		},

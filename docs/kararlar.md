@@ -417,3 +417,49 @@ Ekran görüntüleri `#evrak` ile yan yana karşılaştırıldı. Düzen aynı: 
 - ASCII dışı karakterli numara biçiminde barkod etiketi hata verir.
 - Etiket yazdırma penceresi tıklamadan sonra açıldığı için açılır pencere engelleyicisine takılabilir; engellenirse bildirim gösterilir.
 - "Bugün" KPI'ı sistem tarihini, kayıt tarihi kullanıcının yerel tarihini (`sy-datlo`) kullanır. Gece yarısına yakın saatlerde bir gün kayabilir.
+
+## M6: Kalite doküman yönetimi (ISO 9001)
+
+Plan: `docs/superpowers/plans/2026-12-10-m6-kalite.md`. Uygulama sırasında verilen kararlar (biçim: karar — neden — yanlışsa maliyeti):
+
+### Arka uç
+
+- Ruling: `QACK_DAYS` (7) ve `QCR_FMT` (`DDT-{YYYY}-{NNNN}`) koddaki varsayılanlardır, tohum satırı yoktur (M5 `REG_*_FMT` gibi). Yanlışsa maliyeti: yok.
+- Ruling: Bağlı talebi olmayan "Nihai sürüm" yayınında `ZDH_QREV` özeti boş kalır. Ekran boş özeti kullanıcının dilinde "Nihai sürüm" gösterir (`QualityModel.revSummary`). Yanlışsa: geçmişte boş özet görünür.
+- Ruling: Talep kabul ve reddi ikisinde de talep sahibine bildirim gider (153). Kabul, talebi olmayan `R` dokümana talep kimliğini bağlar. Spec yalnız reddi anar. Yanlışsa: bir fazla bildirim.
+- Ruling: Revizyonlar ayrı, salt okunur `QRev` kümesidir (`QdocId` süzgeci); dağıtım `_Dist` bileşimidir. Aynı veri, daha sade izdüşüm.
+- Ruling: `QDoc`/`DocPick` belge numarası taşımaz (`ZDH_DOC`'ta numara alanı yok); ekran yalnız başlığı gösterir.
+- Ruling: `QDist.Who` rol/birim GUID'ini büyük harfli 32 hane onaltılık (RAW→CHAR) tutar, kişi için kullanıcı adını. `WhoText` `ZI_DH_QWho`'dan (`bintohex`) gelir. Yanlışsa: adlar boş kalır — sistemde 15.7'deki dağıtım adımıyla denetleyin.
+- Ruling: `QCr` `with unmanaged save` kullanır (paylaşım örneği): satır, talep no ve yönetici bildirimi `save_modified`'da birlikte yazılır.
+- Ruling: `CanEdit`/`CanDecide` `$session.user` ile süzülen [0..1] ilişkilerden gelir (`ZI_DH_QDocCh`, `ZI_DH_QDecider`). Etkinleştirmede ON koşulunda `$session` reddedilirse yol süzgecine geçilir.
+- Ruling: Yayın/hatırlatma sayıları etkileşimde hesaplanır, satırlar kayıtta aynı dağıtım listesinden yazılır.
+- Ruling: `W` dokümanı görme (CH) `E` izinli doküman yetkisini de sayar (`can_doc` ile aynı).
+- Ruling: Kural denetimi `check_doc_action` `update`/`distribute` eylemlerini de kabul eder (W dışında her durumda, CH ile).
+
+### Arayüz (zdh.lib, zdh.main)
+
+- Ruling: Sahte `QDoc` prototipteki toplam onay sayılarını (118/124 …) saklı alan olarak taşır; `QAck` prototipin 8 satırı + TESTUSER'ın 2 satırı (10). Gerçek arka uç sayıları satırlardan hesaplar; ekranlar `AckTotal = QAck satır sayısı` varsaymaz.
+- Ruling: Sahte servisin "bugün"ü 2026-12-04 (prototip günü); eylemler gerçek tarihi kullanır. Sahte talep numarası kiracının yıl içindeki en büyük numarası + 1.
+- Ruling: `statusState(kod, tür)` tür alır: `R` doküman için Revizyonda (uyarı), talep için Reddedildi (hata).
+- Ruling: "Bu yıl" (tamamlanan/reddedilen talep) karar tarihine (`DecAt`, yoksa `CreatedAt`) göre; aylık onay grafiği içinde bulunulan ay dahil son 12 ay.
+- Ruling: Okuma onayı rozeti menüde **Kalite paneli** üzerindedir (prototip MENU `qpanel`'e "1" verir); sayı `IsMine` ve `Status P` (gecikenler dahil). Yanlışsa: rozet bir anahtar kayar.
+- Ruling: Dört kalite ekranı ortak `QualityBase.js` taban denetleyicisini kullanır.
+- Ruling: Doküman eylem düğmeleri yalnız `CanEdit` iken görünür. **Geri çek** `E` ve `R`'de görünür (prototip yalnız `E`); dağıtım listesi `CanEdit` ve durum `W` değilken düzenlenir.
+- Ruling: **İncelemeye gönder** belge inceleme ekranını `d=DocId` ile açar (görev kimliği yok).
+- Ruling: `ntACK` bildirimi kod ve revizyonu, `ntCR` talep no ve kodu gösterir; kabul/ret ayrımı metinde yoktur.
+- Ruling: Yeni talep bildirimindeki numara kayıttan sonra yeniden okunan satırdan alınır (numara kayıtta verilir).
+- Ruling: Notsuz **Reddet** sunucuya gitmez; prototipteki uyarı gösterilir ve not alanı hata durumuna geçer (sunucu da 147 ile reddeder).
+- Ruling: `qcr?new=1` adresi her eşleşmede yeni talep penceresini açar; adres sonra temizlenmez (sayfa yenilenirse pencere yeniden açılır).
+- Ruling: Halka grafik dilimi istenirse renk alır (`chartOptions.donut` öğe `color`); onay durum grafiği Onaylandı yeşil, Bekliyor turuncu, Gecikti kırmızı.
+- Ruling (test): Panel yolculuğu inceleme takvimi satır sayısını denetlemez (gerçek yıla bağlı, birim testinde). Talep yolculuğu doküman yolculuklarından sonra çalıştığı için KPI'da yalnız 4 kutu ve Yeni=2 denetlenir; 2/1/1/1 `crKpis` birim testinde. "Yapılmamış ekran" OPA testi `effective`'e taşındı (M7'de yeniden taşınacak).
+- Not (süreç): Görev 7 OPA yolculukları koddan önce yazıldı ama uygulamadan önce kırmızı çalıştırılmadı. Sonradan çıkan tek hata gerçek bir kusurdu (bildirimde boş talep no) ve düzeltildi.
+
+### Prototiple karşılaştırma (M6, `#qpanel`, `#qdocs`, `#qcr`, `#qack`)
+
+Ekran görüntüleri 1440 genişlikte prototiple yan yana karşılaştırıldı. Düzen aynı. Düzeltilen farklar: altı KPI kutusu karta sığmıyordu (kutu en küçük genişliği), doküman ve talep tablolarında sütunlar sıkışıp alt satıra düşüyordu (sütun genişlikleri ve alt satıra düşme eşikleri), onay durum halkası renksizdi. Kalan farklar:
+
+- Ruling: Sekmeler (Tümü / Yürürlükte / Taslak-revizyon / Geri çekilmiş; Revizyon geçmişi / Dağıtım listesi) `SegmentedButton`; prototipte sekme şeridi. İşlev aynı.
+- Ruling: Doküman tablosunda **Kategori** dar genişlikte satırın altına düşer (1440'ta detay kartıyla birlikte); prototipte sütundur.
+- Ruling: Panelde "İncelemesi yaklaşan" 2'dir (prototip sabit 1 yazar); sayı veriden hesaplanır.
+- "Dokümana göre" yatay çubuklarda en büyük değer altta (ECharts kategori sırası); prototipte üstte.
+- Prototipteki "Yayındaki karşılığı" şeridi ve "Değişiklik talebi" not kutusu kaldırıldı.

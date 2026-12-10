@@ -4,11 +4,14 @@ sap.ui.define([
 	"sap/ui/core/format/DateFormat",
 	"sap/m/MessageToast",
 	"zdh/lib/chartOptions",
+	"zdh/lib/echartsTheme",
 	"./QualityModel"
-], function (QualityBase, JSONModel, DateFormat, MessageToast, chartOptions, QualityModel) {
+], function (QualityBase, JSONModel, DateFormat, MessageToast, chartOptions, echartsTheme, QualityModel) {
 	"use strict";
 
 	var DATETIME = DateFormat.getDateTimeInstance({ style: "short" });
+	var C = echartsTheme.colors;
+	var ACK_COLOR = { D: C.good, P: C.warn, L: C.bad };
 
 	/**
 	 * Okuma onayları (prototip "qack", plan M6): duruma / dokümana / aylara göre grafikler ve onay listesi
@@ -34,7 +37,7 @@ sap.ui.define([
 				}));
 				var oCh = QualityModel.ackCharts(aAcks, new Date(), fnText);
 				oState.setProperty("/charts", {
-					st: chartOptions.donut(oCh.byStatus.map(function (x) { return { name: x.text, value: x.value }; })),
+					st: chartOptions.donut(oCh.byStatus.map(function (x) { return { name: x.text, value: x.value, color: ACK_COLOR[x.key] }; })),
 					doc: chartOptions.stackedBar(oCh.byDoc.map(function (x) { return x.key; }),
 						[{ name: fnText("qaChDocSub"), data: oCh.byDoc.map(function (x) { return x.value; }) }], { horizontal: true }),
 					month: chartOptions.stackedBar(oCh.byMonth.map(function (x) { return x.text; }),
