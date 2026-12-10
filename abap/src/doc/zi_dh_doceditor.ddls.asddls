@@ -15,10 +15,12 @@ define view entity ZI_DH_DocEditor
   key Scope.Uname as Uname
 }
 union
-  select from zdh_doc_grant as DocGrant
+  select from       zdh_doc_grant as DocGrant
+    left outer join zdh_user_lock as UserLock on UserLock.uname = DocGrant.uname
 {
   key DocGrant.doc_id as DocId,
   key DocGrant.uname  as Uname
 }
 where DocGrant.valid_to >= $session.system_date
   and DocGrant.perm     =  'E'
+  and UserLock.uname    is null

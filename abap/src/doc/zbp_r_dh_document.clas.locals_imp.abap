@@ -674,6 +674,8 @@ CLASS lhc_index DEFINITION INHERITING FROM cl_abap_behavior_handler.
       IMPORTING keys FOR IndexValue~setSearchValue.
     METHODS validate_index_value FOR VALIDATE ON SAVE
       IMPORTING keys FOR IndexValue~validateIndexValue.
+    METHODS validate_index_rule FOR VALIDATE ON SAVE
+      IMPORTING keys FOR IndexValue~validateIndexRule.
     METHODS get_instance_features FOR INSTANCE FEATURES
       IMPORTING keys REQUEST requested_features FOR IndexValue RESULT result ##NEEDED.
 ENDCLASS.
@@ -685,12 +687,15 @@ CLASS lhc_index IMPLEMENTATION.
       ENTITY IndexValue FIELDS ( Doctype Fieldname ) WITH CORRESPONDING #( keys )
       RESULT DATA(lt_index).
     DATA(lo_auth) = zcl_dh_auth=>get( ).
-    result = VALUE #( FOR r IN lt_index
-                      ( %tky          = r-%tky
-                        %field-ValueC = COND #( WHEN lo_auth->field_rule( iv_doctype = r-Doctype
-                                                                          iv_field   = r-Fieldname ) IS INITIAL
-                                                THEN if_abap_behv=>fc-f-unrestricted
-                                                ELSE if_abap_behv=>fc-f-read_only ) ) ).
+    LOOP AT lt_index INTO DATA(ls_index).
+      DATA(lv_free) = xsdbool( lo_auth->field_rule( iv_doctype = ls_index-Doctype
+                                                    iv_field   = ls_index-Fieldname ) IS INITIAL ).
+      APPEND VALUE #( %tky          = ls_index-%tky
+                      %field-ValueC = COND #( WHEN lv_free = abap_true THEN if_abap_behv=>fc-f-unrestricted
+                                                                       ELSE if_abap_behv=>fc-f-read_only )
+                      %delete       = COND #( WHEN lv_free = abap_true THEN if_abap_behv=>fc-o-enabled
+                                                                       ELSE if_abap_behv=>fc-o-disabled ) ) TO result.
+    ENDLOOP.
   ENDMETHOD.
 
   METHOD set_search_value.
@@ -731,6 +736,25 @@ CLASS lhc_index IMPLEMENTATION.
 
     MODIFY ENTITIES OF zr_dh_document IN LOCAL MODE
       ENTITY IndexValue UPDATE FIELDS ( ValueS ValueN ValueD ) WITH lt_update.
+  ENDMETHOD.
+
+  METHOD validate_index_rule.
+    " Var olan belgeye, kişinin rollerinde alan kuralı (R/M/H) olan alan eklenemez. Yeni belgenin
+    " ilk değerleri serbesttir (belgeyi yaratan girer).
+    READ ENTITIES OF zr_dh_document IN LOCAL MODE
+      ENTITY IndexValue FIELDS ( Doctype Fieldname ) WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_index).
+    DATA(lo_auth) = zcl_dh_auth=>get( ).
+    LOOP AT lt_index INTO DATA(ls_index).
+      SELECT SINGLE @abap_true FROM zdh_doc WHERE doc_id = @ls_index-DocId INTO @DATA(lv_exists).
+      IF lv_exists = abap_false.
+        CONTINUE.
+      ENDIF.
+      IF lo_auth->field_rule( iv_doctype = ls_index-Doctype iv_field = ls_index-Fieldname ) IS NOT INITIAL.
+        APPEND VALUE #( %tky = ls_index-%tky ) TO failed-indexvalue.
+        APPEND VALUE #( %tky = ls_index-%tky %msg = zcx_dh=>create( iv_msgno = '040' ) ) TO reported-indexvalue.
+      ENDIF.
+    ENDLOOP.
   ENDMETHOD.
 
   METHOD validate_index_value.

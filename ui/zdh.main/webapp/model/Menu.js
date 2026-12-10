@@ -89,14 +89,15 @@ sap.ui.define([], function () {
 	var Menu = {
 		/**
 		 * @param {boolean} bAdmin kullanıcı yönetici mi (ZDH_APP 02)
-		 * @param {object} [mApp] kişinin rollerindeki APP izinleri ({DTYPE: 1, …}); yönetici olmayana öğe açar
+		 * @param {object} [mApp] kişinin rollerindeki APP izinleri ({DTYPE: 1, …}); şimdilik öğe açmaz
 		 * @returns {object[]} görünen gruplar ve öğeleri (hedefleriyle); boş kalan grup gösterilmez
 		 */
-		build: function (bAdmin, mApp) {
-			var m = mApp || {};
-			// Yönetici grubundaki ya da yönetici işaretli öğe: PFCG yöneticisi ya da rolünde öğenin APP izni olan kişi.
+		build: function (bAdmin, mApp) { // eslint-disable-line no-unused-vars
+			// Yönetici grubundaki ya da yönetici işaretli öğe yalnız PFCG yöneticisine (ZDH_APP 02). APP kodları
+			// (rolde saklanır) sunucuda zorlanana dek öğe açmaz: arka uç bu ekranları yalnız yöneticiye verir
+			// (M7a final Ruling).
 			function visible(oGroup, o) {
-				return bAdmin || (!oGroup.admin && !o.admin) || (!!o.app && !!m[o.app]);
+				return bAdmin || (!oGroup.admin && !o.admin);
 			}
 			return GROUPS.map(function (oGroup) {
 				return {

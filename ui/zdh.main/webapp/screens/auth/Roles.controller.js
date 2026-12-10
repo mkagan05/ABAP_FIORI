@@ -188,7 +188,7 @@ sap.ui.define([
 			});
 			return {
 				perms: AuthModel.permRows(s.getProperty("/matrix")),
-				app: aApp,
+				app: AuthModel.keepArea((this._mFull[this._sSel] || {})._RoleApp, ["REG", "SHARE"], aApp),
 				rules: s.getProperty("/rules").map(function (r) { return { Doctype: r.Doctype, Fieldname: r.Fieldname, Rule: r.Rule }; })
 			};
 		},

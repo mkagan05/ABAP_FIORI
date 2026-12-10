@@ -2,7 +2,8 @@ CLASS ltcl_search DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLES
   PRIVATE SECTION.
     TYPES: tt_doc   TYPE STANDARD TABLE OF zdh_doc WITH EMPTY KEY,
            tt_index TYPE STANDARD TABLE OF zdh_index WITH EMPTY KEY,
-           tt_vis   TYPE STANDARD TABLE OF zi_dh_docvisible WITH EMPTY KEY.
+           tt_vis   TYPE STANDARD TABLE OF zi_dh_docvisible WITH EMPTY KEY,
+           tt_mask  TYPE STANDARD TABLE OF zi_dh_usermaskedfield WITH EMPTY KEY.
     CLASS-DATA go_env TYPE REF TO if_osql_test_environment.
     CLASS-METHODS class_setup.
     CLASS-METHODS class_teardown.
@@ -30,13 +31,18 @@ CLASS ltcl_search DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLES
     METHODS trashed_excluded_by_default FOR TESTING.
     METHODS folder_includes_subfolders FOR TESTING.
     METHODS parse_index_filter_json FOR TESTING.
+    "! M7a: maskeli ya da gizli alanın değeri facet'te görünmez, aramada ve filtrede eşleşmez.
+    METHODS masked_field_not_in_facets FOR TESTING.
+    METHODS masked_field_not_searchable FOR TESTING.
+    METHODS masked_field_not_filterable FOR TESTING.
+    METHODS given_masked IMPORTING iv_field TYPE zdh_techname.
 ENDCLASS.
 
 CLASS ltcl_search IMPLEMENTATION.
   METHOD class_setup.
     go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #(
       ( 'ZDH_DOC' ) ( 'ZDH_INDEX' ) ( 'ZDH_DTFLD' ) ( 'ZDH_FOLDER' ) ( 'ZDH_FOLDER_DOC' )
-      ( 'ZI_DH_DOCVISIBLE' ) ( 'ZI_DH_DOCTYPETEXT' ) ( 'ZI_DH_ORGTEXT' ) ) ).
+      ( 'ZI_DH_DOCVISIBLE' ) ( 'ZI_DH_DOCTYPETEXT' ) ( 'ZI_DH_ORGTEXT' ) ( 'ZI_DH_USERMASKEDFIELD' ) ) ).
   ENDMETHOD.
 
   METHOD class_teardown.
@@ -175,5 +181,32 @@ CLASS ltcl_search IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = lt_filters[ 1 ]-field exp = 'AMOUNT' ).
     cl_abap_unit_assert=>assert_equals( act = lt_filters[ 1 ]-high exp = `9` ).
     cl_abap_unit_assert=>assert_initial( zcl_dh_search=>parse_index_filter( `not json` ) ).
+  ENDMETHOD.
+  METHOD given_masked.
+    DATA(lt_mask) = VALUE tt_mask( ( uname = sy-uname doctype = 'INVOICE' fieldname = iv_field ) ).
+    go_env->insert_test_data( lt_mask ).
+  ENDMETHOD.
+
+  METHOD masked_field_not_in_facets.
+    given_doc( 1 ).
+    given_index( iv_n = 1 iv_field = 'CITY' iv_value = `Taşkent` ).
+    given_masked( 'CITY' ).
+    DATA(lt_facets) = NEW zcl_dh_search( VALUE #( ) )->facets( ).
+    cl_abap_unit_assert=>assert_false( xsdbool( line_exists( lt_facets[ field = 'CITY' ] ) ) ).
+  ENDMETHOD.
+
+  METHOD masked_field_not_searchable.
+    given_doc( 1 ).
+    given_index( iv_n = 1 iv_field = 'CITY' iv_value = `Taşkent` ).
+    given_masked( 'CITY' ).
+    cl_abap_unit_assert=>assert_initial( search( VALUE #( search = `taşkent` ) ) ).
+  ENDMETHOD.
+
+  METHOD masked_field_not_filterable.
+    given_doc( 1 ).
+    given_index( iv_n = 1 iv_field = 'AMOUNT' iv_value = `150` ).
+    given_masked( 'AMOUNT' ).
+    cl_abap_unit_assert=>assert_initial( search( VALUE #( index_filters = VALUE #(
+                                           ( field = 'AMOUNT' op = `BT` low = `100` high = `1000` ) ) ) ) ).
   ENDMETHOD.
 ENDCLASS.

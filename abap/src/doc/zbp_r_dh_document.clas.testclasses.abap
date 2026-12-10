@@ -110,6 +110,10 @@ CLASS ltcl_document DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARML
     METHODS check_out_sets_holder_audited FOR TESTING.
     METHODS other_user_upload_blocked FOR TESTING.
     METHODS other_user_index_blocked FOR TESTING.
+    "! M7a: alan kuralı (R/M/H) olan alan silinip yeniden yaratılarak değiştirilemez.
+    METHODS given_field_rule IMPORTING iv_rule TYPE char1.
+    METHODS field_rule_blocks_index_delete FOR TESTING.
+    METHODS field_rule_blocks_index_create FOR TESTING.
     METHODS other_user_trash_blocked FOR TESTING.
     METHODS holder_upload_releases FOR TESTING.
     METHODS check_in_releases FOR TESTING.
@@ -151,7 +155,7 @@ CLASS ltcl_document IMPLEMENTATION.
       ( 'ZDH_DTYPE' ) ( 'ZDH_DTFLD' ) ( 'ZDH_VLISTV' ) ( 'ZDH_DUPKEY' ) ( 'ZDH_REPO' ) ( 'ZDH_CONFIG' )
       ( 'ZDH_FOLDER' ) ( 'ZDH_AUDIT' ) ( 'T000' ) ( 'ZI_DH_USERSCOPE' ) ( 'ZI_DH_DOCVISIBLE' ) ( 'ZDH_DOC_GRANT' ) ( 'ZDH_NOTIF' )
       ( 'ZDH_WF' ) ( 'ZDH_WF_STEP' ) ( 'ZDH_WF_EDGE' ) ( 'ZDH_WF_INST' ) ( 'ZDH_WF_TASK' ) ( 'ZDH_WF_LOG' )
-      ( 'ZDH_ORG' ) ( 'ZDH_ORG_FLAT' ) ( 'ZDH_USER_ROLE' ) ( 'ZDH_SUBST' ) ( 'ZDH_OO_SESS' ) ( 'ZDH_ACCESS_LOG' ) ( 'ZI_DH_WFUSERVH' ) ) ).
+      ( 'ZDH_ORG' ) ( 'ZDH_ORG_FLAT' ) ( 'ZDH_USER_ROLE' ) ( 'ZDH_FLD_RULE' ) ( 'ZDH_SUBST' ) ( 'ZDH_OO_SESS' ) ( 'ZDH_ACCESS_LOG' ) ( 'ZI_DH_WFUSERVH' ) ) ).
   ENDMETHOD.
 
   METHOD class_teardown.
@@ -772,6 +776,49 @@ CLASS ltcl_document IMPLEMENTATION.
     ROLLBACK ENTITIES.                                 "#EC CI_ROLLBACK
     SELECT SINGLE value_c FROM zdh_index WHERE doc_id = @ls_res-doc_id AND fieldname = 'VENDOR' INTO @DATA(lv_value).
     cl_abap_unit_assert=>assert_equals( act = lv_value exp = 'V1' ).
+  ENDMETHOD.
+
+  METHOD given_field_rule.
+    DATA lt_ur TYPE STANDARD TABLE OF zdh_user_role WITH EMPTY KEY.
+    DATA lt_rule TYPE STANDARD TABLE OF zdh_fld_rule WITH EMPTY KEY.
+    DATA lt_fld TYPE STANDARD TABLE OF zdh_dtfld WITH EMPTY KEY.
+    lt_ur = VALUE #( ( uname = sy-uname role_id = '000000000000000000000000000000E1' valid_to = '99991231' ) ).
+    lt_rule = VALUE #( ( role_id = '000000000000000000000000000000E1' doctype = 'INVOICE' fieldname = 'VENDOR' rule = iv_rule )
+                       ( role_id = '000000000000000000000000000000E1' doctype = 'INVOICE' fieldname = 'IBAN' rule = iv_rule ) ).
+    lt_fld = VALUE #( ( doctype = 'INVOICE' fieldname = 'IBAN' ftype = 'C' flen = 34 seq = 2 ) ).
+    go_env->insert_test_data( lt_ur ).
+    go_env->insert_test_data( lt_rule ).
+    go_env->insert_test_data( lt_fld ).
+  ENDMETHOD.
+
+  METHOD field_rule_blocks_index_delete.
+    given_scope( ).
+    DATA(ls_res) = create_doc( ).
+    given_field_rule( 'R' ).
+    MODIFY ENTITIES OF zr_dh_document ENTITY IndexValue
+      DELETE FROM VALUE #( ( DocId = ls_res-doc_id Fieldname = 'VENDOR' ) )
+      FAILED DATA(ls_failed).
+    cl_abap_unit_assert=>assert_not_initial( ls_failed ).
+    ROLLBACK ENTITIES.                                 "#EC CI_ROLLBACK
+    SELECT SINGLE value_c FROM zdh_index WHERE doc_id = @ls_res-doc_id AND fieldname = 'VENDOR' INTO @DATA(lv_value).
+    cl_abap_unit_assert=>assert_equals( act = lv_value exp = 'V1' ).
+  ENDMETHOD.
+
+  METHOD field_rule_blocks_index_create.
+    given_scope( ).
+    DATA(ls_res) = create_doc( ).
+    given_field_rule( 'H' ).
+    MODIFY ENTITIES OF zr_dh_document ENTITY Document
+      CREATE BY \_Index FIELDS ( Fieldname ValueC )
+      WITH VALUE #( ( DocId = ls_res-doc_id %target = VALUE #( ( %cid = 'I2' Fieldname = 'IBAN' ValueC = 'TR00' ) ) ) )
+      FAILED DATA(ls_failed).
+    IF ls_failed IS INITIAL.
+      COMMIT ENTITIES RESPONSE OF zr_dh_document FAILED DATA(ls_cf).
+      cl_abap_unit_assert=>assert_not_initial( ls_cf ).
+    ENDIF.
+    ROLLBACK ENTITIES.                                 "#EC CI_ROLLBACK
+    SELECT COUNT( * ) FROM zdh_index WHERE doc_id = @ls_res-doc_id AND fieldname = 'IBAN' INTO @DATA(lv_count).
+    cl_abap_unit_assert=>assert_equals( act = lv_count exp = 0 ).
   ENDMETHOD.
 
   METHOD other_user_trash_blocked.

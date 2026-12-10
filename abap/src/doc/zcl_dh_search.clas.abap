@@ -119,7 +119,9 @@ CLASS zcl_dh_search IMPLEMENTATION.
         && ` OR d~doc_id IN ( SELECT si~doc_id FROM zdh_index AS si`
         && ` INNER JOIN zdh_doc AS sd ON sd~doc_id = si~doc_id`
         && ` INNER JOIN zdh_dtfld AS sf ON sf~doctype = sd~doctype AND sf~fieldname = si~fieldname`
-        && ` WHERE sf~searchable = 'X' AND si~value_s LIKE @mv_pattern_norm ESCAPE '#' ) )`.
+        && ` WHERE sf~searchable = 'X' AND si~value_s LIKE @mv_pattern_norm ESCAPE '#'`
+        && ` AND NOT EXISTS ( SELECT fieldname FROM zi_dh_usermaskedfield AS sm`
+        && ` WHERE sm~uname = @mv_uname AND sm~doctype = sd~doctype AND sm~fieldname = si~fieldname ) ) )`.
     ENDIF.
     IF ms_request-index_filters IS NOT INITIAL.
       rv_where = rv_where && ` AND d~doc_id IN @mt_doc_range`.
@@ -189,7 +191,10 @@ CLASS zcl_dh_search IMPLEMENTATION.
                       cnt = ls_org-cnt ) TO rt.
     ENDLOOP.
 
-    DATA(lv_where_index) = `f~facet = 'X' AND ` && lv_where.
+    " Maskeli ya da gizli alanın değerleri facet'te gösterilmez.
+    DATA(lv_where_index) = `f~facet = 'X' AND ` && lv_where
+      && ` AND NOT EXISTS ( SELECT fieldname FROM zi_dh_usermaskedfield AS m`
+      && ` WHERE m~uname = @mv_uname AND m~doctype = d~doctype AND m~fieldname = i~fieldname )`.
     SELECT i~fieldname, i~value_s, COUNT( DISTINCT i~doc_id ) AS cnt
       FROM zdh_index AS i
       INNER JOIN zdh_doc AS d ON d~doc_id = i~doc_id
@@ -241,6 +246,18 @@ CLASS zcl_dh_search IMPLEMENTATION.
 
     LOOP AT ms_request-index_filters INTO DATA(ls_filter).
       DATA(lt_found) = find_by_filter( ls_filter ).
+      " Kişi için maskeli ya da gizli alanla süzme yapılamaz (değeri sorgulanamasın).
+      IF lt_found IS NOT INITIAL.
+        SELECT d~doc_id FROM zdh_doc AS d
+          INNER JOIN zi_dh_usermaskedfield AS m ON m~doctype = d~doctype
+          FOR ALL ENTRIES IN @lt_found
+          WHERE d~doc_id = @lt_found-table_line
+            AND m~uname = @mv_uname AND m~fieldname = @ls_filter-field
+          INTO TABLE @DATA(lt_masked).
+        LOOP AT lt_masked INTO DATA(ls_masked).
+          DELETE lt_found WHERE table_line = ls_masked-doc_id.
+        ENDLOOP.
+      ENDIF.
       IF lv_first = abap_true.
         lt_ids = lt_found.
         lv_first = abap_false.

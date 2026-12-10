@@ -227,7 +227,7 @@ def _proj_bdef(bo: Bo) -> str:
     r = bo.root
     out = ["projection;", "strict ( 2 );"] + (["use draft;"] if bo.draft else [])
     out += ["", f"define behavior for {r.name('C')} alias {r.alias}", "{"]
-    out += [f"  use {op.split('(')[0].strip()};" for op in bo.root_ops.split(";") if op.strip()]
+    out += [f"  use {op.split('(')[0].strip()};" for op in bo.root_ops.split(";") if op.strip() and not op.strip().startswith("internal")]
     if bo.draft:
         out += [f"  use action {a};" for a in DRAFT_ACTIONS]
     if bo.proj_extra:
@@ -238,7 +238,7 @@ def _proj_bdef(bo: Bo) -> str:
     out.append("}")
     for c in bo.children:
         out += ["", f"define behavior for {c.name('C')} alias {c.alias}", "{"]
-        out += [f"  use {op.split('(')[0].strip()};" for op in c.ops.split(";") if op.strip()]
+        out += [f"  use {op.split('(')[0].strip()};" for op in c.ops.split(";") if op.strip() and not op.strip().startswith("internal")]
         out.append(f"  use association _{r.alias} {{ with draft; }}" if bo.draft else f"  use association _{r.alias};")
         out.append("}")
     return "\n".join(out) + "\n"

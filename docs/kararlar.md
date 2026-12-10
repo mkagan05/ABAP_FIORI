@@ -575,3 +575,16 @@ Plan: `docs/superpowers/plans/2026-12-10-m7a-yetki.md`. Kurulum: `docs/kurulum.m
 - Ruling: Prototipten kalan küçük farklar bilerek bırakıldı: Organizasyon "Varsayım" şeridi bilgi tonunda (prototip uyarı); 0 kişili birimde sayaç gizli; birim kural çipleri yok (M7d). Roller sekme çubuğu dar ekranda "Daha fazla"ya taşar. Kullanıcılar'da "Ara" düğmesi yok (arama yazarken süzer), rol çipleri yerine metin. Varsayılan seçili rol ilk rol (R01; prototip R04). — Yanlışsa: görsel düzeltme, veri/izin etkisi yok.
 - Ruling: Yetki analizi matris hücreleri düğme yerine tıklanabilir `ObjectStatus` (✓ yeşil, ✕ kırmızı); kapsam sütunu dar ekranda alt satıra düşmez.
 - Ruling: `ZDH_PERM_SEED` raporu: RD izni olan her rol/belge türü için eksik DW ve WF satırlarını ekler (varsayılan test kipi, geri alır). İndirme ve akış başlatma artık rol izni istediği için kurulumda bir kez çalıştırılır. — Yanlışsa: indirme/akış izni olmaması gereken rollere geniş izin verir; rapor çıktısı kontrol edilip test kipinde gözden geçirilmeli.
+
+### M7a final inceleme
+
+- Düzeltildi: kilitli kişi belgeye özel izin (iç paylaşım) yoluyla da göremez, indiremez, düzenleyemez (`ZI_DH_DocVisible`, `ZI_DH_DocEditor`, `ZI_DH_QDocCh` izin dalları, `can_doc`).
+- Düzeltildi: maskeli/gizli alan (M/H) değerleri facet'te görünmez, serbest aramada ve indeks filtresinde eşleşmez (`ZI_DH_UserMaskedField`).
+- Düzeltildi: alan kuralı olan indeks değeri silinemez; var olan belgeye o alan eklenemez (040). Yeni belgenin ilk değerleri serbest.
+- Düzeltildi: indirme (D) ya da düzenleme (E) izinli paylaşım için paylaşanın kendisi indirebilmeli (DW), yoksa 100.
+- Düzeltildi: yönetici olmayan kişi AuthStep ile göremediği belgeyi yoklayamaz.
+- Düzeltildi: yetki analizi D iznini indirme için "izinli" gösterir (`grant_allows` tek eşleme); yalnız engelli klasörlerdeki belge için 4. adım "Belge yalnız kişiye engelli klasörlerde".
+- Düzeltildi: kullanıcı kilidi işlemi (`UserLock` `internal update`).
+- Ruling: Evrak (REG) ve paylaşım (SHARE) izinlerinin hepsi kaldırılan role `NONE` (0) satırı yazılır; satırı hiç olmayan rol eski (tam) davranışta kalır. — Yanlışsa: "hiç izin yok" ile "ayarlanmamış" ayrımı elle satır silerek bozulabilir.
+- Ruling: Rol ekranındaki uygulama izinleri (APP: ROLE, ORG, DTYPE, FLOW, AUDIT…) saklanır ama şimdilik menü öğesi açmaz; yönetim ekranları yalnız PFCG yöneticisine (ZDH_APP 02). Sunucu tarafı zorlama sonraki aşamaya bırakıldı. — Yanlışsa: bu izinli roller ekranları göremez; yönetici yetkisi verilmeli.
+- Ruling: İndirme izni (DW) "İndir" eylemini ve paylaşımı denetler; önizleme belgenin baytlarını yine gönderir (önizleme için gerekli). DW bir arayüz ve denetim kaydı kontrolüdür, önizlemeden kopyayı engellemez. — Yanlışsa: indirme yasağı olan belge önizlemeden kaydedilebilir; gerekirse filigranlı/indirilemez önizleme ayrı iş.

@@ -368,7 +368,7 @@ USER = Bo(
     # Kilit (Ruling 2): kişi başına en çok bir satır; lock/unlock eylemleri yazar.
     children=[Ent("UserLock", "UserLock", "zdh_user_lock",
                   [("uname", "Uname"), ("locked_by", "LockedBy"), ("locked_at", "LockedAt"), ("reason", "Reason")],
-                  ["uname"], "User lock", ops="delete;")],
+                  ["uname"], "User lock", ops="internal update;\n  delete;")],
     auth_actions=["lock", "unlock", "syncFromSap"],
     proj_extra="  use action lock;\n  use action unlock;\n  use action syncFromSap;",
     handler_defs="""    METHODS lock FOR MODIFY

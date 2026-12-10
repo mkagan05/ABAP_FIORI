@@ -16,9 +16,11 @@ define view entity ZI_DH_QDocCh
 union
   select from zdh_qdoc      as Q
     inner join zdh_doc_grant as DocGrant on DocGrant.doc_id = Q.doc_id
+    left outer join zdh_user_lock as UserLock on UserLock.uname = DocGrant.uname
 {
   key Q.qdoc_id      as QdocId,
   key DocGrant.uname as Uname
 }
 where DocGrant.perm     =  'E'
   and DocGrant.valid_to >= $session.system_date
+  and UserLock.uname    is null

@@ -98,6 +98,11 @@ CLASS zcl_dh_q_auth IMPLEMENTATION.
       IF lv_doc IS INITIAL.
         RETURN.
       ENDIF.
+      " Yönetici olmayan kişi yalnız görebildiği belgeyi sorabilir (yoklama ile başlık/birim sızmasın).
+      DATA(lo_me) = zcl_dh_auth=>get( ).
+      IF lo_me->is_admin( ) = abap_false AND lo_me->can_read( lv_doc ) = abap_false.
+        RETURN.
+      ENDIF.
       SELECT SINGLE title, org_id, doctype FROM zdh_doc WHERE doc_id = @lv_doc INTO @DATA(ls_doc).
       IF lv_doctype IS INITIAL.
         lv_doctype = ls_doc-doctype.

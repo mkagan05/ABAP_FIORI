@@ -62,6 +62,11 @@ CLASS zcl_dh_auth DEFINITION PUBLIC FINAL CREATE PRIVATE.
     "! Tüm belge türleri × dokuz eylem; kaynaklar geçerli atamalardır (kilitli olsa da doldurulur).
     METHODS matrix RETURNING VALUE(rt) TYPE tt_cell.
     METHODS is_locked RETURNING VALUE(rv) TYPE abap_bool.
+    "! Belgeye özel izin (V/D/E) bir eylemi kapsar mı: V → RD; D → RD, DW; E → RD, DW, UP, CH.
+    CLASS-METHODS grant_allows
+      IMPORTING iv_perm   TYPE zdh_share_perm
+                iv_action TYPE zdh_action
+      RETURNING VALUE(rv) TYPE abap_bool.
     "! Kişinin geçerli rollerinden birinde bu alan (SHARE, REG, APP, CAB) için satır var mı.
     METHODS has_area
       IMPORTING iv_area   TYPE char5
@@ -133,15 +138,23 @@ CLASS zcl_dh_auth IMPLEMENTATION.
       rv = abap_true.
       RETURN.
     ENDIF.
+    " Kilitli kişi izinle de işlem yapamaz (kapsam zaten ZI_DH_RoleCover'da kapalı).
+    IF is_locked( ) = abap_true.
+      RETURN.
+    ENDIF.
     SELECT SINGLE perm FROM zdh_doc_grant
       WHERE doc_id = @iv_doc_id AND uname = @mv_uname AND valid_to >= @sy-datum
       INTO @DATA(lv_perm).
     IF sy-subrc <> 0.
       RETURN.
     ENDIF.
+    rv = grant_allows( iv_perm = lv_perm iv_action = iv_action ).
+  ENDMETHOD.
+
+  METHOD grant_allows.
     rv = SWITCH #( iv_action WHEN 'RD' THEN abap_true
-                             WHEN 'DW' THEN xsdbool( lv_perm = 'D' OR lv_perm = 'E' )
-                             WHEN 'UP' OR 'CH' THEN xsdbool( lv_perm = 'E' )
+                             WHEN 'DW' THEN xsdbool( iv_perm = 'D' OR iv_perm = 'E' )
+                             WHEN 'UP' OR 'CH' THEN xsdbool( iv_perm = 'E' )
                              ELSE abap_false ).
   ENDMETHOD.
 
@@ -238,7 +251,28 @@ CLASS zcl_dh_auth IMPLEMENTATION.
           lv_max_conf = ls_cov-conflevel.
         ENDIF.
       ENDLOOP.
-      IF lv_covered = abap_true.
+      " Görme (RD) klasör engeline de bağlı (ZI_DH_DocVisible): belge yalnız engelli klasörlerdeyse görünmez.
+      DATA(lv_blocked) = abap_false.
+      IF lv_covered = abap_true AND iv_action = 'RD'.
+        SELECT folder_id FROM zdh_folder_doc WHERE doc_id = @iv_doc_id INTO TABLE @DATA(lt_folders).
+        IF lt_folders IS NOT INITIAL.
+          lv_blocked = abap_true.
+          LOOP AT lt_folders INTO DATA(ls_folder).
+            SELECT SINGLE @abap_true FROM zi_dh_folderblocked
+              WHERE folderid = @ls_folder-folder_id AND uname = @mv_uname
+              INTO @DATA(lv_is_blocked).
+            IF sy-subrc <> 0 OR lv_is_blocked = abap_false.
+              lv_blocked = abap_false.
+              EXIT.
+            ENDIF.
+            CLEAR lv_is_blocked.
+          ENDLOOP.
+        ENDIF.
+      ENDIF.
+      IF lv_blocked = abap_true.
+        APPEND VALUE #( no = 4 result = 'F' detail = `FOLDER` ) TO rt.
+        APPEND VALUE #( no = 5 result = 'N' ) TO rt.
+      ELSEIF lv_covered = abap_true.
         APPEND VALUE #( no = 4 result = 'P' ) TO rt.
         APPEND VALUE #( no = 5 result = COND #( WHEN ls_doc-conf_level > lv_max_conf THEN 'F' ELSE 'P' )
                         detail = COND #( WHEN ls_doc-conf_level > lv_max_conf THEN `CONF` ) ) TO rt.
@@ -259,7 +293,7 @@ CLASS zcl_dh_auth IMPLEMENTATION.
       ENDIF.
     ENDIF.
 
-    " 6. Belgeye özel izin (M3 Ruling 5: V → RD; E → RD, UP, CH)
+    " 6. Belgeye özel izin (grant_allows: can_doc ile aynı eşleme)
     DATA ls_six TYPE ty_step.
     ls_six = VALUE #( no = 6 result = 'N' ).
     IF lv_has_doc = abap_true.
@@ -267,9 +301,7 @@ CLASS zcl_dh_auth IMPLEMENTATION.
         WHERE doc_id = @iv_doc_id AND uname = @mv_uname AND valid_to >= @lv_today
         INTO @DATA(lv_perm).
       IF sy-subrc = 0.
-        DATA(lv_grant_ok) = SWITCH abap_bool( iv_action WHEN 'RD' THEN abap_true
-                                                        WHEN 'UP' OR 'CH' THEN xsdbool( lv_perm = 'E' )
-                                                        ELSE abap_false ).
+        DATA(lv_grant_ok) = grant_allows( iv_perm = lv_perm iv_action = iv_action ).
         IF lv_grant_ok = abap_true.
           ls_six = VALUE #( no = 6 result = 'P' detail = |GRANT:{ lv_perm }| ).
         ENDIF.

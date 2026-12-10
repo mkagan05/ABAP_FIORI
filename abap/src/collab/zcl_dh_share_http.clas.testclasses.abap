@@ -90,7 +90,7 @@ CLASS ltcl_share_http IMPLEMENTATION.
     lt_ver = VALUE #( ( doc_id = c_pub ver_no = 1 file_name = 'rapor.pdf' ) ).
     lt_org = VALUE #( ( org_id = c_org kind = 'U' code = 'U1' manager = 'MGR' ) ).
     lt_scope = VALUE #( uname = 'ALICE' orgid = c_org doctype = '*' conflevel = '4'
-                        ( action = 'RD' ) ( action = 'SH' ) ).
+                        ( action = 'RD' ) ( action = 'SH' ) ( action = 'DW' ) ).
     lt_cfg = VALUE #( ( conf_key = 'SHARE_BASE_URL' conf_value = c_base )
                       ( conf_key = 'SHARE_DOMAINS' conf_value = '*.uz' ) ).
     go_env->insert_test_data( lt_doc ).

@@ -94,7 +94,8 @@ authorization dependent by _Document
 etag dependent by _Document
 {
   update;
-  delete;
+  // M7a: alan kuralı olan değer silinip yeniden yaratılarak değiştirilemez (silme özelliği, yaratma doğrulaması).
+  delete ( features : instance );
 
   field ( readonly ) DocId, Doctype, ValueS, ValueN, ValueD;
   field ( mandatory : create, readonly : update ) Fieldname;
@@ -105,6 +106,7 @@ etag dependent by _Document
 
   determination setSearchValue on modify { create; field ValueC; }
   validation validateIndexValue on save { create; update; }
+  validation validateIndexRule on save { create; }
 
   mapping for zdh_index
     {

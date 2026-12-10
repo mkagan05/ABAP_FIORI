@@ -45,6 +45,7 @@ lock dependent by _User
 authorization dependent by _User
 etag dependent by _User
 {
+  internal update;
   delete;
 
   field ( readonly ) Uname;

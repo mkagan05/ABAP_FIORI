@@ -103,6 +103,23 @@ sap.ui.define([], function () {
 		});
 		return m;
 	}
+	/**
+	 * Satırı hiç olmayan alan eski (tam) davranışa döner. Önceden ayarlanmış bir alanın bütün izinleri
+	 * kaldırılırsa "NONE" (0) satırı yazılır: alan ayarlı kalır, hiçbir kod izinli olmaz.
+	 * @param {object[]} aOld rolün kayıtlı RoleApp satırları
+	 * @param {string[]} aAreas korunacak alanlar (REG, SHARE)
+	 * @param {object[]} aNew hedef satırlar (yerinde tamamlanır)
+	 * @returns {object[]} aNew
+	 */
+	function keepArea(aOld, aAreas, aNew) {
+		aAreas.forEach(function (sArea) {
+			var fnIn = function (r) { return r.Area === sArea; };
+			if ((aOld || []).some(fnIn) && !aNew.some(fnIn)) {
+				aNew.push({ Area: sArea, Code: "NONE", Value: 0 });
+			}
+		});
+		return aNew;
+	}
 	/** Yazılacak satırlar: doğru ya da sıfırdan büyük değerler (işaretler 1). */
 	function appRows(mFlags, sArea, sRoleId) {
 		return Object.keys(mFlags).filter(function (k) { return !!mFlags[k]; }).map(function (k) {
@@ -171,6 +188,7 @@ sap.ui.define([], function () {
 		cell: cell,
 		stepTitle: stepTitle,
 		stepText: stepText,
+		keepArea: keepArea,
 		appFlags: appFlags,
 		appRows: appRows,
 		ruleRank: ruleRank

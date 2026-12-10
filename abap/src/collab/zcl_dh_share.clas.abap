@@ -242,6 +242,11 @@ CLASS zcl_dh_share IMPLEMENTATION.
                                                                       iv_action = 'CH' ) = abap_false ).
       RAISE EXCEPTION zcx_dh=>create( iv_msgno = '121' ).
     ENDIF.
+    " İndirilebilir (D) ya da düzenlenebilir (E) paylaşımda alıcı indirebilir: paylaşanın kendisi indirebilmeli (DW).
+    IF ( is_req-perm = 'D' OR is_req-perm = 'E' )
+       AND lo_auth->can_doc( iv_doc_id = ls_doc-doc_id iv_action = 'DW' ) = abap_false.
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '100' ).
+    ENDIF.
     lv_external = xsdbool( is_req-kind = 'E' OR is_req-kind = 'L' ).
     DATA(lv_conf) = CONV i( ls_doc-conf_level ).
     " Rol paylaşım izinleri (Ruling 5): rollerde SHARE satırı yoksa eski davranış.

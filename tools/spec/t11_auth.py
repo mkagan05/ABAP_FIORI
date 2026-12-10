@@ -23,6 +23,7 @@ OBJECTS = [
     (C, ddls_xml("ZI_DH_UserRoleCount", "DocHub valid role count per user")),
     (C, ddls_xml("ZI_DH_UserFieldRule", "DocHub effective field rule per user")),
     (C, ddls_xml("ZI_DH_MyFieldRule", "DocHub field rules of the session user")),
+    (C, ddls_xml("ZI_DH_UserMaskedField", "DocHub masked or hidden fields per user")),
     (D, ddls_xml("ZI_DH_FolderUserRule", "DocHub folder rules per user")),
     (D, ddls_xml("ZI_DH_FolderUserAgg", "DocHub folder rules per user aggregated")),
     (D, ddls_xml("ZI_DH_FolderBlocked", "DocHub folders blocked for a user")),

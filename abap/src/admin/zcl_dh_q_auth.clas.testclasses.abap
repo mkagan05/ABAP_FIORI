@@ -14,13 +14,16 @@ CLASS ltcl_query DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS
     METHODS query_step_rows_with_doc FOR TESTING.
     METHODS query_step_docno_not_found FOR TESTING.
     METHODS query_step_doctype_from_doc FOR TESTING.
+    "! M7a: yönetici olmayan kişi göremediği belgeyi AuthStep ile yoklayamaz (başlık, birim sızmaz).
+    METHODS query_step_hidden_doc_self FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_query IMPLEMENTATION.
   METHOD class_setup.
     go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #(
       ( 'ZDH_USER' ) ( 'ZDH_USER_LOCK' ) ( 'ZDH_USER_ROLE' ) ( 'ZDH_ROLE_PERM' ) ( 'ZI_DH_ROLECOVER' )
-      ( 'ZDH_DOC' ) ( 'ZDH_DOC_GRANT' ) ( 'ZDH_FLD_RULE' ) ( 'ZDH_ROLE_APP' ) ( 'ZDH_DTYPE' ) ) ).
+      ( 'ZDH_DOC' ) ( 'ZDH_DOC_GRANT' ) ( 'ZDH_FLD_RULE' ) ( 'ZDH_ROLE_APP' ) ( 'ZDH_DTYPE' ) ( 'ZI_DH_DOCVISIBLE' )
+      ( 'ZDH_FOLDER_DOC' ) ( 'ZI_DH_FOLDERBLOCKED' ) ) ).
   ENDMETHOD.
 
   METHOD class_teardown.
@@ -91,5 +94,11 @@ CLASS ltcl_query IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = lines( lt ) exp = 7 ).
     cl_abap_unit_assert=>assert_equals( act = lt[ 1 ]-doctype exp = 'ZFI_INV' ).
     cl_abap_unit_assert=>assert_equals( act = lt[ 1 ]-verdict exp = 'P' ).
+  ENDMETHOD.
+
+  METHOD query_step_hidden_doc_self.
+    zcl_dh_auth=>set_admin_double( abap_false ).
+    cl_abap_unit_assert=>assert_initial( zcl_dh_q_auth=>step_rows( iv_uname = sy-uname iv_doctype = ''
+                                                                   iv_action = 'RD' iv_docno = 'fatura 450004712' ) ).
   ENDMETHOD.
 ENDCLASS.

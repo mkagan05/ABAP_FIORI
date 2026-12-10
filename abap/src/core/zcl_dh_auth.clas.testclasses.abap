@@ -8,7 +8,8 @@ CLASS ltcl_visibility DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HAR
            tt_folder_doc TYPE STANDARD TABLE OF zdh_folder_doc WITH EMPTY KEY,
            tt_eff        TYPE STANDARD TABLE OF zdh_folder_eff WITH EMPTY KEY,
            tt_role       TYPE STANDARD TABLE OF zdh_role WITH EMPTY KEY,
-           tt_grant      TYPE STANDARD TABLE OF zdh_doc_grant WITH EMPTY KEY.
+           tt_grant      TYPE STANDARD TABLE OF zdh_doc_grant WITH EMPTY KEY,
+           tt_ulock      TYPE STANDARD TABLE OF zdh_user_lock WITH EMPTY KEY.
     CONSTANTS: c_user   TYPE syuname VALUE 'DH_TESTER',
                c_role   TYPE zdh_uuid VALUE '000000000000000000000000000000E1',
                c_org_a  TYPE zdh_uuid VALUE '000000000000000000000000000000A1',
@@ -38,6 +39,7 @@ CLASS ltcl_visibility DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HAR
     " Belgeye özel izin (plan M3 Ruling 5, Review Focus 5)
     METHODS grant_makes_visible FOR TESTING.
     METHODS grant_expired_not_visible FOR TESTING.
+    METHODS locked_with_grant_hidden FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_visibility IMPLEMENTATION.
@@ -134,6 +136,15 @@ CLASS ltcl_visibility IMPLEMENTATION.
     go_env->insert_test_data( i_data = lt_grant ).
     cl_abap_unit_assert=>assert_false( can_read( ) ).
   ENDMETHOD.
+
+  METHOD locked_with_grant_hidden.
+    " Kilitli kişi iç paylaşımla da göremez (kilit her yolu kapatır).
+    DATA(lt_grant) = VALUE tt_grant( ( doc_id = c_doc uname = c_user perm = 'D' valid_to = sy-datum ) ).
+    DATA(lt_lock) = VALUE tt_ulock( ( uname = c_user locked_by = 'ADMIN' ) ).
+    go_env->insert_test_data( i_data = lt_grant ).
+    go_env->insert_test_data( i_data = lt_lock ).
+    cl_abap_unit_assert=>assert_false( can_read( ) ).
+  ENDMETHOD.
 ENDCLASS.
 
 "! Belge düzeyinde işlem: kapsam ya da geçerli izin (V/D → RD, E → RD UP CH).
@@ -154,12 +165,14 @@ CLASS ltcl_doc_action DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HAR
     METHODS grant_expired_no_read FOR TESTING.
     METHODS grant_never_deletes FOR TESTING.
     METHODS scope_still_counts FOR TESTING.
+    METHODS locked_grant_no_download FOR TESTING.
+    METHODS grant_download_allows_dw FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_doc_action IMPLEMENTATION.
   METHOD class_setup.
     go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #(
-      ( 'ZI_DH_USERSCOPE' ) ( 'ZDH_DOC' ) ( 'ZDH_DOC_GRANT' ) ) ).
+      ( 'ZI_DH_USERSCOPE' ) ( 'ZDH_DOC' ) ( 'ZDH_DOC_GRANT' ) ( 'ZDH_USER_LOCK' ) ) ).
   ENDMETHOD.
 
   METHOD class_teardown.
@@ -213,6 +226,21 @@ CLASS ltcl_doc_action IMPLEMENTATION.
     lt_scope = VALUE #( ( uname = c_user doctype = '*' action = 'DL' orgid = c_org conflevel = '4' ) ).
     go_env->insert_test_data( lt_scope ).
     cl_abap_unit_assert=>assert_true( zcl_dh_auth=>get( c_user )->can_doc( iv_doc_id = c_doc iv_action = 'DL' ) ).
+  ENDMETHOD.
+
+  METHOD grant_download_allows_dw.
+    grant( 'D' ).
+    cl_abap_unit_assert=>assert_true( zcl_dh_auth=>get( c_user )->can_doc( iv_doc_id = c_doc iv_action = 'DW' ) ).
+  ENDMETHOD.
+
+  METHOD locked_grant_no_download.
+    DATA lt_lock TYPE STANDARD TABLE OF zdh_user_lock WITH EMPTY KEY.
+    grant( 'D' ).
+    lt_lock = VALUE #( ( uname = c_user locked_by = 'ADMIN' ) ).
+    go_env->insert_test_data( lt_lock ).
+    DATA(lo_auth) = zcl_dh_auth=>get( c_user ).
+    cl_abap_unit_assert=>assert_false( lo_auth->can_doc( iv_doc_id = c_doc iv_action = 'DW' ) ).
+    cl_abap_unit_assert=>assert_false( lo_auth->can_doc( iv_doc_id = c_doc iv_action = 'RD' ) ).
   ENDMETHOD.
 ENDCLASS.
 
@@ -460,10 +488,15 @@ CLASS ltcl_explain DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLE
     METHODS explain_grant_overrides_scope FOR TESTING.
     METHODS explain_no_home_unit FOR TESTING.
     METHODS explain_expired_role_no_perm FOR TESTING.
+    "! M7a: açıklama zorlamayla aynı: D izni indirmeyi kapsar; engelli klasördeki belge görünmez.
+    METHODS explain_grant_download FOR TESTING.
+    METHODS explain_folder_blocked FOR TESTING.
     METHODS matrix_cells_and_sources FOR TESTING.
     METHODS matrix_locked_marks_cells FOR TESTING.
     METHODS app_allowed_legacy_and_union FOR TESTING.
     METHODS app_value_max_over_roles FOR TESTING.
+    "! Rol ekranı tüm izinleri kaldırılan alana NONE (0) yazar: alan ayarlı kalır, hiçbir kod izinli değil.
+    METHODS app_area_none_marker_denies FOR TESTING.
     METHODS field_rule_most_permissive FOR TESTING.
     METHODS field_rule_all_restricted FOR TESTING.
 ENDCLASS.
@@ -472,7 +505,8 @@ CLASS ltcl_explain IMPLEMENTATION.
   METHOD class_setup.
     go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #(
       ( 'ZDH_USER' ) ( 'ZDH_USER_LOCK' ) ( 'ZDH_USER_ROLE' ) ( 'ZDH_ROLE_PERM' ) ( 'ZI_DH_ROLECOVER' )
-      ( 'ZDH_DOC' ) ( 'ZDH_DOC_GRANT' ) ( 'ZDH_FLD_RULE' ) ( 'ZDH_ROLE_APP' ) ( 'ZDH_DTYPE' ) ) ).
+      ( 'ZDH_DOC' ) ( 'ZDH_DOC_GRANT' ) ( 'ZDH_FLD_RULE' ) ( 'ZDH_ROLE_APP' ) ( 'ZDH_DTYPE' )
+      ( 'ZDH_FOLDER_DOC' ) ( 'ZI_DH_FOLDERBLOCKED' ) ) ).
   ENDMETHOD.
 
   METHOD class_teardown.
@@ -576,6 +610,32 @@ CLASS ltcl_explain IMPLEMENTATION.
     cl_abap_unit_assert=>assert_false( zcl_dh_auth=>decide( steps( iv_action = 'DL' iv_doc = c_doc ) ) ).
   ENDMETHOD.
 
+  METHOD explain_grant_download.
+    DATA lt_grant TYPE STANDARD TABLE OF zdh_doc_grant WITH EMPTY KEY.
+    given_r1_own_unit( ).
+    given_doc( c_u3 ).
+    lt_grant = VALUE #( ( doc_id = c_doc uname = c_user perm = 'D' valid_to = '99991231' ) ).
+    go_env->insert_test_data( lt_grant ).
+    DATA(lt) = steps( iv_action = 'DW' iv_doc = c_doc ).
+    cl_abap_unit_assert=>assert_equals( act = lt[ 6 ]-result exp = 'P' ).
+    cl_abap_unit_assert=>assert_true( zcl_dh_auth=>decide( lt ) ).
+  ENDMETHOD.
+
+  METHOD explain_folder_blocked.
+    DATA lt_fd TYPE STANDARD TABLE OF zdh_folder_doc WITH EMPTY KEY.
+    DATA lt_blk TYPE STANDARD TABLE OF zi_dh_folderblocked WITH EMPTY KEY.
+    given_r1_own_unit( ).
+    given_doc( c_u1 ).
+    lt_fd = VALUE #( ( folder_id = '000000000000000000000000000000F1' doc_id = c_doc ) ).
+    lt_blk = VALUE #( ( folderid = '000000000000000000000000000000F1' uname = c_user ) ).
+    go_env->insert_test_data( lt_fd ).
+    go_env->insert_test_data( lt_blk ).
+    DATA(lt) = steps( iv_doc = c_doc ).
+    cl_abap_unit_assert=>assert_equals( act = lt[ 4 ]-result exp = 'F' ).
+    cl_abap_unit_assert=>assert_equals( act = lt[ 4 ]-detail exp = `FOLDER` ).
+    cl_abap_unit_assert=>assert_false( zcl_dh_auth=>decide( lt ) ).
+  ENDMETHOD.
+
   METHOD explain_no_home_unit.
     DATA lt_ur TYPE STANDARD TABLE OF zdh_user_role WITH EMPTY KEY.
     DATA lt_perm TYPE STANDARD TABLE OF zdh_role_perm WITH EMPTY KEY.
@@ -645,6 +705,18 @@ CLASS ltcl_explain IMPLEMENTATION.
     cl_abap_unit_assert=>assert_true( lo->has_area( 'SHARE' ) ).
     cl_abap_unit_assert=>assert_equals( act = lo->app_allowed( iv_area = 'SHARE' iv_code = 'LINK' ) exp = abap_true ).
     cl_abap_unit_assert=>assert_equals( act = lo->app_allowed( iv_area = 'SHARE' iv_code = 'EXT' ) exp = abap_false ).
+  ENDMETHOD.
+
+  METHOD app_area_none_marker_denies.
+    DATA lt_app TYPE STANDARD TABLE OF zdh_role_app WITH EMPTY KEY.
+    DATA lt_ur TYPE STANDARD TABLE OF zdh_user_role WITH EMPTY KEY.
+    lt_ur = VALUE #( ( uname = c_user role_id = c_r1 scope = 'A' ) ).
+    lt_app = VALUE #( ( role_id = c_r1 area = 'REG' code = 'NONE' value = 0 ) ).
+    go_env->insert_test_data( lt_ur ).
+    go_env->insert_test_data( lt_app ).
+    DATA(lo) = zcl_dh_auth=>get( c_user ).
+    cl_abap_unit_assert=>assert_true( lo->has_area( 'REG' ) ).
+    cl_abap_unit_assert=>assert_equals( act = lo->app_allowed( iv_area = 'REG' iv_code = 'I' ) exp = abap_false ).
   ENDMETHOD.
 
   METHOD app_value_max_over_roles.

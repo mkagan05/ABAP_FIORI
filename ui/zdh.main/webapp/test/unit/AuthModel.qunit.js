@@ -57,6 +57,7 @@ sap.ui.define(["zdh/main/screens/auth/AuthModel"], function (AuthModel) {
 
 	QUnit.test("stepText ayrıntı kodları", function (assert) {
 		assert.equal(AuthModel.stepText({ No: 4, Result: "F", Detail: "NOHOME" }, T), "authStep_NOHOME");
+		assert.equal(AuthModel.stepText({ No: 4, Result: "F", Detail: "FOLDER" }, T), "authStep_FOLDER");
 		assert.equal(AuthModel.stepText({ No: 6, Result: "P", Detail: "GRANT:V" }, T), "authStep_GRANT(authGrant_V)");
 		assert.equal(AuthModel.stepText({ No: 7, Result: "P", Detail: "FIELDS:IBAN=M,ZZ_SAL=H" }, T),
 			"authStep_FIELDS(IBAN: authRule_M, ZZ_SAL: authRule_H)");
@@ -79,6 +80,14 @@ sap.ui.define(["zdh/main/screens/auth/AuthModel"], function (AuthModel) {
 		]);
 	});
 
+	QUnit.test("keepArea: tüm izinleri kaldırılan alan NONE satırıyla kapalı kalır", function (assert) {
+		var aOld = [{ Area: "REG", Code: "I", Value: 1 }];
+		assert.deepEqual(AuthModel.keepArea(aOld, ["REG", "SHARE"], []), [{ Area: "REG", Code: "NONE", Value: 0 }],
+			"önceden satırı olan alan boşalınca NONE");
+		assert.deepEqual(AuthModel.keepArea([], ["REG", "SHARE"], []), [], "hiç ayarlanmamış alan eski davranışta kalır");
+		assert.deepEqual(AuthModel.keepArea([{ Area: "REG", Code: "NONE", Value: 0 }], ["REG"], [{ Area: "REG", Code: "O", Value: 1 }]),
+			[{ Area: "REG", Code: "O", Value: 1 }], "yeni izin işaretlenince NONE kalkar");
+	});
 	QUnit.test("ACTIONS dokuz eylem, prototip harfiyle", function (assert) {
 		assert.equal(AuthModel.ACTIONS.length, 9);
 		assert.deepEqual(AuthModel.ACTIONS[4], ["X", "DL"]);

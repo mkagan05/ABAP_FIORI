@@ -823,6 +823,7 @@ export default {
 	authStep_HOLD: { tr: "Belgede hukuki kilit var", en: "The document is on legal hold", ru: "Документ под юридической блокировкой", uz: "Hujjatda huquqiy qulf bor" },
 	authStep_NOPERM: { tr: "Rollerin hiçbiri bu türde bu eyleme izin vermiyor", en: "None of the roles allows this action for this type", ru: "Ни одна роль не разрешает это действие для этого типа", uz: "Hech bir rol bu turda bu amalga ruxsat bermaydi" },
 	authStep_SCOPE: { tr: "Belgenin birimi atama kapsamı dışında", en: "The document's unit is outside the assignment scope", ru: "Подразделение документа вне области назначения", uz: "Hujjat bo'linmasi tayinlov qamrovidan tashqarida" },
+	authStep_FOLDER: { tr: "Belge yalnız kişiye engelli klasörlerde", en: "The document is only in folders blocked for the person", ru: "Документ только в папках, закрытых для пользователя", uz: "Hujjat faqat shaxs uchun yopiq papkalarda" },
 	authStep_NOHOME: { tr: "Ana birim tanımlı değil", en: "No home unit defined", ru: "Основное подразделение не задано", uz: "Asosiy bo'linma belgilanmagan" },
 	authStep_CONF: { tr: "Belgenin gizlilik seviyesi atamanınkinden yüksek", en: "The document's confidentiality is above the assignment's", ru: "Конфиденциальность документа выше уровня назначения", uz: "Hujjat maxfiyligi tayinlovnikidan yuqori" },
 	authStep_GRANT: { tr: "Belgeye özel izin: {0}", en: "Document-specific access: {0}", ru: "Доступ к документу: {0}", uz: "Hujjatga maxsus ruxsat: {0}" },

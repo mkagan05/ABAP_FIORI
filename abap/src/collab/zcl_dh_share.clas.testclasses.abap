@@ -98,12 +98,14 @@ CLASS ltcl_share DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS
     METHODS share_max_conf_capped FOR TESTING.
     METHODS share_nopw_needs_code FOR TESTING.
     METHODS share_revoke_code FOR TESTING RAISING zcx_dh.
+    "! M7a: indirme izni (DW) olmayan kişi indirilebilir (D) ya da düzenlenebilir (E) paylaşım açamaz.
+    METHODS share_download_needs_dw FOR TESTING RAISING zcx_dh.
 ENDCLASS.
 
 CLASS ltcl_share IMPLEMENTATION.
   METHOD class_setup.
     go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #(
-      ( 'ZDH_SHARE' ) ( 'ZDH_SHARE_OPEN' ) ( 'ZDH_SHARE_OTP' ) ( 'ZDH_SHARE_PASS' ) ( 'ZDH_DOC_GRANT' )
+      ( 'ZDH_SHARE' ) ( 'ZDH_SHARE_OPEN' ) ( 'ZDH_SHARE_OTP' ) ( 'ZDH_SHARE_PASS' ) ( 'ZDH_DOC_GRANT' ) ( 'ZDH_USER_LOCK' )
       ( 'ZDH_NOTIF' ) ( 'ZDH_DOC' ) ( 'ZDH_CONFIG' ) ( 'ZDH_ORG' ) ( 'ZI_DH_USERSCOPE' )
       ( 'ZI_DH_DOCVISIBLE' ) ( 'USR02' ) ( 'ZDH_USER_ROLE' ) ( 'ZDH_ROLE_APP' ) ) ).
   ENDMETHOD.
@@ -125,7 +127,7 @@ CLASS ltcl_share IMPLEMENTATION.
     lt_scope = VALUE #( orgid = c_org doctype = '*' conflevel = '4'
                         ( uname = 'ALICE' action = 'RD' ) ( uname = 'ALICE' action = 'SH' )
                         ( uname = 'MGR' action = 'RD' ) ( uname = 'MGR' action = 'SH' )
-                        ( uname = 'ALICE' action = 'CH' )
+                        ( uname = 'ALICE' action = 'CH' ) ( uname = 'ALICE' action = 'DW' )
                         ( uname = 'BOB' action = 'RD' ) ( uname = 'CAROL' action = 'SH' ) ).
     go_env->insert_test_data( lt_doc ).
     " Görünürlük: ALICE, MGR, BOB üç belgeyi görür; CAROL (SH var) hiçbirini görmez.
@@ -629,5 +631,12 @@ CLASS ltcl_share IMPLEMENTATION.
     " Belgeyi göremeyen kişi REVOKE ile de iptal edemez.
     grant_share( iv_user = 'CAROL' iv_codes = VALUE #( ( `REVOKE` ) ) ).
     cl_abap_unit_assert=>assert_false( zcl_dh_share=>can_revoke( is_share = ls iv_user = 'CAROL' ) ).
+  ENDMETHOD.
+
+  METHOD share_download_needs_dw.
+    DATA(ls_req) = req( ).
+    ls_req-perm = 'D'.
+    expect_msg( is_req = ls_req iv_user = 'MGR' iv_msgno = '100' ).
+    cl_abap_unit_assert=>assert_equals( act = lines( create( ls_req ) ) exp = 1 ).
   ENDMETHOD.
 ENDCLASS.
