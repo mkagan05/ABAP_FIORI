@@ -892,3 +892,59 @@ Kalite paneli menüsündeki rozet kullanıcının bekleyen okuma onayı sayısı
 8. **Yürürlükten kaldır** açıklama ister. Kaldırılan doküman `CH` yetkisi olmayan kullanıcının listesinden kalkar. Bekleyen okuma onayları ve rozetler kalkar; açık talepler kaldırma gerekçesiyle “Reddedildi” olur.
 9. **Gözden geçirildi (değişiklik yok)** sonraki gözden geçirme tarihini aralık kadar ileri alır. Tarihi geçmiş doküman panelde “Gecikmiş” görünür.
 10. **Önemli:** 2., 3. ya da 6. adımda durum değişmiyorsa bildirin. Bu eylemler M5'teki gibi ek kaydetmeye dayanır (14.7 madde 8).
+
+## 16. Sistem doğrulama paketi
+
+Geliştirme ortamında denenemeyen konuları (`docs/bekleyen-kararlar.md` bölüm B) kurulumda hızla doğrulamak içindir. Her konunun hazır bir yedeği vardır. 15. adım bitince, ilk kabul testinden önce çalıştırın; sorun çıkarsa çıktıyı bana iletin.
+
+### 16.1 `ZDH_VERIFY` (arka uç)
+
+SE38 → `ZDH_VERIFY` (`ZDOCHUB_CORE`). Rapor yalnız okur: veritabanına yazmaz, gizli değer göstermez. Yetki: `ZDH_APP` ACTVT `02`.
+
+| Seçim | Anlamı |
+| --- | --- |
+| `P_DAYS` | Sertifika bitişine bu kadar günden az kaldıysa FAIL (varsayılan 30). |
+| `P_CS` | Content Server deposundan var olan bir sürümü okuyarak erişimi dener. |
+
+Her satır PASS / FAIL / SKIP ve bir ipucu verir:
+
+| Kod | Denetim | FAIL ise |
+| --- | --- | --- |
+| CFG | `ZDH_CONFIG` temel anahtarları, `ZDH_REPO` etkin depo, `ZDH_SECRET` `OO_JWT` satırı (yalnız var/yok) | 3., 8. ve 13.5. adım |
+| B2 | Eylem izi (evrak günlüğü, kalite revizyonu) oluşturmadan ayrı bir istekte yazılmış mı. Kanıt yoksa SKIP olur; 14.7 madde 1 ve 15.7 madde 2 elle denenir. | Eylemlere `ChangedAt` güncellemesi eklenir (bana bildirin). |
+| B3 | `ZC_DH_QDoc.CanEdit`, `ZC_DH_QCr.CanDecide` okunuyor | `docs/yedek/B3-session-user.md` |
+| B4 | `ZI_DH_QWho` rol kimliğini `ZDH_QDIST` biçiminde veriyor, dağıtım adları dolu | `docs/yedek/B4-bintohex.md` |
+| B6 | STRUST sertifika bitişleri (SSL istemci/sunucu, `ZDHOO`), SM20 başarısız giriş (veritabanındaki denetim günlüğü; yedek kaynak `USR02`), Content Server erişimi | Ekranda "—" görünür; bitiş tarihi elle girilir (B6 kabul). |
+| B7 | `ZI_DH_OrgAll`, `ZI_DH_RoleCover`, `ZI_DH_UserScope` çalıştıran kullanıcı için okunuyor | Etkinleştirme hatasını bildirin. |
+
+B7 ve B3 çalıştıran kullanıcıya göre sonuç verir: rolü atanmış bir test kullanıcısıyla da çalıştırın.
+
+**Tamam sayılır:** FAIL satırı yok ya da her FAIL için yedek uygulandı.
+
+### 16.2 ABAP Unit (B1, tüm paket)
+
+Bütün sınıfların testleri tek seferde, ana paket `ZDOCHUB` ve alt paketleriyle (`ZDOCHUB_CORE`, `_DOC`, `_ADMIN`, `_RPT`, `_WF`, `_COLLAB`, `_REG`, `_QM`) çalıştırılır:
+
+- **ADT:** `ZDOCHUB` → sağ tık → **Run As → ABAP Unit Test** (alt paketler dahil).
+- **SAP GUI:** SE80 `ZDOCHUB` → sağ tık → **Çalıştır → Birim testleri**; ya da SE38 `RS_AUCV_RUNNER` ile paket `ZDOCHUB`, alt paketler işaretli.
+- **ATC:** `ZDOCHUB` paketini alt paketleriyle bir ATC denetimine verin; ABAP Unit sonuçları da listelenir.
+
+Kırmızı testin adını ve ileti metnini bildirin.
+
+### 16.3 Yedeklerin uygulanması
+
+`docs/yedek/` altındaki her dosya bir konu içindir: ne zaman gerektiği, değişen nesnelerin tam kaynağı ve üç adımlık uygulama. Kaynakları abapGit üzerinden (dosyayı depoda değiştirip **Pull**) ya da ADT'de nesnenin içeriğini değiştirerek alın; birlikte etkinleştirin, servis bağlamasını yeniden yayınlayın, `ZDH_VERIFY`'ı yeniden çalıştırın. Yedek yalnız FAIL olan konu için uygulanır.
+
+### 16.4 Gerçek `$metadata` karşılaştırması (B5)
+
+1. Tarayıcıda servis adresinin sonuna `$metadata` ekleyip açın (ör. `…/zui_dh_qm/0001/$metadata`) ve XML olarak kaydedin. Her servis için ayrı dosya.
+2. Depoda `ui/` klasöründe çalıştırın:
+
+   ```
+   node scripts/compare-metadata.mjs <kaydedilen-metadata.xml>
+   ```
+
+   Betik aynı şema adlı sahte metaveriyi (`ui/*/webapp/localService/**/metadata.xml`) kendisi bulur; ikinci argümanla belirli bir dosya verilebilir. `--nullable` Nullable farklarını da yazar.
+3. `FARK` satırları ekranda boş sütun ya da hata yapar; çıktıyı bana iletin. `bilgi` satırları (yalnız gerçek serviste olan alanlar) zararsızdır.
+
+**Tamam sayılır:** her servis için `Toplam 0 fark.`
