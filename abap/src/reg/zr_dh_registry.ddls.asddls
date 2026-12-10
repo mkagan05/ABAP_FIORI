@@ -40,7 +40,10 @@ define root view entity ZR_DH_Registry
       folder_id  as FolderId,
       created_by as CreatedBy,
       created_at as CreatedAt,
+      // C10: ETag alanı (etag master ChangedAt); yönetilen güncellemede çerçeve doldurur, eylemler apply_* ile yazar.
+      @Semantics.user.lastChangedBy: true
       changed_by as ChangedBy,
+      @Semantics.systemDateTime.lastChangedAt: true
       changed_at as ChangedAt,
       _Visible,
       _Path,

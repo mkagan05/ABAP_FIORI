@@ -291,6 +291,10 @@ CLASS lsc_registry IMPLEMENTATION.
   METHOD save_modified.
     DATA lv_now TYPE timestampl.
     GET TIME STAMP FIELD lv_now.
+    " C10: taslak düzenlemesi ETag alanını (ChangedAt) ilerletir (QDoc ile aynı).
+    LOOP AT update-registry INTO DATA(ls_upd).
+      UPDATE zdh_reg SET changed_by = @sy-uname, changed_at = @lv_now WHERE reg_id = @ls_upd-RegId.
+    ENDLOOP.
     " Silinen taslağın bağları ve geçmişi de gider (satırı yönetilen kayıt siler).
     LOOP AT delete-registry INTO DATA(ls_deleted).
       DELETE FROM zdh_reg_doc WHERE reg_id = @ls_deleted-RegId.

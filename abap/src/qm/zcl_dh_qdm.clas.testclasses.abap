@@ -61,6 +61,7 @@ CLASS ltcl_qdm DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
     METHODS release_drops_old_pending FOR TESTING RAISING zcx_dh.
     METHODS release_closes_all_accepted FOR TESTING RAISING zcx_dh.
     METHODS withdraw_drops_pending_crs FOR TESTING RAISING zcx_dh.
+    METHODS withdraw_notifies_requesters FOR TESTING RAISING zcx_dh.
     METHODS dist_role_skips_expired FOR TESTING.
     METHODS dist_unit_home_user FOR TESTING.
     METHODS dist_unit_skips_locked FOR TESTING.
@@ -471,6 +472,21 @@ CLASS ltcl_qdm IMPLEMENTATION.
     SELECT SINGLE status, dec_note FROM zdh_qcr WHERE cr_id = @c_cr INTO @DATA(ls_cr).
     cl_abap_unit_assert=>assert_equals( act = ls_cr-status exp = 'R' ).
     cl_abap_unit_assert=>assert_equals( act = ls_cr-dec_note exp = 'Yerine PR-KYS-002' ).
+  ENDMETHOD.
+
+  METHOD withdraw_notifies_requesters.
+    " C5: geri çekmede reddedilen açık talebin sahibine ret bildirimi (cr_reject gibi); kapanmış talebe gitmez.
+    DATA lt_c TYPE STANDARD TABLE OF zdh_qcr WITH EMPTY KEY.
+    qdoc( iv_status = 'E' iv_rev = 3 iv_eff = '20260312' ).
+    cr( 'N' ).
+    lt_c = VALUE #( qdoc_id = c_q1 reason = 'M' prio = 'L'
+                    ( cr_id = '0000000000000000000000000000E002' cr_no = 'DDT-2026-0010' status = 'C' created_by = 'OLD' ) ).
+    go_env->insert_test_data( lt_c ).
+    zcl_dh_qdm=>apply_withdraw( iv_qdoc = c_q1 iv_reason = `Yerine PR-KYS-002` iv_now = c_now ).
+    SELECT uname, kind FROM zdh_notif INTO TABLE @DATA(lt_notif).
+    cl_abap_unit_assert=>assert_equals( act = lines( lt_notif ) exp = 1 ).
+    cl_abap_unit_assert=>assert_equals( act = lt_notif[ 1 ]-uname exp = 'REQ' ).
+    cl_abap_unit_assert=>assert_equals( act = lt_notif[ 1 ]-kind exp = 'CR' ).
   ENDMETHOD.
 
   METHOD dist_role_skips_expired.

@@ -196,6 +196,8 @@ CLASS ltcl_flow DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
     METHODS unknown_entry_139 FOR TESTING.
     METHODS scope IMPORTING iv_type TYPE zdh_doctype iv_action TYPE zdh_action iv_conf TYPE zdh_conf_level.
     METHODS action_low_conf_040 FOR TESTING.
+    METHODS conf_reg_rows_no_g_040 FOR TESTING.
+    METHODS conf_reg_rows_with_g_ok FOR TESTING RAISING zcx_dh.
     METHODS attach_with_up_only FOR TESTING RAISING zcx_dh.
     METHODS reply_needs_out_up_040 FOR TESTING.
     METHODS register_bad_format_138 FOR TESTING.
@@ -209,7 +211,7 @@ CLASS ltcl_flow IMPLEMENTATION.
       ( 'ZDH_REG' ) ( 'ZDH_REG_DOC' ) ( 'ZDH_REG_LOG' ) ( 'ZDH_NUM' ) ( 'ZDH_CONFIG' ) ( 'ZDH_ORG' )
       ( 'ZDH_FOLDER' ) ( 'ZDH_FOLDERT' ) ( 'ZDH_FOLDER_DOC' ) ( 'ZDH_FOLDER_ACL' ) ( 'ZDH_FOLDER_EFF' )
       ( 'ZDH_NOTIF' ) ( 'ZDH_WF_INST' ) ( 'ZDH_DOC' ) ( 'ZI_DH_DOCVISIBLE' ) ( 'ZI_DH_USERSCOPE' )
-      ( 'ZDH_INDEX' ) ) ).
+      ( 'ZDH_INDEX' ) ( 'ZI_DH_USERREGAPP' ) ) ).
   ENDMETHOD.
 
   METHOD class_teardown.
@@ -527,6 +529,34 @@ CLASS ltcl_flow IMPLEMENTATION.
     expect( ix = lx iv_msgno = '040' ).
   ENDMETHOD.
 
+  METHOD conf_reg_rows_no_g_040.
+    " C3: rolde evrak izni satırı var ama "Gizli evrakı görür" (G) yok: gizli evrak görünmez, eylem de yapılamaz.
+    DATA lt_reg TYPE STANDARD TABLE OF zdh_reg WITH EMPTY KEY.
+    DATA lt_app TYPE STANDARD TABLE OF zi_dh_userregapp WITH EMPTY KEY.
+    lt_reg = VALUE #( ( reg_id = c_in dir = 'I' status = 'H' reg_no = 'GLN-2026-004530' party = 'X' subject = 'Y'
+                        org_id = c_org conf_level = '2' created_by = 'SOMEONE' ) ).
+    lt_app = VALUE #( ( uname = sy-uname seeconf = 0 seeall = 1 ) ).
+    go_env->insert_test_data( lt_reg ).
+    go_env->insert_test_data( lt_app ).
+    TRY.
+        zcl_dh_reg=>check_action( iv_reg = c_in iv_action = `route` ).
+      CATCH zcx_dh INTO DATA(lx).
+    ENDTRY.
+    expect( ix = lx iv_msgno = '040' ).
+  ENDMETHOD.
+
+  METHOD conf_reg_rows_with_g_ok.
+    DATA lt_reg TYPE STANDARD TABLE OF zdh_reg WITH EMPTY KEY.
+    DATA lt_app TYPE STANDARD TABLE OF zi_dh_userregapp WITH EMPTY KEY.
+    lt_reg = VALUE #( ( reg_id = c_in dir = 'I' status = 'H' reg_no = 'GLN-2026-004530' party = 'X' subject = 'Y'
+                        org_id = c_org conf_level = '2' created_by = 'SOMEONE' ) ).
+    lt_app = VALUE #( ( uname = sy-uname seeconf = 1 seeall = 0 ) ).
+    go_env->insert_test_data( lt_reg ).
+    go_env->insert_test_data( lt_app ).
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_reg=>check_action( iv_reg = c_in iv_action = `route` )-reg_id
+                                        exp = c_in ).
+  ENDMETHOD.
+
   METHOD attach_with_up_only.
     " Kayıt memuru (yalnız UP) taslağına dosya ekleyebilir.
     DATA lt_reg TYPE STANDARD TABLE OF zdh_reg WITH EMPTY KEY.
@@ -602,6 +632,13 @@ CLASS ltcl_visible DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLE
     METHODS conf_level_hides FOR TESTING.
     METHODS resp_always_sees FOR TESTING.
     METHODS outgoing_needs_out_type FOR TESTING.
+    METHODS app IMPORTING iv_user TYPE syuname iv_conf TYPE i iv_all TYPE i.
+    METHODS reg_rows_without_g_hide_conf FOR TESTING.
+    METHODS reg_g_sees_conf FOR TESTING.
+    METHODS reg_rows_low_conf_visible FOR TESTING.
+    METHODS reg_a_sees_other_units FOR TESTING.
+    METHODS reg_a_without_g_hides_conf FOR TESTING.
+    METHODS reg_a_needs_rd FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_visible IMPLEMENTATION.
@@ -654,6 +691,130 @@ CLASS ltcl_visible IMPLEMENTATION.
     go_cds->insert_test_data( lt_reg ).
     SELECT uname FROM zi_dh_regvisible WHERE regid = @c_reg ORDER BY uname INTO TABLE @DATA(lt_users).
     cl_abap_unit_assert=>assert_equals( act = lines( lt_users ) exp = 2 ). " ALLTYPES, CLERK
+  ENDMETHOD.
+
+  METHOD app.
+    DATA lt_app TYPE STANDARD TABLE OF zi_dh_userregapp WITH EMPTY KEY.
+    lt_app = VALUE #( ( uname = iv_user seeconf = iv_conf seeall = iv_all ) ).
+    go_cds->insert_test_data( lt_app ).
+  ENDMETHOD.
+
+  METHOD reg_rows_without_g_hide_conf.
+    " C3 (Ruling 5): rolünde evrak (REG) satırı olan kişi G olmadan gizli (2+) evrakı görmez; satırı olmayan eskisi gibi.
+    app( iv_user = 'READER' iv_conf = 0 iv_all = 0 ).
+    cl_abap_unit_assert=>assert_equals( act = users( iv_org = c_org iv_conf = '2' )
+                                        exp = VALUE string_table( ( `ALLTYPES` ) ( `CLERK` ) ( `RESPUSER` ) ) ).
+  ENDMETHOD.
+
+  METHOD reg_g_sees_conf.
+    app( iv_user = 'READER' iv_conf = 1 iv_all = 0 ).
+    cl_abap_unit_assert=>assert_equals( act = users( iv_org = c_org iv_conf = '2' )
+                                        exp = VALUE string_table( ( `ALLTYPES` ) ( `CLERK` ) ( `READER` )
+                                                                  ( `RESPUSER` ) ) ).
+  ENDMETHOD.
+
+  METHOD reg_rows_low_conf_visible.
+    app( iv_user = 'READER' iv_conf = 0 iv_all = 0 ).
+    cl_abap_unit_assert=>assert_equals( act = users( iv_org = c_org iv_conf = '1' )
+                                        exp = VALUE string_table( ( `ALLTYPES` ) ( `CLERK` ) ( `LOWCONF` )
+                                                                  ( `READER` ) ( `RESPUSER` ) ) ).
+  ENDMETHOD.
+
+  METHOD reg_a_sees_other_units.
+    " A: kapsamı dışındaki birimin evrakı da görünür (türde RD ve gizlilik seviyesi yine aranır).
+    app( iv_user = 'READER' iv_conf = 0 iv_all = 1 ).
+    cl_abap_unit_assert=>assert_equals( act = users( iv_org = c_org2 iv_conf = '1' )
+                                        exp = VALUE string_table( ( `CLERK` ) ( `READER` ) ( `RESPUSER` ) ) ).
+  ENDMETHOD.
+
+  METHOD reg_a_without_g_hides_conf.
+    app( iv_user = 'READER' iv_conf = 0 iv_all = 1 ).
+    cl_abap_unit_assert=>assert_equals( act = users( iv_org = c_org2 iv_conf = '2' )
+                                        exp = VALUE string_table( ( `CLERK` ) ( `RESPUSER` ) ) ).
+  ENDMETHOD.
+
+  METHOD reg_a_needs_rd.
+    " A türde okuma iznini vermez: READER'ın ZEV_OUT okuma izni yok.
+    DATA lt_reg TYPE STANDARD TABLE OF zdh_reg WITH EMPTY KEY.
+    app( iv_user = 'READER' iv_conf = 1 iv_all = 1 ).
+    lt_reg = VALUE #( ( reg_id = c_reg dir = 'O' status = 'P' org_id = c_org2 conf_level = '0'
+                        created_by = 'CLERK' ) ).
+    go_cds->insert_test_data( lt_reg ).
+    SELECT uname FROM zi_dh_regvisible WHERE regid = @c_reg ORDER BY uname INTO TABLE @DATA(lt_users).
+    cl_abap_unit_assert=>assert_equals( act = lt_users exp = VALUE string_table( ( `CLERK` ) ) ).
+  ENDMETHOD.
+ENDCLASS.
+
+"! C3: kişinin geçerli rollerindeki evrak (REG) izinleri — G ve A rollerin birleşimi; satırı yoksa kişi listede yok.
+CLASS ltcl_reg_app DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
+  PRIVATE SECTION.
+    CONSTANTS: c_r1 TYPE zdh_uuid VALUE '000000000000000000000000000000B1',
+               c_r2 TYPE zdh_uuid VALUE '000000000000000000000000000000B2',
+               c_r3 TYPE zdh_uuid VALUE '000000000000000000000000000000B3'.
+    CLASS-DATA go_cds TYPE REF TO if_cds_test_environment.
+    CLASS-METHODS class_setup.
+    CLASS-METHODS class_teardown.
+    METHODS setup.
+    METHODS union_over_roles FOR TESTING.
+    METHODS other_area_no_row FOR TESTING.
+    METHODS expired_role_ignored FOR TESTING.
+    METHODS locked_user_no_row FOR TESTING.
+ENDCLASS.
+
+CLASS ltcl_reg_app IMPLEMENTATION.
+  METHOD class_setup.
+    go_cds = cl_cds_test_environment=>create( i_for_entity = 'ZI_DH_USERREGAPP' ).
+  ENDMETHOD.
+
+  METHOD class_teardown.
+    go_cds->destroy( ).
+  ENDMETHOD.
+
+  METHOD setup.
+    DATA lt_app TYPE STANDARD TABLE OF zdh_role_app WITH EMPTY KEY.
+    go_cds->clear_doubles( ).
+    lt_app = VALUE #( ( role_id = c_r1 area = 'REG' code = 'G' value = 1 )
+                      ( role_id = c_r1 area = 'REG' code = 'I' value = 1 )
+                      ( role_id = c_r2 area = 'REG' code = 'A' value = 1 )
+                      ( role_id = c_r3 area = 'SHARE' code = 'INT' value = 1 ) ).
+    go_cds->insert_test_data( lt_app ).
+  ENDMETHOD.
+
+  METHOD union_over_roles.
+    DATA lt_ur TYPE STANDARD TABLE OF zdh_user_role WITH EMPTY KEY.
+    lt_ur = VALUE #( uname = 'ALICE' ( role_id = c_r1 ) ( role_id = c_r2 ) ).
+    go_cds->insert_test_data( lt_ur ).
+    SELECT SINGLE seeconf, seeall FROM zi_dh_userregapp WHERE uname = 'ALICE' INTO @DATA(ls_app).
+    cl_abap_unit_assert=>assert_equals( act = ls_app-seeconf exp = 1 ).
+    cl_abap_unit_assert=>assert_equals( act = ls_app-seeall exp = 1 ).
+  ENDMETHOD.
+
+  METHOD other_area_no_row.
+    DATA lt_ur TYPE STANDARD TABLE OF zdh_user_role WITH EMPTY KEY.
+    lt_ur = VALUE #( ( uname = 'BOB' role_id = c_r3 ) ).
+    go_cds->insert_test_data( lt_ur ).
+    SELECT COUNT(*) FROM zi_dh_userregapp WHERE uname = 'BOB' INTO @DATA(lv_n).
+    cl_abap_unit_assert=>assert_equals( act = lv_n exp = 0 ).
+  ENDMETHOD.
+
+  METHOD expired_role_ignored.
+    DATA lt_ur TYPE STANDARD TABLE OF zdh_user_role WITH EMPTY KEY.
+    lt_ur = VALUE #( uname = 'ALICE' ( role_id = c_r1 valid_to = '20000101' ) ( role_id = c_r2 ) ).
+    go_cds->insert_test_data( lt_ur ).
+    SELECT SINGLE seeconf, seeall FROM zi_dh_userregapp WHERE uname = 'ALICE' INTO @DATA(ls_app).
+    cl_abap_unit_assert=>assert_equals( act = ls_app-seeconf exp = 0 ).
+    cl_abap_unit_assert=>assert_equals( act = ls_app-seeall exp = 1 ).
+  ENDMETHOD.
+
+  METHOD locked_user_no_row.
+    DATA lt_ur TYPE STANDARD TABLE OF zdh_user_role WITH EMPTY KEY.
+    DATA lt_lock TYPE STANDARD TABLE OF zdh_user_lock WITH EMPTY KEY.
+    lt_ur = VALUE #( ( uname = 'ALICE' role_id = c_r1 ) ).
+    lt_lock = VALUE #( ( uname = 'ALICE' locked_by = 'ADMIN' ) ).
+    go_cds->insert_test_data( lt_ur ).
+    go_cds->insert_test_data( lt_lock ).
+    SELECT COUNT(*) FROM zi_dh_userregapp WHERE uname = 'ALICE' INTO @DATA(lv_n).
+    cl_abap_unit_assert=>assert_equals( act = lv_n exp = 0 ).
   ENDMETHOD.
 ENDCLASS.
 

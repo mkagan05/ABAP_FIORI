@@ -2,6 +2,7 @@ projection;
 strict ( 2 );
 
 define behavior for ZC_DH_Registry alias Registry
+use etag
 {
   use create;
   use update;

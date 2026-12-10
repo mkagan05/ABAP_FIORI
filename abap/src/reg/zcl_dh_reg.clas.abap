@@ -241,6 +241,13 @@ CLASS zcl_dh_reg IMPLEMENTATION.
         AND ( doctype = @( doctype( is_reg-dir ) ) OR doctype = '*' )
         AND conflevel >= @is_reg-conf_level
       INTO @rv.
+    " C3: rolünde evrak izni satırı olan kişi G olmadan gizli (2+) evrakı görmez; eylem de yapamaz.
+    IF rv = abap_true AND is_reg-conf_level >= '2'.
+      SELECT SINGLE seeconf FROM zi_dh_userregapp WHERE uname = @sy-uname INTO @DATA(lv_conf).
+      IF sy-subrc = 0 AND lv_conf <> 1.
+        rv = abap_false.
+      ENDIF.
+    ENDIF.
   ENDMETHOD.
 
   METHOD check_action.

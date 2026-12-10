@@ -2,8 +2,9 @@ sap.ui.define([
 	"./QualityBase",
 	"sap/ui/model/json/JSONModel",
 	"sap/m/MessageToast",
-	"./QualityModel"
-], function (QualityBase, JSONModel, MessageToast, QualityModel) {
+	"./QualityModel",
+	"zdh/lib/ODataHttp"
+], function (QualityBase, JSONModel, MessageToast, QualityModel, ODataHttp) {
 	"use strict";
 
 	var KINDS = ["R", "U", "K"];
@@ -142,7 +143,9 @@ sap.ui.define([
 		_act: function (sAction, oBody) {
 			var that = this, oDoc = this._sel(), oState = this._oState;
 			oState.setProperty("/saving", true);
-			return this._http().post("QDoc(" + oDoc.QdocId + ")/" + this.NS + sAction, oBody || {}).then(function (oResult) {
+			// C10: okunan sürüm (ETag) gönderilir; başkası arada değiştirdiyse sunucu 412 verir.
+			var sETag = ODataHttp.etag(oDoc);
+			return this._http().post("QDoc(" + oDoc.QdocId + ")/" + this.NS + sAction, oBody || {}, sETag).then(function (oResult) {
 				oState.setProperty("/saving", false);
 				return that._refresh(oDoc.QdocId).then(function () {
 					return oResult;
