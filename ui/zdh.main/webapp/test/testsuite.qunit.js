@@ -27,6 +27,7 @@ sap.ui.define(function () {
 			"unit/RegistryModel": { title: "Evrak modeli" },
 			"unit/QmMock": { title: "Kalite servisi" },
 			"unit/AuthMock": { title: "Yetki servisi" },
+			"unit/AuthModel": { title: "Yetki ekran modeli" },
 			"unit/QualityModel": { title: "Kalite modeli" },
 			"integration/opaTests": { title: "DocHub kabuğu OPA", timeout: 400 }
 		}

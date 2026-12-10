@@ -1,0 +1,86 @@
+/* global QUnit */
+sap.ui.define(["zdh/main/screens/auth/AuthModel"], function (AuthModel) {
+	"use strict";
+
+	function T(sKey, aArgs) {
+		return sKey + (aArgs && aArgs.length ? "(" + aArgs.join("|") + ")" : "");
+	}
+	// Prototipten küçük kesit: EN (EN-MH, EN-SA), TX (TX-MH).
+	var ORGS = [
+		{ OrgId: "EN", ParentId: null, Kind: "S", Code: "EN", Text: "Enerji" },
+		{ OrgId: "TX", ParentId: null, Kind: "S", Code: "TX", Text: "Tekstil" },
+		{ OrgId: "EN-MH", ParentId: "EN", Kind: "U", Code: "EN-MH", Text: "Muhasebe" },
+		{ OrgId: "EN-SA", ParentId: "EN", Kind: "U", Code: "EN-SA", Text: "Satınalma" },
+		{ OrgId: "TX-MH", ParentId: "TX", Kind: "U", Code: "TX-MH", Text: "Muhasebe" }
+	];
+	var USERS = [
+		{ Uname: "ARAKHIMOVA", OrgId: "EN-MH" }, { Uname: "MAYDIN", OrgId: "EN-MH" },
+		{ Uname: "EPETROVA", OrgId: "EN-SA" }, { Uname: "ZKOC", OrgId: "EN" }, { Uname: "SALIYEV", OrgId: "TX-MH" },
+		{ Uname: "NOHOME", OrgId: null }
+	];
+	var M = AuthModel.orgMap(ORGS);
+
+	QUnit.module("AuthModel");
+
+	QUnit.test("orgTree sayıları", function (assert) {
+		var a = AuthModel.orgTree(ORGS, USERS);
+		assert.equal(a.length, 1, "tek kök: şirket");
+		assert.equal(a[0].kind, "C");
+		assert.equal(a[0].count, 5, "ana birimi olan herkes");
+		var oEn = a[0].children.filter(function (n) { return n.id === "EN"; })[0];
+		assert.equal(oEn.count, 4, "EN: 4 kişi");
+		assert.deepEqual(oEn.children.map(function (n) { return n.id + ":" + n.count; }), ["EN-MH:2", "EN-SA:1"]);
+		assert.deepEqual(AuthModel.usersOf(USERS, [], "EN", M).map(function (u) { return u.Uname; }),
+			["ARAKHIMOVA", "MAYDIN", "EPETROVA", "ZKOC"]);
+	});
+
+	QUnit.test("scopeText dört kapsam", function (assert) {
+		var oUser = USERS[0];
+		assert.equal(AuthModel.scopeText({ Scope: "O" }, oUser, M, T), "Enerji / Muhasebe");
+		assert.equal(AuthModel.scopeText({ Scope: "S" }, oUser, M, T), "Enerji");
+		assert.equal(AuthModel.scopeText({ Scope: "A" }, oUser, M, T), "authScopeAll");
+		assert.equal(AuthModel.scopeText({ Scope: "B", OrgId: "TX-MH" }, oUser, M, T), "Tekstil / Muhasebe");
+		assert.equal(AuthModel.scopeText({ Scope: "O" }, USERS[5], M, T), "authNoHome");
+	});
+
+	QUnit.test("cell kilitli ✕, izinsiz –", function (assert) {
+		var a = [
+			{ Doctype: "ZFI_INV", Action: "RD", Allowed: true, Locked: false, Sources: "r:O:0" },
+			{ Doctype: "ZFI_INV", Action: "DL", Allowed: false, Locked: false, Sources: "" },
+			{ Doctype: "ZFI_PAY", Action: "RD", Allowed: false, Locked: true, Sources: "r:O:0" }
+		];
+		assert.equal(AuthModel.cell(a, "ZFI_INV", "RD"), "✓");
+		assert.equal(AuthModel.cell(a, "ZFI_INV", "DL"), "–");
+		assert.equal(AuthModel.cell(a, "ZFI_PAY", "RD"), "✕");
+		assert.equal(AuthModel.cell(a, "ZHR_PER", "RD"), "–", "satır yoksa izinsiz");
+	});
+
+	QUnit.test("stepText ayrıntı kodları", function (assert) {
+		assert.equal(AuthModel.stepText({ No: 4, Result: "F", Detail: "NOHOME" }, T), "authStep_NOHOME");
+		assert.equal(AuthModel.stepText({ No: 6, Result: "P", Detail: "GRANT:V" }, T), "authStep_GRANT(authGrant_V)");
+		assert.equal(AuthModel.stepText({ No: 7, Result: "P", Detail: "FIELDS:IBAN=M,ZZ_SAL=H" }, T),
+			"authStep_FIELDS(IBAN: authRule_M, ZZ_SAL: authRule_H)");
+		assert.equal(AuthModel.stepText({ No: 2, Result: "N", Detail: "" }, T), "authStepNa");
+		assert.equal(AuthModel.stepText({ No: 3, Result: "P", Detail: "" }, T), "authStepOk");
+		assert.equal(AuthModel.stepTitle(5, T), "authStepTitle5");
+	});
+
+	QUnit.test("appFlags/appRows gidiş-dönüş", function (assert) {
+		var aRows = [
+			{ RoleId: "R", Area: "SHARE", Code: "INT", Value: 1 }, { RoleId: "R", Area: "SHARE", Code: "MAXDAYS", Value: 7 },
+			{ RoleId: "R", Area: "APP", Code: "ORG", Value: 1 }
+		];
+		var m = AuthModel.appFlags(aRows, "SHARE");
+		assert.deepEqual(m, { INT: 1, MAXDAYS: 7 });
+		m.EXT = true;
+		m.INT = false;
+		assert.deepEqual(AuthModel.appRows(m, "SHARE", "R"), [
+			{ RoleId: "R", Area: "SHARE", Code: "MAXDAYS", Value: 7 }, { RoleId: "R", Area: "SHARE", Code: "EXT", Value: 1 }
+		]);
+	});
+
+	QUnit.test("ACTIONS dokuz eylem, prototip harfiyle", function (assert) {
+		assert.equal(AuthModel.ACTIONS.length, 9);
+		assert.deepEqual(AuthModel.ACTIONS[4], ["X", "DL"]);
+	});
+});
