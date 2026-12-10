@@ -7,5 +7,6 @@ define view entity ZC_DH_RoleTx
   key RoleId,
   key Lang,
       Text,
+      Descr,
       _Role : redirected to parent ZC_DH_Role
 }

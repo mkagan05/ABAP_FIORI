@@ -1,0 +1,60 @@
+managed implementation in class zbp_r_dh_user unique;
+strict ( 2 );
+with draft;
+
+define behavior for ZR_DH_User alias User
+persistent table zdh_user
+with additional save
+draft table zdh_user_d
+lock master total etag LastChanged
+authorization master ( global )
+etag master LocalLastChanged
+{
+  create;
+  update;
+  delete;
+
+  field ( readonly ) LocalLastChanged, LastChanged;
+  field ( mandatory : create, readonly : update ) Uname;
+  association _UserLock { create; with draft; }
+  action lock parameter ZA_DH_LockReason result [1] $self;
+  action unlock result [1] $self;
+  static action syncFromSap result [1] ZA_DH_Count;
+
+  draft action Edit;
+  draft action Activate optimized;
+  draft action Discard;
+  draft action Resume;
+  draft determine action Prepare;
+
+  mapping for zdh_user
+    {
+      Uname            = uname;
+      OrgId            = org_id;
+      Title            = title;
+      LocalLastChanged = local_last_changed;
+      LastChanged      = last_changed;
+    }
+}
+
+define behavior for ZR_DH_UserLock alias UserLock
+persistent table zdh_user_lock
+with additional save
+draft table zdh_user_lock_d
+lock dependent by _User
+authorization dependent by _User
+etag dependent by _User
+{
+  delete;
+
+  field ( readonly ) Uname;
+  association _User { with draft; }
+
+  mapping for zdh_user_lock
+    {
+      Uname            = uname;
+      LockedBy         = locked_by;
+      LockedAt         = locked_at;
+      Reason           = reason;
+    }
+}

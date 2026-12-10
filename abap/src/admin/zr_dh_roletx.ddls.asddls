@@ -7,5 +7,6 @@ define view entity ZR_DH_RoleTx
   key role_id            as RoleId,
   key lang               as Lang,
       text               as Text,
+      descr              as Descr,
       _Role
 }

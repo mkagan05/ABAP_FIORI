@@ -10,5 +10,7 @@ define root view entity ZC_DH_Role
       LocalLastChanged,
       LastChanged,
       _RolePerm : redirected to composition child ZC_DH_RolePerm,
-      _RoleTx : redirected to composition child ZC_DH_RoleTx
+      _RoleTx : redirected to composition child ZC_DH_RoleTx,
+      _RoleApp : redirected to composition child ZC_DH_RoleApp,
+      _FieldRule : redirected to composition child ZC_DH_FieldRule
 }

@@ -6,6 +6,8 @@ CLASS lhc_org DEFINITION INHERITING FROM cl_abap_behavior_handler.
       IMPORTING REQUEST requested_authorizations FOR Org RESULT result.
     METHODS validate_parent FOR VALIDATE ON SAVE
       IMPORTING keys FOR Org~validateParent.
+    METHODS sync_from_om FOR MODIFY
+      IMPORTING keys FOR ACTION Org~syncFromOm RESULT result.
 ENDCLASS.
 
 CLASS lhc_org IMPLEMENTATION.
@@ -26,7 +28,29 @@ CLASS lhc_org IMPLEMENTATION.
     result-%create = lv_auth.
     result-%update = lv_auth.
     result-%delete = lv_auth.
+    result-%action-syncFromOm = lv_auth.
     result-%action-Edit = lv_auth.
+  ENDMETHOD.
+
+  METHOD sync_from_om.
+    " SAP OM eşitlemesi isteğe bağlı kurulur (ZCL_DH_ORG_SYNC, kurulum §16); yoksa 155.
+    DATA lv_count TYPE i.
+    LOOP AT keys INTO DATA(ls_key).
+      cl_abap_typedescr=>describe_by_name( EXPORTING p_name = 'ZCL_DH_ORG_SYNC' EXCEPTIONS type_not_found = 1 OTHERS = 2 ).
+      IF sy-subrc <> 0.
+        APPEND VALUE #( %cid = ls_key-%cid ) TO failed-org.
+        APPEND VALUE #( %cid = ls_key-%cid %msg = zcx_dh=>create( iv_msgno = '155' ) ) TO reported-org.
+        CONTINUE.
+      ENDIF.
+      TRY.
+          CALL METHOD ('ZCL_DH_ORG_SYNC')=>('RUN') RECEIVING rv = lv_count.
+        CATCH cx_sy_dyn_call_error.
+          APPEND VALUE #( %cid = ls_key-%cid ) TO failed-org.
+          APPEND VALUE #( %cid = ls_key-%cid %msg = zcx_dh=>create( iv_msgno = '155' ) ) TO reported-org.
+          CONTINUE.
+      ENDTRY.
+      APPEND VALUE #( %cid = ls_key-%cid %param-Count = lv_count ) TO result.
+    ENDLOOP.
   ENDMETHOD.
 
   METHOD validate_parent.
@@ -93,7 +117,7 @@ CLASS lsc_org IMPLEMENTATION.
   METHOD save_org.
     DATA lv_fields TYPE string.
     LOOP AT create-org INTO DATA(ls_new).
-      INSERT zdh_org FROM @( VALUE zdh_org( org_id = ls_new-OrgId parent_id = ls_new-ParentId code = ls_new-Code kind = ls_new-Kind manager = ls_new-Manager local_last_changed = ls_new-LocalLastChanged last_changed = ls_new-LastChanged ) ).
+      INSERT zdh_org FROM @( VALUE zdh_org( org_id = ls_new-OrgId parent_id = ls_new-ParentId code = ls_new-Code kind = ls_new-Kind manager = ls_new-Manager cost_center = ls_new-CostCenter comp_code = ls_new-CompCode local_last_changed = ls_new-LocalLastChanged last_changed = ls_new-LastChanged ) ).
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_new-OrgId
                          iv_action   = 'CREATE' iv_detail = |Org { ls_new-OrgId }| ).
     ENDLOOP.
@@ -110,6 +134,12 @@ CLASS lsc_org IMPLEMENTATION.
       ENDIF.
       IF ls_upd-%control-Manager = if_abap_behv=>mk-on.
         ls_row-manager = ls_upd-Manager.
+      ENDIF.
+      IF ls_upd-%control-CostCenter = if_abap_behv=>mk-on.
+        ls_row-cost_center = ls_upd-CostCenter.
+      ENDIF.
+      IF ls_upd-%control-CompCode = if_abap_behv=>mk-on.
+        ls_row-comp_code = ls_upd-CompCode.
       ENDIF.
       IF ls_upd-%control-LocalLastChanged = if_abap_behv=>mk-on.
         ls_row-local_last_changed = ls_upd-LocalLastChanged.
@@ -130,6 +160,12 @@ CLASS lsc_org IMPLEMENTATION.
       ENDIF.
       IF ls_upd-%control-Manager = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` Manager`.
+      ENDIF.
+      IF ls_upd-%control-CostCenter = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` CostCenter`.
+      ENDIF.
+      IF ls_upd-%control-CompCode = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` CompCode`.
       ENDIF.
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_upd-OrgId
                          iv_action   = 'UPDATE' iv_detail = |Org { ls_upd-OrgId }:{ lv_fields }| ).

@@ -14,4 +14,7 @@ annotate entity ZC_DH_RoleTx with
   @UI: { lineItem: [{ position: 20 }], identification: [{ position: 20 }] }
   Text;
 
+  @UI: { lineItem: [{ position: 30 }], identification: [{ position: 30 }] }
+  Descr;
+
 }

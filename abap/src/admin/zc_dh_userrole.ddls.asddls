@@ -10,6 +10,9 @@ define root view entity ZC_DH_UserRole
   key OrgId,
       InclSub,
       ConfLevel,
+      Scope,
+      ValidFrom,
+      ValidTo,
       LocalLastChanged,
       LastChanged
 }

@@ -12,6 +12,7 @@ define behavior for ZC_DH_Org alias Org
   use action Discard;
   use action Resume;
   use action Prepare;
+  use action syncFromOm;
   use association _OrgTx { create; with draft; }
 }
 

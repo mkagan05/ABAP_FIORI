@@ -17,6 +17,7 @@ etag master LocalLastChanged
   field ( readonly ) LocalLastChanged, LastChanged;
   association _OrgTx { create; with draft; }
   validation validateParent on save { create; update; field ParentId; }
+  static action syncFromOm result [1] ZA_DH_Count;
 
   draft action Edit;
   draft action Activate optimized;
@@ -31,6 +32,8 @@ etag master LocalLastChanged
       Code             = code;
       Kind             = kind;
       Manager          = manager;
+      CostCenter       = cost_center;
+      CompCode         = comp_code;
       LocalLastChanged = local_last_changed;
       LastChanged      = last_changed;
     }

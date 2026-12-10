@@ -22,6 +22,12 @@ annotate entity ZC_DH_Org with
   @UI: { lineItem: [{ position: 40 }], identification: [{ position: 40 }] }
   Manager;
 
+  @UI: { lineItem: [{ position: 50 }], identification: [{ position: 50 }] }
+  CostCenter;
+
+  @UI: { lineItem: [{ position: 60 }], identification: [{ position: 60 }] }
+  CompCode;
+
   @UI.hidden: true
   LocalLastChanged;
 

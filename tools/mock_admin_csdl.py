@@ -17,9 +17,12 @@ OUT = ROOT / "ui" / "zdh.admin" / "webapp" / "localService" / "metadata.xml"
 NS = "com.sap.gateway.srvd.zui_dh_main.v0001"
 
 GUID = {"OrgId", "ParentId", "RoleId", "TplId", "FolderId", "DefaultFolder", "DocId", "LogId"}
-BOOL = {"Active", "Kvkk", "Required", "Searchable", "Facet", "InclSub", "Inherit"}
-INT = {"Flen", "Seq", "RetentionMonths", "ConfLevel", "ConfDefault", "VerNo"}
-TS = {"Ts", "LocalLastChanged", "LastChanged"}
+BOOL = {"Active", "Kvkk", "Required", "Searchable", "Facet", "InclSub", "Inherit", "Locked", "Allowed"}
+INT = {"Flen", "Seq", "RetentionMonths", "ConfLevel", "ConfDefault", "VerNo", "Value", "No", "Count"}
+TS = {"Ts", "LocalLastChanged", "LastChanged", "LockedAt"}
+DATE = {"ValidFrom", "ValidTo", "LastLogon"}
+# Eylem parametreleri ve sonuçları (abstract entity → alanlar)
+ABSTRACT = {"ZA_DH_LockReason": ["Reason"], "ZA_DH_Count": ["Count"]}
 
 # Yalnız okunur günlükler (t16_admin.py'deki döngüyle aynı alanlar)
 LOGS = [
@@ -37,7 +40,12 @@ def edm(name):
         return 'Type="Edm.Int32"'
     if name in TS:
         return 'Type="Edm.DateTimeOffset" Precision="7"'
+    if name in DATE:
+        return 'Type="Edm.Date"'
     return 'Type="Edm.String" MaxLength="255"'
+
+
+CUSTOM = []   # özel varlıklar (t24 CUSTOM)
 
 
 def load_spec():
@@ -49,6 +57,8 @@ def load_spec():
         spec.loader.exec_module(mod)
         if hasattr(mod, "EXPOSE") and hasattr(mod, "BOS"):
             admin = mod   # yönetim BO'larını tanımlayan spec (t16)
+        if hasattr(mod, "CUSTOM"):
+            CUSTOM.extend(mod.CUSTOM)
     return admin
 
 
@@ -59,6 +69,28 @@ DRAFT_PROPS = ('<Property Name="HasActiveEntity" Type="Edm.Boolean" Nullable="fa
 def draft_navs(tname):
     return (f'<NavigationProperty Name="DraftAdministrativeData" Type="{NS}.DraftAdministrativeDataType" ContainsTarget="true"/>'
             f'<NavigationProperty Name="SiblingEntity" Type="{NS}.{tname}"/>')
+
+
+def bo_actions(ent, tname):
+    """extra_bdef'teki eylemler: action / static action / factory action (sahte servis için)."""
+    out = []
+    for line in ent.extra_bdef.splitlines():
+        m = re.match(r"\s*(static |factory )?action (\w+)(?: parameter (\w+))?(?: result \[1\] (\$self|\w+))?", line)
+        if not m:
+            continue
+        kind, name, param, res = m.groups()
+        bind = f"Collection({NS}.{tname})" if kind == "static " else f"{NS}.{tname}"
+        params = "".join(f'<Parameter Name="{n}" {edm(n)}/>' for n in ABSTRACT.get(param, []))
+        if kind == "factory " or res == "$self":
+            ret = f'<ReturnType Type="{NS}.{tname}" Nullable="false"/>'
+        elif res:
+            ret = f'<ReturnType Type="{NS}.{res}Type"/>'
+        else:
+            ret = ""
+        path = ' EntitySetPath="_it"' if ret and res in ("$self", None) and kind != "static " else ""
+        out.append(f'<Action Name="{name}" IsBound="true"{path}><Parameter Name="_it" Type="{bind}" Nullable="false"/>'
+                   f'{params}{ret}</Action>')
+    return out
 
 
 def draft_actions(tname, root):
@@ -89,6 +121,9 @@ def main():
     sets = {v: n for v, n in mod.EXPOSE}
     bos = [b for b in mod.BOS if b.folder == "admin"]
     types, container, annos = [DRAFT_ADMIN_TYPE], [], []
+    for aname, afields in ABSTRACT.items():
+        types.append(f'<ComplexType Name="{aname}Type">'
+                     + "".join(f'<Property Name="{n}" {edm(n)}/>' for n in afields) + '</ComplexType>')
 
     def set_of(ent):
         return sets[ent.name("C")]
@@ -104,8 +139,10 @@ def main():
             tname = sname + "Type"
             names = [n for _, n in ent.fields]
             keys = [ent.cds(k) for k in ent.keys]
+            extra = [x.split(" as ")[-1].strip() for x in ent.proj_extra_fields]
             props = "".join(
-                f'<Property Name="{n}" {edm(n)}{" Nullable=\"false\"" if n in keys else ""}/>' for n in names)
+                f'<Property Name="{n}" {edm(n)}{" Nullable=\"false\"" if n in keys else ""}/>' for n in names + extra)
+            types.extend(bo_actions(ent, tname))
             navs, bindings = "", ""
             if bo.draft:
                 props += ('<Property Name="IsActiveEntity" Type="Edm.Boolean" Nullable="false" DefaultValue="true"/>'
@@ -182,6 +219,15 @@ def main():
                         f'<Record Type="Common.ValueListParameterInOut"><PropertyValue Property="LocalDataProperty" PropertyPath="{n}"/>'
                         f'<PropertyValue Property="ValueListProperty" String="{vh_element}"/></Record>'
                         f'</Collection></PropertyValue></Record></Annotation></Annotations>')
+
+    for cname, _label, _comment, cfields in CUSTOM:
+        name = sets[cname]
+        tname = name + "Type"
+        ckeys = [f for f, _t, k in cfields if k]
+        props = "".join(f'<Property Name="{f}" {edm(f)}{" Nullable=\"false\"" if k else ""}/>' for f, _t, k in cfields)
+        types.append(f'<EntityType Name="{tname}"><Key>' + "".join(f'<PropertyRef Name="{k}"/>' for k in ckeys)
+                     + f"</Key>{props}</EntityType>")
+        container.append(f'<EntitySet Name="{name}" EntityType="{NS}.{tname}"/>')
 
     for name, fields in LOGS:
         tname = name + "Type"

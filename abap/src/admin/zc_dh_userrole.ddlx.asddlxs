@@ -22,6 +22,15 @@ annotate entity ZC_DH_UserRole with
   @UI: { lineItem: [{ position: 50 }], identification: [{ position: 50 }] }
   ConfLevel;
 
+  @UI: { lineItem: [{ position: 60 }], identification: [{ position: 60 }] }
+  Scope;
+
+  @UI: { lineItem: [{ position: 70 }], identification: [{ position: 70 }] }
+  ValidFrom;
+
+  @UI: { lineItem: [{ position: 80 }], identification: [{ position: 80 }] }
+  ValidTo;
+
   @UI.hidden: true
   LocalLastChanged;
 

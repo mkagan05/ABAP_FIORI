@@ -188,15 +188,41 @@ ORG = Bo(
     ENDTRY.""",
     root=Ent("Org", "Org", "zdh_org",
              [("org_id", "OrgId"), ("parent_id", "ParentId"), ("code", "Code"), ("kind", "Kind"),
-              ("manager", "Manager")],
+              ("manager", "Manager"), ("cost_center", "CostCenter"), ("comp_code", "CompCode")],
              ["org_id"], "Organization unit", uuid_key="org_id", title="Code",
              value_helps={"ParentId": ("ZC_DH_Org", "OrgId")},
-             extra_bdef="  validation validateParent on save { create; update; field ParentId; }"),
+             extra_bdef="  validation validateParent on save { create; update; field ParentId; }\n"
+                        "  static action syncFromOm result [1] ZA_DH_Count;"),
     children=[Ent("OrgTx", "OrgTx", "zdh_orgt",
                   [("org_id", "OrgId"), ("lang", "Lang"), ("text", "Text")], ["org_id", "lang"], "Org unit text")],
+    auth_actions=["syncFromOm"],
+    proj_extra="  use action syncFromOm;",
     handler_defs="""    METHODS validate_parent FOR VALIDATE ON SAVE
-      IMPORTING keys FOR Org~validateParent.""",
+      IMPORTING keys FOR Org~validateParent.
+    METHODS sync_from_om FOR MODIFY
+      IMPORTING keys FOR ACTION Org~syncFromOm RESULT result.""",
     handler_impls="""
+  METHOD sync_from_om.
+    " SAP OM eşitlemesi isteğe bağlı kurulur (ZCL_DH_ORG_SYNC, kurulum §16); yoksa 155.
+    DATA lv_count TYPE i.
+    LOOP AT keys INTO DATA(ls_key).
+      cl_abap_typedescr=>describe_by_name( EXPORTING p_name = 'ZCL_DH_ORG_SYNC' EXCEPTIONS type_not_found = 1 OTHERS = 2 ).
+      IF sy-subrc <> 0.
+        APPEND VALUE #( %cid = ls_key-%cid ) TO failed-org.
+        APPEND VALUE #( %cid = ls_key-%cid %msg = zcx_dh=>create( iv_msgno = '155' ) ) TO reported-org.
+        CONTINUE.
+      ENDIF.
+      TRY.
+          CALL METHOD ('ZCL_DH_ORG_SYNC')=>('RUN') RECEIVING rv = lv_count.
+        CATCH cx_sy_dyn_call_error.
+          APPEND VALUE #( %cid = ls_key-%cid ) TO failed-org.
+          APPEND VALUE #( %cid = ls_key-%cid %msg = zcx_dh=>create( iv_msgno = '155' ) ) TO reported-org.
+          CONTINUE.
+      ENDTRY.
+      APPEND VALUE #( %cid = ls_key-%cid %param-Count = lv_count ) TO result.
+    ENDLOOP.
+  ENDMETHOD.
+
   METHOD validate_parent.
     DATA lt_seen TYPE HASHED TABLE OF zdh_uuid WITH UNIQUE KEY table_line.
     DATA lv_cursor TYPE zdh_uuid.
@@ -233,25 +259,179 @@ ORG = Bo(
 ROLE = Bo(
     folder=A, draft=True, pool="ZBP_R_DH_ROLE",
     root=Ent("Role", "Role", "zdh_role", [("role_id", "RoleId"), ("code", "Code")], ["role_id"], "Role",
-             uuid_key="role_id"),
+             uuid_key="role_id", extra_bdef="  factory action copy [1];"),
     children=[
         Ent("RolePerm", "RolePerm", "zdh_role_perm",
             [("role_id", "RoleId"), ("doctype", "Doctype"), ("action", "Action")],
             ["role_id", "doctype", "action"], "Role permission", ops="delete;",
             value_helps={"Doctype": ("ZC_DH_DocType", "Doctype")}),
         Ent("RoleTx", "RoleTx", "zdh_rolet",
-            [("role_id", "RoleId"), ("lang", "Lang"), ("text", "Text")], ["role_id", "lang"], "Role text"),
-    ])
+            [("role_id", "RoleId"), ("lang", "Lang"), ("text", "Text"), ("descr", "Descr")], ["role_id", "lang"],
+            "Role text"),
+        # Uygulama, paylaşım, evrak ve kabinet izinleri (plan M7a Ruling 2, 5).
+        Ent("RoleApp", "RoleApp", "zdh_role_app",
+            [("role_id", "RoleId"), ("area", "Area"), ("code", "Code"), ("value", "Value")],
+            ["role_id", "area", "code"], "Role application permission"),
+        # Alan kısıtları (Ruling 6): H gizle, M maskele, R salt okunur.
+        Ent("FieldRule", "FieldRule", "zdh_fld_rule",
+            [("role_id", "RoleId"), ("doctype", "Doctype"), ("fieldname", "Fieldname"), ("rule", "Rule")],
+            ["role_id", "doctype", "fieldname"], "Field restriction",
+            value_helps={"Doctype": ("ZC_DH_DocType", "Doctype")}),
+    ],
+    auth_actions=["copy"],
+    proj_extra="  use action copy;",
+    handler_defs="""    METHODS copy FOR MODIFY
+      IMPORTING keys FOR ACTION Role~copy.""",
+    handler_impls="""
+  METHOD copy.
+    " Rolün kopyası: kod <kod>_COPY, izinler, metinler, uygulama izinleri ve alan kuralları birlikte.
+    LOOP AT keys INTO DATA(ls_key).
+      READ ENTITIES OF zr_dh_role IN LOCAL MODE
+        ENTITY Role ALL FIELDS WITH VALUE #( ( %tky = ls_key-%tky ) ) RESULT DATA(lt_role)
+        ENTITY Role BY \\_RolePerm ALL FIELDS WITH VALUE #( ( %tky = ls_key-%tky ) ) RESULT DATA(lt_perm)
+        ENTITY Role BY \\_RoleTx ALL FIELDS WITH VALUE #( ( %tky = ls_key-%tky ) ) RESULT DATA(lt_tx)
+        ENTITY Role BY \\_RoleApp ALL FIELDS WITH VALUE #( ( %tky = ls_key-%tky ) ) RESULT DATA(lt_app)
+        ENTITY Role BY \\_FieldRule ALL FIELDS WITH VALUE #( ( %tky = ls_key-%tky ) ) RESULT DATA(lt_rule).
+      IF lt_role IS INITIAL.
+        APPEND VALUE #( %tky = ls_key-%tky ) TO failed-role.
+        CONTINUE.
+      ENDIF.
+      DATA(lv_draft) = ls_key-%param-%is_draft.
+      DATA(lv_code) = |{ substring( val = condense( CONV string( lt_role[ 1 ]-Code ) ) len = nmin( val1 = 15
+                         val2 = strlen( condense( CONV string( lt_role[ 1 ]-Code ) ) ) ) ) }_COPY|.
+      MODIFY ENTITIES OF zr_dh_role IN LOCAL MODE
+        ENTITY Role CREATE FIELDS ( Code ) WITH VALUE #( ( %cid = ls_key-%cid %is_draft = lv_draft Code = lv_code ) )
+        ENTITY Role CREATE BY \\_RolePerm FIELDS ( Doctype Action ) WITH VALUE #( ( %cid_ref = ls_key-%cid %is_draft = lv_draft
+            %target = VALUE #( FOR p IN lt_perm INDEX INTO i
+                               ( %cid = |P{ i }| %is_draft = lv_draft Doctype = p-Doctype Action = p-Action ) ) ) )
+        ENTITY Role CREATE BY \\_RoleTx FIELDS ( Lang Text Descr ) WITH VALUE #( ( %cid_ref = ls_key-%cid %is_draft = lv_draft
+            %target = VALUE #( FOR t IN lt_tx INDEX INTO j
+                               ( %cid = |T{ j }| %is_draft = lv_draft Lang = t-Lang Text = t-Text Descr = t-Descr ) ) ) )
+        ENTITY Role CREATE BY \\_RoleApp FIELDS ( Area Code Value ) WITH VALUE #( ( %cid_ref = ls_key-%cid %is_draft = lv_draft
+            %target = VALUE #( FOR a IN lt_app INDEX INTO k
+                               ( %cid = |A{ k }| %is_draft = lv_draft Area = a-Area Code = a-Code Value = a-Value ) ) ) )
+        ENTITY Role CREATE BY \\_FieldRule FIELDS ( Doctype Fieldname Rule ) WITH VALUE #( ( %cid_ref = ls_key-%cid
+            %is_draft = lv_draft
+            %target = VALUE #( FOR r IN lt_rule INDEX INTO m
+                               ( %cid = |F{ m }| %is_draft = lv_draft Doctype = r-Doctype Fieldname = r-Fieldname
+                                 Rule = r-Rule ) ) ) )
+        MAPPED DATA(ls_mapped)
+        FAILED DATA(ls_failed)
+        REPORTED DATA(ls_reported).
+      APPEND LINES OF ls_mapped-role TO mapped-role.
+      APPEND LINES OF ls_failed-role TO failed-role.
+      APPEND LINES OF ls_reported-role TO reported-role.
+    ENDLOOP.
+  ENDMETHOD.
+""")
 
 # ---------------------------------------------------------------- User role assignment
 USERROLE = Bo(
     folder=A, draft=True, pool="ZBP_R_DH_USERROLE", dcl="( ) = aspect pfcg_auth( ZDH_APP, ACTVT = '02' )",
     root=Ent("UserRole", "UserRole", "zdh_user_role",
              [("uname", "Uname"), ("role_id", "RoleId"), ("org_id", "OrgId"), ("incl_sub", "InclSub"),
-              ("conf_level", "ConfLevel")],
+              ("conf_level", "ConfLevel"), ("scope", "Scope"), ("valid_from", "ValidFrom"), ("valid_to", "ValidTo")],
              ["uname", "role_id", "org_id"], "User role assignment", title="Uname",
-             value_helps={"RoleId": ("ZC_DH_Role", "RoleId"), "OrgId": ("ZC_DH_Org", "OrgId")}),
-    children=[])
+             value_helps={"RoleId": ("ZC_DH_Role", "RoleId"), "OrgId": ("ZC_DH_Org", "OrgId")},
+             extra_bdef="  validation validateScope on save { create; update; field Scope; }"),
+    children=[],
+    handler_defs="""    METHODS validate_scope FOR VALIDATE ON SAVE
+      IMPORTING keys FOR UserRole~validateScope.""",
+    handler_impls="""
+  METHOD validate_scope.
+    " Belirli birimler (B ya da boş) kapsamında birim zorunlu (154); O, S, A birimi kişinin ana biriminden alır.
+    READ ENTITIES OF zr_dh_userrole IN LOCAL MODE
+      ENTITY UserRole FIELDS ( Scope OrgId ) WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_rows).
+    LOOP AT lt_rows INTO DATA(ls_row) WHERE OrgId IS INITIAL AND ( Scope IS INITIAL OR Scope = 'B' ).
+      APPEND VALUE #( %tky = ls_row-%tky ) TO failed-userrole.
+      APPEND VALUE #( %tky           = ls_row-%tky
+                      %msg           = zcx_dh=>create( iv_msgno = '154' )
+                      %element-OrgId = if_abap_behv=>mk-on ) TO reported-userrole.
+    ENDLOOP.
+  ENDMETHOD.
+""")
+
+# ---------------------------------------------------------------- DocHub user (kişi kaydı, kilit)
+USER = Bo(
+    folder=A, draft=True, pool="ZBP_R_DH_USER", dcl="( ) = aspect pfcg_auth( ZDH_APP, ACTVT = '02' )", child_dcl=True,
+    root=Ent("User", "User", "zdh_user", [("uname", "Uname"), ("org_id", "OrgId"), ("title", "Title")],
+             ["uname"], "DocHub user", title="Uname",
+             value_helps={"OrgId": ("ZC_DH_Org", "OrgId")},
+             assocs=[("association [0..1] to ZI_DH_UserInfo as _Info on _Info.Uname = $projection.Uname", "_Info")],
+             proj_extra_fields=["_Info.Name as Name", "_Info.LastLogon as LastLogon", "_Info.Lang as Lang",
+                                "_Info.Locked as Locked", "_Info.LockReason as LockReason"],
+             extra_bdef="  action lock parameter ZA_DH_LockReason result [1] $self;\n"
+                        "  action unlock result [1] $self;\n"
+                        "  static action syncFromSap result [1] ZA_DH_Count;"),
+    # Kilit (Ruling 2): kişi başına en çok bir satır; lock/unlock eylemleri yazar.
+    children=[Ent("UserLock", "UserLock", "zdh_user_lock",
+                  [("uname", "Uname"), ("locked_by", "LockedBy"), ("locked_at", "LockedAt"), ("reason", "Reason")],
+                  ["uname"], "User lock", ops="delete;")],
+    auth_actions=["lock", "unlock", "syncFromSap"],
+    proj_extra="  use action lock;\n  use action unlock;\n  use action syncFromSap;",
+    handler_defs="""    METHODS lock FOR MODIFY
+      IMPORTING keys FOR ACTION User~lock RESULT result.
+    METHODS unlock FOR MODIFY
+      IMPORTING keys FOR ACTION User~unlock RESULT result.
+    METHODS sync_from_sap FOR MODIFY
+      IMPORTING keys FOR ACTION User~syncFromSap RESULT result.""",
+    handler_impls="""
+  METHOD lock.
+    DATA lv_now TYPE timestampl.
+    GET TIME STAMP FIELD lv_now.
+    READ ENTITIES OF zr_dh_user IN LOCAL MODE
+      ENTITY User BY \\_UserLock ALL FIELDS WITH CORRESPONDING #( keys ) RESULT DATA(lt_locks).
+    LOOP AT keys INTO DATA(ls_key).
+      " Zaten kilitliyse yalnız gerekçe güncellenir.
+      IF line_exists( lt_locks[ Uname = ls_key-Uname ] ).
+        MODIFY ENTITIES OF zr_dh_user IN LOCAL MODE
+          ENTITY UserLock UPDATE FIELDS ( Reason LockedBy LockedAt )
+          WITH VALUE #( ( %tky = lt_locks[ Uname = ls_key-Uname ]-%tky
+                          Reason = ls_key-%param-Reason LockedBy = sy-uname LockedAt = lv_now ) ).
+      ELSE.
+        MODIFY ENTITIES OF zr_dh_user IN LOCAL MODE
+          ENTITY User CREATE BY \\_UserLock FIELDS ( Reason LockedBy LockedAt )
+          WITH VALUE #( ( %tky = ls_key-%tky
+                          %target = VALUE #( ( %cid = |L{ sy-tabix }| %is_draft = ls_key-%is_draft
+                                               Reason = ls_key-%param-Reason LockedBy = sy-uname LockedAt = lv_now ) ) ) ).
+      ENDIF.
+    ENDLOOP.
+    READ ENTITIES OF zr_dh_user IN LOCAL MODE
+      ENTITY User ALL FIELDS WITH CORRESPONDING #( keys ) RESULT DATA(lt_users).
+    result = VALUE #( FOR u IN lt_users ( %tky = u-%tky %param = u ) ).
+  ENDMETHOD.
+
+  METHOD unlock.
+    READ ENTITIES OF zr_dh_user IN LOCAL MODE
+      ENTITY User BY \\_UserLock FIELDS ( Uname ) WITH CORRESPONDING #( keys ) RESULT DATA(lt_locks).
+    IF lt_locks IS NOT INITIAL.
+      MODIFY ENTITIES OF zr_dh_user IN LOCAL MODE
+        ENTITY UserLock DELETE FROM VALUE #( FOR l IN lt_locks ( %tky = l-%tky ) ).
+    ENDIF.
+    READ ENTITIES OF zr_dh_user IN LOCAL MODE
+      ENTITY User ALL FIELDS WITH CORRESPONDING #( keys ) RESULT DATA(lt_users).
+    result = VALUE #( FOR u IN lt_users ( %tky = u-%tky %param = u ) ).
+  ENDMETHOD.
+
+  METHOD sync_from_sap.
+    " Etkin diyalog kullanıcılarından (USR02 USTYP A, UFLAG 0) kişi kaydı olmayanlar eklenir.
+    SELECT l~bname FROM usr02 AS l
+      WHERE l~ustyp = 'A' AND l~uflag = 0
+        AND NOT EXISTS ( SELECT uname FROM zdh_user WHERE uname = l~bname )
+      ORDER BY l~bname
+      INTO TABLE @DATA(lt_new).
+    IF lt_new IS NOT INITIAL.
+      MODIFY ENTITIES OF zr_dh_user IN LOCAL MODE
+        ENTITY User CREATE FIELDS ( Uname )
+        WITH VALUE #( FOR n IN lt_new INDEX INTO i ( %cid = |U{ i }| %is_draft = if_abap_behv=>mk-off Uname = n-bname ) )
+        FAILED DATA(ls_failed).
+    ENDIF.
+    LOOP AT keys INTO DATA(ls_key).
+      APPEND VALUE #( %cid = ls_key-%cid %param-Count = lines( lt_new ) - lines( ls_failed-user ) ) TO result.
+    ENDLOOP.
+  ENDMETHOD.
+""")
 
 # ---------------------------------------------------------------- Value list
 VLIST = Bo(
@@ -321,12 +501,43 @@ USERPREF = Bo(
   ENDMETHOD.
 """)
 
-BOS = [FOLDER, DOCTYPE, CABINET, ORG, ROLE, USERROLE, VLIST, REPO, CONFIG, USERPREF]
+BOS = [FOLDER, DOCTYPE, CABINET, ORG, ROLE, USERROLE, USER, VLIST, REPO, CONFIG, USERPREF]
 TESTED = {"ZBP_R_DH_FOLDER", "ZBP_R_DH_DOCTYPE", "ZBP_R_DH_ORG", "ZBP_R_DH_REPO", "ZBP_R_DH_USERPREF"}
 
 OBJECTS = []
 for bo in BOS:
     OBJECTS += build(bo, tests=bo.pool in TESTED)
+
+# Yetki yönetimi: sayım sonucu, kilit gerekçesi ve kişi bilgisi (plan M7a Ruling 7)
+OBJECTS += [
+    (A, ddls_xml("ZA_DH_Count", "DocHub action count", "A")),
+    (A, raw("za_dh_count.ddls.asddls",
+            "@EndUserText.label: 'DocHub action count'\n// Eşitleme eylemlerinin sonucu: eklenen kayıt sayısı.\n"
+            "define abstract entity ZA_DH_Count\n{\n  Count : abap.int4;\n}\n")),
+    (A, ddls_xml("ZA_DH_LockReason", "DocHub lock reason", "A")),
+    (A, raw("za_dh_lockreason.ddls.asddls",
+            "@EndUserText.label: 'DocHub lock reason'\ndefine abstract entity ZA_DH_LockReason\n{\n"
+            "  Reason : abap.char(255);\n}\n")),
+    (A, ddls_xml("ZI_DH_UserInfo", "DocHub user info")),
+    (A, raw("zi_dh_userinfo.ddls.asddls", """@AccessControl.authorizationCheck: #NOT_REQUIRED
+@EndUserText.label: 'DocHub user info'
+// Kişi ekranı için salt okunur bilgiler: SAP tam adı, son giriş, arayüz dili, DocHub kilidi.
+define view entity ZI_DH_UserInfo
+  as select from    zdh_user      as Usr
+    left outer join user_addr     as Addr on Addr.bname = Usr.uname
+    left outer join usr02         as Logon on Logon.bname = Usr.uname
+    left outer join zdh_user_pref as Pref on Pref.uname = Usr.uname
+    left outer join zdh_user_lock as Lck on Lck.uname = Usr.uname
+{
+  key Usr.uname       as Uname,
+      Addr.name_textc as Name,
+      Logon.trdat     as LastLogon,
+      Pref.lang       as Lang,
+      cast( case when Lck.uname is null then ' ' else 'X' end as abap_boolean preserving type ) as Locked,
+      Lck.reason      as LockReason
+}
+""")),
+]
 
 # Klasör taşıma parametresi
 OBJECTS += [
@@ -422,7 +633,9 @@ EXPOSE = [
     ("ZC_DH_CabinetTpl", "CabinetTpl"), ("ZC_DH_CabinetLevel", "CabinetLevel"),
     ("ZC_DH_Org", "Org"), ("ZC_DH_OrgTx", "OrgText"),
     ("ZC_DH_Role", "Role"), ("ZC_DH_RolePerm", "RolePerm"), ("ZC_DH_RoleTx", "RoleText"),
-    ("ZC_DH_UserRole", "UserRole"),
+    ("ZC_DH_UserRole", "UserRole"), ("ZC_DH_User", "User"), ("ZC_DH_UserLock", "UserLock"),
+    ("ZC_DH_RoleApp", "RoleApp"), ("ZC_DH_FieldRule", "FieldRule"),
+    ("ZC_DH_EffAuth", "EffAuth"), ("ZC_DH_AuthStep", "AuthStep"),
     ("ZC_DH_ValueList", "ValueList"), ("ZC_DH_ValueListValue", "ValueListValue"), ("ZC_DH_ValueListTx", "ValueListText"),
     ("ZC_DH_Repo", "Repo"), ("ZC_DH_Config", "Config"), ("ZC_DH_UserPref", "UserPref"),
     ("ZC_DH_Audit", "Audit"), ("ZC_DH_AccessLog", "AccessLog"),

@@ -9,6 +9,8 @@ define root view entity ZR_DH_Org
       code               as Code,
       kind               as Kind,
       manager            as Manager,
+      cost_center        as CostCenter,
+      comp_code          as CompCode,
       @Semantics.systemDateTime.localInstanceLastChangedAt: true
       local_last_changed as LocalLastChanged,
       @Semantics.systemDateTime.lastChangedAt: true

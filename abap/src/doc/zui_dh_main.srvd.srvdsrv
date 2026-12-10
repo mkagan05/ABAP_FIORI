@@ -26,6 +26,12 @@ define service ZUI_DH_MAIN {
   expose ZC_DH_RolePerm         as RolePerm;
   expose ZC_DH_RoleTx           as RoleText;
   expose ZC_DH_UserRole         as UserRole;
+  expose ZC_DH_User             as User;
+  expose ZC_DH_UserLock         as UserLock;
+  expose ZC_DH_RoleApp          as RoleApp;
+  expose ZC_DH_FieldRule        as FieldRule;
+  expose ZC_DH_EffAuth          as EffAuth;
+  expose ZC_DH_AuthStep         as AuthStep;
   expose ZC_DH_ValueList        as ValueList;
   expose ZC_DH_ValueListValue   as ValueListValue;
   expose ZC_DH_ValueListTx      as ValueListText;

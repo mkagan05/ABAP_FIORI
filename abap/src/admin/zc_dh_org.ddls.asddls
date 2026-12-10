@@ -10,6 +10,8 @@ define root view entity ZC_DH_Org
       Code,
       Kind,
       Manager,
+      CostCenter,
+      CompCode,
       LocalLastChanged,
       LastChanged,
       _OrgTx : redirected to composition child ZC_DH_OrgTx

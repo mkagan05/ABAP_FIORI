@@ -4,7 +4,8 @@ CLASS lhc_userrole DEFINITION INHERITING FROM cl_abap_behavior_handler.
   PRIVATE SECTION.
     METHODS get_global_authorizations FOR GLOBAL AUTHORIZATION
       IMPORTING REQUEST requested_authorizations FOR UserRole RESULT result.
-
+    METHODS validate_scope FOR VALIDATE ON SAVE
+      IMPORTING keys FOR UserRole~validateScope.
 ENDCLASS.
 
 CLASS lhc_userrole IMPLEMENTATION.
@@ -28,6 +29,18 @@ CLASS lhc_userrole IMPLEMENTATION.
     result-%action-Edit = lv_auth.
   ENDMETHOD.
 
+  METHOD validate_scope.
+    " Belirli birimler (B ya da boş) kapsamında birim zorunlu (154); O, S, A birimi kişinin ana biriminden alır.
+    READ ENTITIES OF zr_dh_userrole IN LOCAL MODE
+      ENTITY UserRole FIELDS ( Scope OrgId ) WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_rows).
+    LOOP AT lt_rows INTO DATA(ls_row) WHERE OrgId IS INITIAL AND ( Scope IS INITIAL OR Scope = 'B' ).
+      APPEND VALUE #( %tky = ls_row-%tky ) TO failed-userrole.
+      APPEND VALUE #( %tky           = ls_row-%tky
+                      %msg           = zcx_dh=>create( iv_msgno = '154' )
+                      %element-OrgId = if_abap_behv=>mk-on ) TO reported-userrole.
+    ENDLOOP.
+  ENDMETHOD.
 
 ENDCLASS.
 
@@ -61,6 +74,15 @@ CLASS lsc_userrole IMPLEMENTATION.
       ENDIF.
       IF ls_upd-%control-ConfLevel = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` ConfLevel`.
+      ENDIF.
+      IF ls_upd-%control-Scope = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` Scope`.
+      ENDIF.
+      IF ls_upd-%control-ValidFrom = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` ValidFrom`.
+      ENDIF.
+      IF ls_upd-%control-ValidTo = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` ValidTo`.
       ENDIF.
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
                          iv_action   = 'UPDATE' iv_detail = |UserRole { ls_upd-Uname }/{ ls_upd-RoleId }/{ ls_upd-OrgId }:{ lv_fields }| ).
