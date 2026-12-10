@@ -48,23 +48,23 @@ CLASS zcl_dh_doc_access IMPLEMENTATION.
       RETURN.
     ENDIF.
 
-    " Rol atamaları: belgenin birimini kapsayan, gizliliği yeten, belge türüne izin veren; kişi belgeyi görmeli
-    " (klasör engeli ZI_DH_DocVisible'da).
-    SELECT DISTINCT ur~uname, ur~role_id, ur~incl_sub, o~parent_id, p~action
-      FROM zdh_user_role AS ur
-      INNER JOIN zdh_org_flat AS f ON f~ancestor_id = ur~org_id
-      INNER JOIN zdh_role_perm AS p ON p~role_id = ur~role_id
-      INNER JOIN zdh_org AS o ON o~org_id = ur~org_id
-      INNER JOIN zi_dh_docvisible AS v ON v~uname = ur~uname
-      WHERE f~org_id = @ls_doc-org_id
-        AND ( f~depth = 0 OR ur~incl_sub = 'X' )
-        AND ur~conf_level >= @ls_doc-conf_level
+    " Rol atamaları: belgenin birimini kapsayan (ZI_DH_RoleCover: kapsam türü, geçerlilik, kilit — M7a), gizliliği
+    " yeten, belge türüne izin veren; kişi belgeyi görmeli (klasör engeli ZI_DH_DocVisible'da).
+    SELECT DISTINCT c~uname, c~roleid, c~scope, ur~incl_sub, o~parent_id, p~action
+      FROM zi_dh_rolecover AS c
+      INNER JOIN zdh_user_role AS ur ON ur~uname = c~uname AND ur~role_id = c~roleid AND ur~scope = c~scope
+      LEFT OUTER JOIN zdh_org AS o ON o~org_id = ur~org_id
+      INNER JOIN zdh_role_perm AS p ON p~role_id = c~roleid
+      INNER JOIN zi_dh_docvisible AS v ON v~uname = c~uname
+      WHERE c~orgid = @ls_doc-org_id
+        AND c~conflevel >= @ls_doc-conf_level
         AND ( p~doctype = @ls_doc-doctype OR p~doctype = '*' )
         AND v~docid = @iv_doc
-      ORDER BY ur~uname, ur~role_id
+      ORDER BY c~uname, c~roleid
       INTO TABLE @DATA(lt_role).
-    LOOP AT lt_role INTO DATA(ls_role) GROUP BY ( uname = ls_role-uname role_id = ls_role-role_id
-                                                  incl_sub = ls_role-incl_sub parent = ls_role-parent_id )
+    LOOP AT lt_role INTO DATA(ls_role) GROUP BY ( uname = ls_role-uname role_id = ls_role-roleid
+                                                  kind = ls_role-scope incl_sub = ls_role-incl_sub
+                                                  parent = ls_role-parent_id )
                                        INTO DATA(ls_group).
       CLEAR lt_actions.
       LOOP AT GROUP ls_group INTO DATA(ls_member).
@@ -74,7 +74,9 @@ CLASS zcl_dh_doc_access IMPLEMENTATION.
                       actions     = ordered( lt_actions )
                       source_kind = 'R'
                       role_id     = ls_group-role_id
-                      scope       = COND #( WHEN ls_group-incl_sub <> 'X' THEN 'U'
+                      scope       = COND #( WHEN ls_group-kind = 'O' THEN 'U'
+                                            WHEN ls_group-kind = 'S' OR ls_group-kind = 'A' THEN ls_group-kind
+                                            WHEN ls_group-incl_sub <> 'X' THEN 'U'
                                             WHEN ls_group-parent IS INITIAL THEN 'A'
                                             ELSE 'S' ) ) TO rt.
     ENDLOOP.

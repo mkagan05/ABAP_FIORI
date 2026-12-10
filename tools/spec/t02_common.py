@@ -119,13 +119,19 @@ MESSAGES = [
     ("151", "Read acknowledgement pending: &1 Rev.&2", "Okuma onayı bekleniyor: &1 Rev.&2", "Ожидается подтверждение ознакомления: &1 ред.&2"),
     ("152", "New change request: &1 · &2", "Yeni değişiklik talebi: &1 · &2", "Новый запрос на изменение: &1 · &2"),
     ("153", "Change request decision: &1 · &2", "Değişiklik talebi kararı: &1 · &2", "Решение по запросу на изменение: &1 · &2"),
+    ("154", "A unit is required for the specific units scope", "Belirli birimler kapsamında birim zorunlu", "Для области «Отдельные подразделения» требуется подразделение"),
+    ("155", "SAP OM synchronisation is not set up", "SAP OM eşitlemesi kurulu değil", "Синхронизация с SAP OM не настроена"),
 ]
 
 OBJECTS = [
     (C, doma("ZDH_LANG", "DocHub language (ISO)", "CHAR", 2, lowercase=True,
              values=[("en", "English"), ("tr", "Turkish"), ("ru", "Russian"), ("uz", "Uzbek (Latin)")])),
     (C, doma("ZDH_ACTION", "DocHub authorization action", "CHAR", 2,
-             values=[("RD", "Display"), ("UP", "Upload"), ("CH", "Change"), ("DL", "Delete"), ("SH", "Share")])),
+             values=[("RD", "Display"), ("UP", "Upload"), ("CH", "Change"), ("DL", "Delete"), ("SH", "Share"),
+                     ("DW", "Download"), ("PR", "Print"), ("WF", "Start workflow"), ("SG", "Sign")])),
+    (C, doma("ZDH_SCOPE", "DocHub role assignment scope", "CHAR", 1,
+             values=[("O", "Own unit"), ("S", "Own sector"), ("B", "Specific units"), ("A", "All")])),
+    (C, dtel("ZDH_SCOPE", "DocHub role scope", domain="ZDH_SCOPE")),
     (C, doma("ZDH_STORAGE_KIND", "DocHub storage kind", "CHAR", 2,
              values=[("CS", "SAP Content Server"), ("DB", "Database (development only)")])),
     (C, doma("ZDH_CONF_LEVEL", "DocHub confidentiality level", "NUMC", 1,

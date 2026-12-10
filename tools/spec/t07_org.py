@@ -8,7 +8,8 @@ OBJECTS = [
     (C, dtel("ZDH_ORG_KIND", "DocHub org unit kind", domain="ZDH_ORG_KIND")),
     (C, tabl("ZDH_ORG", "DocHub organization unit", [
         ("CLIENT", "MANDT", True), ("ORG_ID", "ZDH_UUID", True), ("PARENT_ID", "ZDH_UUID", False),
-        ("CODE", "CHAR(20)", False), ("KIND", "ZDH_ORG_KIND", False), ("MANAGER", "SYUNAME", False)] + DRAFT_ETAG)),
+        ("CODE", "CHAR(20)", False), ("KIND", "ZDH_ORG_KIND", False), ("MANAGER", "SYUNAME", False),
+        ("COST_CENTER", "CHAR(10)", False), ("COMP_CODE", "CHAR(4)", False)] + DRAFT_ETAG)),
     (C, tabl("ZDH_ORGT", "DocHub organization unit text", [
         ("CLIENT", "MANDT", True), ("ORG_ID", "ZDH_UUID", True), ("LANG", "ZDH_LANG", True),
         ("TEXT", "ZDH_TEXT", False)])),
@@ -20,13 +21,14 @@ OBJECTS = [
         ("CLIENT", "MANDT", True), ("ROLE_ID", "ZDH_UUID", True), ("CODE", "CHAR(20)", False)] + DRAFT_ETAG)),
     (C, tabl("ZDH_ROLET", "DocHub role text", [
         ("CLIENT", "MANDT", True), ("ROLE_ID", "ZDH_UUID", True), ("LANG", "ZDH_LANG", True),
-        ("TEXT", "ZDH_TEXT", False)])),
+        ("TEXT", "ZDH_TEXT", False), ("DESCR", "CHAR(255)", False)])),
     (C, tabl("ZDH_ROLE_PERM", "DocHub role permission", [
         ("CLIENT", "MANDT", True), ("ROLE_ID", "ZDH_UUID", True), ("DOCTYPE", "ZDH_DOCTYPE", True),
         ("ACTION", "ZDH_ACTION", True)])),
     (C, tabl("ZDH_USER_ROLE", "DocHub user role assignment", [
         ("CLIENT", "MANDT", True), ("UNAME", "SYUNAME", True), ("ROLE_ID", "ZDH_UUID", True),
         ("ORG_ID", "ZDH_UUID", True), ("INCL_SUB", "ABAP_BOOLEAN", False),
-        ("CONF_LEVEL", "ZDH_CONF_LEVEL", False)] + DRAFT_ETAG)),
+        ("CONF_LEVEL", "ZDH_CONF_LEVEL", False), ("SCOPE", "ZDH_SCOPE", False),
+        ("VALID_FROM", "DATS", False), ("VALID_TO", "DATS", False)] + DRAFT_ETAG)),
     (C, clas_xml("ZCL_DH_ORG_FLATTEN", "DocHub org tree flattening", tests=True)),
 ]

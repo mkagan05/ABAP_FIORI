@@ -698,6 +698,18 @@
      <MSGNR>153</MSGNR>
      <TEXT>Change request decision: &amp;1 · &amp;2</TEXT>
     </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>154</MSGNR>
+     <TEXT>A unit is required for the specific units scope</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>155</MSGNR>
+     <TEXT>SAP OM synchronisation is not set up</TEXT>
+    </T100>
    </T100>
    <T100_TEXTS>
     <item>
@@ -1849,6 +1861,26 @@
      <SPRSL>R</SPRSL>
      <MSGNR>153</MSGNR>
      <TEXT>Решение по запросу на изменение: &amp;1 · &amp;2</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>154</MSGNR>
+     <TEXT>Belirli birimler kapsamında birim zorunlu</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>154</MSGNR>
+     <TEXT>Для области «Отдельные подразделения» требуется подразделение</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>155</MSGNR>
+     <TEXT>SAP OM eşitlemesi kurulu değil</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>155</MSGNR>
+     <TEXT>Синхронизация с SAP OM не настроена</TEXT>
     </item>
    </T100_TEXTS>
   </asx:values>

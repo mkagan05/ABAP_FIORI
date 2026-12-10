@@ -286,3 +286,146 @@ CLASS ltcl_admin IMPLEMENTATION.
     cl_abap_unit_assert=>assert_false( zcl_dh_auth=>get( 'NOBODY' )->is_admin( ) ).
   ENDMETHOD.
 ENDCLASS.
+
+"! M7a Task 1: kapsam türleri, geçerlilik ve kilit (ZI_DH_UserScope).
+"! Birimler: S1 sektörü altında U1, U2; S2 sektörü altında U3. Kişinin ana birimi U1.
+CLASS ltcl_scope DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
+  PRIVATE SECTION.
+    TYPES: tt_user_role TYPE STANDARD TABLE OF zdh_user_role WITH EMPTY KEY,
+           tt_perm      TYPE STANDARD TABLE OF zdh_role_perm WITH EMPTY KEY,
+           tt_flat      TYPE STANDARD TABLE OF zdh_org_flat WITH EMPTY KEY,
+           tt_org       TYPE STANDARD TABLE OF zdh_org WITH EMPTY KEY,
+           tt_user      TYPE STANDARD TABLE OF zdh_user WITH EMPTY KEY,
+           tt_lock      TYPE STANDARD TABLE OF zdh_user_lock WITH EMPTY KEY.
+    CONSTANTS: c_user TYPE syuname VALUE 'ALICE',
+               c_role TYPE zdh_uuid VALUE '000000000000000000000000000000E1',
+               c_s1   TYPE zdh_uuid VALUE '000000000000000000000000000000A1',
+               c_u1   TYPE zdh_uuid VALUE '000000000000000000000000000000A2',
+               c_u2   TYPE zdh_uuid VALUE '000000000000000000000000000000A3',
+               c_s2   TYPE zdh_uuid VALUE '000000000000000000000000000000B1',
+               c_u3   TYPE zdh_uuid VALUE '000000000000000000000000000000B2'.
+    CLASS-DATA go_env TYPE REF TO if_cds_test_environment.
+    CLASS-METHODS class_setup.
+    CLASS-METHODS class_teardown.
+    METHODS setup.
+    METHODS given_orgs.
+    METHODS assign
+      IMPORTING iv_scope TYPE zdh_scope
+                iv_org   TYPE zdh_uuid OPTIONAL
+                iv_sub   TYPE abap_boolean DEFAULT abap_false
+                iv_from  TYPE d OPTIONAL
+                iv_to    TYPE d OPTIONAL.
+    METHODS home IMPORTING iv_org TYPE zdh_uuid DEFAULT c_u1.
+    METHODS orgs RETURNING VALUE(rt) TYPE string_table.
+    METHODS scope_own_unit FOR TESTING.
+    METHODS scope_own_sector FOR TESTING.
+    METHODS scope_all FOR TESTING.
+    METHODS scope_specific_incl_sub FOR TESTING.
+    METHODS scope_expired FOR TESTING.
+    METHODS scope_not_started FOR TESTING.
+    METHODS scope_locked FOR TESTING.
+    METHODS scope_own_unit_no_home FOR TESTING.
+ENDCLASS.
+
+CLASS ltcl_scope IMPLEMENTATION.
+  METHOD class_setup.
+    go_env = cl_cds_test_environment=>create( i_for_entity = 'ZI_DH_USERSCOPE'
+                                              i_select_base_dependencies = abap_true ).
+  ENDMETHOD.
+
+  METHOD class_teardown.
+    go_env->destroy( ).
+  ENDMETHOD.
+
+  METHOD setup.
+    given_orgs( ).
+  ENDMETHOD.
+
+  METHOD given_orgs.
+    go_env->clear_doubles( ).
+    DATA(lt_org) = VALUE tt_org( ( org_id = c_s1 kind = 'S' ) ( org_id = c_u1 parent_id = c_s1 kind = 'U' )
+                                 ( org_id = c_u2 parent_id = c_s1 kind = 'U' ) ( org_id = c_s2 kind = 'S' )
+                                 ( org_id = c_u3 parent_id = c_s2 kind = 'U' ) ).
+    DATA(lt_flat) = VALUE tt_flat( ( ancestor_id = c_s1 org_id = c_s1 depth = 0 )
+                                   ( ancestor_id = c_s1 org_id = c_u1 depth = 1 )
+                                   ( ancestor_id = c_s1 org_id = c_u2 depth = 1 )
+                                   ( ancestor_id = c_u1 org_id = c_u1 depth = 0 )
+                                   ( ancestor_id = c_u2 org_id = c_u2 depth = 0 )
+                                   ( ancestor_id = c_s2 org_id = c_s2 depth = 0 )
+                                   ( ancestor_id = c_s2 org_id = c_u3 depth = 1 )
+                                   ( ancestor_id = c_u3 org_id = c_u3 depth = 0 ) ).
+    DATA(lt_perm) = VALUE tt_perm( ( role_id = c_role doctype = 'ZFI_INV' action = 'RD' ) ).
+    go_env->insert_test_data( i_data = lt_org ).
+    go_env->insert_test_data( i_data = lt_flat ).
+    go_env->insert_test_data( i_data = lt_perm ).
+  ENDMETHOD.
+
+  METHOD assign.
+    DATA(lt_ur) = VALUE tt_user_role( ( uname = c_user role_id = c_role org_id = iv_org incl_sub = iv_sub
+                                        conf_level = '2' scope = iv_scope valid_from = iv_from valid_to = iv_to ) ).
+    go_env->insert_test_data( i_data = lt_ur ).
+  ENDMETHOD.
+
+  METHOD home.
+    DATA(lt_user) = VALUE tt_user( ( uname = c_user org_id = iv_org ) ).
+    go_env->insert_test_data( i_data = lt_user ).
+  ENDMETHOD.
+
+  METHOD orgs.
+    SELECT DISTINCT orgid FROM zi_dh_userscope WHERE uname = @c_user ORDER BY orgid INTO TABLE @DATA(lt_ids).
+    rt = VALUE #( FOR ls IN lt_ids ( CONV string( ls-orgid ) ) ).
+  ENDMETHOD.
+
+  METHOD scope_own_unit.
+    home( ).
+    assign( 'O' ).
+    cl_abap_unit_assert=>assert_equals( act = orgs( ) exp = VALUE string_table( ( CONV #( c_u1 ) ) ) ).
+  ENDMETHOD.
+
+  METHOD scope_own_sector.
+    home( ).
+    assign( 'S' ).
+    cl_abap_unit_assert=>assert_equals(
+      act = orgs( ) exp = VALUE string_table( ( CONV #( c_s1 ) ) ( CONV #( c_u1 ) ) ( CONV #( c_u2 ) ) ) ).
+  ENDMETHOD.
+
+  METHOD scope_all.
+    home( ).
+    assign( 'A' ).
+    cl_abap_unit_assert=>assert_equals( act = lines( orgs( ) ) exp = 5 ).
+  ENDMETHOD.
+
+  METHOD scope_specific_incl_sub.
+    assign( iv_scope = 'B' iv_org = c_s2 iv_sub = abap_true ).
+    cl_abap_unit_assert=>assert_equals( act = orgs( ) exp = VALUE string_table( ( CONV #( c_s2 ) ) ( CONV #( c_u3 ) ) ) ).
+    " Boş kapsam eski kayıtlar içindir: B gibi davranır.
+    given_orgs( ).
+    assign( iv_scope = ' ' iv_org = c_s2 iv_sub = abap_true ).
+    cl_abap_unit_assert=>assert_equals( act = lines( orgs( ) ) exp = 2 ).
+  ENDMETHOD.
+
+  METHOD scope_expired.
+    home( ).
+    assign( iv_scope = 'A' iv_from = '20200101' iv_to = CONV d( sy-datum - 1 ) ).
+    cl_abap_unit_assert=>assert_initial( orgs( ) ).
+  ENDMETHOD.
+
+  METHOD scope_not_started.
+    home( ).
+    assign( iv_scope = 'A' iv_from = CONV d( sy-datum + 1 ) ).
+    cl_abap_unit_assert=>assert_initial( orgs( ) ).
+  ENDMETHOD.
+
+  METHOD scope_locked.
+    home( ).
+    assign( 'A' ).
+    DATA(lt_lock) = VALUE tt_lock( ( uname = c_user locked_by = 'ADMIN' reason = 'İzinli' ) ).
+    go_env->insert_test_data( i_data = lt_lock ).
+    cl_abap_unit_assert=>assert_initial( orgs( ) ).
+  ENDMETHOD.
+
+  METHOD scope_own_unit_no_home.
+    assign( 'O' ).
+    cl_abap_unit_assert=>assert_initial( orgs( ) ).
+  ENDMETHOD.
+ENDCLASS.

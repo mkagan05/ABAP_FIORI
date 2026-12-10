@@ -61,6 +61,9 @@ CLASS ltcl_qdm DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
     METHODS release_drops_old_pending FOR TESTING RAISING zcx_dh.
     METHODS release_closes_all_accepted FOR TESTING RAISING zcx_dh.
     METHODS withdraw_drops_pending_crs FOR TESTING RAISING zcx_dh.
+    METHODS dist_role_skips_expired FOR TESTING.
+    METHODS dist_unit_home_user FOR TESTING.
+    METHODS dist_unit_skips_locked FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_qdm IMPLEMENTATION.
@@ -68,7 +71,8 @@ CLASS ltcl_qdm IMPLEMENTATION.
     go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #(
       ( 'ZDH_QDOC' ) ( 'ZDH_QREV' ) ( 'ZDH_QDIST' ) ( 'ZDH_QCR' ) ( 'ZDH_QACK' ) ( 'ZDH_USER_ROLE' )
       ( 'ZDH_ORG' ) ( 'ZDH_ORG_FLAT' ) ( 'ZDH_CONFIG' ) ( 'ZDH_NUM' ) ( 'ZDH_NOTIF' ) ( 'ZDH_DOC' )
-      ( 'ZDH_DOC_GRANT' ) ( 'ZDH_AUDIT' ) ( 'ZI_DH_DOCVISIBLE' ) ( 'ZI_DH_USERSCOPE' ) ) ).
+      ( 'ZDH_DOC_GRANT' ) ( 'ZDH_AUDIT' ) ( 'ZI_DH_DOCVISIBLE' ) ( 'ZI_DH_USERSCOPE' )
+      ( 'ZI_DH_ROLECOVER' ) ( 'ZDH_USER' ) ( 'ZDH_USER_LOCK' ) ) ).
   ENDMETHOD.
 
   METHOD class_teardown.
@@ -108,6 +112,13 @@ CLASS ltcl_qdm IMPLEMENTATION.
     go_env->insert_test_data( lt_doc ).
     go_env->insert_test_data( lt_vis ).
     go_env->insert_test_data( lt_scope ).
+    " ZI_DH_RoleCover'ın lt_ur için verdiği satırlar (B kapsamı, alt birim yok).
+    DATA lt_cover TYPE STANDARD TABLE OF zi_dh_rolecover WITH EMPTY KEY.
+    lt_cover = VALUE #( ( uname = 'ALICE' roleid = c_role orgid = c_org )
+                        ( uname = 'BOB' roleid = c_rol2 orgid = c_sub )
+                        ( uname = 'CAROL' roleid = c_role orgid = c_sub )
+                        ( uname = 'ZED' roleid = c_rol2 orgid = c_org3 ) ).
+    go_env->insert_test_data( lt_cover ).
   ENDMETHOD.
 
   METHOD teardown.
@@ -462,6 +473,39 @@ CLASS ltcl_qdm IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = ls_cr-dec_note exp = 'Yerine PR-KYS-002' ).
   ENDMETHOD.
 
+  METHOD dist_role_skips_expired.
+    " OLD'un rol ataması süresi geçmiş: kapsam görünümünde satırı yok.
+    DATA lt_ur TYPE STANDARD TABLE OF zdh_user_role WITH EMPTY KEY.
+    lt_ur = VALUE #( ( uname = 'OLD' role_id = c_role org_id = c_org valid_to = '20200101' ) ).
+    go_env->insert_test_data( lt_ur ).
+    qdoc( iv_status = 'R' ).
+    dist( ).
+    DATA(lt_users) = zcl_dh_qdm=>resolve_dist( c_q1 ).
+    cl_abap_unit_assert=>assert_false( xsdbool( line_exists( lt_users[ table_line = `OLD` ] ) ) ).
+    cl_abap_unit_assert=>assert_true( xsdbool( line_exists( lt_users[ table_line = `ALICE` ] ) ) ).
+  ENDMETHOD.
+
+  METHOD dist_unit_home_user.
+    " IVY'nin rolü yok; ana birimi alt birim (ZDH_USER): birim dağıtımına girer.
+    DATA lt_user TYPE STANDARD TABLE OF zdh_user WITH EMPTY KEY.
+    lt_user = VALUE #( ( uname = 'IVY' org_id = c_sub ) ).
+    go_env->insert_test_data( lt_user ).
+    qdoc( iv_status = 'R' ).
+    dist( ).
+    DATA(lt_users) = zcl_dh_qdm=>resolve_dist( c_q1 ).
+    cl_abap_unit_assert=>assert_true( xsdbool( line_exists( lt_users[ table_line = `IVY` ] ) ) ).
+  ENDMETHOD.
+
+  METHOD dist_unit_skips_locked.
+    " BOB yalnız birim üzerinden listede; kilitlenince düşer.
+    DATA lt_lock TYPE STANDARD TABLE OF zdh_user_lock WITH EMPTY KEY.
+    lt_lock = VALUE #( ( uname = 'BOB' locked_by = 'ADMIN' ) ).
+    go_env->insert_test_data( lt_lock ).
+    qdoc( iv_status = 'R' ).
+    dist( ).
+    DATA(lt_users) = zcl_dh_qdm=>resolve_dist( c_q1 ).
+    cl_abap_unit_assert=>assert_false( xsdbool( line_exists( lt_users[ table_line = `BOB` ] ) ) ).
+  ENDMETHOD.
 ENDCLASS.
 
 "! Görünürlük ve onay sayıları (plan M6 Ruling 4, 7): CDS test ortamıyla.

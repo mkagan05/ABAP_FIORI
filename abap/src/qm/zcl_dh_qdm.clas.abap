@@ -219,12 +219,20 @@ CLASS zcl_dh_qdm IMPLEMENTATION.
       CASE ls_dist-kind.
         WHEN 'R'.
           DATA(lv_role) = CONV zdh_uuid( lv_who ).
-          SELECT DISTINCT uname FROM zdh_user_role WHERE role_id = @lv_role APPENDING TABLE @lt_users.
+          " Kapsam görünümü: süresi geçen, başlamamış ya da kilitli atama gelmez.
+          SELECT DISTINCT uname FROM zi_dh_rolecover WHERE roleid = @lv_role APPENDING TABLE @lt_users.
         WHEN 'U'.
           DATA(lv_org) = CONV zdh_uuid( lv_who ).
+          " Ana birimi alt ağaçta olan kişiler ve (eski kural) o birimlerde rol ataması olanlar; kilitliler hariç.
+          SELECT DISTINCT u~uname FROM zdh_user AS u
+            INNER JOIN zdh_org_flat AS f ON f~org_id = u~org_id
+            LEFT OUTER JOIN zdh_user_lock AS l ON l~uname = u~uname
+            WHERE f~ancestor_id = @lv_org AND l~uname IS NULL
+            APPENDING TABLE @lt_users.
           SELECT DISTINCT ur~uname FROM zdh_user_role AS ur
             INNER JOIN zdh_org_flat AS f ON f~org_id = ur~org_id
-            WHERE f~ancestor_id = @lv_org
+            LEFT OUTER JOIN zdh_user_lock AS l ON l~uname = ur~uname
+            WHERE f~ancestor_id = @lv_org AND l~uname IS NULL
             APPENDING TABLE @lt_users.
         WHEN 'K'.
           APPEND CONV syuname( to_upper( lv_who ) ) TO lt_users.

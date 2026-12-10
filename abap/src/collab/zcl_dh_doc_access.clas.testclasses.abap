@@ -21,13 +21,14 @@ CLASS ltcl_access DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLES
     METHODS access_hidden_user_not_listed FOR TESTING.
     METHODS access_grant_row FOR TESTING.
     METHODS access_admin_all_actions FOR TESTING.
+    METHODS access_scope_own_unit FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_access IMPLEMENTATION.
   METHOD class_setup.
     go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #(
       ( 'ZDH_DOC' ) ( 'ZDH_ORG' ) ( 'ZDH_ORG_FLAT' ) ( 'ZDH_USER_ROLE' ) ( 'ZDH_ROLE_PERM' ) ( 'ZDH_DOC_GRANT' )
-      ( 'ZI_DH_DOCVISIBLE' ) ( 'AGR_USERS' ) ( 'AGR_1251' ) ) ).
+      ( 'ZI_DH_DOCVISIBLE' ) ( 'ZI_DH_ROLECOVER' ) ( 'AGR_USERS' ) ( 'AGR_1251' ) ) ).
   ENDMETHOD.
 
   METHOD class_teardown.
@@ -41,6 +42,7 @@ CLASS ltcl_access IMPLEMENTATION.
     DATA lt_ur TYPE STANDARD TABLE OF zdh_user_role WITH EMPTY KEY.
     DATA lt_perm TYPE STANDARD TABLE OF zdh_role_perm WITH EMPTY KEY.
     DATA lt_vis TYPE STANDARD TABLE OF zi_dh_docvisible WITH EMPTY KEY.
+    DATA lt_cover TYPE STANDARD TABLE OF zi_dh_rolecover WITH EMPTY KEY.
     go_env->clear_doubles( ).
     lt_doc = VALUE #( ( doc_id = c_doc doctype = 'ZFI_INV' org_id = c_b conf_level = '1' status = 'A' ) ).
     lt_org = VALUE #( ( org_id = c_root ) ( org_id = c_a parent_id = c_root ) ( org_id = c_b parent_id = c_a ) ).
@@ -56,6 +58,15 @@ CLASS ltcl_access IMPLEMENTATION.
                        ( role_id = c_r1 doctype = 'ZMM_PO' action = 'DL' )
                        ( role_id = c_r2 doctype = '*' action = 'RD' ) ).
     lt_vis = VALUE #( docid = c_doc ( uname = 'U1' ) ( uname = 'U2' ) ( uname = 'U3' ) ( uname = 'U4' ) ).
+    " ZI_DH_RoleCover'ın bu atamalar için verdiği satırlar (B kapsamı).
+    lt_cover = VALUE #( ( uname = 'U1' roleid = c_r1 orgid = c_b conflevel = '4' )
+                        ( uname = 'U2' roleid = c_r2 orgid = c_a conflevel = '4' )
+                        ( uname = 'U2' roleid = c_r2 orgid = c_b conflevel = '4' )
+                        ( uname = 'U3' roleid = c_r2 orgid = c_root conflevel = '4' )
+                        ( uname = 'U3' roleid = c_r2 orgid = c_a conflevel = '4' )
+                        ( uname = 'U3' roleid = c_r2 orgid = c_b conflevel = '4' )
+                        ( uname = 'U5' roleid = c_r1 orgid = c_b conflevel = '0' ) ).
+    go_env->insert_test_data( lt_cover ).
     go_env->insert_test_data( lt_doc ).
     go_env->insert_test_data( lt_org ).
     go_env->insert_test_data( lt_flat ).
@@ -74,6 +85,22 @@ CLASS ltcl_access IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = ls-actions exp = `RD,UP` ).
     cl_abap_unit_assert=>assert_equals( act = ls-role_id exp = c_r1 ).
     cl_abap_unit_assert=>assert_equals( act = ls-scope exp = 'U' ).
+  ENDMETHOD.
+
+  "! M7a: "Kendi birimi" kapsamında atamanın birimi boştur; kapsam etiketi yine 'U'.
+  METHOD access_scope_own_unit.
+    DATA lt_ur TYPE STANDARD TABLE OF zdh_user_role WITH EMPTY KEY.
+    DATA lt_cover TYPE STANDARD TABLE OF zi_dh_rolecover WITH EMPTY KEY.
+    DATA lt_vis TYPE STANDARD TABLE OF zi_dh_docvisible WITH EMPTY KEY.
+    lt_ur = VALUE #( ( uname = 'U6' role_id = c_r1 scope = 'O' conf_level = '4' ) ).
+    lt_cover = VALUE #( ( uname = 'U6' roleid = c_r1 orgid = c_b conflevel = '4' scope = 'O' ) ).
+    lt_vis = VALUE #( ( docid = c_doc uname = 'U6' ) ).
+    go_env->insert_test_data( lt_ur ).
+    go_env->insert_test_data( lt_cover ).
+    go_env->insert_test_data( lt_vis ).
+    DATA(ls) = row( iv_user = 'U6' iv_source = 'R' ).
+    cl_abap_unit_assert=>assert_equals( act = ls-scope exp = 'U' ).
+    cl_abap_unit_assert=>assert_equals( act = ls-actions exp = `RD,UP` ).
   ENDMETHOD.
 
   METHOD access_role_with_sub.

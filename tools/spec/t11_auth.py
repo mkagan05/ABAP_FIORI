@@ -1,9 +1,24 @@
 import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-from abapgit_gen import clas_xml, ddls_xml, suso  # noqa: E402
+from abapgit_gen import clas_xml, ddls_xml, suso, tabl, DRAFT_ETAG  # noqa: E402
 C, D = "core", "doc"
 OBJECTS = [
+    # M7a Ruling 2: kişi kaydı (ana birim), DocHub kilidi, rol uygulama izinleri, alan kısıtları.
+    (C, tabl("ZDH_USER", "DocHub user", [
+        ("CLIENT", "MANDT", True), ("UNAME", "SYUNAME", True), ("ORG_ID", "ZDH_UUID", False),
+        ("TITLE", "CHAR(60)", False)] + DRAFT_ETAG)),
+    (C, tabl("ZDH_USER_LOCK", "DocHub user lock", [
+        ("CLIENT", "MANDT", True), ("UNAME", "SYUNAME", True), ("LOCKED_BY", "SYUNAME", False),
+        ("LOCKED_AT", "TIMESTAMPL", False), ("REASON", "CHAR(255)", False)])),
+    (C, tabl("ZDH_ROLE_APP", "DocHub role application permission", [
+        ("CLIENT", "MANDT", True), ("ROLE_ID", "ZDH_UUID", True), ("AREA", "CHAR(5)", True),
+        ("CODE", "CHAR(40)", True), ("VALUE", "INT4", False)])),
+    (C, tabl("ZDH_FLD_RULE", "DocHub field restriction", [
+        ("CLIENT", "MANDT", True), ("ROLE_ID", "ZDH_UUID", True), ("DOCTYPE", "ZDH_DOCTYPE", True),
+        ("FIELDNAME", "CHAR(30)", True), ("RULE", "CHAR(1)", False)])),
     (C, suso("ZDH_APP", "DocHub application access", ["ACTVT"], ["02", "16"])),
+    (C, ddls_xml("ZI_DH_OrgAll", "DocHub all org units (scope A)")),
+    (C, ddls_xml("ZI_DH_RoleCover", "DocHub org units covered by a role assignment")),
     (C, ddls_xml("ZI_DH_UserScope", "DocHub user authorization scope")),
     (D, ddls_xml("ZI_DH_FolderUserRule", "DocHub folder rules per user")),
     (D, ddls_xml("ZI_DH_FolderUserAgg", "DocHub folder rules per user aggregated")),

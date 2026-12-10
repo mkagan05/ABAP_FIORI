@@ -44,13 +44,11 @@ CLASS zcl_dh_wf_assign IMPLEMENTATION.
       WHEN 'unitmgr'.
         APPEND manager_of( iv_org ) TO lt_users.
       WHEN 'role'.
-        SELECT DISTINCT ur~uname
-          FROM zdh_user_role AS ur
-          INNER JOIN zdh_org_flat AS f ON f~ancestor_id = ur~org_id
-          WHERE ur~role_id = @is_step-role_id
-            AND f~org_id = @iv_org
-            AND ( f~depth = 0 OR ur~incl_sub = @abap_true )
-          ORDER BY ur~uname
+        " Kapsam görünümü: kapsam türü, geçerlilik ve kilit burada uygulanır.
+        SELECT DISTINCT uname FROM zi_dh_rolecover
+          WHERE roleid = @is_step-role_id
+            AND orgid = @iv_org
+          ORDER BY uname
           INTO TABLE @lt_users.
       WHEN 'sector'.
         APPEND manager_of( sector_of( iv_org ) ) TO lt_users.
@@ -103,6 +101,11 @@ CLASS zcl_dh_wf_assign IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD unit_of.
+    " Önce kişi kaydındaki ana birim; yoksa eski kural (rol atamasındaki ilk birim).
+    SELECT SINGLE org_id FROM zdh_user WHERE uname = @iv_uname INTO @rv_org.
+    IF rv_org IS NOT INITIAL.
+      RETURN.
+    ENDIF.
     SELECT ur~org_id FROM zdh_user_role AS ur
       INNER JOIN zdh_org AS o ON o~org_id = ur~org_id
       WHERE ur~uname = @iv_uname AND o~kind = 'U'

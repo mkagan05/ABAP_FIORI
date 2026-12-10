@@ -31,12 +31,15 @@ CLASS ltcl_assign DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLES
     METHODS fallback_owner FOR TESTING.
     METHODS subst_active_resolved FOR TESTING.
     METHODS subst_expired_not_resolved FOR TESTING.
+    METHODS role_scope_all_holder FOR TESTING.
+    METHODS prev_actor_home_unit FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_assign IMPLEMENTATION.
   METHOD class_setup.
     go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #( ( 'ZDH_ORG' ) ( 'ZDH_ORG_FLAT' )
-                                                                           ( 'ZDH_USER_ROLE' ) ( 'ZDH_SUBST' ) ) ).
+                                                                           ( 'ZDH_USER_ROLE' ) ( 'ZDH_SUBST' )
+                                                                           ( 'ZI_DH_ROLECOVER' ) ( 'ZDH_USER' ) ) ).
   ENDMETHOD.
 
   METHOD class_teardown.
@@ -69,6 +72,18 @@ CLASS ltcl_assign IMPLEMENTATION.
     go_env->insert_test_data( lt_org ).
     go_env->insert_test_data( lt_flat ).
     go_env->insert_test_data( lt_role ).
+    " ZI_DH_RoleCover'ın bu atamalar için verdiği satırlar (B kapsamı; süresi geçen/kilitli olan görünümde elenir).
+    DATA lt_cover TYPE STANDARD TABLE OF zi_dh_rolecover WITH EMPTY KEY.
+    lt_cover = VALUE #( ( uname = 'ALICE' roleid = c_r1 orgid = c_u1 )
+                        ( uname = 'BOB' roleid = c_r1 orgid = c_u1 )
+                        ( uname = 'BOB' roleid = c_r1 orgid = c_u3 )
+                        ( uname = 'CAROL' roleid = c_r1 orgid = c_s1 )
+                        ( uname = 'CAROL' roleid = c_r1 orgid = c_u1 )
+                        ( uname = 'CAROL' roleid = c_r1 orgid = c_u2 )
+                        ( uname = 'CAROL' roleid = c_r1 orgid = c_u3 )
+                        ( uname = 'DAVE' roleid = c_r1 orgid = c_u2 )
+                        ( uname = 'ERIN' roleid = c_r9 orgid = c_u1 ) ).
+    go_env->insert_test_data( lt_cover ).
   ENDMETHOD.
 
   METHOD resolve.
@@ -143,5 +158,23 @@ CLASS ltcl_assign IMPLEMENTATION.
     DATA(lt_list) = resolve( iv_assign = 'unitmgr' iv_org = c_u1 ).
     cl_abap_unit_assert=>assert_equals( act = lt_list[ 1 ]-assignee exp = 'UNITMGR' ).
     cl_abap_unit_assert=>assert_equals( act = lt_list[ 1 ]-orig_assignee exp = 'UNITMGR' ).
+  ENDMETHOD.
+
+  METHOD role_scope_all_holder.
+    " GINA'nın atama satırı başka birimde ama kapsamı "Tümü": kapsam görünümü U1'i de verir.
+    DATA lt_cover TYPE STANDARD TABLE OF zi_dh_rolecover WITH EMPTY KEY.
+    lt_cover = VALUE #( ( uname = 'GINA' roleid = c_r1 orgid = c_u1 scope = 'A' ) ).
+    go_env->insert_test_data( lt_cover ).
+    cl_abap_unit_assert=>assert_equals( act = names( resolve( iv_assign = 'role' iv_org = c_u1 iv_role = c_r1 ) )
+                                        exp = `ALICE,BOB,CAROL,GINA` ).
+  ENDMETHOD.
+
+  METHOD prev_actor_home_unit.
+    " HANK'in rolü yok; ana birimi kişi kaydında (ZDH_USER) U1.
+    DATA lt_user TYPE STANDARD TABLE OF zdh_user WITH EMPTY KEY.
+    lt_user = VALUE #( ( uname = 'HANK' org_id = c_u1 ) ).
+    go_env->insert_test_data( lt_user ).
+    cl_abap_unit_assert=>assert_equals( act = names( resolve( iv_assign = 'prev' iv_org = c_u2 iv_prev = 'HANK' ) )
+                                        exp = `UNITMGR` ).
   ENDMETHOD.
 ENDCLASS.
