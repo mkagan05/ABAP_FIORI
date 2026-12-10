@@ -182,11 +182,13 @@ sap.ui.define([
 		},
 
 		// ------------------------------------------------------------ form
-		_resetForm: function (sDir, oFrom) {
+		/** @param {string} [sETag] düzenlenen taslağın okunan ETag'i (C10; ilk kayıtta If-Match) */
+		_resetForm: function (sDir, oFrom, sETag) {
 			var oToday = new Date();
 			var oForm = Object.assign(RegistryModel.formDefaults(sDir, oToday), oFrom || {});
 			oForm.folderText = this._text("rgFolderAuto", [String(oToday.getFullYear()), MONTH.format(oToday)]);
 			this._sEditId = oFrom && oFrom.RegId || "";
+			this._sEditETag = this._sEditId ? ODataHttp.etag({ "@odata.etag": sETag }) : "";
 			this._oState.setProperty("/form", oForm);
 			this._oState.setProperty("/err", {});
 			this._oState.setProperty("/files", []);
@@ -249,8 +251,14 @@ sap.ui.define([
 		/** Taslak yazılır (yeni: oluşturma; cevap taslağı: güncelleme), dosyalar yüklenip bağlanır. @returns {Promise<string>} RegId */
 		_saveDraft: function () {
 			var that = this, oHttp = this._http(), sId = this._sEditId;
-			var p = sId ? oHttp.patch("Registry(" + sId + ")", this._payload(false)).then(function () { return sId; })
-				: oHttp.post("Registry", this._payload(true)).then(function (o) { return o.RegId; });
+			// İlk kayıt okunan sürümü ister (başkası değiştirdiyse 412); sonrakiler yanıtın ETag'iyle ya da "*".
+			var p = sId ? oHttp.patch("Registry(" + sId + ")", this._payload(false), this._sEditETag).then(function (o) {
+				that._sEditETag = ODataHttp.etag(o);
+				return sId;
+			}) : oHttp.post("Registry", this._payload(true)).then(function (o) {
+				that._sEditETag = ODataHttp.etag(o);
+				return o.RegId;
+			});
 			return p.then(function (sRegId) {
 				// Sonraki adım başarısız olursa yeniden deneme aynı taslağı günceller (ikinci taslak açılmaz).
 				that._sEditId = sRegId;
@@ -284,7 +292,7 @@ sap.ui.define([
 						_Folders: []
 					});
 				}).then(function (oDoc) {
-					return oHttp.post("Registry(" + sRegId + ")/" + NS + "attach", { DocId: oDoc.DocId, IsMain: bMain });
+					return oHttp.post("Registry(" + sRegId + ")/" + NS + "attach", { DocId: oDoc.DocId, IsMain: bMain }, "*");
 				}).then(function () {
 					// Bağlanan dosya listeden düşer: yeniden denemede yeniden yüklenmez.
 					if (bMain) {
@@ -329,17 +337,17 @@ sap.ui.define([
 			var that = this, oForm = this._oState.getProperty("/form");
 			this._oState.setProperty("/saving", true);
 			this._saveDraft().then(function (sId) {
-				return that._register(sId, oForm.printLabel);
+				return that._register(sId, oForm.printLabel, "*");
 			}).then(function () {
 				that._oState.setProperty("/saving", false);
 				that._resetForm("I");
 			}).catch(this._fail.bind(this));
 		},
 
-		/** register eylemi; numara kayıtta verilir, evrak yeniden okunur. */
-		_register: function (sId, bPrint) {
+		/** register eylemi; numara kayıtta verilir, evrak yeniden okunur. sETag: If-Match (C10). */
+		_register: function (sId, bPrint, sETag) {
 			var that = this, oHttp = this._http();
-			return oHttp.post("Registry(" + sId + ")/" + NS + "register", {}).then(function () {
+			return oHttp.post("Registry(" + sId + ")/" + NS + "register", {}, sETag).then(function () {
 				return oHttp.get("Registry(" + sId + ")");
 			}).then(function (oReg) {
 				var sUnit = (oReg.OrgPath || "").split("/").pop().trim();
@@ -358,8 +366,8 @@ sap.ui.define([
 		},
 
 		_act: function (sAction, oBody, fnToast) {
-			var that = this, oReg = this._sel();
-			return this._http().post("Registry(" + oReg.RegId + ")/" + NS + sAction, oBody || {}).then(function (oResult) {
+			var that = this, oReg = this._sel(), sETag = ODataHttp.etag(oReg);
+			return this._http().post("Registry(" + oReg.RegId + ")/" + NS + sAction, oBody || {}, sETag).then(function (oResult) {
 				return that._refresh(oReg.RegId).then(function () {
 					if (fnToast) {
 						MessageToast.show(fnToast(oResult));
@@ -370,13 +378,14 @@ sap.ui.define([
 		},
 
 		onRegister: function () {
-			this._register(this._sel().RegId, false).catch(this._fail.bind(this));
+			this._register(this._sel().RegId, false, ODataHttp.etag(this._sel())).catch(this._fail.bind(this));
 		},
 
 		onEdit: function () {
 			var o = this._sel();
 			this._resetForm(o.Dir, { RegId: o.RegId, Party: o.Party, ExtNo: o.ExtNo, Subject: o.Subject, Rtype: o.Rtype || "RY",
-				Channel: o.Channel || "K", OrgId: o.OrgId, ConfLevel: o.ConfLevel, DueRule: o.DueRule, RefId: o.RefId, RefNo: o.RefNo });
+				Channel: o.Channel || "K", OrgId: o.OrgId, ConfLevel: o.ConfLevel, DueRule: o.DueRule, RefId: o.RefId, RefNo: o.RefNo },
+				o["@odata.etag"]);
 			this._focusForm();
 		},
 
@@ -388,7 +397,7 @@ sap.ui.define([
 					if (sAction !== MessageBox.Action.OK) {
 						return;
 					}
-					that._http().del("Registry(" + oReg.RegId + ")").then(function () {
+					that._http().del("Registry(" + oReg.RegId + ")", ODataHttp.etag(oReg)).then(function () {
 						MessageToast.show(that._text("rgDeleted"));
 						that._oState.setProperty("/selId", "");
 						return that._refresh();
@@ -436,7 +445,7 @@ sap.ui.define([
 				}
 				return that._http().get("Registry(" + sNew + ")").then(function (o) {
 					that._resetForm("O", { RegId: o.RegId, Party: o.Party, Subject: o.Subject, OrgId: o.OrgId, ConfLevel: o.ConfLevel,
-						RefId: o.RefId, RefNo: o.RefNo || oIn.RegNo });
+						RefId: o.RefId, RefNo: o.RefNo || oIn.RegNo }, o["@odata.etag"]);
 					MessageToast.show(that._text("rgReplyOpened", [oIn.RegNo]));
 					that._focusForm();
 				});

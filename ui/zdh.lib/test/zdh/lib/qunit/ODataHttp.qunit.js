@@ -56,6 +56,32 @@ sap.ui.define(["zdh/lib/ODataHttp"], function (ODataHttp) {
 		});
 	});
 
+	QUnit.test("ETag goes to If-Match; POST only when given (C10)", function (assert) {
+		var fnFetch = fakeFetch([
+			{ status: 200, headers: { "x-csrf-token": "T1" }, body: {} },
+			{ status: 200, body: {} },
+			{ status: 204 },
+			{ status: 200, body: {} },
+			{ status: 201, body: {} }
+		]);
+		var oHttp = new ODataHttp(URL, fnFetch);
+		return oHttp.patch("Registry(X)", { a: 1 }, "W/\"1\"").then(function () {
+			return oHttp.del("Registry(X)", "W/\"2\"");
+		}).then(function () {
+			return oHttp.post("Registry(X)/ns.register", {}, "W/\"3\"");
+		}).then(function () {
+			return oHttp.post("Registry", {});
+		}).then(function () {
+			var c = fnFetch.calls;
+			assert.strictEqual(c[1].init.headers["If-Match"], "W/\"1\"");
+			assert.strictEqual(c[2].init.headers["If-Match"], "W/\"2\"");
+			assert.strictEqual(c[3].init.headers["If-Match"], "W/\"3\"");
+			assert.notOk("If-Match" in c[4].init.headers, "oluşturmada If-Match yok");
+			assert.strictEqual(ODataHttp.etag({ "@odata.etag": "W/\"4\"" }), "W/\"4\"");
+			assert.strictEqual(ODataHttp.etag({}), "*", "ETag'siz satır");
+		});
+	});
+
 	QUnit.test("error carries server message, code and status", function (assert) {
 		var fnFetch = fakeFetch([
 			{ status: 200, headers: { "x-csrf-token": "T1" }, body: {} },

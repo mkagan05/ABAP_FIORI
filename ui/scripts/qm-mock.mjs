@@ -70,12 +70,18 @@ for (const [name, props] of SETS) {
 for (const [name, props] of Object.entries(COMPLEX)) {
 	types += `<ComplexType Name="${name}">${props.map((p) => `<Property Name="${p[0]}" Type="${p[1]}"/>`).join("")}</ComplexType>\n`;
 }
+// ETag (C10): BDEF etag master ChangedAt → küme Core.OptimisticConcurrency taşır. Sahte sunucu ETag doğrulamaz
+// (validateETag kapalı); ekran ETag yoksa If-Match "*" gönderir.
+const ETAG = '<Annotations Target="SAP__self.Container/QDoc"><Annotation Term="SAP__core.OptimisticConcurrency">' +
+	'<Collection><PropertyPath>ChangedAt</PropertyPath></Collection></Annotation></Annotations>\n';
 const metadata = '<?xml version="1.0" encoding="utf-8"?>\n' +
 	"<!-- Üretildi: ui/scripts/qm-mock.mjs. Yalnız yerel test. -->\n" +
 	'<edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">\n' +
+	'<edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Core.V1.xml">' +
+	'<edmx:Include Namespace="Org.OData.Core.V1" Alias="SAP__core"/></edmx:Reference>\n' +
 	`<edmx:DataServices><Schema Namespace="${NS}" Alias="SAP__self" xmlns="http://docs.oasis-open.org/odata/ns/edm">\n` +
 	types + OPS.join("\n") + '\n<EntityContainer Name="Container">\n' + sets + "</EntityContainer>\n" +
-	"</Schema></edmx:DataServices></edmx:Edmx>\n";
+	ETAG + "</Schema></edmx:DataServices></edmx:Edmx>\n";
 
 // ---------------------------------------------------------------- veri (prototip screens5.js)
 const guid = (n) => `00000000-0000-0000-0000-${n.toString(16).padStart(12, "0")}`;

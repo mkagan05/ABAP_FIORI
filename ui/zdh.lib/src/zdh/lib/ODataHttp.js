@@ -6,6 +6,9 @@ sap.ui.define(["sap/ui/base/Object"], function (BaseObject) {
 	 * ilişkili koleksiyonlarla derin oluşturma ve hata kodlarına göre ileti seçimi.
 	 * CSRF belirteci ilk yazmada bir kez alınır; sunucu "Required" derse bir kez yenilenir.
 	 * Hata nesnesi: message (sunucu iletisi), code (ör. "ZDH/041"), status.
+	 * ETag (C10): PATCH ve DELETE If-Match taşır: verilen ETag (okunan satırın "@odata.etag"i) ya da yoksa "*".
+	 * POST (oluşturma, bağlı eylem) yalnız ETag verilirse taşır; ETag'li varlıkların eylemlerini çağıran
+	 * ekranlar satırın ETag'ini (yoksa "*") verir.
 	 * @public
 	 */
 	var ODataHttp = BaseObject.extend("zdh.lib.ODataHttp", {
@@ -34,27 +37,33 @@ sap.ui.define(["sap/ui/base/Object"], function (BaseObject) {
 			}).then(ODataHttp.json);
 		},
 
-		post: function (sPath, oBody) {
-			return this._write("POST", sPath, oBody, true);
+		/**
+		 * @param {string} sPath küme ya da bağlı eylem yolu
+		 * @param {object} oBody gövde
+		 * @param {string} [sETag] bağlı eylemde If-Match (okunan sürümün ETag'i ya da "*"); verilmezse gönderilmez
+		 * @returns {Promise<object>} JSON gövde
+		 */
+		post: function (sPath, oBody, sETag) {
+			return this._write("POST", sPath, oBody, true, sETag);
 		},
 
-		patch: function (sPath, oBody) {
-			return this._write("PATCH", sPath, oBody, true);
+		patch: function (sPath, oBody, sETag) {
+			return this._write("PATCH", sPath, oBody, true, sETag);
 		},
 
-		del: function (sPath) {
-			return this._write("DELETE", sPath, undefined, true);
+		del: function (sPath, sETag) {
+			return this._write("DELETE", sPath, undefined, true, sETag);
 		},
 
-		_write: function (sMethod, sPath, oBody, bRetry) {
+		_write: function (sMethod, sPath, oBody, bRetry, sETag) {
 			var that = this;
 			return this._token().then(function (sToken) {
 				var mHeaders = { "Accept": "application/json", "X-CSRF-Token": sToken };
 				if (oBody !== undefined) {
 					mHeaders["Content-Type"] = "application/json";
 				}
-				if (sMethod !== "POST") {
-					mHeaders["If-Match"] = "*";
+				if (sMethod !== "POST" || sETag) {
+					mHeaders["If-Match"] = sETag || "*";
 				}
 				return that._fnFetch(that._sUrl + sPath, {
 					method: sMethod,
@@ -65,7 +74,7 @@ sap.ui.define(["sap/ui/base/Object"], function (BaseObject) {
 			}).then(function (oResponse) {
 				if (bRetry && oResponse.status === 403 && /required/i.test(oResponse.headers.get("x-csrf-token") || "")) {
 					that._pToken = null;
-					return that._write(sMethod, sPath, oBody, false);
+					return that._write(sMethod, sPath, oBody, false, sETag);
 				}
 				return ODataHttp.json(oResponse);
 			});
@@ -103,6 +112,14 @@ sap.ui.define(["sap/ui/base/Object"], function (BaseObject) {
 			}
 			return oBody || {};
 		});
+	};
+
+	/**
+	 * @param {object} oRow sunucudan okunan satır
+	 * @returns {string} satırın ETag'i; yoksa (ETag'siz servis, sahte sunucu) "*"
+	 */
+	ODataHttp.etag = function (oRow) {
+		return (oRow && oRow["@odata.etag"]) || "*";
 	};
 
 	/**

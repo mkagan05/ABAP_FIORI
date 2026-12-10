@@ -8,6 +8,8 @@ persistent table zdh_reg
 with additional save
 lock master
 authorization master ( global, instance )
+// C10: iyimser kilit; taslak düzenleme ve eylemler If-Match ile okunan sürümü ister (yoksa "*").
+etag master ChangedAt
 {
   create;
   update ( features : instance );

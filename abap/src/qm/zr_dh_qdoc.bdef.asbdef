@@ -8,6 +8,8 @@ persistent table zdh_qdoc
 with additional save
 lock master
 authorization master ( global, instance )
+// C10: iyimser kilit; eylemler If-Match ile okunan sürümü ister (yoksa "*"). Dağıtım satırı ebeveynin ETag'ini taşır.
+etag master ChangedAt
 {
   create;
   update ( features : instance );
@@ -57,6 +59,7 @@ define behavior for ZR_DH_QDist alias QDist
 persistent table zdh_qdist
 lock dependent by _QDoc
 authorization dependent by _QDoc
+etag dependent by _QDoc
 {
   update;
   delete;

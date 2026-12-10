@@ -2,6 +2,7 @@ projection;
 strict ( 2 );
 
 define behavior for ZC_DH_QDoc alias QDoc
+use etag
 {
   use create;
   use update;
@@ -16,6 +17,7 @@ define behavior for ZC_DH_QDoc alias QDoc
 }
 
 define behavior for ZC_DH_QDist alias QDist
+use etag
 {
   use update;
   use delete;
