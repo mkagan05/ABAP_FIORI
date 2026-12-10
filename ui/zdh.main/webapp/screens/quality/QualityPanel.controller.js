@@ -68,7 +68,7 @@ sap.ui.define([
 		},
 
 		onNewCr: function () {
-			this.getOwnerComponent().navToItem("qcr");
+			this.getOwnerComponent().getRouter().navTo("qcr", { "?query": { "new": "1" } });
 		},
 
 		onRead: function (oEvent) {

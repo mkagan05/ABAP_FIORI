@@ -10,7 +10,7 @@ sap.ui.define([
 	}
 	// Pencereler (onay, yürürlüğe al, yeni kayıt, kaldırma, dağıtım) statik alanda; ekran denetimleri değil.
 	function inDialog(sId) {
-		return /^(qpAck[A-Z]|qd(Rel|New|Wd|Dist)[A-Z])/.test(sId) && !/^qdDist(Add|Del|Table)/.test(sId);
+		return /^(qpAck[A-Z]|qd(Rel|New|Wd|Dist)[A-Z]|qcNew[A-Z])/.test(sId) && !/^qdDist(Add|Del|Table)/.test(sId);
 	}
 	function texts(oRow) {
 		var a = [];
@@ -91,6 +91,30 @@ sap.ui.define([
 					return this.waitFor({ id: byId(sId), searchOpenDialogs: inDialog(sId), actions: new EnterText({ text: sText }),
 						errorMessage: "alan yok: " + sId });
 				},
+				iStubSpreadsheet: function () {
+					var bDone = false;
+					return this.waitFor({
+						check: function () {
+							if (!bDone) {
+								Opa5.getWindow().sap.ui.require(["sap/ui/export/Spreadsheet"], function (Spreadsheet) {
+									Spreadsheet.prototype.build = function () {
+										// ExportBase dizi kaynağını {type: "array", data} biçiminde saklar.
+										var oSource = this._mSettings.dataSource || {};
+										Opa5.getWindow().__zdhSheetRows = (oSource.data || oSource).length;
+										return Promise.resolve();
+									};
+									bDone = true;
+								});
+								return false;
+							}
+							return true;
+						},
+						success: function () {
+							Opa5.getWindow().__zdhSheetRows = -1;
+						},
+						errorMessage: "Spreadsheet saplanamadı"
+					});
+				},
 				iSelectKey: function (sId, sKey) {
 					return this.waitFor({
 						id: byId(sId),
@@ -105,6 +129,55 @@ sap.ui.define([
 				}
 			},
 			assertions: {
+				iSeeKpis: function (sPrefix, iCount, mValues) {
+					return this.waitFor({
+						check: function () {
+							var aKpi = Opa5.getPlugin().getMatchingControls({ controlType: "zdh.lib.KpiTile" }).filter(function (o) {
+								return o.getId().indexOf("--" + sPrefix + "-") >= 0 && o.getValue();
+							});
+							return aKpi.length === iCount && Object.keys(mValues || {}).every(function (sLabel) {
+								return aKpi.some(function (o) { return o.getLabel() === sLabel && o.getValue() === mValues[sLabel]; });
+							});
+						},
+						success: function () {
+							Opa5.assert.ok(true, sPrefix + ": " + iCount + " KPI " + JSON.stringify(mValues || {}));
+						},
+						errorMessage: sPrefix + " " + iCount + " KPI ya da değerler " + JSON.stringify(mValues || {}) + " yok"
+					});
+				},
+				iSeeCharts: function (aIds) {
+					return this.waitFor({
+						controlType: "zdh.lib.EChart",
+						check: function (a) {
+							return aIds.every(function (sId) {
+								return a.some(function (o) { return byId(sId).test(o.getId()) && !!o.getOption(); });
+							});
+						},
+						success: function () {
+							Opa5.assert.ok(true, "grafikler: " + aIds.join(","));
+						},
+						errorMessage: "grafikler yok: " + aIds.join(",")
+					});
+				},
+				iSeeDialogOpen: function (sId) {
+					return this.waitFor({
+						id: byId(sId),
+						searchOpenDialogs: true,
+						success: function () {
+							Opa5.assert.ok(true, "pencere açık: " + sId);
+						},
+						errorMessage: "pencere açık değil: " + sId
+					});
+				},
+				iSeeSpreadsheetBuilt: function (iRows) {
+					return this.waitFor({
+						check: function () { return Opa5.getWindow().__zdhSheetRows === iRows; },
+						success: function () {
+							Opa5.assert.ok(true, "Excel: " + iRows + " satır");
+						},
+						errorMessage: "Excel " + iRows + " satırla oluşturulmadı"
+					});
+				},
 				iSeePanel: function (iKpis, sAck, iMine) {
 					return this.waitFor({
 						id: /qpMine$/,

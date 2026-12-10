@@ -134,12 +134,7 @@ sap.ui.define([
 		},
 
 		onOpenCr: function () {
-			var sCr = this._sel().CrId;
-			if (this.getOwnerComponent().getRouter().getRoute("qcr")) {
-				this.getOwnerComponent().getRouter().navTo("qcr", { "?query": { id: this._short(sCr) } });
-			} else {
-				this.getOwnerComponent().navToItem("qcr");
-			}
+			this.getOwnerComponent().getRouter().navTo("qcr", { "?query": { id: this._short(this._sel().CrId) } });
 		},
 
 		/** Bağlı eylem; ardından liste ve seçili kayıt yenilenir. */

@@ -1,0 +1,71 @@
+<mvc:View controllerName="zdh.main.screens.quality.Qack" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:f="sap.f"
+	xmlns:card="sap.f.cards" xmlns:grid="sap.ui.layout.cssgrid" xmlns:zdh="zdh.lib" displayBlock="true" height="100%">
+	<Page id="qaPage" showHeader="false" class="zdhScreen">
+		<VBox id="qaBox" class="zdhScreenBody">
+			<HBox id="qaHead" justifyContent="SpaceBetween" alignItems="Start" wrap="Wrap" class="zdhScreenHead">
+				<VBox id="qaHeadText">
+					<Title id="qaTitle" text="{i18n>navQAck}" level="H2" titleStyle="H3"/>
+					<Text id="qaLead" text="{i18n>lead_qack}" class="zdhLead"/>
+				</VBox>
+				<Button id="qaExcel" text="{i18n>qaExcel}" icon="sap-icon://excel-attachment" press=".onExcel"/>
+			</HBox>
+
+			<grid:CSSGrid id="qaCharts" gridTemplateColumns="repeat(auto-fit, minmax(18rem, 1fr))" gridGap="1rem" class="zdhGridRow">
+				<f:Card id="qaChStCard">
+					<f:header>
+						<card:Header id="qaChStHeader" title="{i18n>qaChSt}"/>
+					</f:header>
+					<f:content>
+						<zdh:EChart id="qaChSt" option="{qa>/charts/st}" height="220px"/>
+					</f:content>
+				</f:Card>
+				<f:Card id="qaChDocCard">
+					<f:header>
+						<card:Header id="qaChDocHeader" title="{i18n>qaChDoc}" subtitle="{i18n>qaChDocSub}"/>
+					</f:header>
+					<f:content>
+						<zdh:EChart id="qaChDoc" option="{qa>/charts/doc}" height="220px"/>
+					</f:content>
+				</f:Card>
+				<f:Card id="qaChMonthCard">
+					<f:header>
+						<card:Header id="qaChMonthHeader" title="{i18n>qaChMonth}"/>
+					</f:header>
+					<f:content>
+						<zdh:EChart id="qaChMonth" option="{qa>/charts/month}" height="220px"/>
+					</f:content>
+				</f:Card>
+			</grid:CSSGrid>
+
+			<f:Card id="qaTableCard" class="zdhGridRow">
+				<f:content>
+					<Table id="qaTable" items="{qa>/rows}" width="100%" contextualWidth="Auto" popinLayout="GridSmall" busy="{qa>/busy}"
+						busyIndicatorDelay="0" growing="true" growingThreshold="100">
+						<columns>
+							<Column id="qaColCode" width="9rem"><Text id="qaColCodeT" text="{i18n>qaColCode}"/></Column>
+							<Column id="qaColDoc" minScreenWidth="40rem" demandPopin="true"><Text id="qaColDocT" text="{i18n>qaColDoc}"/></Column>
+							<Column id="qaColRev" width="5rem" hAlign="End"><Text id="qaColRevT" text="{i18n>qaColRev}"/></Column>
+							<Column id="qaColUser"><Text id="qaColUserT" text="{i18n>qaColUser}"/></Column>
+							<Column id="qaColDue" width="8rem" minScreenWidth="32rem" demandPopin="true">
+								<Text id="qaColDueT" text="{i18n>qaColDue}"/>
+							</Column>
+							<Column id="qaColAt" width="10rem" minScreenWidth="48rem" demandPopin="true">
+								<Text id="qaColAtT" text="{i18n>qaColAt}"/>
+							</Column>
+							<Column id="qaColStatus" width="8rem"><Text id="qaColStatusT" text="{i18n>qaColStatus}"/></Column>
+						</columns>
+						<ColumnListItem id="qaItem">
+							<Text id="qaRowCode" text="{qa>code}" class="zdhMono"/>
+							<Text id="qaRowDoc" text="{qa>title}"/>
+							<Text id="qaRowRev" text="{qa>rev}"/>
+							<Text id="qaRowUser" text="{qa>user}"/>
+							<Text id="qaRowDue" text="{qa>due}"/>
+							<Text id="qaRowAt" text="{qa>at}"/>
+							<ObjectStatus id="qaRowStatus" text="{qa>statusText}" state="{qa>valueState}" inverted="true"/>
+						</ColumnListItem>
+					</Table>
+				</f:content>
+			</f:Card>
+		</VBox>
+	</Page>
+</mvc:View>

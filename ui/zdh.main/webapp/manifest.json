@@ -328,6 +328,16 @@
 					"target": "qdocs"
 				},
 				{
+					"name": "qcr",
+					"pattern": "qcr:?query:",
+					"target": "qcr"
+				},
+				{
+					"name": "qack",
+					"pattern": "qack",
+					"target": "qack"
+				},
+				{
 					"name": "soon",
 					"pattern": "soon/{key}",
 					"target": "soon"
@@ -431,6 +441,18 @@
 					"viewType": "XML",
 					"name": "zdh.main.screens.quality.Qdocs",
 					"id": "qdocs"
+				},
+				"qcr": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.quality.Qcr",
+					"id": "qcr"
+				},
+				"qack": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.quality.Qack",
+					"id": "qack"
 				}
 			}
 		},

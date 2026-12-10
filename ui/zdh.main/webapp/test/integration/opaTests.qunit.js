@@ -409,6 +409,48 @@ sap.ui.define([
 		Then.onTheQuality.iSeeText("qdDetCode", "PR-KYS-002");
 	});
 
+	var NEXT_CR = "DDT-" + new Date().getFullYear() + "-0010";
+
+	opaTest("değişiklik talepleri: 4 KPI, 5 talep, DDT-2026-0009 seçili; notsuz Reddet uyarır, Kabul et revizyona alır", function (Given, When, Then) {
+		When.onTheShell.iSelectMenu("qcr");
+		Then.onTheShell.iSeeHash(/#DocHub-manage&\/qcr/);
+		Then.onTheShell.iSeeMenuSelected("qcr");
+		Then.onTheQuality.iSeeKpis("qcKpi", 4, { "New": "2" });
+		Then.onTheQuality.iSeeRows("qcTable", 5);
+		Then.onTheQuality.iSeeText("qcDetNo", "DDT-2026-0009");
+		When.onTheQuality.iPress("qcReject");
+		Then.onTheDashboard.iSeeToast("Write a note to reject");
+		When.onTheQuality.iPress("qcAccept");
+		Then.onTheDashboard.iSeeToast("Accepted: PR-SAT-003 moved to revision");
+		Then.onTheQuality.iSeeText("qcDetStatus", "Accepted");
+	});
+
+	opaTest("panelden Değişiklik talebi aç: pencere açılır, talep oluşur", function (Given, When, Then) {
+		When.onTheShell.iSelectMenu("qpanel");
+		When.onTheQuality.iPress("qpNewCr");
+		Then.onTheShell.iSeeHash(/#DocHub-manage&\/qcr\?new=1/);
+		Then.onTheQuality.iSeeDialogOpen("qcNewOk");
+		When.onTheQuality.iPress("qcNewOk");
+		Then.onTheQuality.iSeeFieldError("qcNewText");
+		When.onTheQuality.iSelectKey("qcNewDoc", "00000000-0000-0000-0000-000000008c03");
+		When.onTheQuality.iSelectKey("qcNewReason", "I");
+		When.onTheQuality.iEnterText("qcNewText", "Forma kök neden analizi alanı eklensin");
+		When.onTheQuality.iPress("qcNewOk");
+		Then.onTheDashboard.iSeeToast("Change request " + NEXT_CR + " raised · owning unit manager notified");
+		Then.onTheQuality.iSeeRows("qcTable", 6);
+		Then.onTheQuality.iSeeText("qcDetNo", NEXT_CR);
+	});
+
+	opaTest("okuma onayları: 3 grafik, 10 satır, Excel'e aktar", function (Given, When, Then) {
+		When.onTheShell.iSelectMenu("qack");
+		Then.onTheShell.iSeeHash(/#DocHub-manage&\/qack/);
+		Then.onTheQuality.iSeeCharts(["qaChSt", "qaChDoc", "qaChMonth"]);
+		Then.onTheQuality.iSeeRows("qaTable", 10);
+		When.onTheQuality.iStubSpreadsheet();
+		When.onTheQuality.iPress("qaExcel");
+		Then.onTheQuality.iSeeSpreadsheetBuilt(10);
+	});
+
 	opaTest("belge sayfasından Karşılaştır: cmp=4 önceki sürümle karşılaştırmayı açar", function (Given, When, Then) {
 		When.onTheReview.iOpenHash("DocHub-manage&/review?d=00000000-0000-0000-0000-0000000000d5&cmp=4");
 		Then.onTheReview.iSeeDiffInsert("45 (kırk beş)");

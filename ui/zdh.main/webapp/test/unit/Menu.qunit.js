@@ -55,6 +55,8 @@ sap.ui.define(["zdh/main/model/Menu"], function (Menu) {
 		assert.deepEqual(Menu.item("review").target, { route: "review" });
 		assert.deepEqual(Menu.item("qpanel").target, { route: "qpanel" });
 		assert.deepEqual(Menu.item("qdocs").target, { route: "qdocs" });
+		assert.deepEqual(Menu.item("qcr").target, { route: "qcr" });
+		assert.deepEqual(Menu.item("qack").target, { route: "qack" });
 	});
 
 	QUnit.test("alt sekmeler: belge türleri + seçim listeleri, denetim + KVKK erişim günlüğü", function (assert) {

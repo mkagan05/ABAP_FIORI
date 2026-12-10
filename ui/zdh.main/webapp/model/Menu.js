@@ -24,8 +24,8 @@ sap.ui.define([], function () {
 		{ key: "quality", textKey: "grpQuality", icon: "sap-icon://quality-issue", items: [
 			{ key: "qpanel", textKey: "navQPanel", icon: "sap-icon://shield", route: "qpanel" },
 			{ key: "qdocs", textKey: "navQDocs", icon: "sap-icon://course-book", route: "qdocs" },
-			{ key: "qcr", textKey: "navQCr", icon: "sap-icon://request" },
-			{ key: "qack", textKey: "navQAck", icon: "sap-icon://accept" }
+			{ key: "qcr", textKey: "navQCr", icon: "sap-icon://request", route: "qcr" },
+			{ key: "qack", textKey: "navQAck", icon: "sap-icon://accept", route: "qack" }
 		] },
 		{ key: "config", textKey: "grpConfig", icon: "sap-icon://wrench", admin: true, items: [
 			{ key: "doctypes", textKey: "navDocTypes", icon: "sap-icon://tag", tabs: [
