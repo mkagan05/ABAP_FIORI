@@ -82,3 +82,5 @@ for (const [name, rows] of Object.entries(DATA)) {
 	writeFileSync(join(OUT, "data", `${name}.json`), JSON.stringify(rows, null, 2) + "\n");
 }
 console.log(`${OUT}/metadata.xml yazıldı`);
+// Yetki verisi (M7a): organizasyon, kişi, rol ve izin satırları ile EffAuth/AuthStep hesapları.
+await import("./auth-mock.mjs");

@@ -1,8 +1,1072 @@
 [
  {
   "RoleId": "00000000-0000-0000-0000-0000000000b1",
+  "Doctype": "*",
+  "Action": "RD",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b1",
+  "Doctype": "*",
+  "Action": "DW",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b1",
+  "Doctype": "*",
+  "Action": "UP",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b1",
+  "Doctype": "*",
+  "Action": "CH",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b1",
+  "Doctype": "*",
+  "Action": "DL",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b1",
+  "Doctype": "*",
+  "Action": "PR",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b1",
+  "Doctype": "*",
+  "Action": "SH",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b1",
+  "Doctype": "*",
+  "Action": "WF",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b1",
+  "Doctype": "*",
+  "Action": "SG",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b2",
+  "Doctype": "*",
+  "Action": "RD",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b2",
+  "Doctype": "*",
+  "Action": "DW",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b2",
+  "Doctype": "*",
+  "Action": "UP",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b2",
+  "Doctype": "*",
+  "Action": "CH",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b2",
+  "Doctype": "*",
+  "Action": "DL",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b2",
+  "Doctype": "*",
+  "Action": "PR",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Doctype": "ZFI_INV",
+  "Action": "RD",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Doctype": "ZFI_INV",
+  "Action": "DW",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Doctype": "ZFI_INV",
+  "Action": "PR",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Doctype": "ZFI_INV",
+  "Action": "SH",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Doctype": "ZFI_INV",
+  "Action": "WF",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Doctype": "ZFI_INV",
+  "Action": "SG",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
   "Doctype": "INVOICE",
-  "Action": "READ",
+  "Action": "RD",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Doctype": "INVOICE",
+  "Action": "DW",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Doctype": "INVOICE",
+  "Action": "PR",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Doctype": "INVOICE",
+  "Action": "SH",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Doctype": "INVOICE",
+  "Action": "WF",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Doctype": "INVOICE",
+  "Action": "SG",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Doctype": "ZFI_PAY",
+  "Action": "RD",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Doctype": "ZFI_PAY",
+  "Action": "DW",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Doctype": "ZFI_PAY",
+  "Action": "PR",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Doctype": "ZFI_PAY",
+  "Action": "SH",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Doctype": "ZFI_PAY",
+  "Action": "WF",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Doctype": "ZFI_PAY",
+  "Action": "SG",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Doctype": "ZSD_CTR",
+  "Action": "RD",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Doctype": "ZSD_CTR",
+  "Action": "DW",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Doctype": "ZSD_CTR",
+  "Action": "PR",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Doctype": "ZSD_CTR",
+  "Action": "SH",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Doctype": "ZSD_CTR",
+  "Action": "WF",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Doctype": "ZSD_CTR",
+  "Action": "SG",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Doctype": "CONTRACT",
+  "Action": "RD",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Doctype": "CONTRACT",
+  "Action": "DW",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Doctype": "CONTRACT",
+  "Action": "PR",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Doctype": "CONTRACT",
+  "Action": "SH",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Doctype": "CONTRACT",
+  "Action": "WF",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Doctype": "CONTRACT",
+  "Action": "SG",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Doctype": "ZMM_PO",
+  "Action": "RD",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Doctype": "ZMM_PO",
+  "Action": "DW",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Doctype": "ZMM_PO",
+  "Action": "PR",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Doctype": "ZMM_PO",
+  "Action": "SH",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Doctype": "ZMM_PO",
+  "Action": "WF",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Doctype": "ZLG_CTR",
+  "Action": "RD",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Doctype": "ZLG_CTR",
+  "Action": "DW",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Doctype": "ZLG_CTR",
+  "Action": "PR",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Doctype": "ZLG_CTR",
+  "Action": "SH",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Doctype": "ZLG_CTR",
+  "Action": "WF",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Doctype": "ZLG_CTR",
+  "Action": "SG",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Doctype": "ZDM_DRW",
+  "Action": "RD",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Doctype": "ZDM_DRW",
+  "Action": "DW",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Doctype": "ZDM_DRW",
+  "Action": "PR",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Doctype": "ZFI_INV",
+  "Action": "RD",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Doctype": "ZFI_INV",
+  "Action": "DW",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Doctype": "ZFI_INV",
+  "Action": "UP",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Doctype": "ZFI_INV",
+  "Action": "CH",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Doctype": "ZFI_INV",
+  "Action": "PR",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Doctype": "ZFI_INV",
+  "Action": "WF",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Doctype": "INVOICE",
+  "Action": "RD",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Doctype": "INVOICE",
+  "Action": "DW",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Doctype": "INVOICE",
+  "Action": "UP",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Doctype": "INVOICE",
+  "Action": "CH",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Doctype": "INVOICE",
+  "Action": "PR",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Doctype": "INVOICE",
+  "Action": "WF",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Doctype": "ZFI_PAY",
+  "Action": "RD",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Doctype": "ZFI_PAY",
+  "Action": "DW",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Doctype": "ZFI_PAY",
+  "Action": "UP",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Doctype": "ZFI_PAY",
+  "Action": "CH",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Doctype": "ZFI_PAY",
+  "Action": "PR",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Doctype": "ZFI_PAY",
+  "Action": "WF",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Doctype": "ZSD_CTR",
+  "Action": "RD",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Doctype": "ZSD_CTR",
+  "Action": "DW",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Doctype": "ZSD_CTR",
+  "Action": "UP",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Doctype": "ZSD_CTR",
+  "Action": "CH",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Doctype": "ZSD_CTR",
+  "Action": "PR",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Doctype": "ZSD_CTR",
+  "Action": "WF",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Doctype": "CONTRACT",
+  "Action": "RD",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Doctype": "CONTRACT",
+  "Action": "DW",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Doctype": "CONTRACT",
+  "Action": "UP",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Doctype": "CONTRACT",
+  "Action": "CH",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Doctype": "CONTRACT",
+  "Action": "PR",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Doctype": "CONTRACT",
+  "Action": "WF",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Doctype": "ZMM_PO",
+  "Action": "RD",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Doctype": "ZMM_PO",
+  "Action": "DW",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Doctype": "ZMM_PO",
+  "Action": "UP",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Doctype": "ZMM_PO",
+  "Action": "CH",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Doctype": "ZMM_PO",
+  "Action": "PR",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Doctype": "ZMM_PO",
+  "Action": "WF",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Doctype": "ZLG_CTR",
+  "Action": "RD",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Doctype": "ZLG_CTR",
+  "Action": "DW",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Doctype": "ZLG_CTR",
+  "Action": "UP",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Doctype": "ZLG_CTR",
+  "Action": "CH",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Doctype": "ZLG_CTR",
+  "Action": "WF",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Doctype": "ZDM_DRW",
+  "Action": "RD",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Doctype": "ZDM_DRW",
+  "Action": "DW",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Doctype": "ZDM_DRW",
+  "Action": "UP",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Doctype": "ZDM_DRW",
+  "Action": "CH",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b5",
+  "Doctype": "ZFI_INV",
+  "Action": "RD",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b5",
+  "Doctype": "ZFI_INV",
+  "Action": "DW",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b5",
+  "Doctype": "ZFI_INV",
+  "Action": "PR",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b5",
+  "Doctype": "ZFI_INV",
+  "Action": "WF",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b5",
+  "Doctype": "ZFI_INV",
+  "Action": "SG",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b5",
+  "Doctype": "INVOICE",
+  "Action": "RD",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b5",
+  "Doctype": "INVOICE",
+  "Action": "DW",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b5",
+  "Doctype": "INVOICE",
+  "Action": "PR",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b5",
+  "Doctype": "INVOICE",
+  "Action": "WF",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b5",
+  "Doctype": "INVOICE",
+  "Action": "SG",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b5",
+  "Doctype": "ZFI_PAY",
+  "Action": "RD",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b5",
+  "Doctype": "ZFI_PAY",
+  "Action": "DW",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b5",
+  "Doctype": "ZFI_PAY",
+  "Action": "PR",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b5",
+  "Doctype": "ZFI_PAY",
+  "Action": "WF",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b5",
+  "Doctype": "ZFI_PAY",
+  "Action": "SG",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b6",
+  "Doctype": "ZFI_INV",
+  "Action": "RD",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b6",
+  "Doctype": "INVOICE",
+  "Action": "RD",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b6",
+  "Doctype": "ZSD_CTR",
+  "Action": "RD",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b6",
+  "Doctype": "CONTRACT",
+  "Action": "RD",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b6",
+  "Doctype": "ZMM_PO",
+  "Action": "RD",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b6",
+  "Doctype": "ZDM_DRW",
+  "Action": "RD",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b7",
+  "Doctype": "*",
+  "Action": "RD",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b7",
+  "Doctype": "*",
+  "Action": "DW",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b7",
+  "Doctype": "*",
+  "Action": "PR",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b8",
+  "Doctype": "ZHR_PER",
+  "Action": "RD",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b8",
+  "Doctype": "ZHR_PER",
+  "Action": "DW",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b8",
+  "Doctype": "ZHR_PER",
+  "Action": "UP",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b8",
+  "Doctype": "ZHR_PER",
+  "Action": "CH",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b8",
+  "Doctype": "ZHR_PER",
+  "Action": "PR",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b8",
+  "Doctype": "ZHR_PER",
+  "Action": "WF",
   "IsActiveEntity": true,
   "HasActiveEntity": false,
   "HasDraftEntity": false

@@ -22,5 +22,89 @@
   "IsActiveEntity": true,
   "HasActiveEntity": false,
   "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZFI_INV",
+  "RepoId": "Z1",
+  "RetentionMonths": 120,
+  "Kvkk": false,
+  "ConfDefault": 1,
+  "VersionMode": "KEEP",
+  "Active": true,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZFI_PAY",
+  "RepoId": "Z1",
+  "RetentionMonths": 120,
+  "Kvkk": false,
+  "ConfDefault": 1,
+  "VersionMode": "KEEP",
+  "Active": true,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZSD_CTR",
+  "RepoId": "Z2",
+  "RetentionMonths": 120,
+  "Kvkk": false,
+  "ConfDefault": 1,
+  "VersionMode": "KEEP",
+  "Active": true,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZMM_PO",
+  "RepoId": "Z3",
+  "RetentionMonths": 120,
+  "Kvkk": false,
+  "ConfDefault": 1,
+  "VersionMode": "KEEP",
+  "Active": true,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZHR_PER",
+  "RepoId": "Z4",
+  "RetentionMonths": 120,
+  "Kvkk": true,
+  "ConfDefault": 1,
+  "VersionMode": "KEEP",
+  "Active": true,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZLG_CTR",
+  "RepoId": "Z5",
+  "RetentionMonths": 120,
+  "Kvkk": false,
+  "ConfDefault": 1,
+  "VersionMode": "KEEP",
+  "Active": true,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZDM_DRW",
+  "RepoId": "DM",
+  "RetentionMonths": 120,
+  "Kvkk": false,
+  "ConfDefault": 1,
+  "VersionMode": "KEEP",
+  "Active": true,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
  }
 ]

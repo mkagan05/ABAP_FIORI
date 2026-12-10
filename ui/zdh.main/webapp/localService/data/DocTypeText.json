@@ -14,5 +14,61 @@
   "IsActiveEntity": true,
   "HasActiveEntity": false,
   "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZFI_INV",
+  "Lang": "en",
+  "Text": "Gelen fatura",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZFI_PAY",
+  "Lang": "en",
+  "Text": "Ödeme belgesi",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZSD_CTR",
+  "Lang": "en",
+  "Text": "Satış sözleşmesi",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZMM_PO",
+  "Lang": "en",
+  "Text": "Satınalma siparişi eki",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZHR_PER",
+  "Lang": "en",
+  "Text": "Personel özlük belgesi",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZLG_CTR",
+  "Lang": "en",
+  "Text": "Hukuki sözleşme",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZDM_DRW",
+  "Lang": "en",
+  "Text": "Teknik çizim",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
  }
 ]

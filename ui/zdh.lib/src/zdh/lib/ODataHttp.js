@@ -46,6 +46,57 @@ sap.ui.define(["sap/ui/base/Object"], function (BaseObject) {
 			return this._write("DELETE", sPath, undefined, true);
 		},
 
+		/**
+		 * Taslak düzenleme (RAP draft): etkin kaydın taslağını açar.
+		 * @param {string} sEntityPath etkin kayıt yolu (…IsActiveEntity=true)
+		 * @returns {Promise<string>} taslak yolu (…IsActiveEntity=false)
+		 */
+		draftEdit: function (sEntityPath) {
+			return this.post(sEntityPath + "/" + this._ns() + "Edit", { PreserveChanges: true }).then(function () {
+				return ODataHttp.draftPath(sEntityPath);
+			});
+		},
+
+		/** @returns {Promise<object>} etkinleşen kayıt */
+		draftActivate: function (sDraftPath) {
+			return this.post(sDraftPath + "/" + this._ns() + "Activate", {});
+		},
+
+		/** @returns {Promise<object>} taslak silinir */
+		draftDiscard: function (sDraftPath) {
+			return this.del(sDraftPath);
+		},
+
+		/**
+		 * Taslakla kaydetme: Edit → fnChanges(taslak yolu) → Activate. Değişiklik ya da etkinleştirme başarısız
+		 * olursa taslak atılır ve asıl hata yeniden fırlatılır (yarım taslak kalmasın).
+		 * @param {string} sEntityPath etkin kayıt yolu
+		 * @param {function(string):Promise} fnChanges taslağa yapılacak yazmalar
+		 * @returns {Promise<object>} etkin kayıt
+		 */
+		draftSave: function (sEntityPath, fnChanges) {
+			var that = this;
+			return this.draftEdit(sEntityPath).then(function (sDraft) {
+				return Promise.resolve().then(function () {
+					return fnChanges(sDraft);
+				}).then(function () {
+					return that.draftActivate(sDraft);
+				}).catch(function (oError) {
+					return that.draftDiscard(sDraft).catch(function () {
+						return null;
+					}).then(function () {
+						throw oError;
+					});
+				});
+			});
+		},
+
+		/** @returns {string} bağlı eylem ad alanı ("…/srvd/sap/<srv>/<ver>/" → "com.sap.gateway.srvd.<srv>.v<ver>.") */
+		_ns: function () {
+			var m = /\/srvd\/sap\/(\w+)\/(\d+)\//.exec(this._sUrl);
+			return m ? "com.sap.gateway.srvd." + m[1] + ".v" + m[2] + "." : "SAP__self.";
+		},
+
 		_write: function (sMethod, sPath, oBody, bRetry) {
 			var that = this;
 			return this._token().then(function (sToken) {
@@ -103,6 +154,14 @@ sap.ui.define(["sap/ui/base/Object"], function (BaseObject) {
 			}
 			return oBody || {};
 		});
+	};
+
+	/**
+	 * @param {string} sEntityPath etkin kayıt yolu
+	 * @returns {string} aynı kaydın taslak yolu
+	 */
+	ODataHttp.draftPath = function (sEntityPath) {
+		return sEntityPath.replace("IsActiveEntity=true", "IsActiveEntity=false");
 	};
 
 	/**

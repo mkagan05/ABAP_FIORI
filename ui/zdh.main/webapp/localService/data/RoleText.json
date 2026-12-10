@@ -1,8 +1,162 @@
 [
  {
   "RoleId": "00000000-0000-0000-0000-0000000000b1",
+  "Lang": "tr",
+  "Text": "Sistem yöneticisi",
+  "Descr": "Tüm yapılandırma, yetki ve depolar",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b1",
   "Lang": "en",
-  "Text": "Reader",
+  "Text": "Sistem yöneticisi",
+  "Descr": "Tüm yapılandırma, yetki ve depolar",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b2",
+  "Lang": "tr",
+  "Text": "Arşiv yöneticisi",
+  "Descr": "Depolar, belge türleri, indeks tanımları, saklama kuralları",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b2",
+  "Lang": "en",
+  "Text": "Arşiv yöneticisi",
+  "Descr": "Depolar, belge türleri, indeks tanımları, saklama kuralları",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Lang": "tr",
+  "Text": "Birim yöneticisi",
+  "Descr": "Kendi biriminin belgelerini görür, akışlarda onay verir",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Lang": "en",
+  "Text": "Birim yöneticisi",
+  "Descr": "Kendi biriminin belgelerini görür, akışlarda onay verir",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Lang": "tr",
+  "Text": "Belge sorumlusu",
+  "Descr": "Belge yükler, indeksler, akış başlatır",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Lang": "en",
+  "Text": "Belge sorumlusu",
+  "Descr": "Belge yükler, indeksler, akış başlatır",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b5",
+  "Lang": "tr",
+  "Text": "Finans onaycısı",
+  "Descr": "Fatura ve ödeme belgelerinde onay ve imza",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b5",
+  "Lang": "en",
+  "Text": "Finans onaycısı",
+  "Descr": "Fatura ve ödeme belgelerinde onay ve imza",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b6",
+  "Lang": "tr",
+  "Text": "Okuyucu",
+  "Descr": "Yalnız görüntüleme",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b6",
+  "Lang": "en",
+  "Text": "Okuyucu",
+  "Descr": "Yalnız görüntüleme",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b7",
+  "Lang": "tr",
+  "Text": "Denetçi",
+  "Descr": "Tüm belgeleri ve denetim günlüğünü salt okunur görür",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b7",
+  "Lang": "en",
+  "Text": "Denetçi",
+  "Descr": "Tüm belgeleri ve denetim günlüğünü salt okunur görür",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b8",
+  "Lang": "tr",
+  "Text": "İK belge sorumlusu",
+  "Descr": "Personel özlük belgeleri; hassas alanlar görünür",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b8",
+  "Lang": "en",
+  "Text": "İK belge sorumlusu",
+  "Descr": "Personel özlük belgeleri; hassas alanlar görünür",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b9",
+  "Lang": "tr",
+  "Text": "Akış tasarımcısı",
+  "Descr": "BPM akışlarını tasarlar, test eder ve yayınlar",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b9",
+  "Lang": "en",
+  "Text": "Akış tasarımcısı",
+  "Descr": "BPM akışlarını tasarlar, test eder ve yayınlar",
   "IsActiveEntity": true,
   "HasActiveEntity": false,
   "HasDraftEntity": false

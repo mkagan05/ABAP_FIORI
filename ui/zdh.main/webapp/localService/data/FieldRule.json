@@ -1,0 +1,74 @@
+[
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Doctype": "ZHR_PER",
+  "Fieldname": "ZZ_SAL",
+  "Rule": "H",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Doctype": "ZHR_PER",
+  "Fieldname": "PERNR",
+  "Rule": "M",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Doctype": "ZFI_INV",
+  "Fieldname": "WRBTR",
+  "Rule": "R",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Doctype": "ZLG_CTR",
+  "Fieldname": "ZZ_PARTY",
+  "Rule": "R",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b6",
+  "Doctype": "ZHR_PER",
+  "Fieldname": "ZZ_SAL",
+  "Rule": "H",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b6",
+  "Doctype": "ZHR_PER",
+  "Fieldname": "PERNR",
+  "Rule": "M",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b6",
+  "Doctype": "ZFI_INV",
+  "Fieldname": "WRBTR",
+  "Rule": "R",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b6",
+  "Doctype": "ZLG_CTR",
+  "Fieldname": "ZZ_PARTY",
+  "Rule": "R",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ }
+]

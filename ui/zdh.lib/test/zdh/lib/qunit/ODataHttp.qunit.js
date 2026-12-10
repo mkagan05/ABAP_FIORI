@@ -93,4 +93,51 @@ sap.ui.define(["zdh/lib/ODataHttp"], function (ODataHttp) {
 	QUnit.test("string literal escapes quotes", function (assert) {
 		assert.strictEqual(ODataHttp.literal("it's"), encodeURIComponent("'it''s'"));
 	});
+
+	var MAIN = "/sap/opu/odata4/sap/zui_dh_main_o4/srvd/sap/zui_dh_main/0001/";
+	var NS = "com.sap.gateway.srvd.zui_dh_main.v0001.";
+	var ROLE = "Role(RoleId=1,IsActiveEntity=true)";
+	var DRAFT = "Role(RoleId=1,IsActiveEntity=false)";
+
+	QUnit.test("draftSave Edit → değişiklik → Activate sırasıyla çağırır", function (assert) {
+		var fnFetch = fakeFetch([
+			{ status: 200, headers: { "x-csrf-token": "T1" }, body: {} },
+			{ status: 200, body: { RoleId: 1, IsActiveEntity: false } },
+			{ status: 201, body: {} },
+			{ status: 200, body: { RoleId: 1, IsActiveEntity: true, Code: "R01" } }
+		]);
+		var oHttp = new ODataHttp(MAIN, fnFetch);
+		return oHttp.draftSave(ROLE, function (sDraft) {
+			assert.strictEqual(sDraft, DRAFT, "taslak yolu");
+			return oHttp.post(sDraft + "/_RolePerm", { Doctype: "ZFI_INV", Action: "RD" });
+		}).then(function (oActive) {
+			var c = fnFetch.calls;
+			assert.strictEqual(oActive.Code, "R01");
+			assert.strictEqual(c[1].url, MAIN + ROLE + "/" + NS + "Edit");
+			assert.strictEqual(c[1].init.body, '{"PreserveChanges":true}');
+			assert.strictEqual(c[2].url, MAIN + DRAFT + "/_RolePerm");
+			assert.strictEqual(c[3].url, MAIN + DRAFT + "/" + NS + "Activate");
+			assert.strictEqual(c.length, 4);
+		});
+	});
+
+	QUnit.test("draftSave hata verince Discard çağırır", function (assert) {
+		var fnFetch = fakeFetch([
+			{ status: 200, headers: { "x-csrf-token": "T1" }, body: {} },
+			{ status: 200, body: { RoleId: 1, IsActiveEntity: false } },
+			{ status: 400, body: { error: { code: "ZDH/154", message: "Birim zorunlu" } } },
+			{ status: 204 }
+		]);
+		var oHttp = new ODataHttp(MAIN, fnFetch);
+		return oHttp.draftSave(ROLE, function (sDraft) {
+			return oHttp.post(sDraft + "/" + NS + "Activate", {});
+		}).then(function () {
+			assert.ok(false, "reddedilmeli");
+		}, function (oError) {
+			var c = fnFetch.calls;
+			assert.strictEqual(oError.code, "ZDH/154", "asıl hata korunur");
+			assert.strictEqual(c[3].init.method, "DELETE");
+			assert.strictEqual(c[3].url, MAIN + DRAFT);
+		});
+	});
 });
