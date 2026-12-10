@@ -57,7 +57,8 @@ OBJECTS = [
     (R, clas_xml("ZCL_DH_CALENDAR", "DocHub working-day calendar")),
     (R, clas_xml("ZCL_DH_NUMBER", "DocHub number assignment", tests=True)),
     (R, clas_xml("ZCL_DH_REG", "DocHub correspondence rules", tests=True)),
-    (R, ddls_xml("ZI_DH_RegVisible", "DocHub registry entries visible to a user")),
+    (R, ddls_xml("ZI_DH_UserRegApp", "DocHub registry permissions per user")),  # C3
+    (R, ddls_xml("ZI_DH_RegVisible","DocHub registry entries visible to a user")),
     # ---------------------------------------------------------------- İş nesnesi ve servis (Task 3)
     (R, ddls_xml("ZI_DH_RegPath", "DocHub registry unit and folder path")),
     (R, ddls_xml("ZI_DH_RegDocCount", "DocHub registry attachment count")),
