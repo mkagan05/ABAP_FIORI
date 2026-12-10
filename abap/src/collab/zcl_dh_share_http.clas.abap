@@ -19,6 +19,8 @@ CLASS zcl_dh_share_http DEFINITION PUBLIC FINAL CREATE PUBLIC.
       END OF gc_page.
     CONSTANTS gc_cookie TYPE string VALUE `ZDH_SHARE_PASS`.
     CONSTANTS gc_path TYPE string VALUE `/sap/bc/zdh_share`.
+    "! ZDH_CONFIG: X ise damgalanamayan PDF filigranlı paylaşımda hiç verilmez (C9).
+    CONSTANTS gc_wm_strict TYPE zdh_config-conf_key VALUE 'SHARE_WM_STRICT'.
 
     TYPES: BEGIN OF ty_state,
              form        TYPE tihttpnvp,
@@ -47,6 +49,10 @@ CLASS zcl_dh_share_http DEFINITION PUBLIC FINAL CREATE PUBLIC.
              file_name TYPE string,
              mime      TYPE string,
              content   TYPE xstring,
+             "! PDF sunucuda filigranla damgalandı.
+             stamped   TYPE abap_bool,
+             "! Damgalanamadı ve SHARE_WM_STRICT açık: içerik verilmez (403).
+             refused   TYPE abap_bool,
            END OF ty_file.
 
     "! @parameter iv_path | Hizmet yolundan sonrası: /jeton, /jeton/password, /jeton/otp, /jeton/verify,
@@ -69,6 +75,17 @@ CLASS zcl_dh_share_http DEFINITION PUBLIC FINAL CREATE PUBLIC.
     CLASS-METHODS content
       IMPORTING is_share  TYPE zdh_share
       RETURNING VALUE(rs) TYPE ty_file.
+    "! Filigranlı paylaşımda PDF'i sunucuda damgalar (C9): alıcı dosyayı kaydetse de filigran içinde kalır.
+    "! Diğer türler (resim, Office) olduğu gibi gider; ekran katmanı ve indirme yasağı sürer.
+    "! Damgalanamayan PDF (xref akışı, şifreli, bozuk) günlüğe yazılır; SHARE_WM_STRICT = X ise verilmez.
+    CLASS-METHODS protect
+      IMPORTING is_share  TYPE zdh_share
+                is_file   TYPE ty_file
+      RETURNING VALUE(rs) TYPE ty_file.
+    "! Filigran metni: alıcı adresi (yoksa DocHub) · paylaşım kimliğinin başı · bitiş tarihi.
+    CLASS-METHODS mark_text
+      IMPORTING is_share  TYPE zdh_share
+      RETURNING VALUE(rv) TYPE string.
 
   PRIVATE SECTION.
     CLASS-METHODS page
@@ -346,6 +363,37 @@ CLASS zcl_dh_share_http IMPLEMENTATION.
     rs-found = abap_true.
   ENDMETHOD.
 
+  METHOD protect.
+    rs = is_file.
+    IF is_share-watermark = abap_false OR is_file-found = abap_false OR is_file-mime <> `application/pdf`.
+      RETURN.
+    ENDIF.
+    DATA(ls_stamp) = zcl_dh_pdf_stamp=>stamp( iv_pdf = is_file-content iv_text = mark_text( is_share ) ).
+    IF ls_stamp-reason IS INITIAL.
+      rs-content = ls_stamp-pdf.
+      rs-stamped = abap_true.
+      RETURN.
+    ENDIF.
+    IF zcl_dh_config=>get_instance( )->get_value( gc_wm_strict ) = `X`.
+      rs-refused = abap_true.
+      rs-found = abap_false.
+      CLEAR rs-content.
+      zcl_dh_audit=>log( iv_obj_type = 'SHARE' iv_obj_id = is_share-share_id iv_action = 'WM_BLOCK'
+                         iv_detail = CONV #( ls_stamp-reason ) ).
+    ELSE.
+      " Asıl dosya gider (yalnız ekran katmanı); neden denetimde görünür.
+      zcl_dh_audit=>log( iv_obj_type = 'SHARE' iv_obj_id = is_share-share_id iv_action = 'WM_SKIP'
+                         iv_detail = CONV #( ls_stamp-reason ) ).
+    ENDIF.
+  ENDMETHOD.
+
+  METHOD mark_text.
+    DATA lv_until TYPE timestamp.
+    lv_until = is_share-expires_at.
+    rv = |{ COND string( WHEN is_share-recipient IS NOT INITIAL THEN is_share-recipient
+                         ELSE `DocHub` ) } · { is_share-share_id(4) } · { lv_until DATE = ISO }|.
+  ENDMETHOD.
+
   METHOD if_http_extension~handle_request.
     DATA lt_form TYPE tihttpnvp.
     DATA lv_now TYPE timestampl.
@@ -375,7 +423,12 @@ CLASS zcl_dh_share_http IMPLEMENTATION.
     ENDIF.
 
     IF ls-page = gc_page-content OR ls-page = gc_page-download.
-      DATA(ls_file) = content( ls-share ).
+      DATA(ls_file) = protect( is_share = ls-share is_file = content( ls-share ) ).
+      IF ls_file-refused = abap_true.
+        server->response->set_status( code = 403 reason = `` ).
+        COMMIT WORK.
+        RETURN.
+      ENDIF.
       IF ls_file-found = abap_false.
         server->response->set_status( code = 404 reason = `` ).
         RETURN.
@@ -480,8 +533,7 @@ CLASS zcl_dh_share_http IMPLEMENTATION.
     ENDIF.
     IF is_share-watermark = abap_true.
       " Filigran katmanı: alıcı adresi (yoksa bağlantı) ve tarih; olayları geçirir, kopyalanamaz.
-      DATA(lv_mark) = h( |{ COND string( WHEN is_share-recipient IS NOT INITIAL THEN is_share-recipient
-                                         ELSE `DocHub` ) } · { is_share-share_id(4) } · { lv_until DATE = ISO }| ).
+      DATA(lv_mark) = h( mark_text( is_share ) ).
       DATA(lv_marks) = ``.
       DO 24 TIMES.
         lv_marks = |{ lv_marks }<span>{ lv_mark }</span>|.

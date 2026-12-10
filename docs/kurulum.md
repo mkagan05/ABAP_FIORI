@@ -524,6 +524,7 @@ DocHub Yapılandırma → Ayarlar ekranından girin. Gizlilik düzeyleri: 0 Gene
 | `SHARE_DOMAINS` | `*.uz,*.gov.uz` | E-postayla paylaşılabilecek alan adları, virgülle. Boş = tüm alan adları. |
 | `SHARE_EXT_MAX_CONF` | `1` | Dışarı paylaşılabilecek en yüksek gizlilik. `1`: “Kuruma özel”e kadar; “Gizli” ve üstü dışarı çıkamaz. |
 | `SHARE_NOPW_MAX_CONF` | `0` | Parolasız bağlantının en yüksek gizliliği. `0`: yalnız “Genel”. Üstündeki e-posta paylaşımı tek kullanımlık kod ister. |
+| `SHARE_WM_STRICT` | boş | `X`: filigranlı dış paylaşımda sunucuda damgalanamayan PDF (xref akışlı, şifreli) hiç verilmez (403, denetimde `WM_BLOCK`). Boş: asıl dosya yalnız ekran filigranıyla gider (denetimde `WM_SKIP`). |
 | `SHARE_APPROVE_CONF` | `1` | Bu ve üstü gizlilikteki dış paylaşım birim yöneticisinin onayını bekler (yönetici kendi biriminin belgesini paylaşırsa onay gerekmez). `5` yazılırsa onay kapalıdır. |
 
 Bildirimlerdeki bağlantılar 10.3'teki `APP_URL`'den kurulur.
@@ -545,7 +546,9 @@ Kontrol: tarayıcıda `https://<adres>/sap/bc/zdh_share/deneme` → "Link not fo
 
 Dış sayfanın sınırları (kodda sabit): tek kullanımlık kod saatte en çok 3 kez gönderilir ve saatte toplam 5 yanlış deneme hakkı vardır (yeni kod istemek sayacı sıfırlamaz). 15 dakikada 10 yanlış paroladan sonra bağlantı 15 dakika parola kabul etmez (HTTP 429). Belge çöpe taşınırsa ya da gizliliği `SHARE_EXT_MAX_CONF` üstüne çıkarılırsa açık bağlantılar “This document is no longer shared” sayfasını gösterir.
 
-> **Filigran sınırı.** M3'te filigran yalnız dış görüntüleyicide belgenin üstüne çizilen bir katmandır. “Yalnız görüntüle” paylaşımında indirme düğmesi yoktur, ama alıcı tarayıcının PDF görüntüleyicisinden dosyayı yine kaydedebilir. Sunucu tarafında PDF'e işlenen filigran M4'te gelir; o zamana kadar gerçekten dışarı çıkmaması gereken belgeyi dış bağlantıyla paylaşmayın. Paylaşım penceresi bu notu filigran seçiliyken gösterir.
+> **Filigran sınırı.** Filigranlı paylaşımda PDF sunucuda damgalanır (`ZCL_DH_PDF_STAMP`): alıcının kaydettiği dosyada da filigran vardır. Yalnız klasik xref tablolu PDF damgalanabilir; xref akışlı (güncel Word/tarayıcı/LaTeX çıktılarının çoğu) ya da şifreli PDF damgalanmaz, denetime `WM_SKIP` yazılır ve dosya yalnız ekran katmanıyla gider — bunu istemiyorsanız `SHARE_WM_STRICT = X` (12.4). Resim ve Office dosyalarında filigran yalnız ekrandadır. Damga artımlı güncellemedir: PDF araçlarıyla kaldırılabilir, DRM değildir; gerçekten dışarı çıkmaması gereken belgeyi dış bağlantıyla paylaşmayın. Paylaşım penceresi bu notu filigran seçiliyken gösterir.
+>
+> Kontrol (12.8 ile): klasik xref'li bir PDF'i filigranlı bağlantıyla açın, görüntüleyiciden kaydedin; kaydedilen dosyada çapraz filigran görünmeli. `ZCL_DH_PDF_STAMP` ve `ZCL_DH_SHARE_HTTP` ABAP Unit testleri yeşil olmalı.
 
 > **Güvenlik uyarısı.** Bu düğüm kimlik doğrulamasız açılan tek DocHub yoludur. Web Dispatcher/ters vekilde yalnız `/sap/bc/zdh_share/` önekini dışarı açın; `/sap/opu/`, `/sap/bc/ui2/`, `/sap/bc/ui5_ui5/` ve diğer yollar iç ağda kalmalı. Hizmet kullanıcısı iletişim (System) türünde olmalı, iletişim dışı girişi kapalı kalmalı ve parolası düzenli değiştirilmeli. Jetonlar yalnız SHA-256 özeti, parolalar PBKDF2 ile, kodlar tuzlu özet olarak saklanır; düz metin bağlantı yalnız oluşturma anında bir kez gösterilir.
 

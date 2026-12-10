@@ -198,7 +198,7 @@ sap.ui.define([
 				function check(sKey, sPath) {
 					return new CheckBox({ text: t(sKey), selected: "{share>" + sPath + "}" });
 				}
-				// Filigran yalnız görüntüleyicide bir katmandır; dosya kaydedilebilir (sunucuda PDF filigranı M4).
+				// PDF sunucuda damgalanır (C9, ZCL_DH_PDF_STAMP); diğer dosyalarda filigran yalnız görüntüleyici katmanıdır.
 				function wmNote(sIdPart, sPath) {
 					return new Text(sId + sIdPart, { text: t("SHARE_WATERMARK_NOTE"), visible: "{share>" + sPath + "}" })
 						.addStyleClass("sapUiTinyMarginBegin zdhHint");

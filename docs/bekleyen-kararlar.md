@@ -41,7 +41,7 @@ Ayrıntılı gerekçeler `docs/kararlar.md`'de, kurulum adımları `docs/kurulum
 | C6 | Eski revizyonun bekleyen okuma onayları **siliniyor** (ayrı "geçersiz" durumu yok). | Kimin eski revizyonu hiç okumadığı geçmişte görünmez. | Denetim (ISO) için gerekiyorsa "geçersiz" durumu ekleyelim; yoksa böyle kalsın. |
 | C7 | **Onaylandı (2026-12-10).** Okuma onayı rozeti **Kalite paneli** menüsünde (prototip öyle). | — | Onaylayın. |
 | C8 | **Onaylandı (2026-12-10).** Parolasız e-posta paylaşımı belli gizlilik üstünde **tek kullanımlık kod** ister. | Alıcıya bir adım fazla. | Onaylayın (güvenlik). |
-| C9 | Filigran / "yalnız görüntüle" dış paylaşımda dosyayı tam korumuyor (sunucu tarafı PDF filigranı yok). | Alıcı görüntülenen PDF'i kaydedebilir. | Sunucu tarafında filigranlı PDF üretelim (orta iş) ya da kabul edin. |
+| C9 | Filigran / "yalnız görüntüle" dış paylaşımda dosyayı tam korumuyor (sunucu tarafı PDF filigranı yok). | Alıcı görüntülenen PDF'i kaydedebilir. | **Yapıldı** (klasik xref'li PDF sunucuda damgalanır, `ZCL_DH_PDF_STAMP`; xref akışlı/şifreli PDF damgalanmaz, günlüğe yazılır, `SHARE_WM_STRICT = X` ile hiç verilmez; damga artımlı güncelleme olduğundan araçla kaldırılabilir — `kararlar.md` “C9 sunucu filigranı”). |
 | C10 | **ETag yok** (evrak taslakları, kalite dokümanları): eşzamanlı düzenlemede son yazan kazanır. | Nadir veri ezilmesi. | Çok kullanıcılı yoğun kullanım bekleniyorsa ETag ekleyelim; yoksa kabul. |
 | C11 | **Onaylandı (2026-12-10).** Kayıt aşamasında beklenmeyen veri tutarsızlığında **kısa döküm** (RAP kaydı başarısız olamaz). | Kullanıcı anlaşılır ileti yerine genel hata görür. | Kabul (kurallar etkileşimde denetleniyor, nadir). |
 

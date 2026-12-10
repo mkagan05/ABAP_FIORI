@@ -51,6 +51,19 @@ CLASS ltcl_share_http DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HAR
     METHODS urls_absolute_after_post FOR TESTING.
     METHODS trashed_or_raised_unavailable FOR TESTING.
     METHODS password_guesses_throttled FOR TESTING.
+    " C9: filigranlı paylaşımda PDF sunucuda damgalanır.
+    METHODS share_of
+      IMPORTING iv_token  TYPE string
+      RETURNING VALUE(rs) TYPE zdh_share.
+    METHODS pdf_file
+      IMPORTING iv_xref_stream TYPE abap_bool DEFAULT abap_false
+      RETURNING VALUE(rs)      TYPE zcl_dh_share_http=>ty_file.
+    METHODS audits
+      IMPORTING iv_action TYPE csequence
+      RETURNING VALUE(rv) TYPE i.
+    METHODS watermark_pdf_stamped FOR TESTING.
+    METHODS plain_share_not_stamped FOR TESTING.
+    METHODS unstampable_pdf_logged FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_share_http IMPLEMENTATION.
@@ -311,6 +324,92 @@ CLASS ltcl_share_http IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = opens( 'O' ) exp = 0 ).
     UPDATE zdh_doc SET conf_level = '0' WHERE doc_id = @c_pub.
     cl_abap_unit_assert=>assert_equals( act = call( |/{ lv_token }| )-page exp = zcl_dh_share_http=>gc_page-viewer ).
+  ENDMETHOD.
+
+  METHOD share_of.
+    rs = zcl_dh_share=>find( iv_token ).
+    cl_abap_unit_assert=>assert_not_initial( rs-share_id ).
+  ENDMETHOD.
+
+  METHOD pdf_file.
+    " Tek sayfalık PDF; xref konumları hesaplanır. İstenirse son xref bir akıştır (PDF 1.5).
+    DATA(lv_lf) = |\n|.
+    DATA(lv) = |%PDF-1.4{ lv_lf }|.
+    DATA(lv_o1) = strlen( lv ).
+    lv = |{ lv }1 0 obj{ lv_lf }<< /Type /Catalog /Pages 2 0 R >>{ lv_lf }endobj{ lv_lf }|.
+    DATA(lv_o2) = strlen( lv ).
+    lv = |{ lv }2 0 obj{ lv_lf }<< /Type /Pages /Kids [3 0 R] /Count 1 >>{ lv_lf }endobj{ lv_lf }|.
+    DATA(lv_o3) = strlen( lv ).
+    lv = |{ lv }3 0 obj{ lv_lf }<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] >>{ lv_lf }endobj{ lv_lf }|.
+    DATA(lv_xref) = strlen( lv ).
+    IF iv_xref_stream = abap_true.
+      lv = |{ lv }4 0 obj{ lv_lf }<< /Type /XRef /Size 5 /W [1 2 1] /Root 1 0 R /Length 0 >>{ lv_lf }|
+        && |stream{ lv_lf }{ lv_lf }endstream{ lv_lf }endobj{ lv_lf }|.
+    ELSE.
+      lv = |{ lv }xref{ lv_lf }0 4{ lv_lf }0000000000 65535 f { lv_lf }|
+        && |{ lv_o1 WIDTH = 10 ALIGN = RIGHT PAD = '0' } 00000 n { lv_lf }|
+        && |{ lv_o2 WIDTH = 10 ALIGN = RIGHT PAD = '0' } 00000 n { lv_lf }|
+        && |{ lv_o3 WIDTH = 10 ALIGN = RIGHT PAD = '0' } 00000 n { lv_lf }|
+        && |trailer{ lv_lf }<< /Size 4 /Root 1 0 R >>{ lv_lf }|.
+    ENDIF.
+    lv = |{ lv }startxref{ lv_lf }{ lv_xref }{ lv_lf }%%EOF|.
+    rs = VALUE #( found = abap_true file_name = `rapor.pdf` mime = `application/pdf`
+                  content = cl_abap_codepage=>convert_to( lv ) ).
+  ENDMETHOD.
+
+  METHOD audits.
+    SELECT COUNT(*) FROM zdh_audit WHERE action = @iv_action INTO @rv.
+  ENDMETHOD.
+
+  METHOD watermark_pdf_stamped.
+    DATA(ls_share) = share_of( make( iv_kind = 'E' iv_to = `legal@navoimetall.uz` ) ).
+    DATA(ls_in) = pdf_file( ).
+    DATA(ls) = zcl_dh_share_http=>protect( is_share = ls_share is_file = ls_in ).
+    cl_abap_unit_assert=>assert_true( ls-stamped ).
+    cl_abap_unit_assert=>assert_false( ls-refused ).
+    DATA(lv_len) = xstrlen( ls_in-content ).
+    cl_abap_unit_assert=>assert_true( xsdbool( xstrlen( ls-content ) > lv_len ) ).
+    DATA(lv_head) = ls-content(lv_len).
+    cl_abap_unit_assert=>assert_equals( act = lv_head exp = ls_in-content ).
+    " Filigran metni ekran katmanıyla aynı: alıcı · paylaşım · bitiş tarihi.
+    DATA(lv_text) = cl_abap_codepage=>convert_from( source = ls-content codepage = `ISO-8859-1` ).
+    cl_abap_unit_assert=>assert_char_cp( act = lv_text exp = '*/ZdhWm*(legal@navoimetall.uz · *) Tj*/Prev *' ).
+    cl_abap_unit_assert=>assert_equals( act = audits( 'WM_SKIP' ) exp = 0 ).
+    " Resim damgalanmaz (ekran katmanı ve indirme yasağı sürer).
+    ls_in-mime = `image/png`.
+    ls = zcl_dh_share_http=>protect( is_share = ls_share is_file = ls_in ).
+    cl_abap_unit_assert=>assert_false( ls-stamped ).
+    cl_abap_unit_assert=>assert_equals( act = ls-content exp = ls_in-content ).
+  ENDMETHOD.
+
+  METHOD plain_share_not_stamped.
+    DATA(ls_in) = pdf_file( ).
+    DATA(ls) = zcl_dh_share_http=>protect( is_share = share_of( make( iv_perm = 'D' iv_watermark = abap_false ) )
+                                           is_file  = ls_in ).
+    cl_abap_unit_assert=>assert_false( ls-stamped ).
+    cl_abap_unit_assert=>assert_equals( act = ls-content exp = ls_in-content ).
+  ENDMETHOD.
+
+  METHOD unstampable_pdf_logged.
+    DATA lt_cfg TYPE STANDARD TABLE OF zdh_config WITH EMPTY KEY.
+    DATA(ls_share) = share_of( make( ) ).
+    DATA(ls_in) = pdf_file( iv_xref_stream = abap_true ).
+    " Varsayılan: asıl dosya gider (yalnız ekran katmanı), neden denetime yazılır.
+    DATA(ls) = zcl_dh_share_http=>protect( is_share = ls_share is_file = ls_in ).
+    cl_abap_unit_assert=>assert_false( ls-stamped ).
+    cl_abap_unit_assert=>assert_false( ls-refused ).
+    cl_abap_unit_assert=>assert_equals( act = ls-content exp = ls_in-content ).
+    cl_abap_unit_assert=>assert_equals( act = audits( 'WM_SKIP' ) exp = 1 ).
+    SELECT SINGLE detail FROM zdh_audit WHERE action = 'WM_SKIP' INTO @DATA(lv_detail).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( lv_detail ) ) exp = `XREF_STREAM` ).
+    " SHARE_WM_STRICT = X: damgasız PDF hiç verilmez.
+    lt_cfg = VALUE #( ( conf_key = zcl_dh_share_http=>gc_wm_strict conf_value = 'X' ) ).
+    go_env->insert_test_data( lt_cfg ).
+    ls = zcl_dh_share_http=>protect( is_share = ls_share is_file = ls_in ).
+    cl_abap_unit_assert=>assert_true( ls-refused ).
+    cl_abap_unit_assert=>assert_false( ls-found ).
+    cl_abap_unit_assert=>assert_initial( ls-content ).
+    cl_abap_unit_assert=>assert_equals( act = audits( 'WM_BLOCK' ) exp = 1 ).
   ENDMETHOD.
 
   METHOD password_guesses_throttled.
