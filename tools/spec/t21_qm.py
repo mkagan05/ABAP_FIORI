@@ -62,4 +62,52 @@ OBJECTS = [
         indexes=[("USR", ["CLIENT", "UNAME", "STATUS"])])),
     # ---------------------------------------------------------------- Kurallar (Task 2)
     (Q, clas_xml("ZCL_DH_QDM", "DocHub quality document rules", tests=True)),
+    # ---------------------------------------------------------------- İş nesneleri (Task 3)
+    (Q, ddls_xml("ZI_DH_QDocCh", "DocHub quality documents a user maintains")),
+    (Q, ddls_xml("ZI_DH_QDocVisible", "DocHub quality documents visible to a user")),
+    (Q, ddls_xml("ZI_DH_QAckCount", "DocHub read acknowledgement counts")),
+    (Q, ddls_xml("ZI_DH_QDecider", "DocHub change request deciders")),
+    (Q, ddls_xml("ZI_DH_QWho", "DocHub distribution target text")),
+    (Q, ddls_xml("ZR_DH_QDoc", "DocHub controlled document")),
+    (Q, ddls_xml("ZR_DH_QDist", "DocHub controlled document distribution")),
+    (Q, ddls_xml("ZC_DH_QDoc", "DocHub controlled document", "P")),
+    (Q, ddls_xml("ZC_DH_QDist", "DocHub controlled document distribution", "P")),
+    (Q, dcls_xml("ZC_DH_QDoc", "DocHub controlled document access")),
+    (Q, dcls_xml("ZC_DH_QDist", "DocHub distribution access")),
+    (Q, bdef_xml("ZR_DH_QDoc", "DocHub controlled document")),
+    (Q, bdef_xml("ZC_DH_QDoc", "DocHub controlled document projection")),
+    (Q, clas_xml("ZBP_R_DH_QDOC", "DocHub controlled document behavior")),
+    (Q, ddls_xml("ZC_DH_QRev", "DocHub controlled document revisions")),
+    (Q, dcls_xml("ZC_DH_QRev", "DocHub revision access")),
+    (Q, ddls_xml("ZR_DH_QCr", "DocHub change request")),
+    (Q, ddls_xml("ZC_DH_QCr", "DocHub change request", "P")),
+    (Q, dcls_xml("ZC_DH_QCr", "DocHub change request access")),
+    (Q, bdef_xml("ZR_DH_QCr", "DocHub change request")),
+    (Q, bdef_xml("ZC_DH_QCr", "DocHub change request projection")),
+    (Q, clas_xml("ZBP_R_DH_QCR", "DocHub change request behavior")),
+    (Q, ddls_xml("ZR_DH_QAck", "DocHub read acknowledgement")),
+    (Q, ddls_xml("ZC_DH_QAck", "DocHub read acknowledgement", "P")),
+    (Q, dcls_xml("ZC_DH_QAck", "DocHub read acknowledgement access")),
+    (Q, bdef_xml("ZR_DH_QAck", "DocHub read acknowledgement")),
+    (Q, bdef_xml("ZC_DH_QAck", "DocHub read acknowledgement projection")),
+    (Q, clas_xml("ZBP_R_DH_QACK", "DocHub read acknowledgement behavior")),
+    (Q, ddls_xml("ZC_DH_QDocPick", "DocHub documents to link")),
+    (Q, dcls_xml("ZC_DH_QDocPick", "DocHub document pick access")),
+    (Q, ddls_xml("ZA_DH_QRelease", "DocHub quality release", "A")),
+    (Q, ddls_xml("ZA_DH_QCount", "DocHub quality action count", "A")),
+    (Q, ddls_xml("ZA_DH_QNote", "DocHub quality note", "A")),
+]
+
+# ---------------------------------------------------------------- Servis ZUI_DH_QM (bağlama ZUI_DH_QM_O4: docs/kurulum.md)
+QM_EXPOSE = [
+    ("ZC_DH_QDoc", "QDoc"), ("ZC_DH_QDist", "QDist"), ("ZC_DH_QRev", "QRev"), ("ZC_DH_QCr", "QCr"),
+    ("ZC_DH_QAck", "QAck"), ("ZI_DH_RoleText", "RoleName"), ("ZI_DH_OrgText", "OrgName"),
+    ("ZI_DH_WfUserVH", "UserName"), ("ZC_DH_QDocPick", "DocPick"),
+]
+OBJECTS += [
+    (Q, ("zui_dh_qm.srvd.xml", _wrap("LCL_OBJECT_SRVD", _aff_meta("SRVD", "ZUI_DH_QM", "SRVD/SRV",
+                                                                  "DocHub quality service")))),
+    (Q, raw("zui_dh_qm.srvd.srvdsrv", "@EndUserText.label: 'DocHub quality service'\n"
+            "define service ZUI_DH_QM {\n"
+            + "\n".join(f"  expose {v:<22} as {n};" for v, n in QM_EXPOSE) + "\n}\n")),
 ]

@@ -43,6 +43,14 @@ CLASS zcl_dh_qdm DEFINITION PUBLIC FINAL CREATE PRIVATE.
     CLASS-METHODS resolve_dist
       IMPORTING iv_qdoc   TYPE zdh_uuid
       RETURNING VALUE(rt) TYPE string_table.
+    "! Yürürlüğe almada onay istenecek kişi sayısı (eylem sonucu etkileşimde döner).
+    CLASS-METHODS release_count
+      IMPORTING iv_qdoc   TYPE zdh_uuid
+      RETURNING VALUE(rv) TYPE i.
+    "! Güncel revizyonda bekleyen onay sayısı.
+    CLASS-METHODS pending_count
+      IMPORTING iv_qdoc   TYPE zdh_uuid
+      RETURNING VALUE(rv) TYPE i.
     "! Yürürlüğe alma; onay istenen kişi sayısını döndürür.
     CLASS-METHODS apply_release
       IMPORTING iv_qdoc       TYPE zdh_uuid
@@ -226,6 +234,18 @@ CLASS zcl_dh_qdm IMPLEMENTATION.
     SORT lt_users BY table_line.
     DELETE ADJACENT DUPLICATES FROM lt_users COMPARING table_line.
     rt = VALUE #( FOR u IN lt_users ( condense( CONV string( u ) ) ) ).
+  ENDMETHOD.
+
+  METHOD release_count.
+    SELECT SINGLE ack_req FROM zdh_qdoc WHERE qdoc_id = @iv_qdoc INTO @DATA(lv_req).
+    IF lv_req = abap_true.
+      rv = lines( resolve_dist( iv_qdoc ) ).
+    ENDIF.
+  ENDMETHOD.
+
+  METHOD pending_count.
+    SELECT COUNT(*) FROM zdh_qack AS a INNER JOIN zdh_qdoc AS q ON q~qdoc_id = a~qdoc_id AND q~rev = a~rev
+      WHERE a~qdoc_id = @iv_qdoc AND a~status = 'P' INTO @rv.
   ENDMETHOD.
 
   METHOD apply_release.

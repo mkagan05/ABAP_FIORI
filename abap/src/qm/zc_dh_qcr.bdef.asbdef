@@ -1,0 +1,10 @@
+projection;
+strict ( 2 );
+
+define behavior for ZC_DH_QCr alias QCr
+{
+  use create;
+
+  use action accept;
+  use action reject;
+}

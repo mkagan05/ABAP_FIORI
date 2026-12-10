@@ -1,0 +1,39 @@
+managed implementation in class zbp_r_dh_qcr unique;
+strict ( 2 );
+
+// Değişiklik talebi (plan M6 Ruling 5). Kayıt kendi yazılır (unmanaged save): numara ve bildirim
+// eklemeyle aynı adımda verilir. Karar eylemleri kuralları etkileşimde denetler.
+define behavior for ZR_DH_QCr alias QCr
+with unmanaged save
+lock master
+authorization master ( global )
+{
+  create;
+
+  field ( numbering : managed, readonly ) CrId;
+  field ( readonly ) CrNo, Status, CreatedBy, CreatedAt, DecBy, DecAt, DecNote, ChangedAt;
+  field ( mandatory : create ) QdocId, Reason, Text;
+
+  determination setDefaults on modify { create; }
+  validation validateCr on save { create; }
+
+  action ( features : instance ) accept parameter ZA_DH_QNote result [1] $self;
+  action ( features : instance ) reject parameter ZA_DH_QNote result [1] $self;
+
+  mapping for zdh_qcr
+    {
+      CrId      = cr_id;
+      CrNo      = cr_no;
+      QdocId    = qdoc_id;
+      Reason    = reason;
+      Prio      = prio;
+      Status    = status;
+      Text      = text;
+      CreatedBy = created_by;
+      CreatedAt = created_at;
+      DecBy     = dec_by;
+      DecAt     = dec_at;
+      DecNote   = dec_note;
+      ChangedAt = changed_at;
+    }
+}

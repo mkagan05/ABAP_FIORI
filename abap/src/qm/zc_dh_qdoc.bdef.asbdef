@@ -1,0 +1,23 @@
+projection;
+strict ( 2 );
+
+define behavior for ZC_DH_QDoc alias QDoc
+{
+  use create;
+  use update;
+  use delete;
+  use association _Dist { create; }
+
+  use action release;
+  use action startRevision;
+  use action reviewed;
+  use action withdraw;
+  use action remind;
+}
+
+define behavior for ZC_DH_QDist alias QDist
+{
+  use update;
+  use delete;
+  use association _QDoc;
+}

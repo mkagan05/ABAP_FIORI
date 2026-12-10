@@ -97,6 +97,8 @@ CLASS zcl_dh_final IMPLEMENTATION.
                                 iv_locked    = abap_true ).
     " Kilitli belgede teslim alma anlamsız: bırakılır (geri yükleme zaten 129).
     UPDATE zdh_doc SET final_lock = @abap_true, co_by = @space, co_at = 0 WHERE doc_id = @is_req-doc_id.
+    " Belgeye bağlı taslak ya da revizyondaki kontrollü doküman bugünün tarihiyle yürürlüğe girer (M6 Ruling 6).
+    zcl_dh_qdm=>on_final( iv_doc = is_req-doc_id iv_today = sy-datlo iv_now = iv_now ).
     zcl_dh_wf_engine=>resume( is_req-inst_id ).
   ENDMETHOD.
 ENDCLASS.

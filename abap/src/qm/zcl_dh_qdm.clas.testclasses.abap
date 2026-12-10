@@ -56,6 +56,8 @@ CLASS ltcl_qdm DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
     METHODS create_invisible_doc_150 FOR TESTING.
     METHODS create_ok FOR TESTING RAISING zcx_dh.
     METHODS on_final_releases_linked FOR TESTING RAISING zcx_dh.
+    METHODS release_count_matches_dist FOR TESTING.
+    METHODS pending_count_current_rev FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_qdm IMPLEMENTATION.
@@ -385,5 +387,99 @@ CLASS ltcl_qdm IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = row( )-rev exp = 3 ).
     SELECT SINGLE summary FROM zdh_qrev WHERE qdoc_id = @c_q1 AND rev = 3 INTO @DATA(lv_sum).
     cl_abap_unit_assert=>assert_equals( act = lv_sum exp = 'Eşikler güncellenmeli' ).
+  ENDMETHOD.
+
+  METHOD release_count_matches_dist.
+    qdoc( iv_status = 'R' iv_rev = 4 iv_eff = '20260312' ).
+    dist( ).
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_qdm=>release_count( c_q1 ) exp = 4 ).
+    UPDATE zdh_qdoc SET ack_req = @abap_false WHERE qdoc_id = @c_q1.
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_qdm=>release_count( c_q1 ) exp = 0 ).
+  ENDMETHOD.
+
+  METHOD pending_count_current_rev.
+    DATA lt_ack TYPE STANDARD TABLE OF zdh_qack WITH EMPTY KEY.
+    qdoc( iv_status = 'E' iv_rev = 6 iv_eff = '20251202' ).
+    lt_ack = VALUE #( qdoc_id = c_q1 due_date = '20261209'
+                      ( rev = 6 uname = 'ALICE' status = 'P' ) ( rev = 6 uname = 'BOB' status = 'D' )
+                      ( rev = 5 uname = 'CAROL' status = 'P' ) ).
+    go_env->insert_test_data( lt_ack ).
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_qdm=>pending_count( c_q1 ) exp = 1 ).
+  ENDMETHOD.
+ENDCLASS.
+
+"! Görünürlük ve onay sayıları (plan M6 Ruling 4, 7): CDS test ortamıyla.
+CLASS ltcl_cds DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
+  PRIVATE SECTION.
+    CONSTANTS: c_doc TYPE zdh_uuid VALUE '000000000000000000000000000000D1',
+               c_q1  TYPE zdh_uuid VALUE '0000000000000000000000000000C001'.
+    CLASS-DATA go_vis TYPE REF TO if_cds_test_environment.
+    CLASS-DATA go_cnt TYPE REF TO if_cds_test_environment.
+    CLASS-METHODS class_setup.
+    CLASS-METHODS class_teardown.
+    METHODS setup.
+    METHODS visible_users
+      IMPORTING iv_status TYPE zdh_qdoc_status
+      RETURNING VALUE(rt) TYPE string_table.
+    METHODS visible_follows_doc FOR TESTING.
+    METHODS withdrawn_hidden_without_ch FOR TESTING.
+    METHODS ack_count_current_rev FOR TESTING.
+ENDCLASS.
+
+CLASS ltcl_cds IMPLEMENTATION.
+  METHOD class_setup.
+    go_vis = cl_cds_test_environment=>create( i_for_entity = 'ZI_DH_QDOCVISIBLE' ).
+    go_cnt = cl_cds_test_environment=>create( i_for_entity = 'ZI_DH_QACKCOUNT' ).
+  ENDMETHOD.
+
+  METHOD class_teardown.
+    go_vis->destroy( ).
+    go_cnt->destroy( ).
+  ENDMETHOD.
+
+  METHOD setup.
+    DATA lt_vis TYPE STANDARD TABLE OF zi_dh_docvisible WITH EMPTY KEY.
+    DATA lt_ch TYPE STANDARD TABLE OF zi_dh_qdocch WITH EMPTY KEY.
+    go_vis->clear_doubles( ).
+    go_cnt->clear_doubles( ).
+    lt_vis = VALUE #( docid = c_doc ( uname = 'READER' ) ( uname = 'EDITOR' ) ).
+    lt_ch = VALUE #( ( qdocid = c_q1 uname = 'EDITOR' ) ).
+    go_vis->insert_test_data( lt_vis ).
+    go_vis->insert_test_data( lt_ch ).
+  ENDMETHOD.
+
+  METHOD visible_users.
+    DATA lt_q TYPE STANDARD TABLE OF zdh_qdoc WITH EMPTY KEY.
+    lt_q = VALUE #( ( qdoc_id = c_q1 code = 'PR-KYS-001' doc_id = c_doc status = iv_status rev = 1 ) ).
+    go_vis->insert_test_data( lt_q ).
+    SELECT uname FROM zi_dh_qdocvisible WHERE qdocid = @c_q1 ORDER BY uname INTO TABLE @rt.
+  ENDMETHOD.
+
+  METHOD visible_follows_doc.
+    cl_abap_unit_assert=>assert_equals( act = visible_users( 'E' )
+                                        exp = VALUE string_table( ( `EDITOR` ) ( `READER` ) ) ).
+  ENDMETHOD.
+
+  METHOD withdrawn_hidden_without_ch.
+    cl_abap_unit_assert=>assert_equals( act = visible_users( 'W' )
+                                        exp = VALUE string_table( ( `EDITOR` ) ) ).
+  ENDMETHOD.
+
+  METHOD ack_count_current_rev.
+    DATA lt_q TYPE STANDARD TABLE OF zdh_qdoc WITH EMPTY KEY.
+    DATA lt_ack TYPE STANDARD TABLE OF zdh_qack WITH EMPTY KEY.
+    lt_q = VALUE #( ( qdoc_id = c_q1 code = 'PR-KYS-001' doc_id = c_doc status = 'E' rev = 6 ) ).
+    " Geçmiş revizyon (5) sayılmaz; geciken: bekliyor ve son tarihi geçmiş.
+    lt_ack = VALUE #( qdoc_id = c_q1
+                      ( rev = 6 uname = 'A' status = 'D' due_date = '20200101' )
+                      ( rev = 6 uname = 'B' status = 'P' due_date = '20200101' )
+                      ( rev = 6 uname = 'C' status = 'P' due_date = '99991231' )
+                      ( rev = 5 uname = 'D' status = 'P' due_date = '20200101' ) ).
+    go_cnt->insert_test_data( lt_q ).
+    go_cnt->insert_test_data( lt_ack ).
+    SELECT SINGLE AckDone, AckTotal, AckLate FROM zi_dh_qackcount WHERE QdocId = @c_q1 INTO @DATA(ls_cnt).
+    cl_abap_unit_assert=>assert_equals( act = ls_cnt-AckDone exp = 1 ).
+    cl_abap_unit_assert=>assert_equals( act = ls_cnt-AckTotal exp = 3 ).
+    cl_abap_unit_assert=>assert_equals( act = ls_cnt-AckLate exp = 1 ).
   ENDMETHOD.
 ENDCLASS.

@@ -81,7 +81,7 @@ CLASS ltcl_final IMPLEMENTATION.
     go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #(
       ( 'ZDH_DOC' ) ( 'ZDH_DOC_VER' ) ( 'ZDH_INDEX' ) ( 'ZDH_ORG' ) ( 'ZDH_ORG_FLAT' ) ( 'ZDH_FINAL_REQ' )
       ( 'ZDH_WF' ) ( 'ZDH_WF_STEP' ) ( 'ZDH_WF_EDGE' ) ( 'ZDH_WF_INST' ) ( 'ZDH_WF_TASK' ) ( 'ZDH_WF_LOG' )
-      ( 'ZDH_OO_SESS' ) ( 'ZDH_CONFIG' ) ( 'ZDH_AUDIT' ) ( 'ZDH_DOC_GRANT' )
+      ( 'ZDH_OO_SESS' ) ( 'ZDH_CONFIG' ) ( 'ZDH_AUDIT' ) ( 'ZDH_DOC_GRANT' ) ( 'ZDH_QDOC' ) ( 'ZDH_QCR' )
       ( 'ZI_DH_USERSCOPE' ) ( 'ZI_DH_DOCVISIBLE' ) ( 'ZI_DH_WFUSERVH' ) ) ).
   ENDMETHOD.
 
