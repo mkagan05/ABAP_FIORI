@@ -425,7 +425,7 @@ Plan: `docs/superpowers/plans/2026-12-10-m6-kalite.md`. Uygulama sırasında ver
 ### Arka uç
 
 - Ruling: `QACK_DAYS` (7) ve `QCR_FMT` (`DDT-{YYYY}-{NNNN}`) koddaki varsayılanlardır, tohum satırı yoktur (M5 `REG_*_FMT` gibi). Yanlışsa maliyeti: yok.
-- Ruling: Bağlı talebi olmayan "Nihai sürüm" yayınında `ZDH_QREV` özeti boş kalır. Ekran boş özeti kullanıcının dilinde "Nihai sürüm" gösterir (`QualityModel.revSummary`). Yanlışsa: geçmişte boş özet görünür.
+- Ruling: Bağlı talebi olmayan "Nihai sürüm" yayınında `ZDH_QREV` özeti boş kalır. Ekran boş özeti kullanıcının dilinde "Nihai sürüm" gösterir (`QualityModel.revSummary`). Elle yayında özet zorunlu olduğu için (son inceleme 3) boş özet yalnız bu adımdan gelir. Yanlışsa: geçmişte boş özet görünür.
 - Ruling: Talep kabul ve reddi ikisinde de talep sahibine bildirim gider (153). Kabul, talebi olmayan `R` dokümana talep kimliğini bağlar. Spec yalnız reddi anar. Yanlışsa: bir fazla bildirim.
 - Ruling: Revizyonlar ayrı, salt okunur `QRev` kümesidir (`QdocId` süzgeci); dağıtım `_Dist` bileşimidir. Aynı veri, daha sade izdüşüm.
 - Ruling: `QDoc`/`DocPick` belge numarası taşımaz (`ZDH_DOC`'ta numara alanı yok); ekran yalnız başlığı gösterir.
@@ -463,3 +463,24 @@ Ekran görüntüleri 1440 genişlikte prototiple yan yana karşılaştırıldı.
 - Ruling: Panelde "İncelemesi yaklaşan" 2'dir (prototip sabit 1 yazar); sayı veriden hesaplanır.
 - "Dokümana göre" yatay çubuklarda en büyük değer altta (ECharts kategori sırası); prototipte üstte.
 - Prototipteki "Yayındaki karşılığı" şeridi ve "Değişiklik talebi" not kutusu kaldırıldı.
+
+### M6 son inceleme düzeltmeleri
+
+- **Eski okuma onayları:** yeni revizyon yayınlanınca eski revizyonların onaylanmamış (`P`) satırları silinir; geri çekmede dokümanın tüm bekleyen onayları silinir. Rozet, "beklediğim dokümanlar" listesi ve eski revizyona onay (artık 140) böylece temizlenir; onaylanan satırlar kayıt olarak kalır. Plandaki "açık onaylar listede kalır" kararı bu yönüyle değişti.
+- **Açık kalan talepler:** yayın, dokümanın bağlı olsun olmasın kabul edilmiş (`A`) tüm taleplerini "Tamamlandı" yapar. Geri çekme açık (`N`, `A`) talepleri kaldırma gerekçesiyle "Reddedildi" yapar; talep sahibine ayrıca bildirim gitmez.
+- **Değişiklik özeti:** elle **Yürürlüğe al** özet ister (147; pencerede zorunlu alan). Boş özet yalnız "Nihai sürüm" adımından gelir ve "Nihai sürüm" olarak gösterilir.
+- Ruling: Eski bekleyen onaylar ayrı bir "geçersiz" durumu yerine silinir. Neden: alan değer listesine yeni durum gerekmez, onaylanmamış satır okuma kaydı değildir. Yanlışsa: eski revizyonda kimin hiç onaylamadığı geçmişte görünmez (denetim günlüğü yayını tutar).
+- Ruling: Geri çekmede reddedilen talep sahibine bildirim gönderilmez. Neden: kaldırma zaten dağıtım dışı bir karar; çok sayıda bildirim gürültü olur. Yanlışsa: talep sahibi reddi yalnız ekranda görür.
+- Ruling: ABAP birim testleri (`release_drops_old_pending`, `release_closes_all_accepted`, `withdraw_drops_pending_crs`) burada çalıştırılamadı; abaplint ve izlemeyle doğrulandı, sistemde 15.2'de çalıştırılmalı. Sahte servis ve arayüz testleri kırmızı → yeşil görüldü.
+
+### Ertelenen küçük konular (M6)
+
+- **Hatırlatma gönder** panelde herkese ve `R` dokümanda da görünür; yetkisiz kişi 040, `R` 140 alır.
+- Dağıtım satırı onay sorulmadan silinir (plan "silme onaylı" der).
+- `startRevision`/`reviewed`/`withdraw` eylem sonucu kayıttan önceki değerleri döndürür (ekran yeniden okuduğu için etkisiz).
+- `ZI_DH_QDocCh` gizlilik seviyesini arar, `can_doc('CH')` aramaz: seviyesi düşük CH sahibi eylemi anahtarla çağırabilir.
+- Yürürlük tarihi geçmiş ya da ileri olabilir; geçmiş tarih yeni onayları hemen geciktirir.
+- Taslak doküman silinince talepleri yetim kalır.
+- `tools/spec/__pycache__/*.pyc` depoda izleniyor.
+- `qcr?new=1` sayfa yenilenince pencereyi yeniden açar.
+- "Dokümana göre" yatay çubuklarda en büyük değer altta.

@@ -377,9 +377,11 @@ sap.ui.define([
 		When.onTheQuality.iSelectSegment("qdSubTabs", "rev");
 	});
 
-	opaTest("TL-URT-014 yürürlüğe alınır: Rev.3 ve 36 kişiye okuma onayı", function (Given, When, Then) {
+	opaTest("TL-URT-014 yürürlüğe alınır: özet zorunlu, Rev.3 ve 36 kişiye okuma onayı", function (Given, When, Then) {
 		When.onTheQuality.iPressCode("TL-URT-014");
 		When.onTheQuality.iPress("qdRelease");
+		When.onTheQuality.iPress("qdRelOk");
+		Then.onTheQuality.iSeeFieldError("qdRelSummary");
 		When.onTheQuality.iEnterText("qdRelSummary", "Kalıp temizliği adımı eklendi");
 		When.onTheQuality.iPress("qdRelOk");
 		Then.onTheDashboard.iSeeToast("Released: Rev.3 · read acknowledgement sent to 36 people");

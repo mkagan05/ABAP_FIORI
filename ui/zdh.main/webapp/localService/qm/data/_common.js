@@ -29,6 +29,20 @@ async function merge(iface, keys, changes) {
 	const [row] = await iface.fetchEntries(keys);
 	if (row) { await iface.updateEntry(keys, Object.assign({}, row, changes)); }
 }
+// Dokümanın verilen durumlardaki talepleri tek değişiklikle kapatılır (yayın: A→C, geri çekme: N/A→R).
+async function closeCrs(self, qdocId, statuses, changes) {
+	const oCr = await self.base.getEntityInterface("QCr");
+	for (const r of (await oCr.getAllEntries()).filter((x) => x.QdocId === qdocId && statuses.indexOf(x.Status) >= 0)) {
+		await merge(oCr, { CrId: r.CrId }, changes);
+	}
+}
+// Dokümanın bekleyen (P) onaylarından süzgece uyanlar silinir; onaylananlar kalır.
+async function dropAcks(self, qdocId, fnWhich) {
+	const oAck = await self.base.getEntityInterface("QAck");
+	for (const a of (await oAck.getAllEntries()).filter((x) => x.QdocId === qdocId && x.Status === "P" && fnWhich(x))) {
+		await oAck.removeEntry({ QdocId: a.QdocId, Rev: a.Rev, Uname: a.Uname });
+	}
+}
 // Kullanıcının düzenlediği alanlar: yalnız T/R iken (RAP özelliği update). Durum ve sayılar eylemlerle değişir.
 const EDITABLE = ["Code", "Cat", "Proc", "ReviewMonths", "AckReq", "Owner"];
-module.exports = { USERS, UNITS, ME, iso, today, nextCr, fail, addMonths, check, merge, EDITABLE };
+module.exports = { USERS, UNITS, ME, iso, today, nextCr, fail, addMonths, check, merge, closeCrs, dropAcks, EDITABLE };

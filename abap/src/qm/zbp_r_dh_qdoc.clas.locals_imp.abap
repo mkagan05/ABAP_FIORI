@@ -139,6 +139,8 @@ CLASS lhc_qdoc IMPLEMENTATION.
           IF ls_key-%param-EffDate IS INITIAL.
             RAISE EXCEPTION zcx_dh=>create( iv_msgno = '137' iv_v1 = 'EFF_DATE' ).
           ENDIF.
+          " Elle yayında değişiklik özeti zorunlu; boş özet yalnız “Nihai sürüm” adımından gelir.
+          zcl_dh_qdm=>check_note( CONV #( ls_key-%param-Summary ) ).
           APPEND VALUE #( qdoc_id = ls_key-QdocId action = `release` eff = ls_key-%param-EffDate
                           note = ls_key-%param-Summary ) TO lcl_buffer=>gt_ops.
           " Kişi sayısı etkileşimde hesaplanır; satırlar kayıtta aynı dağıtım listesinden yazılır.

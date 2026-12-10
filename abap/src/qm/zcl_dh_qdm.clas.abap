@@ -260,9 +260,10 @@ CLASS zcl_dh_qdm IMPLEMENTATION.
       WHERE qdoc_id = @iv_qdoc AND rev < @lv_rev AND eff_to = '00000000'.
     MODIFY zdh_qrev FROM @( VALUE #( qdoc_id = iv_qdoc rev = lv_rev eff_from = iv_eff summary = iv_summary
                                      rel_by = sy-uname rel_at = iv_now ) ).
-    IF ls_q-cr_id IS NOT INITIAL.
-      UPDATE zdh_qcr SET status = 'C', changed_at = @iv_now WHERE cr_id = @ls_q-cr_id AND status = 'A'.
-    ENDIF.
+    " Kabul edilmiş tüm talepler (bağlı olsun olmasın) bu revizyonla tamamlanır.
+    UPDATE zdh_qcr SET status = 'C', changed_at = @iv_now WHERE qdoc_id = @iv_qdoc AND status = 'A'.
+    " Eski revizyonların bekleyen onayları geçersizdir; onaylananlar kayıt olarak kalır.
+    DELETE FROM zdh_qack WHERE qdoc_id = @iv_qdoc AND rev < @lv_rev AND status = 'P'.
     ls_q-rev = lv_rev.
     ls_q-status = gc_status-effective.
     ls_q-eff_date = iv_eff.
@@ -305,6 +306,12 @@ CLASS zcl_dh_qdm IMPLEMENTATION.
     UPDATE zdh_qdoc SET status = @gc_status-withdrawn, wd_reason = @lv_reason,
                         changed_by = @sy-uname, changed_at = @iv_now
       WHERE qdoc_id = @iv_qdoc.
+    " Geri çekilen doküman okunmaz; açık talepler gerekçeyle reddedilir.
+    DELETE FROM zdh_qack WHERE qdoc_id = @iv_qdoc AND status = 'P'.
+    DATA(lv_note) = CONV zdh_qcr-dec_note( iv_reason ).
+    UPDATE zdh_qcr SET status = 'R', dec_by = @sy-uname, dec_at = @iv_now, dec_note = @lv_note,
+                       changed_at = @iv_now
+      WHERE qdoc_id = @iv_qdoc AND ( status = 'N' OR status = 'A' ).
   ENDMETHOD.
 
   METHOD apply_remind.

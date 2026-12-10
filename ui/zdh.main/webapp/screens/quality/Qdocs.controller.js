@@ -183,12 +183,13 @@ sap.ui.define([
 
 		onRelOk: function (oEvent) {
 			var that = this, oState = this._oState, o = oState.getProperty("/rel"), oDialog = oEvent.getSource().getParent();
-			if (!o.EffDate) {
-				oState.setProperty("/err/EffDate", "Error");
+			var sSummary = (o.Summary || "").trim();
+			oState.setProperty("/err", { EffDate: o.EffDate ? "None" : "Error", Summary: sSummary ? "None" : "Error" });
+			if (!o.EffDate || !sSummary) {
 				return;
 			}
 			oDialog.close();
-			this._act("release", { EffDate: o.EffDate, Summary: o.Summary || "" }).then(function (oResult) {
+			this._act("release", { EffDate: o.EffDate, Summary: sSummary }).then(function (oResult) {
 				var nCount = Number(oResult && oResult.Count) || 0, sRev = that._sel().Rev;
 				MessageToast.show(nCount ? that._text("qdReleased", [sRev, nCount]) : that._text("qdReleasedNoAck", [sRev]));
 				that.getOwnerComponent().getEventBus().publish("zdh", "ackChanged");

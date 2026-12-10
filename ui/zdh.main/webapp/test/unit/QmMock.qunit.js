@@ -107,4 +107,32 @@ sap.ui.define(["sap/ui/model/odata/v4/ODataModel"], function (ODataModel) {
 				assert.equal(a.length, 0);
 			});
 	});
+	QUnit.test("özetsiz yürürlüğe alma 147 (son inceleme 3)", function (assert) {
+		var oModel = model("906");
+		return byCode(oModel, "TL-URT-014").then(function (oCtx) {
+			var oAction = oModel.bindContext(NS + "release(...)", oCtx);
+			oAction.setParameter("EffDate", "2026-12-05").setParameter("Summary", " ");
+			return run(oAction).then(function () { assert.ok(false, "hata bekleniyordu"); }, function (oError) {
+				assert.ok(/147/.test(oError.error.code), oError.error.code);
+			});
+		});
+	});
+
+	QUnit.test("geri çekme bekleyen onayları düşürür, açık talebi reddeder (son inceleme 1–2)", function (assert) {
+		var oModel = model("907");
+		return byCode(oModel, "PR-SAT-003").then(function (oCtx) {
+			var oAction = oModel.bindContext(NS + "withdraw(...)", oCtx);
+			oAction.setParameter("Note", "Yerine PR-SAT-004");
+			return run(oAction);
+		}).then(function () {
+			return oModel.bindList("/QAck", null, null, null, { $filter: "QdocCode eq 'PR-SAT-003' and Status eq 'P'" })
+				.requestContexts(0, 10);
+		}).then(function (a) {
+			assert.equal(a.length, 0);
+			return oModel.bindList("/QCr", null, null, null, { $filter: "CrNo eq 'DDT-2026-0009'" }).requestContexts(0, 1);
+		}).then(function (a) {
+			assert.equal(a[0].getProperty("Status"), "R");
+			assert.equal(a[0].getProperty("DecNote"), "Yerine PR-SAT-004");
+		});
+	});
 });

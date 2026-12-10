@@ -44,6 +44,7 @@ module.exports = {
 		switch (action.name) {
 			case "release": {
 				if (!data.EffDate) { c.fail(this, "137", "Zorunlu alan boş: EFF_DATE"); }
+				if (!(data.Summary || "").trim()) { c.fail(this, "147", "Açıklama zorunlu"); }
 				const rev = row.EffDate ? row.Rev + 1 : row.Rev;
 				const oRev = await this.base.getEntityInterface("QRev");
 				for (const r of (await oRev.getAllEntries()).filter((x) => x.QdocId === row.QdocId && !x.EffTo)) {
@@ -51,10 +52,9 @@ module.exports = {
 				}
 				await oRev.addEntry({ QdocId: row.QdocId, Rev: rev, EffFrom: data.EffDate, EffTo: null, Summary: data.Summary || "",
 					RelBy: c.ME, RelByName: c.USERS[c.ME], RelAt: now });
-				if (row.CrId) {
-					const oCr = await this.base.getEntityInterface("QCr");
-					await c.merge(oCr, { CrId: row.CrId }, { Status: "C", CanDecide: false });
-				}
+				// Kabul edilmiş tüm talepler tamamlanır; eski revizyonların bekleyen onayları düşer.
+				await c.closeCrs(this, row.QdocId, ["A"], { Status: "C", CanDecide: false });
+				await c.dropAcks(this, row.QdocId, (a) => a.Rev < rev);
 				// Prototip: "Rev.<n> · 36 kişiye okuma onayı gönderildi".
 				const count = row.AckReq ? 36 : 0;
 				await save({ Rev: rev, Status: "E", EffDate: data.EffDate, NextReview: c.addMonths(data.EffDate, row.ReviewMonths || 12),
@@ -67,7 +67,11 @@ module.exports = {
 				return save({ NextReview: c.addMonths(c.today(), row.ReviewMonths || 12), ReviewLate: false, ReviewSoon: false });
 			case "withdraw":
 				if (!(data.Note || "").trim()) { c.fail(this, "147", "Açıklama zorunlu"); }
-				return save({ Status: "W", WdReason: data.Note, ReviewLate: false, ReviewSoon: false });
+				// Geri çekilen doküman okunmaz; açık talepler gerekçeyle reddedilir.
+				await c.dropAcks(this, row.QdocId, () => true);
+				await c.closeCrs(this, row.QdocId, ["N", "A"], { Status: "R", CanDecide: false, DecBy: c.ME,
+					DecByName: c.USERS[c.ME], DecAt: now, DecNote: data.Note });
+				return save({ Status: "W", WdReason: data.Note, ReviewLate: false, ReviewSoon: false, AckDone: 0, AckTotal: 0, AckLate: 0 });
 			case "remind":
 				return { Count: row.AckTotal - row.AckDone };
 			default:

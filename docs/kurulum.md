@@ -886,7 +886,9 @@ Kalite paneli menüsündeki rozet kullanıcının bekleyen okuma onayı sayısı
 7. Revizyondaki belgenin akışını başlatıp nihai sürüme kadar götürün. Beklenen:
    - Doküman kendiliğinden “Yürürlükte” olur ve revizyon numarası bir artar.
    - Talep “Tamamlandı” olur.
-   - Okuma onayları yeni revizyon için yeniden dağıtılır.
-8. **Yürürlükten kaldır** açıklama ister. Kaldırılan doküman `CH` yetkisi olmayan kullanıcının listesinden kalkar.
+   - Okuma onayları yeni revizyon için yeniden dağıtılır. Eski revizyonun onaylanmamış satırları ve rozetleri kalkar; onaylananlar kayıt olarak kalır.
+   - Aynı dokümanda kabul edilmiş başka talepler de “Tamamlandı” olur.
+   - Elle **Yürürlüğe al** değişiklik özeti ister; özetsiz onaylanmaz.
+8. **Yürürlükten kaldır** açıklama ister. Kaldırılan doküman `CH` yetkisi olmayan kullanıcının listesinden kalkar. Bekleyen okuma onayları ve rozetler kalkar; açık talepler kaldırma gerekçesiyle “Reddedildi” olur.
 9. **Gözden geçirildi (değişiklik yok)** sonraki gözden geçirme tarihini aralık kadar ileri alır. Tarihi geçmiş doküman panelde “Gecikmiş” görünür.
 10. **Önemli:** 2., 3. ya da 6. adımda durum değişmiyorsa bildirin. Bu eylemler M5'teki gibi ek kaydetmeye dayanır (14.7 madde 8).

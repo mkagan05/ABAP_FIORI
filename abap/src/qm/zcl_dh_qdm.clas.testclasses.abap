@@ -58,6 +58,9 @@ CLASS ltcl_qdm DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
     METHODS on_final_releases_linked FOR TESTING RAISING zcx_dh.
     METHODS release_count_matches_dist FOR TESTING.
     METHODS pending_count_current_rev FOR TESTING.
+    METHODS release_drops_old_pending FOR TESTING RAISING zcx_dh.
+    METHODS release_closes_all_accepted FOR TESTING RAISING zcx_dh.
+    METHODS withdraw_drops_pending_crs FOR TESTING RAISING zcx_dh.
 ENDCLASS.
 
 CLASS ltcl_qdm IMPLEMENTATION.
@@ -406,6 +409,59 @@ CLASS ltcl_qdm IMPLEMENTATION.
     go_env->insert_test_data( lt_ack ).
     cl_abap_unit_assert=>assert_equals( act = zcl_dh_qdm=>pending_count( c_q1 ) exp = 1 ).
   ENDMETHOD.
+  "! Son inceleme 1: yeni revizyon yayınlanınca eski revizyonun bekleyen onayları düşer, onaylananlar kalır.
+  METHOD release_drops_old_pending.
+    DATA lt_ack TYPE STANDARD TABLE OF zdh_qack WITH EMPTY KEY.
+    qdoc( iv_status = 'R' iv_rev = 5 iv_eff = '20260312' iv_ack = abap_false ).
+    lt_ack = VALUE #( qdoc_id = c_q1 rev = 5 due_date = '20260319'
+                      ( uname = sy-uname status = 'P' ) ( uname = 'BOB' status = 'D' ) ).
+    go_env->insert_test_data( lt_ack ).
+    zcl_dh_qdm=>apply_release( iv_qdoc = c_q1 iv_eff = '20261205' iv_summary = `x` iv_now = c_now ).
+    SELECT uname FROM zdh_qack WHERE qdoc_id = @c_q1 INTO TABLE @DATA(lt_left).
+    cl_abap_unit_assert=>assert_equals( act = lines( lt_left ) exp = 1 ).
+    cl_abap_unit_assert=>assert_equals( act = lt_left[ 1 ]-uname exp = 'BOB' ).
+    TRY.
+        zcl_dh_qdm=>check_ack( iv_qdoc = c_q1 iv_rev = 5 iv_uname = sy-uname ).
+      CATCH zcx_dh INTO DATA(lx).
+    ENDTRY.
+    expect( ix = lx iv_msgno = '140' ).
+  ENDMETHOD.
+
+  "! Son inceleme 2: bağlı olmayan kabul edilmiş talepler de yayınla tamamlanır.
+  METHOD release_closes_all_accepted.
+    DATA lt_c TYPE STANDARD TABLE OF zdh_qcr WITH EMPTY KEY.
+    qdoc( iv_status = 'R' iv_rev = 2 iv_eff = '20260605' iv_cr = c_cr iv_ack = abap_false ).
+    cr( 'A' ).
+    lt_c = VALUE #( ( cr_id = '0000000000000000000000000000E002' cr_no = 'DDT-2026-0010' qdoc_id = c_q1
+                      reason = 'I' prio = 'N' status = 'A' text = 'İkinci' created_by = 'REQ' )
+                    ( cr_id = '0000000000000000000000000000E003' cr_no = 'DDT-2026-0011' qdoc_id = c_q1
+                      reason = 'I' prio = 'N' status = 'N' text = 'Yeni' created_by = 'REQ' ) ).
+    go_env->insert_test_data( lt_c ).
+    zcl_dh_qdm=>apply_release( iv_qdoc = c_q1 iv_eff = '20261205' iv_summary = `x` iv_now = c_now ).
+    SELECT cr_id, status FROM zdh_qcr WHERE qdoc_id = @c_q1 ORDER BY cr_id INTO TABLE @DATA(lt_st).
+    cl_abap_unit_assert=>assert_equals( act = lt_st[ 1 ]-status exp = 'C' ).
+    cl_abap_unit_assert=>assert_equals( act = lt_st[ 2 ]-status exp = 'C' ).
+    cl_abap_unit_assert=>assert_equals( act = lt_st[ 3 ]-status exp = 'N' ).
+  ENDMETHOD.
+
+  "! Son inceleme 1–2: geri çekmede bekleyen onaylar düşer, açık talepler gerekçeyle reddedilir.
+  METHOD withdraw_drops_pending_crs.
+    DATA lt_ack TYPE STANDARD TABLE OF zdh_qack WITH EMPTY KEY.
+    qdoc( iv_status = 'E' iv_rev = 3 iv_eff = '20260312' ).
+    cr( 'N' ).
+    lt_ack = VALUE #( qdoc_id = c_q1 rev = 3 due_date = '20260319'
+                      ( uname = 'ALICE' status = 'P' ) ( uname = 'BOB' status = 'D' ) ).
+    go_env->insert_test_data( lt_ack ).
+    zcl_dh_qdm=>apply_withdraw( iv_qdoc = c_q1 iv_reason = `Yerine PR-KYS-002` iv_now = c_now ).
+    SELECT COUNT(*) FROM zdh_qack WHERE qdoc_id = @c_q1 AND status = 'P' INTO @DATA(lv_p).
+    cl_abap_unit_assert=>assert_equals( act = lv_p exp = 0 ).
+    SELECT COUNT(*) FROM zdh_qack WHERE qdoc_id = @c_q1 AND status = 'D' INTO @DATA(lv_d).
+    cl_abap_unit_assert=>assert_equals( act = lv_d exp = 1 ).
+    SELECT SINGLE status, dec_note FROM zdh_qcr WHERE cr_id = @c_cr INTO @DATA(ls_cr).
+    cl_abap_unit_assert=>assert_equals( act = ls_cr-status exp = 'R' ).
+    cl_abap_unit_assert=>assert_equals( act = ls_cr-dec_note exp = 'Yerine PR-KYS-002' ).
+  ENDMETHOD.
+
 ENDCLASS.
 
 "! Görünürlük ve onay sayıları (plan M6 Ruling 4, 7): CDS test ortamıyla.
