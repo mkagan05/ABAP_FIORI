@@ -29,6 +29,8 @@ sap.ui.define(function () {
 			"unit/AuthMock": { title: "Yetki servisi" },
 			"unit/AuthModel": { title: "Yetki ekran modeli" },
 			"unit/QualityModel": { title: "Kalite modeli" },
+			"unit/SysModel": { title: "Sistem ekran modeli" },
+			"unit/SysMock": { title: "Sistem servisi" },
 			"integration/opaTests": { title: "DocHub kabuğu OPA", timeout: 400 }
 		}
 	};

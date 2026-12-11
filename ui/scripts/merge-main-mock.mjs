@@ -84,3 +84,5 @@ for (const [name, rows] of Object.entries(DATA)) {
 console.log(`${OUT}/metadata.xml yazıldı`);
 // Yetki verisi (M7a): organizasyon, kişi, rol ve izin satırları ile EffAuth/AuthStep hesapları.
 await import("./auth-mock.mjs");
+// Sistem verisi (M7b): sunucular, depolar, entegrasyonlar, denetim, çöp kutusu, ayarlar.
+await import("./sys-mock.mjs");

@@ -16,18 +16,31 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "ui" / "zdh.admin" / "webapp" / "localService" / "metadata.xml"
 NS = "com.sap.gateway.srvd.zui_dh_main.v0001"
 
-GUID = {"OrgId", "ParentId", "RoleId", "TplId", "FolderId", "DefaultFolder", "DocId", "LogId"}
+GUID = {"OrgId", "ParentId", "RoleId", "TplId", "FolderId", "DefaultFolder", "DocId", "LogId", "ObjId"}
 BOOL = {"Active", "Kvkk", "Required", "Searchable", "Facet", "InclSub", "Inherit", "Locked", "Allowed"}
-INT = {"Flen", "Seq", "RetentionMonths", "ConfLevel", "ConfDefault", "VerNo", "Value", "No", "Count"}
-TS = {"Ts", "LocalLastChanged", "LastChanged", "LockedAt"}
-DATE = {"ValidFrom", "ValidTo", "LastLogon"}
+INT = {"Flen", "Seq", "RetentionMonths", "ConfLevel", "ConfDefault", "VerNo", "Value", "No", "Count",
+       # M7b sistem ekranları
+       "Ms", "LastMs", "DiskPct", "Sort", "Docs", "Doctypes", "DaysLeft", "Ok", "Warn", "Fail"}
+INT64 = {"Bytes"}
+DEC = {"Growth"}
+TS = {"Ts", "LocalLastChanged", "LastChanged", "LockedAt", "LastTestAt", "TrashedAt"}
+DATE = {"ValidFrom", "ValidTo", "LastLogon", "CertTo"}
 # Eylem parametreleri ve sonuçları (abstract entity → alanlar)
-ABSTRACT = {"ZA_DH_LockReason": ["Reason"], "ZA_DH_Count": ["Count"]}
+ABSTRACT = {"ZA_DH_LockReason": ["Reason"], "ZA_DH_Count": ["Count"],
+            "ZA_DH_TestSum": ["Ok", "Warn", "Fail"], "ZA_DH_TestResult": ["Result", "Ms", "Message"]}
 
 # Yalnız okunur günlükler (t16_admin.py'deki döngüyle aynı alanlar)
 LOGS = [
     ("Audit", ["LogId", "Ts", "Uname", "ObjType", "ObjId", "Action", "Detail"]),
-    ("AccessLog", ["LogId", "Ts", "Uname", "DocId", "VerNo", "Action"]),
+    ("AccessLog", ["LogId", "Ts", "Uname", "DocId", "VerNo", "Action", "Channel", "Ip"]),
+    ("IntLog", ["LogId", "Ts", "Code", "Op", "Ms", "Result", "Msg", "ServerId"]),
+    ("AuditEvent", ["LogId", "Ts", "Uname", "Code", "Action", "ObjType", "ObjId", "Target", "Channel", "Ip"]),
+]
+# Salt okunur özel varlıklar (ZCL_DH_Q_SYS): ad, anahtarlar, alanlar
+QUERIES = [
+    ("RepoStat", ["RepoId"], ["RepoId", "Descr", "ServerId", "SecMode", "ServerStatus", "Docs", "Bytes", "Growth", "Doctypes"]),
+    ("RepoMonth", ["ServerId", "Month"], ["ServerId", "Month", "Bytes"]),
+    ("Trash", ["DocId"], ["DocId", "Title", "Doctype", "TrashedBy", "TrashedAt", "DaysLeft"]),
 ]
 
 
@@ -38,6 +51,10 @@ def edm(name):
         return 'Type="Edm.Boolean"'
     if name in INT:
         return 'Type="Edm.Int32"'
+    if name in INT64:
+        return 'Type="Edm.Int64"'
+    if name in DEC:
+        return 'Type="Edm.Decimal" Precision="10" Scale="2"'
     if name in TS:
         return 'Type="Edm.DateTimeOffset" Precision="7"'
     if name in DATE:
@@ -251,6 +268,13 @@ def main():
             f'<Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="false"/></Record></Annotation>'
             f'<Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="false"/></Record></Annotation>'
             f'</Annotations>')
+
+    for name, qkeys, fields in QUERIES:
+        tname = name + "Type"
+        props = "".join(f'<Property Name="{n}" {edm(n)}{" Nullable=\"false\"" if n in qkeys else ""}/>' for n in fields)
+        types.append(f'<EntityType Name="{tname}"><Key>' + "".join(f'<PropertyRef Name="{k}"/>' for k in qkeys)
+                     + f"</Key>{props}</EntityType>")
+        container.append(f'<EntitySet Name="{name}" EntityType="{NS}.{tname}"/>')
 
     xml = (
         '<?xml version="1.0" encoding="utf-8"?>\n'

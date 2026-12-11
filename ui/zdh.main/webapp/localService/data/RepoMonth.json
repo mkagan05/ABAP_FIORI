@@ -1,0 +1,122 @@
+[
+ {
+  "ServerId": "CS-PRD-01",
+  "Month": "202601",
+  "Bytes": 27658104841
+ },
+ {
+  "ServerId": "CS-PRD-01",
+  "Month": "202602",
+  "Bytes": 28425595931
+ },
+ {
+  "ServerId": "CS-PRD-01",
+  "Month": "202603",
+  "Bytes": 29214384308
+ },
+ {
+  "ServerId": "CS-PRD-01",
+  "Month": "202604",
+  "Bytes": 30025060954
+ },
+ {
+  "ServerId": "CS-PRD-01",
+  "Month": "202605",
+  "Bytes": 30858233251
+ },
+ {
+  "ServerId": "CS-PRD-01",
+  "Month": "202606",
+  "Bytes": 31714525438
+ },
+ {
+  "ServerId": "CS-PRD-01",
+  "Month": "202607",
+  "Bytes": 32594579073
+ },
+ {
+  "ServerId": "CS-PRD-01",
+  "Month": "202608",
+  "Bytes": 33499053518
+ },
+ {
+  "ServerId": "CS-PRD-01",
+  "Month": "202609",
+  "Bytes": 34428626432
+ },
+ {
+  "ServerId": "CS-PRD-01",
+  "Month": "202610",
+  "Bytes": 35383994277
+ },
+ {
+  "ServerId": "CS-PRD-01",
+  "Month": "202611",
+  "Bytes": 36365872844
+ },
+ {
+  "ServerId": "CS-PRD-01",
+  "Month": "202612",
+  "Bytes": 37374997784
+ },
+ {
+  "ServerId": "CS-PRD-02",
+  "Month": "202601",
+  "Bytes": 22115717685
+ },
+ {
+  "ServerId": "CS-PRD-02",
+  "Month": "202602",
+  "Bytes": 22659546809
+ },
+ {
+  "ServerId": "CS-PRD-02",
+  "Month": "202603",
+  "Bytes": 23216748780
+ },
+ {
+  "ServerId": "CS-PRD-02",
+  "Month": "202604",
+  "Bytes": 23787652438
+ },
+ {
+  "ServerId": "CS-PRD-02",
+  "Month": "202605",
+  "Bytes": 24372594711
+ },
+ {
+  "ServerId": "CS-PRD-02",
+  "Month": "202606",
+  "Bytes": 24971920811
+ },
+ {
+  "ServerId": "CS-PRD-02",
+  "Month": "202607",
+  "Bytes": 25585984437
+ },
+ {
+  "ServerId": "CS-PRD-02",
+  "Month": "202608",
+  "Bytes": 26215147989
+ },
+ {
+  "ServerId": "CS-PRD-02",
+  "Month": "202609",
+  "Bytes": 26859782775
+ },
+ {
+  "ServerId": "CS-PRD-02",
+  "Month": "202610",
+  "Bytes": 27520269237
+ },
+ {
+  "ServerId": "CS-PRD-02",
+  "Month": "202611",
+  "Bytes": 28196997169
+ },
+ {
+  "ServerId": "CS-PRD-02",
+  "Month": "202612",
+  "Bytes": 28890365952
+ }
+]

@@ -25,6 +25,7 @@ const SETS = [
 	["RptRetention", [["Year", S(4), 1], ["Doctype", S(20), 1], ["Destroy", I], ["Review", I]], true],
 	["RptSecurity", [["Month", S(6), 1], ["Denied", I]], true],
 	["RptSla", [["StepName", S(80), 1], ["AvgHours", D(11, 1)], ["SlaHours", I], ["LatePct", D(7, 1)], ["Done", I]], true],
+	["RptServerMs", [["Day", "Edm.Date", 1], ["ServerId", S(20), 1], ["AvgMs", I], ["Calls", I]]],
 	["Dash", [["Uname", S(12), 1], ["Hidden", "Edm.String"]]],
 	["ReportSub", [["SubId", G, 1], ["Uname", S(12)], ["Report", S(10)], ["Filter", "Edm.String"], ["Weekday", "Edm.Byte"],
 		["Hour", "Edm.Byte"], ["Active", B]]],
@@ -154,9 +155,16 @@ const RecentActivity = ACT.map(([u, n, a, t, dt, hm], i) => ({
 const OrgName = SECTORS.map((s) => ({ OrgId: s.id, Text: s.text })).concat(UNITS.map((u) => ({ OrgId: u.id, Text: u.text })));
 const DocTypeName = TYPES.map((t) => ({ Doctype: t[0], Text: t[1] }));
 const Repo = REPOS.map(([id, name]) => ({ RepoId: id, Descr: name, StorageKind: "CS", Active: true }));
+// Sunucu yanıt süresi: son 30 gün × 3 içerik sunucusu (gösterge paneli kartı; prototip 42 / 58 / 131 ms).
+const RptServerMs = [];
+for (let d = 29; d >= 0; d--) {
+	const day = new Date(Date.UTC(2026, 11, 8) - d * 86400000).toISOString().slice(0, 10);
+	[["CS-PRD-01", 42], ["CS-PRD-02", 58], ["CS-DR-01", 131]].forEach(([id, ms], k) => RptServerMs.push({
+		Day: day, ServerId: id, AvgMs: Math.round(ms * (0.85 + ((d * 7 + k * 3) % 11) / 30)), Calls: 900 - k * 300 + (d * 13) % 120 }));
+}
 
 const DATA = { KpiSnap, RecentActivity, RptVolume, RptRepo, RptSector, RptUnit, RptActivity, RptActivityUser, RptQuality,
-	RptRetention, RptSecurity, RptSla, Dash: [], ReportSub: [], OrgName, DocTypeName, Repo };
+	RptRetention, RptSecurity, RptSla, RptServerMs, Dash: [], ReportSub: [], OrgName, DocTypeName, Repo };
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(join(OUT, "data"), { recursive: true });
 writeFileSync(join(OUT, "metadata.xml"), metadata);

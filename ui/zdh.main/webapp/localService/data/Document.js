@@ -96,6 +96,17 @@ module.exports = {
 			const v = await newInterim(this.base, row, note);
 			if (w.row) { await w.o.updateEntry({ DocId: row.DocId }, { CurVer: v.ver, VerLabel: v.label, PendingChanges: open.length - decided.length }); }
 			patch = {};
+		} else if (action.name === "purge" || action.name === "requestPurge") {
+			// Kalıcı silme (M7b): yalnız çöpteki belge (157); sahte kullanıcı yönetici. Çöp kutusu satırı da gider.
+			if (row.Status !== "T") { fail(this, "157", "Yalnız çöp kutusundaki belgeler kalıcı silinebilir"); }
+			if (action.name === "requestPurge") { return undefined; }
+			const oTrash = await this.base.getEntityInterface("Trash");
+			if (oTrash) {
+				const t = (await oTrash.getAllEntries()).find((r) => r.DocId === row.DocId);
+				if (t) { await oTrash.removeEntry({ DocId: row.DocId }); }
+			}
+			await this.base.removeEntry(keys);
+			return undefined;
 		} else if (action.name === "logMarkedPdf") {
 			// Sunucu erişim günlüğüne MPDF yazar (raporlarda indirme sayılır).
 			const oLog = await this.base.getEntityInterface("DocAccessLog", "collab");

@@ -40,5 +40,96 @@
   "IsActiveEntity": true,
   "HasActiveEntity": false,
   "HasDraftEntity": false
+ },
+ {
+  "ConfKey": "DEFAULT_LANG",
+  "ConfValue": "uz",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "ConfKey": "TIMEZONE",
+  "ConfValue": "Asia/Tashkent",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "ConfKey": "DATE_FORMAT",
+  "ConfValue": "GG.AA.YYYY",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "ConfKey": "CURRENCY",
+  "ConfValue": "UZS",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "ConfKey": "VIRUS_SCAN",
+  "ConfValue": "X",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "ConfKey": "PDFA",
+  "ConfValue": "",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "ConfKey": "SHARE_DEFAULT_DAYS",
+  "ConfValue": "7",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "ConfKey": "SESSION_MIN",
+  "ConfValue": "30",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "ConfKey": "WATERMARK",
+  "ConfValue": "X",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "ConfKey": "BULK_APPROVAL",
+  "ConfValue": "X",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "ConfKey": "DOC_NO_FORMAT",
+  "ConfValue": "DOC-{YYYY}-{NNNNNN}",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "ConfKey": "RETENTION_YEARS",
+  "ConfValue": "10",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "ConfKey": "DESTROY_APPROVAL",
+  "ConfValue": "X",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
  }
 ]

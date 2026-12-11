@@ -153,6 +153,12 @@
 				<Parameter Name="_it" Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
 				<ReturnType Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
 			</Action>
+			<Action Name="purge" IsBound="true">
+				<Parameter Name="_it" Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+			</Action>
+			<Action Name="requestPurge" IsBound="true">
+				<Parameter Name="_it" Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+			</Action>
 			<ComplexType Name="ZA_DH_OoConfig">
 				<Property Name="Config" Type="Edm.String"/>
 				<Property Name="ApiUrl" Type="Edm.String" MaxLength="1024"/>

@@ -1,0 +1,90 @@
+[
+ {
+  "RepoId": "CS",
+  "Descr": "Content Server",
+  "ServerId": "CS-PRD-01",
+  "SecMode": "S",
+  "ServerStatus": "O",
+  "Docs": 4,
+  "Bytes": 1048576,
+  "Growth": 0,
+  "Doctypes": 2
+ },
+ {
+  "RepoId": "DBTEST",
+  "Descr": "Database (test only)",
+  "ServerId": "",
+  "SecMode": "",
+  "ServerStatus": "",
+  "Docs": 0,
+  "Bytes": 0,
+  "Growth": 0,
+  "Doctypes": 0
+ },
+ {
+  "RepoId": "Z1",
+  "Descr": "Finans belgeleri",
+  "ServerId": "CS-PRD-01",
+  "SecMode": "S",
+  "ServerStatus": "O",
+  "Docs": 482300,
+  "Bytes": 871878361088,
+  "Growth": 3.1,
+  "Doctypes": 2
+ },
+ {
+  "RepoId": "Z2",
+  "Descr": "Satış belgeleri",
+  "ServerId": "CS-PRD-01",
+  "SecMode": "S",
+  "ServerStatus": "O",
+  "Docs": 126900,
+  "Bytes": 229780750336,
+  "Growth": 2.2,
+  "Doctypes": 1
+ },
+ {
+  "RepoId": "Z3",
+  "Descr": "Satınalma belgeleri",
+  "ServerId": "CS-PRD-01",
+  "SecMode": "S",
+  "ServerStatus": "O",
+  "Docs": 211400,
+  "Bytes": 319975063552,
+  "Growth": 2.6,
+  "Doctypes": 1
+ },
+ {
+  "RepoId": "Z4",
+  "Descr": "Personel özlük",
+  "ServerId": "CS-PRD-02",
+  "SecMode": "E",
+  "ServerStatus": "W",
+  "Docs": 98200,
+  "Bytes": 188978561024,
+  "Growth": 1.4,
+  "Doctypes": 1
+ },
+ {
+  "RepoId": "Z5",
+  "Descr": "Hukuk ve sözleşmeler",
+  "ServerId": "CS-PRD-02",
+  "SecMode": "E",
+  "ServerStatus": "O",
+  "Docs": 18730,
+  "Bytes": 68719476736,
+  "Growth": 0.9,
+  "Doctypes": 1
+ },
+ {
+  "RepoId": "DM",
+  "Descr": "Teknik çizimler (DMS)",
+  "ServerId": "CS-PRD-02",
+  "SecMode": "S",
+  "ServerStatus": "O",
+  "Docs": 347000,
+  "Bytes": 974957576192,
+  "Growth": 4,
+  "Doctypes": 1
+ }
+]

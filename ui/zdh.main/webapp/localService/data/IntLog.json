@@ -1,0 +1,1672 @@
+[
+ {
+  "LogId": "00000000-0000-0000-000c-000000000001",
+  "Ts": "2026-12-03T09:31:12.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 38,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000002",
+  "Ts": "2026-12-03T09:30:58.0000000Z",
+  "Code": "ALINK",
+  "Op": "ARCHIV_CONNECTION_INSERT",
+  "Ms": 112,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": ""
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000003",
+  "Ts": "2026-12-03T09:29:40.0000000Z",
+  "Code": "MAIL",
+  "Op": "Görev atandı · MAYDIN",
+  "Ms": 210,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": ""
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000004",
+  "Ts": "2026-12-03T09:12:05.0000000Z",
+  "Code": "CS",
+  "Op": "create · Z4",
+  "Ms": 5012,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-02"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000005",
+  "Ts": "2026-12-03T08:55:31.0000000Z",
+  "Code": "API",
+  "Op": "POST /documents",
+  "Ms": 640,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": ""
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000006",
+  "Ts": "2026-12-03T02:00:00.0000000Z",
+  "Code": "HR",
+  "Op": "Gece eşitleme · 2 değişiklik",
+  "Ms": 18200,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": ""
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000007",
+  "Ts": "2026-12-02T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-01",
+  "Ms": 34,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000008",
+  "Ts": "2026-12-02T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-02",
+  "Ms": 73,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-02"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000009",
+  "Ts": "2026-12-02T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-DR-01",
+  "Ms": 124,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-DR-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000000a",
+  "Ts": "2026-12-02T11:10:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000000b",
+  "Ts": "2026-12-02T11:11:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000000c",
+  "Ts": "2026-12-01T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-01",
+  "Ms": 38,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000000d",
+  "Ts": "2026-12-01T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-02",
+  "Ms": 68,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-02"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000000e",
+  "Ts": "2026-12-01T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-DR-01",
+  "Ms": 140,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-DR-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000000f",
+  "Ts": "2026-12-01T11:10:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000010",
+  "Ts": "2026-12-01T11:11:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000011",
+  "Ts": "2026-12-01T11:12:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000012",
+  "Ts": "2026-12-01T11:13:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000013",
+  "Ts": "2026-11-30T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-01",
+  "Ms": 41,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000014",
+  "Ts": "2026-11-30T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-02",
+  "Ms": 68,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-02"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000015",
+  "Ts": "2026-11-30T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-DR-01",
+  "Ms": 154,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-DR-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000016",
+  "Ts": "2026-11-30T11:10:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000017",
+  "Ts": "2026-11-29T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-01",
+  "Ms": 45,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000018",
+  "Ts": "2026-11-29T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-02",
+  "Ms": 66,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-02"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000019",
+  "Ts": "2026-11-29T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-DR-01",
+  "Ms": 146,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-DR-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000001a",
+  "Ts": "2026-11-29T11:10:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000001b",
+  "Ts": "2026-11-29T11:11:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000001c",
+  "Ts": "2026-11-29T11:12:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000001d",
+  "Ts": "2026-11-28T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-01",
+  "Ms": 51,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000001e",
+  "Ts": "2026-11-28T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-02",
+  "Ms": 53,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-02"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000001f",
+  "Ts": "2026-11-28T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-DR-01",
+  "Ms": 129,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-DR-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000020",
+  "Ts": "2026-11-27T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-01",
+  "Ms": 48,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000021",
+  "Ts": "2026-11-27T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-02",
+  "Ms": 67,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-02"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000022",
+  "Ts": "2026-11-27T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-DR-01",
+  "Ms": 108,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-DR-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000023",
+  "Ts": "2026-11-27T11:10:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000024",
+  "Ts": "2026-11-27T11:11:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000025",
+  "Ts": "2026-11-26T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-01",
+  "Ms": 48,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000026",
+  "Ts": "2026-11-26T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-02",
+  "Ms": 60,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-02"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000027",
+  "Ts": "2026-11-26T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-DR-01",
+  "Ms": 165,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-DR-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000028",
+  "Ts": "2026-11-26T11:10:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000029",
+  "Ts": "2026-11-26T11:11:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000002a",
+  "Ts": "2026-11-26T11:12:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000002b",
+  "Ts": "2026-11-26T11:13:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000002c",
+  "Ts": "2026-11-25T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-01",
+  "Ms": 51,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000002d",
+  "Ts": "2026-11-25T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-02",
+  "Ms": 50,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-02"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000002e",
+  "Ts": "2026-11-25T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-DR-01",
+  "Ms": 138,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-DR-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000002f",
+  "Ts": "2026-11-25T11:10:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000030",
+  "Ts": "2026-11-25T11:11:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000031",
+  "Ts": "2026-11-25T11:12:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000032",
+  "Ts": "2026-11-25T11:13:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000033",
+  "Ts": "2026-11-25T11:14:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000034",
+  "Ts": "2026-11-25T11:15:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000035",
+  "Ts": "2026-11-25T11:16:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000036",
+  "Ts": "2026-11-25T11:17:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000037",
+  "Ts": "2026-11-25T11:18:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000038",
+  "Ts": "2026-11-25T11:19:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000039",
+  "Ts": "2026-11-25T11:20:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000003a",
+  "Ts": "2026-11-25T11:21:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000003b",
+  "Ts": "2026-11-25T11:22:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000003c",
+  "Ts": "2026-11-25T11:23:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000003d",
+  "Ts": "2026-11-25T11:24:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000003e",
+  "Ts": "2026-11-24T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-01",
+  "Ms": 53,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000003f",
+  "Ts": "2026-11-24T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-02",
+  "Ms": 66,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-02"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000040",
+  "Ts": "2026-11-24T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-DR-01",
+  "Ms": 147,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-DR-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000041",
+  "Ts": "2026-11-24T11:10:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000042",
+  "Ts": "2026-11-24T11:11:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000043",
+  "Ts": "2026-11-24T11:12:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000044",
+  "Ts": "2026-11-23T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-01",
+  "Ms": 46,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000045",
+  "Ts": "2026-11-23T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-02",
+  "Ms": 73,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-02"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000046",
+  "Ts": "2026-11-23T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-DR-01",
+  "Ms": 164,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-DR-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000047",
+  "Ts": "2026-11-22T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-01",
+  "Ms": 41,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000048",
+  "Ts": "2026-11-22T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-02",
+  "Ms": 56,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-02"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000049",
+  "Ts": "2026-11-22T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-DR-01",
+  "Ms": 160,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-DR-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000004a",
+  "Ts": "2026-11-22T11:10:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000004b",
+  "Ts": "2026-11-22T11:11:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000004c",
+  "Ts": "2026-11-21T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-01",
+  "Ms": 41,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000004d",
+  "Ts": "2026-11-21T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-02",
+  "Ms": 51,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-02"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000004e",
+  "Ts": "2026-11-21T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-DR-01",
+  "Ms": 124,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-DR-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000004f",
+  "Ts": "2026-11-21T11:10:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000050",
+  "Ts": "2026-11-21T11:11:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000051",
+  "Ts": "2026-11-21T11:12:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000052",
+  "Ts": "2026-11-21T11:13:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000053",
+  "Ts": "2026-11-20T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-01",
+  "Ms": 43,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000054",
+  "Ts": "2026-11-20T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-02",
+  "Ms": 55,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-02"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000055",
+  "Ts": "2026-11-20T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-DR-01",
+  "Ms": 166,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-DR-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000056",
+  "Ts": "2026-11-20T11:10:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000057",
+  "Ts": "2026-11-19T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-01",
+  "Ms": 45,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000058",
+  "Ts": "2026-11-19T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-02",
+  "Ms": 68,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-02"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000059",
+  "Ts": "2026-11-19T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-DR-01",
+  "Ms": 162,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-DR-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000005a",
+  "Ts": "2026-11-19T11:10:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000005b",
+  "Ts": "2026-11-19T11:11:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000005c",
+  "Ts": "2026-11-19T11:12:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000005d",
+  "Ts": "2026-11-18T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-01",
+  "Ms": 35,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000005e",
+  "Ts": "2026-11-18T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-02",
+  "Ms": 54,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-02"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000005f",
+  "Ts": "2026-11-18T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-DR-01",
+  "Ms": 142,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-DR-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000060",
+  "Ts": "2026-11-17T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-01",
+  "Ms": 44,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000061",
+  "Ts": "2026-11-17T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-02",
+  "Ms": 59,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-02"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000062",
+  "Ts": "2026-11-17T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-DR-01",
+  "Ms": 117,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-DR-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000063",
+  "Ts": "2026-11-17T11:10:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000064",
+  "Ts": "2026-11-17T11:11:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000065",
+  "Ts": "2026-11-16T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-01",
+  "Ms": 53,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000066",
+  "Ts": "2026-11-16T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-02",
+  "Ms": 48,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-02"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000067",
+  "Ts": "2026-11-16T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-DR-01",
+  "Ms": 129,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-DR-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000068",
+  "Ts": "2026-11-16T11:10:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000069",
+  "Ts": "2026-11-16T11:11:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000006a",
+  "Ts": "2026-11-16T11:12:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000006b",
+  "Ts": "2026-11-16T11:13:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000006c",
+  "Ts": "2026-11-15T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-01",
+  "Ms": 41,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000006d",
+  "Ts": "2026-11-15T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-02",
+  "Ms": 66,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-02"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000006e",
+  "Ts": "2026-11-15T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-DR-01",
+  "Ms": 165,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-DR-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000006f",
+  "Ts": "2026-11-15T11:10:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000070",
+  "Ts": "2026-11-14T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-01",
+  "Ms": 44,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000071",
+  "Ts": "2026-11-14T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-02",
+  "Ms": 51,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-02"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000072",
+  "Ts": "2026-11-14T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-DR-01",
+  "Ms": 131,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-DR-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000073",
+  "Ts": "2026-11-14T11:10:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000074",
+  "Ts": "2026-11-14T11:11:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000075",
+  "Ts": "2026-11-14T11:12:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000076",
+  "Ts": "2026-11-13T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-01",
+  "Ms": 40,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000077",
+  "Ts": "2026-11-13T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-02",
+  "Ms": 57,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-02"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000078",
+  "Ts": "2026-11-13T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-DR-01",
+  "Ms": 133,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-DR-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000079",
+  "Ts": "2026-11-12T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-01",
+  "Ms": 41,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000007a",
+  "Ts": "2026-11-12T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-02",
+  "Ms": 62,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-02"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000007b",
+  "Ts": "2026-11-12T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-DR-01",
+  "Ms": 145,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-DR-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000007c",
+  "Ts": "2026-11-12T11:10:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000007d",
+  "Ts": "2026-11-12T11:11:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000007e",
+  "Ts": "2026-11-11T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-01",
+  "Ms": 38,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000007f",
+  "Ts": "2026-11-11T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-02",
+  "Ms": 73,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-02"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000080",
+  "Ts": "2026-11-11T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-DR-01",
+  "Ms": 135,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-DR-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000081",
+  "Ts": "2026-11-11T11:10:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000082",
+  "Ts": "2026-11-11T11:11:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000083",
+  "Ts": "2026-11-11T11:12:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000084",
+  "Ts": "2026-11-11T11:13:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000085",
+  "Ts": "2026-11-10T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-01",
+  "Ms": 52,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000086",
+  "Ts": "2026-11-10T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-02",
+  "Ms": 65,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-02"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000087",
+  "Ts": "2026-11-10T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-DR-01",
+  "Ms": 146,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-DR-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000088",
+  "Ts": "2026-11-10T11:10:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000089",
+  "Ts": "2026-11-09T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-01",
+  "Ms": 44,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000008a",
+  "Ts": "2026-11-09T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-02",
+  "Ms": 61,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-02"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000008b",
+  "Ts": "2026-11-09T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-DR-01",
+  "Ms": 150,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-DR-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000008c",
+  "Ts": "2026-11-09T11:10:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000008d",
+  "Ts": "2026-11-09T11:11:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000008e",
+  "Ts": "2026-11-09T11:12:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000008f",
+  "Ts": "2026-11-08T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-01",
+  "Ms": 53,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000090",
+  "Ts": "2026-11-08T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-02",
+  "Ms": 58,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-02"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000091",
+  "Ts": "2026-11-08T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-DR-01",
+  "Ms": 151,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-DR-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000092",
+  "Ts": "2026-11-07T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-01",
+  "Ms": 39,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000093",
+  "Ts": "2026-11-07T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-02",
+  "Ms": 63,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-02"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000094",
+  "Ts": "2026-11-07T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-DR-01",
+  "Ms": 128,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-DR-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000095",
+  "Ts": "2026-11-07T11:10:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000096",
+  "Ts": "2026-11-07T11:11:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000097",
+  "Ts": "2026-11-06T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-01",
+  "Ms": 41,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000098",
+  "Ts": "2026-11-06T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-02",
+  "Ms": 58,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-02"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-000000000099",
+  "Ts": "2026-11-06T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-DR-01",
+  "Ms": 157,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-DR-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000009a",
+  "Ts": "2026-11-06T11:10:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000009b",
+  "Ts": "2026-11-06T11:11:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000009c",
+  "Ts": "2026-11-06T11:12:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000009d",
+  "Ts": "2026-11-06T11:13:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000009e",
+  "Ts": "2026-11-05T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-01",
+  "Ms": 52,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-00000000009f",
+  "Ts": "2026-11-05T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-02",
+  "Ms": 50,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-02"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-0000000000a0",
+  "Ts": "2026-11-05T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-DR-01",
+  "Ms": 158,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-DR-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-0000000000a1",
+  "Ts": "2026-11-05T11:10:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-0000000000a2",
+  "Ts": "2026-11-04T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-01",
+  "Ms": 35,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-0000000000a3",
+  "Ts": "2026-11-04T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-PRD-02",
+  "Ms": 58,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-PRD-02"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-0000000000a4",
+  "Ts": "2026-11-04T10:00:00.0000000Z",
+  "Code": "CS",
+  "Op": "serverInfo · CS-DR-01",
+  "Ms": 115,
+  "Result": "S",
+  "Msg": "",
+  "ServerId": "CS-DR-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-0000000000a5",
+  "Ts": "2026-11-04T11:10:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-0000000000a6",
+  "Ts": "2026-11-04T11:11:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ },
+ {
+  "LogId": "00000000-0000-0000-000c-0000000000a7",
+  "Ts": "2026-11-04T11:12:00.0000000Z",
+  "Code": "CS",
+  "Op": "get · Z1",
+  "Ms": 5000,
+  "Result": "E",
+  "Msg": "HTTP_COMMUNICATION_FAILURE",
+  "ServerId": "CS-PRD-01"
+ }
+]

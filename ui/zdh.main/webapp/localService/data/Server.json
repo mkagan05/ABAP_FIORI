@@ -1,0 +1,38 @@
+[
+ {
+  "ServerId": "CS-PRD-01",
+  "Host": "cs01.namuna.local:1090",
+  "Dest": "ZDH_CS1",
+  "Descr": "",
+  "Version": "Content Server 6.50 · MaxDB",
+  "CertTo": "2027-09-18",
+  "DiskPct": 71,
+  "Status": "O",
+  "LastTestAt": "2026-12-03T09:30:00.0000000Z",
+  "LastMs": 42
+ },
+ {
+  "ServerId": "CS-PRD-02",
+  "Host": "cs02.namuna.local:1090",
+  "Dest": "ZDH_CS2",
+  "Descr": "",
+  "Version": "Content Server 6.50 · dosya sistemi",
+  "CertTo": "2026-12-24",
+  "DiskPct": 64,
+  "Status": "O",
+  "LastTestAt": "2026-12-03T09:30:00.0000000Z",
+  "LastMs": 58
+ },
+ {
+  "ServerId": "CS-DR-01",
+  "Host": "csdr.namuna.local:1090",
+  "Dest": "ZDH_CS3",
+  "Descr": "Felaket kurtarma kopyası",
+  "Version": "Content Server 6.50",
+  "CertTo": "2027-09-18",
+  "DiskPct": 69,
+  "Status": "W",
+  "LastTestAt": "2026-12-03T09:30:00.0000000Z",
+  "LastMs": 131
+ }
+]
