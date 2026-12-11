@@ -38,7 +38,7 @@ const SETS = [
 		["BlockedWeek", I]]],
 	["ShareOpenDaily", [["Day", DT, 1], ["Internal", I], ["External", I]]],
 	["ShareRules", [["Id", S(1), 1], ["MaxDays", I], ["Domains", S(255)], ["ExtMaxConf", I], ["NoPwMaxConf", I],
-		["ApproveConf", I], ["LinksActive", BOOL]]],
+		["ApproveConf", I], ["LinksActive", BOOL], ["DefaultDays", I]]],
 	["Notification", [["NotifId", G, 1], ["Uname", S(12)], ["Kind", S(10)], ["Params", STR], ["Link", S(255)], ["CreatedAt", T],
 		["IsRead", BOOL]]],
 	["NotifCount", [["Uname", S(12), 1], ["Unread", I]]],
@@ -163,7 +163,7 @@ for (let i = 0; i < 14; i++) {
 	ShareOpenDaily.push({ Day: day(i - 13), Internal: 12 + (i * 7) % 11, External: 4 + (i * 5) % 9 });
 }
 const ShareRules = [{ Id: "1", MaxDays: 30, Domains: "*.uz,*.gov.uz", ExtMaxConf: 1, NoPwMaxConf: 0, ApproveConf: 1,
-	LinksActive: true }];
+	LinksActive: true, DefaultDays: 7 }];
 
 // Bildirimler: görev atama, @bahsetme (okunmamış), paylaşım okundu.
 const Notification = [

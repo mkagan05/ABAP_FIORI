@@ -50,6 +50,7 @@ CLASS zcl_dh_share DEFINITION PUBLIC FINAL CREATE PUBLIC.
              nopw_max     TYPE i,
              approve_conf TYPE i,
              links_active TYPE abap_bool,
+             default_days TYPE i,
            END OF ty_rules.
 
     CONSTANTS:
@@ -601,7 +602,8 @@ CLASS zcl_dh_share IMPLEMENTATION.
                   ext_max_conf = cfg_int( iv_key = gc_key-ext_max_conf iv_def = gc_default_ext_max_conf )
                   nopw_max     = cfg_int( iv_key = gc_key-nopw_max iv_def = gc_default_nopw_max )
                   approve_conf = cfg_int( iv_key = gc_key-approve_conf iv_def = gc_default_approve_conf )
-                  links_active = xsdbool( lo_config->get_value( gc_key-base_url ) IS NOT INITIAL ) ).
+                  links_active = xsdbool( lo_config->get_value( gc_key-base_url ) IS NOT INITIAL )
+                  default_days = lo_config->get_share_days( ) ).
   ENDMETHOD.
 
   METHOD can_revoke.

@@ -58,18 +58,39 @@ sap.ui.define([
 		 * @param {"mail"|"link"|"int"} sTab sekme
 		 * @param {string} sTitle belge başlığı (e-posta konusu)
 		 * @param {Date} [oNow] şimdi
+		 * @param {number} [nDays] ayardaki varsayılan süre (gün, SHARE_DEFAULT_DAYS); 1/7/30 hazır seçeneğe,
+		 *   diğerleri bugün+N özel tarihe çevrilir; yoksa 7 gün
 		 * @returns {object} form
 		 */
-		defaults: function (sTab, sTitle, oNow) {
+		defaults: function (sTab, sTitle, oNow, nDays) {
 			var oDate = oNow || new Date();
+			var oExp = ShareDialog._expiry(oDate, nDays, sTab);
 			if (sTab === "mail") {
-				return { to: "", subject: sTitle || "", message: t("SHARE_MESSAGE_DEFAULT"), how: "link", expiry: "7d",
-					watermark: true, notifyRead: false };
+				return { to: "", subject: sTitle || "", message: t("SHARE_MESSAGE_DEFAULT"), how: "link", expiry: oExp.expiry,
+					customDate: oExp.customDate, watermark: true, notifyRead: false };
 			}
 			if (sTab === "link") {
-				return { perm: "V", expiry: "7d", customDate: "", password: "", maxViews: 10, watermark: true, otp: true };
+				return { perm: "V", expiry: oExp.expiry, customDate: oExp.customDate, password: "", maxViews: 10,
+					watermark: true, otp: true };
 			}
 			return { user: "", perm: "V", until: oDate.getUTCFullYear() + "-12-31" };
+		},
+
+		/**
+		 * Gün sayısını süre seçeneğine çevirir.
+		 * @param {Date} oNow şimdi
+		 * @param {number} [nDays] gün
+		 * @param {string} [sTab] sekme; bağlantı sekmesinde 30 gün seçeneği yok (özel tarih olur)
+		 * @returns {{expiry: string, customDate: string}} seçenek
+		 * @private
+		 */
+		_expiry: function (oNow, nDays, sTab) {
+			var n = parseInt(nDays, 10);
+			var mPreset = sTab === "link" ? { 1: "24h", 7: "7d" } : { 1: "24h", 7: "7d", 30: "30d" };
+			if (!(n > 0) || mPreset[n]) {
+				return { expiry: mPreset[n] || "7d", customDate: "" };
+			}
+			return { expiry: "custom", customDate: new Date(oNow.getTime() + n * 86400000).toISOString().slice(0, 10) };
 		},
 
 		/**
@@ -163,8 +184,8 @@ sap.ui.define([
 				var oNow = m.now || new Date();
 				var oState = new JSONModel({
 					tab: m.tab || "mail",
-					mail: ShareDialog.defaults("mail", m.title, oNow),
-					link: ShareDialog.defaults("link", m.title, oNow),
+					mail: ShareDialog.defaults("mail", m.title, oNow, m.rules && m.rules.DefaultDays),
+					link: ShareDialog.defaults("link", m.title, oNow, m.rules && m.rules.DefaultDays),
 					int: ShareDialog.defaults("int", m.title, oNow),
 					rules: m.rules || null,
 					error: "",
@@ -231,7 +252,9 @@ sap.ui.define([
 					lbl("SHARE_MESSAGE", sId + "message"),
 					new TextArea(sId + "message", { value: "{share>/mail/message}", width: "100%", rows: 3 }),
 					lbl("SHARE_HOW", sId + "how"), oHow,
-					lbl("SHARE_LINK_EXPIRY", sId + "mailExp"), expirySelect("mailExp", "/mail/expiry", ["24h", "7d", "30d"]),
+					lbl("SHARE_LINK_EXPIRY", sId + "mailExp"), expirySelect("mailExp", "/mail/expiry", ["24h", "7d", "30d", "custom"]),
+					new DatePicker(sId + "mailDate", { value: "{share>/mail/customDate}", valueFormat: "yyyy-MM-dd",
+						visible: "{= ${share>/mail/expiry} === 'custom' }" }),
 					check("SHARE_WATERMARK_MAIL", "/mail/watermark"),
 					wmNote("wmNoteMail", "/mail/watermark"),
 					check("SHARE_NOTIFY_READ", "/mail/notifyRead")
@@ -340,7 +363,17 @@ sap.ui.define([
 
 				if (!m.rules && m.model) {
 					m.model.bindList("/ShareRules").requestContexts(0, 1).then(function (a) {
-						oState.setProperty("/rules", a[0] ? a[0].getObject() : null);
+						var oRules = a[0] ? a[0].getObject() : null;
+						oState.setProperty("/rules", oRules);
+						// Ayardaki varsayılan süre yalnız kullanıcı süreye dokunmadıysa uygulanır.
+						["mail", "link"].forEach(function (sTab) {
+							var oUntouched = ShareDialog._expiry(oNow);
+							if (oRules && oRules.DefaultDays && oState.getProperty("/" + sTab + "/expiry") === oUntouched.expiry) {
+								var oExp = ShareDialog._expiry(oNow, oRules.DefaultDays, sTab);
+								oState.setProperty("/" + sTab + "/expiry", oExp.expiry);
+								oState.setProperty("/" + sTab + "/customDate", oExp.customDate);
+							}
+						});
 					}, function () { return null; });
 				}
 				oDialog.open();

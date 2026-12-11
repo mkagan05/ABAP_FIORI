@@ -222,7 +222,8 @@ CLASS zcl_dh_q_collab IMPLEMENTATION.
                               extmaxconf  = ls_rules-ext_max_conf
                               nopwmaxconf = ls_rules-nopw_max
                               approveconf = ls_rules-approve_conf
-                              linksactive = ls_rules-links_active ) ).
+                              linksactive = ls_rules-links_active
+                              defaultdays = ls_rules-default_days ) ).
         respond( EXPORTING io_request = io_request io_response = io_response CHANGING ct_rows = lt_rules ).
     ENDCASE.
   ENDMETHOD.

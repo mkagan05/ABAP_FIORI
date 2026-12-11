@@ -8,11 +8,12 @@ CLASS ltcl_language DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARML
     METHODS logon_ru_maps_ru FOR TESTING.
     METHODS logon_tr_maps_tr FOR TESTING.
     METHODS logon_de_falls_back_en FOR TESTING.
+    METHODS default_lang_when_no_pref FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_language IMPLEMENTATION.
   METHOD class_setup.
-    go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #( ( 'ZDH_USER_PREF' ) ) ).
+    go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #( ( 'ZDH_USER_PREF' ) ( 'ZDH_CONFIG' ) ) ).
   ENDMETHOD.
 
   METHOD class_teardown.
@@ -45,5 +46,13 @@ CLASS ltcl_language IMPLEMENTATION.
   METHOD logon_de_falls_back_en.
     cl_abap_unit_assert=>assert_equals(
       act = zcl_dh_language=>get_user_language( iv_uname = 'NOPREF' iv_logon_lang = 'D' ) exp = 'en' ).
+  ENDMETHOD.
+
+  METHOD default_lang_when_no_pref.
+    DATA lt_conf TYPE STANDARD TABLE OF zdh_config WITH EMPTY KEY.
+    lt_conf = VALUE #( ( conf_key = 'DEFAULT_LANG' conf_value = 'uz' ) ).
+    go_env->insert_test_data( lt_conf ).
+    cl_abap_unit_assert=>assert_equals(
+      act = zcl_dh_language=>get_user_language( iv_uname = 'NOPREF' iv_logon_lang = 'R' ) exp = 'uz' ).
   ENDMETHOD.
 ENDCLASS.

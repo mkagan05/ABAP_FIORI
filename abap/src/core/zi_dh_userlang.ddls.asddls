@@ -1,16 +1,20 @@
 @AccessControl.authorizationCheck: #NOT_REQUIRED
 @EndUserText.label: 'DocHub language of the session user'
-// ZCL_DH_LANGUAGE=>get_user_language'ın CDS karşılığı: ZDH_USER_PREF.lang;
-// yoksa oturum dili T→tr, R→ru, diğer → en. T000 yalnız tek satırlık kaynak olarak kullanılır.
+// ZCL_DH_LANGUAGE=>get_user_language'ın CDS karşılığı: ZDH_USER_PREF.lang; yoksa ZDH_CONFIG DEFAULT_LANG
+// (küçük harf tr/en/ru/uz); yoksa oturum dili T→tr, R→ru, diğer → en. T000 yalnız tek satırlık kaynak.
 define view entity ZI_DH_UserLang
   as select from    t000
     left outer join zdh_user_pref as Pref on Pref.uname = $session.user
+    left outer join zdh_config    as Cfg  on  Cfg.conf_key = 'DEFAULT_LANG'
+                                          and (    Cfg.conf_value = 'tr' or Cfg.conf_value = 'en'
+                                                or Cfg.conf_value = 'ru' or Cfg.conf_value = 'uz' )
 {
   $session.user as Uname,
   cast( coalesce( Pref.lang,
-                  case $session.system_language
-                    when 'T' then 'tr'
-                    when 'R' then 'ru'
-                    else 'en'
-                  end ) as zdh_lang ) as Lang
+                  coalesce( cast( substring( Cfg.conf_value, 1, 2 ) as zdh_lang ),
+                            case $session.system_language
+                              when 'T' then 'tr'
+                              when 'R' then 'ru'
+                              else 'en'
+                            end ) ) as zdh_lang ) as Lang
 }

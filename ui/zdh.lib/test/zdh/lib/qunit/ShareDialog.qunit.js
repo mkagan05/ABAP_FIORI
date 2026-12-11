@@ -106,4 +106,29 @@ sap.ui.define(["zdh/lib/ShareDialog", "sap/ui/core/Core"], function (ShareDialog
 		oDialog.getModel("share").setProperty("/link/watermark", false);
 		assert.strictEqual(oNote.getVisible(), false);
 	});
+	QUnit.test("ShareDialog varsayılan süre ayardan", function (assert) {
+		var m = ShareDialog.defaults("mail", "F", NOW, 14);
+		assert.deepEqual([m.expiry, m.customDate], ["custom", "2026-12-23"]);
+		assert.equal(ShareDialog.request("mail", Object.assign(m, { docId: DOC, to: "a@b.uz" }), NOW).ExpiresAt,
+			"2026-12-23T23:59:59.000Z", "bitiş bugün+14");
+		assert.equal(ShareDialog.defaults("mail", "F", NOW, 30).expiry, "30d");
+		var l30 = ShareDialog.defaults("link", "F", NOW, 30);
+		assert.deepEqual([l30.expiry, l30.customDate], ["custom", "2027-01-08"], "bağlantıda 30 gün seçeneği yok");
+		assert.equal(ShareDialog.defaults("mail", "F", NOW, 1).expiry, "24h");
+		assert.equal(ShareDialog.defaults("link", "F", NOW, 0).expiry, "7d", "ayar yoksa 7 gün");
+		assert.equal(ShareDialog.defaults("mail", "F", NOW).customDate, "", "mail özel tarih alanı boş");
+	});
+
+	QUnit.test("kurallardaki varsayılan süre pencereye uygulanır", function (assert) {
+		ShareDialog.open({ docId: DOC, title: "F", conf: 0, tab: "mail", model: null,
+			rules: Object.assign({ DefaultDays: 14 }, RULES), now: NOW });
+		// ui5lint-disable-next-line no-deprecated-api
+		Core.applyChanges();
+		var oDialog = ShareDialog._dialog();
+		var oModel = oDialog.getModel("share");
+		assert.deepEqual([oModel.getProperty("/mail/expiry"), oModel.getProperty("/mail/customDate")], ["custom", "2026-12-23"]);
+		assert.equal(oModel.getProperty("/link/expiry"), "custom");
+		var oDate = oDialog.findAggregatedObjects(true, function (o) { return o.getId() === oDialog.getId() + "--mailDate"; })[0];
+		assert.ok(oDate && oDate.getVisible(), "mail özel tarih seçicisi görünür");
+	});
 });

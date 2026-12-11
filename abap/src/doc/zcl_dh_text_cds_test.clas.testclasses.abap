@@ -58,3 +58,47 @@ CLASS ltcl_doctype_text IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = read_text( ) exp = 'INVOICE' ).
   ENDMETHOD.
 ENDCLASS.
+
+"! ZI_DH_UserLang: tercih yoksa ZDH_CONFIG DEFAULT_LANG (ZCL_DH_LANGUAGE ile aynı sıra).
+CLASS ltcl_user_lang DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
+  PRIVATE SECTION.
+    TYPES: tt_t000 TYPE STANDARD TABLE OF t000 WITH EMPTY KEY,
+           tt_pref TYPE STANDARD TABLE OF zdh_user_pref WITH EMPTY KEY,
+           tt_conf TYPE STANDARD TABLE OF zdh_config WITH EMPTY KEY.
+    CLASS-DATA go_env TYPE REF TO if_cds_test_environment.
+    CLASS-METHODS class_setup.
+    CLASS-METHODS class_teardown.
+    METHODS setup.
+    METHODS read_lang RETURNING VALUE(rv) TYPE zdh_lang.
+    METHODS config_default_lang_no_pref FOR TESTING.
+    METHODS pref_wins_over_config FOR TESTING.
+ENDCLASS.
+
+CLASS ltcl_user_lang IMPLEMENTATION.
+  METHOD class_setup.
+    go_env = cl_cds_test_environment=>create( i_for_entity = 'ZI_DH_USERLANG' i_select_base_dependencies = abap_true ).
+  ENDMETHOD.
+
+  METHOD class_teardown.
+    go_env->destroy( ).
+  ENDMETHOD.
+
+  METHOD setup.
+    go_env->clear_doubles( ).
+    go_env->insert_test_data( i_data = VALUE tt_t000( ( mandt = sy-mandt ) ) ).
+    go_env->insert_test_data( i_data = VALUE tt_conf( ( conf_key = 'DEFAULT_LANG' conf_value = 'uz' ) ) ).
+  ENDMETHOD.
+
+  METHOD read_lang.
+    SELECT SINGLE lang FROM zi_dh_userlang INTO @rv.
+  ENDMETHOD.
+
+  METHOD config_default_lang_no_pref.
+    cl_abap_unit_assert=>assert_equals( act = read_lang( ) exp = 'uz' ).
+  ENDMETHOD.
+
+  METHOD pref_wins_over_config.
+    go_env->insert_test_data( i_data = VALUE tt_pref( ( uname = sy-uname lang = 'ru' ) ) ).
+    cl_abap_unit_assert=>assert_equals( act = read_lang( ) exp = 'ru' ).
+  ENDMETHOD.
+ENDCLASS.

@@ -13,6 +13,9 @@ CLASS ltcl_config DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLES
     METHODS inactive_repo_raises_020 FOR TESTING.
     METHODS unknown_repo_raises_020 FOR TESTING.
     METHODS active_repo_returned FOR TESTING RAISING zcx_dh.
+    METHODS config_defaults_new_keys FOR TESTING.
+    METHODS config_new_keys_override FOR TESTING.
+    METHODS config_new_keys_invalid FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_config IMPLEMENTATION.
@@ -84,5 +87,28 @@ CLASS ltcl_config IMPLEMENTATION.
     lt_repo = VALUE #( ( repo_id = 'Z2' storage_kind = 'CS' active = abap_true ) ).
     go_env->insert_test_data( lt_repo ).
     cl_abap_unit_assert=>assert_equals( act = mo_cut->get_repo( 'Z2' )-storage_kind exp = 'CS' ).
+  ENDMETHOD.
+
+  METHOD config_defaults_new_keys.
+    cl_abap_unit_assert=>assert_equals( act = mo_cut->get_share_days( ) exp = 7 ).
+    cl_abap_unit_assert=>assert_initial( mo_cut->get_default_lang( ) ).
+  ENDMETHOD.
+
+  METHOD config_new_keys_override.
+    DATA lt_conf TYPE STANDARD TABLE OF zdh_config WITH EMPTY KEY.
+    lt_conf = VALUE #( ( conf_key = 'SHARE_DEFAULT_DAYS' conf_value = '14' )
+                       ( conf_key = 'DEFAULT_LANG' conf_value = 'UZ' ) ).
+    go_env->insert_test_data( lt_conf ).
+    cl_abap_unit_assert=>assert_equals( act = mo_cut->get_share_days( ) exp = 14 ).
+    cl_abap_unit_assert=>assert_equals( act = mo_cut->get_default_lang( ) exp = 'uz' ).
+  ENDMETHOD.
+
+  METHOD config_new_keys_invalid.
+    DATA lt_conf TYPE STANDARD TABLE OF zdh_config WITH EMPTY KEY.
+    lt_conf = VALUE #( ( conf_key = 'SHARE_DEFAULT_DAYS' conf_value = '900' )
+                       ( conf_key = 'DEFAULT_LANG' conf_value = 'de' ) ).
+    go_env->insert_test_data( lt_conf ).
+    cl_abap_unit_assert=>assert_equals( act = mo_cut->get_share_days( ) exp = 7 ).
+    cl_abap_unit_assert=>assert_initial( mo_cut->get_default_lang( ) ).
   ENDMETHOD.
 ENDCLASS.

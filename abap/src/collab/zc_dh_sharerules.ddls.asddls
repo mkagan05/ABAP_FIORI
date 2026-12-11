@@ -10,4 +10,6 @@ define custom entity ZC_DH_ShareRules
       NoPwMaxConf : abap.int4;
       ApproveConf : abap.int4;
       LinksActive : abap_boolean;
+      // Paylaşım penceresinin varsayılan süresi (ZDH_CONFIG SHARE_DEFAULT_DAYS, M7b)
+      DefaultDays : abap.int4;
 }

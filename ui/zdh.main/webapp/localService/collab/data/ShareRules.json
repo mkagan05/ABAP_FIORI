@@ -6,6 +6,7 @@
   "ExtMaxConf": 1,
   "NoPwMaxConf": 0,
   "ApproveConf": 1,
-  "LinksActive": true
+  "LinksActive": true,
+  "DefaultDays": 7
  }
 ]

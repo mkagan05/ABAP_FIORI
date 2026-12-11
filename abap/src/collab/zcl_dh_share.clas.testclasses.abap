@@ -100,6 +100,7 @@ CLASS ltcl_share DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS
     METHODS share_revoke_code FOR TESTING RAISING zcx_dh.
     "! M7a: indirme izni (DW) olmayan kişi indirilebilir (D) ya da düzenlenebilir (E) paylaşım açamaz.
     METHODS share_download_needs_dw FOR TESTING RAISING zcx_dh.
+    METHODS rules_default_days FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_share IMPLEMENTATION.
@@ -638,5 +639,13 @@ CLASS ltcl_share IMPLEMENTATION.
     ls_req-perm = 'D'.
     expect_msg( is_req = ls_req iv_user = 'MGR' iv_msgno = '100' ).
     cl_abap_unit_assert=>assert_equals( act = lines( create( ls_req ) ) exp = 1 ).
+  ENDMETHOD.
+
+  METHOD rules_default_days.
+    DATA lt_cfg TYPE STANDARD TABLE OF zdh_config WITH EMPTY KEY.
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_share=>rules( )-default_days exp = 7 ).
+    lt_cfg = VALUE #( ( conf_key = 'SHARE_DEFAULT_DAYS' conf_value = '14' ) ).
+    go_env->insert_test_data( lt_cfg ).
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_share=>rules( )-default_days exp = 14 ).
   ENDMETHOD.
 ENDCLASS.
