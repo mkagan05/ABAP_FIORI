@@ -852,6 +852,7 @@ EXPOSE = [
     ("ZC_DH_Audit", "Audit"), ("ZC_DH_AccessLog", "AccessLog"),
     ("ZC_DH_Server", "Server"), ("ZC_DH_IntCfg", "IntCfg"), ("ZC_DH_IntLog", "IntLog"),
     ("ZC_DH_AuditEvent", "AuditEvent"), ("ZC_DH_RepoStat", "RepoStat"), ("ZC_DH_RepoMonth", "RepoMonth"),
+    ("ZC_DH_Trash", "Trash"),
     ("ZI_DH_DocTypeText", "DocTypeName"), ("ZI_DH_FieldText", "FieldName"), ("ZI_DH_FolderText", "FolderName"),
     ("ZI_DH_OrgText", "OrgName"), ("ZI_DH_RoleText", "RoleName"), ("ZI_DH_VListText", "ValueName"),
     ("ZI_DH_UserLang", "UserLang"), ("ZC_DH_AdminCheck", "AdminCheck"),

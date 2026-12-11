@@ -27,6 +27,11 @@ etag master LocalLastChanged
   action uploadNewVersion parameter ZA_DH_NewVersion result [1] $self;
   action moveToTrash result [1] $self;
   action restore result [1] $self;
+  // Kalıcı silme (plan M7b Ruling 5): yalnız yönetici (040), yalnız çöpteki belge (157). Eylem durumu X
+  // yapar; içerik ve satırlar kayıtta silinir, içerik silinemezse belge çöpte kalır (PURGE_ERR).
+  action purge;
+  // Yönetici olmayanın kalıcı silme isteği: yöneticilere bildirim (PURGE_REQ).
+  action requestPurge;
   // Teslim al / teslim et (plan M3 Task 2): teslim alan dışındakiler yazamaz (yetki 097).
   action checkOut result [1] $self;
   action checkIn result [1] $self;

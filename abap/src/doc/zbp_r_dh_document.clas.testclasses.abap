@@ -3,6 +3,8 @@ CLASS ltd_storage DEFINITION FINAL FOR TESTING.
     INTERFACES zif_dh_storage.
     DATA mv_creates TYPE i.
     DATA mt_store TYPE HASHED TABLE OF zdh_content_dev WITH UNIQUE KEY storage_id.
+    DATA mt_deleted TYPE string_table.
+    DATA mv_fail_delete TYPE abap_bool.
 ENDCLASS.
 
 CLASS ltd_storage IMPLEMENTATION.
@@ -17,7 +19,10 @@ CLASS ltd_storage IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD zif_dh_storage~delete.
-    RETURN.
+    IF mv_fail_delete = abap_true.
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '021' ).
+    ENDIF.
+    APPEND CONV string( iv_storage_id ) TO mt_deleted.
   ENDMETHOD.
 ENDCLASS.
 
@@ -146,6 +151,11 @@ CLASS ltcl_document DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARML
     METHODS edit_online_pdf_125 FOR TESTING.
     METHODS view_does_not_check_out FOR TESTING.
     METHODS marked_pdf_logged FOR TESTING.
+    METHODS purge_admin_deletes FOR TESTING.
+    METHODS purge_non_admin_040 FOR TESTING.
+    METHODS purge_active_157 FOR TESTING.
+    METHODS purge_storage_error_keeps_doc FOR TESTING.
+    METHODS request_purge_notifies FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_document IMPLEMENTATION.
@@ -155,7 +165,8 @@ CLASS ltcl_document IMPLEMENTATION.
       ( 'ZDH_DTYPE' ) ( 'ZDH_DTFLD' ) ( 'ZDH_VLISTV' ) ( 'ZDH_DUPKEY' ) ( 'ZDH_REPO' ) ( 'ZDH_CONFIG' )
       ( 'ZDH_FOLDER' ) ( 'ZDH_AUDIT' ) ( 'T000' ) ( 'ZI_DH_USERSCOPE' ) ( 'ZI_DH_DOCVISIBLE' ) ( 'ZDH_DOC_GRANT' ) ( 'ZDH_NOTIF' )
       ( 'ZDH_WF' ) ( 'ZDH_WF_STEP' ) ( 'ZDH_WF_EDGE' ) ( 'ZDH_WF_INST' ) ( 'ZDH_WF_TASK' ) ( 'ZDH_WF_LOG' )
-      ( 'ZDH_ORG' ) ( 'ZDH_ORG_FLAT' ) ( 'ZDH_USER_ROLE' ) ( 'ZDH_FLD_RULE' ) ( 'ZDH_SUBST' ) ( 'ZDH_OO_SESS' ) ( 'ZDH_ACCESS_LOG' ) ( 'ZI_DH_WFUSERVH' ) ) ).
+      ( 'ZDH_ORG' ) ( 'ZDH_ORG_FLAT' ) ( 'ZDH_USER_ROLE' ) ( 'ZDH_FLD_RULE' ) ( 'ZDH_SUBST' ) ( 'ZDH_OO_SESS' ) ( 'ZDH_ACCESS_LOG' ) ( 'ZI_DH_WFUSERVH' )
+      ( 'ZDH_USER' ) ( 'ZDH_COMMENT' ) ( 'ZDH_TAG' ) ( 'ZDH_FAV' ) ) ).
   ENDMETHOD.
 
   METHOD class_teardown.
@@ -277,6 +288,14 @@ CLASS ltcl_document IMPLEMENTATION.
       WHEN 'RESTORE'.
         MODIFY ENTITIES OF zr_dh_document ENTITY Document
           EXECUTE restore FROM VALUE #( ( DocId = iv_doc_id ) )
+          FAILED ls_failed REPORTED ls_reported.
+      WHEN 'PURGE'.
+        MODIFY ENTITIES OF zr_dh_document ENTITY Document
+          EXECUTE purge FROM VALUE #( ( DocId = iv_doc_id ) )
+          FAILED ls_failed REPORTED ls_reported.
+      WHEN 'REQPURGE'.
+        MODIFY ENTITIES OF zr_dh_document ENTITY Document
+          EXECUTE requestPurge FROM VALUE #( ( DocId = iv_doc_id ) )
           FAILED ls_failed REPORTED ls_reported.
     ENDCASE.
     LOOP AT ls_reported-document INTO DATA(ls_rd) WHERE %msg IS BOUND.
@@ -733,6 +752,77 @@ CLASS ltcl_document IMPLEMENTATION.
     cl_abap_unit_assert=>assert_initial( ls_failed ).
     SELECT COUNT(*) FROM zdh_access_log WHERE doc_id = @ls_res-doc_id AND action = 'MPDF' AND ver_no = 1 INTO @DATA(lv_rows).
     cl_abap_unit_assert=>assert_equals( act = lv_rows exp = 1 ).
+  ENDMETHOD.
+
+  METHOD purge_admin_deletes.
+    " Kalıcı silme (M7b Ruling 5): içerik depodan, belge ve alt satırları tablolardan; denetimde PURGE.
+    given_scope( ).
+    DATA(ls_res) = create_doc( ).
+    cl_abap_unit_assert=>assert_true( run_action( iv_doc_id = ls_res-doc_id iv_action = 'TRASH' )-ok ).
+    zcl_dh_auth=>set_admin_double( abap_true ).
+    DATA(ls_act) = run_action( iv_doc_id = ls_res-doc_id iv_action = 'PURGE' ).
+    zcl_dh_auth=>clear_admin_double( ).
+    cl_abap_unit_assert=>assert_true( act = ls_act-ok msg = concat_lines_of( table = ls_act-msgnos sep = `,` ) ).
+    SELECT COUNT(*) FROM zdh_doc WHERE doc_id = @ls_res-doc_id INTO @DATA(lv_docs).
+    SELECT COUNT(*) FROM zdh_doc_ver WHERE doc_id = @ls_res-doc_id INTO @DATA(lv_vers).
+    SELECT COUNT(*) FROM zdh_index WHERE doc_id = @ls_res-doc_id INTO @DATA(lv_idx).
+    SELECT COUNT(*) FROM zdh_folder_doc WHERE doc_id = @ls_res-doc_id INTO @DATA(lv_links).
+    cl_abap_unit_assert=>assert_equals( act = lv_docs + lv_vers + lv_idx + lv_links exp = 0 ).
+    cl_abap_unit_assert=>assert_table_contains( line = `TEST1` table = mo_storage->mt_deleted ).
+    SELECT COUNT(*) FROM zdh_audit WHERE obj_id = @ls_res-doc_id AND action = 'PURGE' INTO @DATA(lv_audit).
+    cl_abap_unit_assert=>assert_equals( act = lv_audit exp = 1 ).
+  ENDMETHOD.
+
+  METHOD purge_non_admin_040.
+    given_scope( ).
+    DATA(ls_res) = create_doc( ).
+    run_action( iv_doc_id = ls_res-doc_id iv_action = 'TRASH' ).
+    zcl_dh_auth=>set_admin_double( abap_false ).
+    DATA(ls_act) = run_action( iv_doc_id = ls_res-doc_id iv_action = 'PURGE' ).
+    zcl_dh_auth=>clear_admin_double( ).
+    cl_abap_unit_assert=>assert_false( ls_act-ok ).
+    cl_abap_unit_assert=>assert_table_contains( line = `040` table = ls_act-msgnos ).
+    SELECT COUNT(*) FROM zdh_doc WHERE doc_id = @ls_res-doc_id INTO @DATA(lv_docs).
+    cl_abap_unit_assert=>assert_equals( act = lv_docs exp = 1 ).
+  ENDMETHOD.
+
+  METHOD purge_active_157.
+    given_scope( ).
+    DATA(ls_res) = create_doc( ).
+    zcl_dh_auth=>set_admin_double( abap_true ).
+    DATA(ls_act) = run_action( iv_doc_id = ls_res-doc_id iv_action = 'PURGE' ).
+    zcl_dh_auth=>clear_admin_double( ).
+    cl_abap_unit_assert=>assert_false( ls_act-ok ).
+    cl_abap_unit_assert=>assert_table_contains( line = `157` table = ls_act-msgnos ).
+  ENDMETHOD.
+
+  METHOD purge_storage_error_keeps_doc.
+    " İçerik silinemezse belge silinmez: çöpte kalır, denetimde PURGE_ERR.
+    given_scope( ).
+    DATA(ls_res) = create_doc( ).
+    run_action( iv_doc_id = ls_res-doc_id iv_action = 'TRASH' ).
+    mo_storage->mv_fail_delete = abap_true.
+    zcl_dh_auth=>set_admin_double( abap_true ).
+    run_action( iv_doc_id = ls_res-doc_id iv_action = 'PURGE' ).
+    zcl_dh_auth=>clear_admin_double( ).
+    SELECT SINGLE status FROM zdh_doc WHERE doc_id = @ls_res-doc_id INTO @DATA(lv_status).
+    cl_abap_unit_assert=>assert_equals( act = lv_status exp = 'T' ).
+    SELECT COUNT(*) FROM zdh_doc_ver WHERE doc_id = @ls_res-doc_id INTO @DATA(lv_vers).
+    cl_abap_unit_assert=>assert_equals( act = lv_vers exp = 1 ).
+    SELECT COUNT(*) FROM zdh_audit WHERE obj_id = @ls_res-doc_id AND action = 'PURGE_ERR' INTO @DATA(lv_audit).
+    cl_abap_unit_assert=>assert_equals( act = lv_audit exp = 1 ).
+  ENDMETHOD.
+
+  METHOD request_purge_notifies.
+    given_scope( ).
+    DATA(ls_res) = create_doc( ).
+    run_action( iv_doc_id = ls_res-doc_id iv_action = 'TRASH' ).
+    zcl_dh_trash=>set_test_seams( it_admins = VALUE #( ( 'ADMIN1' ) ) iv_inline = abap_true ).
+    DATA(ls_act) = run_action( iv_doc_id = ls_res-doc_id iv_action = 'REQPURGE' ).
+    zcl_dh_trash=>set_test_seams( it_admins = VALUE #( ) iv_inline = abap_false ).
+    cl_abap_unit_assert=>assert_true( ls_act-ok ).
+    SELECT COUNT(*) FROM zdh_notif WHERE uname = 'ADMIN1' AND kind = 'PURGE_REQ' INTO @DATA(lv_notif).
+    cl_abap_unit_assert=>assert_equals( act = lv_notif exp = 1 ).
   ENDMETHOD.
 
   METHOD checked_out_by_other.

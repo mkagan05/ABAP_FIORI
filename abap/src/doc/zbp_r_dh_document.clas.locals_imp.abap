@@ -26,6 +26,10 @@ CLASS lhc_document DEFINITION INHERITING FROM cl_abap_behavior_handler.
       IMPORTING keys FOR ACTION Document~uploadNewVersion RESULT result.
     METHODS move_to_trash FOR MODIFY
       IMPORTING keys FOR ACTION Document~moveToTrash RESULT result.
+    METHODS purge FOR MODIFY
+      IMPORTING keys FOR ACTION Document~purge.
+    METHODS request_purge FOR MODIFY
+      IMPORTING keys FOR ACTION Document~requestPurge.
     METHODS restore FOR MODIFY
       IMPORTING keys FOR ACTION Document~restore RESULT result.
     METHODS check_duplicate FOR READ
@@ -125,6 +129,11 @@ CLASS lhc_document IMPLEMENTATION.
         %action-moveToTrash      = COND #( WHEN lv_delete = abap_true THEN if_abap_behv=>auth-allowed
                                            ELSE if_abap_behv=>auth-unauthorized )
         %action-restore          = COND #( WHEN lv_delete = abap_true THEN if_abap_behv=>auth-allowed
+                                           ELSE if_abap_behv=>auth-unauthorized )
+        " Kalıcı silmede yönetici denetimi eylemde (040 iletisiyle); istek silme kapsamı ister.
+        %action-purge            = COND #( WHEN lv_read = abap_true THEN if_abap_behv=>auth-allowed
+                                           ELSE if_abap_behv=>auth-unauthorized )
+        %action-requestPurge     = COND #( WHEN lv_delete = abap_true THEN if_abap_behv=>auth-allowed
                                            ELSE if_abap_behv=>auth-unauthorized )
         %action-checkOut         = COND #( WHEN lv_change = abap_true THEN if_abap_behv=>auth-allowed
                                            ELSE if_abap_behv=>auth-unauthorized )
@@ -446,6 +455,42 @@ CLASS lhc_document IMPLEMENTATION.
     result = VALUE #( FOR ls_res IN lt_result ( %tky = ls_res-%tky %param = ls_res ) ).
   ENDMETHOD.
 
+  METHOD purge.
+    DATA lt_update TYPE TABLE FOR UPDATE zr_dh_document\\Document.
+    READ ENTITIES OF zr_dh_document IN LOCAL MODE
+      ENTITY Document FIELDS ( Status ) WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_docs).
+    DATA(lv_admin) = zcl_dh_auth=>get( )->is_admin( ).
+    LOOP AT lt_docs INTO DATA(ls_doc).
+      " X: önceki bir silme kayıtta yarım kaldıysa yeniden denenebilir.
+      IF lv_admin = abap_false.
+        APPEND VALUE #( %tky = ls_doc-%tky ) TO failed-document.
+        APPEND VALUE #( %tky = ls_doc-%tky %msg = zcx_dh=>create( iv_msgno = '040' ) ) TO reported-document.
+      ELSEIF ls_doc-Status <> 'T' AND ls_doc-Status <> 'X'.
+        APPEND VALUE #( %tky = ls_doc-%tky ) TO failed-document.
+        APPEND VALUE #( %tky = ls_doc-%tky %msg = zcx_dh=>create( iv_msgno = '157' ) ) TO reported-document.
+      ELSE.
+        APPEND VALUE #( %tky = ls_doc-%tky Status = 'X' ) TO lt_update.
+      ENDIF.
+    ENDLOOP.
+    MODIFY ENTITIES OF zr_dh_document IN LOCAL MODE
+      ENTITY Document UPDATE FIELDS ( Status ) WITH lt_update.
+  ENDMETHOD.
+
+  METHOD request_purge.
+    READ ENTITIES OF zr_dh_document IN LOCAL MODE
+      ENTITY Document FIELDS ( Status ) WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_docs).
+    LOOP AT lt_docs INTO DATA(ls_doc).
+      IF ls_doc-Status <> 'T'.
+        APPEND VALUE #( %tky = ls_doc-%tky ) TO failed-document.
+        APPEND VALUE #( %tky = ls_doc-%tky %msg = zcx_dh=>create( iv_msgno = '157' ) ) TO reported-document.
+      ELSE.
+        zcl_dh_trash=>request_purge( ls_doc-DocId ).
+      ENDIF.
+    ENDLOOP.
+  ENDMETHOD.
+
   METHOD restore.
     DATA lt_update TYPE TABLE FOR UPDATE zr_dh_document\\Document.
 
@@ -454,7 +499,7 @@ CLASS lhc_document IMPLEMENTATION.
       RESULT DATA(lt_docs).
 
     LOOP AT lt_docs INTO DATA(ls_doc).
-      IF ls_doc-Status <> 'T'.
+      IF ls_doc-Status <> 'T' AND ls_doc-Status <> 'X'.
         APPEND VALUE #( %tky = ls_doc-%tky ) TO failed-document.
         APPEND VALUE #( %tky = ls_doc-%tky %msg = zcx_dh=>create( iv_msgno = '050' ) ) TO reported-document.
       ELSE.
@@ -796,6 +841,9 @@ CLASS lsc_document DEFINITION INHERITING FROM cl_abap_behavior_saver.
     METHODS cleanup REDEFINITION.
     METHODS cleanup_finalize REDEFINITION.
   PRIVATE SECTION.
+    "! Kalıcı silme: içerik depodan (silinen sürümün STORAGE_ID'si boşaltılır), sonra belge ve bağlı
+    "! satırlar. İçerik silinemezse belge çöpe (T) döner, denetimde PURGE_ERR.
+    METHODS purge_doc IMPORTING iv_doc_id TYPE zdh_uuid.
     METHODS dup_detail
       IMPORTING iv_text          TYPE string
                 iv_reason        TYPE csequence
@@ -889,6 +937,10 @@ CLASS lsc_document IMPLEMENTATION.
     ENDLOOP.
 
     LOOP AT update-document INTO DATA(ls_updated).
+      IF ls_updated-%control-Status = if_abap_behv=>mk-on AND ls_updated-Status = 'X'.
+        purge_doc( ls_updated-DocId ).
+        CONTINUE.
+      ENDIF.
       IF ls_updated-%control-Status = if_abap_behv=>mk-on.
         zcl_dh_audit=>log( iv_obj_type = 'DOC' iv_obj_id = ls_updated-DocId
                            iv_action   = COND string( WHEN ls_updated-Status = 'T' THEN `TRASH` ELSE `RESTORE` ) ).
@@ -934,6 +986,36 @@ CLASS lsc_document IMPLEMENTATION.
       zcl_dh_audit=>log( iv_obj_type = 'DOC' iv_obj_id = ls_fld_d-DocId
                          iv_action   = 'FOLDER_DEL' iv_detail = |{ ls_fld_d-FolderId }| ).
     ENDLOOP.
+  ENDMETHOD.
+
+  METHOD purge_doc.
+    SELECT ver_no, repo_id, storage_id FROM zdh_doc_ver
+      WHERE doc_id = @iv_doc_id AND storage_id <> @space
+      INTO TABLE @DATA(lt_vers).
+    LOOP AT lt_vers INTO DATA(ls_ver).
+      TRY.
+          zcl_dh_storage_factory=>get( ls_ver-repo_id )->delete( CONV #( ls_ver-storage_id ) ).
+          UPDATE zdh_doc_ver SET storage_id = @space WHERE doc_id = @iv_doc_id AND ver_no = @ls_ver-ver_no.
+        CATCH zcx_dh INTO DATA(lx_store).
+          UPDATE zdh_doc SET status = 'T' WHERE doc_id = @iv_doc_id.
+          zcl_dh_audit=>log( iv_obj_type = 'DOC' iv_obj_id = iv_doc_id
+                             iv_action   = 'PURGE_ERR' iv_detail = lx_store->get_text( ) ).
+          RETURN.
+      ENDTRY.
+    ENDLOOP.
+    SELECT SINGLE doctype, title FROM zdh_doc WHERE doc_id = @iv_doc_id INTO @DATA(ls_doc).
+    DELETE FROM zdh_doc_ver WHERE doc_id = @iv_doc_id.
+    DELETE FROM zdh_index WHERE doc_id = @iv_doc_id.
+    DELETE FROM zdh_folder_doc WHERE doc_id = @iv_doc_id.
+    DELETE FROM zdh_doc_obj WHERE doc_id = @iv_doc_id.
+    DELETE FROM zdh_comment WHERE doc_id = @iv_doc_id.
+    DELETE FROM zdh_tag WHERE doc_id = @iv_doc_id.
+    DELETE FROM zdh_fav WHERE doc_id = @iv_doc_id.
+    DELETE FROM zdh_doc_grant WHERE doc_id = @iv_doc_id.
+    DELETE FROM zdh_doc WHERE doc_id = @iv_doc_id.
+    " Denetim satırları kalır (iz); başlık ayrıntıda.
+    zcl_dh_audit=>log( iv_obj_type = 'DOC' iv_obj_id = iv_doc_id
+                       iv_action   = 'PURGE' iv_detail = |{ ls_doc-doctype } { ls_doc-title }| ).
   ENDMETHOD.
 
   METHOD cleanup.

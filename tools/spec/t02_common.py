@@ -122,6 +122,8 @@ MESSAGES = [
     ("154", "A unit is required for the specific units scope", "Belirli birimler kapsamında birim zorunlu", "Для области «Отдельные подразделения» требуется подразделение"),
     ("155", "SAP OM synchronisation is not set up", "SAP OM eşitlemesi kurulu değil", "Синхронизация с SAP OM не настроена"),
     ("156", "A lock reason is required", "Kilit nedeni zorunlu", "Требуется причина блокировки"),
+    ("157", "Only documents in the recycle bin can be deleted permanently",
+     "Yalnız çöp kutusundaki belgeler kalıcı silinebilir", "Безвозвратно удалить можно только документы из корзины"),
 ]
 
 OBJECTS = [

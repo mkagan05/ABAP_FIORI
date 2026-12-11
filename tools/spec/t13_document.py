@@ -1,6 +1,6 @@
 import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-from abapgit_gen import clas_xml, ddls_xml, dcls_xml, bdef_xml, ddlx_xml  # noqa: E402
+from abapgit_gen import clas_xml, ddls_xml, dcls_xml, bdef_xml, ddlx_xml, prog_xml, raw  # noqa: E402
 D = "doc"
 OBJECTS = [
     (D, ddls_xml("ZR_DH_Document", "DocHub document")),
@@ -17,6 +17,23 @@ OBJECTS = [
     (D, ddls_xml("ZA_DH_DupHit", "DocHub duplicate hit", "A")),
     (D, bdef_xml("ZR_DH_Document", "DocHub document")),
     (D, clas_xml("ZBP_R_DH_DOCUMENT", "DocHub document behavior", category="00", tests=True)),
+    # M7b Ruling 5, 8: çöp kutusu listesi, kalıcı silme isteği, süresi dolan belgelerin bildirimi.
+    (D, clas_xml("ZCL_DH_TRASH", "DocHub recycle bin", tests=True)),
+    (D, prog_xml("ZDH_TRASH_JOB", "DocHub recycle bin due notification", [("P_DATE", "Run date")])),
+    (D, ddls_xml("ZC_DH_Trash", "DocHub recycle bin", "Q")),
+    (D, raw("zc_dh_trash.ddls.asddls", """@EndUserText.label: 'DocHub recycle bin'
+@ObjectModel.query.implementedBy: 'ABAP:ZCL_DH_Q_SYS'
+// Kişinin görebildiği çöp kutusu belgeleri (yönetici hepsini); DaysLeft en az 0 (M7b Ruling 5).
+define custom entity ZC_DH_Trash
+{
+  key DocId     : sysuuid_x16;
+      Title     : abap.char(120);
+      Doctype   : zdh_doctype;
+      TrashedBy : syuname;
+      TrashedAt : timestampl;
+      DaysLeft  : abap.int4;
+}
+""")),
     (D, ddls_xml("ZC_DH_Document", "DocHub document", "P")),
     (D, ddls_xml("ZC_DH_DocVersion", "DocHub document version", "P")),
     (D, ddls_xml("ZC_DH_DocIndex", "DocHub document index value", "P")),

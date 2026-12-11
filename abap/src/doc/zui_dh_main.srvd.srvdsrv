@@ -46,6 +46,7 @@ define service ZUI_DH_MAIN {
   expose ZC_DH_AuditEvent       as AuditEvent;
   expose ZC_DH_RepoStat         as RepoStat;
   expose ZC_DH_RepoMonth        as RepoMonth;
+  expose ZC_DH_Trash            as Trash;
   expose ZI_DH_DocTypeText      as DocTypeName;
   expose ZI_DH_FieldText        as FieldName;
   expose ZI_DH_FolderText       as FolderName;

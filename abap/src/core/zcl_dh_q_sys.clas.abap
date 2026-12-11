@@ -1,6 +1,6 @@
 "! <p class="shorttext synchronized">DocHub system statistics query</p>
-"! ZC_DH_RepoStat, ZC_DH_RepoMonth ve ZC_DH_RptServerMs: ZCL_DH_SYS_STAT'ı çağırır; sıralama ve
-"! sayfalama burada. Yalnız yönetici (ZDH_APP 02); diğerlerine boş sonuç.
+"! ZC_DH_RepoStat, ZC_DH_RepoMonth, ZC_DH_RptServerMs ve ZC_DH_Trash: ZCL_DH_SYS_STAT'ı çağırır; sıralama ve
+"! sayfalama burada. Yalnız yönetici (ZDH_APP 02); diğerlerine boş sonuç. ZC_DH_Trash herkese.
 CLASS zcl_dh_q_sys DEFINITION PUBLIC FINAL CREATE PUBLIC.
   PUBLIC SECTION.
     INTERFACES if_rap_query_provider.
@@ -17,6 +17,7 @@ CLASS zcl_dh_q_sys IMPLEMENTATION.
     DATA lt_stat TYPE STANDARD TABLE OF zc_dh_repostat WITH EMPTY KEY.
     DATA lt_month TYPE STANDARD TABLE OF zc_dh_repomonth WITH EMPTY KEY.
     DATA lt_ms TYPE STANDARD TABLE OF zc_dh_rptserverms WITH EMPTY KEY.
+    DATA lt_trash TYPE STANDARD TABLE OF zc_dh_trash WITH EMPTY KEY.
     DATA(lv_admin) = zcl_dh_auth=>get( )->is_admin( ).
 
     CASE io_request->get_entity_id( ).
@@ -40,6 +41,12 @@ CLASS zcl_dh_q_sys IMPLEMENTATION.
                            ( day = s-day serverid = s-server_id avgms = s-avg_ms calls = s-calls ) ).
         ENDIF.
         respond( EXPORTING io_request = io_request io_response = io_response CHANGING ct_rows = lt_ms ).
+      WHEN 'ZC_DH_TRASH'.
+        " Herkese: kişinin görebildiği çöp belgeleri (ZCL_DH_TRASH görünürlüğü uygular).
+        lt_trash = VALUE #( FOR t IN zcl_dh_trash=>list( )
+                            ( docid = t-doc_id title = t-title doctype = t-doctype trashedby = t-trashed_by
+                              trashedat = t-trashed_at daysleft = t-days_left ) ).
+        respond( EXPORTING io_request = io_request io_response = io_response CHANGING ct_rows = lt_trash ).
     ENDCASE.
   ENDMETHOD.
 

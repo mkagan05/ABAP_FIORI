@@ -24,7 +24,9 @@ OBJECTS = [
                      ("MENTION", "Mentioned"), ("SHARE", "Shared with you"), ("SHARE_READ", "Share opened"),
                      ("SHARE_APPR", "Share approval"), ("FOLLOW", "Followed document changed"),
                      ("CR", "Change request decision"), ("ACK", "Read acknowledgement"),
-                     ("REG", "Correspondence routed to you")])),
+                     ("REG", "Correspondence routed to you"),
+                     # M7b: kalıcı silme isteği ve süresi dolan çöp kutusu belgeleri (yöneticilere).
+                     ("PURGE_REQ", "Permanent deletion requested"), ("TRASH_DUE", "Recycle bin period expired")])),
     (K, dtel("ZDH_NOTIF_KIND", "DocHub notification kind", domain="ZDH_NOTIF_KIND")),
     # ---------------------------------------------------------------- Belge çevresi
     (K, tabl("ZDH_COMMENT", "DocHub document comment", [

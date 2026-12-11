@@ -716,6 +716,12 @@
      <MSGNR>156</MSGNR>
      <TEXT>A lock reason is required</TEXT>
     </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>157</MSGNR>
+     <TEXT>Only documents in the recycle bin can be deleted permanently</TEXT>
+    </T100>
    </T100>
    <T100_TEXTS>
     <item>
@@ -1897,6 +1903,16 @@
      <SPRSL>R</SPRSL>
      <MSGNR>156</MSGNR>
      <TEXT>Требуется причина блокировки</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>157</MSGNR>
+     <TEXT>Yalnız çöp kutusundaki belgeler kalıcı silinebilir</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>157</MSGNR>
+     <TEXT>Безвозвратно удалить можно только документы из корзины</TEXT>
     </item>
    </T100_TEXTS>
   </asx:values>
