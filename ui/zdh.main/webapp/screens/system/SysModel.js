@@ -8,6 +8,18 @@ sap.ui.define([], function () {
 	var GB = 1073741824;
 	var STATE = { O: "Success", W: "Warning", F: "Error" };
 	var CODES = ["V", "D", "U", "E", "F", "P", "!", "R", "O"];
+	// Prototip: görüntüledi mavi, indirdi mor, yükledi camgöbeği, erişim reddi kırmızı. Kırmızı yalnız erişim reddinde.
+	var CODE_COLORS = { V: "#0064D9", D: "#5D36FF", U: "#07838F", E: "#A93E00", F: "#256F3A", P: "#7B6A00",
+		"!": "#AA0808", R: "#556B82", O: "#A9B4BE" };
+
+	/**
+	 * Denetim işlem türünün grafik rengi.
+	 * @param {string} sCode işlem kodu
+	 * @returns {string} renk
+	 */
+	function codeColor(sCode) {
+		return CODE_COLORS[sCode] || CODE_COLORS.O;
+	}
 	var DAY_MS = 86400000;
 
 	function pad(n) {
@@ -114,7 +126,7 @@ sap.ui.define([], function () {
 	}
 
 	return {
-		GB: GB, CODES: CODES, serverState: serverState, certWarn: certWarn, growthSeries: growthSeries,
+		GB: GB, CODES: CODES, codeColor: codeColor, serverState: serverState, certWarn: certWarn, growthSeries: growthSeries,
 		errorSeries: errorSeries, hourly: hourly, daysState: daysState, addMonths: addMonths, ymd: ymd
 	};
 });

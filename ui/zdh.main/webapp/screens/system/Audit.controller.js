@@ -3,9 +3,8 @@ sap.ui.define([
 	"sap/ui/model/json/JSONModel",
 	"sap/m/MessageToast",
 	"zdh/lib/chartOptions",
-	"zdh/lib/echartsTheme",
 	"./SysModel"
-], function (SysBase, JSONModel, MessageToast, chartOptions, echartsTheme, SysModel) {
+], function (SysBase, JSONModel, MessageToast, chartOptions, SysModel) {
 	"use strict";
 
 	var FILTER_CODES = ["V", "D", "U", "E", "F", "P", "!", "R"];
@@ -112,7 +111,7 @@ sap.ui.define([
 			var aSeries = SysModel.CODES.filter(function (c) {
 				return o.series[c].some(function (n) { return n > 0; });
 			}).map(function (c) {
-				return { name: that._text("adCode_" + c), data: o.series[c], color: c === "!" ? echartsTheme.colors.bad : undefined };
+				return { name: that._text("adCode_" + c), data: o.series[c], color: SysModel.codeColor(c) };
 			});
 			this._oState.setProperty("/chart", chartOptions.stackedBar(o.hours, aSeries));
 			this._oState.setProperty("/chartHint", this._text("adChartHint", [this._date(sDay)]));

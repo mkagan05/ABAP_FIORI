@@ -82,4 +82,11 @@ sap.ui.define(["zdh/main/screens/system/SysModel"], function (SysModel) {
 		assert.equal(SysModel.daysState(5), "Warning");
 		assert.equal(SysModel.daysState(25), "None");
 	});
+	QUnit.test("codeColor işlem türüne sabit, ayırt edilir renk verir", function (assert) {
+		assert.deepEqual(["V", "D", "U", "!"].map(SysModel.codeColor), ["#0064D9", "#5D36FF", "#07838F", "#AA0808"],
+			"prototipteki renkler");
+		var aAll = SysModel.CODES.map(SysModel.codeColor);
+		assert.equal(new Set(aAll).size, SysModel.CODES.length, "hepsi farklı: " + aAll.join(" "));
+		assert.equal(aAll.filter(function (c) { return c === "#AA0808"; }).length, 1, "kırmızı yalnız erişim reddi");
+	});
 });

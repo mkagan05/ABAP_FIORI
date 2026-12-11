@@ -1031,3 +1031,79 @@ ABAP Unit çalıştırın: `ZCL_DH_AUTH` (`ltcl_explain`, `ltcl_scope`, `ltcl_ma
 7. **Menü:** yönetici olmayan bir kişiye **Uygulama izinleri**nden yalnız "Organizasyon yönetimi"ni verin; sol menüde Yetki grubunda yalnız Organizasyon görünür.
 8. **Alan kısıtı:** bir role `ZFI_INV` için bir dizin alanına "Maskele" kuralı ekleyin. Yalnız bu role sahip kişi belgenin **Index** tablosunda alanı görmez; **Masked index** tablosunda değer `******7890` biçiminde görünür. Kişiye kuralsız ikinci bir rol verilince alan normal görünür (en serbest kural kazanır). "Salt okunur" kuralında alan görünür ama düzenlenemez.
 9. **İndirme ve akış:** `ZDH_PERM_SEED` sonrası belge indirme ve **Akış başlat** eskisi gibi çalışır. Bir rolde **İndir** kaldırılınca yalnız o role sahip kişi indiremez (içerik boş döner, denetim günlüğüne `DENY`).
+
+## 19. Sistem ekranları (M7b)
+
+Ekranlar: **Entegrasyonlar**, **Depolar ve sunucular**, **Denetim günlüğü**, **Çöp kutusu**, **Ayarlar** ve panodaki **İçerik sunucusu yanıt süresi** kartı. Ekranlar yöneticiye (`ZDH_APP` `ACTVT 02`) açıktır; çöp kutusunu herkes görür, kalıcı silmeyi yalnız yönetici yapar.
+
+Parola, anahtar ya da sertifika istenmez. Bağlantı kimlik bilgileri SM59'da, sertifikalar STRUST'ta durur.
+
+### 19.1 Etkinleştirme sırası
+
+abapGit çekmesi toplu etkinleştirir. Takılan nesne olursa şu sırayla elle etkinleştirin:
+
+1. `ZDOCHUB_CORE`:
+   1. İleti sınıfı `ZDH` (157 "Yalnız çöp kutusundaki belgeler kalıcı silinebilir"). Alan adı `ZDH_DOC_STATUS` (yeni değer `X` siliniyor), `ZDH_NOTIF_KIND` (`TRASH_DUE`, `PURGE_REQ`).
+   2. Yeni tablolar `ZDH_SERVER`, `ZDH_INT_CFG`, `ZDH_INT_LOG`. Değişen tablolar `ZDH_REPO` (`SERVER_ID`, `SEC_MODE`), `ZDH_AUDIT` ve `ZDH_ACCESS_LOG` (`IP`, `CHANNEL`).
+   3. Arayüz `ZIF_DH_HTTP_PROBE`; sınıflar `ZCL_DH_HTTP_PROBE`, `ZCL_DH_INT_LOG`, `ZCL_DH_SERVER`, `ZCL_DH_INT_TEST`, `ZCL_DH_SYS_STAT`, `ZCL_DH_Q_SYS`; değişen `ZCL_DH_AUDIT`, `ZCL_DH_CONFIG`, `ZCL_DH_LANGUAGE`, `ZCL_DH_SETUP`, `ZCL_DH_STORAGE_CS`.
+   4. CDS `ZI_DH_UserLang` (değişti: tercih yoksa `DEFAULT_LANG`).
+2. `ZDOCHUB_ADMIN`:
+   1. Taslak tablosu `ZDH_REPO_D` (değişti).
+   2. `ZR_DH_Server`, `ZR_DH_IntCfg`, değişen `ZR_DH_Repo`; soyut varlıklar `ZA_DH_TestResult`, `ZA_DH_TestSum`.
+   3. Projeksiyonlar `ZC_DH_Server`, `ZC_DH_IntCfg`, `ZC_DH_IntLog`, `ZC_DH_AuditEvent`, `ZC_DH_RepoStat`, `ZC_DH_RepoMonth`, değişen `ZC_DH_Repo`, `ZC_DH_AccessLog`; DCL'leri ve DDLX'leri.
+   4. Davranış tanımları `ZR_DH_Server`, `ZC_DH_Server`, `ZR_DH_IntCfg`, `ZC_DH_IntCfg`, değişen `ZR_DH_Repo`; havuzlar `ZBP_R_DH_SERVER`, `ZBP_R_DH_INTCFG`, değişen `ZBP_R_DH_REPO`, `ZBP_R_DH_USERROLE`.
+3. `ZDOCHUB_DOC`: `ZC_DH_Trash`, sınıf `ZCL_DH_TRASH`, rapor `ZDH_TRASH_JOB`; değişen `ZR_DH_Document` / `ZC_DH_Document` davranış tanımları (`purge`, `requestPurge`) ve `ZBP_R_DH_DOCUMENT`. En son servis tanımı `ZUI_DH_MAIN`.
+4. `ZDOCHUB_RPT`: `ZC_DH_RptServerMs`, değişen `ZCL_DH_MAIL`; servis tanımı `ZUI_DH_RPT`.
+5. `ZDOCHUB_COLLAB`: değişen `ZCL_DH_SHARE`, `ZCL_DH_SHARE_HTTP`, `ZCL_DH_OO_HTTP`, `ZCL_DH_Q_COLLAB`, `ZC_DH_ShareRules` (`DefaultDays`).
+6. `ZUI_DH_MAIN_O4` ve `ZUI_DH_RPT_O4` servis bağlamalarını açıp **Publish** deyin.
+
+> Şu yapılar sistemde ilk kez etkinleştirmede doğrulanacak. Hata verirlerse metni bildirin:
+>
+> - `ZI_DH_UserLang` içinde `cast(substring(Cfg.conf_value,1,2) as zdh_lang)` ve iç içe `coalesce`.
+> - `ZC_DH_AuditEvent` içindeki üç kollu `union all` (denetim, erişim günlüğü, akış görevi kararları).
+
+### 19.2 Birim testleri
+
+ABAP Unit çalıştırın: `ZCL_DH_INT_LOG`, `ZCL_DH_INT_TEST`, `ZCL_DH_SERVER`, `ZCL_DH_SYS_STAT`, `ZCL_DH_TRASH`, `ZCL_DH_AUDIT`, `ZCL_DH_CONFIG`, `ZCL_DH_LANGUAGE`, `ZCL_DH_SETUP`, `ZCL_DH_SHARE`, `ZBP_R_DH_DOCUMENT`, `ZCL_DH_TEXT_CDS_TEST` (`ltcl_user_lang`).
+
+> Testler geliştirme ortamında çalıştırılamadı; yalnız abaplint denetimi yapıldı. Kırmızı test çıkarsa test adını ve iletiyi bildirin.
+
+### 19.3 Veri hazırlığı
+
+1. **Tohum.** SE38 → `ZDH_SETUP` çalıştırın (tekrar çalıştırılabilir, var olan satıra dokunmaz). `ZDH_INT_CFG`'ye 9 entegrasyon satırı (`ALINK`, `CS`, `HR`, `SSO`, `MAIL`, `ESIGN`, `OCR`, `API`, `SCAN`) ve eksik `ZDH_CONFIG` varsayılanları (`TRASH_DAYS` 30 dahil) eklenir.
+2. **İçerik sunucuları (`ZDH_SERVER`).** Content Server bilgileri geldiğinde (§8) **Depolar ve sunucular → Sunucu ekle** ile her sunucuyu girin:
+   - **Sunucu kimliği** (ör. `CS-PRD-01`), **açıklama** (ör. "Felaket kurtarma kopyası").
+   - **Adres:** tam adres, şema ve yol dahil, ör. `https://cs01.<alan>:1090/ContentServer/ContentServer.dll`. Sınama bu adrese `?serverInfo&pVersion=0047` ekler.
+   - Ya da **SM59 hedefi** (tür G): hedef doluysa adres yerine o kullanılır. Hedefin kimlik bilgileri ve sertifikası SM59/STRUST'ta durur.
+   - **Sertifika bitişi:** yalnız tarih. 30 günden az kalınca kart uyarı gösterir.
+3. **Depo ↔ sunucu.** **Depo ve sunucu kayıtları** (yönetim uygulaması, Depolar) → her depoda **Sunucu** ve **Güvenlik** (`İmzalı URL`, `İmzalı URL · şifreli`) alanını doldurun → **Kaydet**.
+4. **Entegrasyon hedefleri (`ZDH_INT_CFG`).** **Entegrasyonlar → Yapılandır** ile gerekiyorsa SM59 hedef adını girin. Hedef boşsa test "Yapılandırma tamam" döner; dolu HTTP hedefinde (tür G/H) bağlantı yoklanır; ABAP RFC hedefinde (tür 3) yalnız hedefin varlığı denetlenir, bağlantıyı SM59 sınar. Planlanan entegrasyonlarda (`ESIGN`, `OCR`) test "Sağlayıcı seçilmedi" der.
+5. **E-posta göndereni.** `ZDH_CONFIG` → `MAIL_SENDER` boşsa e-posta testi hata verir.
+6. **Çöp kutusu işi.** SM36 → iş adı `ZDH_TRASH_JOB`, adım: rapor `ZDH_TRASH_JOB` (değişken yok), başlangıç her gün **03:00**, periyodik. İş süresi dolan çöp belgeleri için yöneticilere bildirim gönderir; **kendiliğinden silmez**. Silme yönetici onayıyla ekrandan yapılır.
+
+### 19.4 Bu sürümde uygulanan ve uygulanmayan ayarlar
+
+**Ayarlar** ekranındaki her değer `ZDH_CONFIG`'e yazılır ve denetim günlüğüne girer. Arka uçta şu an kullanılanlar:
+
+| Anahtar | Nerede uygulanır |
+|---|---|
+| `MAX_FILE_MB`, `ALLOWED_EXTENSIONS` | Yükleme denetimi |
+| `TRASH_DAYS` | Çöp kutusu kalan gün ve `ZDH_TRASH_JOB` |
+| `SHARE_DEFAULT_DAYS` | Paylaşım penceresinin varsayılan süresi (1–365, dışında 7) |
+| `DEFAULT_LANG` | Dil tercihi olmayan kullanıcının arayüz dili (`tr/en/ru/uz`) |
+
+Kaydedilen ama **henüz uygulanmayan** anahtarlar (ilgili özellik gelince bağlanır): `TIMEZONE`, `DATE_FORMAT`, `CURRENCY`, `VIRUS_SCAN` (SAP VSI profili kurulunca), `PDFA`, `SESSION_MIN` (oturum süresi SICF/profil parametresinde kalır), `WATERMARK`, `BULK_APPROVAL`, `DOC_NO_FORMAT`, `RETENTION_YEARS`, `DESTROY_APPROVAL`.
+
+### 19.5 Kontrol
+
+1. **Entegrasyonlar:** 9 kart görünür. **SAP Content Server** kartında **Test** → sunucular tanımlıysa "Bağlantı başarılı" ve sayılar; tanımlı değilse "Sunucu tanımlı değil". Her test **Son entegrasyon çağrıları** tablosuna ve SE16 `ZDH_INT_LOG`'a satır ekler.
+2. **Depolar ve sunucular:** **Tümünü test et** → her kartta durum, yanıt süresi ve disk doluluğu tazelenir (`ZDH_SERVER-LAST_TEST_AT`). Durum kuralı: çalışıyor ve 500 ms altı → Çevrimiçi; yavaş ya da disk ≥ %90 → Uyarı; yanıt yok → Çevrimdışı. Depo tablosunda belge sayısı ve boyut görünür; grafikler aylık büyümeyi ve 30 günlük okuma/yazma hatalarını gösterir.
+3. **Denetim günlüğü:** bugünün tarihi seçili; grafik saat bazında işlemleri, tablo kayıtları gösterir. Kişi, işlem, kanal ve belge süzgeçleri çalışır; **Excel** indirilir. **IP** sütunu: `ZCL_DH_AUDIT` IP'yi `TH_USER_INFO` ile alır. Fiori (HTTP) oturumunda bu alan boş gelebilir; boşsa bildirin, adres `CL_HTTP_SERVER` üzerinden alınacak şekilde değiştirilir.
+4. **Çöp kutusu:**
+   1. Bir belgeyi silin; çöp kutusunda görünür, **Kalan** = `TRASH_DAYS`.
+   2. **Geri yükle** → belge eski yerinde, durum Aktif.
+   3. Yönetici olmayan kişi **Seçilenleri kalıcı sil** → "Yönetici onayı istendi"; yöneticilere bildirim gider.
+   4. Yönetici kalıcı siler → onay penceresinden sonra belge ve sürümleri depodan ve `ZDH_DOC`'tan silinir. **Kayıt sırası kontrolü:** silme RAP kayıt evresinde (`save_modified`) yapılır. Silmeden sonra SE16'da belge `ZDH_DOC`'ta kalmışsa (durum `X`), ekranda yeniden **kalıcı sil** deyin ve durumu bildirin.
+   5. Çöpte olmayan bir belge için kalıcı silme ileti 157 verir.
+5. **Ayarlar:** `SHARE_DEFAULT_DAYS` = 14 kaydedin; bir belgede **Paylaş** → süre "Özel tarih", bugün + 14. `DEFAULT_LANG` = `ru` kaydedin; dil tercihi olmayan bir kullanıcı (SE16 `ZDH_USER_PREF`'te satırı yok) uygulamayı Rusça açar.
+6. **Pano:** yönetici olarak **Kartlar** menüsünde "İçerik sunucusu yanıt süresi" görünür; kart son 30 günün günlük ortalamasını sunucu başına çizer (sunucu testleri ve depo çağrıları `ZDH_INT_LOG`'tan).

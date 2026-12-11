@@ -588,3 +588,40 @@ Plan: `docs/superpowers/plans/2026-12-10-m7a-yetki.md`. Kurulum: `docs/kurulum.m
 - Ruling: Evrak (REG) ve paylaşım (SHARE) izinlerinin hepsi kaldırılan role `NONE` (0) satırı yazılır; satırı hiç olmayan rol eski (tam) davranışta kalır. — Yanlışsa: "hiç izin yok" ile "ayarlanmamış" ayrımı elle satır silerek bozulabilir.
 - Ruling: Rol ekranındaki uygulama izinleri (APP: ROLE, ORG, DTYPE, FLOW, AUDIT…) saklanır ama şimdilik menü öğesi açmaz; yönetim ekranları yalnız PFCG yöneticisine (ZDH_APP 02). Sunucu tarafı zorlama sonraki aşamaya bırakıldı. — Yanlışsa: bu izinli roller ekranları göremez; yönetici yetkisi verilmeli.
 - Ruling: İndirme izni (DW) "İndir" eylemini ve paylaşımı denetler; önizleme belgenin baytlarını yine gönderir (önizleme için gerekli). DW bir arayüz ve denetim kaydı kontrolüdür, önizlemeden kopyayı engellemez. — Yanlışsa: indirme yasağı olan belge önizlemeden kaydedilebilir; gerekirse filigranlı/indirilemez önizleme ayrı iş.
+
+## M7b: Sistem ekranları
+
+Plan: `docs/superpowers/plans/2026-12-11-m7b-sistem.md`. Kurulum: `docs/kurulum.md` §19. Uygulama sırasında verilen kararlar (biçim: karar — neden — yanlışsa maliyeti):
+
+### Arka uç
+
+- Ruling: ABAP Unit burada çalışmaz; kırmızı = abaplint bilinmeyen tür/yöntem, yeşil = abaplint 0 (M7a gibi). — Yanlışsa: çalışma anı hataları kurulumda çıkar.
+- Ruling: `MAX_FILE_MB` varsayılanı 100 kaldı (prototip 50); tohum var olan değeri ezmez. Ayarlar ekranı satır yokken `ZCL_DH_CONFIG` varsayılanını gösterir.
+- Ruling: Dış adrese giden e-postada çağrı günlüğüne yalnız konu yazılır, adres yazılmaz (kişisel veri). — Yanlışsa: günlükte daha az ayrıntı.
+- Ruling: `testAll` `Server` nesnesinin statik eylemi (plan `Repo.testAll` diyordu); sunucu satırları aynı nesnede `IN LOCAL MODE` yazılır.
+- Ruling: `ZCL_DH_SERVER` `check` (yazmaz) ve `test` (yazar) ayrıldı; entegrasyon ekranındaki CS testi sunucu satırlarını tazelemez (RAP etkileşim evresinde doğrudan UPDATE yasak). — Yanlışsa: Depolar ekranındaki durumlar ancak orada test edilince tazelenir.
+- Ruling: Entegrasyon testinde `RFC_PING` yok; ABAP RFC hedefi yalnız `RFCDES`'te varlığıyla denetlenir, HTTP hedefi yoklanır (eşzamanlı RFC örtük commit yapar, RAP'ta yasak). — Yanlışsa: RFC hedefinin gerçek erişimi SM59'da sınanır.
+- Ruling: Erişim günlüğü eylemleri `DOWN`/`MPDF` → indirdi (D), diğerleri görüntüledi (V).
+- Ruling: Rol ataması denetim satırının nesne türü `USERROLE`. — Yanlışsa: eski satırlardaki rol atamaları "Diğer" görünür.
+- Ruling: Onay (F) akış görevi kararlarından üçüncü birleşim koluyla gelir; yazdırma (P) şu an denetlenmediği için kaynaksız. — Yanlışsa: P hiç görünmez.
+- Ruling: `RepoStat`, `RepoMonth`, `RptServerMs` özel varlık (`ZCL_DH_Q_SYS`, OSQL testli `ZCL_DH_SYS_STAT`); boyut tüm sürümlerin toplamı; günler UTC. — Yanlışsa: gün sınırı yerel saatten kayar.
+- Ruling: Çöp listesi özel varlık `ZC_DH_Trash` + `ZCL_DH_TRASH=>list`; yönetici tüm çöpü, diğerleri görebildiği belgeleri görür.
+- Ruling: `purge` durumu `X` yapar, silme kayıt evresinde (`save_modified`); `X` listede ve eylemlerde çöp sayılır, yarım kalırsa yeniden silinebilir. Kayıt sırası sistemde doğrulanacak (kurulum §19.5). — Yanlışsa: hata yolunda belge `X`'te kalır.
+- Ruling: Çöpte olmayan belgede `purge` yeni ileti 157 (plan 050 diyordu; 050 "geri yüklenebilir" anlamında).
+- Ruling: `requestPurge` bildirimi ve denetimi ayrı bağlantıda hemen kaydedilir. — Yanlışsa: işlem geri alınsa da istek bildirimi kalır.
+- Ruling: Bildirilecek yöneticiler `ZDH_USER` × `AUTHORITY-CHECK FOR USER ZDH_APP 02`. — Yanlışsa: `ZDH_USER`'da kaydı olmayan yönetici bildirim almaz.
+- Ruling: `ZDH_TRASH_JOB` yalnız bildirir, kendiliğinden silmez.
+- Ruling: Varsayılan dil yedeği yalnız sunucuda (`ZI_DH_UserLang` + `ZCL_DH_LANGUAGE`); arayüz `UserLang`'i olduğu gibi uygular. — Yanlışsa: CDS dökümü sistemde reddedilirse yedek çalışmaz (kurulum §19.1).
+
+### Arayüz
+
+- Ruling: Pano "İçerik sunucusu yanıt süresi" kartı son 30 günün günlük ortalaması (prototip son 24 saat saatlik). — Yanlışsa: saatlik görünüm için yeni sorgu gerekir.
+- Ruling: Menüde Depolar, Ayarlar ve Denetim kabuk rotası + yönetim yolu; erişim günlüğü denetim ekranında ayrı sekme (son 200 kayıt). Prototipte yok.
+- Ruling: Denetim ekranı tarih süzgecini uygular (prototip uygulamıyordu); günlük binlerce satırda tek gün okunur.
+- Ruling: Depolar ekranına "Sunucu ekle / Düzenle" penceresi ve "Depo ve sunucu kayıtları" bağlantısı eklendi (prototipte yok); `ZDH_SERVER`'ı kuracak bir ekran gerekiyordu.
+- Ruling: Sunucu kartları sunucu kimliğine göre sıralı (sahte veride DR önce; prototip üretim önce). — Duruma göre sıralama her testten sonra kartların yerini değiştirirdi.
+- Ruling: Ayarlarda "30 gün çöp kutusunda tut" onay kutusu yerine sayı (`TRASH_DAYS`); sayılar sınırla doğrulanır.
+- Ruling: Ayarlar kartları iki sütunlu (prototip gibi), kart içindeki alanlar alt alta (prototipte ikişerli yan yana). — Yalnız görünüm.
+- Ruling: Denetim grafiğinde her işlem türünün sabit rengi var; kırmızı yalnız erişim reddi (önceden "Yazdırdı" da kırmızıya düşüyordu).
+- Ruling: Paylaşım penceresinde varsayılan süre ayardan: 1/7/30 gün hazır seçenek, diğerleri bugün + N özel tarih; bağlantı sekmesinde 30 gün seçeneği olmadığından orada özel tarih. E-posta sekmesine "Özel tarih" seçeneği eklendi. Ayar, kurallar sonradan yüklenirse yalnız kullanıcı süreye dokunmadıysa uygulanır.
+- Ruling: Sahte veri: Z4 deposu Uyarı (prototip), depo tablosu 8 satır (CS, DBTEST ve prototipin 6 deposu; ZE M7d'de), `ShareRules.DefaultDays` 7, sahte `restore` eylemi eklendi.
