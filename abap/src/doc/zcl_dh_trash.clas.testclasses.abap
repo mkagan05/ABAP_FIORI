@@ -16,6 +16,7 @@ CLASS ltcl_trash DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS
     METHODS trash_list_visible_only FOR TESTING.
     METHODS trash_admin_sees_all FOR TESTING.
     METHODS trash_due_notifies_admins FOR TESTING.
+    METHODS trash_due_not_repeated FOR TESTING.
     METHODS request_purge_notifies_admins FOR TESTING.
 ENDCLASS.
 
@@ -85,12 +86,22 @@ CLASS ltcl_trash IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD trash_due_notifies_admins.
-    DATA(lv_count) = zcl_dh_trash=>notify_due( iv_today = '20261211' ).
+    " D2 01.11'de çöpe, 30 gün: süresi 01.12'de dolar; o gün bildirilir, bağlantı çöp kutusu rotası.
+    DATA(lv_count) = zcl_dh_trash=>notify_due( iv_today = '20261201' ).
     cl_abap_unit_assert=>assert_equals( act = lv_count exp = 1 ).
-    SELECT uname, kind, params FROM zdh_notif ORDER BY uname INTO TABLE @DATA(lt_notif).
+    SELECT uname, kind, params, link FROM zdh_notif ORDER BY uname INTO TABLE @DATA(lt_notif).
     cl_abap_unit_assert=>assert_equals( act = lines( lt_notif ) exp = 2 ).
     cl_abap_unit_assert=>assert_equals( act = lt_notif[ 1 ]-kind exp = 'TRASH_DUE' ).
     cl_abap_unit_assert=>assert_char_cp( act = lt_notif[ 1 ]-params exp = '*Old contract*' ).
+    cl_abap_unit_assert=>assert_equals( act = lt_notif[ 1 ]-link exp = 'trash' ).
+  ENDMETHOD.
+
+  METHOD trash_due_not_repeated.
+    " Süresi önceki günlerde dolan belge her gün yeniden bildirilmez (final inceleme #5).
+    DATA(lv_count) = zcl_dh_trash=>notify_due( iv_today = '20261211' ).
+    cl_abap_unit_assert=>assert_equals( act = lv_count exp = 0 ).
+    SELECT COUNT(*) FROM zdh_notif INTO @DATA(lv_notif).
+    cl_abap_unit_assert=>assert_equals( act = lv_notif exp = 0 ).
   ENDMETHOD.
 
   METHOD request_purge_notifies_admins.
@@ -99,6 +110,8 @@ CLASS ltcl_trash IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = lines( lt_notif ) exp = 2 ).
     cl_abap_unit_assert=>assert_equals( act = lt_notif[ 2 ]-uname exp = 'ADMIN2' ).
     cl_abap_unit_assert=>assert_equals( act = lt_notif[ 1 ]-kind exp = 'PURGE_REQ' ).
+    SELECT SINGLE link FROM zdh_notif WHERE kind = 'PURGE_REQ' INTO @DATA(lv_link).
+    cl_abap_unit_assert=>assert_equals( act = lv_link exp = 'trash' ).
     SELECT COUNT(*) FROM zdh_audit WHERE obj_id = @c_d1 AND action = 'PURGE_REQ' INTO @DATA(lv_audit).
     cl_abap_unit_assert=>assert_equals( act = lv_audit exp = 1 ).
   ENDMETHOD.

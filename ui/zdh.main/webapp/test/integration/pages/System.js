@@ -160,6 +160,14 @@ sap.ui.define([
 						success: function () { Opa5.assert.ok(true, sId + " = " + sValue); },
 						errorMessage: sId + " değeri " + sValue + " değil"
 					});
+				},
+				iSeeSelectedText: function (sId, sText) {
+					return this.waitFor({
+						id: byId(sId),
+						check: function (a) { return a[0].getSelectedItem() && a[0].getSelectedItem().getText() === sText; },
+						success: function () { Opa5.assert.ok(true, sId + " = " + sText); },
+						errorMessage: sId + " seçimi " + sText + " değil"
+					});
 				}
 			}
 		}

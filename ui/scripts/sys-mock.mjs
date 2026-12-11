@@ -134,7 +134,7 @@ write("IntCfg", INTS.map(([code, st, dest], i) => ({ Code: code, Status: st, Des
 
 // ---------------------------------------------------------------- ayarlar (ZCL_DH_SETUP seed_system varsayılanları)
 {
-	const DEFAULTS = { DEFAULT_LANG: "uz", TIMEZONE: "Asia/Tashkent", DATE_FORMAT: "GG.AA.YYYY", CURRENCY: "UZS", VIRUS_SCAN: "X",
+	const DEFAULTS = { DEFAULT_LANG: "", TIMEZONE: "Asia/Tashkent", DATE_FORMAT: "GG.AA.YYYY", CURRENCY: "UZS", VIRUS_SCAN: "X",
 		PDFA: "", SHARE_DEFAULT_DAYS: "7", SESSION_MIN: "30", WATERMARK: "X", BULK_APPROVAL: "X",
 		DOC_NO_FORMAT: "DOC-{YYYY}-{NNNNNN}", RETENTION_YEARS: "10", DESTROY_APPROVAL: "X" };
 	const cfg = read("Config").filter((r) => !(r.ConfKey in DEFAULTS));

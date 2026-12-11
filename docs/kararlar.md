@@ -625,3 +625,15 @@ Plan: `docs/superpowers/plans/2026-12-11-m7b-sistem.md`. Kurulum: `docs/kurulum.
 - Ruling: Denetim grafiğinde her işlem türünün sabit rengi var; kırmızı yalnız erişim reddi (önceden "Yazdırdı" da kırmızıya düşüyordu).
 - Ruling: Paylaşım penceresinde varsayılan süre ayardan: 1/7/30 gün hazır seçenek, diğerleri bugün + N özel tarih; bağlantı sekmesinde 30 gün seçeneği olmadığından orada özel tarih. E-posta sekmesine "Özel tarih" seçeneği eklendi. Ayar, kurallar sonradan yüklenirse yalnız kullanıcı süreye dokunmadıysa uygulanır.
 - Ruling: Sahte veri: Z4 deposu Uyarı (prototip), depo tablosu 8 satır (CS, DBTEST ve prototipin 6 deposu; ZE M7d'de), `ShareRules.DefaultDays` 7, sahte `restore` eylemi eklendi.
+
+### Son inceleme düzeltmeleri (M7b)
+
+- Düzeltildi: Çöp kutusu eylemleri (`restore`, `purge`, `requestPurge`) If-Match `*` gönderir (`ZR_DH_Document` `etag master`; C10). Test: `SysScreens` "çöp kutusu eylemleri If-Match * gönderir".
+- Düzeltildi: Kalıcı silme belgeye bağlı paylaşımı (`ZDH_SHARE`, tür D), ilişkileri (iki yön), işaretlemeleri, takipleri, Office oturumlarını ve nihai sürüm isteklerini de siler. Evraka (`ZDH_REG_DOC`), kalite dokümanına (`ZDH_QDOC`) bağlı ya da süren (R) akışı olan belge silinmez: yeni ileti 158. Bitmiş akış örnekleri iz olarak kalır. Testler: `purge_removes_links`, `purge_linked_registry_158`, `purge_running_flow_158`.
+- Düzeltildi: `ZDH_SETUP` `DEFAULT_LANG` tohumlamaz; ayarlar ekranında boş değer "SAP oturum dili". Önceden tohum tercihi olmayan herkesi Özbekçeye geçirirdi. Testler: `seed_system_defaults`, OPA ayarlar.
+- Düzeltildi: `PURGE_REQ` / `TRASH_DUE` bildirimlerinin metni (4 dil) ve bağlantısı (`trash` rotası). Testler: `SharesModel` bildirim metni, `trash_due_notifies_admins`, `request_purge_notifies_admins`.
+- Düzeltildi: `ZDH_TRASH_JOB` yalnız süresi o gün dolan belgeyi bir kez bildirir. Test: `trash_due_not_repeated`. — Yanlışsa: iş bir gün çalışmazsa o günün belgeleri bildirilmez (ekranda "0 gün" görünür).
+- Düzeltildi: Kalıcı silme eylem yetkisi yöneticiye görünürlükten bağımsız açık (yönetici çöpteki her belgeyi görür ve bildirim alır). Test: `purge_admin_deletes` (belge yöneticiye görünür değil).
+- Düzeltildi: HTTP yoklaması 5 sn zaman aşımı (`ZCL_DH_HTTP_PROBE=>gc_timeout`). Birim testi yok (gerçek ICM istemcisi); kurulumda sınanır.
+- Düzeltildi: Entegrasyon testinde yalnız 2xx/3xx başarı (401/404 hata). Test: `int_test_http_401_error`.
+- Düzeltildi: Paylaşım varsayılan süresi en uzun süreyi aşmaz. Test: `rules_default_days_capped`.

@@ -1070,16 +1070,17 @@ ABAP Unit çalıştırın: `ZCL_DH_INT_LOG`, `ZCL_DH_INT_TEST`, `ZCL_DH_SERVER`,
 
 ### 19.3 Veri hazırlığı
 
-1. **Tohum.** SE38 → `ZDH_SETUP` çalıştırın (tekrar çalıştırılabilir, var olan satıra dokunmaz). `ZDH_INT_CFG`'ye 9 entegrasyon satırı (`ALINK`, `CS`, `HR`, `SSO`, `MAIL`, `ESIGN`, `OCR`, `API`, `SCAN`) ve eksik `ZDH_CONFIG` varsayılanları (`TRASH_DAYS` 30 dahil) eklenir.
+1. **Tohum.** SE38 → `ZDH_SETUP` çalıştırın (tekrar çalıştırılabilir, var olan satıra dokunmaz). `ZDH_INT_CFG`'ye 9 entegrasyon satırı (`ALINK`, `CS`, `HR`, `SSO`, `MAIL`, `ESIGN`, `OCR`, `API`, `SCAN`) ve eksik `ZDH_CONFIG` varsayılanları (`TRASH_DAYS` 30 dahil) eklenir. `DEFAULT_LANG` bilerek tohumlanmaz: boş kaldıkça dil tercihi olmayan kişi SAP oturum dilini görür. Bir değer seçilirse (ör. `uz`) tercihi olmayan **herkesin** arayüz dili ve sunucu metinleri o dile geçer; kurum kararıyla seçin.
 2. **İçerik sunucuları (`ZDH_SERVER`).** Content Server bilgileri geldiğinde (§8) **Depolar ve sunucular → Sunucu ekle** ile her sunucuyu girin:
    - **Sunucu kimliği** (ör. `CS-PRD-01`), **açıklama** (ör. "Felaket kurtarma kopyası").
    - **Adres:** tam adres, şema ve yol dahil, ör. `https://cs01.<alan>:1090/ContentServer/ContentServer.dll`. Sınama bu adrese `?serverInfo&pVersion=0047` ekler.
    - Ya da **SM59 hedefi** (tür G): hedef doluysa adres yerine o kullanılır. Hedefin kimlik bilgileri ve sertifikası SM59/STRUST'ta durur.
    - **Sertifika bitişi:** yalnız tarih. 30 günden az kalınca kart uyarı gösterir.
+   - Her yoklama en çok 5 saniye bekler; yanıt gelmeyen sunucu Çevrimdışı sayılır.
 3. **Depo ↔ sunucu.** **Depo ve sunucu kayıtları** (yönetim uygulaması, Depolar) → her depoda **Sunucu** ve **Güvenlik** (`İmzalı URL`, `İmzalı URL · şifreli`) alanını doldurun → **Kaydet**.
-4. **Entegrasyon hedefleri (`ZDH_INT_CFG`).** **Entegrasyonlar → Yapılandır** ile gerekiyorsa SM59 hedef adını girin. Hedef boşsa test "Yapılandırma tamam" döner; dolu HTTP hedefinde (tür G/H) bağlantı yoklanır; ABAP RFC hedefinde (tür 3) yalnız hedefin varlığı denetlenir, bağlantıyı SM59 sınar. Planlanan entegrasyonlarda (`ESIGN`, `OCR`) test "Sağlayıcı seçilmedi" der.
+4. **Entegrasyon hedefleri (`ZDH_INT_CFG`).** **Entegrasyonlar → Yapılandır** ile gerekiyorsa SM59 hedef adını girin. Hedef boşsa test "Yapılandırma tamam" döner; dolu HTTP hedefinde (tür G/H) bağlantı yoklanır, yalnız 2xx/3xx yanıt başarı sayılır (401/404 hata); ABAP RFC hedefinde (tür 3) yalnız hedefin varlığı denetlenir, bağlantıyı SM59 sınar. Planlanan entegrasyonlarda (`ESIGN`, `OCR`) test "Sağlayıcı seçilmedi" der.
 5. **E-posta göndereni.** `ZDH_CONFIG` → `MAIL_SENDER` boşsa e-posta testi hata verir.
-6. **Çöp kutusu işi.** SM36 → iş adı `ZDH_TRASH_JOB`, adım: rapor `ZDH_TRASH_JOB` (değişken yok), başlangıç her gün **03:00**, periyodik. İş süresi dolan çöp belgeleri için yöneticilere bildirim gönderir; **kendiliğinden silmez**. Silme yönetici onayıyla ekrandan yapılır.
+6. **Çöp kutusu işi.** SM36 → iş adı `ZDH_TRASH_JOB`, adım: rapor `ZDH_TRASH_JOB` (değişken yok), başlangıç her gün **03:00**, periyodik. İş, süresi **o gün** dolan çöp belgeleri için yöneticilere bir kez bildirim gönderir (iş bir gün çalışmazsa o günün belgeleri bildirilmez; çöp kutusu ekranında "0 gün" görünür); **kendiliğinden silmez**. Silme yönetici onayıyla ekrandan yapılır.
 
 ### 19.4 Bu sürümde uygulanan ve uygulanmayan ayarlar
 
@@ -1105,5 +1106,7 @@ Kaydedilen ama **henüz uygulanmayan** anahtarlar (ilgili özellik gelince bağl
    3. Yönetici olmayan kişi **Seçilenleri kalıcı sil** → "Yönetici onayı istendi"; yöneticilere bildirim gider.
    4. Yönetici kalıcı siler → onay penceresinden sonra belge ve sürümleri depodan ve `ZDH_DOC`'tan silinir. **Kayıt sırası kontrolü:** silme RAP kayıt evresinde (`save_modified`) yapılır. Silmeden sonra SE16'da belge `ZDH_DOC`'ta kalmışsa (durum `X`), ekranda yeniden **kalıcı sil** deyin ve durumu bildirin.
    5. Çöpte olmayan bir belge için kalıcı silme ileti 157 verir.
+   6. Bir evraka ya da kalite dokümanına bağlı ya da süren akışı olan belge kalıcı silinemez (ileti 158); önce bağ kaldırılır ya da akış biter. Silinen belgenin paylaşım bağlantıları, ilişkileri (iki yön), işaretlemeleri, takipleri, Office oturumları ve nihai sürüm istekleri de silinir.
+   7. Bildirimler: yöneticinin bildirim listesinde "… kalıcı silme onayı istiyor: <başlık>" ve "Çöp kutusunda süresi doldu: <başlık>" görünür; tıklayınca Çöp kutusu açılır.
 5. **Ayarlar:** `SHARE_DEFAULT_DAYS` = 14 kaydedin; bir belgede **Paylaş** → süre "Özel tarih", bugün + 14. `DEFAULT_LANG` = `ru` kaydedin; dil tercihi olmayan bir kullanıcı (SE16 `ZDH_USER_PREF`'te satırı yok) uygulamayı Rusça açar.
 6. **Pano:** yönetici olarak **Kartlar** menüsünde "İçerik sunucusu yanıt süresi" görünür; kart son 30 günün günlük ortalamasını sunucu başına çizer (sunucu testleri ve depo çağrıları `ZDH_INT_LOG`'tan).

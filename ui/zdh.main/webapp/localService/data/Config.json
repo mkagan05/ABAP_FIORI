@@ -43,7 +43,7 @@
  },
  {
   "ConfKey": "DEFAULT_LANG",
-  "ConfValue": "uz",
+  "ConfValue": "",
   "IsActiveEntity": true,
   "HasActiveEntity": false,
   "HasDraftEntity": false

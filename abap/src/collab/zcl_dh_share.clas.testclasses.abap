@@ -101,6 +101,7 @@ CLASS ltcl_share DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS
     "! M7a: indirme izni (DW) olmayan kişi indirilebilir (D) ya da düzenlenebilir (E) paylaşım açamaz.
     METHODS share_download_needs_dw FOR TESTING RAISING zcx_dh.
     METHODS rules_default_days FOR TESTING.
+    METHODS rules_default_days_capped FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_share IMPLEMENTATION.
@@ -647,5 +648,13 @@ CLASS ltcl_share IMPLEMENTATION.
     lt_cfg = VALUE #( ( conf_key = 'SHARE_DEFAULT_DAYS' conf_value = '14' ) ).
     go_env->insert_test_data( lt_cfg ).
     cl_abap_unit_assert=>assert_equals( act = zcl_dh_share=>rules( )-default_days exp = 14 ).
+  ENDMETHOD.
+
+  METHOD rules_default_days_capped.
+    " Varsayılan süre en uzun süreyi aşmaz (final inceleme #13): pencere doğrulama hatasıyla açılmasın.
+    DATA lt_cfg TYPE STANDARD TABLE OF zdh_config WITH EMPTY KEY.
+    lt_cfg = VALUE #( ( conf_key = 'SHARE_DEFAULT_DAYS' conf_value = '60' ) ( conf_key = 'SHARE_MAX_DAYS' conf_value = '30' ) ).
+    go_env->insert_test_data( lt_cfg ).
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_share=>rules( )-default_days exp = 30 ).
   ENDMETHOD.
 ENDCLASS.

@@ -50,7 +50,8 @@ sap.ui.define([
 		},
 
 		_docAction: function (sDocId, sAction) {
-			return this._http().post(this._entity("Document", { DocId: sDocId }) + "/" + this.NS + sAction, {});
+			// ZR_DH_Document etag master: eylem If-Match ister (C10).
+			return this._http().post(this._entity("Document", { DocId: sDocId }) + "/" + this.NS + sAction, {}, "*");
 		},
 
 		onRestore: function (oEvent) {

@@ -91,6 +91,7 @@ sap.ui.define([
 	opaTest("ayarlar: paylaşım süresi kaydedilir", function (Given, When, Then) {
 		When.onTheShell.iSelectMenu("config");
 		Then.onTheShell.iSeeHash(/#DocHub-manage&\/config/);
+		Then.onTheSystem.iSeeSelectedText("cfDefaultLang", "SAP logon language");
 		When.onTheSystem.iEnterText("cfShareDays", "14");
 		When.onTheSystem.iPress("cfSave");
 		Then.onTheDashboard.iSeeToast("Settings saved");

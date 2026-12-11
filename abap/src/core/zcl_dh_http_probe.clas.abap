@@ -3,6 +3,9 @@
 CLASS zcl_dh_http_probe DEFINITION PUBLIC FINAL CREATE PUBLIC.
   PUBLIC SECTION.
     INTERFACES zif_dh_http_probe.
+    "! Yanıt bekleme sınırı (sn). Sunucular sırayla tek OData isteğinde yoklanır; sessizce düşen bir sunucu
+    "! ağ geçidi zaman aşımını doldurmasın, Çevrimdışı (F) sayılsın.
+    CONSTANTS gc_timeout TYPE i VALUE 5.
 ENDCLASS.
 
 CLASS zcl_dh_http_probe IMPLEMENTATION.
@@ -26,7 +29,7 @@ CLASS zcl_dh_http_probe IMPLEMENTATION.
     IF iv_dest IS NOT INITIAL AND iv_url IS NOT INITIAL.
       cl_http_utility=>set_request_uri( request = lo_client->request uri = CONV string( iv_url ) ).
     ENDIF.
-    lo_client->send( EXCEPTIONS OTHERS = 1 ).
+    lo_client->send( EXPORTING timeout = gc_timeout EXCEPTIONS OTHERS = 1 ).
     IF sy-subrc = 0.
       lo_client->receive( EXCEPTIONS OTHERS = 2 ).
     ENDIF.

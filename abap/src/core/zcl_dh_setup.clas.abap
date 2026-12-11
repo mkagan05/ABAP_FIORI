@@ -251,8 +251,9 @@ CLASS zcl_dh_setup IMPLEMENTATION.
       INSERT zdh_int_cfg FROM @( VALUE #( code = lv_code status = lv_status sort = lv_sort ) ).
       APPEND |ZDH_INT_CFG { lv_code } ({ lv_status })| TO ct_log.
     ENDLOOP.
+    " DEFAULT_LANG bilerek yok: tohumlansa tercihi olmayan herkesin dili değişirdi; yönetici Ayarlar'dan seçer.
     DATA(lt_defaults) = VALUE string_table(
-      ( `DEFAULT_LANG=uz` ) ( `TIMEZONE=Asia/Tashkent` ) ( `DATE_FORMAT=GG.AA.YYYY` ) ( `CURRENCY=UZS` )
+      ( `TIMEZONE=Asia/Tashkent` ) ( `DATE_FORMAT=GG.AA.YYYY` ) ( `CURRENCY=UZS` )
       ( `VIRUS_SCAN=X` ) ( `PDFA=` ) ( `SHARE_DEFAULT_DAYS=7` ) ( `SESSION_MIN=30` ) ( `WATERMARK=X` )
       ( `BULK_APPROVAL=X` ) ( `DOC_NO_FORMAT=DOC-{YYYY}-{NNNNNN}` ) ( `RETENTION_YEARS=10` )
       ( `DESTROY_APPROVAL=X` ) ).

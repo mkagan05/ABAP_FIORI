@@ -83,7 +83,7 @@ CLASS zcl_dh_trash IMPLEMENTATION.
     SELECT SINGLE title FROM zdh_doc WHERE doc_id = @iv_doc_id INTO @DATA(lv_title).
     notify( it_users = admins( ) iv_kind = 'PURGE_REQ'
             it_params = VALUE #( ( CONV string( iv_user ) ) ( CONV string( lv_title ) ) )
-            iv_link = |#/trash| iv_committed = abap_true ).
+            iv_link = `trash` iv_committed = abap_true ).
     zcl_dh_audit=>log_committed( iv_obj_type = 'DOC' iv_obj_id = iv_doc_id iv_action = 'PURGE_REQ' ).
   ENDMETHOD.
 
@@ -92,12 +92,15 @@ CLASS zcl_dh_trash IMPLEMENTATION.
     DATA(lt_admins) = admins( ).
     SELECT doc_id, title, trashed_at FROM zdh_doc WHERE status = 'T' OR status = 'X' INTO TABLE @DATA(lt_docs).
     LOOP AT lt_docs INTO DATA(ls_doc).
-      IF days_left( iv_trashed_at = ls_doc-trashed_at iv_days = lv_days iv_today = iv_today ) > 0.
+      " Yalnız süresi bugün dolan belge: önceki günlerde dolanlar her gün yeniden bildirilmez.
+      " Bugün 0 ve dün 1 ise süre bugün doldu (iş bir gün çalışmazsa o günün belgeleri bildirilmez).
+      IF days_left( iv_trashed_at = ls_doc-trashed_at iv_days = lv_days iv_today = iv_today ) > 0
+         OR days_left( iv_trashed_at = ls_doc-trashed_at iv_days = lv_days iv_today = CONV d( iv_today - 1 ) ) = 0.
         CONTINUE.
       ENDIF.
       rv_count = rv_count + 1.
       notify( it_users = lt_admins iv_kind = 'TRASH_DUE' it_params = VALUE #( ( CONV string( ls_doc-title ) ) )
-              iv_link = |#/trash| iv_committed = abap_false ).
+              iv_link = `trash` iv_committed = abap_false ).
     ENDLOOP.
   ENDMETHOD.
 

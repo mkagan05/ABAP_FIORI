@@ -23,6 +23,7 @@
 						<VBox id="cfLangBody" class="sapUiSmallMargin" width="100%">
 							<Label id="cfDefaultLangLabel" text="{i18n>cfDefaultLang}" labelFor="cfDefaultLang" class="sapUiTinyMarginTop"/>
 							<Select id="cfDefaultLang" selectedKey="{sys>/v/DEFAULT_LANG}" width="100%">
+								<core:Item id="cfLangLogon" key="" text="{i18n>cfLangLogon}"/>
 								<core:Item id="cfLangUz" key="uz" text="O'zbekcha"/>
 								<core:Item id="cfLangRu" key="ru" text="Русский"/>
 								<core:Item id="cfLangTr" key="tr" text="Türkçe"/>

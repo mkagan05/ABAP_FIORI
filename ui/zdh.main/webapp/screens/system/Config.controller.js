@@ -7,7 +7,7 @@ sap.ui.define([
 	"use strict";
 
 	// Metin anahtarları ve satır yokken gösterilen değer (ZCL_DH_SETUP seed_system / ZCL_DH_CONFIG varsayılanları).
-	var TEXT = { DEFAULT_LANG: "uz", TIMEZONE: "Asia/Tashkent", DATE_FORMAT: "GG.AA.YYYY", CURRENCY: "UZS",
+	var TEXT = { DEFAULT_LANG: "", TIMEZONE: "Asia/Tashkent", DATE_FORMAT: "GG.AA.YYYY", CURRENCY: "UZS",
 		ALLOWED_EXTENSIONS: "pdf,tif,tiff,jpg,jpeg,png,docx,xlsx,dwg", DOC_NO_FORMAT: "DOC-{YYYY}-{NNNNNN}" };
 	// Sayılar: [varsayılan, en az, en çok] (MAX_FILE_MB, TRASH_DAYS: ZCL_DH_CONFIG varsayılanı)
 	var NUM = { MAX_FILE_MB: [100, 1, 2048], SHARE_DEFAULT_DAYS: [7, 1, 365], SESSION_MIN: [30, 5, 1440],

@@ -155,6 +155,9 @@ CLASS ltcl_setup IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = lv_days exp = '7' ).
     SELECT SINGLE conf_value FROM zdh_config WHERE conf_key = 'DOC_NO_FORMAT' INTO @DATA(lv_fmt).
     cl_abap_unit_assert=>assert_equals( act = lv_fmt exp = 'DOC-{YYYY}-{NNNNNN}' ).
+    " DEFAULT_LANG tohumlanmaz: boş kalınca tercihi olmayan kişi oturum dilini alır (final inceleme #3).
+    SELECT COUNT(*) FROM zdh_config WHERE conf_key = 'DEFAULT_LANG' INTO @DATA(lv_lang).
+    cl_abap_unit_assert=>assert_equals( act = lv_lang exp = 0 ).
     " İkinci kez: dokunmaz.
     cl_abap_unit_assert=>assert_initial( zcl_dh_setup=>seed( ) ).
   ENDMETHOD.

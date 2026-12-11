@@ -604,6 +604,10 @@ CLASS zcl_dh_share IMPLEMENTATION.
                   approve_conf = cfg_int( iv_key = gc_key-approve_conf iv_def = gc_default_approve_conf )
                   links_active = xsdbool( lo_config->get_value( gc_key-base_url ) IS NOT INITIAL )
                   default_days = lo_config->get_share_days( ) ).
+    " Varsayılan süre en uzun dış paylaşım süresini aşmaz; yoksa pencere doğrulama hatasıyla açılır.
+    IF rs-max_days > 0 AND rs-default_days > rs-max_days.
+      rs-default_days = rs-max_days.
+    ENDIF.
   ENDMETHOD.
 
   METHOD can_revoke.

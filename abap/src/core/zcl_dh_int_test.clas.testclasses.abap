@@ -1,4 +1,16 @@
 "! Entegrasyon bağlantı testi (plan M7b Ruling 6).
+CLASS ltcl_int_probe DEFINITION FINAL FOR TESTING.
+  PUBLIC SECTION.
+    INTERFACES zif_dh_http_probe.
+    DATA ms_resp TYPE zif_dh_http_probe=>ty_resp.
+ENDCLASS.
+
+CLASS ltcl_int_probe IMPLEMENTATION.
+  METHOD zif_dh_http_probe~get.
+    rs = ms_resp.
+  ENDMETHOD.
+ENDCLASS.
+
 CLASS ltcl_int DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
   PRIVATE SECTION.
     CLASS-DATA go_env TYPE REF TO if_osql_test_environment.
@@ -11,12 +23,13 @@ CLASS ltcl_int DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
     METHODS int_test_cs_all_servers FOR TESTING.
     METHODS int_test_mail_sender_missing FOR TESTING.
     METHODS int_test_config_only_ok FOR TESTING.
+    METHODS int_test_http_401_error FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_int IMPLEMENTATION.
   METHOD class_setup.
     go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #(
-      ( 'ZDH_INT_CFG' ) ( 'ZDH_INT_LOG' ) ( 'ZDH_SERVER' ) ( 'ZDH_CONFIG' ) ) ).
+      ( 'ZDH_INT_CFG' ) ( 'ZDH_INT_LOG' ) ( 'ZDH_SERVER' ) ( 'ZDH_CONFIG' ) ( 'RFCDES' ) ) ).
   ENDMETHOD.
 
   METHOD class_teardown.
@@ -30,6 +43,23 @@ CLASS ltcl_int IMPLEMENTATION.
 
   METHOD teardown.
     zcl_dh_int_log=>set_inline_for_test( abap_false ).
+    zcl_dh_int_test=>set_probe_for_test( VALUE #( ) ).
+  ENDMETHOD.
+
+  METHOD int_test_http_401_error.
+    " HTTP hedefi 401 dönerse bağlantı başarılı sayılmaz (final inceleme #10): yalnız 2xx/3xx başarı.
+    DATA lt_cfg TYPE STANDARD TABLE OF zdh_int_cfg WITH EMPTY KEY.
+    DATA lt_dest TYPE STANDARD TABLE OF rfcdes WITH EMPTY KEY.
+    lt_cfg = VALUE #( ( code = 'API' status = 'C' dest = 'ZDH_API' ) ).
+    lt_dest = VALUE #( ( rfcdest = 'ZDH_API' rfctype = 'G' ) ).
+    go_env->insert_test_data( lt_cfg ).
+    go_env->insert_test_data( lt_dest ).
+    DATA(lo_probe) = NEW ltcl_int_probe( ).
+    lo_probe->ms_resp = VALUE #( code = 401 ms = 12 ).
+    zcl_dh_int_test=>set_probe_for_test( lo_probe ).
+    DATA(ls) = zcl_dh_int_test=>run( 'API' ).
+    cl_abap_unit_assert=>assert_equals( act = ls-result exp = 'E' ).
+    cl_abap_unit_assert=>assert_equals( act = ls-message exp = `HTTP 401` ).
   ENDMETHOD.
 
   METHOD given_int.

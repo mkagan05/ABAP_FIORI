@@ -11,13 +11,20 @@ CLASS zcl_dh_int_test DEFINITION PUBLIC FINAL CREATE PUBLIC.
     CLASS-METHODS run
       IMPORTING iv_code   TYPE csequence
       RETURNING VALUE(rs) TYPE ty_test.
+    "! Birim testi için HTTP yoklayıcı; boş verilirse gerçek yoklayıcıya döner.
+    CLASS-METHODS set_probe_for_test IMPORTING io_probe TYPE REF TO zif_dh_http_probe.
   PRIVATE SECTION.
+    CLASS-DATA go_probe TYPE REF TO zif_dh_http_probe.
     CLASS-METHODS check
       IMPORTING is_cfg    TYPE zdh_int_cfg
       RETURNING VALUE(rs) TYPE ty_test.
 ENDCLASS.
 
 CLASS zcl_dh_int_test IMPLEMENTATION.
+  METHOD set_probe_for_test.
+    go_probe = io_probe.
+  ENDMETHOD.
+
   METHOD run.
     SELECT SINGLE * FROM zdh_int_cfg WHERE code = @iv_code INTO @DATA(ls_cfg).
     IF sy-subrc <> 0 OR ls_cfg-status = 'P'.
@@ -70,8 +77,12 @@ CLASS zcl_dh_int_test IMPLEMENTATION.
           rs = VALUE #( result = 'S' message = `RFC_DEST` ).
           RETURN.
         ENDIF.
-        DATA(ls_resp) = NEW zcl_dh_http_probe( )->zif_dh_http_probe~get( iv_dest = is_cfg-dest iv_url = `` ).
-        rs = VALUE #( result  = COND #( WHEN ls_resp-error IS INITIAL AND ls_resp-code < 500 THEN 'S' ELSE 'E' )
+        DATA(lo_probe) = COND #( WHEN go_probe IS BOUND THEN go_probe
+                                 ELSE CAST zif_dh_http_probe( NEW zcl_dh_http_probe( ) ) ).
+        DATA(ls_resp) = lo_probe->get( iv_dest = is_cfg-dest iv_url = `` ).
+        " Yalnız 2xx/3xx başarı: 401/404 hedefin yanlış ya da yetkisiz olduğunu gösterir.
+        rs = VALUE #( result  = COND #( WHEN ls_resp-error IS INITIAL AND ls_resp-code >= 200 AND ls_resp-code < 400
+                                        THEN 'S' ELSE 'E' )
                       ms      = ls_resp-ms
                       message = COND #( WHEN ls_resp-error IS INITIAL THEN |HTTP { ls_resp-code }| ELSE ls_resp-error ) ).
     ENDCASE.

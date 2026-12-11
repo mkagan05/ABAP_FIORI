@@ -28,6 +28,8 @@ CLASS lhc_document DEFINITION INHERITING FROM cl_abap_behavior_handler.
       IMPORTING keys FOR ACTION Document~moveToTrash RESULT result.
     METHODS purge FOR MODIFY
       IMPORTING keys FOR ACTION Document~purge.
+    "! Belge bir evraka, kalite dokümanına ya da süren (R) akışa bağlı mı.
+    METHODS is_linked IMPORTING iv_doc_id TYPE zdh_uuid RETURNING VALUE(rv) TYPE abap_bool.
     METHODS request_purge FOR MODIFY
       IMPORTING keys FOR ACTION Document~requestPurge.
     METHODS restore FOR MODIFY
@@ -85,6 +87,7 @@ CLASS lhc_document IMPLEMENTATION.
         OR requested_authorizations-%action-logMarkedPdf = if_abap_behv=>mk-on )
       AND requested_authorizations-%update <> if_abap_behv=>mk-on
       AND requested_authorizations-%action-uploadNewVersion <> if_abap_behv=>mk-on ).
+    DATA(lv_admin) = lo_auth->is_admin( ).
     LOOP AT lt_docs INTO DATA(ls_doc).
       DATA(lv_read) = lo_auth->can_read( ls_doc-DocId ).
       " Değiştirme ve yeni sürüm belgeye özel "Düzenleyebilir" izniyle de açılır (plan M3 Ruling 5); silme yalnız kapsamla.
@@ -130,8 +133,9 @@ CLASS lhc_document IMPLEMENTATION.
                                            ELSE if_abap_behv=>auth-unauthorized )
         %action-restore          = COND #( WHEN lv_delete = abap_true THEN if_abap_behv=>auth-allowed
                                            ELSE if_abap_behv=>auth-unauthorized )
-        " Kalıcı silmede yönetici denetimi eylemde (040 iletisiyle); istek silme kapsamı ister.
-        %action-purge            = COND #( WHEN lv_read = abap_true THEN if_abap_behv=>auth-allowed
+        " Kalıcı silmede yönetici denetimi eylemde (040 iletisiyle); yönetici çöpteki her belgeyi görür ve
+        " bildirim alır, görünürlüğü olmasa da silebilir. İstek silme kapsamı ister.
+        %action-purge            = COND #( WHEN lv_read = abap_true OR lv_admin = abap_true THEN if_abap_behv=>auth-allowed
                                            ELSE if_abap_behv=>auth-unauthorized )
         %action-requestPurge     = COND #( WHEN lv_delete = abap_true THEN if_abap_behv=>auth-allowed
                                            ELSE if_abap_behv=>auth-unauthorized )
@@ -469,12 +473,26 @@ CLASS lhc_document IMPLEMENTATION.
       ELSEIF ls_doc-Status <> 'T' AND ls_doc-Status <> 'X'.
         APPEND VALUE #( %tky = ls_doc-%tky ) TO failed-document.
         APPEND VALUE #( %tky = ls_doc-%tky %msg = zcx_dh=>create( iv_msgno = '157' ) ) TO reported-document.
+      ELSEIF is_linked( ls_doc-DocId ) = abap_true.
+        " Evrak, kalite dokümanı ya da süren akış belgeye bağlıysa silinmez; önce bağ kaldırılır.
+        APPEND VALUE #( %tky = ls_doc-%tky ) TO failed-document.
+        APPEND VALUE #( %tky = ls_doc-%tky %msg = zcx_dh=>create( iv_msgno = '158' ) ) TO reported-document.
       ELSE.
         APPEND VALUE #( %tky = ls_doc-%tky Status = 'X' ) TO lt_update.
       ENDIF.
     ENDLOOP.
     MODIFY ENTITIES OF zr_dh_document IN LOCAL MODE
       ENTITY Document UPDATE FIELDS ( Status ) WITH lt_update.
+  ENDMETHOD.
+
+  METHOD is_linked.
+    SELECT SINGLE @abap_true FROM zdh_reg_doc WHERE doc_id = @iv_doc_id INTO @rv.
+    IF rv = abap_false.
+      SELECT SINGLE @abap_true FROM zdh_qdoc WHERE doc_id = @iv_doc_id INTO @rv.
+    ENDIF.
+    IF rv = abap_false.
+      SELECT SINGLE @abap_true FROM zdh_wf_inst WHERE doc_id = @iv_doc_id AND status = 'R' INTO @rv.
+    ENDIF.
   ENDMETHOD.
 
   METHOD request_purge.
@@ -1012,6 +1030,14 @@ CLASS lsc_document IMPLEMENTATION.
     DELETE FROM zdh_tag WHERE doc_id = @iv_doc_id.
     DELETE FROM zdh_fav WHERE doc_id = @iv_doc_id.
     DELETE FROM zdh_doc_grant WHERE doc_id = @iv_doc_id.
+    " Belgeye bağlı paylaşım bağlantıları, ilişkiler (iki yön), işaretlemeler, takipler, Office oturumları
+    " ve nihai sürüm istekleri de gider; aksi halde öksüz kalırlar.
+    DELETE FROM zdh_share WHERE target_kind = 'D' AND target_id = @iv_doc_id.
+    DELETE FROM zdh_doc_rel WHERE doc_id = @iv_doc_id OR rel_doc_id = @iv_doc_id.
+    DELETE FROM zdh_markup WHERE doc_id = @iv_doc_id.
+    DELETE FROM zdh_follow WHERE obj_kind = 'D' AND obj_id = @iv_doc_id.
+    DELETE FROM zdh_oo_sess WHERE doc_id = @iv_doc_id.
+    DELETE FROM zdh_final_req WHERE doc_id = @iv_doc_id.
     DELETE FROM zdh_doc WHERE doc_id = @iv_doc_id.
     " Denetim satırları kalır (iz); başlık ayrıntıda.
     zcl_dh_audit=>log( iv_obj_type = 'DOC' iv_obj_id = iv_doc_id

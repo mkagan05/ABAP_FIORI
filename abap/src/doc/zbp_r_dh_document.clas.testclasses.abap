@@ -156,6 +156,9 @@ CLASS ltcl_document DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARML
     METHODS purge_active_157 FOR TESTING.
     METHODS purge_storage_error_keeps_doc FOR TESTING.
     METHODS request_purge_notifies FOR TESTING.
+    METHODS purge_removes_links FOR TESTING.
+    METHODS purge_linked_registry_158 FOR TESTING.
+    METHODS purge_running_flow_158 FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_document IMPLEMENTATION.
@@ -166,7 +169,9 @@ CLASS ltcl_document IMPLEMENTATION.
       ( 'ZDH_FOLDER' ) ( 'ZDH_AUDIT' ) ( 'T000' ) ( 'ZI_DH_USERSCOPE' ) ( 'ZI_DH_DOCVISIBLE' ) ( 'ZDH_DOC_GRANT' ) ( 'ZDH_NOTIF' )
       ( 'ZDH_WF' ) ( 'ZDH_WF_STEP' ) ( 'ZDH_WF_EDGE' ) ( 'ZDH_WF_INST' ) ( 'ZDH_WF_TASK' ) ( 'ZDH_WF_LOG' )
       ( 'ZDH_ORG' ) ( 'ZDH_ORG_FLAT' ) ( 'ZDH_USER_ROLE' ) ( 'ZDH_FLD_RULE' ) ( 'ZDH_SUBST' ) ( 'ZDH_OO_SESS' ) ( 'ZDH_ACCESS_LOG' ) ( 'ZI_DH_WFUSERVH' )
-      ( 'ZDH_USER' ) ( 'ZDH_COMMENT' ) ( 'ZDH_TAG' ) ( 'ZDH_FAV' ) ) ).
+      ( 'ZDH_USER' ) ( 'ZDH_COMMENT' ) ( 'ZDH_TAG' ) ( 'ZDH_FAV' )
+      ( 'ZDH_SHARE' ) ( 'ZDH_DOC_REL' ) ( 'ZDH_MARKUP' ) ( 'ZDH_FOLLOW' ) ( 'ZDH_FINAL_REQ' )
+      ( 'ZDH_REG_DOC' ) ( 'ZDH_QDOC' ) ) ).
   ENDMETHOD.
 
   METHOD class_teardown.
@@ -756,6 +761,7 @@ CLASS ltcl_document IMPLEMENTATION.
 
   METHOD purge_admin_deletes.
     " Kalıcı silme (M7b Ruling 5): içerik depodan, belge ve alt satırları tablolardan; denetimde PURGE.
+    " Belge yöneticiye görünür değil (visible çağrılmaz): yönetici yine de siler (final inceleme #6).
     given_scope( ).
     DATA(ls_res) = create_doc( ).
     cl_abap_unit_assert=>assert_true( run_action( iv_doc_id = ls_res-doc_id iv_action = 'TRASH' )-ok ).
@@ -774,8 +780,10 @@ CLASS ltcl_document IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD purge_non_admin_040.
+    " Belgeyi gören ama yönetici olmayan kişi: eylem yetkisi açık, eylem 040 verir.
     given_scope( ).
     DATA(ls_res) = create_doc( ).
+    visible( ls_res-doc_id ).
     run_action( iv_doc_id = ls_res-doc_id iv_action = 'TRASH' ).
     zcl_dh_auth=>set_admin_double( abap_false ).
     DATA(ls_act) = run_action( iv_doc_id = ls_res-doc_id iv_action = 'PURGE' ).
@@ -823,6 +831,73 @@ CLASS ltcl_document IMPLEMENTATION.
     cl_abap_unit_assert=>assert_true( ls_act-ok ).
     SELECT COUNT(*) FROM zdh_notif WHERE uname = 'ADMIN1' AND kind = 'PURGE_REQ' INTO @DATA(lv_notif).
     cl_abap_unit_assert=>assert_equals( act = lv_notif exp = 1 ).
+  ENDMETHOD.
+
+  METHOD purge_removes_links.
+    " Kalıcı silmede belgeye bağlı paylaşım, ilişki (iki yön), işaretleme, takip, oturum ve nihai sürüm istekleri de silinir.
+    DATA lt_share TYPE STANDARD TABLE OF zdh_share WITH EMPTY KEY.
+    DATA lt_rel TYPE STANDARD TABLE OF zdh_doc_rel WITH EMPTY KEY.
+    DATA lt_mark TYPE STANDARD TABLE OF zdh_markup WITH EMPTY KEY.
+    DATA lt_follow TYPE STANDARD TABLE OF zdh_follow WITH EMPTY KEY.
+    DATA lt_final TYPE STANDARD TABLE OF zdh_final_req WITH EMPTY KEY.
+    DATA lt_sess TYPE STANDARD TABLE OF zdh_oo_sess WITH EMPTY KEY.
+    given_scope( ).
+    DATA(ls_res) = create_doc( ).
+    run_action( iv_doc_id = ls_res-doc_id iv_action = 'TRASH' ).
+    lt_share = VALUE #( ( share_id = '00000000000000000000000000000AA1' target_kind = 'D' target_id = ls_res-doc_id ) ).
+    lt_rel = VALUE #( ( doc_id = ls_res-doc_id rel_doc_id = '00000000000000000000000000000BB1' )
+                      ( doc_id = '00000000000000000000000000000BB2' rel_doc_id = ls_res-doc_id ) ).
+    lt_mark = VALUE #( ( mark_id = '00000000000000000000000000000CC1' doc_id = ls_res-doc_id ) ).
+    lt_follow = VALUE #( ( uname = 'ALICE' obj_kind = 'D' obj_id = ls_res-doc_id ) ).
+    lt_final = VALUE #( ( inst_id = '00000000000000000000000000000DD1' doc_id = ls_res-doc_id ) ).
+    lt_sess = VALUE #( ( sess_id = '00000000000000000000000000000EE1' doc_id = ls_res-doc_id ) ).
+    go_env->insert_test_data( lt_share ).
+    go_env->insert_test_data( lt_rel ).
+    go_env->insert_test_data( lt_mark ).
+    go_env->insert_test_data( lt_follow ).
+    go_env->insert_test_data( lt_final ).
+    go_env->insert_test_data( lt_sess ).
+    zcl_dh_auth=>set_admin_double( abap_true ).
+    DATA(ls_act) = run_action( iv_doc_id = ls_res-doc_id iv_action = 'PURGE' ).
+    zcl_dh_auth=>clear_admin_double( ).
+    cl_abap_unit_assert=>assert_true( act = ls_act-ok msg = concat_lines_of( table = ls_act-msgnos sep = `,` ) ).
+    SELECT COUNT(*) FROM zdh_share WHERE target_kind = 'D' AND target_id = @ls_res-doc_id INTO @DATA(lv_share).
+    SELECT COUNT(*) FROM zdh_doc_rel WHERE doc_id = @ls_res-doc_id OR rel_doc_id = @ls_res-doc_id INTO @DATA(lv_rel).
+    SELECT COUNT(*) FROM zdh_markup WHERE doc_id = @ls_res-doc_id INTO @DATA(lv_mark).
+    SELECT COUNT(*) FROM zdh_follow WHERE obj_kind = 'D' AND obj_id = @ls_res-doc_id INTO @DATA(lv_follow).
+    SELECT COUNT(*) FROM zdh_final_req WHERE doc_id = @ls_res-doc_id INTO @DATA(lv_final).
+    SELECT COUNT(*) FROM zdh_oo_sess WHERE doc_id = @ls_res-doc_id INTO @DATA(lv_sess).
+    cl_abap_unit_assert=>assert_equals( act = lv_share + lv_rel + lv_mark + lv_follow + lv_final + lv_sess exp = 0 ).
+  ENDMETHOD.
+
+  METHOD purge_linked_registry_158.
+    " Evraka ya da kalite dokümanına bağlı belge kalıcı silinemez (158); belge çöpte kalır.
+    DATA lt_reg TYPE STANDARD TABLE OF zdh_reg_doc WITH EMPTY KEY.
+    given_scope( ).
+    DATA(ls_res) = create_doc( ).
+    run_action( iv_doc_id = ls_res-doc_id iv_action = 'TRASH' ).
+    lt_reg = VALUE #( ( reg_id = '00000000000000000000000000000FF1' doc_id = ls_res-doc_id ) ).
+    go_env->insert_test_data( lt_reg ).
+    zcl_dh_auth=>set_admin_double( abap_true ).
+    DATA(ls_act) = run_action( iv_doc_id = ls_res-doc_id iv_action = 'PURGE' ).
+    zcl_dh_auth=>clear_admin_double( ).
+    cl_abap_unit_assert=>assert_false( ls_act-ok ).
+    cl_abap_unit_assert=>assert_table_contains( line = `158` table = ls_act-msgnos ).
+    SELECT SINGLE status FROM zdh_doc WHERE doc_id = @ls_res-doc_id INTO @DATA(lv_status).
+    cl_abap_unit_assert=>assert_equals( act = lv_status exp = 'T' ).
+  ENDMETHOD.
+
+  METHOD purge_running_flow_158.
+    DATA lt_inst TYPE STANDARD TABLE OF zdh_wf_inst WITH EMPTY KEY.
+    given_scope( ).
+    DATA(ls_res) = create_doc( ).
+    run_action( iv_doc_id = ls_res-doc_id iv_action = 'TRASH' ).
+    lt_inst = VALUE #( ( inst_id = '00000000000000000000000000000AB1' doc_id = ls_res-doc_id status = 'R' ) ).
+    go_env->insert_test_data( lt_inst ).
+    zcl_dh_auth=>set_admin_double( abap_true ).
+    DATA(ls_act) = run_action( iv_doc_id = ls_res-doc_id iv_action = 'PURGE' ).
+    zcl_dh_auth=>clear_admin_double( ).
+    cl_abap_unit_assert=>assert_table_contains( line = `158` table = ls_act-msgnos ).
   ENDMETHOD.
 
   METHOD checked_out_by_other.
