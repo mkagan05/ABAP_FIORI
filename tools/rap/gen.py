@@ -64,6 +64,7 @@ class Bo:
     child_dcl: bool = False         # aynı koşul alt varlıklara da (yalnız alan içermeyen koşul)
     draft: bool = False             # RAP draft (FE V4 Düzenle düğmesi için gerekli)
     audit: bool = True              # yönetim değişikliklerini ZDH_AUDIT'e (CFG) yaz
+    audit_type: str = "CFG"         # denetim satırının nesne türü (M7b: USERROLE rol atamasını ayırır)
     instance_auth: bool = False     # authorization master ( global, instance ); yöntem handler_defs/impls'te
     saver: str = ""                 # ek kaydetme (with additional save): save_modified gövdesi (audit=False ile)
 
@@ -319,7 +320,7 @@ ENDCLASS.
 """
 
 
-def _audit_call(e: Ent, root: Ent, var: str, action: str, fields: bool = False) -> str:
+def _audit_call(e: Ent, root: Ent, var: str, action: str, fields: bool = False, otype: str = "CFG") -> str:
     """ZDH_AUDIT satırı: CFG, kökün UUID anahtarı (varsa), ayrıntıda varlık + anahtar (+ değişen alanlar)."""
     obj = f"{var}-{e.cds(root.uuid_key)}" if root.uuid_key and root.uuid_key in e.keys else "VALUE #( )"
     key = "/".join(f"{{ {var}-{e.cds(k)} }}" for k in e.keys)
@@ -330,7 +331,7 @@ def _audit_call(e: Ent, root: Ent, var: str, action: str, fields: bool = False) 
                       for c, n in e.fields if c not in e.keys and (c, n) not in ETAG_FIELDS)
         pre = "      CLEAR lv_fields.\n" + pre
         detail = f"|{e.alias} {key}:{{ lv_fields }}|"
-    return (f"{pre}      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = {obj}\n"
+    return (f"{pre}      zcl_dh_audit=>log( iv_obj_type = '{otype}' iv_obj_id = {obj}\n"
             f"                         iv_action   = '{action}' iv_detail = {detail} ).\n")
 
 
@@ -346,9 +347,9 @@ def _audit_saver(bo: Bo) -> str:
     for e in ents:
         a = e.alias.lower()
         impls += (f"  METHOD audit_{a}.\n    DATA lv_fields TYPE string.\n"
-                  f"    LOOP AT create-{a} INTO DATA(ls_new).\n{_audit_call(e, bo.root, 'ls_new', 'CREATE')}    ENDLOOP.\n"
-                  f"    LOOP AT update-{a} INTO DATA(ls_upd).\n{_audit_call(e, bo.root, 'ls_upd', 'UPDATE', True)}    ENDLOOP.\n"
-                  f"    LOOP AT delete-{a} INTO DATA(ls_del).\n{_audit_call(e, bo.root, 'ls_del', 'DELETE')}    ENDLOOP.\n"
+                  f"    LOOP AT create-{a} INTO DATA(ls_new).\n{_audit_call(e, bo.root, 'ls_new', 'CREATE', otype=bo.audit_type)}    ENDLOOP.\n"
+                  f"    LOOP AT update-{a} INTO DATA(ls_upd).\n{_audit_call(e, bo.root, 'ls_upd', 'UPDATE', True, otype=bo.audit_type)}    ENDLOOP.\n"
+                  f"    LOOP AT delete-{a} INTO DATA(ls_del).\n{_audit_call(e, bo.root, 'ls_del', 'DELETE', otype=bo.audit_type)}    ENDLOOP.\n"
                   f"  ENDMETHOD.\n\n")
     return f"""CLASS lsc_{bo.root.alias.lower()} DEFINITION INHERITING FROM cl_abap_behavior_saver.
   PROTECTED SECTION.

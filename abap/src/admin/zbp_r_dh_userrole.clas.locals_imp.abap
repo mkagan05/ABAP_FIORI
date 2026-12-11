@@ -64,7 +64,7 @@ CLASS lsc_userrole IMPLEMENTATION.
   METHOD audit_userrole.
     DATA lv_fields TYPE string.
     LOOP AT create-userrole INTO DATA(ls_new).
-      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
+      zcl_dh_audit=>log( iv_obj_type = 'USERROLE' iv_obj_id = VALUE #( )
                          iv_action   = 'CREATE' iv_detail = |UserRole { ls_new-Uname }/{ ls_new-RoleId }/{ ls_new-OrgId }| ).
     ENDLOOP.
     LOOP AT update-userrole INTO DATA(ls_upd).
@@ -84,11 +84,11 @@ CLASS lsc_userrole IMPLEMENTATION.
       IF ls_upd-%control-ValidTo = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` ValidTo`.
       ENDIF.
-      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
+      zcl_dh_audit=>log( iv_obj_type = 'USERROLE' iv_obj_id = VALUE #( )
                          iv_action   = 'UPDATE' iv_detail = |UserRole { ls_upd-Uname }/{ ls_upd-RoleId }/{ ls_upd-OrgId }:{ lv_fields }| ).
     ENDLOOP.
     LOOP AT delete-userrole INTO DATA(ls_del).
-      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
+      zcl_dh_audit=>log( iv_obj_type = 'USERROLE' iv_obj_id = VALUE #( )
                          iv_action   = 'DELETE' iv_detail = |UserRole { ls_del-Uname }/{ ls_del-RoleId }/{ ls_del-OrgId }| ).
     ENDLOOP.
   ENDMETHOD.

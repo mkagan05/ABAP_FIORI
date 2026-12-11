@@ -24,4 +24,6 @@ OBJECTS = [
     (C, clas_xml("ZCL_DH_HTTP_PROBE", "DocHub HTTP probe (ICM)")),
     (C, clas_xml("ZCL_DH_SERVER", "DocHub content server test", tests=True)),
     (C, clas_xml("ZCL_DH_INT_TEST", "DocHub integration connection test", tests=True)),
+    (C, clas_xml("ZCL_DH_SYS_STAT", "DocHub system statistics", tests=True)),
+    (C, clas_xml("ZCL_DH_Q_SYS", "DocHub system statistics query")),
 ]

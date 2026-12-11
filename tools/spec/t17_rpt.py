@@ -235,6 +235,22 @@ REPORTSUB = Bo(
 
 OBJECTS += build(DASH) + build(REPORTSUB, tests=True)
 
+# M7b: gösterge panelinin "Sunucu yanıt süresi" kartı (son 30 gün, CS çağrıları; yalnız yönetici).
+OBJECTS += [
+    (R, ddls_xml("ZC_DH_RptServerMs", "DocHub report: server response time", "Q")),
+    (R, raw("zc_dh_rptserverms.ddls.asddls", """@EndUserText.label: 'DocHub report: server response time'
+@ObjectModel.query.implementedBy: 'ABAP:ZCL_DH_Q_SYS'
+// Gün × içerik sunucusu: ortalama yanıt süresi (ms) ve çağrı sayısı. Yönetici olmayana boş.
+define custom entity ZC_DH_RptServerMs
+{
+  key Day      : abap.dats;
+  key ServerId : abap.char(20);
+      AvgMs    : abap.int4;
+      Calls    : abap.int4;
+}
+""")),
+]
+
 # ---------------------------------------------------------------- Servis
 EXPOSE = [
     ("ZC_DH_KpiSnap", "KpiSnap"), ("ZC_DH_RecentActivity", "RecentActivity"),
@@ -242,6 +258,7 @@ EXPOSE = [
     ("ZC_DH_RptUnit", "RptUnit"), ("ZC_DH_RptActivity", "RptActivity"),
     ("ZC_DH_RptActivityUser", "RptActivityUser"), ("ZC_DH_RptQuality", "RptQuality"),
     ("ZC_DH_RptRetention", "RptRetention"), ("ZC_DH_RptSecurity", "RptSecurity"), ("ZC_DH_RptSla", "RptSla"),
+    ("ZC_DH_RptServerMs", "RptServerMs"),
     ("ZC_DH_Dash", "Dash"), ("ZC_DH_ReportSub", "ReportSub"),
     ("ZI_DH_OrgText", "OrgName"), ("ZI_DH_DocTypeText", "DocTypeName"), ("ZC_DH_Repo", "Repo"),
 ]

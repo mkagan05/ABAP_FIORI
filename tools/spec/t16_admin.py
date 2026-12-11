@@ -328,7 +328,7 @@ ROLE = Bo(
 # ---------------------------------------------------------------- User role assignment
 USERROLE = Bo(
     # Kişi kendi atamalarını okur (menüdeki uygulama izinleri, M7a); yazma BO yetkisinde yalnız yöneticiye.
-    folder=A, draft=True, pool="ZBP_R_DH_USERROLE", dcl="Uname = aspect user or ( ) = aspect pfcg_auth( ZDH_APP, ACTVT = '02' )",
+    folder=A, draft=True, pool="ZBP_R_DH_USERROLE", audit_type="USERROLE", dcl="Uname = aspect user or ( ) = aspect pfcg_auth( ZDH_APP, ACTVT = '02' )",
     root=Ent("UserRole", "UserRole", "zdh_user_role",
              [("uname", "Uname"), ("role_id", "RoleId"), ("org_id", "OrgId"), ("incl_sub", "InclSub"),
               ("conf_level", "ConfLevel"), ("scope", "Scope"), ("valid_from", "ValidFrom"), ("valid_to", "ValidTo")],
@@ -455,8 +455,10 @@ VLIST = Bo(
 REPO = Bo(
     folder=A, draft=True, pool="ZBP_R_DH_REPO",
     root=Ent("Repo", "Repo", "zdh_repo",
-             [("repo_id", "RepoId"), ("descr", "Descr"), ("storage_kind", "StorageKind"), ("active", "Active")],
+             [("repo_id", "RepoId"), ("descr", "Descr"), ("storage_kind", "StorageKind"), ("active", "Active"),
+              ("server_id", "ServerId"), ("sec_mode", "SecMode")],
              ["repo_id"], "Repository", title="RepoId",
+             value_helps={"ServerId": ("ZC_DH_Server", "ServerId")},
              extra_bdef="  validation validateStorage on save { create; update; field StorageKind; }"),
     children=[],
     handler_defs="""    METHODS validate_storage FOR VALIDATE ON SAVE
@@ -507,7 +509,95 @@ USERPREF = Bo(
   ENDMETHOD.
 """)
 
-BOS = [FOLDER, DOCTYPE, CABINET, ORG, ROLE, USERROLE, USER, VLIST, REPO, CONFIG, USERPREF]
+
+# ---------------------------------------------------------------- Content server (plan M7b Ruling 4, 5)
+SERVER = Bo(
+    folder=A, pool="ZBP_R_DH_SERVER", dcl="( ) = aspect pfcg_auth( ZDH_APP, ACTVT = '02' )",
+    root=Ent("Server", "Server", "zdh_server",
+             [("server_id", "ServerId"), ("host", "Host"), ("dest", "Dest"), ("descr", "Descr"),
+              ("version", "Version"), ("cert_to", "CertTo"), ("disk_pct", "DiskPct"), ("status", "Status"),
+              ("last_test_at", "LastTestAt"), ("last_ms", "LastMs")],
+             ["server_id"], "Content server", title="ServerId",
+             readonly=["DiskPct", "Status", "LastTestAt", "LastMs"],
+             extra_bdef="  action test result [1] $self;\n"
+                        "  static action testAll result [1] ZA_DH_TestSum;"),
+    children=[],
+    auth_actions=["test", "testAll"],
+    proj_extra="  use action test;\n  use action testAll;",
+    handler_defs="""    METHODS test FOR MODIFY
+      IMPORTING keys FOR ACTION Server~test RESULT result.
+    METHODS test_all FOR MODIFY
+      IMPORTING keys FOR ACTION Server~testAll RESULT result.""",
+    handler_impls="""
+  METHOD test.
+    " serverInfo yoklaması; durum, süre, sürüm ve disk satıra yazılır (ZCL_DH_SERVER=>check günlüğe de yazar).
+    DATA lt_update TYPE TABLE FOR UPDATE zr_dh_server\\\\Server.
+    DATA lv_now TYPE timestampl.
+    GET TIME STAMP FIELD lv_now.
+    READ ENTITIES OF zr_dh_server IN LOCAL MODE
+      ENTITY Server FIELDS ( Version ) WITH CORRESPONDING #( keys ) RESULT DATA(lt_old).
+    LOOP AT lt_old INTO DATA(ls_old).
+      DATA(ls_res) = zcl_dh_server=>check( ls_old-ServerId ).
+      APPEND VALUE #( %tky = ls_old-%tky Status = ls_res-status LastMs = ls_res-ms LastTestAt = lv_now
+                      DiskPct = ls_res-disk
+                      Version = COND #( WHEN ls_res-version IS NOT INITIAL THEN ls_res-version ELSE ls_old-Version ) )
+        TO lt_update.
+    ENDLOOP.
+    MODIFY ENTITIES OF zr_dh_server IN LOCAL MODE
+      ENTITY Server UPDATE FIELDS ( Status LastMs LastTestAt DiskPct Version ) WITH lt_update.
+    READ ENTITIES OF zr_dh_server IN LOCAL MODE
+      ENTITY Server ALL FIELDS WITH CORRESPONDING #( keys ) RESULT DATA(lt_res).
+    result = VALUE #( FOR r IN lt_res ( %tky = r-%tky %param = r ) ).
+  ENDMETHOD.
+
+  METHOD test_all.
+    " Depolar ekranındaki "Tümünü test et": tüm sunucular; sonuç başarılı / uyarı / hata sayıları.
+    DATA lt_update TYPE TABLE FOR UPDATE zr_dh_server\\\\Server.
+    DATA ls_sum TYPE zcl_dh_server=>ty_sum.
+    DATA lv_now TYPE timestampl.
+    GET TIME STAMP FIELD lv_now.
+    SELECT server_id, version FROM zdh_server ORDER BY server_id INTO TABLE @DATA(lt_srv).
+    LOOP AT lt_srv INTO DATA(ls_srv).
+      DATA(ls_res) = zcl_dh_server=>check( ls_srv-server_id ).
+      zcl_dh_server=>count( EXPORTING iv_status = ls_res-status CHANGING cs_sum = ls_sum ).
+      APPEND VALUE #( %key-ServerId = ls_srv-server_id Status = ls_res-status LastMs = ls_res-ms
+                      LastTestAt = lv_now DiskPct = ls_res-disk
+                      Version = COND #( WHEN ls_res-version IS NOT INITIAL THEN ls_res-version ELSE ls_srv-version ) )
+        TO lt_update.
+    ENDLOOP.
+    MODIFY ENTITIES OF zr_dh_server IN LOCAL MODE
+      ENTITY Server UPDATE FIELDS ( Status LastMs LastTestAt DiskPct Version ) WITH lt_update.
+    LOOP AT keys INTO DATA(ls_key).
+      APPEND VALUE #( %cid = ls_key-%cid %param = VALUE #( Ok = ls_sum-ok Warn = ls_sum-warn Fail = ls_sum-fail ) )
+        TO result.
+    ENDLOOP.
+  ENDMETHOD.
+""")
+
+# ---------------------------------------------------------------- Integration configuration (Ruling 1, 6)
+INTCFG = Bo(
+    folder=A, pool="ZBP_R_DH_INTCFG", root_ops="update;", dcl="( ) = aspect pfcg_auth( ZDH_APP, ACTVT = '02' )",
+    root=Ent("IntCfg", "IntCfg", "zdh_int_cfg",
+             [("code", "Code"), ("status", "Status"), ("dest", "Dest"), ("settings", "Settings"), ("sort", "Sort")],
+             ["code"], "Integration", title="Code",
+             extra_bdef="  action test result [1] ZA_DH_TestResult;"),
+    children=[],
+    auth_actions=["test"],
+    proj_extra="  use action test;",
+    handler_defs="""    METHODS test FOR MODIFY
+      IMPORTING keys FOR ACTION IntCfg~test RESULT result.""",
+    handler_impls="""
+  METHOD test.
+    " Bağlantı testi (ZCL_DH_INT_TEST); sonuç ve süre çağrı günlüğüne de yazılır.
+    LOOP AT keys INTO DATA(ls_key).
+      DATA(ls_res) = zcl_dh_int_test=>run( ls_key-Code ).
+      APPEND VALUE #( %tky   = ls_key-%tky
+                      %param = VALUE #( Result = ls_res-result Ms = ls_res-ms Message = ls_res-message ) ) TO result.
+    ENDLOOP.
+  ENDMETHOD.
+""")
+
+BOS = [FOLDER, DOCTYPE, CABINET, ORG, ROLE, USERROLE, USER, VLIST, REPO, CONFIG, USERPREF, SERVER, INTCFG]
 TESTED = {"ZBP_R_DH_FOLDER", "ZBP_R_DH_DOCTYPE", "ZBP_R_DH_ORG", "ZBP_R_DH_REPO", "ZBP_R_DH_USERPREF"}
 
 OBJECTS = []
@@ -520,6 +610,17 @@ OBJECTS += [
     (A, raw("za_dh_count.ddls.asddls",
             "@EndUserText.label: 'DocHub action count'\n// Eşitleme eylemlerinin sonucu: eklenen kayıt sayısı.\n"
             "define abstract entity ZA_DH_Count\n{\n  Count : abap.int4;\n}\n")),
+    (A, ddls_xml("ZA_DH_TestSum", "DocHub connection test summary", "A")),
+    (A, raw("za_dh_testsum.ddls.asddls",
+            "@EndUserText.label: 'DocHub connection test summary'\n"
+            "// Tüm sunucuların testi: çevrimiçi, uyarı ve çevrimdışı sayıları (M7b).\n"
+            "define abstract entity ZA_DH_TestSum\n{\n  Ok   : abap.int4;\n  Warn : abap.int4;\n  Fail : abap.int4;\n}\n")),
+    (A, ddls_xml("ZA_DH_TestResult", "DocHub integration test result", "A")),
+    (A, raw("za_dh_testresult.ddls.asddls",
+            "@EndUserText.label: 'DocHub integration test result'\n"
+            "// Sonuç S başarılı, E hata, P planlı; ileti kodu istemcide çevrilir (M7b Ruling 6).\n"
+            "define abstract entity ZA_DH_TestResult\n{\n  Result  : abap.char(1);\n  Ms      : abap.int4;\n"
+            "  Message : abap.char(255);\n}\n")),
     (A, ddls_xml("ZA_DH_LockReason", "DocHub lock reason", "A")),
     (A, raw("za_dh_lockreason.ddls.asddls",
             "@EndUserText.label: 'DocHub lock reason'\ndefine abstract entity ZA_DH_LockReason\n{\n"
@@ -545,6 +646,106 @@ define view entity ZI_DH_UserInfo
 """)),
 ]
 
+# M7b Ruling 5: denetim olayları (denetim günlüğü ∪ erişim günlüğü ∪ akış kararları), tek kodla.
+OBJECTS += [
+    (A, ddls_xml("ZC_DH_AuditEvent", "DocHub audit event")),
+    (A, raw("zc_dh_auditevent.ddls.asddls", """@AccessControl.authorizationCheck: #MANDATORY
+@EndUserText.label: 'DocHub audit event'
+@UI.presentationVariant: [{ sortOrder: [{ by: 'Ts', direction: #DESC }] }]
+// Kod: V görüntüledi, D indirdi, U yükledi, E indeks değiştirdi, F onayladı/karar verdi, P yazdırdı,
+// ! erişim reddedildi, R rol atadı, O diğer. Target: belge başlığı (belge olaylarında).
+define view entity ZC_DH_AuditEvent
+  as select from    zdh_audit as Aud
+    left outer join zdh_doc   as Doc on Doc.doc_id = Aud.obj_id
+{
+  key Aud.log_id   as LogId,
+      Aud.ts       as Ts,
+      Aud.uname    as Uname,
+      cast( case
+        when Aud.action = 'DENY' then '!'
+        when Aud.action = 'NEWVER' or Aud.action = 'UP' then 'U'
+        when Aud.obj_type = 'DOC' and Aud.action = 'CREATE' then 'U'
+        when Aud.action = 'INDEX_ADD' or Aud.action = 'INDEX_CHG' or Aud.action = 'INDEX_DEL' then 'E'
+        when Aud.obj_type = 'USERROLE' and Aud.action = 'CREATE' then 'R'
+        when Aud.action = 'DECIDE' or Aud.action = 'APPROVE' then 'F'
+        when Aud.action = 'PRINT' then 'P'
+        else 'O'
+      end as abap.char(1) ) as Code,
+      Aud.action   as Action,
+      Aud.obj_type as ObjType,
+      Aud.obj_id   as ObjId,
+      Doc.title    as Target,
+      Aud.channel  as Channel,
+      Aud.ip       as Ip
+}
+union all
+  select from       zdh_access_log as Acc
+    left outer join zdh_doc        as Doc on Doc.doc_id = Acc.doc_id
+{
+  key Acc.log_id                              as LogId,
+      Acc.ts                                  as Ts,
+      Acc.uname                               as Uname,
+      cast( case when Acc.action = 'DOWN' or Acc.action = 'MPDF' then 'D' else 'V' end as abap.char(1) ) as Code,
+      cast( Acc.action as abap.char(10) )     as Action,
+      cast( 'DOC' as abap.char(10) )          as ObjType,
+      Acc.doc_id                              as ObjId,
+      Doc.title                               as Target,
+      Acc.channel                             as Channel,
+      Acc.ip                                  as Ip
+}
+union all
+  select from       zdh_wf_task as Task
+    inner join      zdh_wf_inst as Inst on Inst.inst_id = Task.inst_id
+    left outer join zdh_doc     as Doc  on Doc.doc_id = Inst.doc_id
+{
+  key Task.task_id                            as LogId,
+      Task.decided_at                         as Ts,
+      Task.decided_by                         as Uname,
+      cast( 'F' as abap.char(1) )             as Code,
+      cast( Task.decision as abap.char(10) )  as Action,
+      cast( 'WF' as abap.char(10) )           as ObjType,
+      Inst.doc_id                             as ObjId,
+      Doc.title                               as Target,
+      cast( 'F' as abap.char(1) )             as Channel,
+      cast( ' ' as abap.char(45) )            as Ip
+}
+where Task.decided_at > 0
+""")),
+    (A, dcls_xml("ZC_DH_AuditEvent", "DocHub audit event access")),
+    (A, raw("zc_dh_auditevent.dcls.asdcls",
+            "@EndUserText.label: 'DocHub audit event access'\n@MappingRole: true\ndefine role ZC_DH_AUDITEVENT {\n"
+            "  grant select on ZC_DH_AuditEvent\n    where ( ) = aspect pfcg_auth( ZDH_APP, ACTVT = '02' );\n}\n")),
+    # Depo istatistiği ve aylık büyüme: sorgu sınıfı ZCL_DH_Q_SYS (yalnız yönetici).
+    (A, ddls_xml("ZC_DH_RepoStat", "DocHub repository statistics", "Q")),
+    (A, raw("zc_dh_repostat.ddls.asddls", """@EndUserText.label: 'DocHub repository statistics'
+@ObjectModel.query.implementedBy: 'ABAP:ZCL_DH_Q_SYS'
+// Depo başına belge, bayt, son 30 günün büyümesi (%), belge türü sayısı ve sunucu durumu.
+define custom entity ZC_DH_RepoStat
+{
+  key RepoId       : zdh_repo_id;
+      Descr        : zdh_text;
+      ServerId     : abap.char(20);
+      SecMode      : abap.char(1);
+      ServerStatus : abap.char(1);
+      Docs         : abap.int4;
+      Bytes        : abap.int8;
+      Growth       : abap.dec(10,2);
+      Doctypes     : abap.int4;
+}
+""")),
+    (A, ddls_xml("ZC_DH_RepoMonth", "DocHub repository monthly growth", "Q")),
+    (A, raw("zc_dh_repomonth.ddls.asddls", """@EndUserText.label: 'DocHub repository monthly growth'
+@ObjectModel.query.implementedBy: 'ABAP:ZCL_DH_Q_SYS'
+// Son 12 ay, sunucu başına o ay yüklenen bayt (büyüme grafiği; tahmin istemcide).
+define custom entity ZC_DH_RepoMonth
+{
+  key ServerId : abap.char(20);
+  key Month    : abap.char(6);
+      Bytes    : abap.int8;
+}
+""")),
+]
+
 # Klasör taşıma parametresi
 OBJECTS += [
     (D, ddls_xml("ZA_DH_MoveFolder", "DocHub folder move parameter", "A")),
@@ -560,7 +761,11 @@ for name, table, label, fields in [
       ("action", "Action"), ("detail", "Detail")]),
     ("AccessLog", "zdh_access_log", "DocHub personal data access log",
      [("log_id", "LogId"), ("ts", "Ts"), ("uname", "Uname"), ("doc_id", "DocId"), ("ver_no", "VerNo"),
-      ("action", "Action")]),
+      ("action", "Action"), ("channel", "Channel"), ("ip", "Ip")]),
+    # M7b: entegrasyon çağrı günlüğü (Entegrasyonlar ekranı "Son çağrılar", Depolar hata grafiği).
+    ("IntLog", "zdh_int_log", "DocHub integration call log",
+     [("log_id", "LogId"), ("ts", "Ts"), ("code", "Code"), ("op", "Op"), ("ms", "Ms"), ("result", "Result"),
+      ("msg", "Msg"), ("server_id", "ServerId")]),
 ]:
     cname = f"ZC_DH_{name}"
     body = ",\n".join(
@@ -645,6 +850,8 @@ EXPOSE = [
     ("ZC_DH_ValueList", "ValueList"), ("ZC_DH_ValueListValue", "ValueListValue"), ("ZC_DH_ValueListTx", "ValueListText"),
     ("ZC_DH_Repo", "Repo"), ("ZC_DH_Config", "Config"), ("ZC_DH_UserPref", "UserPref"),
     ("ZC_DH_Audit", "Audit"), ("ZC_DH_AccessLog", "AccessLog"),
+    ("ZC_DH_Server", "Server"), ("ZC_DH_IntCfg", "IntCfg"), ("ZC_DH_IntLog", "IntLog"),
+    ("ZC_DH_AuditEvent", "AuditEvent"), ("ZC_DH_RepoStat", "RepoStat"), ("ZC_DH_RepoMonth", "RepoMonth"),
     ("ZI_DH_DocTypeText", "DocTypeName"), ("ZI_DH_FieldText", "FieldName"), ("ZI_DH_FolderText", "FolderName"),
     ("ZI_DH_OrgText", "OrgName"), ("ZI_DH_RoleText", "RoleName"), ("ZI_DH_VListText", "ValueName"),
     ("ZI_DH_UserLang", "UserLang"), ("ZC_DH_AdminCheck", "AdminCheck"),

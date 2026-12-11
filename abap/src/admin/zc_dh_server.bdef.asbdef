@@ -1,0 +1,11 @@
+projection;
+strict ( 2 );
+
+define behavior for ZC_DH_Server alias Server
+{
+  use create;
+  use update;
+  use delete;
+  use action test;
+  use action testAll;
+}

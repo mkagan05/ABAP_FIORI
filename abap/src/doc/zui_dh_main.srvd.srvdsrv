@@ -40,6 +40,12 @@ define service ZUI_DH_MAIN {
   expose ZC_DH_UserPref         as UserPref;
   expose ZC_DH_Audit            as Audit;
   expose ZC_DH_AccessLog        as AccessLog;
+  expose ZC_DH_Server           as Server;
+  expose ZC_DH_IntCfg           as IntCfg;
+  expose ZC_DH_IntLog           as IntLog;
+  expose ZC_DH_AuditEvent       as AuditEvent;
+  expose ZC_DH_RepoStat         as RepoStat;
+  expose ZC_DH_RepoMonth        as RepoMonth;
   expose ZI_DH_DocTypeText      as DocTypeName;
   expose ZI_DH_FieldText        as FieldName;
   expose ZI_DH_FolderText       as FolderName;

@@ -1,0 +1,6 @@
+@EndUserText.label: 'Integration access'
+@MappingRole: true
+define role ZC_DH_INTCFG {
+  grant select on ZC_DH_IntCfg
+    where ( ) = aspect pfcg_auth( ZDH_APP, ACTVT = '02' );
+}

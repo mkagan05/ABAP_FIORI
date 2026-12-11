@@ -12,6 +12,7 @@ define service ZUI_DH_RPT {
   expose ZC_DH_RptRetention     as RptRetention;
   expose ZC_DH_RptSecurity      as RptSecurity;
   expose ZC_DH_RptSla           as RptSla;
+  expose ZC_DH_RptServerMs      as RptServerMs;
   expose ZC_DH_Dash             as Dash;
   expose ZC_DH_ReportSub        as ReportSub;
   expose ZI_DH_OrgText          as OrgName;

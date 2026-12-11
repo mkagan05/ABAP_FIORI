@@ -81,6 +81,12 @@ CLASS lsc_repo IMPLEMENTATION.
       IF ls_upd-%control-Active = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` Active`.
       ENDIF.
+      IF ls_upd-%control-ServerId = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` ServerId`.
+      ENDIF.
+      IF ls_upd-%control-SecMode = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` SecMode`.
+      ENDIF.
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
                          iv_action   = 'UPDATE' iv_detail = |Repo { ls_upd-RepoId }:{ lv_fields }| ).
     ENDLOOP.

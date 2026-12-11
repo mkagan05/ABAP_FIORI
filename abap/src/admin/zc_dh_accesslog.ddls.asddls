@@ -19,5 +19,11 @@ define view entity ZC_DH_AccessLog
       ver_no     as VerNo,
       @UI.lineItem: [{ position: 50 }]
       @UI.selectionField: [{ position: 50 }]
-      action     as Action
+      action     as Action,
+      @UI.lineItem: [{ position: 60 }]
+      @UI.selectionField: [{ position: 60 }]
+      channel    as Channel,
+      @UI.lineItem: [{ position: 70 }]
+      @UI.selectionField: [{ position: 70 }]
+      ip         as Ip
 }

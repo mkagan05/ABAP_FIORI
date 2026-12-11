@@ -1,0 +1,38 @@
+@Metadata.layer: #CORE
+@UI.headerInfo: { typeName: 'Content server', typeNamePlural: 'Content server', title: { value: 'ServerId' } }
+annotate entity ZC_DH_Server with
+{
+  @UI.facet: [
+    { id: 'General', purpose: #STANDARD, type: #IDENTIFICATION_REFERENCE, label: 'General', position: 10 }
+  ]
+  @UI: { lineItem: [{ position: 10 }], identification: [{ position: 10 }], selectionField: [{ position: 10 }] }
+  ServerId;
+
+  @UI: { lineItem: [{ position: 20 }], identification: [{ position: 20 }] }
+  Host;
+
+  @UI: { lineItem: [{ position: 30 }], identification: [{ position: 30 }] }
+  Dest;
+
+  @UI: { lineItem: [{ position: 40 }], identification: [{ position: 40 }] }
+  Descr;
+
+  @UI: { lineItem: [{ position: 50 }], identification: [{ position: 50 }] }
+  Version;
+
+  @UI: { lineItem: [{ position: 60 }], identification: [{ position: 60 }] }
+  CertTo;
+
+  @UI: { lineItem: [{ position: 70 }], identification: [{ position: 70 }] }
+  DiskPct;
+
+  @UI: { lineItem: [{ position: 80 }], identification: [{ position: 80 }] }
+  Status;
+
+  @UI: { lineItem: [{ position: 90 }], identification: [{ position: 90 }] }
+  LastTestAt;
+
+  @UI: { lineItem: [{ position: 100 }], identification: [{ position: 100 }] }
+  LastMs;
+
+}

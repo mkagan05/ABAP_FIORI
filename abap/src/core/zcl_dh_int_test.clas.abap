@@ -1,6 +1,6 @@
 "! <p class="shorttext synchronized">DocHub integration connection test</p>
 "! Plan M7b Ruling 6: Entegrasyonlar ekranındaki "Test et". Sonuç S (başarılı), E (hata), P (planlı);
-"! ileti kodu istemcide çevrilir (PROVIDER, NOSERVER, MAIL_SENDER, NOCLASS, RFC, HTTP, CONFIG, CS:<ok>/<uyarı>/<hata>).
+"! ileti kodu istemcide çevrilir (PROVIDER, NOSERVER, MAIL_SENDER, NOCLASS, NODEST, RFC_DEST, HTTP, CONFIG, CS:<ok>/<uyarı>/<hata>).
 CLASS zcl_dh_int_test DEFINITION PUBLIC FINAL CREATE PUBLIC.
   PUBLIC SECTION.
     TYPES: BEGIN OF ty_test,
@@ -41,7 +41,8 @@ CLASS zcl_dh_int_test IMPLEMENTATION.
           rs = VALUE #( result = 'E' message = `NOSERVER` ).
           RETURN.
         ENDIF.
-        DATA(ls_sum) = zcl_dh_server=>test_all( ).
+        " RAP eylemi içinden: sunucu satırları yazılmaz (Depolar ekranının testAll'u yazar).
+        DATA(ls_sum) = zcl_dh_server=>test_all( iv_store = abap_false ).
         rs = VALUE #( result  = COND #( WHEN ls_sum-fail > 0 THEN 'E' ELSE 'S' )
                       message = |CS:{ ls_sum-ok }/{ ls_sum-warn }/{ ls_sum-fail }| ).
       WHEN 'MAIL'.
@@ -59,15 +60,14 @@ CLASS zcl_dh_int_test IMPLEMENTATION.
           rs = VALUE #( result = 'S' message = `CONFIG` ).
           RETURN.
         ENDIF.
-        " SM59 hedefi: önce RFC (ping), değilse HTTP olarak yokla.
-        DATA lv_dest TYPE rfcdest.
-        lv_dest = is_cfg-dest.
-        CALL FUNCTION 'RFC_PING' DESTINATION lv_dest
-          EXCEPTIONS system_failure        = 1
-                     communication_failure = 2
-                     OTHERS                = 3.
-        IF sy-subrc = 0.
-          rs = VALUE #( result = 'S' message = `RFC` ).
+        " SM59 hedefi. ABAP RFC (tür 3) burada yoklanmaz: eşzamanlı RFC çağıranda örtük veritabanı
+        " onayı yapar, RAP eylemi içinde yasak. Hedef tanımlıysa S/RFC_DEST; bağlantıyı SM59 sınar.
+        SELECT SINGLE rfctype FROM rfcdes WHERE rfcdest = @is_cfg-dest INTO @DATA(lv_type).
+        IF sy-subrc <> 0.
+          rs = VALUE #( result = 'E' message = `NODEST` ).
+          RETURN.
+        ELSEIF lv_type <> 'G' AND lv_type <> 'H'.
+          rs = VALUE #( result = 'S' message = `RFC_DEST` ).
           RETURN.
         ENDIF.
         DATA(ls_resp) = NEW zcl_dh_http_probe( )->zif_dh_http_probe~get( iv_dest = is_cfg-dest iv_url = `` ).

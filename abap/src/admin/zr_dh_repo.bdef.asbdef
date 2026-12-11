@@ -30,6 +30,8 @@ etag master LocalLastChanged
       Descr            = descr;
       StorageKind      = storage_kind;
       Active           = active;
+      ServerId         = server_id;
+      SecMode          = sec_mode;
       LocalLastChanged = local_last_changed;
       LastChanged      = last_changed;
     }
