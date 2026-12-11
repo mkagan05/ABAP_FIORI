@@ -397,6 +397,8 @@ CLASS zcl_dh_share_http IMPLEMENTATION.
   METHOD if_http_extension~handle_request.
     DATA lt_form TYPE tihttpnvp.
     DATA lv_now TYPE timestampl.
+    " Plan M7b Ruling 3: bu istekteki denetim satırları API kanalı ve istemci IP'siyle.
+    zcl_dh_audit=>set_channel( iv_channel = 'A' iv_ip = server->request->get_header_field( `~remote_addr` ) ).
     GET TIME STAMP FIELD lv_now.
     server->request->get_form_fields( CHANGING fields = lt_form ).
     DATA(lv_path) = server->request->get_header_field( '~path_info' ).

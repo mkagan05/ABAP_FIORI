@@ -6,6 +6,10 @@ CLASS ltcl_audit DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS
     METHODS setup.
     METHODS log_inserts_row FOR TESTING.
     METHODS access_log_inserts_row FOR TESTING.
+    METHODS teardown.
+    "! M7b: varsayılan kanal Fiori (OData); ICF işleyicisi kanalı API ve istemci IP'siyle değiştirir.
+    METHODS audit_default_channel_fiori FOR TESTING.
+    METHODS audit_set_channel_api_ip FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_audit IMPLEMENTATION.
@@ -40,5 +44,29 @@ CLASS ltcl_audit IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = lines( lt_rows ) exp = 1 ).
     cl_abap_unit_assert=>assert_equals( act = lt_rows[ 1 ]-ver_no exp = 2 ).
     cl_abap_unit_assert=>assert_equals( act = lt_rows[ 1 ]-action exp = 'PREV' ).
+  ENDMETHOD.
+
+  METHOD teardown.
+    zcl_dh_audit=>clear_channel( ).
+  ENDMETHOD.
+
+  METHOD audit_default_channel_fiori.
+    DATA lv_obj TYPE zdh_uuid VALUE '0102030405060708090A0B0C0D0E0F10'.
+    zcl_dh_audit=>log( iv_obj_type = 'DOC' iv_obj_id = lv_obj iv_action = 'CREATE' ).
+    SELECT SINGLE channel FROM zdh_audit INTO @DATA(lv_channel).
+    cl_abap_unit_assert=>assert_equals( act = lv_channel exp = 'F' ).
+  ENDMETHOD.
+
+  METHOD audit_set_channel_api_ip.
+    DATA lv_obj TYPE zdh_uuid VALUE '0102030405060708090A0B0C0D0E0F10'.
+    zcl_dh_audit=>set_channel( iv_channel = 'A' iv_ip = `10.1.2.3` ).
+    zcl_dh_audit=>log( iv_obj_type = 'DOC' iv_obj_id = lv_obj iv_action = 'VIEW' ).
+    zcl_dh_audit=>log_access( iv_doc_id = lv_obj iv_ver_no = 1 iv_action = 'PREV' ).
+    SELECT SINGLE channel, ip FROM zdh_audit INTO @DATA(ls_audit).
+    SELECT SINGLE channel, ip FROM zdh_access_log INTO @DATA(ls_access).
+    cl_abap_unit_assert=>assert_equals( act = ls_audit-channel exp = 'A' ).
+    cl_abap_unit_assert=>assert_equals( act = ls_audit-ip exp = '10.1.2.3' ).
+    cl_abap_unit_assert=>assert_equals( act = ls_access-channel exp = 'A' ).
+    cl_abap_unit_assert=>assert_equals( act = ls_access-ip exp = '10.1.2.3' ).
   ENDMETHOD.
 ENDCLASS.

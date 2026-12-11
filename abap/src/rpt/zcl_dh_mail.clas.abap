@@ -169,6 +169,8 @@ CLASS zcl_dh_mail IMPLEMENTATION.
     IF lv_email IS INITIAL.
       RAISE EXCEPTION zcx_dh=>create( iv_msgno = '069' iv_v1 = iv_to_uname ).
     ENDIF.
+    " Plan M7b Ruling 2: gönderim çağrı günlüğüne (konu, süre, sonuç).
+    DATA(lv_start) = zcl_dh_int_log=>start( ).
     TRY.
         DATA(lo_request) = cl_bcs=>create_persistent( ).
         lo_request->set_document( cl_document_bcs=>create_document(
@@ -178,12 +180,17 @@ CLASS zcl_dh_mail IMPLEMENTATION.
         lo_request->add_recipient( cl_cam_address_bcs=>create_internet_address( lv_email ) ).
         lo_request->set_send_immediately( abap_true ).
         lo_request->send( ).
+        zcl_dh_int_log=>add( iv_code = 'MAIL' iv_op = |{ is_mail-subject } · { iv_to_uname }|
+                             iv_ms = zcl_dh_int_log=>elapsed( lv_start ) iv_result = 'S' ).
       CATCH cx_bcs INTO DATA(lx_bcs).
+        zcl_dh_int_log=>add( iv_code = 'MAIL' iv_op = |{ is_mail-subject } · { iv_to_uname }|
+                             iv_ms = zcl_dh_int_log=>elapsed( lv_start ) iv_result = 'E' iv_msg = lx_bcs->get_text( ) ).
         RAISE EXCEPTION TYPE zcx_dh EXPORTING previous = lx_bcs.
     ENDTRY.
   ENDMETHOD.
 
   METHOD send_address.
+    DATA(lv_start) = zcl_dh_int_log=>start( ).
     TRY.
         DATA(lo_request) = cl_bcs=>create_persistent( ).
         lo_request->set_document( cl_document_bcs=>create_document(
@@ -193,7 +200,12 @@ CLASS zcl_dh_mail IMPLEMENTATION.
         lo_request->add_recipient( cl_cam_address_bcs=>create_internet_address( CONV ad_smtpadr( iv_email ) ) ).
         lo_request->set_send_immediately( abap_true ).
         lo_request->send( ).
+        " Dış adres günlüğe yazılmaz (kişisel veri); yalnız konu.
+        zcl_dh_int_log=>add( iv_code = 'MAIL' iv_op = |{ is_mail-subject }|
+                             iv_ms = zcl_dh_int_log=>elapsed( lv_start ) iv_result = 'S' ).
       CATCH cx_bcs INTO DATA(lx_bcs).
+        zcl_dh_int_log=>add( iv_code = 'MAIL' iv_op = |{ is_mail-subject }|
+                             iv_ms = zcl_dh_int_log=>elapsed( lv_start ) iv_result = 'E' iv_msg = lx_bcs->get_text( ) ).
         RAISE EXCEPTION TYPE zcx_dh EXPORTING previous = lx_bcs.
     ENDTRY.
   ENDMETHOD.

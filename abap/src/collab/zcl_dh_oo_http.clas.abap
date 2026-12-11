@@ -24,6 +24,8 @@ ENDCLASS.
 CLASS zcl_dh_oo_http IMPLEMENTATION.
   METHOD if_http_extension~handle_request.
     DATA lv_now TYPE timestampl.
+    " Plan M7b Ruling 3: bu istekteki denetim satırları API kanalı ve istemci IP'siyle.
+    zcl_dh_audit=>set_channel( iv_channel = 'A' iv_ip = server->request->get_header_field( `~remote_addr` ) ).
     GET TIME STAMP FIELD lv_now.
     DATA(ls) = route( iv_method = to_upper( server->request->get_method( ) )
                       iv_path   = server->request->get_header_field( `~path_info` )

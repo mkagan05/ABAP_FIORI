@@ -23,6 +23,10 @@ CLASS zcl_dh_setup DEFINITION PUBLIC FINAL CREATE PUBLIC.
     CLASS-METHODS seed_dev_repo
       IMPORTING iv_ts  TYPE timestampl
       CHANGING  ct_log TYPE string_table.
+    "! Plan M7b Ruling 1, 7: dokuz entegrasyon satırı ve Ayarlar ekranının varsayılanları.
+    CLASS-METHODS seed_system
+      IMPORTING iv_ts  TYPE timestampl
+      CHANGING  ct_log TYPE string_table.
     TYPES: BEGIN OF ty_field,
              name     TYPE zdh_dtfld-fieldname,
              ftype    TYPE zdh_dtfld-ftype,
@@ -71,6 +75,8 @@ CLASS zcl_dh_setup IMPLEMENTATION.
                  CHANGING  ct_log   = rt_log ).
     seed_dev_repo( EXPORTING iv_ts  = lv_ts
                    CHANGING  ct_log = rt_log ).
+    seed_system( EXPORTING iv_ts  = lv_ts
+                 CHANGING  ct_log = rt_log ).
     seed_registry( EXPORTING iv_ts  = lv_ts
                    CHANGING  ct_log = rt_log ).
   ENDMETHOD.
@@ -229,6 +235,34 @@ CLASS zcl_dh_setup IMPLEMENTATION.
                                        local_last_changed = iv_ts
                                        last_changed       = iv_ts ) ).
     APPEND |ZDH_CONFIG { iv_key } = { iv_value }| TO ct_log.
+  ENDMETHOD.
+
+  METHOD seed_system.
+    DATA lt_codes TYPE string_table.
+    lt_codes = VALUE #( ( `ALINK` ) ( `CS` ) ( `HR` ) ( `SSO` ) ( `MAIL` ) ( `ESIGN` ) ( `OCR` ) ( `API` ) ( `SCAN` ) ).
+    LOOP AT lt_codes INTO DATA(lv_code).
+      DATA(lv_sort) = sy-tabix.
+      SELECT SINGLE @abap_true FROM zdh_int_cfg WHERE code = @lv_code INTO @DATA(lv_exists).
+      IF lv_exists = abap_true.
+        CLEAR lv_exists.
+        CONTINUE.
+      ENDIF.
+      DATA(lv_status) = COND char1( WHEN lv_code = `ESIGN` OR lv_code = `OCR` THEN 'P' ELSE 'C' ).
+      INSERT zdh_int_cfg FROM @( VALUE #( code = lv_code status = lv_status sort = lv_sort ) ).
+      APPEND |ZDH_INT_CFG { lv_code } ({ lv_status })| TO ct_log.
+    ENDLOOP.
+    DATA(lt_defaults) = VALUE string_table(
+      ( `DEFAULT_LANG=uz` ) ( `TIMEZONE=Asia/Tashkent` ) ( `DATE_FORMAT=GG.AA.YYYY` ) ( `CURRENCY=UZS` )
+      ( `VIRUS_SCAN=X` ) ( `PDFA=` ) ( `SHARE_DEFAULT_DAYS=7` ) ( `SESSION_MIN=30` ) ( `WATERMARK=X` )
+      ( `BULK_APPROVAL=X` ) ( `DOC_NO_FORMAT=DOC-{YYYY}-{NNNNNN}` ) ( `RETENTION_YEARS=10` )
+      ( `DESTROY_APPROVAL=X` ) ).
+    LOOP AT lt_defaults INTO DATA(lv_pair).
+      SPLIT lv_pair AT `=` INTO DATA(lv_key) DATA(lv_value).
+      seed_config( EXPORTING iv_key   = CONV #( lv_key )
+                             iv_value = lv_value
+                             iv_ts    = iv_ts
+                   CHANGING  ct_log   = ct_log ).
+    ENDLOOP.
   ENDMETHOD.
 
   METHOD seed_dev_repo.

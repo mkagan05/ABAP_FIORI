@@ -13,6 +13,8 @@ CLASS ltcl_setup DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS
     METHODS registry_types_flows_folder FOR TESTING.
     METHODS seed_registry_idempotent FOR TESTING.
     METHODS registry_repo_from_config FOR TESTING.
+    "! M7b: dokuz entegrasyon (E-imza, OCR planlı) ve Ayarlar ekranının varsayılanları.
+    METHODS seed_system_defaults FOR TESTING.
     METHODS client_category IMPORTING iv_category TYPE t000-cccategory.
     METHODS config_count RETURNING VALUE(rv) TYPE i.
 ENDCLASS.
@@ -23,7 +25,7 @@ CLASS ltcl_setup IMPLEMENTATION.
       i_dependency_list = VALUE #( ( 'ZDH_CONFIG' ) ( 'ZDH_REPO' ) ( 'T000' )
                                    ( 'ZDH_DTYPE' ) ( 'ZDH_DTYPET' ) ( 'ZDH_DTFLD' ) ( 'ZDH_DTFLDT' )
                                    ( 'ZDH_WF' ) ( 'ZDH_WFT' ) ( 'ZDH_WF_STEP' ) ( 'ZDH_WF_EDGE' )
-                                   ( 'ZDH_FOLDER' ) ( 'ZDH_FOLDERT' ) ) ).
+                                   ( 'ZDH_FOLDER' ) ( 'ZDH_FOLDERT' ) ( 'ZDH_INT_CFG' ) ) ).
   ENDMETHOD.
 
   METHOD class_teardown.
@@ -50,8 +52,8 @@ CLASS ltcl_setup IMPLEMENTATION.
     DATA(lv_after_first) = config_count( ).
     DATA(lt_second) = zcl_dh_setup=>seed( ).
 
-    cl_abap_unit_assert=>assert_equals( act = lv_after_first exp = 4 ).
-    cl_abap_unit_assert=>assert_equals( act = config_count( ) exp = 4 ).
+    cl_abap_unit_assert=>assert_equals( act = lv_after_first exp = 17 ).
+    cl_abap_unit_assert=>assert_equals( act = config_count( ) exp = 17 ).
     SELECT COUNT(*) FROM zdh_repo WHERE repo_id = @zcl_dh_setup=>gc_dev_repo INTO @DATA(lv_repos).
     cl_abap_unit_assert=>assert_equals( act = lv_repos exp = 1 ).
     cl_abap_unit_assert=>assert_not_initial( lt_first ).
@@ -63,7 +65,7 @@ CLASS ltcl_setup IMPLEMENTATION.
     zcl_dh_setup=>seed( ).
     SELECT COUNT(*) FROM zdh_repo WHERE storage_kind = 'DB' INTO @DATA(lv_db).
     cl_abap_unit_assert=>assert_equals( act = lv_db exp = 0 ).
-    cl_abap_unit_assert=>assert_equals( act = config_count( ) exp = 4 ).
+    cl_abap_unit_assert=>assert_equals( act = config_count( ) exp = 17 ).
   ENDMETHOD.
 
   METHOD dev_client_gets_db_repo.
@@ -138,5 +140,22 @@ CLASS ltcl_setup IMPLEMENTATION.
     zcl_dh_setup=>seed( ).
     SELECT SINGLE repo_id FROM zdh_dtype WHERE doctype = 'ZEV_OUT' INTO @DATA(lv_repo).
     cl_abap_unit_assert=>assert_equals( act = lv_repo exp = 'Z9' ).
+  ENDMETHOD.
+
+  METHOD seed_system_defaults.
+    client_category( 'T' ).
+    zcl_dh_setup=>seed( ).
+    SELECT code, status FROM zdh_int_cfg ORDER BY sort INTO TABLE @DATA(lt_int).
+    cl_abap_unit_assert=>assert_equals( act = lines( lt_int ) exp = 9 ).
+    cl_abap_unit_assert=>assert_equals( act = lt_int[ code = 'ESIGN' ]-status exp = 'P' ).
+    cl_abap_unit_assert=>assert_equals( act = lt_int[ code = 'OCR' ]-status exp = 'P' ).
+    cl_abap_unit_assert=>assert_equals( act = lt_int[ code = 'CS' ]-status exp = 'C' ).
+    cl_abap_unit_assert=>assert_equals( act = lt_int[ 1 ]-code exp = 'ALINK' ).
+    SELECT SINGLE conf_value FROM zdh_config WHERE conf_key = 'SHARE_DEFAULT_DAYS' INTO @DATA(lv_days).
+    cl_abap_unit_assert=>assert_equals( act = lv_days exp = '7' ).
+    SELECT SINGLE conf_value FROM zdh_config WHERE conf_key = 'DOC_NO_FORMAT' INTO @DATA(lv_fmt).
+    cl_abap_unit_assert=>assert_equals( act = lv_fmt exp = 'DOC-{YYYY}-{NNNNNN}' ).
+    " İkinci kez: dokunmaz.
+    cl_abap_unit_assert=>assert_initial( zcl_dh_setup=>seed( ) ).
   ENDMETHOD.
 ENDCLASS.
