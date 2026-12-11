@@ -1,0 +1,79 @@
+"! <p class="shorttext synchronized">DocHub integration connection test</p>
+"! Plan M7b Ruling 6: Entegrasyonlar ekranındaki "Test et". Sonuç S (başarılı), E (hata), P (planlı);
+"! ileti kodu istemcide çevrilir (PROVIDER, NOSERVER, MAIL_SENDER, NOCLASS, RFC, HTTP, CONFIG, CS:<ok>/<uyarı>/<hata>).
+CLASS zcl_dh_int_test DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    TYPES: BEGIN OF ty_test,
+             result  TYPE char1,
+             ms      TYPE i,
+             message TYPE string,
+           END OF ty_test.
+    CLASS-METHODS run
+      IMPORTING iv_code   TYPE csequence
+      RETURNING VALUE(rs) TYPE ty_test.
+  PRIVATE SECTION.
+    CLASS-METHODS check
+      IMPORTING is_cfg    TYPE zdh_int_cfg
+      RETURNING VALUE(rs) TYPE ty_test.
+ENDCLASS.
+
+CLASS zcl_dh_int_test IMPLEMENTATION.
+  METHOD run.
+    SELECT SINGLE * FROM zdh_int_cfg WHERE code = @iv_code INTO @DATA(ls_cfg).
+    IF sy-subrc <> 0 OR ls_cfg-status = 'P'.
+      rs = VALUE #( result = 'P' message = `PROVIDER` ).
+      RETURN.
+    ENDIF.
+    DATA(lv_start) = zcl_dh_int_log=>start( ).
+    rs = check( ls_cfg ).
+    IF rs-ms = 0.
+      rs-ms = zcl_dh_int_log=>elapsed( lv_start ).
+    ENDIF.
+    zcl_dh_int_log=>add( iv_code = ls_cfg-code iv_op = `test` iv_ms = rs-ms iv_result = rs-result
+                         iv_msg = rs-message ).
+  ENDMETHOD.
+
+  METHOD check.
+    CASE is_cfg-code.
+      WHEN 'CS'.
+        SELECT COUNT(*) FROM zdh_server INTO @DATA(lv_servers).
+        IF lv_servers = 0.
+          rs = VALUE #( result = 'E' message = `NOSERVER` ).
+          RETURN.
+        ENDIF.
+        DATA(ls_sum) = zcl_dh_server=>test_all( ).
+        rs = VALUE #( result  = COND #( WHEN ls_sum-fail > 0 THEN 'E' ELSE 'S' )
+                      message = |CS:{ ls_sum-ok }/{ ls_sum-warn }/{ ls_sum-fail }| ).
+      WHEN 'MAIL'.
+        IF zcl_dh_config=>get_instance( )->get_value( 'MAIL_SENDER' ) IS INITIAL.
+          rs = VALUE #( result = 'E' message = `MAIL_SENDER` ).
+        ELSE.
+          rs = VALUE #( result = 'S' message = `CONFIG` ).
+        ENDIF.
+      WHEN 'HR'.
+        cl_abap_typedescr=>describe_by_name( EXPORTING p_name = 'ZCL_DH_ORG_SYNC' EXCEPTIONS type_not_found = 1 OTHERS = 2 ).
+        rs = COND #( WHEN sy-subrc = 0 THEN VALUE #( result = 'S' message = `CONFIG` )
+                     ELSE VALUE #( result = 'E' message = `NOCLASS` ) ).
+      WHEN OTHERS.
+        IF is_cfg-dest IS INITIAL.
+          rs = VALUE #( result = 'S' message = `CONFIG` ).
+          RETURN.
+        ENDIF.
+        " SM59 hedefi: önce RFC (ping), değilse HTTP olarak yokla.
+        DATA lv_dest TYPE rfcdest.
+        lv_dest = is_cfg-dest.
+        CALL FUNCTION 'RFC_PING' DESTINATION lv_dest
+          EXCEPTIONS system_failure        = 1
+                     communication_failure = 2
+                     OTHERS                = 3.
+        IF sy-subrc = 0.
+          rs = VALUE #( result = 'S' message = `RFC` ).
+          RETURN.
+        ENDIF.
+        DATA(ls_resp) = NEW zcl_dh_http_probe( )->zif_dh_http_probe~get( iv_dest = is_cfg-dest iv_url = `` ).
+        rs = VALUE #( result  = COND #( WHEN ls_resp-error IS INITIAL AND ls_resp-code < 500 THEN 'S' ELSE 'E' )
+                      ms      = ls_resp-ms
+                      message = COND #( WHEN ls_resp-error IS INITIAL THEN |HTTP { ls_resp-code }| ELSE ls_resp-error ) ).
+    ENDCASE.
+  ENDMETHOD.
+ENDCLASS.
