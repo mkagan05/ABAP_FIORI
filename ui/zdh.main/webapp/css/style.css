@@ -169,3 +169,6 @@
 .zdhKpiRow6 .zdhKpi {
 	min-width: 0;
 }
+/* Anahtar/değer satırları (kullanıcı profili, sunucu kartları) */
+.zdhKv { padding: 0.1875rem 0; }
+.zdhKvLabel, .zdhKvLabel.sapMText { color: var(--sapContent_LabelColor, #556b82); }

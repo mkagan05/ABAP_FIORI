@@ -158,6 +158,33 @@ sap.ui.define([
 		},
 
 		/**
+		 * İçerik sunucusu yanıt süresi: gün (DD.MM) × sunucu ortalama ms; ölçüm olmayan gün boşluk.
+		 * @param {object[]} aRows ZC_DH_RptServerMs {Day, ServerId, AvgMs}
+		 * @returns {object|null} chartOptions.line seçeneği; satır yoksa null (kart gizlenir)
+		 */
+		serverMs: function (aRows) {
+			if (!aRows || !aRows.length) {
+				return null;
+			}
+			var mCell = {}, aDays = [], aServers = [];
+			aRows.forEach(function (o) {
+				var sDay = String(o.Day).slice(0, 10);
+				if (aDays.indexOf(sDay) < 0) { aDays.push(sDay); }
+				if (aServers.indexOf(o.ServerId) < 0) { aServers.push(o.ServerId); }
+				mCell[o.ServerId + "|" + sDay] = Number(o.AvgMs);
+			});
+			aDays.sort();
+			aServers.sort();
+			return chartOptions.line(aDays.map(function (d) { return d.slice(8, 10) + "." + d.slice(5, 7); }),
+				aServers.map(function (sSrv) {
+					return { name: sSrv, data: aDays.map(function (d) {
+						var n = mCell[sSrv + "|" + d];
+						return n === undefined ? null : n;
+					}) };
+				}), { unit: "ms" });
+		},
+
+		/**
 		 * @param {string} sToday YYYY-MM-DD (kullanıcının bugünü)
 		 * @returns {object[]} bu ay dahil son 12 ay {key: "YYYYMM", label: kısa ay adı (arayüz dili)}
 		 */

@@ -16,7 +16,7 @@ sap.ui.define([
 	chartOptions, WfApi, TaskModel, DashModel) {
 	"use strict";
 
-	var CARDS = ["inflow", "repo", "sector", "flow", "tasks", "activity"],
+	var CARDS = ["inflow", "repo", "sector", "flow", "srv", "tasks", "activity"],
 		TIME = DateFormat.getTimeInstance({ style: "short" }),
 		DATE = DateFormat.getDateInstance({ style: "medium" });
 
@@ -99,7 +99,8 @@ sap.ui.define([
 				this._wfRows("/FlowKpi", null, null, 1),
 				this._wfRows("/FlowBottleneck", null, null, 50),
 				this._wfRows("/FlowInstance", [new Filter("Status", FilterOperator.EQ, "R")], null, 1000),
-				this._wfRows("/Task", [new Filter("Status", FilterOperator.EQ, "O")], [new Sorter("DueAt", false)], 5)
+				this._wfRows("/Task", [new Filter("Status", FilterOperator.EQ, "O")], [new Sorter("DueAt", false)], 5),
+				this._rows("/RptServerMs", 3000)
 			]).then(function (a) {
 				var oModel = that.getView().getModel("dash"),
 					oDonut = DashModel.repoDonut(a[2], that._names(a[3], "RepoId", "Descr")),
@@ -111,7 +112,8 @@ sap.ui.define([
 					inflow: chartOptions.stackedBar(oMonthly.categories, oMonthly.series),
 					repo: chartOptions.donut(oDonut.items, { unit: "GB" }),
 					sector: chartOptions.stackedBar(oSector.categories, oSector.series, { horizontal: true }),
-					flow: DashModel.flowStatus(a[10], that._text.bind(that))
+					flow: DashModel.flowStatus(a[10], that._text.bind(that)),
+					srv: DashModel.serverMs(a[12])
 				});
 				oModel.setProperty("/tasks", a[11].map(function (o) { return TaskModel.listItem(o, oNow, that._oFmt); }));
 				oModel.setProperty("/repoHint", that._text("dashRepoHint", [oDonut.totalTb]));

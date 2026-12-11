@@ -96,6 +96,14 @@ module.exports = {
 			const v = await newInterim(this.base, row, note);
 			if (w.row) { await w.o.updateEntry({ DocId: row.DocId }, { CurVer: v.ver, VerLabel: v.label, PendingChanges: open.length - decided.length }); }
 			patch = {};
+		} else if (action.name === "restore") {
+			// Geri yükle: çöpteki (T) ya da silinmesi yarım kalan (X) belge etkin olur; çöp kutusu satırı gider.
+			if (row.Status !== "T" && row.Status !== "X") { fail(this, "157", "Yalnız çöp kutusundaki belgeler geri yüklenebilir"); }
+			const oTrash = await this.base.getEntityInterface("Trash");
+			if (oTrash && (await oTrash.getAllEntries()).some((r) => r.DocId === row.DocId)) {
+				await oTrash.removeEntry({ DocId: row.DocId });
+			}
+			patch = { Status: "A", TrashedAt: null };
 		} else if (action.name === "purge" || action.name === "requestPurge") {
 			// Kalıcı silme (M7b): yalnız çöpteki belge (157); sahte kullanıcı yönetici. Çöp kutusu satırı da gider.
 			if (row.Status !== "T") { fail(this, "157", "Yalnız çöp kutusundaki belgeler kalıcı silinebilir"); }

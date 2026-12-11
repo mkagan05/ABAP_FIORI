@@ -1,0 +1,98 @@
+<mvc:View controllerName="zdh.main.screens.system.Config" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:f="sap.f"
+	xmlns:card="sap.f.cards" xmlns:grid="sap.ui.layout.cssgrid" xmlns:core="sap.ui.core" displayBlock="true" height="100%">
+	<Page id="cfPage" showHeader="false" class="zdhScreen">
+		<VBox id="cfBox" class="zdhScreenBody" busy="{sys>/busy}" busyIndicatorDelay="0">
+			<HBox id="cfHead" class="zdhScreenHead" justifyContent="SpaceBetween" alignItems="Start">
+				<VBox id="cfHeadText">
+					<Title id="cfTitle" text="{i18n>navConfig}" level="H2" titleStyle="H3"/>
+					<Text id="cfLead" text="{i18n>lead_config}" class="zdhLead"/>
+				</VBox>
+				<HBox id="cfActions" class="sapUiTinyMarginTop">
+					<layoutData><FlexItemData id="cfActionsFlex" shrinkFactor="0"/></layoutData>
+					<Button id="cfSave" text="{i18n>cfSave}" icon="sap-icon://save" type="Emphasized" press=".onSave"
+						enabled="{= !${sys>/saving} }"/>
+				</HBox>
+			</HBox>
+
+			<grid:CSSGrid id="cfGrid" gridTemplateColumns="repeat(auto-fill, minmax(22rem, 1fr))" gridGap="1rem" class="zdhGridRow">
+				<f:Card id="cfLang">
+					<f:header>
+						<card:Header id="cfLangHead" title="{i18n>cfLang}"/>
+					</f:header>
+					<f:content>
+						<VBox id="cfLangBody" class="sapUiSmallMargin" width="100%">
+							<Label id="cfDefaultLangLabel" text="{i18n>cfDefaultLang}" labelFor="cfDefaultLang" class="sapUiTinyMarginTop"/>
+							<Select id="cfDefaultLang" selectedKey="{sys>/v/DEFAULT_LANG}" width="100%">
+								<core:Item id="cfLangUz" key="uz" text="O'zbekcha"/>
+								<core:Item id="cfLangRu" key="ru" text="Русский"/>
+								<core:Item id="cfLangTr" key="tr" text="Türkçe"/>
+								<core:Item id="cfLangEn" key="en" text="English"/>
+							</Select>
+							<Label id="cfTzLabel" text="{i18n>cfTz}" labelFor="cfTz" class="sapUiTinyMarginTop"/>
+							<Input id="cfTz" value="{sys>/v/TIMEZONE}" width="100%" valueState="{sys>/state/TIMEZONE}"/>
+							<Label id="cfDateFmtLabel" text="{i18n>cfDateFmt}" labelFor="cfDateFmt" class="sapUiTinyMarginTop"/>
+							<Input id="cfDateFmt" value="{sys>/v/DATE_FORMAT}" width="100%" valueState="{sys>/state/DATE_FORMAT}"/>
+							<Text id="cfDateFmtHint" text="{i18n>cfDateFmtHint}" class="zdhHint"/>
+							<Label id="cfCurrencyLabel" text="{i18n>cfCurrency}" labelFor="cfCurrency" class="sapUiTinyMarginTop"/>
+							<Input id="cfCurrency" value="{sys>/v/CURRENCY}" width="100%" valueState="{sys>/state/CURRENCY}"/>
+							<Label id="cfLangsLabel" text="{i18n>cfLangs}" class="sapUiTinyMarginTop"/>
+							<HBox id="cfLangs" wrap="Wrap">
+								<ObjectStatus id="cfLangsTr" text="Türkçe" inverted="true" state="Information" class="sapUiTinyMarginEnd"/>
+								<ObjectStatus id="cfLangsEn" text="English" inverted="true" state="Information" class="sapUiTinyMarginEnd"/>
+								<ObjectStatus id="cfLangsRu" text="Русский" inverted="true" state="Information" class="sapUiTinyMarginEnd"/>
+								<ObjectStatus id="cfLangsUz" text="O'zbekcha (Z1)" inverted="true" state="Information"/>
+							</HBox>
+							<Text id="cfLangsHint" text="{i18n>cfLangsHint}" class="zdhHint"/>
+						</VBox>
+					</f:content>
+				</f:Card>
+				<f:Card id="cfUpload">
+					<f:header>
+						<card:Header id="cfUploadHead" title="{i18n>cfUpload}"/>
+					</f:header>
+					<f:content>
+						<VBox id="cfUploadBody" class="sapUiSmallMargin" width="100%">
+							<Label id="cfMaxFileLabel" text="{i18n>cfMaxFile}" labelFor="cfMaxFile" class="sapUiTinyMarginTop"/>
+							<Input id="cfMaxFile" value="{sys>/v/MAX_FILE_MB}" type="Number" description="{i18n>cfUnitMb}" fieldWidth="60%" width="100%" valueState="{sys>/state/MAX_FILE_MB}"/>
+							<Label id="cfExtLabel" text="{i18n>cfExt}" labelFor="cfExt" class="sapUiTinyMarginTop"/>
+							<Input id="cfExt" value="{sys>/v/ALLOWED_EXTENSIONS}" width="100%" valueState="{sys>/state/ALLOWED_EXTENSIONS}"/>
+							<CheckBox id="cfVirus" text="{i18n>cfVirus}" selected="{sys>/b/VIRUS_SCAN}" wrapping="true"/>
+							<CheckBox id="cfPdfa" text="{i18n>cfPdfa}" selected="{sys>/b/PDFA}" wrapping="true"/>
+						</VBox>
+					</f:content>
+				</f:Card>
+				<f:Card id="cfSecurity">
+					<f:header>
+						<card:Header id="cfSecurityHead" title="{i18n>cfSecurity}"/>
+					</f:header>
+					<f:content>
+						<VBox id="cfSecurityBody" class="sapUiSmallMargin" width="100%">
+							<Label id="cfShareDaysLabel" text="{i18n>cfShareDays}" labelFor="cfShareDays" class="sapUiTinyMarginTop"/>
+							<Input id="cfShareDays" value="{sys>/v/SHARE_DEFAULT_DAYS}" type="Number" description="{i18n>cfUnitDays}" fieldWidth="60%" width="100%" valueState="{sys>/state/SHARE_DEFAULT_DAYS}"/>
+							<Label id="cfSessionLabel" text="{i18n>cfSession}" labelFor="cfSession" class="sapUiTinyMarginTop"/>
+							<Input id="cfSession" value="{sys>/v/SESSION_MIN}" type="Number" description="{i18n>cfUnitMin}" fieldWidth="60%" width="100%" valueState="{sys>/state/SESSION_MIN}"/>
+							<CheckBox id="cfWatermark" text="{i18n>cfWatermark}" selected="{sys>/b/WATERMARK}" wrapping="true"/>
+							<CheckBox id="cfBulk" text="{i18n>cfBulk}" selected="{sys>/b/BULK_APPROVAL}" wrapping="true"/>
+						</VBox>
+					</f:content>
+				</f:Card>
+				<f:Card id="cfNumbering">
+					<f:header>
+						<card:Header id="cfNumberingHead" title="{i18n>cfNumbering}"/>
+					</f:header>
+					<f:content>
+						<VBox id="cfNumberingBody" class="sapUiSmallMargin" width="100%">
+							<Label id="cfDocNoLabel" text="{i18n>cfDocNo}" labelFor="cfDocNo" class="sapUiTinyMarginTop"/>
+							<Input id="cfDocNo" value="{sys>/v/DOC_NO_FORMAT}" width="100%" valueState="{sys>/state/DOC_NO_FORMAT}"/>
+							<Label id="cfRetentionLabel" text="{i18n>cfRetention}" labelFor="cfRetention" class="sapUiTinyMarginTop"/>
+							<Input id="cfRetention" value="{sys>/v/RETENTION_YEARS}" type="Number" description="{i18n>cfUnitYears}" fieldWidth="60%" width="100%" valueState="{sys>/state/RETENTION_YEARS}"/>
+							<CheckBox id="cfDestroy" text="{i18n>cfDestroy}" selected="{sys>/b/DESTROY_APPROVAL}" wrapping="true"/>
+							<Label id="cfTrashDaysLabel" text="{i18n>cfTrashDays}" labelFor="cfTrashDays" class="sapUiTinyMarginTop"/>
+							<Input id="cfTrashDays" value="{sys>/v/TRASH_DAYS}" type="Number" description="{i18n>cfUnitDays}" fieldWidth="60%" width="100%" valueState="{sys>/state/TRASH_DAYS}"/>
+						</VBox>
+					</f:content>
+				</f:Card>
+			</grid:CSSGrid>
+		</VBox>
+	</Page>
+</mvc:View>

@@ -1,0 +1,112 @@
+<mvc:View controllerName="zdh.main.screens.system.Audit" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:f="sap.f"
+	xmlns:card="sap.f.cards" xmlns:core="sap.ui.core" xmlns:zdh="zdh.lib" displayBlock="true" height="100%">
+	<Page id="adPage" showHeader="false" class="zdhScreen">
+		<VBox id="adBox" class="zdhScreenBody">
+			<HBox id="adHead" class="zdhScreenHead" justifyContent="SpaceBetween" alignItems="Start">
+				<VBox id="adHeadText">
+					<Title id="adTitle" text="{i18n>navAudit}" level="H2" titleStyle="H3"/>
+					<Text id="adLead" text="{i18n>lead_audit}" class="zdhLead"/>
+				</VBox>
+				<HBox id="adActions" class="sapUiTinyMarginTop">
+					<layoutData><FlexItemData id="adActionsFlex" shrinkFactor="0"/></layoutData>
+					<Button id="adExcel" text="{i18n>adExcel}" icon="sap-icon://excel-attachment" press=".onExcel"/>
+				</HBox>
+			</HBox>
+
+			<f:Card id="adFilterCard" class="sapUiSmallMarginBottom">
+				<f:content>
+					<HBox id="adFilters" wrap="Wrap" alignItems="End" class="sapUiSmallMargin">
+						<VBox id="adFUserBox" class="sapUiSmallMarginEnd">
+							<Label id="adFUserLabel" text="{i18n>adPerson}" labelFor="adFUser"/>
+							<Select id="adFUser" selectedKey="{sys>/filter/user}" items="{sys>/users}" change=".onFilter" width="13rem">
+								<core:Item id="adFUserItem" key="{sys>key}" text="{sys>text}"/>
+							</Select>
+						</VBox>
+						<VBox id="adFCodeBox" class="sapUiSmallMarginEnd">
+							<Label id="adFCodeLabel" text="{i18n>adCode}" labelFor="adFCode"/>
+							<Select id="adFCode" selectedKey="{sys>/filter/code}" items="{sys>/codes}" change=".onFilter" width="12rem">
+								<core:Item id="adFCodeItem" key="{sys>key}" text="{sys>text}"/>
+							</Select>
+						</VBox>
+						<VBox id="adFChannelBox" class="sapUiSmallMarginEnd">
+							<Label id="adFChannelLabel" text="{i18n>adChannel}" labelFor="adFChannel"/>
+							<Select id="adFChannel" selectedKey="{sys>/filter/channel}" items="{sys>/channels}" change=".onFilter"
+								width="10rem">
+								<core:Item id="adFChannelItem" key="{sys>key}" text="{sys>text}"/>
+							</Select>
+						</VBox>
+						<VBox id="adFDateBox" class="sapUiSmallMarginEnd">
+							<Label id="adFDateLabel" text="{i18n>adDate}" labelFor="adFDate"/>
+							<DatePicker id="adFDate" value="{sys>/filter/day}" valueFormat="yyyy-MM-dd" change=".onDate" width="10rem"/>
+						</VBox>
+						<VBox id="adFDocBox" class="sapUiSmallMarginEnd">
+							<Label id="adFDocLabel" text="{i18n>adDoc}" labelFor="adFDoc"/>
+							<Input id="adFDoc" value="{sys>/filter/doc}" placeholder="DOC-…" width="12rem" submit=".onFilter"/>
+						</VBox>
+						<Button id="adSearch" text="{i18n>adSearch}" type="Emphasized" press=".onFilter"/>
+					</HBox>
+				</f:content>
+			</f:Card>
+
+			<IconTabBar id="adTabs" selectedKey="{sys>/tab}" select=".onTab" expandable="false" applyContentPadding="false"
+				class="sapUiResponsiveContentPadding">
+				<items>
+					<IconTabFilter id="adTabEvents" key="events" text="{i18n>adTabEvents}">
+						<f:Card id="adChartCard" class="sapUiSmallMarginBottom">
+							<f:header>
+								<card:Header id="adChartHead" title="{i18n>adChart}" subtitle="{sys>/chartHint}"/>
+							</f:header>
+							<f:content>
+								<zdh:EChart id="adChart" option="{sys>/chart}" height="240px"/>
+							</f:content>
+						</f:Card>
+						<Table id="adTable" items="{sys>/rows}" width="100%" busy="{sys>/busy}" busyIndicatorDelay="0"
+							noDataText="{i18n>adNoData}" growing="true" growingThreshold="100" contextualWidth="Auto"
+							popinLayout="GridSmall">
+							<columns>
+								<Column id="adColTime" width="7rem"><Text id="adColTimeText" text="{i18n>intColTime}"/></Column>
+								<Column id="adColUser"><Text id="adColUserText" text="{i18n>adPerson}"/></Column>
+								<Column id="adColCode" width="11rem"><Text id="adColCodeText" text="{i18n>adCode}"/></Column>
+								<Column id="adColTarget"><Text id="adColTargetText" text="{i18n>adColTarget}"/></Column>
+								<Column id="adColChannel" width="9rem"><Text id="adColChannelText" text="{i18n>adChannel}"/></Column>
+								<Column id="adColIp" width="8rem"><Text id="adColIpText" text="{i18n>adColIp}"/></Column>
+							</columns>
+							<ColumnListItem id="adItem">
+								<Text id="adItemTime" text="{sys>time}"/>
+								<Text id="adItemUser" text="{sys>user}"/>
+								<ObjectStatus id="adItemCode" text="{sys>codeText}" state="{sys>codeState}" inverted="{= ${sys>Code} === '!' }"/>
+								<Text id="adItemTarget" text="{sys>Target}"/>
+								<Text id="adItemChannel" text="{sys>channel}"/>
+								<Text id="adItemIp" text="{sys>ip}" class="zdhMono"/>
+							</ColumnListItem>
+						</Table>
+					</IconTabFilter>
+					<IconTabFilter id="adTabAccess" key="access" text="{i18n>tabAccessLog}">
+						<Table id="adAccess" items="{sys>/access}" width="100%" busy="{sys>/accessBusy}" busyIndicatorDelay="0"
+							noDataText="{i18n>adNoData}" growing="true" growingThreshold="100" contextualWidth="Auto"
+							popinLayout="GridSmall">
+							<columns>
+								<Column id="adAcColTime" width="7rem"><Text id="adAcColTimeText" text="{i18n>intColTime}"/></Column>
+								<Column id="adAcColUser"><Text id="adAcColUserText" text="{i18n>adPerson}"/></Column>
+								<Column id="adAcColDoc"><Text id="adAcColDocText" text="{i18n>adColDoc}"/></Column>
+								<Column id="adAcColVer" width="5rem" hAlign="End"><Text id="adAcColVerText" text="{i18n>adColVer}"/></Column>
+								<Column id="adAcColAction" width="8rem"><Text id="adAcColActionText" text="{i18n>adCode}"/></Column>
+								<Column id="adAcColChannel" width="9rem"><Text id="adAcColChannelText" text="{i18n>adChannel}"/></Column>
+								<Column id="adAcColIp" width="8rem"><Text id="adAcColIpText" text="{i18n>adColIp}"/></Column>
+							</columns>
+							<ColumnListItem id="adAcItem">
+								<Text id="adAcItemTime" text="{sys>time}"/>
+								<Text id="adAcItemUser" text="{sys>user}"/>
+								<Text id="adAcItemDoc" text="{sys>doc}"/>
+								<Text id="adAcItemVer" text="{sys>VerNo}"/>
+								<Text id="adAcItemAction" text="{sys>action}"/>
+								<Text id="adAcItemChannel" text="{sys>channel}"/>
+								<Text id="adAcItemIp" text="{sys>ip}" class="zdhMono"/>
+							</ColumnListItem>
+						</Table>
+					</IconTabFilter>
+				</items>
+			</IconTabBar>
+		</VBox>
+	</Page>
+</mvc:View>

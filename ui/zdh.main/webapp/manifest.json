@@ -285,14 +285,7 @@
 						"prefix": "d"
 					}
 				},
-				{
-					"name": "trash",
-					"pattern": "trash",
-					"target": {
-						"name": "explorer",
-						"prefix": "d"
-					}
-				},
+
 				{
 					"name": "cabinet",
 					"pattern": "cabinet",
@@ -356,6 +349,31 @@
 					"name": "effective",
 					"pattern": "effective:?query:",
 					"target": "effective"
+				},
+				{
+					"name": "integ",
+					"pattern": "integ",
+					"target": "integ"
+				},
+				{
+					"name": "repos",
+					"pattern": "repos",
+					"target": "repos"
+				},
+				{
+					"name": "audit",
+					"pattern": "audit:?query:",
+					"target": "audit"
+				},
+				{
+					"name": "trash",
+					"pattern": "trash",
+					"target": "trash"
+				},
+				{
+					"name": "config",
+					"pattern": "config",
+					"target": "config"
 				},
 				{
 					"name": "soon",
@@ -497,6 +515,36 @@
 					"viewType": "XML",
 					"name": "zdh.main.screens.auth.Effective",
 					"id": "effective"
+				},
+				"integ": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.system.Integ",
+					"id": "integ"
+				},
+				"repos": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.system.Repos",
+					"id": "repos"
+				},
+				"audit": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.system.Audit",
+					"id": "audit"
+				},
+				"trash": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.system.Trash",
+					"id": "trash"
+				},
+				"config": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.system.Config",
+					"id": "config"
 				}
 			}
 		},

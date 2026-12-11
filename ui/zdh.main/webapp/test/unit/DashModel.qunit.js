@@ -147,4 +147,18 @@ sap.ui.define(["zdh/main/screens/dash/DashModel"], function (DashModel) {
 		assert.equal(aItems[0].title, "U0 · X");
 		assert.equal(aItems[0].icon, "sap-icon://show");
 	});
+
+	QUnit.test("serverMs: gün × sunucu ortalama yanıt süresi çizgisi; veri yoksa null", function (assert) {
+		var o = DashModel.serverMs([
+			{ Day: "2026-12-08", ServerId: "CS-A", AvgMs: 42, Calls: 5 },
+			{ Day: "2026-12-07", ServerId: "CS-B", AvgMs: 58, Calls: 3 },
+			{ Day: "2026-12-07", ServerId: "CS-A", AvgMs: 40, Calls: 9 }
+		]);
+		assert.deepEqual(o.xAxis.data, ["07.12", "08.12"], "günler sıralı");
+		assert.deepEqual(o.series.map(function (s) { return s.name; }), ["CS-A", "CS-B"]);
+		assert.deepEqual(o.series[0].data, [40, 42]);
+		assert.deepEqual(o.series[1].data, [58, null], "o gün ölçüm yok: boşluk");
+		assert.strictEqual(o.yAxis.name, "ms");
+		assert.strictEqual(DashModel.serverMs([]), null);
+	});
 });

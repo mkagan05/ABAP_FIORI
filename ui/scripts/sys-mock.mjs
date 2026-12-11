@@ -94,12 +94,12 @@ write("IntCfg", INTS.map(([code, st, dest], i) => ({ Code: code, Status: st, Des
 		Ts: `${dayOf(d)}T${hms}.0000000Z`, Code: code, Op: op, Ms: ms, Result: res, Msg: msg, ServerId: srv })));
 }
 
-// ---------------------------------------------------------------- denetim olayları (D.audit, 26 satır)
+// ---------------------------------------------------------------- denetim olayları (D.audit, 26 satır; tek "!" satırı 4.)
 {
 	const users = read("User").filter((u) => u.IsActiveEntity).map((u) => u.Uname);
 	const docs = read("Document");
 	const EVTS = [["V", "VIEW"], ["D", "DOWN"], ["U", "NEWVER"], ["E", "INDEX_CHG"], ["F", "APPROVE"], ["P", "PRINT"],
-		["!", "DENY"], ["R", "CREATE"]];
+		["R", "CREATE"]];
 	const CH = ["F", "F", "F", "G", "A"];
 	const rows = [];
 	for (let a = 0; a < 26; a++) {

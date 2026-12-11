@@ -36,7 +36,7 @@ sap.ui.define([
 		Then.onTheDashboard.iSeeDashboard();
 		Then.onTheDashboard.iSeeKpiTilesWithValues(6);
 		Then.onTheDashboard.iSeeKpiValue("PEND", "149");
-		Then.onTheDashboard.iSeeCharts(4);
+		Then.onTheDashboard.iSeeCharts(5);
 		Then.onTheDashboard.iSeeActivityItems(1);
 	});
 
@@ -179,15 +179,9 @@ sap.ui.define([
 	});
 
 	opaTest("yönetim ekranı ilk seferde kabuğun içinde açılır", function (Given, When, Then) {
-		When.onTheShell.iSelectMenu("repos");
-		Then.onTheShell.iSeeHash(/#DocHub-manage&\/admin&\/a\/Repo/);
-		Then.onTheShell.iSeeTableWithRows("Repo", 1);
-	});
-
-	opaTest("çöp kutusu belge gezginini Status = T ile gösterir", function (Given, When, Then) {
-		When.onTheShell.iSelectMenu("trash");
-		Then.onTheShell.iSeeHash(/#DocHub-manage&\/trash/);
-		Then.onTheShell.iSeeStatusFilter("T");
+		When.onTheShell.iSelectMenu("cabtpl");
+		Then.onTheShell.iSeeHash(/#DocHub-manage&\/admin&\/a\/CabinetTpl/);
+		Then.onTheShell.iSeeTableWithRows("CabinetTpl", 1);
 	});
 
 	opaTest("belge gezginine dönünce varsayılan süzgeç geri gelir", function (Given, When, Then) {
@@ -203,12 +197,6 @@ sap.ui.define([
 		When.onTheShell.iSelectTab("ValueList");
 		Then.onTheShell.iSeeHash(/#DocHub-manage&\/admin&\/a\/ValueList/);
 		Then.onTheShell.iSeeMenuSelected("doctypes");
-	});
-
-	opaTest("yapılmamış ekran yer tutucu sayfayla açılır", function (Given, When, Then) {
-		When.onTheShell.iSelectMenu("integ");
-		Then.onTheShell.iSeeHash(/#DocHub-manage&\/soon\/integ/);
-		Then.onTheShell.iSeeSoonTitle("Integrations");
 	});
 
 	opaTest("paylaşımlar ekranı 6 satır ve 4 KPI", function (Given, When, Then) {

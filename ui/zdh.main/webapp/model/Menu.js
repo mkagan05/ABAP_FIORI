@@ -4,7 +4,8 @@ sap.ui.define([], function () {
 	/**
 	 * Sol menü: prototipteki (ui/prototype/core.js MENU) 7 grup ve öğeler, aynı sıra ve anahtarlarla.
 	 * target.route: kabuğun yolu; target.path: yönetim bileşenindeki liste karması (varlık kümesi);
-	 * target.route "soon": ekran henüz yapım aşamasında (yer tutucu sayfa).
+	 * target.route "soon": ekran henüz yapım aşamasında (yer tutucu sayfa). route ile path birlikteyse menü kabuk
+	 * ekranını açar; path yalnız o varlığın yönetim sayfasının hangi öğeye ait olduğunu söyler (karmadan seçim).
 	 * tabs: aynı menü öğesinin altındaki yönetim sayfaları (üst çubukta sekme olarak görünür).
 	 * admin: yalnız ZDH_APP 02 yetkilisine (AdminCheck) gösterilir; asıl denetim arka uçtadır.
 	 */
@@ -33,7 +34,7 @@ sap.ui.define([], function () {
 				{ path: "ValueList", textKey: "tabValueLists" }
 			] },
 			{ key: "cabtpl", textKey: "navCabTpl", icon: "sap-icon://grid", path: "CabinetTpl" },
-			{ key: "repos", textKey: "navRepos", icon: "sap-icon://it-host", app: "REPO", path: "Repo" }
+			{ key: "repos", textKey: "navRepos", icon: "sap-icon://it-host", app: "REPO", route: "repos", path: "Repo" }
 		] },
 		{ key: "workflow", textKey: "grpWorkflow", icon: "sap-icon://process", items: [
 			{ key: "designer", textKey: "navDesigner", icon: "sap-icon://org-chart", admin: true, app: "FLOW", route: "designer" },
@@ -47,13 +48,11 @@ sap.ui.define([], function () {
 			{ key: "effective", textKey: "navEffective", icon: "sap-icon://key", app: "ROLE", route: "effective" }
 		] },
 		{ key: "system", textKey: "grpSystem", icon: "sap-icon://it-system", items: [
-			{ key: "integ", textKey: "navInteg", icon: "sap-icon://connected", admin: true },
-			{ key: "audit", textKey: "navAudit", icon: "sap-icon://activity-items", admin: true, app: "AUDIT", tabs: [
-				{ path: "Audit", textKey: "navAudit" },
-				{ path: "AccessLog", textKey: "tabAccessLog" }
-			] },
+			{ key: "integ", textKey: "navInteg", icon: "sap-icon://connected", admin: true, route: "integ" },
+			{ key: "audit", textKey: "navAudit", icon: "sap-icon://activity-items", admin: true, app: "AUDIT", route: "audit",
+				path: "Audit" },
 			{ key: "trash", textKey: "navTrash", icon: "sap-icon://delete", route: "trash" },
-			{ key: "config", textKey: "navConfig", icon: "sap-icon://action-settings", admin: true, path: "Config" }
+			{ key: "config", textKey: "navConfig", icon: "sap-icon://action-settings", admin: true, route: "config", path: "Config" }
 		] }
 	];
 

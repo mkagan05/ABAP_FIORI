@@ -1,0 +1,120 @@
+<mvc:View controllerName="zdh.main.screens.system.Repos" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:f="sap.f"
+	xmlns:card="sap.f.cards" xmlns:grid="sap.ui.layout.cssgrid" xmlns:core="sap.ui.core" xmlns:zdh="zdh.lib"
+	displayBlock="true" height="100%">
+	<Page id="rpPage" showHeader="false" class="zdhScreen">
+		<VBox id="rpBox" class="zdhScreenBody">
+			<HBox id="rpHead" class="zdhScreenHead" justifyContent="SpaceBetween" alignItems="Start">
+				<VBox id="rpHeadText">
+					<Title id="rpTitle" text="{i18n>navRepos}" level="H2" titleStyle="H3"/>
+					<Text id="rpLead" text="{i18n>lead_repos}" class="zdhLead"/>
+				</VBox>
+				<HBox id="rpActions" class="sapUiTinyMarginTop">
+					<layoutData><FlexItemData id="rpActionsFlex" shrinkFactor="0"/></layoutData>
+					<Button id="rpManage" text="{i18n>rpManage}" type="Transparent" icon="sap-icon://edit" press=".onManage"
+						class="sapUiTinyMarginEnd"/>
+					<Button id="rpAddServer" text="{i18n>rpAddServer}" type="Transparent" icon="sap-icon://add" press=".onAddServer"
+						class="sapUiTinyMarginEnd"/>
+					<Button id="rpTestAll" text="{i18n>rpTestAll}" icon="sap-icon://connected" type="Emphasized" press=".onTestAll"
+						enabled="{= !${sys>/testing} }"/>
+				</HBox>
+			</HBox>
+
+			<grid:CSSGrid id="rpServers" items="{sys>/servers}" gridTemplateColumns="repeat(auto-fill, minmax(19rem, 1fr))"
+				gridGap="1rem" class="zdhGridRow">
+				<f:Card id="rpServer">
+					<f:content>
+						<VBox id="rpSrvBody" class="sapUiSmallMargin" width="100%">
+							<HBox id="rpSrvHead" alignItems="Center">
+								<core:Icon id="rpSrvIcon" src="sap-icon://it-host" size="1.5rem" class="sapUiSmallMarginEnd"
+									color="{= ${sys>Status} === 'O' ? 'Positive' : (${sys>Status} === 'F' ? 'Negative' : 'Critical') }"/>
+								<VBox id="rpSrvName">
+									<Title id="rpSrvId" text="{sys>ServerId}" level="H4"/>
+									<Text id="rpSrvHost" text="{sys>Host}" class="zdhMono zdhLead"/>
+								</VBox>
+								<ToolbarSpacer id="rpSrvSpacer"/>
+								<ObjectStatus id="rpSrvStatus" text="{sys>statusText}" state="{sys>state}" inverted="true"
+									class="sapUiSmallMarginBegin"/>
+							</HBox>
+							<Text id="rpSrvDescr" text="{sys>Descr}" visible="{= !!${sys>Descr} }" class="sapUiTinyMarginTop zdhLead"/>
+							<VBox id="rpSrvFacts" class="sapUiSmallMarginTop">
+								<HBox id="rpSrvVer" class="zdhKv">
+									<Text id="rpSrvVerLabel" text="{i18n>rpVersion}" width="9rem" class="zdhKvLabel"/>
+									<Text id="rpSrvVerValue" text="{sys>Version}"/>
+								</HBox>
+								<HBox id="rpSrvMs" class="zdhKv">
+									<Text id="rpSrvMsLabel" text="{i18n>rpMs}" width="9rem" class="zdhKvLabel"/>
+									<Text id="rpSrvMsValue" text="{sys>ms}"/>
+								</HBox>
+								<HBox id="rpSrvDisk" class="zdhKv" alignItems="Center">
+									<Text id="rpSrvDiskLabel" text="{i18n>rpDisk}" width="9rem" class="zdhKvLabel"/>
+									<ProgressIndicator id="rpSrvDiskBar" percentValue="{sys>DiskPct}" displayValue="%{sys>DiskPct}"
+										state="{= ${sys>DiskPct} > 70 ? 'Warning' : 'Information' }" width="9rem" height="1.25rem"/>
+								</HBox>
+								<HBox id="rpSrvCert" class="zdhKv">
+									<Text id="rpSrvCertLabel" text="{i18n>rpCert}" width="9rem" class="zdhKvLabel"/>
+									<ObjectStatus id="rpSrvCertValue" text="{sys>cert}" state="{sys>certState}"/>
+								</HBox>
+							</VBox>
+							<HBox id="rpSrvButtons" class="sapUiSmallMarginTop" wrap="Wrap">
+								<Button id="rpTest" text="{i18n>rpTest}" icon="sap-icon://connected" press=".onTest"
+									enabled="{= !${sys>testing} }" class="sapUiTinyMarginEnd"/>
+								<Button id="rpCertBtn" text="{i18n>rpCertBtn}" type="Transparent" icon="sap-icon://locked" press=".onCert"
+									class="sapUiTinyMarginEnd"/>
+								<Button id="rpEdit" text="{i18n>rpEdit}" type="Transparent" icon="sap-icon://edit" press=".onEditServer"/>
+							</HBox>
+						</VBox>
+					</f:content>
+				</f:Card>
+			</grid:CSSGrid>
+
+			<f:Card id="rpTableCard" class="sapUiSmallMarginTop">
+				<f:content>
+					<Table id="rpTable" items="{sys>/repos}" width="100%" busy="{sys>/busy}" busyIndicatorDelay="0"
+						noDataText="{i18n>adNoData}" contextualWidth="Auto" popinLayout="GridSmall">
+						<columns>
+							<Column id="rpColRepo"><Text id="rpColRepoText" text="{i18n>rpColRepo}"/></Column>
+							<Column id="rpColServer" width="8rem"><Text id="rpColServerText" text="{i18n>rpColServer}"/></Column>
+							<Column id="rpColTypes"><Text id="rpColTypesText" text="{i18n>rpColTypes}"/></Column>
+							<Column id="rpColDocs" width="7rem" hAlign="End"><Text id="rpColDocsText" text="{i18n>rpColDocs}"/></Column>
+							<Column id="rpColSize" width="6rem" hAlign="End"><Text id="rpColSizeText" text="{i18n>rpColSize}"/></Column>
+							<Column id="rpColGrowth" width="7rem" hAlign="End">
+								<Text id="rpColGrowthText" text="{i18n>rpColGrowth}"/>
+							</Column>
+							<Column id="rpColSec" width="11rem"><Text id="rpColSecText" text="{i18n>rpColSec}"/></Column>
+							<Column id="rpColStatus" width="7rem"><Text id="rpColStatusText" text="{i18n>rpColStatus}"/></Column>
+						</columns>
+						<ColumnListItem id="rpItem">
+							<ObjectIdentifier id="rpItemRepo" title="{sys>RepoId}" text="{sys>Descr}"/>
+							<Text id="rpItemServer" text="{sys>ServerId}"/>
+							<Text id="rpItemTypes" text="{sys>types}"/>
+							<Text id="rpItemDocs" text="{sys>docs}"/>
+							<Text id="rpItemSize" text="{sys>size}"/>
+							<Text id="rpItemGrowth" text="{sys>growth}"/>
+							<Text id="rpItemSec" text="{sys>sec}"/>
+							<ObjectStatus id="rpItemStatus" text="{sys>statusText}" state="{sys>state}"/>
+						</ColumnListItem>
+					</Table>
+				</f:content>
+			</f:Card>
+
+			<grid:CSSGrid id="rpCharts" gridTemplateColumns="1fr 1fr" gridGap="1rem" class="zdhGridRow zdhGridStack sapUiSmallMarginTop">
+				<f:Card id="rpGrowthCard">
+					<f:header>
+						<card:Header id="rpGrowthHead" title="{i18n>rpGrowth}" subtitle="{i18n>rpGrowthHint}"/>
+					</f:header>
+					<f:content>
+						<zdh:EChart id="rpChartGrowth" option="{sys>/charts/growth}" height="300px"/>
+					</f:content>
+				</f:Card>
+				<f:Card id="rpErrorsCard">
+					<f:header>
+						<card:Header id="rpErrorsHead" title="{i18n>rpErrors}" subtitle="{i18n>rpErrorsHint}"/>
+					</f:header>
+					<f:content>
+						<zdh:EChart id="rpChartErrors" option="{sys>/charts/errors}" height="300px"/>
+					</f:content>
+				</f:Card>
+			</grid:CSSGrid>
+		</VBox>
+	</Page>
+</mvc:View>

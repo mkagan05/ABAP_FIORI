@@ -46,7 +46,10 @@ sap.ui.define(["zdh/main/model/Menu"], function (Menu) {
 		assert.deepEqual(Menu.item("cabinets").target, { route: "cabinet" });
 		assert.deepEqual(Menu.item("trash").target, { route: "trash" });
 		assert.deepEqual(Menu.item("doctypes").target, { route: "admin", path: "DocType" });
-		assert.deepEqual(Menu.item("config").target, { route: "admin", path: "Config" });
+		assert.deepEqual(Menu.item("config").target, { route: "config" });
+		assert.deepEqual(Menu.item("integ").target, { route: "integ" });
+		assert.deepEqual(Menu.item("repos").target, { route: "repos" });
+		assert.deepEqual(Menu.item("audit").target, { route: "audit" });
 		assert.deepEqual(Menu.item("dash").target, { route: "dash" });
 		assert.deepEqual(Menu.item("reports").target, { route: "reports" });
 		assert.deepEqual(Menu.item("tasks").target, { route: "tasks" });
@@ -59,9 +62,9 @@ sap.ui.define(["zdh/main/model/Menu"], function (Menu) {
 		assert.deepEqual(Menu.item("qack").target, { route: "qack" });
 	});
 
-	QUnit.test("alt sekmeler: belge türleri + seçim listeleri, denetim + KVKK erişim günlüğü", function (assert) {
+	QUnit.test("alt sekmeler: belge türleri + seçim listeleri; denetim günlüğü sekmesi ekranın içinde", function (assert) {
 		assert.deepEqual(Menu.item("doctypes").tabs.map(function (o) { return o.path; }), ["DocType", "ValueList"]);
-		assert.deepEqual(Menu.item("audit").tabs.map(function (o) { return o.path; }), ["Audit", "AccessLog"]);
+		assert.notOk(Menu.item("audit").tabs, "denetim: kendi ekranı (erişim günlüğü sekmesi içeride)");
 		assert.notOk(Menu.item("users").tabs, "sekmesiz öğe");
 	});
 
@@ -74,8 +77,13 @@ sap.ui.define(["zdh/main/model/Menu"], function (Menu) {
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/cabinet"), "cabinets");
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/admin&/a/DocType(Doctype='X',IsActiveEntity=true)"), "doctypes");
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/admin&/a/ValueList"), "doctypes", "alt sekme üst öğeyi seçer");
-		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/admin&/a/AccessLog"), "audit");
-		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/admin&/a/Repo"), "repos");
+		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/admin&/a/Audit"), "audit");
+		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/admin&/a/Repo"), "repos", "depo tanımları depolar öğesinde");
+		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/admin&/a/Config"), "config");
+		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/audit?doc=X"), "audit");
+		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/integ"), "integ");
+		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/repos"), "repos");
+		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/config"), "config");
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/users?u=ARAKHIMOVA"), "users");
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/org"), "org");
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/soon/effective"), "effective");

@@ -173,10 +173,10 @@ sap.ui.define([
 			AppNav.setListStatus("");
 		},
 
-		/** Çöp kutusu, belge gezgininin Status = T süzgeçli hâlidir (aynı bileşen örneği). */
+		/** Belge gezgini varsayılan süzgeçle açılır (çöp kutusu M7b'den beri kendi ekranı). */
 		_onRouteMatched: function (oEvent) {
 			var sName = oEvent.getParameter("name");
-			AppNav.setListStatus(sName === "trash" ? "T" : "");
+			AppNav.setListStatus("");
 			if (sName === "soon") {
 				this._showSoon(oEvent.getParameter("arguments").key);
 			}

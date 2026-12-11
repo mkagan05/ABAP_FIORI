@@ -20,6 +20,8 @@
 									icon="{= ${dash>/hidden/sector} ? '' : 'sap-icon://accept' }"/>
 								<MenuItem id="dashCardFlow" key="flow" text="{i18n>dashFlow}"
 									icon="{= ${dash>/hidden/flow} ? '' : 'sap-icon://accept' }"/>
+								<MenuItem id="dashCardSrv" key="srv" text="{i18n>dashSrv}" visible="{view>/admin}"
+									icon="{= ${dash>/hidden/srv} ? '' : 'sap-icon://accept' }"/>
 								<MenuItem id="dashCardTasks" key="tasks" text="{i18n>dashTasks}"
 									icon="{= ${dash>/hidden/tasks} ? '' : 'sap-icon://accept' }"/>
 								<MenuItem id="dashCardActivity" key="activity" text="{i18n>dashActivity}"
@@ -56,7 +58,7 @@
 				</f:Card>
 			</grid:CSSGrid>
 
-			<grid:CSSGrid id="dashRow3" gridTemplateColumns="1fr 1fr" gridGap="1rem" class="zdhGridRow zdhGridStack">
+			<grid:CSSGrid id="dashRow3" gridTemplateColumns="repeat(auto-fit, minmax(18rem, 1fr))" gridGap="1rem" class="zdhGridRow zdhGridStack">
 				<f:Card id="dashCardSectorCard" visible="{= !${dash>/hidden/sector} }">
 					<f:header>
 						<card:Header id="dashSectorHeader" title="{i18n>dashSector}" subtitle="{i18n>dashSectorHint}"/>
@@ -76,6 +78,14 @@
 							<Text id="dashFlowEmpty" text="{i18n>dashFlowEmpty}" class="zdhHint sapUiSmallMargin"
 								visible="{= !${dash>/charts/flow} }"/>
 						</VBox>
+					</f:content>
+				</f:Card>
+				<f:Card id="dashCardSrvCard" visible="{= !${dash>/hidden/srv} &amp;&amp; !!${dash>/charts/srv} }">
+					<f:header>
+						<card:Header id="dashSrvHeader" title="{i18n>dashSrv}" subtitle="{i18n>dashSrvHint}"/>
+					</f:header>
+					<f:content>
+						<zdh:EChart id="dashChartSrv" option="{dash>/charts/srv}" height="320px"/>
 					</f:content>
 				</f:Card>
 			</grid:CSSGrid>

@@ -1,0 +1,23 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:f="sap.ui.layout.form">
+	<Dialog id="inCfgDialog" title="{sys>/cfg/title}" contentWidth="32rem" busy="{sys>/saving}" busyIndicatorDelay="0">
+		<f:SimpleForm id="inCfgForm" editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+			<Label id="inCfgDestLabel" text="{i18n>intCfgDest}" labelFor="inCfgDest"/>
+			<Input id="inCfgDest" value="{sys>/cfg/Dest}" maxLength="32" placeholder="ZDH_…"/>
+			<Label id="inCfgSettingsLabel" text="{i18n>intCfgSettings}" labelFor="inCfgSettings"/>
+			<TextArea id="inCfgSettings" value="{sys>/cfg/Settings}" maxLength="255" rows="3" width="100%"/>
+			<Label id="inCfgStatusLabel" text="{i18n>intCfgStatus}" labelFor="inCfgStatus"/>
+			<Select id="inCfgStatus" selectedKey="{sys>/cfg/Status}" width="100%">
+				<core:Item id="inCfgStatusC" key="C" text="{i18n>intStatus_C}"/>
+				<core:Item id="inCfgStatusP" key="P" text="{i18n>intStatus_P}"/>
+			</Select>
+			<Label id="inCfgHintLabel" text=""/>
+			<Text id="inCfgHint" text="{i18n>intCfgDestHint}" class="zdhLead"/>
+		</f:SimpleForm>
+		<beginButton>
+			<Button id="inCfgSave" text="{i18n>cfSave}" type="Emphasized" press=".onConfigSave"/>
+		</beginButton>
+		<endButton>
+			<Button id="inCfgCancel" text="{i18n>auCancel}" press=".onDialogCancel"/>
+		</endButton>
+	</Dialog>
+</core:FragmentDefinition>
