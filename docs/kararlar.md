@@ -641,3 +641,31 @@ Plan: `docs/superpowers/plans/2026-12-11-m7b-sistem.md`. Kurulum: `docs/kurulum.
 ## Kapsam kararı (13.12.2026)
 
 Kullanıcı kararı: "Her şey içinde olsun". Prototipte "Birinci aşama" yazan ama tasarıma girmemiş üç özellik (e-posta kutusundan içe aktarma, CSV ile toplu içe aktarma, giden yazı şablonları) ve hukuki kilit kapsama alındı. Sıra: M7c → M7d → **M8** (bu dört özellik) → temizlik ve toplu kurulum listesi. M8 kendi planı, TDD'si, son incelemesi ve raporuyla yürür.
+
+## M7c: Belge türleri ve kabinet şablonları
+
+Plan: `docs/superpowers/plans/2026-12-13-m7c-tur-sablon.md`. Kurulum: `docs/kurulum.md` §20. Uygulama sırasında verilen kararlar (biçim: karar — neden — yanlışsa maliyeti):
+
+### Arka uç
+
+- Ruling: Bildirim bayrakları "kapat" anlamında (`MUTE_ASSIGN`, `MUTE_SLA`; boş = e-posta gider). — Kurulumdan sonra var olan türlerde boş alan e-postayı sessizce kesmesin. Ekran tersine çevirir.
+- Ruling: İleti 158 üretici tanımına (`t02_common.py`) taşındı; önce yalnız XML'e elle eklenmişti ve yeniden üretimde siliniyordu.
+- Ruling: Şablonun klasör sayısı `ZI_DH_CabTplFolders` ilişkisiyle (`count(*)`, `group by`). — Yanlışsa: sistemde CDS reddederse alan hesaplanmış alana çevrilir (kurulum §20.1).
+- Ruling: `suggestFields` parametresi `ZA_DH_SapObj { SapObj, Doctype }`; var olan alanlar sunucuda etkin `ZDH_DTFLD`'den, taslakta eklenenler ekranda süzülür. — Yanlışsa: taslakta eklenen alan bir kez daha önerilir.
+- Ruling: Şablon denetim iletileri sunucuda oturum dilinde üretilir (`ZA_DH_TplIssue { Level, Message }`); ekran çevirmez.
+- Ruling: `ZC_DH_CabinetTplTx` yapılandırma görünümü olarak herkese okunur (rol metinleri gibi); yazma yöneticide.
+- Ruling: `RET_START`, `LEGAL_BASIS`, `MAX_VERSIONS`, `HOLD_ALLOWED` saklanır ama uygulanmaz (kurulum §20.3). — Eski sürüm silmek geri alınamaz; hukuki kilit M8'de.
+- Ruling: **İndeksleri yeniden oluştur** düğmesi işi başlatmaz, gece işini bildirir (prototip iletisi). — Yanlışsa: SM36 adımı unutulursa yenileme olmaz.
+
+### Arayüz
+
+- Ruling: Belge türleri ve Kabinet şablonları ayrı ekranlar (rota `doctypes`, `cabtpl`); menü öğesinin Fiori Elements sekmeleri kalktı, değer listeleri başlıktaki **Seçim listeleri** düğmesiyle açılır ve menüde aynı öğeyi seçili tutar (`also`).
+- Ruling: Belge türü listesi belge sayısına göre azalan sıralı (prototipte varsayılan ZFI_INV, en büyük tür). — Yanlışsa: yalnız sıra farkı.
+- Ruling: Alan tablosuna **kaldır**, şablon kartına ad/açıklama alanları ve **düzeyi kaldır** eklendi; şablonda **Veri kaynağı** düzenlenebilir (prototipte salt okunur). — Eklenen öneri ve yeni şablon geri alınabilsin, adlandırılabilsin.
+- Ruling: Kayıt hatasında ekran girilen değerleri tutar; sunucudaki kayıt değişmez, taslak atılır (OPA `doctype_save_error_keeps_values`).
+- Ruling: Saklama süresi yalnız yıl değiştiyse yazılır; 12'nin katı olmayan ay değeri korunur.
+- Ruling: **Doğrula**, **Yayınla** ve **Kopyala** önce kaydedilmemiş değişikliği kaydeder; eylemler etkin kayıtta çalışır. — Yanlışsa: geçersiz kalıp kaydedilmiş olur (yayınlanmaz).
+- Ruling: **Yeni şablon** pencere açmaz; kod `T` + zaman damgası, ad şablon kartında düzenlenir.
+- Ruling: Şablon seçilince düzey 1 seçili (prototip 3. düzeyi seçiyordu).
+- Ruling: Alan türü gösterimi C→CHAR, N→NUMC, D→DATS; prototipteki CURR/CUKY ayrımı yok.
+- Ruling: Sahte veri: prototipin 9 belge türü ve K1–K4 şablonları; FINANCE örnek şablonu kalktı; "SAP'den alan öner" sahte veride BKPF, VBAK, PREL için sabit liste.

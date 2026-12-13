@@ -1110,3 +1110,70 @@ Kaydedilen ama **henüz uygulanmayan** anahtarlar (ilgili özellik gelince bağl
    7. Bildirimler: yöneticinin bildirim listesinde "… kalıcı silme onayı istiyor: <başlık>" ve "Çöp kutusunda süresi doldu: <başlık>" görünür; tıklayınca Çöp kutusu açılır.
 5. **Ayarlar:** `SHARE_DEFAULT_DAYS` = 14 kaydedin; bir belgede **Paylaş** → süre "Özel tarih", bugün + 14. `DEFAULT_LANG` = `ru` kaydedin; dil tercihi olmayan bir kullanıcı (SE16 `ZDH_USER_PREF`'te satırı yok) uygulamayı Rusça açar.
 6. **Pano:** yönetici olarak **Kartlar** menüsünde "İçerik sunucusu yanıt süresi" görünür; kart son 30 günün günlük ortalamasını sunucu başına çizer (sunucu testleri ve depo çağrıları `ZDH_INT_LOG`'tan).
+
+## 20. Belge türleri ve kabinet şablonları (M7c)
+
+Ekranlar: **Belge türleri ve indeksler** ve **Kabinet şablonları** (menü Yapılandırma). İkisi de yönetim ekranıdır; uygulama izni `DTYPE`. Seçim listeleri (değer listeleri) Fiori Elements yönetim sayfasında kalır; Belge türleri ekranındaki **Seçim listeleri** düğmesi o sayfayı açar.
+
+Parola, anahtar ya da sunucu adresi istenmez.
+
+### 20.1 Etkinleştirme sırası
+
+abapGit çekmesi toplu etkinleştirir. Takılan nesne olursa şu sırayla elle etkinleştirin:
+
+1. `ZDOCHUB_CORE`:
+   1. İleti sınıfı `ZDH`: 158 (artık üreticide), 160–165 (şablon denetimi ve yayın iletisi). Alan adı `ZDH_NOTIF_KIND` yeni değer `RET_DUE`.
+   2. Değişen tablolar:
+      - `ZDH_DTYPE`: `SAP_OBJ`, `SAP_OBJ_TEXT`, `RET_START`, `LEGAL_BASIS`, `HOLD_ALLOWED`, `FORMATS`, `MAX_MB`, `MAX_VERSIONS`, `MUTE_ASSIGN`, `MUTE_SLA`, `NOTIF_RET90`.
+      - `ZDH_DTFLD`: `SAP_SRC`.
+      - `ZDH_CAB_TPL`: `PUBLISHED_AT`, `PUBLISHED_BY`.
+      - `ZDH_CAB_LVL`: `LVL_NAME`, `META`, `OPEN_MODE`, `SRC`, `INHERIT`, `DYN_AUTH`, `SAP_MATCH`, `AUTO_SUB`.
+      - Taslak tabloları da (`…_D`) aynı alanlarla değişir.
+   3. Yeni tablo `ZDH_CAB_TPLT` (şablon adı ve açıklaması, dil başına) ve taslağı `ZDH_CAB_TPLT_D`.
+   4. Değişen sınıf `ZCL_DH_FILE_RULES` (belge türüne özel biçim ve boyut).
+2. `ZDOCHUB_WF`: değişen `ZCL_DH_WF_NOTIFY` (bildirim e-postasını kapatma bayrakları).
+3. `ZDOCHUB_ADMIN`:
+   1. Sınıflar `ZCL_DH_DTYPE_SUGGEST`, `ZCL_DH_CAB_TPL`.
+   2. Soyut varlıklar `ZA_DH_SapObj`, `ZA_DH_FieldSug`, `ZA_DH_TplIssue`; CDS `ZI_DH_CabTplFolders`.
+   3. `ZR_DH_CabinetTplTx` ve değişen `ZR_DH_DocType`, `ZR_DH_DocTypeField`, `ZR_DH_CabinetTpl`, `ZR_DH_CabinetLevel`.
+   4. Projeksiyonlar `ZC_DH_CabinetTplTx` ve değişen `ZC_DH_DocType`, `ZC_DH_DocTypeField`, `ZC_DH_CabinetTpl`, `ZC_DH_CabinetLevel`; DDLX'leri.
+   5. Davranış tanımları `ZR_DH_DocType` / `ZC_DH_DocType` (`suggestFields`), `ZR_DH_CabinetTpl` / `ZC_DH_CabinetTpl` (`validate`, `publish`, `copy`, metin çocuğu); havuzlar `ZBP_R_DH_DOCTYPE`, `ZBP_R_DH_CABINETTPL`.
+4. `ZDOCHUB_DOC`: sınıflar `ZCL_DH_RETENTION`, `ZCL_DH_INDEX_REBUILD`; rapor `ZDH_INDEX_JOB`; değişen `ZDH_TRASH_JOB` ve `ZBP_R_DH_DOCUMENT`; en son servis tanımı `ZUI_DH_MAIN`.
+5. `ZUI_DH_MAIN_O4` servis bağlamasını açıp **Publish** deyin.
+
+> İlk etkinleştirmede doğrulanacak: `ZI_DH_CabTplFolders` (`count(*)` + `group by`) ve `CabinetTpl`'deki `_Folders.FolderCount` alanı. Hata verirse metni bildirin.
+
+### 20.2 İş planı: indeksleri yeniden oluştur
+
+Ekrandaki **İndeksleri yeniden oluştur** düğmesi işi çalıştırmaz; yalnız gece işinin planlı olduğunu bildirir. İşi bir kez kurun:
+
+1. SM36: iş adı `ZDH_INDEX_JOB`, adım ABAP programı `ZDH_INDEX_JOB` (parametre `P_TYPE` boş = tüm türler).
+2. Başlangıç: her gün 01:00, periyodik.
+3. İş her indeks satırının arama değerini (`ZDH_INDEX-VALUE_S`) yeniden hesaplar ve değişen satır sayısını iş günlüğüne yazar.
+
+Saklama uyarısı (`NOTIF_RET90`) ayrı iş istemez: var olan `ZDH_TRASH_JOB` her çalışmada `ZCL_DH_RETENTION=>notify_due` çağırır. `ZDH_TRASH_JOB` günlük planlı değilse (§19) planlayın.
+
+### 20.3 Belge türü alanları: hangisi uygulanıyor
+
+| Alan | Durum |
+|---|---|
+| `FORMATS`, `MAX_MB` | Uygulanır: yüklemede belge türü değeri doluysa genel `ALLOWED_EXTENSIONS` / `MAX_FILE_MB` yerine geçer (0 / boş = genel ayar) |
+| `MUTE_ASSIGN`, `MUTE_SLA` | Uygulanır: işaretliyse akış adımı atama ve SLA aşımı e-postası gitmez; uygulama içi bildirim kalır. Ekranda ters gösterilir ("e-posta gönder" çipi) |
+| `NOTIF_RET90` | Uygulanır: saklama süresinin bitmesine tam 90 gün kalan belgeler için yöneticilere bir kez bildirim |
+| `WF_ID`, `WF_START`, `RETENTION_MONTHS`, `RET_ACTION` | Önceden uygulanıyordu |
+| `SAP_OBJ`, `SAP_OBJ_TEXT`, `SAP_SRC` | Bilgi ve **SAP'den alan öner** için (DD03L'den en çok 3 öneri) |
+| `RET_START`, `LEGAL_BASIS` | Saklanır; saklama hesabı şimdilik oluşturma tarihinden yapılır |
+| `MAX_VERSIONS` | Saklanır, uygulanmaz (eski sürüm silmek geri alınamaz; ayrı karar) |
+| `HOLD_ALLOWED` | Saklanır; hukuki kilit (M8) bu bayrağı okuyacak |
+
+Kabinet şablonunda **Yayınla** yalnız yayın tarihini ve kişiyi yazar. Klasörlerin kalıba göre açılması Kabinetler ekranının (M7d) işidir.
+
+### 20.4 Kontrol
+
+1. **Belge türleri:** liste belge sayısına göre sıralı; ilk tür seçili, 4 KPI (belge, indeks alanı, indeksi eksik, saklama). Sayılar `ZUI_DH_RPT` `RptQuality`'den gelir.
+2. **SAP'den alan öner:** **Genel** sekmesinde SAP nesne türü `BKPF` olan bir türde düğmeye basın → tanımlı olmayan en çok 3 alan tabloya eklenir. **Kaydet** → alanlar `ZDH_DTFLD`'de.
+3. **Kayıt hatası:** aynı belge türünü başka bir oturumda (Fiori Elements yönetim sayfası) düzenlemeye açık bırakın, bu ekranda bir değer değiştirip **Kaydet** deyin. Kilit iletisi gelir; SE16 `ZDH_DTYPE`'ta eski değer kalır. Öbür oturumu kapatıp yeniden **Kaydet** → kayıt geçer (bu ekranın taslağı geride kalmamıştır).
+4. **Yükleme kuralı:** bir türde **İzin verilen biçimler** `pdf`, **En büyük dosya** 1 MB kaydedin. O türe `.docx` yükleyin → ileti 002; 2 MB PDF → boyut iletisi. Alanları boşaltınca genel ayar geçerli olur.
+5. **Bildirim bayrakları:** bir türde "Akış adımı atandığında e-posta" çipini kapatın. O türden bir belgenin akışında görev açılınca e-posta gitmez (SOST'ta yok), uygulama içi bildirim gelir.
+6. **Kabinet şablonları:** K1 seçili; zincirde düzeyler, önizlemede örnek değerler. Kalıba var olmayan bir alan yazıp **Doğrula** → ileti 162 listede. Düzeltip **Yayınla** → ileti 165; SE16 `ZDH_CAB_TPL-PUBLISHED_AT` dolu. **Kopyala** → `<kod>_K` adlı yeni şablon, düzeyler aynı.
+7. **İndeks işi:** SM37'de `ZDH_INDEX_JOB` 01:00'de çalışmış, günlükte değişen satır sayısı.

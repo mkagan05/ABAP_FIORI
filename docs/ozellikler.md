@@ -7,7 +7,7 @@ Güncelleme: 13.12.2026 (son commit `bd65f86`). Kaynak: prototipteki "Özellik h
 | İşaret | Anlamı |
 |---|---|
 | ✅ | Yapıldı (hangi aşamada). Kod ve testler depoda; sisteme kurulum en sonda yapılacak. |
-| 🔜 | Sırada: M7c (Belge türleri, Kabinet şablonları), M7d (Belge gezgini, Kabinetler, Belge yükle) ya da M8 (13.12.2026 kararıyla kapsama alınan dört özellik) |
+| 🔜 | Sırada: M7d (Belge gezgini, Kabinetler, Belge yükle) ya da M8 (13.12.2026 kararıyla kapsama alınan dört özellik) |
 | ⏳ | Kod hazır, sistemden bilgi ya da kurulum bekliyor |
 | ⚠️ | Yapılmadı, kapsamda da yok: karar gerekli |
 | ❌ | Kapsam dışı (prototipte de "Planlandı") |
@@ -30,8 +30,8 @@ Güncelleme: 13.12.2026 (son commit `bd65f86`). Kaynak: prototipteki "Özellik h
 | Özellik | Durum | Not |
 |---|---|---|
 | Kabinet ve klasör yapısı | ✅ Aşama 1 · 🔜 M7d | Prototip düzeni M7d'de |
-| Kabinet şablonları | 🔜 M7c | |
-| Belge türü ve indeks alanı tanımları | ✅ Aşama 1 · 🔜 M7c | Yönetim ekranı var; prototip düzeni M7c'de |
+| Kabinet şablonları | ✅ M7c | Düzey zinciri, doğrulama, yayın, kopya, önizleme; kalıba göre klasör açma M7d'de |
+| Belge türü ve indeks alanı tanımları | ✅ M7c | SAP'den alan önerisi, türe özel biçim/boyut, bildirim bayrakları, 90 gün saklama uyarısı, gece indeks işi |
 | Aynı belgenin birden çok klasörde görünmesi | ✅ Aşama 1 | |
 | Etiketler ve favoriler | ✅ M3 | |
 | İlişkili belgeler | ✅ M3 | |
