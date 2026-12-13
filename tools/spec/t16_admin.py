@@ -101,7 +101,11 @@ DOCTYPE = Bo(
     root=Ent("DocType", "DocType", "zdh_dtype",
              [("doctype", "Doctype"), ("repo_id", "RepoId"), ("retention_months", "RetentionMonths"),
               ("kvkk", "Kvkk"), ("conf_default", "ConfDefault"), ("version_mode", "VersionMode"),
-              ("active", "Active"), ("ret_action", "RetAction"), ("wf_id", "WfId"), ("wf_start", "WfStart")],
+              ("active", "Active"), ("ret_action", "RetAction"), ("wf_id", "WfId"), ("wf_start", "WfStart"),
+              ("sap_obj", "SapObj"), ("sap_obj_text", "SapObjText"), ("ret_start", "RetStart"),
+              ("legal_basis", "LegalBasis"), ("hold_allowed", "HoldAllowed"), ("formats", "Formats"), ("max_mb", "MaxMb"),
+              ("max_versions", "MaxVersions"), ("mute_assign", "MuteAssign"), ("mute_sla", "MuteSla"),
+              ("notif_ret90", "NotifRet90")],
              ["doctype"], "Document type", title="Doctype",
              value_helps={"RepoId": ("ZC_DH_Repo", "RepoId")},
              extra_bdef="  validation validateRepo on save { create; update; field RepoId; }"),
@@ -109,7 +113,7 @@ DOCTYPE = Bo(
         Ent("DocTypeField", "DocTypeField", "zdh_dtfld",
             [("doctype", "Doctype"), ("fieldname", "Fieldname"), ("ftype", "Ftype"), ("flen", "Flen"),
              ("required", "Required"), ("searchable", "Searchable"), ("facet", "Facet"),
-             ("vlist", "Vlist"), ("seq", "Seq")],
+             ("vlist", "Vlist"), ("seq", "Seq"), ("sap_src", "SapSrc")],
             ["doctype", "fieldname"], "Index field", title="Fieldname",
             value_helps={"Vlist": ("ZC_DH_ValueList", "Vlist")},
             extra_bdef="  validation validateVlist on save { create; update; field Vlist; }"),
@@ -172,10 +176,16 @@ ENDCLASS.
 CABINET = Bo(
     folder=A, draft=True, pool="ZBP_R_DH_CABINETTPL",
     root=Ent("CabinetTpl", "CabinetTpl", "zdh_cab_tpl",
-             [("tpl_id", "TplId"), ("code", "Code")], ["tpl_id"], "Cabinet template", uuid_key="tpl_id"),
+             [("tpl_id", "TplId"), ("code", "Code"), ("published_at", "PublishedAt"), ("published_by", "PublishedBy")],
+             ["tpl_id"], "Cabinet template", uuid_key="tpl_id"),
     children=[Ent("CabinetLevel", "CabinetLevel", "zdh_cab_lvl",
-                  [("tpl_id", "TplId"), ("seq", "Seq"), ("name_pattern", "NamePattern"), ("doctypes", "Doctypes")],
-                  ["tpl_id", "seq"], "Cabinet level")])
+                  [("tpl_id", "TplId"), ("seq", "Seq"), ("name_pattern", "NamePattern"), ("doctypes", "Doctypes"),
+                   ("lvl_name", "LvlName"), ("meta", "Meta"), ("open_mode", "OpenMode"), ("src", "Src"),
+                   ("inherit", "Inherit"), ("dyn_auth", "DynAuth"), ("sap_match", "SapMatch"), ("auto_sub", "AutoSub")],
+                  ["tpl_id", "seq"], "Cabinet level"),
+              Ent("CabinetTplTx", "CabinetTplTx", "zdh_cab_tplt",
+                  [("tpl_id", "TplId"), ("lang", "Lang"), ("text", "Text"), ("descr", "Descr")],
+                  ["tpl_id", "lang"], "Cabinet template text")])
 
 # ---------------------------------------------------------------- Org
 ORG = Bo(

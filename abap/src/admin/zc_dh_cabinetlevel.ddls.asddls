@@ -8,5 +8,13 @@ define view entity ZC_DH_CabinetLevel
   key Seq,
       NamePattern,
       Doctypes,
+      LvlName,
+      Meta,
+      OpenMode,
+      Src,
+      Inherit,
+      DynAuth,
+      SapMatch,
+      AutoSub,
       _CabinetTpl : redirected to parent ZC_DH_CabinetTpl
 }

@@ -4,13 +4,20 @@ annotate entity ZC_DH_CabinetTpl with
 {
   @UI.facet: [
     { id: 'General', purpose: #STANDARD, type: #IDENTIFICATION_REFERENCE, label: 'General', position: 10 },
-    { id: 'CabinetLevel', purpose: #STANDARD, type: #LINEITEM_REFERENCE, label: 'Cabinet level', position: 20, targetElement: '_CabinetLevel' }
+    { id: 'CabinetLevel', purpose: #STANDARD, type: #LINEITEM_REFERENCE, label: 'Cabinet level', position: 20, targetElement: '_CabinetLevel' },
+    { id: 'CabinetTplTx', purpose: #STANDARD, type: #LINEITEM_REFERENCE, label: 'Cabinet template text', position: 30, targetElement: '_CabinetTplTx' }
   ]
   @UI.hidden: true
   TplId;
 
   @UI: { lineItem: [{ position: 10 }], identification: [{ position: 10 }] }
   Code;
+
+  @UI: { lineItem: [{ position: 20 }], identification: [{ position: 20 }] }
+  PublishedAt;
+
+  @UI: { lineItem: [{ position: 30 }], identification: [{ position: 30 }] }
+  PublishedBy;
 
   @UI.hidden: true
   LocalLastChanged;

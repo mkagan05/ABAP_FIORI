@@ -13,9 +13,17 @@ define behavior for ZC_DH_CabinetTpl alias CabinetTpl
   use action Resume;
   use action Prepare;
   use association _CabinetLevel { create; with draft; }
+  use association _CabinetTplTx { create; with draft; }
 }
 
 define behavior for ZC_DH_CabinetLevel alias CabinetLevel
+{
+  use update;
+  use delete;
+  use association _CabinetTpl { with draft; }
+}
+
+define behavior for ZC_DH_CabinetTplTx alias CabinetTplTx
 {
   use update;
   use delete;

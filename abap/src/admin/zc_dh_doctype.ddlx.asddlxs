@@ -40,6 +40,39 @@ annotate entity ZC_DH_DocType with
   @UI: { lineItem: [{ position: 100 }], identification: [{ position: 100 }] }
   WfStart;
 
+  @UI: { lineItem: [{ position: 110 }], identification: [{ position: 110 }] }
+  SapObj;
+
+  @UI: { lineItem: [{ position: 120 }], identification: [{ position: 120 }] }
+  SapObjText;
+
+  @UI: { lineItem: [{ position: 130 }], identification: [{ position: 130 }] }
+  RetStart;
+
+  @UI: { lineItem: [{ position: 140 }], identification: [{ position: 140 }] }
+  LegalBasis;
+
+  @UI: { lineItem: [{ position: 150 }], identification: [{ position: 150 }] }
+  HoldAllowed;
+
+  @UI: { lineItem: [{ position: 160 }], identification: [{ position: 160 }] }
+  Formats;
+
+  @UI: { lineItem: [{ position: 170 }], identification: [{ position: 170 }] }
+  MaxMb;
+
+  @UI: { lineItem: [{ position: 180 }], identification: [{ position: 180 }] }
+  MaxVersions;
+
+  @UI: { lineItem: [{ position: 190 }], identification: [{ position: 190 }] }
+  MuteAssign;
+
+  @UI: { lineItem: [{ position: 200 }], identification: [{ position: 200 }] }
+  MuteSla;
+
+  @UI: { lineItem: [{ position: 210 }], identification: [{ position: 210 }] }
+  NotifRet90;
+
   @UI.hidden: true
   LocalLastChanged;
 

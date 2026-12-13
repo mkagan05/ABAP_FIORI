@@ -33,4 +33,7 @@ annotate entity ZC_DH_DocTypeField with
   @UI: { lineItem: [{ position: 80 }], identification: [{ position: 80 }] }
   Seq;
 
+  @UI: { lineItem: [{ position: 90 }], identification: [{ position: 90 }] }
+  SapSrc;
+
 }

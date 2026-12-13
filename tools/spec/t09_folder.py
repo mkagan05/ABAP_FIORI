@@ -11,10 +11,17 @@ OBJECTS = [
     (D, dtel("ZDH_ACL_EFFECT", "DocHub ACL effect", domain="ZDH_ACL_EFFECT")),
     (D, dtel("ZDH_PRINCIPAL", "DocHub ACL principal", dtype="CHAR", length=40)),
     (D, tabl("ZDH_CAB_TPL", "DocHub cabinet template", [
-        ("CLIENT", "MANDT", True), ("TPL_ID", "ZDH_UUID", True), ("CODE", "CHAR(20)", False)] + DRAFT_ETAG)),
+        ("CLIENT", "MANDT", True), ("TPL_ID", "ZDH_UUID", True), ("CODE", "CHAR(20)", False),
+        ("PUBLISHED_AT", "TIMESTAMPL", False), ("PUBLISHED_BY", "SYUNAME", False)] + DRAFT_ETAG)),
+    (D, tabl("ZDH_CAB_TPLT", "DocHub cabinet template text", [
+        ("CLIENT", "MANDT", True), ("TPL_ID", "ZDH_UUID", True), ("LANG", "ZDH_LANG", True),
+        ("TEXT", "ZDH_TEXT", False), ("DESCR", "CHAR(255)", False)])),
     (D, tabl("ZDH_CAB_LVL", "DocHub cabinet template level", [
         ("CLIENT", "MANDT", True), ("TPL_ID", "ZDH_UUID", True), ("SEQ", "INT4", True),
-        ("NAME_PATTERN", "CHAR(80)", False), ("DOCTYPES", "STRING", False)])),
+        ("NAME_PATTERN", "CHAR(80)", False), ("DOCTYPES", "STRING", False), ("LVL_NAME", "CHAR(40)", False),
+        ("META", "STRING", False), ("OPEN_MODE", "CHAR(1)", False), ("SRC", "CHAR(60)", False),
+        ("INHERIT", "ABAP_BOOLEAN", False), ("DYN_AUTH", "ABAP_BOOLEAN", False), ("SAP_MATCH", "ABAP_BOOLEAN", False),
+        ("AUTO_SUB", "STRING", False)])),
     (D, tabl("ZDH_FOLDER", "DocHub folder", [
         ("CLIENT", "MANDT", True), ("FOLDER_ID", "ZDH_UUID", True), ("PARENT_ID", "ZDH_UUID", False),
         ("TPL_ID", "ZDH_UUID", False), ("ORG_ID", "ZDH_UUID", False), ("CODE", "CHAR(40)", False)],

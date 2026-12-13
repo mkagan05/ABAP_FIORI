@@ -17,6 +17,17 @@ define root view entity ZR_DH_DocType
       ret_action         as RetAction,
       wf_id              as WfId,
       wf_start           as WfStart,
+      sap_obj            as SapObj,
+      sap_obj_text       as SapObjText,
+      ret_start          as RetStart,
+      legal_basis        as LegalBasis,
+      hold_allowed       as HoldAllowed,
+      formats            as Formats,
+      max_mb             as MaxMb,
+      max_versions       as MaxVersions,
+      mute_assign        as MuteAssign,
+      mute_sla           as MuteSla,
+      notif_ret90        as NotifRet90,
       @Semantics.systemDateTime.localInstanceLastChangedAt: true
       local_last_changed as LocalLastChanged,
       @Semantics.systemDateTime.lastChangedAt: true

@@ -658,12 +658,20 @@ CLASS lhc_version IMPLEMENTATION.
   METHOD validate_file.
     READ ENTITIES OF zr_dh_document IN LOCAL MODE
       ENTITY Version FIELDS ( FileName FileSize ) WITH CORRESPONDING #( keys )
-      RESULT DATA(lt_versions).
+      RESULT DATA(lt_versions)
+      ENTITY Version BY \_Document FIELDS ( Doctype ) WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_docs).
 
     LOOP AT lt_versions INTO DATA(ls_version).
+      READ TABLE lt_docs INTO DATA(ls_doc) WITH KEY DocId = ls_version-DocId.
+      IF sy-subrc <> 0.
+        CLEAR ls_doc.
+      ENDIF.
       TRY.
+          " Belge türünün biçim ve boyut sınırı doluysa genel ayarın yerine geçer (M7c).
           zcl_dh_file_rules=>check( iv_file_name = CONV #( ls_version-FileName )
-                                    iv_size      = ls_version-FileSize ).
+                                    iv_size      = ls_version-FileSize
+                                    iv_doctype   = ls_doc-Doctype ).
         CATCH zcx_dh INTO DATA(lx_error).
           APPEND VALUE #( %tky = ls_version-%tky ) TO failed-version.
           APPEND VALUE #( %tky              = ls_version-%tky

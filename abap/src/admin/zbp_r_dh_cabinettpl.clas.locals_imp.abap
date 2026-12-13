@@ -43,6 +43,10 @@ CLASS lsc_cabinettpl DEFINITION INHERITING FROM cl_abap_behavior_saver.
       IMPORTING create TYPE REQUEST FOR CHANGE ZR_DH_CabinetTpl
                 update TYPE REQUEST FOR CHANGE ZR_DH_CabinetTpl
                 delete TYPE REQUEST FOR DELETE ZR_DH_CabinetTpl.
+    METHODS audit_cabinettpltx
+      IMPORTING create TYPE REQUEST FOR CHANGE ZR_DH_CabinetTpl
+                update TYPE REQUEST FOR CHANGE ZR_DH_CabinetTpl
+                delete TYPE REQUEST FOR DELETE ZR_DH_CabinetTpl.
 ENDCLASS.
 
 CLASS lsc_cabinettpl IMPLEMENTATION.
@@ -51,6 +55,7 @@ CLASS lsc_cabinettpl IMPLEMENTATION.
     " Yönetim değişiklikleri denetim günlüğüne (spec: değişiklik izi).
     audit_cabinettpl( create = create update = update delete = delete ).
     audit_cabinetlevel( create = create update = update delete = delete ).
+    audit_cabinettpltx( create = create update = update delete = delete ).
   ENDMETHOD.
 
   METHOD audit_cabinettpl.
@@ -63,6 +68,12 @@ CLASS lsc_cabinettpl IMPLEMENTATION.
       CLEAR lv_fields.
       IF ls_upd-%control-Code = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` Code`.
+      ENDIF.
+      IF ls_upd-%control-PublishedAt = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` PublishedAt`.
+      ENDIF.
+      IF ls_upd-%control-PublishedBy = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` PublishedBy`.
       ENDIF.
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_upd-TplId
                          iv_action   = 'UPDATE' iv_detail = |CabinetTpl { ls_upd-TplId }:{ lv_fields }| ).
@@ -87,12 +98,59 @@ CLASS lsc_cabinettpl IMPLEMENTATION.
       IF ls_upd-%control-Doctypes = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` Doctypes`.
       ENDIF.
+      IF ls_upd-%control-LvlName = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` LvlName`.
+      ENDIF.
+      IF ls_upd-%control-Meta = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` Meta`.
+      ENDIF.
+      IF ls_upd-%control-OpenMode = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` OpenMode`.
+      ENDIF.
+      IF ls_upd-%control-Src = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` Src`.
+      ENDIF.
+      IF ls_upd-%control-Inherit = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` Inherit`.
+      ENDIF.
+      IF ls_upd-%control-DynAuth = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` DynAuth`.
+      ENDIF.
+      IF ls_upd-%control-SapMatch = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` SapMatch`.
+      ENDIF.
+      IF ls_upd-%control-AutoSub = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` AutoSub`.
+      ENDIF.
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_upd-TplId
                          iv_action   = 'UPDATE' iv_detail = |CabinetLevel { ls_upd-TplId }/{ ls_upd-Seq }:{ lv_fields }| ).
     ENDLOOP.
     LOOP AT delete-cabinetlevel INTO DATA(ls_del).
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_del-TplId
                          iv_action   = 'DELETE' iv_detail = |CabinetLevel { ls_del-TplId }/{ ls_del-Seq }| ).
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD audit_cabinettpltx.
+    DATA lv_fields TYPE string.
+    LOOP AT create-cabinettpltx INTO DATA(ls_new).
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_new-TplId
+                         iv_action   = 'CREATE' iv_detail = |CabinetTplTx { ls_new-TplId }/{ ls_new-Lang }| ).
+    ENDLOOP.
+    LOOP AT update-cabinettpltx INTO DATA(ls_upd).
+      CLEAR lv_fields.
+      IF ls_upd-%control-Text = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` Text`.
+      ENDIF.
+      IF ls_upd-%control-Descr = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` Descr`.
+      ENDIF.
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_upd-TplId
+                         iv_action   = 'UPDATE' iv_detail = |CabinetTplTx { ls_upd-TplId }/{ ls_upd-Lang }:{ lv_fields }| ).
+    ENDLOOP.
+    LOOP AT delete-cabinettpltx INTO DATA(ls_del).
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_del-TplId
+                         iv_action   = 'DELETE' iv_detail = |CabinetTplTx { ls_del-TplId }/{ ls_del-Lang }| ).
     ENDLOOP.
   ENDMETHOD.
 

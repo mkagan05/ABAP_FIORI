@@ -19,11 +19,19 @@ CLASS ltcl_file_rules DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HAR
     "! Güvenlik (XSS): MIME türü istemciden alınmaz, uzantıdan sunucuda belirlenir.
     METHODS mime_from_known_extension FOR TESTING.
     METHODS unknown_ext_is_octet_stream FOR TESTING.
+    "! Belge türüne özel biçim ve boyut (M7c): tür değeri doluysa geneli ezer.
+    METHODS rules_doctype_format_denied FOR TESTING.
+    METHODS rules_doctype_max_mb_overrides FOR TESTING RAISING zcx_dh.
+    METHODS rules_doctype_zero_uses_global FOR TESTING.
+    METHODS rules_no_doctype_global FOR TESTING.
+    METHODS put_type
+      IMPORTING iv_formats TYPE csequence
+                iv_max_mb  TYPE i.
 ENDCLASS.
 
 CLASS ltcl_file_rules IMPLEMENTATION.
   METHOD class_setup.
-    go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #( ( 'ZDH_CONFIG' ) ) ).
+    go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #( ( 'ZDH_CONFIG' ) ( 'ZDH_DTYPE' ) ) ).
   ENDMETHOD.
 
   METHOD class_teardown.
@@ -94,5 +102,40 @@ CLASS ltcl_file_rules IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = zcl_dh_file_rules=>mime_for( `x.html` ) exp = `application/octet-stream` ).
     cl_abap_unit_assert=>assert_equals( act = zcl_dh_file_rules=>mime_for( `x.svg` ) exp = `application/octet-stream` ).
     cl_abap_unit_assert=>assert_equals( act = zcl_dh_file_rules=>mime_for( `noext` ) exp = `application/octet-stream` ).
+  ENDMETHOD.
+  METHOD put_type.
+    DATA lt_type TYPE STANDARD TABLE OF zdh_dtype WITH EMPTY KEY.
+    lt_type = VALUE #( ( doctype = 'ZT_RULES' formats = iv_formats max_mb = iv_max_mb ) ).
+    go_env->insert_test_data( lt_type ).
+  ENDMETHOD.
+
+  METHOD rules_doctype_format_denied.
+    put_type( iv_formats = `pdf,tif` iv_max_mb = 0 ).
+    TRY.
+        zcl_dh_file_rules=>check( iv_file_name = `a.docx` iv_size = 100 iv_doctype = 'ZT_RULES' ).
+        cl_abap_unit_assert=>fail( `002 expected` ).
+      CATCH zcx_dh INTO DATA(lx).
+        cl_abap_unit_assert=>assert_equals( act = lx->if_t100_message~t100key-msgno exp = '002' ).
+    ENDTRY.
+  ENDMETHOD.
+
+  METHOD rules_doctype_max_mb_overrides.
+    put_type( iv_formats = `` iv_max_mb = 5 ).
+    zcl_dh_file_rules=>check( iv_file_name = `b.pdf` iv_size = 3145728 iv_doctype = 'ZT_RULES' ).
+  ENDMETHOD.
+
+  METHOD rules_doctype_zero_uses_global.
+    put_type( iv_formats = `` iv_max_mb = 0 ).
+    TRY.
+        zcl_dh_file_rules=>check( iv_file_name = `c.pdf` iv_size = 3145728 iv_doctype = 'ZT_RULES' ).
+        cl_abap_unit_assert=>fail( `003 expected` ).
+      CATCH zcx_dh INTO DATA(lx).
+        cl_abap_unit_assert=>assert_equals( act = lx->if_t100_message~t100key-msgno exp = '003' ).
+    ENDTRY.
+  ENDMETHOD.
+
+  METHOD rules_no_doctype_global.
+    put_type( iv_formats = `tif` iv_max_mb = 50 ).
+    assert_msg( iv_name = `d.pdf` iv_size = 3145728 iv_msgno = '003' ).
   ENDMETHOD.
 ENDCLASS.

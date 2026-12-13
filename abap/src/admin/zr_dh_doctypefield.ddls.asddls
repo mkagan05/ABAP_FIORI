@@ -13,5 +13,6 @@ define view entity ZR_DH_DocTypeField
       facet              as Facet,
       vlist              as Vlist,
       seq                as Seq,
+      sap_src            as SapSrc,
       _DocType
 }

@@ -13,5 +13,6 @@ define view entity ZC_DH_DocTypeField
       Facet,
       Vlist,
       Seq,
+      SapSrc,
       _DocType : redirected to parent ZC_DH_DocType
 }

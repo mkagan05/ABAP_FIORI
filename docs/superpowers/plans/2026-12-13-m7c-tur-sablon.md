@@ -46,8 +46,8 @@ Prototip: `docs/prototip-envanteri.md` bölümleri `doctypes`, `cabtpl`; `ui/pro
 | FORMATS | CHAR80 | küçük harf uzantılar, virgülle; boş = genel ayar |
 | MAX_MB | INT4 | 0 = genel `MAX_FILE_MB` |
 | MAX_VERSIONS | INT4 | 0 = sınırsız |
-| NOTIF_ASSIGN | bool | varsayılan X |
-| NOTIF_SLA | bool | varsayılan X |
+| MUTE_ASSIGN | bool | boş = atama e-postası gider |
+| MUTE_SLA | bool | boş = SLA aşımı e-postası gider |
 | NOTIF_RET90 | bool | |
 
 - `ZDH_DTFLD`: + SAP_SRC CHAR40 (`TABLO-ALAN`).
@@ -68,7 +68,7 @@ Prototip: `docs/prototip-envanteri.md` bölümleri `doctypes`, `cabtpl`; `ui/pro
 
 Uygulananlar:
 - `FORMATS` ve `MAX_MB`: yüklemede `ZCL_DH_FILE_RULES=>check( …, iv_doctype )` belge türü değeri doluysa onu, değilse genel ayarı kullanır.
-- `NOTIF_ASSIGN` ve `NOTIF_SLA`: `ZCL_DH_WF_NOTIFY` `task_opened` ve `task_overdue`, belgenin türünde bayrak boşsa e-posta göndermez. Uygulama içi bildirim kalır.
+- `MUTE_ASSIGN` ve `MUTE_SLA`: `ZCL_DH_WF_NOTIFY` `task_opened` ve `task_overdue`, belgenin türünde bayrak doluysa e-posta göndermez. Uygulama içi bildirim kalır.
 - `NOTIF_RET90`: `ZCL_DH_RETENTION=>notify_due( iv_today )` `ZDH_TRASH_JOB`'tan çağrılır. Saklama bitişine tam 90 gün kalan belgeler için yöneticilere bir kez `RET_DUE` bildirimi gider. Bitiş = oluşturma tarihi + `RETENTION_MONTHS` (`ZCL_DH_REPORT` saklama hesabıyla aynı).
 - `WF_ID`/`WF_START`: zaten uygulanıyor.
 
@@ -157,11 +157,11 @@ ui/zdh.main/webapp/screens/types/             TypeModel.js, DocTypes, CabTpl, pa
 - `t08_doctype.py`, `t09_folder.py`, `t16_admin.py`: yalnız tablo alanları ve CDS'e geçen alanlar.
 - `zcl_dh_file_rules.clas.*`.
 - Çağıranlar: `grep -rn "zcl_dh_file_rules=>check"`. Belge türü elde olan her yerde geçirilir.
-- `zcl_dh_setup.clas.abap`: yeni bayrakların varsayılanı, NOTIF_ASSIGN/NOTIF_SLA = X.
+- `zcl_dh_setup.clas.abap`: değişmez (boş bayraklar = bildirim açık).
 
 **Interfaces — Produces:**
 - `ZCL_DH_FILE_RULES=>check( iv_file_name TYPE string iv_size TYPE int8 iv_doctype TYPE zdh_doctype OPTIONAL ) RAISING zcx_dh`.
-- Ruling 1 tablo alanları. CDS adları: `SapObj`, `SapObjText`, `RetStart`, `LegalBasis`, `HoldAllowed`, `Formats`, `MaxMb`, `MaxVersions`, `NotifAssign`, `NotifSla`, `NotifRet90`, `SapSrc`, `LvlName`, `Meta`, `OpenMode`, `Src`, `Inherit`, `DynAuth`, `SapMatch`, `AutoSub`, `PublishedAt`, `PublishedBy`.
+- Ruling 1 tablo alanları. CDS adları: `SapObj`, `SapObjText`, `RetStart`, `LegalBasis`, `HoldAllowed`, `Formats`, `MaxMb`, `MaxVersions`, `MuteAssign`, `MuteSla`, `NotifRet90`, `SapSrc`, `LvlName`, `Meta`, `OpenMode`, `Src`, `Inherit`, `DynAuth`, `SapMatch`, `AutoSub`, `PublishedAt`, `PublishedBy`.
 
 - [ ] **Step 1: Testler** (`zcl_dh_file_rules` test sınıfı, `ZDH_DTYPE` OSQL dublörü):
   - `rules_doctype_format_denied`: FORMATS `pdf,tif`, `a.docx` → 002.
@@ -187,8 +187,8 @@ ui/zdh.main/webapp/screens/types/             TypeModel.js, DocTypes, CabTpl, pa
 - `ZCL_DH_INDEX_REBUILD=>run( iv_doctype TYPE zdh_doctype OPTIONAL ) → i`.
 
 - [ ] **Step 1: Testler:**
-  - `notify_assign_off_no_mail`: NOTIF_ASSIGN boş → `deliver` çağrılmaz (mevcut posta dublörü).
-  - `notify_sla_off_no_mail`.
+  - `notify_assign_off_no_mail`: MUTE_ASSIGN X → `deliver` çağrılmaz (mevcut posta dublörü).
+  - `notify_sla_off_no_mail`: MUTE_SLA X.
   - `ret_due_once_at_90`: oluşturma 20161201, 120 ay, bugün 20260902 → 1 bildirim; 20260903 → 0.
   - `ret_due_skips_zero_retention`.
   - `ret_due_flag_off_skips`.

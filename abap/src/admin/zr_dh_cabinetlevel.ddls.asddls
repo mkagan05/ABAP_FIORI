@@ -8,5 +8,13 @@ define view entity ZR_DH_CabinetLevel
   key seq                as Seq,
       name_pattern       as NamePattern,
       doctypes           as Doctypes,
+      lvl_name           as LvlName,
+      meta               as Meta,
+      open_mode          as OpenMode,
+      src                as Src,
+      inherit            as Inherit,
+      dyn_auth           as DynAuth,
+      sap_match          as SapMatch,
+      auto_sub           as AutoSub,
       _CabinetTpl
 }

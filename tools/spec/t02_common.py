@@ -124,6 +124,9 @@ MESSAGES = [
     ("156", "A lock reason is required", "Kilit nedeni zorunlu", "Требуется причина блокировки"),
     ("157", "Only documents in the recycle bin can be deleted permanently",
      "Yalnız çöp kutusundaki belgeler kalıcı silinebilir", "Безвозвратно удалить можно только документы из корзины"),
+    ("158", "Document is linked to a register entry, QM document or running flow",
+     "Belge bir evraka, kalite dokümanına ya da süren akışa bağlı",
+     "Документ связан с записью журнала, документом СМК или активным процессом"),
 ]
 
 OBJECTS = [

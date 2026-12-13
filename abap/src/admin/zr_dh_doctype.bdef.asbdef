@@ -40,6 +40,17 @@ etag master LocalLastChanged
       RetAction        = ret_action;
       WfId             = wf_id;
       WfStart          = wf_start;
+      SapObj           = sap_obj;
+      SapObjText       = sap_obj_text;
+      RetStart         = ret_start;
+      LegalBasis       = legal_basis;
+      HoldAllowed      = hold_allowed;
+      Formats          = formats;
+      MaxMb            = max_mb;
+      MaxVersions      = max_versions;
+      MuteAssign       = mute_assign;
+      MuteSla          = mute_sla;
+      NotifRet90       = notif_ret90;
       LocalLastChanged = local_last_changed;
       LastChanged      = last_changed;
     }
@@ -72,6 +83,7 @@ etag dependent by _DocType
       Facet            = facet;
       Vlist            = vlist;
       Seq              = seq;
+      SapSrc           = sap_src;
     }
 }
 

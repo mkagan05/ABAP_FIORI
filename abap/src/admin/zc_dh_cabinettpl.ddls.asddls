@@ -7,7 +7,10 @@ define root view entity ZC_DH_CabinetTpl
 {
   key TplId,
       Code,
+      PublishedAt,
+      PublishedBy,
       LocalLastChanged,
       LastChanged,
-      _CabinetLevel : redirected to composition child ZC_DH_CabinetLevel
+      _CabinetLevel : redirected to composition child ZC_DH_CabinetLevel,
+      _CabinetTplTx : redirected to composition child ZC_DH_CabinetTplTx
 }

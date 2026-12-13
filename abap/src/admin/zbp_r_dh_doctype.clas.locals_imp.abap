@@ -143,6 +143,39 @@ CLASS lsc_doctype IMPLEMENTATION.
       IF ls_upd-%control-WfStart = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` WfStart`.
       ENDIF.
+      IF ls_upd-%control-SapObj = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` SapObj`.
+      ENDIF.
+      IF ls_upd-%control-SapObjText = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` SapObjText`.
+      ENDIF.
+      IF ls_upd-%control-RetStart = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` RetStart`.
+      ENDIF.
+      IF ls_upd-%control-LegalBasis = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` LegalBasis`.
+      ENDIF.
+      IF ls_upd-%control-HoldAllowed = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` HoldAllowed`.
+      ENDIF.
+      IF ls_upd-%control-Formats = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` Formats`.
+      ENDIF.
+      IF ls_upd-%control-MaxMb = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` MaxMb`.
+      ENDIF.
+      IF ls_upd-%control-MaxVersions = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` MaxVersions`.
+      ENDIF.
+      IF ls_upd-%control-MuteAssign = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` MuteAssign`.
+      ENDIF.
+      IF ls_upd-%control-MuteSla = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` MuteSla`.
+      ENDIF.
+      IF ls_upd-%control-NotifRet90 = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` NotifRet90`.
+      ENDIF.
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
                          iv_action   = 'UPDATE' iv_detail = |DocType { ls_upd-Doctype }:{ lv_fields }| ).
     ENDLOOP.
@@ -180,6 +213,9 @@ CLASS lsc_doctype IMPLEMENTATION.
       ENDIF.
       IF ls_upd-%control-Seq = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` Seq`.
+      ENDIF.
+      IF ls_upd-%control-SapSrc = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` SapSrc`.
       ENDIF.
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
                          iv_action   = 'UPDATE' iv_detail = |DocTypeField { ls_upd-Doctype }/{ ls_upd-Fieldname }:{ lv_fields }| ).
