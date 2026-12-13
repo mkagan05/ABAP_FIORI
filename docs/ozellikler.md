@@ -7,7 +7,7 @@ Güncelleme: 13.12.2026 (son commit `bd65f86`). Kaynak: prototipteki "Özellik h
 | İşaret | Anlamı |
 |---|---|
 | ✅ | Yapıldı (hangi aşamada). Kod ve testler depoda; sisteme kurulum en sonda yapılacak. |
-| 🔜 | Sırada: M7c (Belge türleri, Kabinet şablonları) ya da M7d (Belge gezgini, Kabinetler, Belge yükle) |
+| 🔜 | Sırada: M7c (Belge türleri, Kabinet şablonları), M7d (Belge gezgini, Kabinetler, Belge yükle) ya da M8 (13.12.2026 kararıyla kapsama alınan dört özellik) |
 | ⏳ | Kod hazır, sistemden bilgi ya da kurulum bekliyor |
 | ⚠️ | Yapılmadı, kapsamda da yok: karar gerekli |
 | ❌ | Kapsam dışı (prototipte de "Planlandı") |
@@ -20,8 +20,8 @@ Güncelleme: 13.12.2026 (son commit `bd65f86`). Kaynak: prototipteki "Özellik h
 | SAP nesnesine bağlama (belge ↔ SAP nesnesi) | ✅ Aşama 1 | |
 | SAP ArchiveLink ile otomatik gelen belgeler | ⏳ | Entegrasyon kartı ve bağlantı testi var (M7b); gerçek bağlantı Content Server bilgileri gelince |
 | Barkodlu toplu tarama, geç arşivleme | ✅ M5 (kısmen) | Evrak barkod etiketi yapıldı; tarama istasyonu bağlantısı yalnız kart olarak var |
-| E-posta kutusundan içe aktarma | ⚠️ | Prototipte "Birinci aşama" yazıyor, tasarımda yok |
-| Toplu içe aktarma (CSV + dosyalar) | ⚠️ | Prototipte "Birinci aşama" yazıyor, tasarımda yok |
+| E-posta kutusundan içe aktarma | 🔜 M8 | 13.12.2026 kararıyla kapsamda |
+| Toplu içe aktarma (CSV + dosyalar) | 🔜 M8 | 13.12.2026 kararıyla kapsamda |
 | OCR ve otomatik indeks önerisi | ❌ | Ekranda "Planlandı" rozeti |
 | Mobil tarama | ❌ | |
 
@@ -68,7 +68,7 @@ Güncelleme: 13.12.2026 (son commit `bd65f86`). Kaynak: prototipteki "Özellik h
 | Görevlerim, vekâlet, SLA | ✅ M2 | |
 | Akış izleme | ✅ M2 | |
 | Gelen-giden evrak, numara, havale, cevap | ✅ M5 | |
-| Giden yazı şablonları | ⚠️ | Prototipte "Birinci aşama" yazıyor, tasarımda yok |
+| Giden yazı şablonları | 🔜 M8 | 13.12.2026 kararıyla kapsamda |
 
 ## Paylaşım
 
@@ -94,7 +94,7 @@ Güncelleme: 13.12.2026 (son commit `bd65f86`). Kaynak: prototipteki "Özellik h
 | Gizlilik seviyesi | ✅ Aşama 1 | |
 | Denetim günlüğü (+ kişisel veri erişim günlüğü) | ✅ M7b | |
 | Saklama süresi ve süresi dolanlar raporu | ✅ Aşama 1 / M1 | |
-| Hukuki kilit | ⚠️ | Tasarımda var, `ZDH_DOC`'ta alan henüz yok (M7a kararı); temizlik aşamasında ele alınmalı |
+| Hukuki kilit | 🔜 M8 | Tasarımda var; 13.12.2026 kararıyla M8'de |
 | Çöp kutusu, geri yükleme, onaylı kalıcı silme | ✅ M7b | |
 | E-imza | ❌ | Akışta adım "atlandı" diye geçer |
 

@@ -637,3 +637,7 @@ Plan: `docs/superpowers/plans/2026-12-11-m7b-sistem.md`. Kurulum: `docs/kurulum.
 - Düzeltildi: HTTP yoklaması 5 sn zaman aşımı (`ZCL_DH_HTTP_PROBE=>gc_timeout`). Birim testi yok (gerçek ICM istemcisi); kurulumda sınanır.
 - Düzeltildi: Entegrasyon testinde yalnız 2xx/3xx başarı (401/404 hata). Test: `int_test_http_401_error`.
 - Düzeltildi: Paylaşım varsayılan süresi en uzun süreyi aşmaz. Test: `rules_default_days_capped`.
+
+## Kapsam kararı (13.12.2026)
+
+Kullanıcı kararı: "Her şey içinde olsun". Prototipte "Birinci aşama" yazan ama tasarıma girmemiş üç özellik (e-posta kutusundan içe aktarma, CSV ile toplu içe aktarma, giden yazı şablonları) ve hukuki kilit kapsama alındı. Sıra: M7c → M7d → **M8** (bu dört özellik) → temizlik ve toplu kurulum listesi. M8 kendi planı, TDD'si, son incelemesi ve raporuyla yürür.
