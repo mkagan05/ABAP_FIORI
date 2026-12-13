@@ -16,13 +16,17 @@ CLASS ltcl_notify_mail DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HA
     METHODS step_mail_links_monitor FOR TESTING.
     METHODS missing_address_audited FOR TESTING.
     METHODS task_opened_writes_notif FOR TESTING.
+    "! Belge türü bayrakları (M7c): MUTE_ASSIGN/MUTE_SLA doluysa e-posta gönderilmez (denetimde MAIL_ERR de olmaz).
+    METHODS notify_assign_off_no_mail FOR TESTING.
+    METHODS notify_sla_off_no_mail FOR TESTING.
+    METHODS mail_errors RETURNING VALUE(rv) TYPE i.
 ENDCLASS.
 
 CLASS ltcl_notify_mail IMPLEMENTATION.
   METHOD class_setup.
     go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #(
       ( 'ZDH_CONFIG' ) ( 'ZDH_DOC' ) ( 'ZDH_WF_INST' ) ( 'ZDH_WF_STEP' ) ( 'ZDH_SUBST' )
-      ( 'USR21' ) ( 'ADR6' ) ( 'ZDH_AUDIT' ) ( 'ZDH_NOTIF' ) ) ).
+      ( 'USR21' ) ( 'ADR6' ) ( 'ZDH_AUDIT' ) ( 'ZDH_NOTIF' ) ( 'ZDH_DTYPE' ) ) ).
   ENDMETHOD.
 
   METHOD class_teardown.
@@ -106,5 +110,30 @@ CLASS ltcl_notify_mail IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = ls_notif-params exp = `["Index check","Fatura 4711"]` ).
     cl_abap_unit_assert=>assert_equals( act = ls_notif-link
                                         exp = |tasks?t={ zcl_dh_wf_graph=>guid_text( c_task ) }| ).
+  ENDMETHOD.
+  METHOD mail_errors.
+    SELECT COUNT(*) FROM zdh_audit WHERE obj_type = 'WF' AND obj_id = @c_inst AND action = 'MAIL_ERR' INTO @rv.
+  ENDMETHOD.
+
+  METHOD notify_assign_off_no_mail.
+    DATA lt_type TYPE STANDARD TABLE OF zdh_dtype WITH EMPTY KEY.
+    lt_type = VALUE #( ( doctype = 'ZFI_INV' mute_assign = abap_true ) ).
+    go_env->insert_test_data( lt_type ).
+    zcl_dh_wf_notify=>create( )->task_opened( task( ) ).
+    cl_abap_unit_assert=>assert_equals( act = mail_errors( ) exp = 0 ).
+    " Uygulama içi bildirim kalır.
+    SELECT COUNT(*) FROM zdh_notif WHERE uname = 'CHECKER' INTO @DATA(lv_notif).
+    cl_abap_unit_assert=>assert_equals( act = lv_notif exp = 1 ).
+  ENDMETHOD.
+
+  METHOD notify_sla_off_no_mail.
+    DATA lt_type TYPE STANDARD TABLE OF zdh_dtype WITH EMPTY KEY.
+    zcl_dh_wf_notify=>create( )->task_overdue( is_task = task( ) iv_to = 'BOSS' ).
+    " Susturulmamış tür: gönderim denenir (adres yok → MAIL_ERR); susturulunca yeni deneme olmaz.
+    cl_abap_unit_assert=>assert_equals( act = mail_errors( ) exp = 1 ).
+    lt_type = VALUE #( ( doctype = 'ZFI_INV' mute_sla = abap_true ) ).
+    go_env->insert_test_data( lt_type ).
+    zcl_dh_wf_notify=>create( )->task_overdue( is_task = task( ) iv_to = 'BOSS' ).
+    cl_abap_unit_assert=>assert_equals( act = mail_errors( ) exp = 1 ).
   ENDMETHOD.
 ENDCLASS.

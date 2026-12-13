@@ -751,6 +751,7 @@ export default {
 	ntACK: { tr: "Okuma onayınız bekleniyor: {0} Rev.{1}", en: "Your acknowledgement is needed: {0} Rev.{1}", ru: "Требуется ваше ознакомление: {0} ред.{1}", uz: "Tanishishingiz kutilmoqda: {0} Rev.{1}" },
 	ntPURGE_REQ: { tr: "{0} kalıcı silme onayı istiyor: {1}", en: "{0} requests permanent deletion: {1}", ru: "{0} запрашивает безвозвратное удаление: {1}", uz: "{0} butunlay o'chirishni so'ramoqda: {1}" },
 	ntTRASH_DUE: { tr: "Çöp kutusunda süresi doldu: {0}", en: "Recycle bin period expired: {0}", ru: "Срок хранения в корзине истёк: {0}", uz: "Savatdagi muddat tugadi: {0}" },
+	ntRET_DUE: { tr: "Saklama süresi 90 gün sonra doluyor: {0}", en: "Retention period ends in 90 days: {0}", ru: "Срок хранения истекает через 90 дней: {0}", uz: "Saqlash muddati 90 kundan keyin tugaydi: {0}" },
 	cfLangLogon: { tr: "SAP oturum dili", en: "SAP logon language", ru: "Язык входа в SAP", uz: "SAP kirish tili" },
 	ntCR: { tr: "Değişiklik talebi {0} · {1}", en: "Change request {0} · {1}", ru: "Запрос на изменение {0} · {1}", uz: "O'zgartirish so'rovi {0} · {1}" },
 	lead_qcr: "Kontrollü dokümanlar için değişiklik önerisi açın; sahip birim veya kalite yöneticisi kabul edince revizyon başlar.",

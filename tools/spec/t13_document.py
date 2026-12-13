@@ -20,6 +20,10 @@ OBJECTS = [
     # M7b Ruling 5, 8: çöp kutusu listesi, kalıcı silme isteği, süresi dolan belgelerin bildirimi.
     (D, clas_xml("ZCL_DH_TRASH", "DocHub recycle bin", tests=True)),
     (D, prog_xml("ZDH_TRASH_JOB", "DocHub recycle bin due notification", [("P_DATE", "Run date")])),
+    # M7c: saklama süresi 90 gün uyarısı (ZDH_TRASH_JOB çağırır) ve indeks arama değeri yenileme işi.
+    (D, clas_xml("ZCL_DH_RETENTION", "DocHub retention due notification", tests=True)),
+    (D, clas_xml("ZCL_DH_INDEX_REBUILD", "DocHub index search value rebuild", tests=True)),
+    (D, prog_xml("ZDH_INDEX_JOB", "DocHub index rebuild", [("P_TYPE", "Document type")])),
     (D, ddls_xml("ZC_DH_Trash", "DocHub recycle bin", "Q")),
     (D, raw("zc_dh_trash.ddls.asddls", """@EndUserText.label: 'DocHub recycle bin'
 @ObjectModel.query.implementedBy: 'ABAP:ZCL_DH_Q_SYS'

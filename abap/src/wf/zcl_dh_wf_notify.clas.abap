@@ -42,6 +42,11 @@ CLASS zcl_dh_wf_notify DEFINITION PUBLIC FINAL CREATE PRIVATE.
     CLASS-METHODS doc_title
       IMPORTING iv_doc    TYPE zdh_uuid
       RETURNING VALUE(rv) TYPE string.
+    "! Belge türünde e-posta susturulmuş mu (M7c): iv_kind N → MUTE_ASSIGN, L → MUTE_SLA.
+    CLASS-METHODS muted
+      IMPORTING iv_inst   TYPE zdh_uuid
+                iv_kind   TYPE char1
+      RETURNING VALUE(rv) TYPE abap_bool.
 ENDCLASS.
 
 CLASS zcl_dh_wf_notify IMPLEMENTATION.
@@ -121,12 +126,26 @@ CLASS zcl_dh_wf_notify IMPLEMENTATION.
     ENDTRY.
   ENDMETHOD.
 
+  METHOD muted.
+    SELECT SINGLE t~mute_assign, t~mute_sla
+      FROM zdh_wf_inst AS i
+        INNER JOIN zdh_doc AS d ON d~doc_id = i~doc_id
+        INNER JOIN zdh_dtype AS t ON t~doctype = d~doctype
+      WHERE i~inst_id = @iv_inst
+      INTO @DATA(ls_flags).
+    rv = COND #( WHEN iv_kind = gc_kind-new THEN ls_flags-mute_assign
+                 WHEN iv_kind = gc_kind-late THEN ls_flags-mute_sla
+                 ELSE abap_false ).
+  ENDMETHOD.
+
   METHOD zif_dh_wf_notify~task_opened.
     " Bugün vekâlet varsa işi vekil yapar: e-posta ona gider.
     DATA(lv_to) = zcl_dh_wf_assign=>substitute( iv_uname = is_task-assignee iv_date = sy-datum ).
-    deliver( is_mail = task_mail( is_task = is_task iv_kind = gc_kind-new iv_langu = langu_of( lv_to ) )
-             iv_to   = lv_to
-             iv_inst = is_task-inst_id ).
+    IF muted( iv_inst = is_task-inst_id iv_kind = gc_kind-new ) = abap_false.
+      deliver( is_mail = task_mail( is_task = is_task iv_kind = gc_kind-new iv_langu = langu_of( lv_to ) )
+               iv_to   = lv_to
+               iv_inst = is_task-inst_id ).
+    ENDIF.
     " Zil (plan M3 Ruling 8): metin istemcide kurulur — adım adı, belge başlığı.
     SELECT SINGLE * FROM zdh_wf_inst WHERE inst_id = @is_task-inst_id INTO @DATA(ls_inst).
     SELECT SINGLE name FROM zdh_wf_step
@@ -141,6 +160,9 @@ CLASS zcl_dh_wf_notify IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD zif_dh_wf_notify~task_overdue.
+    IF muted( iv_inst = is_task-inst_id iv_kind = gc_kind-late ) = abap_true.
+      RETURN.
+    ENDIF.
     deliver( is_mail = task_mail( is_task = is_task iv_kind = gc_kind-late iv_langu = langu_of( iv_to ) )
              iv_to   = iv_to
              iv_inst = is_task-inst_id ).
