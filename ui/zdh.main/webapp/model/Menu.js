@@ -32,7 +32,7 @@ sap.ui.define([], function () {
 		{ key: "config", textKey: "grpConfig", icon: "sap-icon://wrench", admin: true, items: [
 			{ key: "doctypes", textKey: "navDocTypes", icon: "sap-icon://tag", app: "DTYPE", route: "doctypes", path: "DocType",
 				also: ["ValueList"] },
-			{ key: "cabtpl", textKey: "navCabTpl", icon: "sap-icon://grid", path: "CabinetTpl" },
+			{ key: "cabtpl", textKey: "navCabTpl", icon: "sap-icon://grid", route: "cabtpl", path: "CabinetTpl" },
 			{ key: "repos", textKey: "navRepos", icon: "sap-icon://it-host", app: "REPO", route: "repos", path: "Repo" }
 		] },
 		{ key: "workflow", textKey: "grpWorkflow", icon: "sap-icon://process", items: [

@@ -46,6 +46,7 @@ sap.ui.define(["zdh/main/model/Menu"], function (Menu) {
 		assert.deepEqual(Menu.item("cabinets").target, { route: "cabinet" });
 		assert.deepEqual(Menu.item("trash").target, { route: "trash" });
 		assert.deepEqual(Menu.item("doctypes").target, { route: "doctypes" });
+		assert.deepEqual(Menu.item("cabtpl").target, { route: "cabtpl" });
 		assert.deepEqual(Menu.item("config").target, { route: "config" });
 		assert.deepEqual(Menu.item("integ").target, { route: "integ" });
 		assert.deepEqual(Menu.item("repos").target, { route: "repos" });
@@ -83,6 +84,8 @@ sap.ui.define(["zdh/main/model/Menu"], function (Menu) {
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/admin&/a/Config"), "config");
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/audit?doc=X"), "audit");
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/doctypes?id=ZFI_INV"), "doctypes");
+		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/cabtpl"), "cabtpl");
+		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/admin&/a/CabinetTpl"), "cabtpl", "FE sayfası da bu öğeye ait");
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/integ"), "integ");
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/repos"), "repos");
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/config"), "config");

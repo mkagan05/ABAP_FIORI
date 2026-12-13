@@ -1,0 +1,157 @@
+<mvc:View controllerName="zdh.main.screens.types.CabTpl" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:f="sap.f"
+	xmlns:grid="sap.ui.layout.cssgrid" xmlns:form="sap.ui.layout.form" xmlns:core="sap.ui.core" displayBlock="true" height="100%">
+	<Page id="ctPage" showHeader="false" class="zdhScreen">
+		<VBox id="ctBox" class="zdhScreenBody">
+			<HBox id="ctHead" class="zdhScreenHead" justifyContent="SpaceBetween" alignItems="Start">
+				<VBox id="ctHeadText">
+					<Title id="ctTitle" text="{i18n>navCabTpl}" level="H2" titleStyle="H3"/>
+					<Text id="ctLead" text="{i18n>lead_cabtpl}" class="zdhLead"/>
+				</VBox>
+				<HBox id="ctActions" class="sapUiTinyMarginTop">
+					<layoutData><FlexItemData id="ctActionsFlex" shrinkFactor="0"/></layoutData>
+					<Button id="ctCopy" text="{i18n>ctCopy}" icon="sap-icon://copy" press=".onCopy" class="sapUiTinyMarginEnd"
+						enabled="{= !!${ct>/tpl/TplId} &amp;&amp; !${ct>/saving} }"/>
+					<Button id="ctValidate" text="{i18n>ctValidate}" icon="sap-icon://validate" press=".onValidate" class="sapUiTinyMarginEnd"
+						enabled="{= !!${ct>/tpl/TplId} &amp;&amp; !${ct>/saving} }"/>
+					<Button id="ctPublish" text="{i18n>ctPublish}" icon="sap-icon://upload-to-cloud" type="Emphasized" press=".onPublish"
+						enabled="{= !!${ct>/tpl/TplId} &amp;&amp; !${ct>/saving} }"/>
+				</HBox>
+			</HBox>
+
+			<grid:CSSGrid id="ctMain" gridTemplateColumns="16rem minmax(0, 1fr)" gridGap="1rem" class="zdhGridRow zdhGridStack">
+				<f:Card id="ctListCard">
+					<f:content>
+						<VBox id="ctListBox" width="100%">
+							<List id="ctList" items="{ct>/tpls}" mode="SingleSelectMaster" selectionChange=".onTplSelect" width="100%"
+								busy="{ct>/busy}" busyIndicatorDelay="0" noDataText="{i18n>ctNoTemplates}">
+								<StandardListItem id="ctItem" title="{ct>Text}" description="{ct>Code}" info="{ct>countText}"
+									icon="sap-icon://grid"/>
+							</List>
+							<Button id="ctNew" text="{i18n>ctNew}" icon="sap-icon://add" press=".onNew" width="100%" class="sapUiSmallMarginTop"/>
+						</VBox>
+					</f:content>
+				</f:Card>
+
+				<VBox id="ctRight" busy="{ct>/saving}" busyIndicatorDelay="0">
+					<f:Card id="ctTplCard" class="sapUiSmallMarginBottom">
+						<f:content>
+							<VBox id="ctTplBody" class="sapUiSmallMargin" width="100%">
+								<HBox id="ctTplHead" justifyContent="SpaceBetween" alignItems="Center" width="100%">
+									<HBox id="ctTplTitleBox" alignItems="Center">
+										<Title id="ctName" text="{ct>/tpl/Text}" level="H2" titleStyle="H4"/>
+										<Text id="ctFolders" text="{ct>/tpl/foldersText}" class="zdhChip"/>
+										<Text id="ctPubInfo" text="{ct>/tpl/pubText}" class="sapUiSmallMarginBegin zdhLead"/>
+									</HBox>
+									<HBox id="ctTplButtons" alignItems="Center">
+										<Text id="ctDirty" text="{i18n>ctUnsaved}" visible="{ct>/dirty}" class="sapUiSmallMarginEnd zdhLead"/>
+										<Button id="ctSave" text="{i18n>ctSave}" press=".onSave"
+											enabled="{= !!${ct>/tpl/TplId} &amp;&amp; !${ct>/saving} }"/>
+									</HBox>
+								</HBox>
+								<Text id="ctDescrText" text="{ct>/tpl/Descr}" class="zdhLead sapUiTinyMarginBottom"/>
+								<grid:CSSGrid id="ctTplForm" gridTemplateColumns="minmax(0, 1fr) minmax(0, 2fr)" gridGap="0.5rem"
+									class="sapUiSmallMarginBottom">
+									<Input id="ctTplName" value="{ct>/tpl/Text}" placeholder="{i18n>ctName}" liveChange=".onTplChange" maxLength="60"/>
+									<Input id="ctTplDescr" value="{ct>/tpl/Descr}" placeholder="{i18n>ctDescr}" liveChange=".onTplChange"
+										maxLength="255"/>
+								</grid:CSSGrid>
+								<List id="ctChain" items="{ct>/levels}" mode="SingleSelectMaster" selectionChange=".onLevelSelect"
+									class="zdhChain" showNoData="false">
+									<CustomListItem id="ctChainItem">
+										<VBox id="ctChainBox" class="sapUiSmallMarginBeginEnd sapUiTinyMarginTopBottom">
+											<Text id="ctChainN" text="{ct>levelText}" class="zdhLead"/>
+											<Title id="ctChainName" text="{ct>LvlName}" level="H5"/>
+											<Text id="ctChainPattern" text="{ct>NamePattern}" class="zdhMono" wrapping="true"/>
+										</VBox>
+									</CustomListItem>
+								</List>
+								<HBox id="ctChainBar" class="sapUiSmallMarginTop">
+									<Button id="ctAddLevel" text="{i18n>ctAddLevel}" icon="sap-icon://add" press=".onAddLevel" type="Transparent"/>
+								</HBox>
+							</VBox>
+						</f:content>
+					</f:Card>
+
+					<grid:CSSGrid id="ctLower" gridTemplateColumns="minmax(0, 3fr) minmax(0, 2fr)" gridGap="1rem" class="zdhGridStack">
+						<f:Card id="ctEditorCard" visible="{= ${ct>/levels}.length > 0 }">
+							<f:content>
+								<VBox id="ctEditor" class="sapUiSmallMargin" width="100%">
+									<HBox id="ctEditorHead" justifyContent="SpaceBetween" alignItems="Center" width="100%">
+										<Title id="ctLvlTitle" text="{ct>/lvlTitle}" level="H3" titleStyle="H5"/>
+										<Button id="ctRemoveLevel" icon="sap-icon://delete" type="Transparent" tooltip="{i18n>ctRemoveLevel}"
+											press=".onRemoveLevel"/>
+									</HBox>
+									<form:SimpleForm id="ctLvlForm" editable="true" layout="ResponsiveGridLayout" labelSpanXL="4" labelSpanL="4"
+										labelSpanM="4" labelSpanS="12" adjustLabelSpan="false" columnsXL="1" columnsL="1" columnsM="1"
+										emptySpanXL="0" emptySpanL="0" emptySpanM="0">
+										<Label id="ctLvlNameLbl" text="{i18n>ctLvlName}" labelFor="ctLvlName"/>
+										<Input id="ctLvlName" value="{ct>LvlName}" liveChange=".onLevelChange" maxLength="40"/>
+										<Label id="ctPatternLbl" text="{i18n>ctPattern}" labelFor="ctPattern"/>
+										<VBox id="ctPatternBox">
+											<Input id="ctPattern" value="{ct>NamePattern}" liveChange=".onLevelChange" class="zdhMono"/>
+											<Text id="ctPatternHelp" text="{i18n>ctPatternHelp}" class="zdhLead"/>
+										</VBox>
+										<Label id="ctMetaLbl" text="{i18n>ctMeta}" labelFor="ctMeta"/>
+										<MultiInput id="ctMeta" tokens="{ path: 'ct>metaList', templateShareable: false }" showValueHelp="false"
+											placeholder="{i18n>ctMetaPlaceholder}" submit=".onMetaSubmit" tokenUpdate=".onMetaTokens">
+											<tokens>
+												<Token id="ctMetaToken" key="{ct>name}" text="{ct>name}"/>
+											</tokens>
+										</MultiInput>
+										<Label id="ctOpenModeLbl" text="{i18n>ctOpenMode}" labelFor="ctOpenMode"/>
+										<Select id="ctOpenMode" selectedKey="{ct>OpenMode}" change=".onLevelChange" width="100%">
+											<core:Item id="ctOpenModeM" key="M" text="{i18n>ctOpenMode_M}"/>
+											<core:Item id="ctOpenModeS" key="S" text="{i18n>ctOpenMode_S}"/>
+											<core:Item id="ctOpenModeB" key="B" text="{i18n>ctOpenMode_B}"/>
+										</Select>
+										<Label id="ctSrcLbl" text="{i18n>ctSrc}" labelFor="ctSrc"/>
+										<Input id="ctSrc" value="{ct>Src}" liveChange=".onLevelChange" maxLength="60"/>
+										<Label id="ctSubsLbl" text="{i18n>ctSubs}"/>
+										<VBox id="ctSubsBox">
+											<Table id="ctSubs" items="{ path: 'ct>subs', templateShareable: false }" showNoData="false">
+												<columns>
+													<Column id="ctSubColName"><Text id="ctSubColNameText" text="{i18n>ctSubName}"/></Column>
+													<Column id="ctSubColTypes"><Text id="ctSubColTypesText" text="{i18n>ctSubTypes}"/></Column>
+													<Column id="ctSubColDel" width="3rem"/>
+												</columns>
+												<ColumnListItem id="ctSubRow">
+													<Input id="ctSubName" value="{ct>name}" liveChange=".onLevelChange" maxLength="40"/>
+													<MultiComboBox id="ctSubTypes" selectedKeys="{ct>types}" items="{ path: 'ct>/doctypes', templateShareable: false }"
+														selectionFinish=".onLevelChange" width="100%">
+														<core:Item id="ctSubType" key="{ct>key}" text="{ct>text}"/>
+													</MultiComboBox>
+													<Button id="ctSubDel" icon="sap-icon://decline" type="Transparent" press=".onRemoveSub"/>
+												</ColumnListItem>
+											</Table>
+											<Button id="ctAddSub" text="{i18n>ctAddSub}" icon="sap-icon://add" type="Transparent" press=".onAddSub"/>
+											<Text id="ctSubsHelp" text="{i18n>ctSubsHelp}" class="zdhLead"/>
+										</VBox>
+										<Label id="ctFlagsLbl" text=""/>
+										<VBox id="ctFlags">
+											<CheckBox id="ctInherit" text="{i18n>ctInherit}" selected="{ct>Inherit}" select=".onLevelChange" wrapping="true"/>
+											<CheckBox id="ctDynAuth" text="{i18n>ctDynAuth}" selected="{ct>DynAuth}" select=".onLevelChange" wrapping="true"/>
+											<CheckBox id="ctSapMatch" text="{i18n>ctSapMatch}" selected="{ct>SapMatch}" select=".onLevelChange"
+												wrapping="true"/>
+										</VBox>
+									</form:SimpleForm>
+								</VBox>
+							</f:content>
+						</f:Card>
+
+						<f:Card id="ctPreviewCard">
+							<f:content>
+								<VBox id="ctPreviewBox" class="sapUiSmallMargin" width="100%">
+									<Title id="ctPreviewTitle" text="{i18n>ctPreview}" level="H3" titleStyle="H5"/>
+									<Text id="ctPreviewHint" text="{i18n>ctPreviewHint}" class="zdhLead sapUiTinyMarginBottom"/>
+									<List id="ctPreview" items="{ct>/preview}" showSeparators="None" showNoData="false">
+										<StandardListItem id="ctPreviewItem" title="{ct>label}" icon="{ct>icon}"/>
+									</List>
+								</VBox>
+							</f:content>
+						</f:Card>
+					</grid:CSSGrid>
+				</VBox>
+			</grid:CSSGrid>
+		</VBox>
+	</Page>
+</mvc:View>

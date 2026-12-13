@@ -172,3 +172,10 @@
 /* Anahtar/değer satırları (kullanıcı profili, sunucu kartları) */
 .zdhKv { padding: 0.1875rem 0; }
 .zdhKvLabel, .zdhKvLabel.sapMText { color: var(--sapContent_LabelColor, #556b82); }
+/* Kabinet şablonu düzey zinciri: yatay kartlar, aralarında "›" */
+.zdhChain .sapMListUl { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; border: none; }
+.zdhChain .sapMLIB { position: relative; overflow: visible; min-width: 11rem; border: 1px solid var(--sapList_BorderColor, #e5e5e5);
+	border-radius: 0.75rem; height: auto; }
+.zdhChain .sapMLIB:not(:last-child)::after { content: "›"; position: absolute; right: -1.1rem; top: 50%; transform: translateY(-50%);
+	font-size: 1.25rem; color: var(--sapContent_LabelColor, #556b82); }
+.zdhChain .sapMLIBSelected { border-color: var(--sapSelectedColor, #0064d9); }

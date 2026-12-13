@@ -351,6 +351,11 @@
 					"target": "doctypes"
 				},
 				{
+					"name": "cabtpl",
+					"pattern": "cabtpl:?query:",
+					"target": "cabtpl"
+				},
+				{
 					"name": "effective",
 					"pattern": "effective:?query:",
 					"target": "effective"
@@ -520,6 +525,12 @@
 					"viewType": "XML",
 					"name": "zdh.main.screens.types.DocTypes",
 					"id": "doctypes"
+				},
+				"cabtpl": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.types.CabTpl",
+					"id": "cabtpl"
 				},
 				"effective": {
 					"type": "View",

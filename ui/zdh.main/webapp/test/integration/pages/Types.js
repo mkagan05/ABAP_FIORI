@@ -12,10 +12,13 @@ sap.ui.define([
 	function inDialog(sId) {
 		return /^(dtNt|dtNf|ctNt)[A-Z]/.test(sId);
 	}
-	/** Liste/tabloda "dt" bağlamında sProp = vValue olan öğe. */
+	/** Liste/tabloda "dt" (belge türleri) ya da "ct" (şablonlar) bağlamında sProp = vValue olan öğe. */
+	function ctx(o) {
+		return o.getBindingContext("dt") || o.getBindingContext("ct");
+	}
 	function itemOf(oList, sProp, vValue) {
 		return oList.getItems().filter(function (i) {
-			var c = i.getBindingContext("dt");
+			var c = ctx(i);
 			return c && c.getProperty(sProp) === vValue;
 		})[0];
 	}
@@ -32,9 +35,10 @@ sap.ui.define([
 						errorMessage: "düğme yok: " + sId
 					});
 				},
-				iEnterText: function (sId, sText) {
-					return this.waitFor({ id: byId(sId), searchOpenDialogs: inDialog(sId), actions: new EnterText({ text: sText }),
-						errorMessage: "alan yok: " + sId });
+				/** bEnter: ardından Enter (ör. üst veri alanı çipi eklemek için). */
+				iEnterText: function (sId, sText, bEnter) {
+					return this.waitFor({ id: byId(sId), searchOpenDialogs: inDialog(sId),
+						actions: new EnterText({ text: sText, pressEnterKey: !!bEnter }), errorMessage: "alan yok: " + sId });
 				},
 				iSelectKey: function (sId, sKey) {
 					return this.waitFor({
@@ -98,7 +102,7 @@ sap.ui.define([
 						id: byId(sId),
 						check: function (a) {
 							var o = a[0].getSelectedItem();
-							return !!o && o.getBindingContext("dt").getProperty(sProp) === vValue;
+							return !!o && ctx(o).getProperty(sProp) === vValue;
 						},
 						success: function () { Opa5.assert.ok(true, sId + " seçili: " + vValue); },
 						errorMessage: sId + " seçili öğe " + vValue + " değil"
@@ -131,6 +135,25 @@ sap.ui.define([
 						},
 						success: function () { Opa5.assert.ok(true, sId + " = " + sValue); },
 						errorMessage: sId + " değeri " + sValue + " değil"
+					});
+				},
+				iSeeText: function (sId, sText) {
+					return this.waitFor({
+						id: byId(sId),
+						check: function (a) { return a[0].getText() === sText; },
+						success: function () { Opa5.assert.ok(true, sId + " = " + sText); },
+						errorMessage: sId + " metni " + sText + " değil"
+					});
+				},
+				/** Listede metni sText içeren bir öğe var. */
+				iSeeItemText: function (sId, sText) {
+					return this.waitFor({
+						id: byId(sId),
+						check: function (a) {
+							return a[0].getItems().some(function (i) { return i.$().text().indexOf(sText) >= 0; });
+						},
+						success: function () { Opa5.assert.ok(true, sId + " içinde: " + sText); },
+						errorMessage: sId + " içinde yok: " + sText
 					});
 				},
 				iSeeErrorBox: function (sText) {

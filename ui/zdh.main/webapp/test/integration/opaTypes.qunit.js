@@ -98,6 +98,70 @@ sap.ui.define([
 		When.onTheTypes.iPress("dtLists");
 		Then.onTheShell.iSeeHash(/#DocHub-manage&\/admin&\/a\/ValueList/);
 		Then.onTheShell.iSeeMenuSelected("doctypes");
+	});
+
+	opaTest("kabinet şablonları: 4 şablon, K1 1.284 klasör, zincir 3 düzey", function (Given, When, Then) {
+		When.onTheShell.iSelectMenu("cabtpl");
+		Then.onTheShell.iSeeHash(/#DocHub-manage&\/cabtpl/);
+		Then.onTheShell.iSeeMenuSelected("cabtpl");
+		Then.onTheTypes.iSeeItems("ctList", 4);
+		Then.onTheTypes.iSeeSelected("ctList", "Code", "K1");
+		Then.onTheTypes.iSeeText("ctFolders", "1,284 folders");
+		Then.onTheTypes.iSeeItems("ctChain", 3);
+		Then.onTheTypes.iSeeSelected("ctChain", "Seq", 1);
+		Then.onTheTypes.iSeeItemText("ctPreview", "Namuna Enerji (2000)");
+	});
+
+	opaTest("düzey 3 seçilince 5 alt klasör ve önizlemede alt klasörler", function (Given, When, Then) {
+		When.onTheTypes.iPressItem("ctChain", "Seq", 3);
+		Then.onTheTypes.iSeeValue("ctLvlName", "Sözleşme");
+		Then.onTheTypes.iSeeItems("ctSubs", 5);
+		Then.onTheTypes.iSeeItems("ctPreview", 9);
+		Then.onTheTypes.iSeeItemText("ctPreview", "Faturalar");
+	});
+
+	opaTest("doğrula: sorun yok; bilinmeyen yer tutucu sorun listesi verir", function (Given, When, Then) {
+		When.onTheTypes.iPress("ctValidate");
+		Then.onTheDashboard.iSeeToast("Validation: no issues");
+		When.onTheTypes.iEnterText("ctPattern", "{Sözleşme no} · {Yok}");
+		When.onTheTypes.iPress("ctValidate");
+		Then.onTheTypes.iSeeErrorBox("{Yok}");
+		When.onTheTypes.iConfirm("Close");
+	});
+
+	opaTest("kalıp düzeltilince yayınlanır", function (Given, When, Then) {
+		When.onTheTypes.iEnterText("ctPattern", "{Sözleşme no} · {Karşı taraf}");
+		When.onTheTypes.iPress("ctPublish");
+		Then.onTheDashboard.iSeeToast("Template published. Existing folders are kept; new folders follow the new rule.");
+	});
+
+	opaTest("kopyala yeni şablon açar; düzey ekle zinciri uzatır", function (Given, When, Then) {
+		When.onTheTypes.iPress("ctCopy");
+		Then.onTheDashboard.iSeeToast("Template copied");
+		Then.onTheTypes.iSeeItems("ctList", 5);
+		Then.onTheTypes.iSeeSelected("ctList", "Code", "K1_K");
+		When.onTheTypes.iPress("ctAddLevel");
+		Then.onTheDashboard.iSeeToast("New level added");
+		Then.onTheTypes.iSeeItems("ctChain", 4);
+		Then.onTheTypes.iSeeSelected("ctChain", "Seq", 4);
+		When.onTheTypes.iEnterText("ctLvlName", "Yıl");
+		When.onTheTypes.iEnterText("ctPattern", "{Yıl}");
+		When.onTheTypes.iEnterText("ctMeta", "Yıl", true);
+		Then.onTheDashboard.iSeeToast("Field added");
+		When.onTheTypes.iPress("ctAddSub");
+		Then.onTheDashboard.iSeeToast("Subfolder added");
+		Then.onTheTypes.iSeeItems("ctSubs", 1);
+		When.onTheTypes.iPress("ctSave");
+		Then.onTheDashboard.iSeeToast("Template saved");
+		Then.onTheTypes.iSeeItems("ctChain", 4);
+		Then.onTheTypes.iSeeItemText("ctPreview", "2026");
+	});
+
+	opaTest("yeni şablon boş şablon oluşturur", function (Given, When, Then) {
+		When.onTheTypes.iPress("ctNew");
+		Then.onTheDashboard.iSeeToast("Empty template created");
+		Then.onTheTypes.iSeeItems("ctList", 6);
+		Then.onTheTypes.iSeeItems("ctChain", 0);
 		Then.iTeardownMyApp();
 	});
 });

@@ -179,9 +179,9 @@ sap.ui.define([
 	});
 
 	opaTest("yönetim ekranı ilk seferde kabuğun içinde açılır", function (Given, When, Then) {
-		When.onTheShell.iSelectMenu("cabtpl");
-		Then.onTheShell.iSeeHash(/#DocHub-manage&\/admin&\/a\/CabinetTpl/);
-		Then.onTheShell.iSeeTableWithRows("CabinetTpl", 1);
+		When.onTheReview.iOpenHash("DocHub-manage&/admin&/a/ValueList");
+		Then.onTheShell.iSeeHash(/#DocHub-manage&\/admin&\/a\/ValueList/);
+		Then.onTheShell.iSeeTableWithRows("ValueList", 1);
 	});
 
 	opaTest("belge gezginine dönünce varsayılan süzgeç geri gelir", function (Given, When, Then) {
