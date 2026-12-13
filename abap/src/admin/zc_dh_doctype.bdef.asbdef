@@ -12,6 +12,7 @@ define behavior for ZC_DH_DocType alias DocType
   use action Discard;
   use action Resume;
   use action Prepare;
+  use function suggestFields;
   use association _DocTypeField { create; with draft; }
   use association _DocTypeDupKey { create; with draft; }
   use association _DocTypeTx { create; with draft; }

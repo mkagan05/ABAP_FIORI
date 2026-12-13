@@ -20,6 +20,7 @@ define service ZUI_DH_MAIN {
   expose ZC_DH_DocTypeFieldTx   as DocTypeFieldText;
   expose ZC_DH_CabinetTpl       as CabinetTpl;
   expose ZC_DH_CabinetLevel     as CabinetLevel;
+  expose ZC_DH_CabinetTplTx     as CabinetTplText;
   expose ZC_DH_Org              as Org;
   expose ZC_DH_OrgTx            as OrgText;
   expose ZC_DH_Role             as Role;

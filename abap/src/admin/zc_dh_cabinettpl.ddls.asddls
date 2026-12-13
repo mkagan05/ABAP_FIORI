@@ -11,6 +11,8 @@ define root view entity ZC_DH_CabinetTpl
       PublishedBy,
       LocalLastChanged,
       LastChanged,
+      _Folders.FolderCount as FolderCount,
+      _Folders,
       _CabinetLevel : redirected to composition child ZC_DH_CabinetLevel,
       _CabinetTplTx : redirected to composition child ZC_DH_CabinetTplTx
 }

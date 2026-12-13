@@ -728,6 +728,42 @@
      <MSGNR>158</MSGNR>
      <TEXT>Document is linked to a register entry, QM document or running flow</TEXT>
     </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>160</MSGNR>
+     <TEXT>The template has no levels</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>161</MSGNR>
+     <TEXT>Level &amp;2: the level name is empty</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>162</MSGNR>
+     <TEXT>Level &amp;2: {&amp;1} is not a metadata field of this or an upper level</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>163</MSGNR>
+     <TEXT>Level &amp;2: unknown document type &amp;1 in a sub-folder</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>164</MSGNR>
+     <TEXT>Level &amp;2: sub-folder &amp;1 is defined twice</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>165</MSGNR>
+     <TEXT>Template published. Existing folders are kept, new folders follow the new rule.</TEXT>
+    </T100>
    </T100>
    <T100_TEXTS>
     <item>
@@ -1929,6 +1965,66 @@
      <SPRSL>R</SPRSL>
      <MSGNR>158</MSGNR>
      <TEXT>Документ связан с записью журнала, документом СМК или активным процессом</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>160</MSGNR>
+     <TEXT>Şablonda düzey yok</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>160</MSGNR>
+     <TEXT>В шаблоне нет уровней</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>161</MSGNR>
+     <TEXT>Düzey &amp;2: düzey adı boş</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>161</MSGNR>
+     <TEXT>Уровень &amp;2: название уровня пустое</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>162</MSGNR>
+     <TEXT>Düzey &amp;2: {&amp;1} bu ya da üst düzeyin üst veri alanı değil</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>162</MSGNR>
+     <TEXT>Уровень &amp;2: {&amp;1} не является полем метаданных этого или верхнего уровня</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>163</MSGNR>
+     <TEXT>Düzey &amp;2: alt klasörde bilinmeyen belge türü &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>163</MSGNR>
+     <TEXT>Уровень &amp;2: неизвестный тип документа &amp;1 в подпапке</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>164</MSGNR>
+     <TEXT>Düzey &amp;2: &amp;1 alt klasörü iki kez tanımlı</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>164</MSGNR>
+     <TEXT>Уровень &amp;2: подпапка &amp;1 определена дважды</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>165</MSGNR>
+     <TEXT>Şablon yayınlandı. Mevcut klasörler korunur, yeni klasörler yeni kurala göre açılır.</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>165</MSGNR>
+     <TEXT>Шаблон опубликован. Существующие папки сохраняются, новые создаются по новому правилу.</TEXT>
     </item>
    </T100_TEXTS>
   </asx:values>

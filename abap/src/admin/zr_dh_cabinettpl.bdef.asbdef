@@ -15,9 +15,12 @@ etag master LocalLastChanged
   delete;
 
   field ( numbering : managed, readonly ) TplId;
-  field ( readonly ) LocalLastChanged, LastChanged;
+  field ( readonly ) PublishedAt, PublishedBy, LocalLastChanged, LastChanged;
   association _CabinetLevel { create; with draft; }
   association _CabinetTplTx { create; with draft; }
+  action validate result [0..*] ZA_DH_TplIssue;
+  action publish result [1] $self;
+  factory action copy [1];
 
   draft action Edit;
   draft action Activate optimized;

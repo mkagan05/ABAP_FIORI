@@ -17,17 +17,24 @@ OUT = ROOT / "ui" / "zdh.admin" / "webapp" / "localService" / "metadata.xml"
 NS = "com.sap.gateway.srvd.zui_dh_main.v0001"
 
 GUID = {"OrgId", "ParentId", "RoleId", "TplId", "FolderId", "DefaultFolder", "DocId", "LogId", "ObjId"}
-BOOL = {"Active", "Kvkk", "Required", "Searchable", "Facet", "InclSub", "Inherit", "Locked", "Allowed"}
+BOOL = {"Active", "Kvkk", "Required", "Searchable", "Facet", "InclSub", "Inherit", "Locked", "Allowed",
+        # M7c belge türü ve şablon
+        "HoldAllowed", "MuteAssign", "MuteSla", "NotifRet90", "DynAuth", "SapMatch"}
 INT = {"Flen", "Seq", "RetentionMonths", "ConfLevel", "ConfDefault", "VerNo", "Value", "No", "Count",
        # M7b sistem ekranları
-       "Ms", "LastMs", "DiskPct", "Sort", "Docs", "Doctypes", "DaysLeft", "Ok", "Warn", "Fail"}
+       "Ms", "LastMs", "DiskPct", "Sort", "Docs", "Doctypes", "DaysLeft", "Ok", "Warn", "Fail",
+       # M7c
+       "MaxMb", "MaxVersions", "FolderCount", "Level"}
 INT64 = {"Bytes"}
 DEC = {"Growth"}
-TS = {"Ts", "LocalLastChanged", "LastChanged", "LockedAt", "LastTestAt", "TrashedAt"}
+TS = {"Ts", "LocalLastChanged", "LastChanged", "LockedAt", "LastTestAt", "TrashedAt", "PublishedAt"}
 DATE = {"ValidFrom", "ValidTo", "LastLogon", "CertTo"}
 # Eylem parametreleri ve sonuçları (abstract entity → alanlar)
 ABSTRACT = {"ZA_DH_LockReason": ["Reason"], "ZA_DH_Count": ["Count"],
-            "ZA_DH_TestSum": ["Ok", "Warn", "Fail"], "ZA_DH_TestResult": ["Result", "Ms", "Message"]}
+            "ZA_DH_TestSum": ["Ok", "Warn", "Fail"], "ZA_DH_TestResult": ["Result", "Ms", "Message"],
+            # M7c
+            "ZA_DH_SapObj": ["SapObj", "Doctype"], "ZA_DH_FieldSug": ["Fieldname", "Ftype", "Flen", "SapSrc"],
+            "ZA_DH_TplIssue": ["Level", "Message"]}
 
 # Yalnız okunur günlükler (t16_admin.py'deki döngüyle aynı alanlar)
 LOGS = [
@@ -92,14 +99,26 @@ def bo_actions(ent, tname):
     """extra_bdef'teki eylemler: action / static action / factory action (sahte servis için)."""
     out = []
     for line in ent.extra_bdef.splitlines():
-        m = re.match(r"\s*(static |factory )?action (\w+)(?: parameter (\w+))?(?: result \[1\] (\$self|\w+))?", line)
+        # Statik işlev (M7c suggestFields): koleksiyon döner, parametreler URL'de.
+        f = re.match(r"\s*static function (\w+)(?: parameter (\w+))? result \[0\.\.\*\] (\w+)", line)
+        if f:
+            name, param, res = f.groups()
+            params = "".join(f'<Parameter Name="{n}" {edm(n)}/>' for n in ABSTRACT.get(param, []))
+            out.append(f'<Function Name="{name}" IsBound="true"><Parameter Name="_it" Type="Collection({NS}.{tname})" '
+                       f'Nullable="false"/>{params}<ReturnType Type="Collection({NS}.{res}Type)" Nullable="false"/>'
+                       f'</Function>')
+            continue
+        m = re.match(r"\s*(static |factory )?action (\w+)(?: parameter (\w+))?(?: result \[(1|0\.\.\*)\] (\$self|\w+))?",
+                     line)
         if not m:
             continue
-        kind, name, param, res = m.groups()
+        kind, name, param, card, res = m.groups()
         bind = f"Collection({NS}.{tname})" if kind == "static " else f"{NS}.{tname}"
         params = "".join(f'<Parameter Name="{n}" {edm(n)}/>' for n in ABSTRACT.get(param, []))
         if kind == "factory " or res == "$self":
             ret = f'<ReturnType Type="{NS}.{tname}" Nullable="false"/>'
+        elif res and card == "0..*":
+            ret = f'<ReturnType Type="Collection({NS}.{res}Type)" Nullable="false"/>'
         elif res:
             ret = f'<ReturnType Type="{NS}.{res}Type"/>'
         else:

@@ -6,6 +6,8 @@ CLASS lhc_doctype DEFINITION INHERITING FROM cl_abap_behavior_handler.
       IMPORTING REQUEST requested_authorizations FOR DocType RESULT result.
     METHODS validate_repo FOR VALIDATE ON SAVE
       IMPORTING keys FOR DocType~validateRepo.
+    METHODS suggest_fields FOR READ
+      IMPORTING keys FOR FUNCTION DocType~suggestFields RESULT result.
 ENDCLASS.
 
 CLASS lhc_doctype IMPLEMENTATION.
@@ -27,6 +29,20 @@ CLASS lhc_doctype IMPLEMENTATION.
     result-%update = lv_auth.
     result-%delete = lv_auth.
     result-%action-Edit = lv_auth.
+  ENDMETHOD.
+
+  METHOD suggest_fields.
+    " "SAP'den alan öner" (M7c Ruling 4): SAP tablosunun tanımlı olmayan alanlarından en çok üç öneri.
+    LOOP AT keys INTO DATA(ls_key).
+      DATA(lv_obj) = to_upper( condense( CONV string( ls_key-%param-SapObj ) ) ).
+      DATA(lv_type) = to_upper( condense( CONV string( ls_key-%param-Doctype ) ) ).
+      SELECT fieldname FROM zdh_dtfld WHERE doctype = @lv_type INTO TABLE @DATA(lt_existing).
+      DATA(lt_names) = VALUE string_table( FOR f IN lt_existing ( CONV string( f-fieldname ) ) ).
+      LOOP AT zcl_dh_dtype_suggest=>for_object( iv_obj = lv_obj it_existing = lt_names ) INTO DATA(ls_sug).
+        APPEND VALUE #( %cid = ls_key-%cid %param = VALUE #( Fieldname = ls_sug-fieldname Ftype = ls_sug-ftype
+                                                             Flen = ls_sug-flen SapSrc = ls_sug-sap_src ) ) TO result.
+      ENDLOOP.
+    ENDLOOP.
   ENDMETHOD.
 
   METHOD validate_repo.

@@ -17,6 +17,8 @@ const PUBLIC_CONFIG = new Set([
   "ZI_DH_RoleText", "ZI_DH_VListText", "ZI_DH_UserLang",
   // Rol tanımının parçaları (M7a): rol ve izinleri gibi yapılandırma; yazma yalnız yöneticiye (davranış yetkisi).
   "ZC_DH_RoleApp", "ZC_DH_FieldRule",
+  // Kabinet şablonu adı ve açıklaması (M7c): şablon ve düzeyleri gibi yapılandırma; yazma yalnız yöneticiye.
+  "ZC_DH_CabinetTplTx",
 ]);
 const files = [];
 const walk = (d) => readdirSync(d).forEach((f) => {

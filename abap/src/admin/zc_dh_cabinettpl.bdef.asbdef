@@ -12,6 +12,9 @@ define behavior for ZC_DH_CabinetTpl alias CabinetTpl
   use action Discard;
   use action Resume;
   use action Prepare;
+  use action validate;
+  use action publish;
+  use action copy;
   use association _CabinetLevel { create; with draft; }
   use association _CabinetTplTx { create; with draft; }
 }

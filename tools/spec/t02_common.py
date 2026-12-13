@@ -127,6 +127,19 @@ MESSAGES = [
     ("158", "Document is linked to a register entry, QM document or running flow",
      "Belge bir evraka, kalite dokümanına ya da süren akışa bağlı",
      "Документ связан с записью журнала, документом СМК или активным процессом"),
+    # M7c: kabinet şablonu doğrulaması (&1 değer, &2 düzey sırası) ve yayın iletisi.
+    ("160", "The template has no levels", "Şablonda düzey yok", "В шаблоне нет уровней"),
+    ("161", "Level &2: the level name is empty", "Düzey &2: düzey adı boş", "Уровень &2: название уровня пустое"),
+    ("162", "Level &2: {&1} is not a metadata field of this or an upper level",
+     "Düzey &2: {&1} bu ya da üst düzeyin üst veri alanı değil",
+     "Уровень &2: {&1} не является полем метаданных этого или верхнего уровня"),
+    ("163", "Level &2: unknown document type &1 in a sub-folder", "Düzey &2: alt klasörde bilinmeyen belge türü &1",
+     "Уровень &2: неизвестный тип документа &1 в подпапке"),
+    ("164", "Level &2: sub-folder &1 is defined twice", "Düzey &2: &1 alt klasörü iki kez tanımlı",
+     "Уровень &2: подпапка &1 определена дважды"),
+    ("165", "Template published. Existing folders are kept, new folders follow the new rule.",
+     "Şablon yayınlandı. Mevcut klasörler korunur, yeni klasörler yeni kurala göre açılır.",
+     "Шаблон опубликован. Существующие папки сохраняются, новые создаются по новому правилу."),
 ]
 
 OBJECTS = [

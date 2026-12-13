@@ -1,7 +1,7 @@
 """Görev 16: klasör ve yönetim iş nesneleri, salt okunur günlükler, OData V4 servisi."""
 import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-from abapgit_gen import ddls_xml, dcls_xml, raw, _wrap, _aff_meta  # noqa: E402
+from abapgit_gen import ddls_xml, dcls_xml, raw, clas_xml, _wrap, _aff_meta  # noqa: E402
 from rap.gen import Ent, Bo, build  # noqa: E402
 
 A, D = "admin", "doc"
@@ -108,7 +108,8 @@ DOCTYPE = Bo(
               ("notif_ret90", "NotifRet90")],
              ["doctype"], "Document type", title="Doctype",
              value_helps={"RepoId": ("ZC_DH_Repo", "RepoId")},
-             extra_bdef="  validation validateRepo on save { create; update; field RepoId; }"),
+             extra_bdef="  validation validateRepo on save { create; update; field RepoId; }\n"
+                        "  static function suggestFields parameter ZA_DH_SapObj result [0..*] ZA_DH_FieldSug;"),
     children=[
         Ent("DocTypeField", "DocTypeField", "zdh_dtfld",
             [("doctype", "Doctype"), ("fieldname", "Fieldname"), ("ftype", "Ftype"), ("flen", "Flen"),
@@ -127,9 +128,26 @@ DOCTYPE = Bo(
             [("doctype", "Doctype"), ("fieldname", "Fieldname"), ("lang", "Lang"), ("text", "Text")],
             ["doctype", "fieldname", "lang"], "Index field text"),
     ],
+    proj_extra="  use function suggestFields;",
     handler_defs="""    METHODS validate_repo FOR VALIDATE ON SAVE
-      IMPORTING keys FOR DocType~validateRepo.""",
+      IMPORTING keys FOR DocType~validateRepo.
+    METHODS suggest_fields FOR READ
+      IMPORTING keys FOR FUNCTION DocType~suggestFields RESULT result.""",
     handler_impls="""
+  METHOD suggest_fields.
+    " "SAP'den alan öner" (M7c Ruling 4): SAP tablosunun tanımlı olmayan alanlarından en çok üç öneri.
+    LOOP AT keys INTO DATA(ls_key).
+      DATA(lv_obj) = to_upper( condense( CONV string( ls_key-%param-SapObj ) ) ).
+      DATA(lv_type) = to_upper( condense( CONV string( ls_key-%param-Doctype ) ) ).
+      SELECT fieldname FROM zdh_dtfld WHERE doctype = @lv_type INTO TABLE @DATA(lt_existing).
+      DATA(lt_names) = VALUE string_table( FOR f IN lt_existing ( CONV string( f-fieldname ) ) ).
+      LOOP AT zcl_dh_dtype_suggest=>for_object( iv_obj = lv_obj it_existing = lt_names ) INTO DATA(ls_sug).
+        APPEND VALUE #( %cid = ls_key-%cid %param = VALUE #( Fieldname = ls_sug-fieldname Ftype = ls_sug-ftype
+                                                             Flen = ls_sug-flen SapSrc = ls_sug-sap_src ) ) TO result.
+      ENDLOOP.
+    ENDLOOP.
+  ENDMETHOD.
+
   METHOD validate_repo.
     READ ENTITIES OF zr_dh_doctype IN LOCAL MODE
       ENTITY DocType FIELDS ( RepoId ) WITH CORRESPONDING #( keys )
@@ -177,7 +195,14 @@ CABINET = Bo(
     folder=A, draft=True, pool="ZBP_R_DH_CABINETTPL",
     root=Ent("CabinetTpl", "CabinetTpl", "zdh_cab_tpl",
              [("tpl_id", "TplId"), ("code", "Code"), ("published_at", "PublishedAt"), ("published_by", "PublishedBy")],
-             ["tpl_id"], "Cabinet template", uuid_key="tpl_id"),
+             ["tpl_id"], "Cabinet template", uuid_key="tpl_id", title="Code",
+             readonly=["PublishedAt", "PublishedBy"],
+             assocs=[("association [0..1] to ZI_DH_CabTplFolders as _Folders on _Folders.TplId = $projection.TplId",
+                      "_Folders")],
+             proj_extra_fields=["_Folders.FolderCount as FolderCount"],
+             extra_bdef="  action validate result [0..*] ZA_DH_TplIssue;\n"
+                        "  action publish result [1] $self;\n"
+                        "  factory action copy [1];"),
     children=[Ent("CabinetLevel", "CabinetLevel", "zdh_cab_lvl",
                   [("tpl_id", "TplId"), ("seq", "Seq"), ("name_pattern", "NamePattern"), ("doctypes", "Doctypes"),
                    ("lvl_name", "LvlName"), ("meta", "Meta"), ("open_mode", "OpenMode"), ("src", "Src"),
@@ -185,7 +210,105 @@ CABINET = Bo(
                   ["tpl_id", "seq"], "Cabinet level"),
               Ent("CabinetTplTx", "CabinetTplTx", "zdh_cab_tplt",
                   [("tpl_id", "TplId"), ("lang", "Lang"), ("text", "Text"), ("descr", "Descr")],
-                  ["tpl_id", "lang"], "Cabinet template text")])
+                  ["tpl_id", "lang"], "Cabinet template text")],
+    auth_actions=["validate", "publish", "copy"],
+    proj_extra="  use action validate;\n  use action publish;\n  use action copy;",
+    handler_defs="""    TYPES ty_read TYPE STRUCTURE FOR READ IMPORT zr_dh_cabinettpl\\\\CabinetTpl.
+    METHODS levels
+      IMPORTING is_key    TYPE ty_read
+      RETURNING VALUE(rt) TYPE zcl_dh_cab_tpl=>tt_level.
+    METHODS validate FOR MODIFY
+      IMPORTING keys FOR ACTION CabinetTpl~validate RESULT result.
+    METHODS publish FOR MODIFY
+      IMPORTING keys FOR ACTION CabinetTpl~publish RESULT result.
+    METHODS copy FOR MODIFY
+      IMPORTING keys FOR ACTION CabinetTpl~copy.""",
+    handler_impls="""
+  METHOD levels.
+    " Taslak ya da etkin düzeyler (%tky taslak bayrağını taşır): doğrulama kaydedilmemiş değişikliği de görür.
+    READ ENTITIES OF zr_dh_cabinettpl IN LOCAL MODE
+      ENTITY CabinetTpl BY \\_CabinetLevel ALL FIELDS WITH VALUE #( ( %tky = is_key-%tky ) ) RESULT DATA(lt_lvl).
+    SORT lt_lvl BY Seq.
+    rt = VALUE #( FOR l IN lt_lvl ( seq = l-Seq name = condense( CONV string( l-LvlName ) )
+                                    pattern = condense( CONV string( l-NamePattern ) ) meta = l-Meta
+                                    auto_sub = l-AutoSub ) ).
+  ENDMETHOD.
+
+  METHOD validate.
+    LOOP AT keys INTO DATA(ls_key).
+      LOOP AT zcl_dh_cab_tpl=>check( levels( VALUE #( %tky = ls_key-%tky ) ) ) INTO DATA(ls_issue).
+        APPEND VALUE #( %tky = ls_key-%tky %param = VALUE #( Level = ls_issue-level
+                                                             Message = zcl_dh_cab_tpl=>text( ls_issue ) ) ) TO result.
+      ENDLOOP.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD publish.
+    " Yayınla (M7c Ruling 6): sorun yoksa yayın zamanı ve kişisi yazılır; klasör açılışı M7d'de bu kurala göre.
+    DATA lt_update TYPE TABLE FOR UPDATE zr_dh_cabinettpl\\CabinetTpl.
+    DATA lv_now TYPE timestampl.
+    GET TIME STAMP FIELD lv_now.
+    LOOP AT keys INTO DATA(ls_key).
+      DATA(lt_issues) = zcl_dh_cab_tpl=>check( levels( VALUE #( %tky = ls_key-%tky ) ) ).
+      IF lt_issues IS NOT INITIAL.
+        DATA(ls_first) = lt_issues[ 1 ].
+        APPEND VALUE #( %tky = ls_key-%tky ) TO failed-cabinettpl.
+        APPEND VALUE #( %tky = ls_key-%tky
+                        %msg = zcx_dh=>create( iv_msgno = ls_first-msgno iv_v1 = ls_first-v1
+                                               iv_v2 = |{ ls_first-level }| ) ) TO reported-cabinettpl.
+        CONTINUE.
+      ENDIF.
+      APPEND VALUE #( %tky = ls_key-%tky PublishedAt = lv_now PublishedBy = sy-uname ) TO lt_update.
+    ENDLOOP.
+    MODIFY ENTITIES OF zr_dh_cabinettpl IN LOCAL MODE
+      ENTITY CabinetTpl UPDATE FIELDS ( PublishedAt PublishedBy ) WITH lt_update.
+    READ ENTITIES OF zr_dh_cabinettpl IN LOCAL MODE
+      ENTITY CabinetTpl ALL FIELDS WITH CORRESPONDING #( lt_update ) RESULT DATA(lt_res).
+    result = VALUE #( FOR r IN lt_res ( %tky = r-%tky %param = r ) ).
+    LOOP AT lt_update INTO DATA(ls_done).
+      APPEND VALUE #( %tky = ls_done-%tky %msg = zcx_dh=>create( iv_msgno = '165' iv_severity = if_abap_behv_message=>severity-success ) )
+        TO reported-cabinettpl.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD copy.
+    " Kopya: kod <kod>_K, metinler "(kopya)" ekiyle, düzeyler aynen; yayın bilgisi taşınmaz.
+    LOOP AT keys INTO DATA(ls_key).
+      READ ENTITIES OF zr_dh_cabinettpl IN LOCAL MODE
+        ENTITY CabinetTpl ALL FIELDS WITH VALUE #( ( %tky = ls_key-%tky ) ) RESULT DATA(lt_tpl)
+        ENTITY CabinetTpl BY \\_CabinetLevel ALL FIELDS WITH VALUE #( ( %tky = ls_key-%tky ) ) RESULT DATA(lt_lvl)
+        ENTITY CabinetTpl BY \\_CabinetTplTx ALL FIELDS WITH VALUE #( ( %tky = ls_key-%tky ) ) RESULT DATA(lt_tx).
+      IF lt_tpl IS INITIAL.
+        APPEND VALUE #( %tky = ls_key-%tky ) TO failed-cabinettpl.
+        CONTINUE.
+      ENDIF.
+      DATA(lv_draft) = ls_key-%param-%is_draft.
+      DATA(lv_base) = condense( CONV string( lt_tpl[ 1 ]-Code ) ).
+      DATA(lv_code) = |{ substring( val = lv_base len = nmin( val1 = 18 val2 = strlen( lv_base ) ) ) }_K|.
+      MODIFY ENTITIES OF zr_dh_cabinettpl IN LOCAL MODE
+        ENTITY CabinetTpl CREATE FIELDS ( Code ) WITH VALUE #( ( %cid = ls_key-%cid %is_draft = lv_draft Code = lv_code ) )
+        ENTITY CabinetTpl CREATE BY \\_CabinetLevel
+          FIELDS ( Seq LvlName NamePattern Doctypes Meta OpenMode Src Inherit DynAuth SapMatch AutoSub )
+          WITH VALUE #( ( %cid_ref = ls_key-%cid %is_draft = lv_draft
+            %target = VALUE #( FOR l IN lt_lvl INDEX INTO i
+                               ( %cid = |L{ i }| %is_draft = lv_draft Seq = l-Seq LvlName = l-LvlName
+                                 NamePattern = l-NamePattern Doctypes = l-Doctypes Meta = l-Meta OpenMode = l-OpenMode
+                                 Src = l-Src Inherit = l-Inherit DynAuth = l-DynAuth SapMatch = l-SapMatch
+                                 AutoSub = l-AutoSub ) ) ) )
+        ENTITY CabinetTpl CREATE BY \\_CabinetTplTx FIELDS ( Lang Text Descr )
+          WITH VALUE #( ( %cid_ref = ls_key-%cid %is_draft = lv_draft
+            %target = VALUE #( FOR t IN lt_tx INDEX INTO j
+                               ( %cid = |T{ j }| %is_draft = lv_draft Lang = t-Lang
+                                 Text = |{ condense( CONV string( t-Text ) ) } (kopya)| Descr = t-Descr ) ) ) )
+        MAPPED DATA(ls_mapped)
+        FAILED DATA(ls_failed)
+        REPORTED DATA(ls_reported).
+      APPEND LINES OF ls_mapped-cabinettpl TO mapped-cabinettpl.
+      APPEND LINES OF ls_failed-cabinettpl TO failed-cabinettpl.
+      APPEND LINES OF ls_reported-cabinettpl TO reported-cabinettpl.
+    ENDLOOP.
+  ENDMETHOD.
+""")
 
 # ---------------------------------------------------------------- Org
 ORG = Bo(
@@ -608,11 +731,45 @@ INTCFG = Bo(
 """)
 
 BOS = [FOLDER, DOCTYPE, CABINET, ORG, ROLE, USERROLE, USER, VLIST, REPO, CONFIG, USERPREF, SERVER, INTCFG]
-TESTED = {"ZBP_R_DH_FOLDER", "ZBP_R_DH_DOCTYPE", "ZBP_R_DH_ORG", "ZBP_R_DH_REPO", "ZBP_R_DH_USERPREF"}
+TESTED = {"ZBP_R_DH_FOLDER", "ZBP_R_DH_DOCTYPE", "ZBP_R_DH_CABINETTPL", "ZBP_R_DH_ORG", "ZBP_R_DH_REPO", "ZBP_R_DH_USERPREF"}
 
 OBJECTS = []
 for bo in BOS:
     OBJECTS += build(bo, tests=bo.pool in TESTED)
+
+# M7c: alan önerisi, şablon sorunları, şablon başına klasör sayısı; sınıflar.
+OBJECTS += [
+    (A, clas_xml("ZCL_DH_DTYPE_SUGGEST", "DocHub index field suggestion", tests=True)),
+    (A, clas_xml("ZCL_DH_CAB_TPL", "DocHub cabinet template check", tests=True)),
+    (A, ddls_xml("ZA_DH_SapObj", "DocHub SAP object parameter", "A")),
+    (A, raw("za_dh_sapobj.ddls.asddls",
+            "@EndUserText.label: 'DocHub SAP object parameter'\n"
+            "// SAP'den alan öner: SAP tablosu (nesne türü) ve öneri yapılan belge türü (M7c Ruling 4).\n"
+            "define abstract entity ZA_DH_SapObj\n{\n  SapObj  : abap.char(30);\n  Doctype : zdh_doctype;\n}\n")),
+    (A, ddls_xml("ZA_DH_FieldSug", "DocHub index field suggestion", "A")),
+    (A, raw("za_dh_fieldsug.ddls.asddls",
+            "@EndUserText.label: 'DocHub index field suggestion'\n"
+            "define abstract entity ZA_DH_FieldSug\n{\n  Fieldname : zdh_techname;\n  Ftype     : zdh_ftype;\n"
+            "  Flen      : abap.int4;\n  SapSrc    : abap.char(40);\n}\n")),
+    (A, ddls_xml("ZA_DH_TplIssue", "DocHub cabinet template issue", "A")),
+    (A, raw("za_dh_tplissue.ddls.asddls",
+            "@EndUserText.label: 'DocHub cabinet template issue'\n"
+            "// Şablon doğrulama sorunu: düzey sırası (0 = şablon) ve oturum dilinde ileti (M7c Ruling 6).\n"
+            "define abstract entity ZA_DH_TplIssue\n{\n  Level   : abap.int4;\n  Message : abap.char(255);\n}\n")),
+    (A, ddls_xml("ZI_DH_CabTplFolders", "DocHub folders per cabinet template")),
+    (A, raw("zi_dh_cabtplfolders.ddls.asddls", """@AccessControl.authorizationCheck: #NOT_REQUIRED
+@EndUserText.label: 'DocHub folders per cabinet template'
+// Şablonla açılmış klasör sayısı (Kabinet şablonları ekranı, M7c Ruling 7).
+define view entity ZI_DH_CabTplFolders
+  as select from zdh_folder
+{
+  key tpl_id   as TplId,
+      count(*) as FolderCount
+}
+where tpl_id is not initial
+group by tpl_id
+""")),
+]
 
 # Yetki yönetimi: sayım sonucu, kilit gerekçesi ve kişi bilgisi (plan M7a Ruling 7)
 OBJECTS += [
@@ -852,6 +1009,7 @@ EXPOSE = [
     ("ZC_DH_DocType", "DocType"), ("ZC_DH_DocTypeField", "DocTypeField"), ("ZC_DH_DocTypeDupKey", "DocTypeDupKey"),
     ("ZC_DH_DocTypeTx", "DocTypeText"), ("ZC_DH_DocTypeFieldTx", "DocTypeFieldText"),
     ("ZC_DH_CabinetTpl", "CabinetTpl"), ("ZC_DH_CabinetLevel", "CabinetLevel"),
+    ("ZC_DH_CabinetTplTx", "CabinetTplText"),
     ("ZC_DH_Org", "Org"), ("ZC_DH_OrgTx", "OrgText"),
     ("ZC_DH_Role", "Role"), ("ZC_DH_RolePerm", "RolePerm"), ("ZC_DH_RoleTx", "RoleText"),
     ("ZC_DH_UserRole", "UserRole"), ("ZC_DH_User", "User"), ("ZC_DH_UserLock", "UserLock"),
