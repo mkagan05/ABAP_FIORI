@@ -1,0 +1,178 @@
+<mvc:View controllerName="zdh.main.screens.types.DocTypes" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:f="sap.f"
+	xmlns:grid="sap.ui.layout.cssgrid" xmlns:form="sap.ui.layout.form" xmlns:zdh="zdh.lib" xmlns:core="sap.ui.core"
+	displayBlock="true" height="100%">
+	<Page id="dtPage" showHeader="false" class="zdhScreen">
+		<VBox id="dtBox" class="zdhScreenBody">
+			<HBox id="dtHead" class="zdhScreenHead" justifyContent="SpaceBetween" alignItems="Start">
+				<VBox id="dtHeadText">
+					<Title id="dtTitle" text="{i18n>navDocTypes}" level="H2" titleStyle="H3"/>
+					<Text id="dtLead" text="{i18n>lead_doctypes}" class="zdhLead"/>
+				</VBox>
+				<HBox id="dtActions" class="sapUiTinyMarginTop">
+					<layoutData><FlexItemData id="dtActionsFlex" shrinkFactor="0"/></layoutData>
+					<Button id="dtLists" text="{i18n>dtLists}" icon="sap-icon://list" press=".onLists" class="sapUiTinyMarginEnd"/>
+					<Button id="dtRebuild" text="{i18n>dtRebuild}" icon="sap-icon://refresh" press=".onRebuild" class="sapUiTinyMarginEnd"/>
+					<Button id="dtNew" text="{i18n>dtNew}" icon="sap-icon://add" type="Emphasized" press=".onNew"/>
+				</HBox>
+			</HBox>
+
+			<grid:CSSGrid id="dtMain" gridTemplateColumns="18rem minmax(0, 1fr)" gridGap="1rem" class="zdhGridRow zdhGridStack">
+				<f:Card id="dtListCard">
+					<f:content>
+						<List id="dtList" items="{dt>/types}" mode="SingleSelectMaster" selectionChange=".onTypeSelect" width="100%"
+							busy="{dt>/busy}" busyIndicatorDelay="0" noDataText="{i18n>dtNoTypes}">
+							<StandardListItem id="dtItem" title="{dt>Text}" description="{dt>sub}" info="{dt>countText}"
+								icon="sap-icon://tag"/>
+						</List>
+					</f:content>
+				</f:Card>
+
+				<VBox id="dtRight">
+					<f:Card id="dtHeadCard" class="sapUiSmallMarginBottom">
+						<f:content>
+							<HBox id="dtHeadBody" class="sapUiSmallMargin" justifyContent="SpaceBetween" alignItems="Center" width="100%">
+								<HBox id="dtHeadTitleBox" alignItems="Center">
+									<Title id="dtName" text="{dt>/cur/Text}" level="H3" class="sapUiTinyMarginEnd"/>
+									<ObjectStatus id="dtCode" text="{dt>/cur/Doctype}" state="Information" inverted="true"/>
+								</HBox>
+								<HBox id="dtHeadButtons" alignItems="Center">
+									<Text id="dtDirty" text="{i18n>dtUnsaved}" visible="{dt>/dirty}" class="sapUiSmallMarginEnd zdhLead"/>
+									<Button id="dtSave" text="{i18n>dtSave}" type="Emphasized" press=".onSave"
+										enabled="{= !!${dt>/cur/Doctype} &amp;&amp; !${dt>/saving} }"/>
+								</HBox>
+							</HBox>
+						</f:content>
+					</f:Card>
+
+					<grid:CSSGrid id="dtKpis" gridTemplateColumns="repeat(auto-fit, minmax(11rem, 1fr))" gridGap="1rem"
+						class="sapUiSmallMarginBottom" items="{dt>/kpis}">
+						<zdh:KpiTile id="dtKpi" label="{dt>label}" value="{dt>value}" note="{dt>note}" tone="{dt>tone}"/>
+					</grid:CSSGrid>
+
+					<IconTabBar id="dtTabs" selectedKey="{dt>/tab}" expandable="false" class="sapUiNoContentPadding" busy="{dt>/saving}"
+						busyIndicatorDelay="0">
+						<items>
+							<IconTabFilter id="dtTabFields" key="fields" text="{i18n>dtTabFields}">
+								<VBox id="dtFieldsBox">
+									<HBox id="dtFieldsBar" justifyContent="SpaceBetween" alignItems="Center" class="sapUiTinyMarginBottom">
+										<Text id="dtFieldsHint" text="{i18n>dtFieldsHint}" class="zdhLead"/>
+										<HBox id="dtFieldsButtons" class="sapUiSmallMarginBegin">
+											<layoutData><FlexItemData id="dtFieldsButtonsFlex" shrinkFactor="0"/></layoutData>
+											<Button id="dtSuggest" text="{i18n>dtSuggest}" icon="sap-icon://lightbulb" press=".onSuggest"
+												class="sapUiTinyMarginEnd"/>
+											<Button id="dtAddField" text="{i18n>dtAddField}" icon="sap-icon://add" type="Emphasized"
+												press=".onAddField"/>
+										</HBox>
+									</HBox>
+									<Table id="dtFields" items="{dt>/fields}" width="100%" fixedLayout="false">
+										<columns>
+											<Column id="dtColNo" width="3rem"><Text id="dtColNoText" text="{i18n>dtColNo}"/></Column>
+											<Column id="dtColName"><Text id="dtColNameText" text="{i18n>dtColName}"/></Column>
+											<Column id="dtColTech"><Text id="dtColTechText" text="{i18n>dtColTech}"/></Column>
+											<Column id="dtColType"><Text id="dtColTypeText" text="{i18n>dtColType}"/></Column>
+											<Column id="dtColLen" hAlign="End"><Text id="dtColLenText" text="{i18n>dtColLen}"/></Column>
+											<Column id="dtColReq" hAlign="Center"><Text id="dtColReqText" text="{i18n>dtColReq}"/></Column>
+											<Column id="dtColSrch" hAlign="Center"><Text id="dtColSrchText" text="{i18n>dtColSrch}"/></Column>
+											<Column id="dtColSrc"><Text id="dtColSrcText" text="{i18n>dtColSrc}"/></Column>
+											<Column id="dtColList"><Text id="dtColListText" text="{i18n>dtColList}"/></Column>
+											<Column id="dtColDel" width="3rem"/>
+										</columns>
+										<ColumnListItem id="dtFieldRow">
+											<Text id="dtFNo" text="{dt>no}"/>
+											<Text id="dtFName" text="{dt>name}"/>
+											<Text id="dtFTech" text="{dt>Fieldname}" class="zdhMono"/>
+											<Text id="dtFType" text="{dt>typeText}"/>
+											<Text id="dtFLen" text="{dt>Flen}"/>
+											<CheckBox id="dtFReq" selected="{dt>Required}" select=".onDirty"/>
+											<CheckBox id="dtFSrch" selected="{dt>Searchable}" select=".onDirty"/>
+											<Text id="dtFSrc" text="{= ${dt>SapSrc} || '—' }"/>
+											<Text id="dtFList" text="{dt>listText}"/>
+											<Button id="dtFDel" icon="sap-icon://decline" type="Transparent" tooltip="{i18n>dtRemoveField}"
+												press=".onRemoveField"/>
+										</ColumnListItem>
+									</Table>
+								</VBox>
+							</IconTabFilter>
+
+							<IconTabFilter id="dtTabGen" key="gen" text="{i18n>dtTabGen}">
+								<form:SimpleForm id="dtGenForm" editable="true" layout="ColumnLayout" columnsM="2" columnsL="2" columnsXL="2">
+									<Label id="dtCodeLbl" text="{i18n>dtCode}" labelFor="dtCodeIn"/>
+									<Input id="dtCodeIn" value="{dt>/cur/Doctype}" editable="false"/>
+									<Label id="dtNameLbl" text="{i18n>dtName}" labelFor="dtNameIn"/>
+									<Input id="dtNameIn" value="{dt>/cur/Text}" liveChange=".onDirty" maxLength="60"/>
+									<Label id="dtRepoLbl" text="{i18n>dtRepo}" labelFor="dtRepoSel"/>
+									<Select id="dtRepoSel" selectedKey="{dt>/cur/RepoId}" items="{dt>/repos}" change=".onDirty" width="100%">
+										<core:Item id="dtRepoItem" key="{dt>key}" text="{dt>text}"/>
+									</Select>
+									<Label id="dtSapObjLbl" text="{i18n>dtSapObj}" labelFor="dtSapObjIn"/>
+									<Input id="dtSapObjIn" value="{dt>/cur/SapObj}" liveChange=".onDirty" maxLength="10"/>
+									<Label id="dtSapObjTextLbl" text="{i18n>dtSapObjText}" labelFor="dtSapObjTextIn"/>
+									<Input id="dtSapObjTextIn" value="{dt>/cur/SapObjText}" liveChange=".onDirty" maxLength="40"/>
+									<Label id="dtLinkLbl" text="{i18n>dtLinkTable}" labelFor="dtLinkIn"/>
+									<Input id="dtLinkIn" value="TOA01" editable="false"/>
+									<Label id="dtFormatsLbl" text="{i18n>dtFormats}" labelFor="dtFormatsIn"/>
+									<Input id="dtFormatsIn" value="{dt>/cur/Formats}" liveChange=".onDirty" maxLength="80"
+										placeholder="pdf,tif,jpg" tooltip="{i18n>dtFormatsHint}"/>
+									<Label id="dtMaxMbLbl" text="{i18n>dtMaxMb}" labelFor="dtMaxMbIn"/>
+									<Input id="dtMaxMbIn" value="{dt>/cur/MaxMb}" type="Number" liveChange=".onDirty" description="MB"
+										tooltip="{i18n>dtMaxMbHint}"/>
+									<Label id="dtMaxVerLbl" text="{i18n>dtMaxVer}" labelFor="dtMaxVerIn"/>
+									<Input id="dtMaxVerIn" value="{dt>/cur/MaxVersions}" type="Number" liveChange=".onDirty"
+										tooltip="{i18n>dtMaxVerHint}"/>
+								</form:SimpleForm>
+							</IconTabFilter>
+
+							<IconTabFilter id="dtTabRet" key="ret" text="{i18n>dtTabRet}">
+								<form:SimpleForm id="dtRetForm" editable="true" layout="ColumnLayout" columnsM="2" columnsL="2" columnsXL="2">
+									<Label id="dtRetYearsLbl" text="{i18n>dtRetPeriod}" labelFor="dtRetYears"/>
+									<Select id="dtRetYears" selectedKey="{dt>/cur/years}" items="{dt>/yearOpts}" change=".onDirty" width="100%">
+										<core:Item id="dtRetYearsItem" key="{dt>key}" text="{dt>text}"/>
+									</Select>
+									<Label id="dtRetStartLbl" text="{i18n>dtRetStart}" labelFor="dtRetStart"/>
+									<Select id="dtRetStart" selectedKey="{dt>/cur/RetStart}" change=".onDirty" width="100%">
+										<core:Item id="dtRetStartD" key="D" text="{i18n>dtRetStart_D}"/>
+										<core:Item id="dtRetStartA" key="A" text="{i18n>dtRetStart_A}"/>
+										<core:Item id="dtRetStartE" key="E" text="{i18n>dtRetStart_E}"/>
+									</Select>
+									<Label id="dtRetActionLbl" text="{i18n>dtRetAction}" labelFor="dtRetAction"/>
+									<Select id="dtRetAction" selectedKey="{dt>/cur/RetAction}" change=".onDirty" width="100%">
+										<core:Item id="dtRetActionR" key="R" text="{i18n>dtRetAction_R}"/>
+										<core:Item id="dtRetActionK" key="K" text="{i18n>dtRetAction_K}"/>
+										<core:Item id="dtRetActionM" key="M" text="{i18n>dtRetAction_M}"/>
+									</Select>
+									<Label id="dtLegalLbl" text="{i18n>dtLegal}" labelFor="dtLegalIn"/>
+									<Input id="dtLegalIn" value="{dt>/cur/LegalBasis}" liveChange=".onDirty" maxLength="120"/>
+									<Label id="dtHoldLbl" text=""/>
+									<CheckBox id="dtHoldCb" text="{i18n>dtHold}" selected="{dt>/cur/HoldAllowed}" select=".onDirty" wrapping="true"/>
+								</form:SimpleForm>
+							</IconTabFilter>
+
+							<IconTabFilter id="dtTabFlow" key="flow" text="{i18n>dtTabFlow}">
+								<form:SimpleForm id="dtFlowForm" editable="true" layout="ColumnLayout" columnsM="2" columnsL="2" columnsXL="2">
+									<Label id="dtFlowLbl" text="{i18n>dtFlow}" labelFor="dtFlowSel"/>
+									<Select id="dtFlowSel" selectedKey="{dt>/cur/WfId}" items="{dt>/flows}" change=".onDirty" width="100%">
+										<core:Item id="dtFlowItem" key="{dt>key}" text="{dt>text}"/>
+									</Select>
+									<Label id="dtFlowStartLbl" text="{i18n>dtFlowStart}" labelFor="dtFlowStart"/>
+									<Select id="dtFlowStart" selectedKey="{dt>/cur/WfStart}" change=".onDirty" width="100%">
+										<core:Item id="dtFlowStartA" key="A" text="{i18n>dtFlowStart_A}"/>
+										<core:Item id="dtFlowStartM" key="M" text="{i18n>dtFlowStart_M}"/>
+									</Select>
+									<Label id="dtNotifLbl" text="{i18n>dtNotif}"/>
+									<HBox id="dtNotifBox" wrap="Wrap">
+										<ToggleButton id="dtNotifAssign" text="{i18n>dtNotifAssign}" pressed="{dt>/cur/notifAssign}" press=".onDirty"
+											class="sapUiTinyMarginEnd sapUiTinyMarginBottom"/>
+										<ToggleButton id="dtNotifSla" text="{i18n>dtNotifSla}" pressed="{dt>/cur/notifSla}" press=".onDirty"
+											class="sapUiTinyMarginEnd sapUiTinyMarginBottom"/>
+										<ToggleButton id="dtNotifRet" text="{i18n>dtNotifRet}" pressed="{dt>/cur/NotifRet90}" press=".onDirty"
+											class="sapUiTinyMarginBottom"/>
+									</HBox>
+								</form:SimpleForm>
+							</IconTabFilter>
+						</items>
+					</IconTabBar>
+				</VBox>
+			</grid:CSSGrid>
+		</VBox>
+	</Page>
+</mvc:View>

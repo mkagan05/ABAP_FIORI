@@ -45,7 +45,7 @@ sap.ui.define(["zdh/main/model/Menu"], function (Menu) {
 		assert.deepEqual(Menu.item("explorer").target, { route: "docs" });
 		assert.deepEqual(Menu.item("cabinets").target, { route: "cabinet" });
 		assert.deepEqual(Menu.item("trash").target, { route: "trash" });
-		assert.deepEqual(Menu.item("doctypes").target, { route: "admin", path: "DocType" });
+		assert.deepEqual(Menu.item("doctypes").target, { route: "doctypes" });
 		assert.deepEqual(Menu.item("config").target, { route: "config" });
 		assert.deepEqual(Menu.item("integ").target, { route: "integ" });
 		assert.deepEqual(Menu.item("repos").target, { route: "repos" });
@@ -62,8 +62,9 @@ sap.ui.define(["zdh/main/model/Menu"], function (Menu) {
 		assert.deepEqual(Menu.item("qack").target, { route: "qack" });
 	});
 
-	QUnit.test("alt sekmeler: belge türleri + seçim listeleri; denetim günlüğü sekmesi ekranın içinde", function (assert) {
-		assert.deepEqual(Menu.item("doctypes").tabs.map(function (o) { return o.path; }), ["DocType", "ValueList"]);
+	QUnit.test("alt sekme yok: belge türleri kendi ekranı (seçim listeleri ekranın düğmesinde); denetim sekmesi içeride", function (assert) {
+		assert.notOk(Menu.item("doctypes").tabs, "belge türleri: kendi ekranı");
+		assert.deepEqual(Menu.item("doctypes").also, ["ValueList"], "seçim listeleri yönetim sayfası bu öğeye ait");
 		assert.notOk(Menu.item("audit").tabs, "denetim: kendi ekranı (erişim günlüğü sekmesi içeride)");
 		assert.notOk(Menu.item("users").tabs, "sekmesiz öğe");
 	});
@@ -81,6 +82,7 @@ sap.ui.define(["zdh/main/model/Menu"], function (Menu) {
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/admin&/a/Repo"), "repos", "depo tanımları depolar öğesinde");
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/admin&/a/Config"), "config");
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/audit?doc=X"), "audit");
+		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/doctypes?id=ZFI_INV"), "doctypes");
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/integ"), "integ");
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/repos"), "repos");
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/config"), "config");

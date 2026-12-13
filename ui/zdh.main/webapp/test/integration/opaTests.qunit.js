@@ -191,14 +191,6 @@ sap.ui.define([
 		Then.onTheShell.iSeeTableWithRows("SearchResult", 3);
 	});
 
-	opaTest("belge türleri sayfasında seçim listeleri sekmesi", function (Given, When, Then) {
-		When.onTheShell.iSelectMenu("doctypes");
-		Then.onTheShell.iSeeHash(/#DocHub-manage&\/admin&\/a\/DocType/);
-		When.onTheShell.iSelectTab("ValueList");
-		Then.onTheShell.iSeeHash(/#DocHub-manage&\/admin&\/a\/ValueList/);
-		Then.onTheShell.iSeeMenuSelected("doctypes");
-	});
-
 	opaTest("paylaşımlar ekranı 6 satır ve 4 KPI", function (Given, When, Then) {
 		When.onTheShell.iSelectMenu("shares");
 		Then.onTheShell.iSeeHash(/#DocHub-manage&\/shares/);

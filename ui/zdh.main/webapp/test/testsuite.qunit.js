@@ -35,7 +35,8 @@ sap.ui.define(function () {
 			"unit/TypesMock": { title: "Belge türü ve şablon servisi" },
 			"unit/SysScreens": { title: "Sistem ekranları istekleri" },
 			"integration/opaTests": { title: "DocHub kabuğu OPA", timeout: 400 },
-			"integration/opaSystem": { title: "Sistem ekranları OPA", timeout: 400 }
+			"integration/opaSystem": { title: "Sistem ekranları OPA", timeout: 400 },
+			"integration/opaTypes": { title: "Belge türleri ve şablonlar OPA", timeout: 400 }
 		}
 	};
 });

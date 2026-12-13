@@ -346,6 +346,11 @@
 					"target": "roles"
 				},
 				{
+					"name": "doctypes",
+					"pattern": "doctypes:?query:",
+					"target": "doctypes"
+				},
+				{
 					"name": "effective",
 					"pattern": "effective:?query:",
 					"target": "effective"
@@ -509,6 +514,12 @@
 					"viewType": "XML",
 					"name": "zdh.main.screens.auth.Roles",
 					"id": "roles"
+				},
+				"doctypes": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.types.DocTypes",
+					"id": "doctypes"
 				},
 				"effective": {
 					"type": "View",

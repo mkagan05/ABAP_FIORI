@@ -3,6 +3,7 @@ sap.ui.define([], function () {
 
 	/**
 	 * Sol menü: prototipteki (ui/prototype/core.js MENU) 7 grup ve öğeler, aynı sıra ve anahtarlarla.
+	 * also: bu öğeye ait başka yönetim sayfaları (varlık kümeleri; karmadan seçim için).
 	 * target.route: kabuğun yolu; target.path: yönetim bileşenindeki liste karması (varlık kümesi);
 	 * target.route "soon": ekran henüz yapım aşamasında (yer tutucu sayfa). route ile path birlikteyse menü kabuk
 	 * ekranını açar; path yalnız o varlığın yönetim sayfasının hangi öğeye ait olduğunu söyler (karmadan seçim).
@@ -29,10 +30,8 @@ sap.ui.define([], function () {
 			{ key: "qack", textKey: "navQAck", icon: "sap-icon://accept", route: "qack" }
 		] },
 		{ key: "config", textKey: "grpConfig", icon: "sap-icon://wrench", admin: true, items: [
-			{ key: "doctypes", textKey: "navDocTypes", icon: "sap-icon://tag", app: "DTYPE", tabs: [
-				{ path: "DocType", textKey: "navDocTypes" },
-				{ path: "ValueList", textKey: "tabValueLists" }
-			] },
+			{ key: "doctypes", textKey: "navDocTypes", icon: "sap-icon://tag", app: "DTYPE", route: "doctypes", path: "DocType",
+				also: ["ValueList"] },
 			{ key: "cabtpl", textKey: "navCabTpl", icon: "sap-icon://grid", path: "CabinetTpl" },
 			{ key: "repos", textKey: "navRepos", icon: "sap-icon://it-host", app: "REPO", route: "repos", path: "Repo" }
 		] },
@@ -191,7 +190,7 @@ sap.ui.define([], function () {
 			eachItem(function (o) {
 				var bTab = (o.tabs || []).some(function (t) {
 					return t.path === sEntity;
-				});
+				}) || (o.also || []).indexOf(sEntity) >= 0;
 				if (sEntity && (o.path === sEntity || bTab)) {
 					sKey = o.key;
 				}

@@ -127,7 +127,7 @@ sap.ui.define([
 		_dialog: function (sName) {
 			this._mDialogs = this._mDialogs || {};
 			if (!this._mDialogs[sName]) {
-				this._mDialogs[sName] = Fragment.load({ id: this.getView().getId(), name: "zdh.main.screens.auth." + sName,
+				this._mDialogs[sName] = Fragment.load({ id: this.getView().getId(), name: (this._sFragNs || "zdh.main.screens.auth.") + sName,
 					controller: this }).then(function (oDialog) {
 					this.getView().addDependent(oDialog);
 					return oDialog;
