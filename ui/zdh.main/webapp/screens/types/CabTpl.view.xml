@@ -108,7 +108,8 @@
 										<Input id="ctSrc" value="{ct>Src}" liveChange=".onLevelChange" maxLength="60"/>
 										<Label id="ctSubsLbl" text="{i18n>ctSubs}"/>
 										<VBox id="ctSubsBox">
-											<Table id="ctSubs" items="{ path: 'ct>subs', templateShareable: false }" showNoData="false">
+											<Table id="ctSubs" items="{ path: 'ct>subs', templateShareable: false }" showNoData="false"
+												visible="{= ${ct>subs}.length > 0 }">
 												<columns>
 													<Column id="ctSubColName"><Text id="ctSubColNameText" text="{i18n>ctSubName}"/></Column>
 													<Column id="ctSubColTypes"><Text id="ctSubColTypesText" text="{i18n>ctSubTypes}"/></Column>
