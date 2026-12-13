@@ -669,3 +669,10 @@ Plan: `docs/superpowers/plans/2026-12-13-m7c-tur-sablon.md`. Kurulum: `docs/kuru
 - Ruling: Şablon seçilince düzey 1 seçili (prototip 3. düzeyi seçiyordu).
 - Ruling: Alan türü gösterimi C→CHAR, N→NUMC, D→DATS; prototipteki CURR/CUKY ayrımı yok.
 - Ruling: Sahte veri: prototipin 9 belge türü ve K1–K4 şablonları; FINANCE örnek şablonu kalktı; "SAP'den alan öner" sahte veride BKPF, VBAK, PREL için sabit liste.
+
+### Son inceleme düzeltmeleri
+
+- Silinip aynı teknik adla yeniden eklenen indeks alanı silme + oluşturma değil, güncelleme olarak kaydedilir (`TypeModel.fieldOps` → `readd`).
+- Yeni düzeyin sırası etkin kayıttaki en büyük sıradan da büyük olur; silinmiş düzeyin sırası aynı kayıtta yeniden kullanılmaz (`TypeModel.nextSeq`).
+- İndeks yenileme (`ZCL_DH_INDEX_REBUILD`) ZDH_INDEX'i paket paket okur (varsayılan 5000), gece işi her paketten sonra kaydeder.
+- Ruling: Yayınlandıktan sonra düzeyler değişirse **Yayın tarihi** silinmez. RAP'ta düzey değişikliği kökün belirleyicisini tetiklemez; ek kayıt (save_modified) içinde kök satırı yazmak yönetilen kaydın sırasına bağlı ve doğrulanamıyor. Bunun yerine **M7d'de klasör açılışı şablon kurallarını (`ZCL_DH_CAB_TPL=>check`) etkin düzeyler üzerinde yeniden çalıştırır** ve sorun varsa klasörü açmaz. — Yanlışsa: ekranda "yayınlandı" görünen şablon sonradan bozulmuş olabilir; klasör açılışı yine engellenir.

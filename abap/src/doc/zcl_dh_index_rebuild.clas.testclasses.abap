@@ -8,6 +8,7 @@ CLASS ltcl_rebuild DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLE
     METHODS setup.
     METHODS rebuild_updates_value_s FOR TESTING.
     METHODS rebuild_only_doctype FOR TESTING.
+    METHODS rebuild_in_packages FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_rebuild IMPLEMENTATION.
@@ -39,8 +40,15 @@ CLASS ltcl_rebuild IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD rebuild_only_doctype.
-    cl_abap_unit_assert=>assert_equals( act = zcl_dh_index_rebuild=>run( 'ZT_B' ) exp = 1 ).
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_index_rebuild=>run( iv_doctype = 'ZT_B' ) exp = 1 ).
     SELECT SINGLE value_s FROM zdh_index WHERE doc_id = @c_doc1 INTO @DATA(lv_s).
     cl_abap_unit_assert=>assert_initial( lv_s ).
+  ENDMETHOD.
+
+  METHOD rebuild_in_packages.
+    " Paket boyu 1: tablo tek seferde belleğe alınmaz; tüm satırlar yine işlenir.
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_index_rebuild=>run( iv_package = 1 ) exp = 2 ).
+    SELECT SINGLE value_s FROM zdh_index WHERE doc_id = @c_doc2 INTO @DATA(lv_s).
+    cl_abap_unit_assert=>assert_equals( act = lv_s exp = zcl_dh_index_validator=>normalize_for_search( `Xy` ) ).
   ENDMETHOD.
 ENDCLASS.

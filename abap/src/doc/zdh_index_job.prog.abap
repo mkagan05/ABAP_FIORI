@@ -7,6 +7,7 @@ REPORT zdh_index_job.
 PARAMETERS p_type TYPE zdh_doctype.
 
 START-OF-SELECTION.
-  DATA(gv_count) = zcl_dh_index_rebuild=>run( p_type ).
+  " Paket paket okunur ve her paketten sonra kaydedilir (büyük ZDH_INDEX belleğe tek seferde alınmaz).
+  DATA(gv_count) = zcl_dh_index_rebuild=>run( iv_doctype = p_type iv_commit = abap_true ).
   COMMIT WORK.
   WRITE: / 'INDEX_REBUILD', gv_count.
