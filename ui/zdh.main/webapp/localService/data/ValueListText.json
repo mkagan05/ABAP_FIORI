@@ -7,5 +7,185 @@
   "IsActiveEntity": true,
   "HasActiveEntity": false,
   "HasDraftEntity": false
+ },
+ {
+  "Vlist": "ZV_ZZ_ATT",
+  "ValCode": "01",
+  "Lang": "en",
+  "Text": "Teklif",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Vlist": "ZV_ZZ_ATT",
+  "ValCode": "02",
+  "Lang": "en",
+  "Text": "Teknik şartname",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Vlist": "ZV_ZZ_ATT",
+  "ValCode": "03",
+  "Lang": "en",
+  "Text": "İrsaliye",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Vlist": "ZV_ZZ_ATT",
+  "ValCode": "04",
+  "Lang": "en",
+  "Text": "Kalite belgesi",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Vlist": "ZV_ZZ_SUB",
+  "ValCode": "01",
+  "Lang": "en",
+  "Text": "Kimlik",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Vlist": "ZV_ZZ_SUB",
+  "ValCode": "02",
+  "Lang": "en",
+  "Text": "Diploma",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Vlist": "ZV_ZZ_SUB",
+  "ValCode": "03",
+  "Lang": "en",
+  "Text": "Sağlık raporu",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Vlist": "ZV_ZZ_SUB",
+  "ValCode": "04",
+  "Lang": "en",
+  "Text": "İş sözleşmesi",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Vlist": "ZV_ZZ_CTYPE",
+  "ValCode": "01",
+  "Lang": "en",
+  "Text": "Kira",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Vlist": "ZV_ZZ_CTYPE",
+  "ValCode": "02",
+  "Lang": "en",
+  "Text": "Hizmet",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Vlist": "ZV_ZZ_CTYPE",
+  "ValCode": "03",
+  "Lang": "en",
+  "Text": "Gizlilik",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Vlist": "ZV_ZZ_CTYPE",
+  "ValCode": "04",
+  "Lang": "en",
+  "Text": "Tedarik",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Vlist": "ZV_ZZ_DISC",
+  "ValCode": "01",
+  "Lang": "en",
+  "Text": "İnşaat",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Vlist": "ZV_ZZ_DISC",
+  "ValCode": "02",
+  "Lang": "en",
+  "Text": "Elektrik",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Vlist": "ZV_ZZ_DISC",
+  "ValCode": "03",
+  "Lang": "en",
+  "Text": "Mekanik",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Vlist": "ZV_RTYPE",
+  "ValCode": "01",
+  "Lang": "en",
+  "Text": "Resmî yazı",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Vlist": "ZV_RTYPE",
+  "ValCode": "02",
+  "Lang": "en",
+  "Text": "Dilekçe",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Vlist": "ZV_RTYPE",
+  "ValCode": "03",
+  "Lang": "en",
+  "Text": "Tebligat",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Vlist": "ZV_RTYPE",
+  "ValCode": "04",
+  "Lang": "en",
+  "Text": "Teklif",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Vlist": "ZV_RTYPE",
+  "ValCode": "05",
+  "Lang": "en",
+  "Text": "Fatura",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
  }
 ]

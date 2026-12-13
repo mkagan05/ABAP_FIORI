@@ -70,5 +70,21 @@
   "IsActiveEntity": true,
   "HasActiveEntity": false,
   "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZEV_IN",
+  "Lang": "en",
+  "Text": "Gelen evrak",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZEV_OUT",
+  "Lang": "en",
+  "Text": "Giden evrak",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
  }
 ]

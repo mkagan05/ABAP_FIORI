@@ -31,6 +31,8 @@ sap.ui.define(function () {
 			"unit/QualityModel": { title: "Kalite modeli" },
 			"unit/SysModel": { title: "Sistem ekran modeli" },
 			"unit/SysMock": { title: "Sistem servisi" },
+			"unit/TypeModel": { title: "Belge türü ve şablon ekran modeli" },
+			"unit/TypesMock": { title: "Belge türü ve şablon servisi" },
 			"unit/SysScreens": { title: "Sistem ekranları istekleri" },
 			"integration/opaTests": { title: "DocHub kabuğu OPA", timeout: 400 },
 			"integration/opaSystem": { title: "Sistem ekranları OPA", timeout: 400 }

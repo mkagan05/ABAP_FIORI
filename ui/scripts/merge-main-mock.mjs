@@ -86,3 +86,5 @@ console.log(`${OUT}/metadata.xml yazıldı`);
 await import("./auth-mock.mjs");
 // Sistem verisi (M7b): sunucular, depolar, entegrasyonlar, denetim, çöp kutusu, ayarlar.
 await import("./sys-mock.mjs");
+// Belge türü ve kabinet şablonu verisi (M7c).
+await import("./types-mock.mjs");

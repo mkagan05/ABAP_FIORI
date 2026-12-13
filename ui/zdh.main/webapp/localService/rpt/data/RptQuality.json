@@ -40,5 +40,17 @@
   "DocCount": 347000,
   "Missing": 0,
   "Ratio": 0
+ },
+ {
+  "Doctype": "ZEV_IN",
+  "DocCount": 27400,
+  "Missing": 0,
+  "Ratio": 0
+ },
+ {
+  "Doctype": "ZEV_OUT",
+  "DocCount": 13800,
+  "Missing": 0,
+  "Ratio": 0
  }
 ]

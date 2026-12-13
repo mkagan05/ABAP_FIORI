@@ -7,5 +7,437 @@
   "IsActiveEntity": true,
   "HasActiveEntity": false,
   "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZFI_INV",
+  "Fieldname": "BUKRS",
+  "Lang": "en",
+  "Text": "Şirket kodu",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZFI_INV",
+  "Fieldname": "LIFNR",
+  "Lang": "en",
+  "Text": "Satıcı",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZFI_INV",
+  "Fieldname": "NAME1",
+  "Lang": "en",
+  "Text": "Satıcı adı",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZFI_INV",
+  "Fieldname": "XBLNR",
+  "Lang": "en",
+  "Text": "Fatura no",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZFI_INV",
+  "Fieldname": "BLDAT",
+  "Lang": "en",
+  "Text": "Fatura tarihi",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZFI_INV",
+  "Fieldname": "WRBTR",
+  "Lang": "en",
+  "Text": "Tutar",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZFI_INV",
+  "Fieldname": "WAERS",
+  "Lang": "en",
+  "Text": "Para birimi",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZFI_INV",
+  "Fieldname": "KOSTL",
+  "Lang": "en",
+  "Text": "Masraf yeri",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZFI_INV",
+  "Fieldname": "ZFBDT",
+  "Lang": "en",
+  "Text": "Vade tarihi",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZFI_PAY",
+  "Fieldname": "BUKRS",
+  "Lang": "en",
+  "Text": "Şirket kodu",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZFI_PAY",
+  "Fieldname": "BUDAT",
+  "Lang": "en",
+  "Text": "Ödeme tarihi",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZFI_PAY",
+  "Fieldname": "HKTID",
+  "Lang": "en",
+  "Text": "Banka hesabı",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZFI_PAY",
+  "Fieldname": "WRBTR",
+  "Lang": "en",
+  "Text": "Tutar",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZFI_PAY",
+  "Fieldname": "WAERS",
+  "Lang": "en",
+  "Text": "Para birimi",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZSD_CTR",
+  "Fieldname": "KUNNR",
+  "Lang": "en",
+  "Text": "Müşteri",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZSD_CTR",
+  "Fieldname": "VBELN",
+  "Lang": "en",
+  "Text": "Sözleşme no",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZSD_CTR",
+  "Fieldname": "GUEBG",
+  "Lang": "en",
+  "Text": "Başlangıç",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZSD_CTR",
+  "Fieldname": "GUEEN",
+  "Lang": "en",
+  "Text": "Bitiş",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZSD_CTR",
+  "Fieldname": "NETWR",
+  "Lang": "en",
+  "Text": "Tutar",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZSD_CTR",
+  "Fieldname": "WAERK",
+  "Lang": "en",
+  "Text": "Para birimi",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZMM_PO",
+  "Fieldname": "EBELN",
+  "Lang": "en",
+  "Text": "Satınalma siparişi",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZMM_PO",
+  "Fieldname": "LIFNR",
+  "Lang": "en",
+  "Text": "Satıcı",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZMM_PO",
+  "Fieldname": "MATKL",
+  "Lang": "en",
+  "Text": "Malzeme grubu",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZMM_PO",
+  "Fieldname": "ZZ_ATT",
+  "Lang": "en",
+  "Text": "Ek türü",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZHR_PER",
+  "Fieldname": "PERNR",
+  "Lang": "en",
+  "Text": "Personel no",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZHR_PER",
+  "Fieldname": "ENAME",
+  "Lang": "en",
+  "Text": "Ad soyad",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZHR_PER",
+  "Fieldname": "ZZ_SUB",
+  "Lang": "en",
+  "Text": "Belge alt türü",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZHR_PER",
+  "Fieldname": "ZZ_VALID",
+  "Lang": "en",
+  "Text": "Geçerlilik bitişi",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZHR_PER",
+  "Fieldname": "ZZ_SAL",
+  "Lang": "en",
+  "Text": "Brüt ücret",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZLG_CTR",
+  "Fieldname": "ZZ_PARTY",
+  "Lang": "en",
+  "Text": "Karşı taraf",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZLG_CTR",
+  "Fieldname": "ZZ_CTYPE",
+  "Lang": "en",
+  "Text": "Sözleşme türü",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZLG_CTR",
+  "Fieldname": "ZZ_SIGN",
+  "Lang": "en",
+  "Text": "İmza tarihi",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZLG_CTR",
+  "Fieldname": "ZZ_END",
+  "Lang": "en",
+  "Text": "Bitiş",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZLG_CTR",
+  "Fieldname": "ZZ_RENEW",
+  "Lang": "en",
+  "Text": "Otomatik yenileme",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZDM_DRW",
+  "Fieldname": "DOKNR",
+  "Lang": "en",
+  "Text": "Çizim no",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZDM_DRW",
+  "Fieldname": "DOKVR",
+  "Lang": "en",
+  "Text": "Revizyon",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZDM_DRW",
+  "Fieldname": "PSPID",
+  "Lang": "en",
+  "Text": "Proje",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZDM_DRW",
+  "Fieldname": "ZZ_DISC",
+  "Lang": "en",
+  "Text": "Disiplin",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZEV_IN",
+  "Fieldname": "REGNO",
+  "Lang": "en",
+  "Text": "Evrak no",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZEV_IN",
+  "Fieldname": "SENDER",
+  "Lang": "en",
+  "Text": "Gönderen",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZEV_IN",
+  "Fieldname": "EXTNO",
+  "Lang": "en",
+  "Text": "Gönderen sayısı",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZEV_IN",
+  "Fieldname": "SUBJ",
+  "Lang": "en",
+  "Text": "Konu",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZEV_IN",
+  "Fieldname": "RTYPE",
+  "Lang": "en",
+  "Text": "Evrak türü",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZEV_IN",
+  "Fieldname": "DUE",
+  "Lang": "en",
+  "Text": "Cevap son tarihi",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZEV_OUT",
+  "Fieldname": "REGNO",
+  "Lang": "en",
+  "Text": "Evrak no",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZEV_OUT",
+  "Fieldname": "RCPT",
+  "Lang": "en",
+  "Text": "Alıcı",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZEV_OUT",
+  "Fieldname": "SUBJ",
+  "Lang": "en",
+  "Text": "Konu",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "ZEV_OUT",
+  "Fieldname": "REFNO",
+  "Lang": "en",
+  "Text": "İlgi evrak",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
  }
 ]

@@ -1,7 +1,40 @@
 [
  {
-  "TplId": "00000000-0000-0000-0000-000000000071",
-  "Code": "FINANCE",
+  "TplId": "00000000-0000-0000-0007-000000000001",
+  "Code": "K1",
+  "PublishedAt": "2026-11-18T09:00:00.0000000Z",
+  "PublishedBy": "MYUSUPOVA",
+  "FolderCount": 1284,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "TplId": "00000000-0000-0000-0007-000000000002",
+  "Code": "K2",
+  "PublishedAt": "2026-11-18T09:00:00.0000000Z",
+  "PublishedBy": "MYUSUPOVA",
+  "FolderCount": 3412,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "TplId": "00000000-0000-0000-0007-000000000003",
+  "Code": "K3",
+  "PublishedAt": "2026-11-18T09:00:00.0000000Z",
+  "PublishedBy": "MYUSUPOVA",
+  "FolderCount": 216,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "TplId": "00000000-0000-0000-0007-000000000004",
+  "Code": "K4",
+  "PublishedAt": "2026-11-18T09:00:00.0000000Z",
+  "PublishedBy": "MYUSUPOVA",
+  "FolderCount": 540,
   "IsActiveEntity": true,
   "HasActiveEntity": false,
   "HasDraftEntity": false

@@ -5,23 +5,243 @@
   "Text": "Vendor"
  },
  {
-  "Doctype": "ZHR_PER",
-  "Fieldname": "ZZ_SAL",
-  "Text": "Gross salary"
+  "Doctype": "ZFI_INV",
+  "Fieldname": "BUKRS",
+  "Text": "Şirket kodu"
  },
  {
-  "Doctype": "ZHR_PER",
-  "Fieldname": "PERNR",
-  "Text": "Personnel no."
+  "Doctype": "ZFI_INV",
+  "Fieldname": "LIFNR",
+  "Text": "Satıcı"
+ },
+ {
+  "Doctype": "ZFI_INV",
+  "Fieldname": "NAME1",
+  "Text": "Satıcı adı"
+ },
+ {
+  "Doctype": "ZFI_INV",
+  "Fieldname": "XBLNR",
+  "Text": "Fatura no"
+ },
+ {
+  "Doctype": "ZFI_INV",
+  "Fieldname": "BLDAT",
+  "Text": "Fatura tarihi"
  },
  {
   "Doctype": "ZFI_INV",
   "Fieldname": "WRBTR",
-  "Text": "Amount"
+  "Text": "Tutar"
+ },
+ {
+  "Doctype": "ZFI_INV",
+  "Fieldname": "WAERS",
+  "Text": "Para birimi"
+ },
+ {
+  "Doctype": "ZFI_INV",
+  "Fieldname": "KOSTL",
+  "Text": "Masraf yeri"
+ },
+ {
+  "Doctype": "ZFI_INV",
+  "Fieldname": "ZFBDT",
+  "Text": "Vade tarihi"
+ },
+ {
+  "Doctype": "ZFI_PAY",
+  "Fieldname": "BUKRS",
+  "Text": "Şirket kodu"
+ },
+ {
+  "Doctype": "ZFI_PAY",
+  "Fieldname": "BUDAT",
+  "Text": "Ödeme tarihi"
+ },
+ {
+  "Doctype": "ZFI_PAY",
+  "Fieldname": "HKTID",
+  "Text": "Banka hesabı"
+ },
+ {
+  "Doctype": "ZFI_PAY",
+  "Fieldname": "WRBTR",
+  "Text": "Tutar"
+ },
+ {
+  "Doctype": "ZFI_PAY",
+  "Fieldname": "WAERS",
+  "Text": "Para birimi"
+ },
+ {
+  "Doctype": "ZSD_CTR",
+  "Fieldname": "KUNNR",
+  "Text": "Müşteri"
+ },
+ {
+  "Doctype": "ZSD_CTR",
+  "Fieldname": "VBELN",
+  "Text": "Sözleşme no"
+ },
+ {
+  "Doctype": "ZSD_CTR",
+  "Fieldname": "GUEBG",
+  "Text": "Başlangıç"
+ },
+ {
+  "Doctype": "ZSD_CTR",
+  "Fieldname": "GUEEN",
+  "Text": "Bitiş"
+ },
+ {
+  "Doctype": "ZSD_CTR",
+  "Fieldname": "NETWR",
+  "Text": "Tutar"
+ },
+ {
+  "Doctype": "ZSD_CTR",
+  "Fieldname": "WAERK",
+  "Text": "Para birimi"
+ },
+ {
+  "Doctype": "ZMM_PO",
+  "Fieldname": "EBELN",
+  "Text": "Satınalma siparişi"
+ },
+ {
+  "Doctype": "ZMM_PO",
+  "Fieldname": "LIFNR",
+  "Text": "Satıcı"
+ },
+ {
+  "Doctype": "ZMM_PO",
+  "Fieldname": "MATKL",
+  "Text": "Malzeme grubu"
+ },
+ {
+  "Doctype": "ZMM_PO",
+  "Fieldname": "ZZ_ATT",
+  "Text": "Ek türü"
+ },
+ {
+  "Doctype": "ZHR_PER",
+  "Fieldname": "PERNR",
+  "Text": "Personel no"
+ },
+ {
+  "Doctype": "ZHR_PER",
+  "Fieldname": "ENAME",
+  "Text": "Ad soyad"
+ },
+ {
+  "Doctype": "ZHR_PER",
+  "Fieldname": "ZZ_SUB",
+  "Text": "Belge alt türü"
+ },
+ {
+  "Doctype": "ZHR_PER",
+  "Fieldname": "ZZ_VALID",
+  "Text": "Geçerlilik bitişi"
+ },
+ {
+  "Doctype": "ZHR_PER",
+  "Fieldname": "ZZ_SAL",
+  "Text": "Brüt ücret"
  },
  {
   "Doctype": "ZLG_CTR",
   "Fieldname": "ZZ_PARTY",
-  "Text": "Counterparty"
+  "Text": "Karşı taraf"
+ },
+ {
+  "Doctype": "ZLG_CTR",
+  "Fieldname": "ZZ_CTYPE",
+  "Text": "Sözleşme türü"
+ },
+ {
+  "Doctype": "ZLG_CTR",
+  "Fieldname": "ZZ_SIGN",
+  "Text": "İmza tarihi"
+ },
+ {
+  "Doctype": "ZLG_CTR",
+  "Fieldname": "ZZ_END",
+  "Text": "Bitiş"
+ },
+ {
+  "Doctype": "ZLG_CTR",
+  "Fieldname": "ZZ_RENEW",
+  "Text": "Otomatik yenileme"
+ },
+ {
+  "Doctype": "ZDM_DRW",
+  "Fieldname": "DOKNR",
+  "Text": "Çizim no"
+ },
+ {
+  "Doctype": "ZDM_DRW",
+  "Fieldname": "DOKVR",
+  "Text": "Revizyon"
+ },
+ {
+  "Doctype": "ZDM_DRW",
+  "Fieldname": "PSPID",
+  "Text": "Proje"
+ },
+ {
+  "Doctype": "ZDM_DRW",
+  "Fieldname": "ZZ_DISC",
+  "Text": "Disiplin"
+ },
+ {
+  "Doctype": "ZEV_IN",
+  "Fieldname": "REGNO",
+  "Text": "Evrak no"
+ },
+ {
+  "Doctype": "ZEV_IN",
+  "Fieldname": "SENDER",
+  "Text": "Gönderen"
+ },
+ {
+  "Doctype": "ZEV_IN",
+  "Fieldname": "EXTNO",
+  "Text": "Gönderen sayısı"
+ },
+ {
+  "Doctype": "ZEV_IN",
+  "Fieldname": "SUBJ",
+  "Text": "Konu"
+ },
+ {
+  "Doctype": "ZEV_IN",
+  "Fieldname": "RTYPE",
+  "Text": "Evrak türü"
+ },
+ {
+  "Doctype": "ZEV_IN",
+  "Fieldname": "DUE",
+  "Text": "Cevap son tarihi"
+ },
+ {
+  "Doctype": "ZEV_OUT",
+  "Fieldname": "REGNO",
+  "Text": "Evrak no"
+ },
+ {
+  "Doctype": "ZEV_OUT",
+  "Fieldname": "RCPT",
+  "Text": "Alıcı"
+ },
+ {
+  "Doctype": "ZEV_OUT",
+  "Fieldname": "SUBJ",
+  "Text": "Konu"
+ },
+ {
+  "Doctype": "ZEV_OUT",
+  "Fieldname": "REFNO",
+  "Text": "İlgi evrak"
  }
 ]
