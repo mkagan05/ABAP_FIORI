@@ -69,4 +69,28 @@ sap.ui.define(["zdh/main/screens/types/TypeModel"], function (TypeModel) {
 		assert.deepEqual(TypeModel.splitMeta(" İl ; Bölge;"), ["İl", "Bölge"]);
 		assert.equal(TypeModel.joinMeta(["İl", "Bölge"]), "İl;Bölge");
 	});
+
+	QUnit.test("nextSeq: silinen düzeyin sırası yeniden kullanılmaz", function (assert) {
+		assert.equal(TypeModel.nextSeq([{ Seq: 1 }, { Seq: 2 }], [{ Seq: 1 }, { Seq: 2 }, { Seq: 3 }]), 4,
+			"etkin kayıtta 3 vardı (ekranda silindi): yeni düzey 4");
+		assert.equal(TypeModel.nextSeq([{ Seq: 1 }, { Seq: 5 }], [{ Seq: 1 }]), 6);
+		assert.equal(TypeModel.nextSeq([], []), 1);
+	});
+
+	QUnit.test("fieldOps: silinip aynı adla yeniden eklenen alan güncelleme olur (yinelenen anahtar yok)", function (assert) {
+		var aOld = [{ Fieldname: "DOKNR", Ftype: "C", Flen: 25, Required: true, Searchable: true, SapSrc: "", Vlist: "", Seq: 10 },
+			{ Fieldname: "DOKVR", Ftype: "C", Flen: 2, Required: true, Searchable: true, SapSrc: "", Vlist: "", Seq: 20 },
+			{ Fieldname: "PSPID", Ftype: "C", Flen: 24, Required: false, Searchable: true, SapSrc: "", Vlist: "", Seq: 30 }];
+		var aScreen = [
+			{ Fieldname: "DOKVR", Ftype: "C", Flen: 2, Required: false, Searchable: true, SapSrc: "", Vlist: "", Seq: 20, isNew: false },
+			{ Fieldname: "DOKNR", Ftype: "N", Flen: 10, Required: true, Searchable: false, SapSrc: "X-Y", Vlist: "", Seq: 40, isNew: true,
+				name: "Çizim" },
+			{ Fieldname: "NEW1", Ftype: "C", Flen: 5, Required: false, Searchable: false, SapSrc: "", Vlist: "", Seq: 50, isNew: true,
+				name: "Yeni" }];
+		var o = TypeModel.fieldOps(aOld, aScreen);
+		assert.deepEqual(o.del.map(function (f) { return f.Fieldname; }), ["PSPID"]);
+		assert.deepEqual(o.add.map(function (f) { return f.Fieldname; }), ["NEW1"]);
+		assert.deepEqual(o.readd.map(function (f) { return f.Fieldname; }), ["DOKNR"], "yeniden eklenen: tüm alanlarla güncelleme");
+		assert.deepEqual(o.upd.map(function (f) { return f.Fieldname; }), ["DOKVR"]);
+	});
 });

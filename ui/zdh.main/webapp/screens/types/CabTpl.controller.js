@@ -193,7 +193,7 @@ sap.ui.define([
 
 		onAddLevel: function () {
 			var aLevels = this._oState.getProperty("/levels");
-			var nSeq = aLevels.reduce(function (n, l) { return Math.max(n, l.Seq); }, 0) + 1;
+			var nSeq = TypeModel.nextSeq(aLevels, (this._mFull[this._sSel] || {})._CabinetLevel);
 			aLevels.push({ Seq: nSeq, LvlName: "", NamePattern: "", OpenMode: "M", Src: "", Inherit: true, DynAuth: false,
 				SapMatch: false, metaList: [], subs: [], isNew: true });
 			this._oState.setProperty("/dirty", true);

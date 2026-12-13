@@ -296,13 +296,9 @@ sap.ui.define([
 			var sText = String(oCur.Text || "").trim();
 			var oTx = (oFull._DocTypeTx || []).filter(function (t) { return t.Lang === sLang; })[0];
 			var bText = sText && sText !== (this._pickText(oFull._DocTypeTx) || oFull.Doctype);
-			var aOld = oFull._DocTypeField || [];
-			var aDel = aOld.filter(function (f) { return !aFields.some(function (x) { return x.Fieldname === f.Fieldname; }); });
-			var aAdd = aFields.filter(function (f) { return f.isNew; });
-			var aUpd = aFields.filter(function (f) {
-				var o = aOld.filter(function (x) { return x.Fieldname === f.Fieldname; })[0];
-				return !f.isNew && o && (!!o.Required !== f.Required || !!o.Searchable !== f.Searchable);
-			});
+			var oOps = TypeModel.fieldOps(oFull._DocTypeField || [], aFields);
+			var aDel = oOps.del, aAdd = oOps.add, aUpd = oOps.upd;
+			var aFieldTx = oFull._DocTypeFieldTx || [];
 			function draft(sSet, mKeys) {
 				return that._entity(sSet, Object.assign({ Doctype: sDoctype }, mKeys, { IsActiveEntity: false }));
 			}
@@ -310,7 +306,7 @@ sap.ui.define([
 			return oHttp.draftSave(this._entity("DocType", { Doctype: sDoctype, IsActiveEntity: true }), function (sDraft) {
 				var aOps = [];
 				aDel.forEach(function (f) {
-					(oFull._DocTypeFieldTx || []).filter(function (t) { return t.Fieldname === f.Fieldname; }).forEach(function (t) {
+					aFieldTx.filter(function (t) { return t.Fieldname === f.Fieldname; }).forEach(function (t) {
 						aOps.push(function () { return oHttp.del(draft("DocTypeFieldText", { Fieldname: t.Fieldname, Lang: t.Lang })); });
 					});
 					aOps.push(function () { return oHttp.del(draft("DocTypeField", { Fieldname: f.Fieldname })); });
@@ -328,6 +324,18 @@ sap.ui.define([
 							Required: f.Required, Searchable: f.Searchable, SapSrc: f.SapSrc, Vlist: f.Vlist, Seq: f.Seq });
 					});
 					aOps.push(function () {
+						return oHttp.post(sDraft + "/_DocTypeFieldTx", { Fieldname: f.Fieldname, Lang: sLang, Text: f.name });
+					});
+				});
+				oOps.readd.forEach(function (f) {
+					aOps.push(function () {
+						return oHttp.patch(draft("DocTypeField", { Fieldname: f.Fieldname }), { Ftype: f.Ftype, Flen: f.Flen,
+							Required: f.Required, Searchable: f.Searchable, SapSrc: f.SapSrc, Vlist: f.Vlist, Seq: f.Seq });
+					});
+					var bTx = aFieldTx.some(function (t) { return t.Fieldname === f.Fieldname && t.Lang === sLang; });
+					aOps.push(bTx ? function () {
+						return oHttp.patch(draft("DocTypeFieldText", { Fieldname: f.Fieldname, Lang: sLang }), { Text: f.name });
+					} : function () {
 						return oHttp.post(sDraft + "/_DocTypeFieldTx", { Fieldname: f.Fieldname, Lang: sLang, Text: f.name });
 					});
 				});

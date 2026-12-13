@@ -115,6 +115,42 @@ sap.ui.define([], function () {
 		/** @returns {string} */
 		joinMeta: function (a) {
 			return (a || []).join(";");
+		},
+
+		/**
+		 * Yeni düzeyin sırası: ekrandaki ve etkin kayıttaki düzeylerin en büyüğü + 1. Ekranda silinen düzeyin anahtarı aynı
+		 * taslakta yeniden kullanılmaz (silme + aynı anahtarla oluşturma).
+		 * @returns {number}
+		 */
+		/**
+		 * Alan farkları: del (etkin kayıtta var, ekranda yok), add (yeni anahtar), readd (ekranda silinip aynı teknik adla
+		 * yeniden eklenmiş: etkin satır tüm alanlarıyla güncellenir; silme + aynı anahtarla oluşturma yapılmaz), upd (yalnız
+		 * Zorunlu / Aranabilir değişmiş).
+		 * @returns {{del: object[], add: object[], readd: object[], upd: object[]}}
+		 */
+		fieldOps: function (aOld, aScreen) {
+			function old(sName) {
+				return (aOld || []).filter(function (x) { return x.Fieldname === sName; })[0];
+			}
+			var o = { del: [], add: [], readd: [], upd: [] };
+			o.del = (aOld || []).filter(function (f) {
+				return !aScreen.some(function (x) { return x.Fieldname === f.Fieldname; });
+			});
+			aScreen.forEach(function (f) {
+				var oOld = old(f.Fieldname);
+				if (!oOld) {
+					o.add.push(f);
+				} else if (f.isNew) {
+					o.readd.push(f);
+				} else if (!!oOld.Required !== !!f.Required || !!oOld.Searchable !== !!f.Searchable) {
+					o.upd.push(f);
+				}
+			});
+			return o;
+		},
+
+		nextSeq: function (aLevels, aActive) {
+			return (aLevels || []).concat(aActive || []).reduce(function (n, l) { return Math.max(n, Number(l.Seq) || 0); }, 0) + 1;
 		}
 	};
 	return TypeModel;
