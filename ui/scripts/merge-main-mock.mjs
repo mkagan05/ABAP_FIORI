@@ -39,7 +39,17 @@ const EXTRA = {
 	FolderUsage: [["FolderId", G], ["Uname", S(12)], ["DocCount", "Edm.Int32", true], ["TotalSize", "Edm.Int64", true]],
 	DocTypeName: [["Doctype", S(20)], ["Text", S(80), true]],
 	OrgName: [["OrgId", G], ["Text", S(80), true]],
-	FieldName: [["Doctype", S(20)], ["Fieldname", S(30)], ["Text", S(80), true]]
+	FieldName: [["Doctype", S(20)], ["Fieldname", S(30)], ["Text", S(80), true]],
+	// M7d: kabinet ağacı ve klasör yetkileri (ZC_DH_CabFolder, -Acl, ZC_DH_CabRolePerm), belge SAP nesneleri, değer adları.
+	CabFolder: [["FolderId", G], ["ParentId", G, true], ["RootId", G, true], ["TplId", G, true], ["TplName", S(80), true],
+		["LvlSeq", "Edm.Int32", true], ["LvlName", S(40), true], ["Name", S(80), true], ["Meta", S(1333), true],
+		["NoInherit", "Edm.Boolean", true], ["OrgId", G, true], ["SapMatch", "Edm.Boolean", true], ["DynAuth", "Edm.Boolean", true],
+		["DocCount", "Edm.Int32", true], ["Perms", "Edm.Int32", true]],
+	CabFolderAcl: [["FolderId", G], ["PrincipalKind", S(1)], ["Principal", S(40)], ["Effect", S(1)],
+		["PrincipalText", S(80), true], ["Inherit", "Edm.Boolean", true]],
+	CabRolePerm: [["RootId", G], ["RoleId", G], ["RoleText", S(80), true], ["Bits", "Edm.Int32", true]],
+	DocObject: [["DocId", G], ["BoType", S(10)], ["BoKey", S(70)]],
+	ValueName: [["Vlist", S(20)], ["ValCode", S(10)], ["Text", S(80), true]]
 };
 for (const [name, props] of Object.entries(EXTRA)) {
 	if (sets.includes(`EntitySet Name="${name}"`)) { continue; }
@@ -88,3 +98,6 @@ await import("./auth-mock.mjs");
 await import("./sys-mock.mjs");
 // Belge türü ve kabinet şablonu verisi (M7c).
 await import("./types-mock.mjs");
+// Belge ve kabinet verisi (M7d): prototipin 56 belgesi, kabinet ağacı, sahte arama ve kabinet eylemleri.
+const { writeContent } = await import("./content-mock.mjs");
+writeContent();

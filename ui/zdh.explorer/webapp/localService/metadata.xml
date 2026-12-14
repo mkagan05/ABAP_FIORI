@@ -149,6 +149,10 @@
 				<Parameter Name="DupReason" Type="Edm.String" MaxLength="255"/>
 				<ReturnType Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
 			</Action>
+			<Action Name="archive" IsBound="true">
+				<Parameter Name="_it" Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+				<ReturnType Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+			</Action>
 			<Action Name="restore" IsBound="true">
 				<Parameter Name="_it" Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
 				<ReturnType Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>

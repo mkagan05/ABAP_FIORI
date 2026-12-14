@@ -115,6 +115,10 @@ module.exports = {
 			}
 			await this.base.removeEntry(keys);
 			return undefined;
+		} else if (action.name === "archive") {
+			// Arşivle (M7d Ruling 2): yalnız taslak (D) belge etkin olur (171). Akış başlatma sahtede yok.
+			if (row.Status !== "D") { fail(this, "171", "Yalnız taslak belge arşivlenebilir"); }
+			patch = { Status: "A", ChangedBy: ME, ChangedAt: now() };
 		} else if (action.name === "logMarkedPdf") {
 			// Sunucu erişim günlüğüne MPDF yazar (raporlarda indirme sayılır).
 			const oLog = await this.base.getEntityInterface("DocAccessLog", "collab");

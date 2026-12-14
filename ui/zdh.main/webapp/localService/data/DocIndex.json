@@ -19,5 +19,2343 @@
   "FieldText": "Satıcı",
   "Doctype": "INVOICE",
   "ValueC": "ACME"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001294",
+  "Fieldname": "BUKRS",
+  "FieldText": "Şirket kodu",
+  "Doctype": "ZFI_INV",
+  "ValueC": "2000"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001294",
+  "Fieldname": "LIFNR",
+  "FieldText": "Satıcı",
+  "Doctype": "ZFI_INV",
+  "ValueC": "100815"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001294",
+  "Fieldname": "NAME1",
+  "FieldText": "Satıcı adı",
+  "Doctype": "ZFI_INV",
+  "ValueC": "Ferg'ona Tekstil Kimyo"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001294",
+  "Fieldname": "XBLNR",
+  "FieldText": "Fatura no",
+  "Doctype": "ZFI_INV",
+  "ValueC": "F-30756"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001294",
+  "Fieldname": "BLDAT",
+  "FieldText": "Fatura tarihi",
+  "Doctype": "ZFI_INV",
+  "ValueC": "28.11.2026"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001294",
+  "Fieldname": "WRBTR",
+  "FieldText": "Tutar",
+  "Doctype": "ZFI_INV",
+  "ValueC": "41899166"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001294",
+  "Fieldname": "WAERS",
+  "FieldText": "Para birimi",
+  "Doctype": "ZFI_INV",
+  "ValueC": "UZS"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001294",
+  "Fieldname": "KOSTL",
+  "FieldText": "Masraf yeri",
+  "Doctype": "ZFI_INV",
+  "ValueC": "ENMH10"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001294",
+  "Fieldname": "ZZ_CTRNO",
+  "FieldText": "Sözleşme no",
+  "Doctype": "ZFI_INV",
+  "ValueC": "SZL-2026-0158"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001293",
+  "Fieldname": "BUKRS",
+  "FieldText": "Şirket kodu",
+  "Doctype": "ZFI_INV",
+  "ValueC": "1000"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001293",
+  "Fieldname": "LIFNR",
+  "FieldText": "Satıcı",
+  "Doctype": "ZFI_INV",
+  "ValueC": "100604"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001293",
+  "Fieldname": "NAME1",
+  "FieldText": "Satıcı adı",
+  "Doctype": "ZFI_INV",
+  "ValueC": "Avrasya Lojistik"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001293",
+  "Fieldname": "XBLNR",
+  "FieldText": "Fatura no",
+  "Doctype": "ZFI_INV",
+  "ValueC": "F-30755"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001293",
+  "Fieldname": "BLDAT",
+  "FieldText": "Fatura tarihi",
+  "Doctype": "ZFI_INV",
+  "ValueC": "28.11.2026"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001293",
+  "Fieldname": "WRBTR",
+  "FieldText": "Tutar",
+  "Doctype": "ZFI_INV",
+  "ValueC": "118464629"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001293",
+  "Fieldname": "WAERS",
+  "FieldText": "Para birimi",
+  "Doctype": "ZFI_INV",
+  "ValueC": "UZS"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001293",
+  "Fieldname": "KOSTL",
+  "FieldText": "Masraf yeri",
+  "Doctype": "ZFI_INV",
+  "ValueC": "HQFN10"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001293",
+  "Fieldname": "ZZ_CTRNO",
+  "FieldText": "Sözleşme no",
+  "Doctype": "ZFI_INV",
+  "ValueC": "SZL-2026-0158"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001292",
+  "Fieldname": "BUKRS",
+  "FieldText": "Şirket kodu",
+  "Doctype": "ZFI_INV",
+  "ValueC": "1000"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001292",
+  "Fieldname": "LIFNR",
+  "FieldText": "Satıcı",
+  "Doctype": "ZFI_INV",
+  "ValueC": "100245"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001292",
+  "Fieldname": "NAME1",
+  "FieldText": "Satıcı adı",
+  "Doctype": "ZFI_INV",
+  "ValueC": "Toshkent Energo Servis"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001292",
+  "Fieldname": "XBLNR",
+  "FieldText": "Fatura no",
+  "Doctype": "ZFI_INV",
+  "ValueC": "F-30754"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001292",
+  "Fieldname": "BLDAT",
+  "FieldText": "Fatura tarihi",
+  "Doctype": "ZFI_INV",
+  "ValueC": "28.11.2026"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001292",
+  "Fieldname": "WRBTR",
+  "FieldText": "Tutar",
+  "Doctype": "ZFI_INV",
+  "ValueC": "88221219"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001292",
+  "Fieldname": "WAERS",
+  "FieldText": "Para birimi",
+  "Doctype": "ZFI_INV",
+  "ValueC": "UZS"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001292",
+  "Fieldname": "KOSTL",
+  "FieldText": "Masraf yeri",
+  "Doctype": "ZFI_INV",
+  "ValueC": "HQFN10"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001292",
+  "Fieldname": "ZZ_CTRNO",
+  "FieldText": "Sözleşme no",
+  "Doctype": "ZFI_INV",
+  "ValueC": "SZL-2026-0158"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001291",
+  "Fieldname": "KUNNR",
+  "FieldText": "Müşteri",
+  "Doctype": "ZSD_CTR",
+  "ValueC": "200318"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001291",
+  "Fieldname": "VBELN",
+  "FieldText": "Sözleşme no",
+  "Doctype": "ZSD_CTR",
+  "ValueC": "400004753"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001291",
+  "Fieldname": "GUEBG",
+  "FieldText": "Başlangıç",
+  "Doctype": "ZSD_CTR",
+  "ValueC": "01.01.2027"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001291",
+  "Fieldname": "GUEEN",
+  "FieldText": "Bitiş",
+  "Doctype": "ZSD_CTR",
+  "ValueC": "31.12.2027"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001291",
+  "Fieldname": "NETWR",
+  "FieldText": "Tutar",
+  "Doctype": "ZSD_CTR",
+  "ValueC": "1295254704"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001291",
+  "Fieldname": "WAERK",
+  "FieldText": "Para birimi",
+  "Doctype": "ZSD_CTR",
+  "ValueC": "UZS"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001290",
+  "Fieldname": "EBELN",
+  "FieldText": "Satınalma siparişi",
+  "Doctype": "ZMM_PO",
+  "ValueC": "450004752"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001290",
+  "Fieldname": "LIFNR",
+  "FieldText": "Satıcı",
+  "Doctype": "ZMM_PO",
+  "ValueC": "100388"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001290",
+  "Fieldname": "MATKL",
+  "FieldText": "Malzeme grubu",
+  "Doctype": "ZMM_PO",
+  "ValueC": "KABLO-02"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001290",
+  "Fieldname": "ZZ_ATT",
+  "FieldText": "Ek türü",
+  "Doctype": "ZMM_PO",
+  "ValueC": "Teknik şartname"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000128f",
+  "Fieldname": "EBELN",
+  "FieldText": "Satınalma siparişi",
+  "Doctype": "ZMM_PO",
+  "ValueC": "450004751"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000128f",
+  "Fieldname": "LIFNR",
+  "FieldText": "Satıcı",
+  "Doctype": "ZMM_PO",
+  "ValueC": "100388"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000128f",
+  "Fieldname": "MATKL",
+  "FieldText": "Malzeme grubu",
+  "Doctype": "ZMM_PO",
+  "ValueC": "KABLO-02"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000128f",
+  "Fieldname": "ZZ_ATT",
+  "FieldText": "Ek türü",
+  "Doctype": "ZMM_PO",
+  "ValueC": "Teklif"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000128e",
+  "Fieldname": "PERNR",
+  "FieldText": "Personel no",
+  "Doctype": "ZHR_PER",
+  "ValueC": "00003350"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000128e",
+  "Fieldname": "ENAME",
+  "FieldText": "Ad soyad",
+  "Doctype": "ZHR_PER",
+  "ValueC": "Rustam Nazarov"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000128e",
+  "Fieldname": "ZZ_SUB",
+  "FieldText": "Belge alt türü",
+  "Doctype": "ZHR_PER",
+  "ValueC": "Diploma"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000128e",
+  "Fieldname": "ZZ_VALID",
+  "FieldText": "Geçerlilik bitişi",
+  "Doctype": "ZHR_PER",
+  "ValueC": "31.08.2028"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000128e",
+  "Fieldname": "ZZ_SAL",
+  "FieldText": "Brüt ücret",
+  "Doctype": "ZHR_PER",
+  "ValueC": "14500000"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000128d",
+  "Fieldname": "ZZ_PARTY",
+  "FieldText": "Karşı taraf",
+  "Doctype": "ZLG_CTR",
+  "ValueC": "Samarqand Kabel"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000128d",
+  "Fieldname": "ZZ_CTYPE",
+  "FieldText": "Sözleşme türü",
+  "Doctype": "ZLG_CTR",
+  "ValueC": "Tedarik"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000128d",
+  "Fieldname": "ZZ_SIGN",
+  "FieldText": "İmza tarihi",
+  "Doctype": "ZLG_CTR",
+  "ValueC": "25.11.2026"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000128d",
+  "Fieldname": "ZZ_END",
+  "FieldText": "Bitiş",
+  "Doctype": "ZLG_CTR",
+  "ValueC": "30.11.2028"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000128d",
+  "Fieldname": "ZZ_RENEW",
+  "FieldText": "Otomatik yenileme",
+  "Doctype": "ZLG_CTR",
+  "ValueC": "Evet"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000128c",
+  "Fieldname": "DOKNR",
+  "FieldText": "Çizim no",
+  "Doctype": "ZDM_DRW",
+  "ValueC": "DRW-TSH-5948"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000128c",
+  "Fieldname": "DOKVR",
+  "FieldText": "Revizyon",
+  "Doctype": "ZDM_DRW",
+  "ValueC": "01"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000128c",
+  "Fieldname": "PSPID",
+  "FieldText": "Proje",
+  "Doctype": "ZDM_DRW",
+  "ValueC": "IN-2026-TSH-07"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000128c",
+  "Fieldname": "ZZ_DISC",
+  "FieldText": "Disiplin",
+  "Doctype": "ZDM_DRW",
+  "ValueC": "İnşaat"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000128b",
+  "Fieldname": "BUKRS",
+  "FieldText": "Şirket kodu",
+  "Doctype": "ZFI_PAY",
+  "ValueC": "1000"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000128b",
+  "Fieldname": "BUDAT",
+  "FieldText": "Ödeme tarihi",
+  "Doctype": "ZFI_PAY",
+  "ValueC": "24.11.2026"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000128b",
+  "Fieldname": "HKTID",
+  "FieldText": "Banka hesabı",
+  "Doctype": "ZFI_PAY",
+  "ValueC": "KPT01"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000128b",
+  "Fieldname": "WRBTR",
+  "FieldText": "Tutar",
+  "Doctype": "ZFI_PAY",
+  "ValueC": "71979912"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000128b",
+  "Fieldname": "WAERS",
+  "FieldText": "Para birimi",
+  "Doctype": "ZFI_PAY",
+  "ValueC": "UZS"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000128a",
+  "Fieldname": "BUKRS",
+  "FieldText": "Şirket kodu",
+  "Doctype": "ZFI_INV",
+  "ValueC": "2000"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000128a",
+  "Fieldname": "LIFNR",
+  "FieldText": "Satıcı",
+  "Doctype": "ZFI_INV",
+  "ValueC": "100815"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000128a",
+  "Fieldname": "NAME1",
+  "FieldText": "Satıcı adı",
+  "Doctype": "ZFI_INV",
+  "ValueC": "Ferg'ona Tekstil Kimyo"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000128a",
+  "Fieldname": "XBLNR",
+  "FieldText": "Fatura no",
+  "Doctype": "ZFI_INV",
+  "ValueC": "F-30746"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000128a",
+  "Fieldname": "BLDAT",
+  "FieldText": "Fatura tarihi",
+  "Doctype": "ZFI_INV",
+  "ValueC": "24.11.2026"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000128a",
+  "Fieldname": "WRBTR",
+  "FieldText": "Tutar",
+  "Doctype": "ZFI_INV",
+  "ValueC": "117825547"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000128a",
+  "Fieldname": "WAERS",
+  "FieldText": "Para birimi",
+  "Doctype": "ZFI_INV",
+  "ValueC": "UZS"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000128a",
+  "Fieldname": "KOSTL",
+  "FieldText": "Masraf yeri",
+  "Doctype": "ZFI_INV",
+  "ValueC": "ENMH10"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000128a",
+  "Fieldname": "ZZ_CTRNO",
+  "FieldText": "Sözleşme no",
+  "Doctype": "ZFI_INV",
+  "ValueC": "SZL-2026-0141"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001289",
+  "Fieldname": "BUKRS",
+  "FieldText": "Şirket kodu",
+  "Doctype": "ZFI_INV",
+  "ValueC": "1000"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001289",
+  "Fieldname": "LIFNR",
+  "FieldText": "Satıcı",
+  "Doctype": "ZFI_INV",
+  "ValueC": "100815"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001289",
+  "Fieldname": "NAME1",
+  "FieldText": "Satıcı adı",
+  "Doctype": "ZFI_INV",
+  "ValueC": "Ferg'ona Tekstil Kimyo"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001289",
+  "Fieldname": "XBLNR",
+  "FieldText": "Fatura no",
+  "Doctype": "ZFI_INV",
+  "ValueC": "F-30745"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001289",
+  "Fieldname": "BLDAT",
+  "FieldText": "Fatura tarihi",
+  "Doctype": "ZFI_INV",
+  "ValueC": "23.11.2026"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001289",
+  "Fieldname": "WRBTR",
+  "FieldText": "Tutar",
+  "Doctype": "ZFI_INV",
+  "ValueC": "163339763"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001289",
+  "Fieldname": "WAERS",
+  "FieldText": "Para birimi",
+  "Doctype": "ZFI_INV",
+  "ValueC": "UZS"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001289",
+  "Fieldname": "KOSTL",
+  "FieldText": "Masraf yeri",
+  "Doctype": "ZFI_INV",
+  "ValueC": "HQFN10"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001289",
+  "Fieldname": "ZZ_CTRNO",
+  "FieldText": "Sözleşme no",
+  "Doctype": "ZFI_INV",
+  "ValueC": "SZL-2026-0141"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001288",
+  "Fieldname": "BUKRS",
+  "FieldText": "Şirket kodu",
+  "Doctype": "ZFI_INV",
+  "ValueC": "2000"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001288",
+  "Fieldname": "LIFNR",
+  "FieldText": "Satıcı",
+  "Doctype": "ZFI_INV",
+  "ValueC": "100245"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001288",
+  "Fieldname": "NAME1",
+  "FieldText": "Satıcı adı",
+  "Doctype": "ZFI_INV",
+  "ValueC": "Toshkent Energo Servis"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001288",
+  "Fieldname": "XBLNR",
+  "FieldText": "Fatura no",
+  "Doctype": "ZFI_INV",
+  "ValueC": "F-30744"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001288",
+  "Fieldname": "BLDAT",
+  "FieldText": "Fatura tarihi",
+  "Doctype": "ZFI_INV",
+  "ValueC": "23.11.2026"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001288",
+  "Fieldname": "WRBTR",
+  "FieldText": "Tutar",
+  "Doctype": "ZFI_INV",
+  "ValueC": "115031216"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001288",
+  "Fieldname": "WAERS",
+  "FieldText": "Para birimi",
+  "Doctype": "ZFI_INV",
+  "ValueC": "UZS"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001288",
+  "Fieldname": "KOSTL",
+  "FieldText": "Masraf yeri",
+  "Doctype": "ZFI_INV",
+  "ValueC": "ENMH10"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001288",
+  "Fieldname": "ZZ_CTRNO",
+  "FieldText": "Sözleşme no",
+  "Doctype": "ZFI_INV",
+  "ValueC": "SZL-2026-0141"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001287",
+  "Fieldname": "KUNNR",
+  "FieldText": "Müşteri",
+  "Doctype": "ZSD_CTR",
+  "ValueC": "200110"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001287",
+  "Fieldname": "VBELN",
+  "FieldText": "Sözleşme no",
+  "Doctype": "ZSD_CTR",
+  "ValueC": "400004743"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001287",
+  "Fieldname": "GUEBG",
+  "FieldText": "Başlangıç",
+  "Doctype": "ZSD_CTR",
+  "ValueC": "01.01.2027"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001287",
+  "Fieldname": "GUEEN",
+  "FieldText": "Bitiş",
+  "Doctype": "ZSD_CTR",
+  "ValueC": "31.12.2027"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001287",
+  "Fieldname": "NETWR",
+  "FieldText": "Tutar",
+  "Doctype": "ZSD_CTR",
+  "ValueC": "855721284"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001287",
+  "Fieldname": "WAERK",
+  "FieldText": "Para birimi",
+  "Doctype": "ZSD_CTR",
+  "ValueC": "UZS"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001286",
+  "Fieldname": "EBELN",
+  "FieldText": "Satınalma siparişi",
+  "Doctype": "ZMM_PO",
+  "ValueC": "450004742"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001286",
+  "Fieldname": "LIFNR",
+  "FieldText": "Satıcı",
+  "Doctype": "ZMM_PO",
+  "ValueC": "100604"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001286",
+  "Fieldname": "MATKL",
+  "FieldText": "Malzeme grubu",
+  "Doctype": "ZMM_PO",
+  "ValueC": "INS-04"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001286",
+  "Fieldname": "ZZ_ATT",
+  "FieldText": "Ek türü",
+  "Doctype": "ZMM_PO",
+  "ValueC": "Teklif"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001285",
+  "Fieldname": "EBELN",
+  "FieldText": "Satınalma siparişi",
+  "Doctype": "ZMM_PO",
+  "ValueC": "450004741"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001285",
+  "Fieldname": "LIFNR",
+  "FieldText": "Satıcı",
+  "Doctype": "ZMM_PO",
+  "ValueC": "100388"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001285",
+  "Fieldname": "MATKL",
+  "FieldText": "Malzeme grubu",
+  "Doctype": "ZMM_PO",
+  "ValueC": "INS-04"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001285",
+  "Fieldname": "ZZ_ATT",
+  "FieldText": "Ek türü",
+  "Doctype": "ZMM_PO",
+  "ValueC": "İrsaliye"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001284",
+  "Fieldname": "PERNR",
+  "FieldText": "Personel no",
+  "Doctype": "ZHR_PER",
+  "ValueC": "00003340"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001284",
+  "Fieldname": "ENAME",
+  "FieldText": "Ad soyad",
+  "Doctype": "ZHR_PER",
+  "ValueC": "Akmal Qodirov"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001284",
+  "Fieldname": "ZZ_SUB",
+  "FieldText": "Belge alt türü",
+  "Doctype": "ZHR_PER",
+  "ValueC": "İş sözleşmesi"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001284",
+  "Fieldname": "ZZ_VALID",
+  "FieldText": "Geçerlilik bitişi",
+  "Doctype": "ZHR_PER",
+  "ValueC": "31.08.2028"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001284",
+  "Fieldname": "ZZ_SAL",
+  "FieldText": "Brüt ücret",
+  "Doctype": "ZHR_PER",
+  "ValueC": "14500000"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001283",
+  "Fieldname": "ZZ_PARTY",
+  "FieldText": "Karşı taraf",
+  "Doctype": "ZLG_CTR",
+  "ValueC": "Samarqand Kabel"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001283",
+  "Fieldname": "ZZ_CTYPE",
+  "FieldText": "Sözleşme türü",
+  "Doctype": "ZLG_CTR",
+  "ValueC": "Hizmet"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001283",
+  "Fieldname": "ZZ_SIGN",
+  "FieldText": "İmza tarihi",
+  "Doctype": "ZLG_CTR",
+  "ValueC": "21.11.2026"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001283",
+  "Fieldname": "ZZ_END",
+  "FieldText": "Bitiş",
+  "Doctype": "ZLG_CTR",
+  "ValueC": "30.11.2028"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001283",
+  "Fieldname": "ZZ_RENEW",
+  "FieldText": "Otomatik yenileme",
+  "Doctype": "ZLG_CTR",
+  "ValueC": "Evet"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001282",
+  "Fieldname": "DOKNR",
+  "FieldText": "Çizim no",
+  "Doctype": "ZDM_DRW",
+  "ValueC": "DRW-TSH-5938"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001282",
+  "Fieldname": "DOKVR",
+  "FieldText": "Revizyon",
+  "Doctype": "ZDM_DRW",
+  "ValueC": "03"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001282",
+  "Fieldname": "PSPID",
+  "FieldText": "Proje",
+  "Doctype": "ZDM_DRW",
+  "ValueC": "IN-2026-TSH-07"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001282",
+  "Fieldname": "ZZ_DISC",
+  "FieldText": "Disiplin",
+  "Doctype": "ZDM_DRW",
+  "ValueC": "Mekanik"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001281",
+  "Fieldname": "BUKRS",
+  "FieldText": "Şirket kodu",
+  "Doctype": "ZFI_PAY",
+  "ValueC": "1000"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001281",
+  "Fieldname": "BUDAT",
+  "FieldText": "Ödeme tarihi",
+  "Doctype": "ZFI_PAY",
+  "ValueC": "20.11.2026"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001281",
+  "Fieldname": "HKTID",
+  "FieldText": "Banka hesabı",
+  "Doctype": "ZFI_PAY",
+  "ValueC": "KPT01"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001281",
+  "Fieldname": "WRBTR",
+  "FieldText": "Tutar",
+  "Doctype": "ZFI_PAY",
+  "ValueC": "482983275"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001281",
+  "Fieldname": "WAERS",
+  "FieldText": "Para birimi",
+  "Doctype": "ZFI_PAY",
+  "ValueC": "UZS"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001280",
+  "Fieldname": "BUKRS",
+  "FieldText": "Şirket kodu",
+  "Doctype": "ZFI_INV",
+  "ValueC": "4000"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001280",
+  "Fieldname": "LIFNR",
+  "FieldText": "Satıcı",
+  "Doctype": "ZFI_INV",
+  "ValueC": "100604"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001280",
+  "Fieldname": "NAME1",
+  "FieldText": "Satıcı adı",
+  "Doctype": "ZFI_INV",
+  "ValueC": "Avrasya Lojistik"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001280",
+  "Fieldname": "XBLNR",
+  "FieldText": "Fatura no",
+  "Doctype": "ZFI_INV",
+  "ValueC": "F-30736"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001280",
+  "Fieldname": "BLDAT",
+  "FieldText": "Fatura tarihi",
+  "Doctype": "ZFI_INV",
+  "ValueC": "19.11.2026"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001280",
+  "Fieldname": "WRBTR",
+  "FieldText": "Tutar",
+  "Doctype": "ZFI_INV",
+  "ValueC": "174237804"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001280",
+  "Fieldname": "WAERS",
+  "FieldText": "Para birimi",
+  "Doctype": "ZFI_INV",
+  "ValueC": "UZS"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001280",
+  "Fieldname": "KOSTL",
+  "FieldText": "Masraf yeri",
+  "Doctype": "ZFI_INV",
+  "ValueC": "TXMH10"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001280",
+  "Fieldname": "ZZ_CTRNO",
+  "FieldText": "Sözleşme no",
+  "Doctype": "ZFI_INV",
+  "ValueC": "SZL-2026-0141"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000127f",
+  "Fieldname": "BUKRS",
+  "FieldText": "Şirket kodu",
+  "Doctype": "ZFI_INV",
+  "ValueC": "4000"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000127f",
+  "Fieldname": "LIFNR",
+  "FieldText": "Satıcı",
+  "Doctype": "ZFI_INV",
+  "ValueC": "100604"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000127f",
+  "Fieldname": "NAME1",
+  "FieldText": "Satıcı adı",
+  "Doctype": "ZFI_INV",
+  "ValueC": "Avrasya Lojistik"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000127f",
+  "Fieldname": "XBLNR",
+  "FieldText": "Fatura no",
+  "Doctype": "ZFI_INV",
+  "ValueC": "F-30735"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000127f",
+  "Fieldname": "BLDAT",
+  "FieldText": "Fatura tarihi",
+  "Doctype": "ZFI_INV",
+  "ValueC": "19.11.2026"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000127f",
+  "Fieldname": "WRBTR",
+  "FieldText": "Tutar",
+  "Doctype": "ZFI_INV",
+  "ValueC": "95212964"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000127f",
+  "Fieldname": "WAERS",
+  "FieldText": "Para birimi",
+  "Doctype": "ZFI_INV",
+  "ValueC": "UZS"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000127f",
+  "Fieldname": "KOSTL",
+  "FieldText": "Masraf yeri",
+  "Doctype": "ZFI_INV",
+  "ValueC": "TXMH10"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000127f",
+  "Fieldname": "ZZ_CTRNO",
+  "FieldText": "Sözleşme no",
+  "Doctype": "ZFI_INV",
+  "ValueC": "SZL-2025-0932"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000127e",
+  "Fieldname": "BUKRS",
+  "FieldText": "Şirket kodu",
+  "Doctype": "ZFI_INV",
+  "ValueC": "2000"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000127e",
+  "Fieldname": "LIFNR",
+  "FieldText": "Satıcı",
+  "Doctype": "ZFI_INV",
+  "ValueC": "100604"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000127e",
+  "Fieldname": "NAME1",
+  "FieldText": "Satıcı adı",
+  "Doctype": "ZFI_INV",
+  "ValueC": "Avrasya Lojistik"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000127e",
+  "Fieldname": "XBLNR",
+  "FieldText": "Fatura no",
+  "Doctype": "ZFI_INV",
+  "ValueC": "F-30734"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000127e",
+  "Fieldname": "BLDAT",
+  "FieldText": "Fatura tarihi",
+  "Doctype": "ZFI_INV",
+  "ValueC": "18.11.2026"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000127e",
+  "Fieldname": "WRBTR",
+  "FieldText": "Tutar",
+  "Doctype": "ZFI_INV",
+  "ValueC": "134127468"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000127e",
+  "Fieldname": "WAERS",
+  "FieldText": "Para birimi",
+  "Doctype": "ZFI_INV",
+  "ValueC": "UZS"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000127e",
+  "Fieldname": "KOSTL",
+  "FieldText": "Masraf yeri",
+  "Doctype": "ZFI_INV",
+  "ValueC": "ENMH10"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000127e",
+  "Fieldname": "ZZ_CTRNO",
+  "FieldText": "Sözleşme no",
+  "Doctype": "ZFI_INV",
+  "ValueC": "SZL-2025-0932"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000127d",
+  "Fieldname": "KUNNR",
+  "FieldText": "Müşteri",
+  "Doctype": "ZSD_CTR",
+  "ValueC": "200402"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000127d",
+  "Fieldname": "VBELN",
+  "FieldText": "Sözleşme no",
+  "Doctype": "ZSD_CTR",
+  "ValueC": "400004733"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000127d",
+  "Fieldname": "GUEBG",
+  "FieldText": "Başlangıç",
+  "Doctype": "ZSD_CTR",
+  "ValueC": "01.01.2027"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000127d",
+  "Fieldname": "GUEEN",
+  "FieldText": "Bitiş",
+  "Doctype": "ZSD_CTR",
+  "ValueC": "31.12.2027"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000127d",
+  "Fieldname": "NETWR",
+  "FieldText": "Tutar",
+  "Doctype": "ZSD_CTR",
+  "ValueC": "2025364524"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000127d",
+  "Fieldname": "WAERK",
+  "FieldText": "Para birimi",
+  "Doctype": "ZSD_CTR",
+  "ValueC": "UZS"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000127c",
+  "Fieldname": "EBELN",
+  "FieldText": "Satınalma siparişi",
+  "Doctype": "ZMM_PO",
+  "ValueC": "450004732"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000127c",
+  "Fieldname": "LIFNR",
+  "FieldText": "Satıcı",
+  "Doctype": "ZMM_PO",
+  "ValueC": "100604"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000127c",
+  "Fieldname": "MATKL",
+  "FieldText": "Malzeme grubu",
+  "Doctype": "ZMM_PO",
+  "ValueC": "ELEK-01"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000127c",
+  "Fieldname": "ZZ_ATT",
+  "FieldText": "Ek türü",
+  "Doctype": "ZMM_PO",
+  "ValueC": "Teklif"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000127b",
+  "Fieldname": "EBELN",
+  "FieldText": "Satınalma siparişi",
+  "Doctype": "ZMM_PO",
+  "ValueC": "450004731"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000127b",
+  "Fieldname": "LIFNR",
+  "FieldText": "Satıcı",
+  "Doctype": "ZMM_PO",
+  "ValueC": "100815"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000127b",
+  "Fieldname": "MATKL",
+  "FieldText": "Malzeme grubu",
+  "Doctype": "ZMM_PO",
+  "ValueC": "ELEK-01"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000127b",
+  "Fieldname": "ZZ_ATT",
+  "FieldText": "Ek türü",
+  "Doctype": "ZMM_PO",
+  "ValueC": "İrsaliye"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000127a",
+  "Fieldname": "PERNR",
+  "FieldText": "Personel no",
+  "Doctype": "ZHR_PER",
+  "ValueC": "00003330"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000127a",
+  "Fieldname": "ENAME",
+  "FieldText": "Ad soyad",
+  "Doctype": "ZHR_PER",
+  "ValueC": "Akmal Qodirov"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000127a",
+  "Fieldname": "ZZ_SUB",
+  "FieldText": "Belge alt türü",
+  "Doctype": "ZHR_PER",
+  "ValueC": "Kimlik"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000127a",
+  "Fieldname": "ZZ_VALID",
+  "FieldText": "Geçerlilik bitişi",
+  "Doctype": "ZHR_PER",
+  "ValueC": "31.08.2028"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000127a",
+  "Fieldname": "ZZ_SAL",
+  "FieldText": "Brüt ücret",
+  "Doctype": "ZHR_PER",
+  "ValueC": "14500000"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001279",
+  "Fieldname": "ZZ_PARTY",
+  "FieldText": "Karşı taraf",
+  "Doctype": "ZLG_CTR",
+  "ValueC": "Toshkent Energo Servis"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001279",
+  "Fieldname": "ZZ_CTYPE",
+  "FieldText": "Sözleşme türü",
+  "Doctype": "ZLG_CTR",
+  "ValueC": "Kira"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001279",
+  "Fieldname": "ZZ_SIGN",
+  "FieldText": "İmza tarihi",
+  "Doctype": "ZLG_CTR",
+  "ValueC": "16.11.2026"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001279",
+  "Fieldname": "ZZ_END",
+  "FieldText": "Bitiş",
+  "Doctype": "ZLG_CTR",
+  "ValueC": "30.11.2028"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001279",
+  "Fieldname": "ZZ_RENEW",
+  "FieldText": "Otomatik yenileme",
+  "Doctype": "ZLG_CTR",
+  "ValueC": "Evet"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001278",
+  "Fieldname": "DOKNR",
+  "FieldText": "Çizim no",
+  "Doctype": "ZDM_DRW",
+  "ValueC": "DRW-TSH-5928"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001278",
+  "Fieldname": "DOKVR",
+  "FieldText": "Revizyon",
+  "Doctype": "ZDM_DRW",
+  "ValueC": "01"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001278",
+  "Fieldname": "PSPID",
+  "FieldText": "Proje",
+  "Doctype": "ZDM_DRW",
+  "ValueC": "IN-2026-TSH-07"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001278",
+  "Fieldname": "ZZ_DISC",
+  "FieldText": "Disiplin",
+  "Doctype": "ZDM_DRW",
+  "ValueC": "İnşaat"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001277",
+  "Fieldname": "BUKRS",
+  "FieldText": "Şirket kodu",
+  "Doctype": "ZFI_PAY",
+  "ValueC": "1000"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001277",
+  "Fieldname": "BUDAT",
+  "FieldText": "Ödeme tarihi",
+  "Doctype": "ZFI_PAY",
+  "ValueC": "15.11.2026"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001277",
+  "Fieldname": "HKTID",
+  "FieldText": "Banka hesabı",
+  "Doctype": "ZFI_PAY",
+  "ValueC": "KPT01"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001277",
+  "Fieldname": "WRBTR",
+  "FieldText": "Tutar",
+  "Doctype": "ZFI_PAY",
+  "ValueC": "431828199"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001277",
+  "Fieldname": "WAERS",
+  "FieldText": "Para birimi",
+  "Doctype": "ZFI_PAY",
+  "ValueC": "UZS"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001276",
+  "Fieldname": "BUKRS",
+  "FieldText": "Şirket kodu",
+  "Doctype": "ZFI_INV",
+  "ValueC": "1000"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001276",
+  "Fieldname": "LIFNR",
+  "FieldText": "Satıcı",
+  "Doctype": "ZFI_INV",
+  "ValueC": "100604"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001276",
+  "Fieldname": "NAME1",
+  "FieldText": "Satıcı adı",
+  "Doctype": "ZFI_INV",
+  "ValueC": "Avrasya Lojistik"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001276",
+  "Fieldname": "XBLNR",
+  "FieldText": "Fatura no",
+  "Doctype": "ZFI_INV",
+  "ValueC": "F-30726"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001276",
+  "Fieldname": "BLDAT",
+  "FieldText": "Fatura tarihi",
+  "Doctype": "ZFI_INV",
+  "ValueC": "15.11.2026"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001276",
+  "Fieldname": "WRBTR",
+  "FieldText": "Tutar",
+  "Doctype": "ZFI_INV",
+  "ValueC": "66646115"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001276",
+  "Fieldname": "WAERS",
+  "FieldText": "Para birimi",
+  "Doctype": "ZFI_INV",
+  "ValueC": "UZS"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001276",
+  "Fieldname": "KOSTL",
+  "FieldText": "Masraf yeri",
+  "Doctype": "ZFI_INV",
+  "ValueC": "HQFN10"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001276",
+  "Fieldname": "ZZ_CTRNO",
+  "FieldText": "Sözleşme no",
+  "Doctype": "ZFI_INV",
+  "ValueC": "SZL-2025-0932"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001275",
+  "Fieldname": "BUKRS",
+  "FieldText": "Şirket kodu",
+  "Doctype": "ZFI_INV",
+  "ValueC": "1000"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001275",
+  "Fieldname": "LIFNR",
+  "FieldText": "Satıcı",
+  "Doctype": "ZFI_INV",
+  "ValueC": "100604"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001275",
+  "Fieldname": "NAME1",
+  "FieldText": "Satıcı adı",
+  "Doctype": "ZFI_INV",
+  "ValueC": "Avrasya Lojistik"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001275",
+  "Fieldname": "XBLNR",
+  "FieldText": "Fatura no",
+  "Doctype": "ZFI_INV",
+  "ValueC": "F-30725"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001275",
+  "Fieldname": "BLDAT",
+  "FieldText": "Fatura tarihi",
+  "Doctype": "ZFI_INV",
+  "ValueC": "14.11.2026"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001275",
+  "Fieldname": "WRBTR",
+  "FieldText": "Tutar",
+  "Doctype": "ZFI_INV",
+  "ValueC": "135215518"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001275",
+  "Fieldname": "WAERS",
+  "FieldText": "Para birimi",
+  "Doctype": "ZFI_INV",
+  "ValueC": "UZS"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001275",
+  "Fieldname": "KOSTL",
+  "FieldText": "Masraf yeri",
+  "Doctype": "ZFI_INV",
+  "ValueC": "HQFN10"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001275",
+  "Fieldname": "ZZ_CTRNO",
+  "FieldText": "Sözleşme no",
+  "Doctype": "ZFI_INV",
+  "ValueC": "SZL-2025-0932"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001274",
+  "Fieldname": "BUKRS",
+  "FieldText": "Şirket kodu",
+  "Doctype": "ZFI_INV",
+  "ValueC": "4000"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001274",
+  "Fieldname": "LIFNR",
+  "FieldText": "Satıcı",
+  "Doctype": "ZFI_INV",
+  "ValueC": "100815"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001274",
+  "Fieldname": "NAME1",
+  "FieldText": "Satıcı adı",
+  "Doctype": "ZFI_INV",
+  "ValueC": "Ferg'ona Tekstil Kimyo"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001274",
+  "Fieldname": "XBLNR",
+  "FieldText": "Fatura no",
+  "Doctype": "ZFI_INV",
+  "ValueC": "F-30724"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001274",
+  "Fieldname": "BLDAT",
+  "FieldText": "Fatura tarihi",
+  "Doctype": "ZFI_INV",
+  "ValueC": "14.11.2026"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001274",
+  "Fieldname": "WRBTR",
+  "FieldText": "Tutar",
+  "Doctype": "ZFI_INV",
+  "ValueC": "68399016"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001274",
+  "Fieldname": "WAERS",
+  "FieldText": "Para birimi",
+  "Doctype": "ZFI_INV",
+  "ValueC": "UZS"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001274",
+  "Fieldname": "KOSTL",
+  "FieldText": "Masraf yeri",
+  "Doctype": "ZFI_INV",
+  "ValueC": "TXMH10"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001273",
+  "Fieldname": "KUNNR",
+  "FieldText": "Müşteri",
+  "Doctype": "ZSD_CTR",
+  "ValueC": "200402"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001273",
+  "Fieldname": "VBELN",
+  "FieldText": "Sözleşme no",
+  "Doctype": "ZSD_CTR",
+  "ValueC": "400004723"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001273",
+  "Fieldname": "GUEBG",
+  "FieldText": "Başlangıç",
+  "Doctype": "ZSD_CTR",
+  "ValueC": "01.01.2027"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001273",
+  "Fieldname": "GUEEN",
+  "FieldText": "Bitiş",
+  "Doctype": "ZSD_CTR",
+  "ValueC": "31.12.2027"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001273",
+  "Fieldname": "NETWR",
+  "FieldText": "Tutar",
+  "Doctype": "ZSD_CTR",
+  "ValueC": "495272832"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001273",
+  "Fieldname": "WAERK",
+  "FieldText": "Para birimi",
+  "Doctype": "ZSD_CTR",
+  "ValueC": "UZS"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001272",
+  "Fieldname": "EBELN",
+  "FieldText": "Satınalma siparişi",
+  "Doctype": "ZMM_PO",
+  "ValueC": "450004722"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001272",
+  "Fieldname": "LIFNR",
+  "FieldText": "Satıcı",
+  "Doctype": "ZMM_PO",
+  "ValueC": "100604"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001272",
+  "Fieldname": "MATKL",
+  "FieldText": "Malzeme grubu",
+  "Doctype": "ZMM_PO",
+  "ValueC": "KABLO-02"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001272",
+  "Fieldname": "ZZ_ATT",
+  "FieldText": "Ek türü",
+  "Doctype": "ZMM_PO",
+  "ValueC": "Kalite belgesi"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001271",
+  "Fieldname": "EBELN",
+  "FieldText": "Satınalma siparişi",
+  "Doctype": "ZMM_PO",
+  "ValueC": "450004721"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001271",
+  "Fieldname": "LIFNR",
+  "FieldText": "Satıcı",
+  "Doctype": "ZMM_PO",
+  "ValueC": "100512"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001271",
+  "Fieldname": "MATKL",
+  "FieldText": "Malzeme grubu",
+  "Doctype": "ZMM_PO",
+  "ValueC": "ELEK-01"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001271",
+  "Fieldname": "ZZ_ATT",
+  "FieldText": "Ek türü",
+  "Doctype": "ZMM_PO",
+  "ValueC": "Kalite belgesi"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001270",
+  "Fieldname": "PERNR",
+  "FieldText": "Personel no",
+  "Doctype": "ZHR_PER",
+  "ValueC": "00003320"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001270",
+  "Fieldname": "ENAME",
+  "FieldText": "Ad soyad",
+  "Doctype": "ZHR_PER",
+  "ValueC": "Akmal Qodirov"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001270",
+  "Fieldname": "ZZ_SUB",
+  "FieldText": "Belge alt türü",
+  "Doctype": "ZHR_PER",
+  "ValueC": "Diploma"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001270",
+  "Fieldname": "ZZ_VALID",
+  "FieldText": "Geçerlilik bitişi",
+  "Doctype": "ZHR_PER",
+  "ValueC": "31.08.2028"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001270",
+  "Fieldname": "ZZ_SAL",
+  "FieldText": "Brüt ücret",
+  "Doctype": "ZHR_PER",
+  "ValueC": "14500000"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000126f",
+  "Fieldname": "ZZ_PARTY",
+  "FieldText": "Karşı taraf",
+  "Doctype": "ZLG_CTR",
+  "ValueC": "Ferg'ona Tekstil Kimyo"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000126f",
+  "Fieldname": "ZZ_CTYPE",
+  "FieldText": "Sözleşme türü",
+  "Doctype": "ZLG_CTR",
+  "ValueC": "Kira"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000126f",
+  "Fieldname": "ZZ_SIGN",
+  "FieldText": "İmza tarihi",
+  "Doctype": "ZLG_CTR",
+  "ValueC": "12.11.2026"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000126f",
+  "Fieldname": "ZZ_END",
+  "FieldText": "Bitiş",
+  "Doctype": "ZLG_CTR",
+  "ValueC": "30.11.2028"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000126f",
+  "Fieldname": "ZZ_RENEW",
+  "FieldText": "Otomatik yenileme",
+  "Doctype": "ZLG_CTR",
+  "ValueC": "Evet"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000126e",
+  "Fieldname": "DOKNR",
+  "FieldText": "Çizim no",
+  "Doctype": "ZDM_DRW",
+  "ValueC": "DRW-TSH-5918"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000126e",
+  "Fieldname": "DOKVR",
+  "FieldText": "Revizyon",
+  "Doctype": "ZDM_DRW",
+  "ValueC": "03"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000126e",
+  "Fieldname": "PSPID",
+  "FieldText": "Proje",
+  "Doctype": "ZDM_DRW",
+  "ValueC": "IN-2026-TSH-07"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000126e",
+  "Fieldname": "ZZ_DISC",
+  "FieldText": "Disiplin",
+  "Doctype": "ZDM_DRW",
+  "ValueC": "Mekanik"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000126d",
+  "Fieldname": "BUKRS",
+  "FieldText": "Şirket kodu",
+  "Doctype": "ZFI_PAY",
+  "ValueC": "1000"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000126d",
+  "Fieldname": "BUDAT",
+  "FieldText": "Ödeme tarihi",
+  "Doctype": "ZFI_PAY",
+  "ValueC": "11.11.2026"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000126d",
+  "Fieldname": "HKTID",
+  "FieldText": "Banka hesabı",
+  "Doctype": "ZFI_PAY",
+  "ValueC": "KPT01"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000126d",
+  "Fieldname": "WRBTR",
+  "FieldText": "Tutar",
+  "Doctype": "ZFI_PAY",
+  "ValueC": "66139614"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000126d",
+  "Fieldname": "WAERS",
+  "FieldText": "Para birimi",
+  "Doctype": "ZFI_PAY",
+  "ValueC": "UZS"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000126c",
+  "Fieldname": "BUKRS",
+  "FieldText": "Şirket kodu",
+  "Doctype": "ZFI_INV",
+  "ValueC": "2000"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000126c",
+  "Fieldname": "LIFNR",
+  "FieldText": "Satıcı",
+  "Doctype": "ZFI_INV",
+  "ValueC": "100388"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000126c",
+  "Fieldname": "NAME1",
+  "FieldText": "Satıcı adı",
+  "Doctype": "ZFI_INV",
+  "ValueC": "Samarqand Kabel"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000126c",
+  "Fieldname": "XBLNR",
+  "FieldText": "Fatura no",
+  "Doctype": "ZFI_INV",
+  "ValueC": "F-30716"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000126c",
+  "Fieldname": "BLDAT",
+  "FieldText": "Fatura tarihi",
+  "Doctype": "ZFI_INV",
+  "ValueC": "10.11.2026"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000126c",
+  "Fieldname": "WRBTR",
+  "FieldText": "Tutar",
+  "Doctype": "ZFI_INV",
+  "ValueC": "117307926"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000126c",
+  "Fieldname": "WAERS",
+  "FieldText": "Para birimi",
+  "Doctype": "ZFI_INV",
+  "ValueC": "UZS"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000126c",
+  "Fieldname": "KOSTL",
+  "FieldText": "Masraf yeri",
+  "Doctype": "ZFI_INV",
+  "ValueC": "ENMH10"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000126b",
+  "Fieldname": "BUKRS",
+  "FieldText": "Şirket kodu",
+  "Doctype": "ZFI_INV",
+  "ValueC": "1000"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000126b",
+  "Fieldname": "LIFNR",
+  "FieldText": "Satıcı",
+  "Doctype": "ZFI_INV",
+  "ValueC": "100512"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000126b",
+  "Fieldname": "NAME1",
+  "FieldText": "Satıcı adı",
+  "Doctype": "ZFI_INV",
+  "ValueC": "Navoi Metall"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000126b",
+  "Fieldname": "XBLNR",
+  "FieldText": "Fatura no",
+  "Doctype": "ZFI_INV",
+  "ValueC": "F-30715"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000126b",
+  "Fieldname": "BLDAT",
+  "FieldText": "Fatura tarihi",
+  "Doctype": "ZFI_INV",
+  "ValueC": "10.11.2026"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000126b",
+  "Fieldname": "WRBTR",
+  "FieldText": "Tutar",
+  "Doctype": "ZFI_INV",
+  "ValueC": "122737719"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000126b",
+  "Fieldname": "WAERS",
+  "FieldText": "Para birimi",
+  "Doctype": "ZFI_INV",
+  "ValueC": "UZS"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000126b",
+  "Fieldname": "KOSTL",
+  "FieldText": "Masraf yeri",
+  "Doctype": "ZFI_INV",
+  "ValueC": "HQFN10"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000126a",
+  "Fieldname": "BUKRS",
+  "FieldText": "Şirket kodu",
+  "Doctype": "ZFI_INV",
+  "ValueC": "1000"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000126a",
+  "Fieldname": "LIFNR",
+  "FieldText": "Satıcı",
+  "Doctype": "ZFI_INV",
+  "ValueC": "100512"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000126a",
+  "Fieldname": "NAME1",
+  "FieldText": "Satıcı adı",
+  "Doctype": "ZFI_INV",
+  "ValueC": "Navoi Metall"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000126a",
+  "Fieldname": "XBLNR",
+  "FieldText": "Fatura no",
+  "Doctype": "ZFI_INV",
+  "ValueC": "F-30714"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000126a",
+  "Fieldname": "BLDAT",
+  "FieldText": "Fatura tarihi",
+  "Doctype": "ZFI_INV",
+  "ValueC": "09.11.2026"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000126a",
+  "Fieldname": "WRBTR",
+  "FieldText": "Tutar",
+  "Doctype": "ZFI_INV",
+  "ValueC": "146309209"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000126a",
+  "Fieldname": "WAERS",
+  "FieldText": "Para birimi",
+  "Doctype": "ZFI_INV",
+  "ValueC": "UZS"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000126a",
+  "Fieldname": "KOSTL",
+  "FieldText": "Masraf yeri",
+  "Doctype": "ZFI_INV",
+  "ValueC": "HQFN10"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001269",
+  "Fieldname": "KUNNR",
+  "FieldText": "Müşteri",
+  "Doctype": "ZSD_CTR",
+  "ValueC": "200110"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001269",
+  "Fieldname": "VBELN",
+  "FieldText": "Sözleşme no",
+  "Doctype": "ZSD_CTR",
+  "ValueC": "400004713"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001269",
+  "Fieldname": "GUEBG",
+  "FieldText": "Başlangıç",
+  "Doctype": "ZSD_CTR",
+  "ValueC": "01.01.2027"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001269",
+  "Fieldname": "GUEEN",
+  "FieldText": "Bitiş",
+  "Doctype": "ZSD_CTR",
+  "ValueC": "31.12.2027"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001269",
+  "Fieldname": "NETWR",
+  "FieldText": "Tutar",
+  "Doctype": "ZSD_CTR",
+  "ValueC": "2097083256"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001269",
+  "Fieldname": "WAERK",
+  "FieldText": "Para birimi",
+  "Doctype": "ZSD_CTR",
+  "ValueC": "UZS"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001268",
+  "Fieldname": "EBELN",
+  "FieldText": "Satınalma siparişi",
+  "Doctype": "ZMM_PO",
+  "ValueC": "450004712"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001268",
+  "Fieldname": "LIFNR",
+  "FieldText": "Satıcı",
+  "Doctype": "ZMM_PO",
+  "ValueC": "100815"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001268",
+  "Fieldname": "MATKL",
+  "FieldText": "Malzeme grubu",
+  "Doctype": "ZMM_PO",
+  "ValueC": "ELEK-01"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001268",
+  "Fieldname": "ZZ_ATT",
+  "FieldText": "Ek türü",
+  "Doctype": "ZMM_PO",
+  "ValueC": "Teklif"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001267",
+  "Fieldname": "EBELN",
+  "FieldText": "Satınalma siparişi",
+  "Doctype": "ZMM_PO",
+  "ValueC": "450004711"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001267",
+  "Fieldname": "LIFNR",
+  "FieldText": "Satıcı",
+  "Doctype": "ZMM_PO",
+  "ValueC": "100388"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001267",
+  "Fieldname": "MATKL",
+  "FieldText": "Malzeme grubu",
+  "Doctype": "ZMM_PO",
+  "ValueC": "ELEK-01"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001267",
+  "Fieldname": "ZZ_ATT",
+  "FieldText": "Ek türü",
+  "Doctype": "ZMM_PO",
+  "ValueC": "İrsaliye"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001266",
+  "Fieldname": "PERNR",
+  "FieldText": "Personel no",
+  "Doctype": "ZHR_PER",
+  "ValueC": "00003310"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001266",
+  "Fieldname": "ENAME",
+  "FieldText": "Ad soyad",
+  "Doctype": "ZHR_PER",
+  "ValueC": "Dilnoza Xasanova"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001266",
+  "Fieldname": "ZZ_SUB",
+  "FieldText": "Belge alt türü",
+  "Doctype": "ZHR_PER",
+  "ValueC": "İş sözleşmesi"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001266",
+  "Fieldname": "ZZ_VALID",
+  "FieldText": "Geçerlilik bitişi",
+  "Doctype": "ZHR_PER",
+  "ValueC": "31.08.2028"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001266",
+  "Fieldname": "ZZ_SAL",
+  "FieldText": "Brüt ücret",
+  "Doctype": "ZHR_PER",
+  "ValueC": "14500000"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001265",
+  "Fieldname": "ZZ_PARTY",
+  "FieldText": "Karşı taraf",
+  "Doctype": "ZLG_CTR",
+  "ValueC": "Volga Tech Supply"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001265",
+  "Fieldname": "ZZ_CTYPE",
+  "FieldText": "Sözleşme türü",
+  "Doctype": "ZLG_CTR",
+  "ValueC": "Gizlilik"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001265",
+  "Fieldname": "ZZ_SIGN",
+  "FieldText": "İmza tarihi",
+  "Doctype": "ZLG_CTR",
+  "ValueC": "07.11.2026"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001265",
+  "Fieldname": "ZZ_END",
+  "FieldText": "Bitiş",
+  "Doctype": "ZLG_CTR",
+  "ValueC": "30.11.2028"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001265",
+  "Fieldname": "ZZ_RENEW",
+  "FieldText": "Otomatik yenileme",
+  "Doctype": "ZLG_CTR",
+  "ValueC": "Evet"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001264",
+  "Fieldname": "DOKNR",
+  "FieldText": "Çizim no",
+  "Doctype": "ZDM_DRW",
+  "ValueC": "DRW-TSH-5908"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001264",
+  "Fieldname": "DOKVR",
+  "FieldText": "Revizyon",
+  "Doctype": "ZDM_DRW",
+  "ValueC": "01"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001264",
+  "Fieldname": "PSPID",
+  "FieldText": "Proje",
+  "Doctype": "ZDM_DRW",
+  "ValueC": "IN-2026-TSH-07"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001264",
+  "Fieldname": "ZZ_DISC",
+  "FieldText": "Disiplin",
+  "Doctype": "ZDM_DRW",
+  "ValueC": "Elektrik"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001263",
+  "Fieldname": "BUKRS",
+  "FieldText": "Şirket kodu",
+  "Doctype": "ZFI_PAY",
+  "ValueC": "1000"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001263",
+  "Fieldname": "BUDAT",
+  "FieldText": "Ödeme tarihi",
+  "Doctype": "ZFI_PAY",
+  "ValueC": "06.11.2026"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001263",
+  "Fieldname": "HKTID",
+  "FieldText": "Banka hesabı",
+  "Doctype": "ZFI_PAY",
+  "ValueC": "KPT01"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001263",
+  "Fieldname": "WRBTR",
+  "FieldText": "Tutar",
+  "Doctype": "ZFI_PAY",
+  "ValueC": "426801681"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001263",
+  "Fieldname": "WAERS",
+  "FieldText": "Para birimi",
+  "Doctype": "ZFI_PAY",
+  "ValueC": "UZS"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001262",
+  "Fieldname": "BUKRS",
+  "FieldText": "Şirket kodu",
+  "Doctype": "ZFI_INV",
+  "ValueC": "2000"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001262",
+  "Fieldname": "LIFNR",
+  "FieldText": "Satıcı",
+  "Doctype": "ZFI_INV",
+  "ValueC": "100815"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001262",
+  "Fieldname": "NAME1",
+  "FieldText": "Satıcı adı",
+  "Doctype": "ZFI_INV",
+  "ValueC": "Ferg'ona Tekstil Kimyo"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001262",
+  "Fieldname": "XBLNR",
+  "FieldText": "Fatura no",
+  "Doctype": "ZFI_INV",
+  "ValueC": "F-30706"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001262",
+  "Fieldname": "BLDAT",
+  "FieldText": "Fatura tarihi",
+  "Doctype": "ZFI_INV",
+  "ValueC": "06.11.2026"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001262",
+  "Fieldname": "WRBTR",
+  "FieldText": "Tutar",
+  "Doctype": "ZFI_INV",
+  "ValueC": "119713510"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001262",
+  "Fieldname": "WAERS",
+  "FieldText": "Para birimi",
+  "Doctype": "ZFI_INV",
+  "ValueC": "UZS"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001262",
+  "Fieldname": "KOSTL",
+  "FieldText": "Masraf yeri",
+  "Doctype": "ZFI_INV",
+  "ValueC": "ENMH10"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001261",
+  "Fieldname": "BUKRS",
+  "FieldText": "Şirket kodu",
+  "Doctype": "ZFI_INV",
+  "ValueC": "1000"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001261",
+  "Fieldname": "LIFNR",
+  "FieldText": "Satıcı",
+  "Doctype": "ZFI_INV",
+  "ValueC": "100388"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001261",
+  "Fieldname": "NAME1",
+  "FieldText": "Satıcı adı",
+  "Doctype": "ZFI_INV",
+  "ValueC": "Samarqand Kabel"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001261",
+  "Fieldname": "XBLNR",
+  "FieldText": "Fatura no",
+  "Doctype": "ZFI_INV",
+  "ValueC": "F-30705"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001261",
+  "Fieldname": "BLDAT",
+  "FieldText": "Fatura tarihi",
+  "Doctype": "ZFI_INV",
+  "ValueC": "05.11.2026"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001261",
+  "Fieldname": "WRBTR",
+  "FieldText": "Tutar",
+  "Doctype": "ZFI_INV",
+  "ValueC": "150428109"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001261",
+  "Fieldname": "WAERS",
+  "FieldText": "Para birimi",
+  "Doctype": "ZFI_INV",
+  "ValueC": "UZS"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001261",
+  "Fieldname": "KOSTL",
+  "FieldText": "Masraf yeri",
+  "Doctype": "ZFI_INV",
+  "ValueC": "HQFN10"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001260",
+  "Fieldname": "BUKRS",
+  "FieldText": "Şirket kodu",
+  "Doctype": "ZFI_INV",
+  "ValueC": "1000"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001260",
+  "Fieldname": "LIFNR",
+  "FieldText": "Satıcı",
+  "Doctype": "ZFI_INV",
+  "ValueC": "100815"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001260",
+  "Fieldname": "NAME1",
+  "FieldText": "Satıcı adı",
+  "Doctype": "ZFI_INV",
+  "ValueC": "Ferg'ona Tekstil Kimyo"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001260",
+  "Fieldname": "XBLNR",
+  "FieldText": "Fatura no",
+  "Doctype": "ZFI_INV",
+  "ValueC": "F-30704"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001260",
+  "Fieldname": "BLDAT",
+  "FieldText": "Fatura tarihi",
+  "Doctype": "ZFI_INV",
+  "ValueC": "05.11.2026"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001260",
+  "Fieldname": "WRBTR",
+  "FieldText": "Tutar",
+  "Doctype": "ZFI_INV",
+  "ValueC": "93725472"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001260",
+  "Fieldname": "WAERS",
+  "FieldText": "Para birimi",
+  "Doctype": "ZFI_INV",
+  "ValueC": "UZS"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-000000001260",
+  "Fieldname": "KOSTL",
+  "FieldText": "Masraf yeri",
+  "Doctype": "ZFI_INV",
+  "ValueC": "HQFN10"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000125f",
+  "Fieldname": "KUNNR",
+  "FieldText": "Müşteri",
+  "Doctype": "ZSD_CTR",
+  "ValueC": "200245"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000125f",
+  "Fieldname": "VBELN",
+  "FieldText": "Sözleşme no",
+  "Doctype": "ZSD_CTR",
+  "ValueC": "400004703"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000125f",
+  "Fieldname": "GUEBG",
+  "FieldText": "Başlangıç",
+  "Doctype": "ZSD_CTR",
+  "ValueC": "01.01.2027"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000125f",
+  "Fieldname": "GUEEN",
+  "FieldText": "Bitiş",
+  "Doctype": "ZSD_CTR",
+  "ValueC": "31.12.2027"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000125f",
+  "Fieldname": "NETWR",
+  "FieldText": "Tutar",
+  "Doctype": "ZSD_CTR",
+  "ValueC": "1586143668"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000125f",
+  "Fieldname": "WAERK",
+  "FieldText": "Para birimi",
+  "Doctype": "ZSD_CTR",
+  "ValueC": "UZS"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000125e",
+  "Fieldname": "EBELN",
+  "FieldText": "Satınalma siparişi",
+  "Doctype": "ZMM_PO",
+  "ValueC": "450004702"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000125e",
+  "Fieldname": "LIFNR",
+  "FieldText": "Satıcı",
+  "Doctype": "ZMM_PO",
+  "ValueC": "100731"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000125e",
+  "Fieldname": "MATKL",
+  "FieldText": "Malzeme grubu",
+  "Doctype": "ZMM_PO",
+  "ValueC": "INS-04"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000125e",
+  "Fieldname": "ZZ_ATT",
+  "FieldText": "Ek türü",
+  "Doctype": "ZMM_PO",
+  "ValueC": "Teklif"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000125d",
+  "Fieldname": "EBELN",
+  "FieldText": "Satınalma siparişi",
+  "Doctype": "ZMM_PO",
+  "ValueC": "450004701"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000125d",
+  "Fieldname": "LIFNR",
+  "FieldText": "Satıcı",
+  "Doctype": "ZMM_PO",
+  "ValueC": "100604"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000125d",
+  "Fieldname": "MATKL",
+  "FieldText": "Malzeme grubu",
+  "Doctype": "ZMM_PO",
+  "ValueC": "INS-04"
+ },
+ {
+  "DocId": "00000000-0000-0000-0009-00000000125d",
+  "Fieldname": "ZZ_ATT",
+  "FieldText": "Ek türü",
+  "Doctype": "ZMM_PO",
+  "ValueC": "Teklif"
  }
 ]

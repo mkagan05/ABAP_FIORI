@@ -61,6 +61,8 @@ const SETS = [
 	["CollabVersion", [["DocId", G, 1], ["VerNo", I, 1], ["VerLabel", S(10)], ["IsInterim", BOOL], ["IsLocked", BOOL],
 		["IsCurrent", BOOL], ["Note", S(255)], ["FileName", S(255)], ["UploadedBy", S(12)], ["UploadedByName", S(80)],
 		["UploadedAt", T]]],
+	// M7d: kayıtlı aramalar (ZDH_SAVED_SRCH); ölçüt JSON {q, repo, type, sector, status, conds}
+	["SavedSearch", [["SrchId", G, 1], ["Uname", S(12)], ["Name", S(60)], ["Criteria", STR], ["Shared", BOOL], ["CreatedAt", T]]],
 	["DocWork", [["DocId", G, 1], ["CurVer", I], ["VerLabel", S(10)], ["CheckedOutBy", S(12)], ["CheckedOutByName", S(80)],
 		["FinalLocked", BOOL], ["EditSession", BOOL], ["FileKind", S(5)], ["PendingChanges", I], ["CanEdit", BOOL],
 		["InFinalFlow", BOOL]]]
@@ -256,7 +258,13 @@ const DocWork = [work(D1, 2, "v2.0", "PDF"), work(D2, 1, "v1.0", "PDF"),
 	work(D3, 1, "v1.0", "OTHER", { CheckedOutBy: "SIVANOV", CheckedOutByName: USERS.SIVANOV }),
 	work(D5, 4, "v0.4", "DOCX", { PendingChanges: CHG.length, InFinalFlow: true })];
 
-const DATA = { Comment, Tag, Favorite, Follow, DocRelation, DocRelated, DocGrant, Share, ShareOpen, ShareKpi, ShareOpenDaily,
+// Prototipin dört kayıtlı araması (screens.js data-sq), paylaşılan.
+const SAVED = [["Akıştaki faturalar", { type: "ZFI_INV", status: "F" }], ["Hukuki sözleşmeler", { type: "ZLG_CTR" }],
+	["Taslak belgeler", { status: "D" }], ["Personel özlük", { type: "ZHR_PER" }]];
+const SavedSearch = SAVED.map(([name, c], i) => ({ SrchId: guid(0x5500 + i + 1), Uname: "MAYDIN", Name: name,
+	Criteria: JSON.stringify(Object.assign({ q: "", repo: "", type: "", sector: "", status: "", conds: [] }, c)), Shared: true,
+	CreatedAt: at(-10000 + i) }));
+const DATA = { SavedSearch, Comment, Tag, Favorite, Follow, DocRelation, DocRelated, DocGrant, Share, ShareOpen, ShareKpi, ShareOpenDaily,
 	ShareRules, Notification, NotifCount, DocTrack, DocTrackSummary, DocAccess, DocAccessLog,
 	UserName: Object.entries(USERS).map(([u, n]) => ({ Uname: u, Name: n })),
 	Markup, DocChange, DocText, CollabVersion, DocWork };
@@ -323,6 +331,27 @@ module.exports = {
 	getInitialDataSet: () => shiftRows(require("./Favorite.json"), ["CreatedAt"]),
 	async addEntry(entry) {
 		return this.base.addEntry(Object.assign(entry, { Uname: ME, CreatedAt: iso(Date.now()) }));
+	}
+};
+`,
+	"SavedSearch.js": `const { shiftRows, fail, iso, newId, ME } = require("./_common");
+// ZBP_R_DH_SAVEDSEARCH gibi: kişi kendi aramasını ekler ve siler; kendi ve paylaşılan aramaları görür.
+module.exports = {
+	getInitialDataSet: () => shiftRows(require("./SavedSearch.json"), ["CreatedAt"]),
+	async getAllEntries(req) {
+		return ((await this.base.getAllEntries(req)) || []).filter((r) => r.Uname === ME || r.Shared);
+	},
+	async addEntry(entry) {
+		const name = String(entry.Name || "").trim();
+		if (!name) { fail(this, "168", "Name alanı boş"); }
+		if (String(entry.Criteria || "").length > 4000) { fail(this, "011", "Criteria alanı için geçersiz değer"); }
+		return this.base.addEntry(Object.assign(entry, { SrchId: entry.SrchId || newId(), Name: name, Uname: ME,
+			Shared: !!entry.Shared, CreatedAt: iso(Date.now()) }));
+	},
+	async removeEntry(keys) {
+		const [row] = (await this.base.fetchEntries(keys)) || [];
+		if (row && row.Uname !== ME) { fail(this, "040", "Bu işlem için yetkiniz yok"); }
+		return this.base.removeEntry(keys);
 	}
 };
 `,
@@ -621,6 +650,10 @@ module.exports = {
 			}
 			await this.base.removeEntry(keys);
 			return undefined;
+		} else if (action.name === "archive") {
+			// Arşivle (M7d Ruling 2): yalnız taslak (D) belge etkin olur (171). Akış başlatma sahtede yok.
+			if (row.Status !== "D") { fail(this, "171", "Yalnız taslak belge arşivlenebilir"); }
+			patch = { Status: "A", ChangedBy: ME, ChangedAt: now() };
 		} else if (action.name === "logMarkedPdf") {
 			// Sunucu erişim günlüğüne MPDF yazar (raporlarda indirme sayılır).
 			const oLog = await this.base.getEntityInterface("DocAccessLog", "collab");

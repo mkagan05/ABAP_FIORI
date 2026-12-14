@@ -7,6 +7,17 @@ const MIME = { ".js": "application/javascript", ".json": "application/json", ".x
 module.exports = function () {
 	const root = path.resolve(__dirname, "../../..");
 	return function (req, res, next) {
+		// Sahte sunucunun $filter ayrıştırıcısı dize değerinde " kabul etmez; SearchResult IndexFilter JSON taşır
+		// (ZCL_DH_SEARCH). " yerine ″ (U+2033) konur, sahte SearchResult işleyicisi geri çevirir.
+		const q = req.url.indexOf("?");
+		if (q > 0 && /\/SearchResult\?/.test(req.url)) {
+			const p = new URLSearchParams(req.url.slice(q + 1));
+			const f = p.get("$filter");
+			if (f && f.indexOf("\"") >= 0) {
+				p.set("$filter", f.replace(/"/g, "\u2033"));
+				req.url = req.url.slice(0, q + 1) + p.toString().replace(/\+/g, "%20");
+			}
+		}
 		// UI5 1.108 test başlatıcısı test modüllerini /test-resources/<ad alanı>/ altında arar.
 		if (req.url.startsWith("/test-resources/zdh/main/")) {
 			req.url = req.url.replace("/test-resources/zdh/main/", "/test/");

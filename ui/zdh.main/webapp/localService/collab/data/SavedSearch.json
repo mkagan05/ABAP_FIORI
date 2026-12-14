@@ -1,0 +1,34 @@
+[
+ {
+  "SrchId": "00000000-0000-0000-0000-000000005501",
+  "Uname": "MAYDIN",
+  "Name": "Akıştaki faturalar",
+  "Criteria": "{\"q\":\"\",\"repo\":\"\",\"type\":\"ZFI_INV\",\"sector\":\"\",\"status\":\"F\",\"conds\":[]}",
+  "Shared": true,
+  "CreatedAt": "2026-11-26T13:20:00.0000000Z"
+ },
+ {
+  "SrchId": "00000000-0000-0000-0000-000000005502",
+  "Uname": "MAYDIN",
+  "Name": "Hukuki sözleşmeler",
+  "Criteria": "{\"q\":\"\",\"repo\":\"\",\"type\":\"ZLG_CTR\",\"sector\":\"\",\"status\":\"\",\"conds\":[]}",
+  "Shared": true,
+  "CreatedAt": "2026-11-26T13:21:00.0000000Z"
+ },
+ {
+  "SrchId": "00000000-0000-0000-0000-000000005503",
+  "Uname": "MAYDIN",
+  "Name": "Taslak belgeler",
+  "Criteria": "{\"q\":\"\",\"repo\":\"\",\"type\":\"\",\"sector\":\"\",\"status\":\"D\",\"conds\":[]}",
+  "Shared": true,
+  "CreatedAt": "2026-11-26T13:22:00.0000000Z"
+ },
+ {
+  "SrchId": "00000000-0000-0000-0000-000000005504",
+  "Uname": "MAYDIN",
+  "Name": "Personel özlük",
+  "Criteria": "{\"q\":\"\",\"repo\":\"\",\"type\":\"ZHR_PER\",\"sector\":\"\",\"status\":\"\",\"conds\":[]}",
+  "Shared": true,
+  "CreatedAt": "2026-11-26T13:23:00.0000000Z"
+ }
+]
