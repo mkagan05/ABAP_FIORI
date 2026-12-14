@@ -147,7 +147,16 @@ CLASS zcl_dh_version IMPLEMENTATION.
     ENDTRY.
     INSERT zdh_doc_ver FROM @ls_row.
     IF sy-subrc <> 0.
-      " Eşzamanlı yazım aynı sürüm numarasını aldı: belge ilerletilmez.
+      " Eşzamanlı yazım aynı sürüm numarasını aldı: belge ilerletilmez. Az önce depoya yazılan içerik
+      " hiçbir satıra bağlı değildir; geri silinir (silinemezse iz kalır).
+      IF ls_row-storage_id IS NOT INITIAL.
+        TRY.
+            zcl_dh_storage_factory=>get( lv_repo )->delete( CONV #( ls_row-storage_id ) ).
+          CATCH zcx_dh INTO DATA(lx_orphan).
+            zcl_dh_audit=>log( iv_obj_type = 'DOC' iv_obj_id = iv_doc iv_action = 'STORE_ORPH'
+                               iv_detail   = |{ ls_row-storage_id } { lx_orphan->get_text( ) }| ).
+        ENDTRY.
+      ENDIF.
       RAISE EXCEPTION zcx_dh=>create( iv_msgno = '133' iv_v1 = |{ rv }| ).
     ENDIF.
     UPDATE zdh_doc SET cur_ver = @rv, changed_by = @iv_user, changed_at = @iv_now WHERE doc_id = @iv_doc.

@@ -383,7 +383,7 @@ DocHub Yapılandırma → Ayarlar ekranından girin (Düzenle → Kaydet).
 
 | İş | Program | Zaman | Not |
 | --- | --- | --- | --- |
-| `ZDH_KPI_JOB` | `ZDH_KPI_JOB` | Her gün 02:00 | Panel KPI görüntüsünü (`ZDH_KPI_SNAP`) yazar. İlk kurulumda bir kez elle çalıştırın, yoksa panel kutucukları boş kalır. |
+| `ZDH_KPI_JOB` | `ZDH_KPI_JOB` | Her gün 02:00 | Panel KPI görüntüsünü (`ZDH_KPI_SNAP`) yazar. İlk kurulumda bir kez elle çalıştırın, yoksa panel kutucukları boş kalır. Değişkende (variant) **tarih boş** bırakılır: boşsa iş çalıştığı günü kullanır; tarih yazılırsa her gece aynı günün görüntüsü yazılır. |
 | `ZDH_RPT_JOB` | `ZDH_RPT_JOB` | Her saat başı | Rapor aboneliklerini gönderir. Gün/saat sistem saat diliminde eşleşir; rapor alıcının yetkisi, dili (SU01) ve saat dilimiyle hesaplanır. `P_TEST` işaretliyse gönderim yapmaz, yalnız o saatte gönderilecek abonelikleri listeler. |
 
 İşin kullanıcısı bir sistem kullanıcısıdır; parolası bu belgeye yazılmaz.
@@ -1081,7 +1081,7 @@ ABAP Unit çalıştırın: `ZCL_DH_INT_LOG`, `ZCL_DH_INT_TEST`, `ZCL_DH_SERVER`,
 3. **Depo ↔ sunucu.** **Depo ve sunucu kayıtları** (yönetim uygulaması, Depolar) → her depoda **Sunucu** ve **Güvenlik** (`İmzalı URL`, `İmzalı URL · şifreli`) alanını doldurun → **Kaydet**.
 4. **Entegrasyon hedefleri (`ZDH_INT_CFG`).** **Entegrasyonlar → Yapılandır** ile gerekiyorsa SM59 hedef adını girin. Hedef boşsa test "Yapılandırma tamam" döner; dolu HTTP hedefinde (tür G/H) bağlantı yoklanır, yalnız 2xx/3xx yanıt başarı sayılır (401/404 hata); ABAP RFC hedefinde (tür 3) yalnız hedefin varlığı denetlenir, bağlantıyı SM59 sınar. Planlanan entegrasyonlarda (`ESIGN`, `OCR`) test "Sağlayıcı seçilmedi" der.
 5. **E-posta göndereni.** `ZDH_CONFIG` → `MAIL_SENDER` boşsa e-posta testi hata verir.
-6. **Çöp kutusu işi.** SM36 → iş adı `ZDH_TRASH_JOB`, adım: rapor `ZDH_TRASH_JOB` (değişken yok), başlangıç her gün **03:00**, periyodik. İş, süresi **o gün** dolan çöp belgeleri için yöneticilere bir kez bildirim gönderir (iş bir gün çalışmazsa o günün belgeleri bildirilmez; çöp kutusu ekranında "0 gün" görünür); **kendiliğinden silmez**. Silme yönetici onayıyla ekrandan yapılır.
+6. **Çöp kutusu işi.** SM36 → iş adı `ZDH_TRASH_JOB`, adım: rapor `ZDH_TRASH_JOB`, değişkende (variant) **Çalışma tarihi boş** bırakılır (boşsa iş o günün tarihini kullanır; tarih yazılırsa iş her gece aynı günü işler), başlangıç her gün **03:00**, periyodik. İş, süresi **o gün** dolan çöp belgeleri için yöneticilere bir kez bildirim gönderir (iş bir gün çalışmazsa o günün belgeleri bildirilmez; çöp kutusu ekranında "0 gün" görünür); **kendiliğinden silmez**. Silme yönetici onayıyla ekrandan yapılır.
 
 ### 19.4 Bu sürümde uygulanan ve uygulanmayan ayarlar
 
@@ -1431,3 +1431,26 @@ SE80 ya da ADT'de ABAP Unit:
 4. **CSV:** yukarıdaki örnekle iki dosya içe aktarın; iki belge oluşur. Bilinmeyen türlü bir satır kırmızı kalır, aktarılmaz.
 5. **E-posta:** kural adresine ekli bir posta gönderin (adres CC'de de olabilir). SOIN'de posta görünür, Belge yükle → E-posta kutusunda satır çıkar. **Al** → yükle: belge oluşur, satır kutudan düşer.
 6. **Kural dışı:** kural adresi olmayan bir alıcıya gönderilen posta kutuda görünmez; Entegrasyon günlüğünde `MAILIN` uyarısı vardır.
+
+## 23. Gözden geçirme düzeltmeleri (14.12.2026)
+
+Toplu kurulumda aşağıdaki nesneler de etkinleştirilir; ayrı bir taşıma gerekmez.
+
+### 23.1 Yeni ve değişen nesneler
+
+| Nesne | Değişiklik |
+|---|---|
+| `ZDH_DOC` | Yeni alan `STATUS_PREV` (çöpe atılmadan önceki durum). Tablo, `ZR_DH_Document` ve BDEF'ten önce etkinleştirilir. |
+| `ZDH` ileti sınıfı | Yeni ileti 176 (içeriği silinmiş belge geri yüklenemez). |
+| `ZA_DH_NewDoc` | Yeni soyut varlık: `createWithFile` eyleminin parametresi. `ZR_DH_Document` BDEF'inden önce etkinleştirilir. |
+| `ZR_DH_Document` BDEF | Yeni statik fabrika eylemi `createWithFile`; `StatusPrev` salt okunur. |
+| Belge servisi | `DocIndexMasked` servise açıldı; servis bağlaması yeniden yayımlanır. |
+| `ZDH_TRASH_JOB`, `ZDH_KPI_JOB` | Yeni parametre `P_DATE`. Varyantta **boş** bırakılır; boşsa iş günün tarihini kullanır. |
+
+### 23.2 İlk denenecekler
+
+1. Belge yükle ekranından tek dosya yükleyin (`createWithFile`). Hata alınırsa `/IWFND/ERROR_LOG` çıktısını saklayın: ikili parametreli statik fabrika eylemi 7.57'de bu projenin en riskli varsayımıdır.
+2. Yönetim ekranında yeni belge türü ve yeni rol oluşturun (üst taslak → satırlar → etkinleştir).
+3. Bir taslak belgeyi çöpe atıp geri yükleyin: taslak olarak dönmelidir.
+4. İnceleme ekranında iki sürümü karşılaştırın.
+5. Dili değiştirin; sayfayı yenileyince seçilen dil kalmalıdır.

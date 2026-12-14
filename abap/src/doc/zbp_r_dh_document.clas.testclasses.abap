@@ -114,6 +114,8 @@ CLASS ltcl_document DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARML
     METHODS new_version_increments_cur_ver FOR TESTING.
     METHODS trash_then_restore FOR TESTING.
     METHODS restore_active_doc_fails_050 FOR TESTING.
+    METHODS restore_keeps_draft FOR TESTING.
+    METHODS restore_after_half_purge_176 FOR TESTING.
     METHODS no_up_permission_fails_040 FOR TESTING.
     METHODS client_mime_is_ignored FOR TESTING.
     METHODS org_and_conf_fixed_on_update FOR TESTING.
@@ -140,6 +142,7 @@ CLASS ltcl_document DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARML
     METHODS versions_get_major_labels FOR TESTING.
     METHODS locked_upload_129 FOR TESTING.
     METHODS locked_index_129 FOR TESTING.
+    METHODS locked_trash_has_no_129 FOR TESTING.
     " DOCX değişiklik kararı (plan M4 Ruling 8).
     METHODS tracked_docx RETURNING VALUE(rv) TYPE xstring.
     METHODS decide
@@ -485,6 +488,33 @@ CLASS ltcl_document IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = lv_status exp = 'A' ).
   ENDMETHOD.
 
+  METHOD restore_keeps_draft.
+    " Taslak çöpe atılıp geri yüklenince yine taslaktır: arşivleme (ve otomatik akış) atlanamaz.
+    given_scope( ).
+    DATA(ls_res) = create_doc( iv_status = 'D' ).
+    cl_abap_unit_assert=>assert_true( run_action( iv_doc_id = ls_res-doc_id iv_action = 'TRASH' )-ok ).
+    SELECT SINGLE status, status_prev FROM zdh_doc WHERE doc_id = @ls_res-doc_id INTO @DATA(ls_trashed).
+    cl_abap_unit_assert=>assert_equals( act = ls_trashed-status exp = 'T' ).
+    cl_abap_unit_assert=>assert_equals( act = ls_trashed-status_prev exp = 'D' ).
+    cl_abap_unit_assert=>assert_true( run_action( iv_doc_id = ls_res-doc_id iv_action = 'RESTORE' )-ok ).
+    SELECT SINGLE status, status_prev FROM zdh_doc WHERE doc_id = @ls_res-doc_id INTO @DATA(ls_restored).
+    cl_abap_unit_assert=>assert_equals( act = ls_restored-status exp = 'D' ).
+    cl_abap_unit_assert=>assert_initial( ls_restored-status_prev ).
+  ENDMETHOD.
+
+  METHOD restore_after_half_purge_176.
+    " Kalıcı silme yarıda kaldıysa (bir sürümün içeriği depodan silinmiş) belge geri yüklenemez.
+    given_scope( ).
+    DATA(ls_res) = create_doc( ).
+    run_action( iv_doc_id = ls_res-doc_id iv_action = 'TRASH' ).
+    UPDATE zdh_doc_ver SET storage_id = @space WHERE doc_id = @ls_res-doc_id AND ver_no = 1.
+    DATA(ls_act) = run_action( iv_doc_id = ls_res-doc_id iv_action = 'RESTORE' ).
+    cl_abap_unit_assert=>assert_false( ls_act-ok ).
+    cl_abap_unit_assert=>assert_table_contains( line = `176` table = ls_act-msgnos ).
+    SELECT SINGLE status FROM zdh_doc WHERE doc_id = @ls_res-doc_id INTO @DATA(lv_status).
+    cl_abap_unit_assert=>assert_equals( act = lv_status exp = 'T' ).
+  ENDMETHOD.
+
   METHOD restore_active_doc_fails_050.
     given_scope( ).
     DATA(ls_res) = create_doc( ).
@@ -679,6 +709,16 @@ CLASS ltcl_document IMPLEMENTATION.
     cl_abap_unit_assert=>assert_table_contains( line = `129` table = ls_act-msgnos ).
     SELECT SINGLE cur_ver FROM zdh_doc WHERE doc_id = @ls_res-doc_id INTO @DATA(lv_cur).
     cl_abap_unit_assert=>assert_equals( act = lv_cur exp = 1 ).
+  ENDMETHOD.
+
+  METHOD locked_trash_has_no_129.
+    " Nihai sürümü alınmış belge çöpe atılabilir: izinli kalan eylemde 129 hata iletisi dönmez.
+    given_scope( ).
+    DATA(ls_res) = create_doc( ).
+    UPDATE zdh_doc SET final_lock = @abap_true WHERE doc_id = @ls_res-doc_id.
+    DATA(ls_act) = run_action( iv_doc_id = ls_res-doc_id iv_action = 'TRASH' ).
+    cl_abap_unit_assert=>assert_true( ls_act-ok ).
+    cl_abap_unit_assert=>assert_table_not_contains( line = `129` table = ls_act-msgnos ).
   ENDMETHOD.
 
   METHOD locked_index_129.

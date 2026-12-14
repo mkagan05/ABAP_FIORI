@@ -39,25 +39,50 @@ sap.ui.define([], function () {
 		},
 
 		/**
-		 * Dil tercihini yazar: satır varsa Edit → PATCH → Activate, yoksa taslak oluştur → Activate.
-		 * @param {{get: function, post: function, patch: function}} oHttp zdh.lib.ODataHttp
+		 * Dil tercihini yazar. Kullanıcının kendi taslağı varsa (profil sayfasında yarım kalmış düzenleme) dil o taslağa
+		 * yazılır; yoksa satır varsa Edit → PATCH → Activate, satır yoksa taslak oluştur → Activate.
+		 * Bir adım reddedilirse taslak atılır: sonraki deneme temiz başlar.
+		 * @param {{get: function, post: function, patch: function, del: function}} oHttp zdh.lib.ODataHttp
 		 * @param {string} sUname oturum kullanıcısı
 		 * @param {string} sLang tr | en | ru | uz
-		 * @returns {Promise} kaydedilince çözülür
+		 * @returns {Promise} kaydedilince çözülür; kullanıcı bilinmiyorsa code = "NO_USER" ile reddedilir
 		 */
 		save: function (oHttp, sUname, sLang) {
-			var sDraft = key(sUname, false);
-			return oHttp.get(key(sUname, true)).then(function () {
-				return oHttp.post(key(sUname, true) + "/" + NS + "Edit", { PreserveChanges: true }).then(function () {
-					return oHttp.patch(sDraft, { Lang: sLang });
+			if (!sUname) {
+				var oNoUser = new Error("UserLang");
+				oNoUser.code = "NO_USER";
+				return Promise.reject(oNoUser);
+			}
+			var sActive = key(sUname, true), sDraft = key(sUname, false), bDraft = false;
+			function exists(sPath) {
+				return oHttp.get(sPath).then(function () { return true; }, function (oError) {
+					if (oError && oError.status !== 404) {
+						throw oError;
+					}
+					return false;
 				});
-			}, function (oError) {
-				if (oError && oError.status !== 404) {
-					throw oError;
+			}
+			return exists(sDraft).then(function (bOwnDraft) {
+				if (bOwnDraft) {
+					bDraft = true;
+					return oHttp.patch(sDraft, { Lang: sLang });
 				}
-				return oHttp.post("UserPref", { Uname: sUname, Lang: sLang });
+				return exists(sActive).then(function (bActive) {
+					if (!bActive) {
+						return oHttp.post("UserPref", { Uname: sUname, Lang: sLang }).then(function () { bDraft = true; });
+					}
+					return oHttp.post(sActive + "/" + NS + "Edit", { PreserveChanges: true }).then(function () {
+						bDraft = true;
+						return oHttp.patch(sDraft, { Lang: sLang });
+					});
+				});
 			}).then(function () {
 				return oHttp.post(sDraft + "/" + NS + "Activate", {});
+			}).catch(function (oError) {
+				if (!bDraft) {
+					throw oError;
+				}
+				return oHttp.del(sDraft).catch(function () { return null; }).then(function () { throw oError; });
 			});
 		}
 	};

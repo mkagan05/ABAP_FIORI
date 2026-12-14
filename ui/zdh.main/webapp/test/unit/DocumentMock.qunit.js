@@ -55,4 +55,28 @@ sap.ui.define(["zdh/lib/ODataHttp"], function (ODataHttp) {
 			assert.strictEqual(oError.code, "ZDH_MSG/168");
 		});
 	});
+
+	QUnit.test("çöpe atılan taslak geri yüklenince taslak kalır; etkin belge etkin döner", function (assert) {
+		var oHttp = http("943");
+		function roundTrip(sStatus) {
+			var sKey;
+			return oHttp.post("Document/" + NS + "createWithFile", {
+				Doctype: "INVOICE", Title: "Durum " + sStatus, FileName: "d.pdf", Content: "YWJj", IndexJson: "[]", Status: sStatus
+			}).then(function (oDoc) {
+				sKey = "Document(" + oDoc.DocId + ")/" + NS;
+				return oHttp.post(sKey + "moveToTrash", {}, "*");
+			}).then(function (oDoc) {
+				assert.strictEqual(oDoc.Status, "T", sStatus + " → çöp");
+				return oHttp.post(sKey + "restore", {}, "*");
+			}).then(function (oDoc) {
+				return oDoc.Status;
+			});
+		}
+		return roundTrip("D").then(function (sStatus) {
+			assert.strictEqual(sStatus, "D", "taslak arşivlenmeden etkin olmaz");
+			return roundTrip("A");
+		}).then(function (sStatus) {
+			assert.strictEqual(sStatus, "A");
+		});
+	});
 });

@@ -818,6 +818,12 @@
      <MSGNR>175</MSGNR>
      <TEXT>Only a new e-mail can be processed</TEXT>
     </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>176</MSGNR>
+     <TEXT>The content of some versions was already deleted: the document can only be deleted permanently</TEXT>
+    </T100>
    </T100>
    <T100_TEXTS>
     <item>
@@ -2169,6 +2175,16 @@
      <SPRSL>R</SPRSL>
      <MSGNR>175</MSGNR>
      <TEXT>Обработать можно только новое письмо</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>176</MSGNR>
+     <TEXT>Bazı sürümlerin içeriği silinmiş: belge geri alınamaz, yalnız kalıcı silinebilir</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>176</MSGNR>
+     <TEXT>Содержимое части версий уже удалено: документ можно только удалить окончательно</TEXT>
     </item>
    </T100_TEXTS>
   </asx:values>

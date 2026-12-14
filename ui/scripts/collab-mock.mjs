@@ -428,6 +428,21 @@ module.exports = {
 	"DocChange.js": `const { shiftRows } = require("./_common");
 module.exports = { getInitialDataSet: () => shiftRows(require("./DocChange.json"), ["ChangedAt"]) };
 `,
+	// Arka uç (ZCL_DH_Q_COLLAB) tek sürümün paragraflarını döndürür: "VerNo eq n" süzgeci varsa o sürüm, yoksa
+	// belgenin geçerli (en yüksek) sürümü. Sahte servis de öyle davranır ki ekran sürümleri ayrı ayrı okusun.
+	"DocText.js": `module.exports = {
+	getInitialDataSet: () => require("./DocText.json"),
+	async getAllEntries(odataRequest) {
+		const all = await this.base.getAllEntries(odataRequest);
+		const url = odataRequest && odataRequest.url ? decodeURIComponent(String(odataRequest.url)) : "";
+		if (!url) { return all; }
+		const asked = /VerNo eq (\\d+)/.exec(url);
+		const cur = {};
+		for (const r of all) { cur[r.DocId] = Math.max(cur[r.DocId] || 0, r.VerNo); }
+		return all.filter((r) => r.VerNo === (asked ? Number(asked[1]) : cur[r.DocId]));
+	}
+};
+`,
 	"CollabVersion.js": `const { shiftRows } = require("./_common");
 module.exports = { getInitialDataSet: () => shiftRows(require("./CollabVersion.json"), ["UploadedAt"]) };
 `,
@@ -545,6 +560,8 @@ function fail(base, code, message) {
 }
 const now = () => new Date().toISOString().replace("Z", "0000Z");
 let seq = 0;
+// Çöpe atılmadan önceki durum (arka uçta ZDH_DOC-STATUS_PREV; servise açılmaz): geri yükleme buna döner.
+const prevStatus = new Map();
 const newId = () => "00000000-0000-0000-0003-" + (Date.now() % 1e8).toString(16).padStart(8, "0") + (++seq).toString(16).padStart(4, "0");
 async function curVersion(base, row) {
 	const oVer = await base.getEntityInterface("DocVersion");
@@ -675,13 +692,15 @@ module.exports = {
 			if (w.row) { await w.o.updateEntry({ DocId: row.DocId }, { CurVer: v.ver, VerLabel: v.label, PendingChanges: open.length - decided.length }); }
 			patch = {};
 		} else if (action.name === "restore") {
-			// Geri yükle: çöpteki (T) ya da silinmesi yarım kalan (X) belge etkin olur; çöp kutusu satırı gider.
+			// Geri yükle: çöpteki (T) ya da silinmesi yarım kalan (X) belge önceki durumuna döner (taslak taslak kalır);
+			// çöp kutusu satırı gider.
 			if (row.Status !== "T" && row.Status !== "X") { fail(this, "157", "Yalnız çöp kutusundaki belgeler geri yüklenebilir"); }
 			const oTrash = await this.base.getEntityInterface("Trash");
 			if (oTrash && (await oTrash.getAllEntries()).some((r) => r.DocId === row.DocId)) {
 				await oTrash.removeEntry({ DocId: row.DocId });
 			}
-			patch = { Status: "A", TrashedAt: null };
+			patch = { Status: prevStatus.get(row.DocId) === "D" ? "D" : "A", TrashedAt: null };
+			prevStatus.delete(row.DocId);
 		} else if (action.name === "placeHold" || action.name === "releaseHold") {
 			// Hukuki kilit (M8, ZCL_DH_HOLD): gerekçe zorunlu (168), ikinci kez koyma / kilitsizi kaldırma 174.
 			// Sahte kullanıcı yönetici; türün kilit izni (173) sahtede denetlenmez.
@@ -691,7 +710,8 @@ module.exports = {
 			patch = { Hold: on, HoldReason: String(data.Reason).trim(), HoldBy: ME, HoldByName: ME_NAME, HoldAt: now() };
 		} else if (action.name === "moveToTrash") {
 			if (row.Hold) { fail(this, "172", "Belge hukuki kilit altında: silinemez"); }
-			patch = row.Status === "T" ? {} : { Status: "T", TrashedAt: now() };
+			if (row.Status !== "T" && row.Status !== "X") { prevStatus.set(row.DocId, row.Status); }
+			patch = row.Status === "T" || row.Status === "X" ? {} : { Status: "T", TrashedAt: now() };
 		} else if (action.name === "purge" || action.name === "requestPurge") {
 			// Kalıcı silme (M7b): yalnız çöpteki belge (157); sahte kullanıcı yönetici. Çöp kutusu satırı da gider.
 			if (row.Status !== "T") { fail(this, "157", "Yalnız çöp kutusundaki belgeler kalıcı silinebilir"); }

@@ -44,6 +44,7 @@ CLASS ltcl_search DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLES
     METHODS auto_link_by_meta FOR TESTING.
     METHODS source_sap_or_hub FOR TESTING.
     METHODS folder_without_v_empty FOR TESTING.
+    METHODS order_by_created FOR TESTING.
     METHODS teardown.
     METHODS ids
       IMPORTING it        TYPE zcl_dh_search=>tt_results
@@ -250,6 +251,27 @@ CLASS ltcl_search IMPLEMENTATION.
     given_masked( 'AMOUNT' ).
     cl_abap_unit_assert=>assert_initial( search( VALUE #( index_filters = VALUE #(
                                            ( field = 'AMOUNT' op = `BT` low = `100` high = `1000` ) ) ) ) ).
+  ENDMETHOD.
+
+  METHOD order_by_created.
+    " 1: önce oluşturuldu, en son değişti; 2: sonra oluşturuldu, daha önce değişti.
+    DATA(lt_doc) = VALUE tt_doc( ( doc_id = id( 1 ) doctype = 'INVOICE' title = `A` status = 'A' cur_ver = 1
+                                   created_at = 20260101000000 changed_at = 20260301000000 )
+                                 ( doc_id = id( 2 ) doctype = 'INVOICE' title = `B` status = 'A' cur_ver = 1
+                                   created_at = 20260201000000 changed_at = 20260201000000 ) ).
+    go_env->insert_test_data( lt_doc ).
+    DATA(lt_vis) = VALUE tt_vis( ( docid = id( 1 ) uname = sy-uname ) ( docid = id( 2 ) uname = sy-uname ) ).
+    go_env->insert_test_data( lt_vis ).
+    " Varsayılan: son değişiklik, yeniden eskiye.
+    DATA(lt_hits) = search( VALUE #( ) ).
+    cl_abap_unit_assert=>assert_equals( act = lt_hits[ 1 ]-doc_id exp = id( 1 ) ).
+    " $orderby=CreatedAt desc: oluşturma tarihi, yeniden eskiye.
+    lt_hits = search( VALUE #( sort_by = 'C' ) ).
+    cl_abap_unit_assert=>assert_equals( act = lt_hits[ 1 ]-doc_id exp = id( 2 ) ).
+    cl_abap_unit_assert=>assert_equals( act = lt_hits[ 2 ]-doc_id exp = id( 1 ) ).
+    " $orderby=CreatedAt asc.
+    lt_hits = search( VALUE #( sort_by = 'C' sort_asc = abap_true ) ).
+    cl_abap_unit_assert=>assert_equals( act = lt_hits[ 1 ]-doc_id exp = id( 1 ) ).
   ENDMETHOD.
 
   METHOD ids.

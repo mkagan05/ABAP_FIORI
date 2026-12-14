@@ -9,9 +9,10 @@ sap.ui.define([
 	"sap/m/MessageToast",
 	"sap/m/MessageBox",
 	"./TaskModel",
-	"zdh/main/model/WfApi"
+	"zdh/main/model/WfApi",
+	"zdh/main/model/ServicePost"
 ], function (Controller, Fragment, JSONModel, Filter, FilterOperator, Sorter, DateFormat, MessageToast, MessageBox, TaskModel,
-	WfApi) {
+	WfApi, ServicePost) {
 	"use strict";
 
 	var TIME = DateFormat.getTimeInstance({ pattern: "HH:mm" });
@@ -256,20 +257,15 @@ sap.ui.define([
 				return;
 			}
 			var sMe = this.getOwnerComponent().getModel("view").getProperty("/uname");
-			var oBinding = this._wf().bindList("/Subst", null, null, null, { $$updateGroupId: "subst" });
-			var oCtx = oBinding.create({ Uname: sMe, DateFrom: oSubst.from, Subst: oSubst.user, DateTo: oSubst.to });
-			this._wf().submitBatch("subst");
-			oCtx.created().then(function () {
-				that.byId("substDialog").close();
-				MessageToast.show(that._text("tkSubstSaved", [DATE.format(ISO.parse(oSubst.from)), DATE.format(ISO.parse(oSubst.to)),
-					that._userName(oSubst.user)]));
-			}, function (oError) {
-				// Başarısız taslak satır listede kalmasın: yeniden kaydetmek yeni satır açar.
-				oCtx.delete().catch(function () { /* zaten silindi */ });
-				if (!oError.canceled) {
+			// Doğrudan POST: reddedilirse (vekil kendisi 090, tarih 011) ileti gösterilir, pencere açık kalır.
+			return ServicePost.create(this._wf(), "Subst", { Uname: sMe, DateFrom: oSubst.from, Subst: oSubst.user, DateTo: oSubst.to })
+				.then(function () {
+					that.byId("substDialog").close();
+					MessageToast.show(that._text("tkSubstSaved", [DATE.format(ISO.parse(oSubst.from)), DATE.format(ISO.parse(oSubst.to)),
+						that._userName(oSubst.user)]));
+				}, function (oError) {
 					MessageBox.error(WfApi.message(oError));
-				}
-			});
+				});
 		}
 	});
 });

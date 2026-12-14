@@ -96,7 +96,7 @@ CLASS zcl_dh_setup IMPLEMENTATION.
                                                    text_tr = `Evrak no` text_en = `Registry no.` )
                                                  ( name = 'SENDER' ftype = 'C' flen = 80
                                                    text_tr = `Gönderen` text_en = `Sender` )
-                                                 ( name = 'EXTNO'  ftype = 'C' flen = 30
+                                                 ( name = 'EXTNO'  ftype = 'C' flen = 40
                                                    text_tr = `Gönderen sayısı` text_en = `Sender reference` )
                                                  ( name = 'SUBJ'   ftype = 'C' flen = 120
                                                    text_tr = `Konu` text_en = `Subject` )

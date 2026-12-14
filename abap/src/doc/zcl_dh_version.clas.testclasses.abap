@@ -112,3 +112,73 @@ CLASS ltcl_label IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = zcl_dh_version=>final_label( c_doc ) exp = 'v2.0' ).
   ENDMETHOD.
 ENDCLASS.
+
+"! Sunucu tarafı sürüm yazımı (write): eşzamanlı yazımda depoda sahipsiz içerik kalmaz.
+CLASS ltd_store DEFINITION FINAL FOR TESTING.
+  PUBLIC SECTION.
+    INTERFACES zif_dh_storage.
+    DATA mt_deleted TYPE string_table.
+ENDCLASS.
+
+CLASS ltd_store IMPLEMENTATION.
+  METHOD zif_dh_storage~create.
+    rv_storage_id = `S1`.
+  ENDMETHOD.
+
+  METHOD zif_dh_storage~read.
+    CLEAR rv_content.
+  ENDMETHOD.
+
+  METHOD zif_dh_storage~delete.
+    APPEND iv_storage_id TO mt_deleted.
+  ENDMETHOD.
+ENDCLASS.
+
+CLASS ltcl_write DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
+  PRIVATE SECTION.
+    CONSTANTS c_doc TYPE zdh_uuid VALUE '000000000000000000000000000000D2'.
+    CLASS-DATA go_env TYPE REF TO if_osql_test_environment.
+    CLASS-METHODS class_setup.
+    CLASS-METHODS class_teardown.
+    METHODS teardown.
+    METHODS conflict_removes_stored FOR TESTING.
+ENDCLASS.
+
+CLASS ltcl_write IMPLEMENTATION.
+  METHOD class_setup.
+    go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #(
+      ( 'ZDH_DOC' ) ( 'ZDH_DOC_VER' ) ( 'ZDH_WF_INST' ) ( 'ZDH_WF_STEP' ) ( 'ZDH_AUDIT' ) ) ).
+  ENDMETHOD.
+
+  METHOD class_teardown.
+    go_env->destroy( ).
+  ENDMETHOD.
+
+  METHOD teardown.
+    zcl_dh_storage_factory=>clear_test_doubles( ).
+  ENDMETHOD.
+
+  METHOD conflict_removes_stored.
+    " Eşzamanlı bir yazım sürüm 2'yi almış (belge hâlâ 1 gösteriyor): yazılamayan sürümün az önce depoya
+    " konan içeriği geri silinir, belge ilerlemez, 133 döner.
+    DATA lt_doc TYPE STANDARD TABLE OF zdh_doc WITH EMPTY KEY.
+    DATA lt_ver TYPE STANDARD TABLE OF zdh_doc_ver WITH EMPTY KEY.
+    go_env->clear_doubles( ).
+    lt_doc = VALUE #( ( doc_id = c_doc doctype = 'CONTRACT' cur_ver = 1 ) ).
+    lt_ver = VALUE #( doc_id = c_doc repo_id = 'R1' ( ver_no = 1 ) ( ver_no = 2 ) ).
+    go_env->insert_test_data( lt_doc ).
+    go_env->insert_test_data( lt_ver ).
+    DATA(lo_store) = NEW ltd_store( ).
+    zcl_dh_storage_factory=>set_test_double( iv_repo_id = 'R1' io_storage = lo_store ).
+    TRY.
+        zcl_dh_version=>write( iv_doc = c_doc iv_file_name = `a.docx` iv_content = 'CAFE'
+                               iv_user = sy-uname iv_now = 20260101000000 ).
+        cl_abap_unit_assert=>fail( `133 bekleniyordu` ).
+      CATCH zcx_dh INTO DATA(lx).
+        cl_abap_unit_assert=>assert_equals( act = lx->if_t100_message~t100key-msgno exp = '133' ).
+    ENDTRY.
+    cl_abap_unit_assert=>assert_equals( act = lo_store->mt_deleted exp = VALUE string_table( ( `S1` ) ) ).
+    SELECT SINGLE cur_ver FROM zdh_doc WHERE doc_id = @c_doc INTO @DATA(lv_cur).
+    cl_abap_unit_assert=>assert_equals( act = lv_cur exp = 1 ).
+  ENDMETHOD.
+ENDCLASS.

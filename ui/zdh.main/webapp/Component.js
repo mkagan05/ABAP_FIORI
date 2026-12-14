@@ -188,7 +188,7 @@ sap.ui.define([
 				oBundle = this.getModel("i18n").getResourceBundle();
 			this.getModel("view").setProperty("/soon", {
 				title: oItem ? oBundle.getText(oItem.textKey) : sKey,
-				lead: oItem ? oBundle.getText("lead_" + sKey) : ""
+				lead: oItem ? oBundle.getText("lead_" + sKey, undefined, true) || "" : ""
 			});
 		},
 

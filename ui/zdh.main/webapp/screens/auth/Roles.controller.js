@@ -257,7 +257,7 @@ sap.ui.define([
 		},
 
 		onNewRoleSave: function (oEvent) {
-			var that = this, oDialog = oEvent.getSource().getParent(), oHttp = this._http();
+			var that = this, oDialog = oEvent.getSource().getParent();
 			var o = this._oState.getProperty("/newRole");
 			var sCode = String(o.code || "").trim().toUpperCase(), sName = String(o.name || "").trim();
 			this._oState.setProperty("/newRole/codeState", sCode ? "None" : "Error");
@@ -267,13 +267,8 @@ sap.ui.define([
 				return undefined;
 			}
 			this._oState.setProperty("/saving", true);
-			return oHttp.post("Role", { Code: sCode, _RoleTx: [{ Lang: this._lang(), Text: sName, Descr: String(o.descr || "").trim() }] })
-				.then(function (oDraft) {
-					var sDraft = that._entity("Role", { RoleId: oDraft.RoleId, IsActiveEntity: false });
-					return oHttp.draftActivate(sDraft).catch(function (oError) {
-						return oHttp.draftDiscard(sDraft).catch(function () { return null; }).then(function () { throw oError; });
-					});
-				}).then(function (oActive) {
+			return this._createActive("Role", { Code: sCode }, function (oDraft) { return { RoleId: oDraft.RoleId }; },
+				{ _RoleTx: [{ Lang: this._lang(), Text: sName, Descr: String(o.descr || "").trim() }] }).then(function (oActive) {
 					that._oState.setProperty("/saving", false);
 					oDialog.close();
 					that._sSel = oActive.RoleId;

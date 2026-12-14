@@ -104,6 +104,9 @@ sap.ui.define([
 		_openDoc: function (sDocId, sTaskId, sCompare) {
 			var that = this, oRv = this._rv(), oCollab = this._model("collab"), oWf = this._model("wf");
 			var oData = this._blank();
+			// Değişiklik kimlikleri sürüme bağlıdır (çevrimiçi düzenleme yeniden numaralar): yeniden okumada
+			// eski yerel kararlar yeni değişikliklere yapışmasın.
+			this._mState = {};
 			oData.mode = "doc";
 			oData.docId = sDocId;
 			oData.busy = true;
@@ -205,16 +208,25 @@ sap.ui.define([
 			var that = this;
 			var aPending = this._rv().getProperty("/changes").filter(function (o) { return o.pending; }).map(function (o) { return o.id; });
 			var aTarget = aIds.length ? aIds : aPending;
-			if (!aTarget.length) {
+			if (!aTarget.length || this._bDeciding) {
 				return Promise.resolve(false);
 			}
+			// Her karar yeni sürüm açar; sonraki karar o sürüm numarasıyla gitmelidir: kararlar sırayla işlenir.
+			this._bDeciding = true;
+			this._rv().setProperty("/busy", true);
+			var fnDone = function () {
+				that._bDeciding = false;
+				that._rv().setProperty("/busy", false);
+			};
 			return this._docAction("decideChanges", { Ids: aIds.join(","), Accept: bAccept, Note: "", VerNo: this._iVer }).then(function () {
 				aTarget.forEach(function (sId) { that._mState[sId] = bAccept ? "A" : "R"; });
 				return that._followVersion();
 			}).then(function () {
+				fnDone();
 				that._refresh();
 				return true;
 			}, function (oError) {
+				fnDone();
 				MessageBox.error(WfApi.message(oError));
 				return false;
 			});
@@ -292,6 +304,7 @@ sap.ui.define([
 
 		_waitEditor: function () {
 			var oCollab = this._model("collab"), sDocId = this._rv().getProperty("/docId"), iEnd = Date.now() + WAIT_MS;
+			var sStillEditing = this._text("rvStillEditing");
 			var fnCheck = function () {
 				var oBinding = oCollab.bindContext("/DocWork(" + sDocId + ")", null, { $$groupId: "$direct" });
 				return oBinding.requestObject().then(function (o) {
@@ -299,7 +312,7 @@ sap.ui.define([
 						return undefined;
 					}
 					if (Date.now() >= iEnd) {
-						throw new Error("128");
+						throw new Error(sStillEditing);
 					}
 					return delay(POLL_MS).then(fnCheck);
 				});
@@ -364,9 +377,33 @@ sap.ui.define([
 			oDialog.open();
 		},
 
-		/** Karşılaştır: iki sürümün paragraf metinleri sözcük düzeyinde. */
+		/**
+		 * Karşılaştır: iki sürümün paragraf metinleri sözcük düzeyinde. Sunucu DocText'te tek sürüm döndürdüğü için
+		 * henüz okunmamış sürümler önce "VerNo eq" ile okunur.
+		 */
 		onCompare: function () {
-			var oRv = this._rv(), sA = oRv.getProperty("/cmpA"), sB = oRv.getProperty("/cmpB");
+			var that = this, oRv = this._rv(), oCollab = this._model("collab"), sDocId = oRv.getProperty("/docId");
+			var sA = oRv.getProperty("/cmpA"), sB = oRv.getProperty("/cmpB");
+			this._mTexts = this._mTexts || {};
+			oRv.setProperty("/busy", true);
+			return Promise.all(ReviewModel.missingTexts(this._mTexts, [sA, sB]).map(function (iVer) {
+				return WfApi.read(oCollab, "/DocText", [new Filter("DocId", FilterOperator.EQ, sDocId),
+					new Filter("VerNo", FilterOperator.EQ, iVer)], [new Sorter("ParaNo")], 2000).then(function (aText) {
+					that._mTexts[iVer] = aText;
+				});
+			})).then(function () {
+				oRv.setProperty("/busy", false);
+				if (oRv.getProperty("/docId") === sDocId) {
+					that._showCompare(sA, sB);
+				}
+			}, function (oError) {
+				oRv.setProperty("/busy", false);
+				MessageBox.error(WfApi.message(oError));
+			});
+		},
+
+		_showCompare: function (sA, sB) {
+			var oRv = this._rv();
 			var mTexts = this._mTexts || {};
 			var fnPlain = function (sVer) {
 				return (mTexts[sVer] || []).slice().sort(function (a, b) { return a.ParaNo - b.ParaNo; }).map(function (o) {

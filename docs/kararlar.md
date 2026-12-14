@@ -833,3 +833,57 @@ Spec: `docs/superpowers/specs/2026-12-14-m8-yakalama-giden-yazi-hukuki-kilit-des
 - Ruling: attachments the doc type's format/size rules reject are refused by the Uploader (fileRejected message) and not counted — cost if wrong: none.
 - Ruling: no OPA test for the inbox; DocService/MailQueue unit tests plus a Playwright smoke run (take → upload → mail leaves → discard) — cost if wrong: a controller regression is caught only by the final review / manual check.
 - Ruling: inbox read failure (no service or no authorization) leaves the card empty silently — cost if wrong: misconfiguration is not surfaced on this screen.
+
+## Tüm proje gözden geçirmesi (14.12.2026)
+
+Projenin tamamı alan alan bağımsız inceleyicilerle okundu; her bulgu güncel koda karşı doğrulandıktan sonra düzeltildi. ABAP birim testleri bu ortamda çalıştırılamaz (yalnızca abaplint denetler): aşağıdaki ABAP düzeltmelerinin testleri sistemde ilk kez çalışacaktır.
+
+### Düzeltilen hatalar
+
+- Belge oluşturma OData V4 derin ekleme (deep insert) ile yapılıyordu; 7.57 RAP bunu büyük olasılıkla reddeder. Belge artık `createWithFile` statik fabrika eylemiyle (parametre `ZA_DH_NewDoc`), yönetim ekranlarındaki "yeni kayıt" akışları ayrı isteklerle (üst taslak → alt satırlar → etkinleştir; hata olursa taslak silinir) oluşturuluyor.
+- Kabinet şablonunda seviye numarası boşluğu sonraki seviyeyi bulamıyordu; sonraki seviye artık üst klasörün sırasından büyük ilk seviyedir.
+- Maskeli indeks değeri maskesiz dönüyordu; `DocIndexMasked` servise açıldı, değer `****` + son dört karakterdir.
+- `{0}` içeren çevirilerde tek kesme işareti yer tutucuyu bozuyordu; üreticiler kesme işaretini çiftliyor, `check-i18n-quotes` denetimi `lint:abap` içinde.
+- Dil değişimi: kullanıcının açık profil taslağı varken `Edit` reddediliyor ve hata yutuluyordu. Artık var olan taslak kullanılır, yarıda kalan taslak silinir, hata gösterilir ve seçim eski dile döner.
+- Tek seferlik kayıtlar (vekâlet, yeni akış, rapor aboneliği, pano düzeni) V4 model kuyruğuyla yapıldığı için sunucu reddi kullanıcıya gösterilmiyordu; artık doğrudan istekle yapılıyor ve ret nedeni gösteriliyor.
+- Arama `$orderby` değerini yok sayıyordu; `CreatedAt`/`ChangedAt` için uygulanıyor.
+- Çöp ve KPI işleri: varyant `sy-datum` varsayılanını donduruyordu; tarih parametresi boşsa günün tarihi alınır.
+- Çöpten geri yükleme taslağı etkin belgeye çeviriyordu; önceki durum `ZDH_DOC-STATUS_PREV` alanında tutulur.
+- Kilit iletileri (097/129) yalnızca okuma isteklerinde de dönüyordu; artık yalnızca engellenen işlem istendiğinde döner.
+- Yarım kalmış kalıcı silmeden sonra geri yükleme içeriksiz belge üretiyordu; içerik yoksa 176 ile reddedilir.
+- Sürüm yazımı çakıştığında depoya yazılmış içerik sahipsiz kalıyordu; INSERT başarısızsa içerik silinir (silinemezse `STORE_ORPH` denetim kaydı).
+- `ZCL_DH_SETUP` içinde `EXTNO` alan uzunluğu 30 idi; tablo alanı 40.
+- İnceleme ekranı: sürüm karşılaştırması arka uçta boş gelirdi (DocText tek sürüm döndürür); eksik sürüm `VerNo eq` ile okunur. Eski yerel kararlar yeniden açılışta temizlenir, kararlar sırayla işlenir, "128" yerine çevrilmiş metin gösterilir.
+
+### Kararlar
+
+- Ruling: NUMC uyumsuzluğu arayüz/sahte veri tarafında düzeltildi, ABAP alanı değiştirilmedi — cost if wrong: none.
+- Ruling: `ZI_DH_UserLang` ve `ZC_DH_AdminCheck` anahtarı `$session.user as Uname` — cost if wrong: 7.57'de oturum değişkeni anahtar olamıyorsa etkinleştirme hatası.
+- Ruling: Rapor servisinde `Repo` taslaklı izdüşüm olarak kalır; arayüz `IsActiveEntity eq true` süzer — cost if wrong: none.
+- Ruling: Seviye boşluğunda yeniden numaralama yok; sonraki seviye sıradaki ilk büyük `Seq` — cost if wrong: silinen seviyenin klasörleri seviye adı göstermez.
+- Ruling: Maskeli indeks `****` + son dört karakter — cost if wrong: kısa değerlerde fazla bilgi görünür.
+- Ruling: Belge oluşturma derin ekleme yerine `createWithFile` — cost if wrong: 7.57 derin eklemeyi destekliyorsa gereksiz eylem; ikili parametreli statik fabrika eylemi sorun çıkarırsa yükleme çalışmaz (sistemde ilk denenecek şey).
+- Ruling: Henüz `ZDH_DOC` içinde olmayan belge için örnek yetkisi "hepsi serbest" döner — cost if wrong: none (oluşturma yetkisi ayrıca denetlenir).
+- Ruling: `with additional save` yalnızca `IndexValue` ve `DocFolder` için — cost if wrong: diğer alt varlıkların değişiklik günlüğü eksik kalır.
+- Ruling: `createWithFile` içinde tek düz `BoType`/`BoKey` çifti — cost if wrong: aynı anda birden çok iş nesnesi bağlanamaz.
+- Ruling: Kesme işareti yalnızca `{n}` içeren metinlerde çiftlenir — cost if wrong: none.
+- Ruling: Yönetim "yeni kayıt" akışları ayrı isteklerle; hata olursa taslak silinir — cost if wrong: oluşturma başına bir fazla istek.
+- Ruling: Dil değişimi var olan profil taslağını kullanır (taslaktaki diğer değişiklikler de etkinleşir) — cost if wrong: yarım bırakılmış bir `DefaultFolder` değişikliği uygulanır.
+- Ruling: Arama `$orderby` yalnızca ilk öğe ve yalnızca `CreatedAt`/`ChangedAt`; varsayılan son değişiklik azalan — cost if wrong: başka sütuna göre sıralama isteği sessizce varsayılana döner.
+- Ruling: Geri yükleme önceki duruma döner (`STATUS_PREV`) — cost if wrong: etkinleştirilecek bir alan daha.
+- Ruling: İçeriği kaybolmuş sürümü olan belgede geri yükleme 176 ile reddedilir; kalıcı silmenin durum işleyişi değiştirilmedi (kaydetme sırası doğrulanamadı) — cost if wrong: yarım silinmiş belge çöpte kalır, yönetici yeniden kalıcı siler.
+- Ruling: 097/129 yalnızca engellenen işlem istendiğinde — cost if wrong: none.
+- Ruling: Tek seferlik kayıtlar model kuyruğu yerine doğrudan istekle — cost if wrong: bu dört kayıt `$batch` dışında gider.
+- Ruling: Sahte `DocText` arka uç gibi tek sürüm döndürür — cost if wrong: none.
+- Ruling: Bu düzeltmelerin OPA testleri kırmızı görülmedi (tek uzun yolculukta ilk hata sonraki testleri zaman aşımına düşürür); kırmızı kanıt birim düzeyindedir (DraftCreate, ServicePost, LanguagePref, DocumentMock, CollabMock, ReviewModel) — cost if wrong: bir OPA testi yanlış nedenle yeşil olabilir.
+- Ruling: `ltcl_document` yalnızca tabloları çiftliyor (CDS görünümlerini değil); test yeniden yazılmadı, sistem denetimi olarak kaydedildi (`cl_cds_test_environment` önerisi) — cost if wrong: testler sistemde gerçek veriye bağlı kalabilir.
+
+### Sistemde doğrulanacaklar
+
+- `createWithFile`: ikili (`Edm.Binary`) parametreli statik fabrika eylemi; base64 / base64url kabulü.
+- `USER_ADDR` üzerinde görünüm varlıkları (view entity) etkinleşiyor mu.
+- Kaydetme aşamasında Content Server HTTP çağrısı (RAP çalışma zamanı izin veriyor mu).
+- Kalıcı silmede kaydetme sırası (içerik silme ile tablo güncellemesi).
+- `VersionContent` akış (stream) anahtarları; ETag'siz varlıklarda `If-Match: *`.
+- Çöp işinin günde iki kez çalışması.
+- Kullanıcı yüklemesi sürüm yarışını kaybederse yinelenen anahtar dökümü (kilitleme eklenmedi).

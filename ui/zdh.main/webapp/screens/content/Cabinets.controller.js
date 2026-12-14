@@ -416,13 +416,16 @@ sap.ui.define([
 		},
 
 		onInherit: function (oEvent) {
-			var that = this, sId = this._oState.getProperty("/folder/FolderId");
+			var that = this, sId = this._oState.getProperty("/folder/FolderId"), oBox = oEvent.getSource();
 			return this._folderAction("setInherit", { FolderId: sId, Inherit: oEvent.getParameter("selected") }).then(function () {
 				MessageToast.show(that._text("cbInheritDone"));
 				return that._reload(sId);
 			}).catch(function (oError) {
 				that._fail(oError);
-				return that._reload(sId);
+				return that._reload(sId).then(function () {
+					// Reddedildi: model değeri değişmediği için bağlama kutuyu geri almaz; açıkça eski duruma döndür.
+					oBox.setSelected(!that._oState.getProperty("/folder/NoInherit"));
+				});
 			});
 		},
 

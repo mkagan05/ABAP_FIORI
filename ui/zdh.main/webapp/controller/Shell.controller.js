@@ -143,7 +143,15 @@ sap.ui.define([
 		},
 
 		onLanguage: function (oEvent) {
-			this.getOwnerComponent().switchLanguage(oEvent.getParameter("selectedItem").getKey());
+			var that = this, oSelect = oEvent.getSource(), oPrevious = oEvent.getParameter("previousSelectedItem");
+			return this.getOwnerComponent().switchLanguage(oEvent.getParameter("selectedItem").getKey()).catch(function (oError) {
+				// Kaydedilemedi: sayfa yenilenmez; seçim eski dile döner ve neden gösterilir.
+				if (oPrevious) {
+					oSelect.setSelectedKey(oPrevious.getKey());
+				}
+				MessageBox.error(that.text("langSaveFailed", [oError.code === "NO_USER" ? that.text("langNoUser") :
+					oError.message || String(oError)]));
+			});
 		},
 
 		onProfile: function () {

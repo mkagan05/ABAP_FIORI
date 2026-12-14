@@ -126,4 +126,19 @@ sap.ui.define(["sap/ui/model/odata/v4/ODataModel"], function (ODataModel) {
 			assert.equal(a.length, 1);
 		});
 	});
+
+	QUnit.test("DocText arka uç gibi tek sürüm döndürür: süzgeçsiz geçerli sürüm, VerNo eq ile istenen sürüm", function (assert) {
+		var oModel = model(), D5 = "00000000-0000-0000-0000-0000000000d5";
+		function vers(sFilter) {
+			return oModel.bindList("/DocText", null, null, null, { $filter: sFilter }).requestContexts(0, 500).then(function (a) {
+				return a.map(function (c) { return c.getProperty("VerNo"); }).filter(function (v, i, all) { return all.indexOf(v) === i; });
+			});
+		}
+		return vers("DocId eq " + D5).then(function (a) {
+			assert.deepEqual(a, [4], "süzgeçsiz: yalnız geçerli sürüm (v4)");
+			return vers("DocId eq " + D5 + " and VerNo eq 3");
+		}).then(function (a) {
+			assert.deepEqual(a, [3], "VerNo eq 3: o sürüm");
+		});
+	});
 });

@@ -90,6 +90,14 @@ sap.ui.define(["zdh/main/screens/review/ReviewModel"], function (ReviewModel) {
 		"Ödeme <span class=\"zdhDiffDel\">30 (otuz)</span> <span class=\"zdhDiffIns\">45 (kırk beş)</span> gün &lt;b&gt;");
 	});
 
+	QUnit.test("missingTexts: karşılaştırma için henüz okunmamış sürümler (yinelenmeden, sayı olarak)", function (assert) {
+		// Sunucu DocText'te tek sürüm döndürür: açılışta yalnız geçerli sürüm okunmuştur.
+		assert.deepEqual(ReviewModel.missingTexts({ 4: [{ ParaNo: 1 }] }, ["3", "4"]), [3]);
+		assert.deepEqual(ReviewModel.missingTexts({}, ["3", "3"]), [3], "aynı sürüm bir kez");
+		assert.deepEqual(ReviewModel.missingTexts({ 3: [], 4: [{ ParaNo: 1 }] }, ["3", "4", ""]), [], "boş okunan sürüm yeniden okunmaz");
+		assert.deepEqual(ReviewModel.missingTexts(null, ["2"]), [2]);
+	});
+
 	QUnit.test("finalRules: beş kural", function (assert) {
 		assert.deepEqual(ReviewModel.finalRules(text), ["rvRule1", "rvRule2", "rvRule3", "rvRule4", "rvRule5"]);
 	});

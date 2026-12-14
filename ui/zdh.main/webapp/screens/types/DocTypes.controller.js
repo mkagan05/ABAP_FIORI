@@ -361,7 +361,7 @@ sap.ui.define([
 		},
 
 		onNewSave: function (oEvent) {
-			var that = this, oDialog = oEvent.getSource().getParent(), oHttp = this._http();
+			var that = this, oDialog = oEvent.getSource().getParent();
 			var o = this._oState.getProperty("/newType");
 			var sCode = String(o.code || "").trim().toUpperCase(), sName = String(o.name || "").trim();
 			var bCode = /^[ZY][A-Z0-9_]{1,9}$/.test(sCode);
@@ -372,13 +372,8 @@ sap.ui.define([
 				return undefined;
 			}
 			this._oState.setProperty("/saving", true);
-			return oHttp.post("DocType", { Doctype: sCode, RepoId: o.repo, _DocTypeTx: [{ Lang: this._lang(), Text: sName }] })
-				.then(function () {
-					var sDraft = that._entity("DocType", { Doctype: sCode, IsActiveEntity: false });
-					return oHttp.draftActivate(sDraft).catch(function (oError) {
-						return oHttp.draftDiscard(sDraft).catch(function () { return null; }).then(function () { throw oError; });
-					});
-				}).then(function () {
+			return this._createActive("DocType", { Doctype: sCode, RepoId: o.repo }, function () { return { Doctype: sCode }; },
+				{ _DocTypeTx: [{ Lang: this._lang(), Text: sName }] }).then(function () {
 					that._oState.setProperty("/saving", false);
 					oDialog.close();
 					that._sSel = sCode;

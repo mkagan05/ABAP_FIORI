@@ -7,8 +7,9 @@ sap.ui.define([
 	"sap/m/MessageToast",
 	"sap/m/MessageBox",
 	"./FlowGraph",
-	"zdh/main/model/WfApi"
-], function (Controller, Fragment, JSONModel, Sorter, DateFormat, MessageToast, MessageBox, FlowGraph, WfApi) {
+	"zdh/main/model/WfApi",
+	"zdh/main/model/ServicePost"
+], function (Controller, Fragment, JSONModel, Sorter, DateFormat, MessageToast, MessageBox, FlowGraph, WfApi, ServicePost) {
 	"use strict";
 
 	var DATE = DateFormat.getDateInstance({ style: "medium" });
@@ -528,18 +529,16 @@ sap.ui.define([
 				MessageToast.show(this._text("dsNewMissing"));
 				return;
 			}
-			var oBinding = this._wf().bindList("/Flow", null, null, null, { $$updateGroupId: "newFlow" });
-			var oCtx = oBinding.create({ FlowId: sId, Ver: 1, Name: oNf.name.trim(), Doctypes: (oNf.doctypes || []).join(",") });
-			this._wf().submitBatch("newFlow");
-			oCtx.created().then(function () {
+			// Doğrudan POST: kod kullanımdaysa (094) ya da yetki yoksa (040) ileti gösterilir, pencere açık kalır.
+			return ServicePost.create(this._wf(), "Flow",
+				{ FlowId: sId, Ver: 1, Name: oNf.name.trim(), Doctypes: (oNf.doctypes || []).join(",") }).then(function () {
 				that.byId("newFlowDialog").close();
 				MessageToast.show(that._text("dsCreated", [sId]));
 				return that._loadFlows().then(function () {
 					that._bDirty = false;
 					that.getOwnerComponent().getRouter().navTo("designer", { "?query": { f: sId } }, true);
 				});
-			}, function (oError) {
-				oCtx.delete().catch(function () { /* zaten silindi */ });
+			}).catch(function (oError) {
 				that._error(oError);
 			});
 		}

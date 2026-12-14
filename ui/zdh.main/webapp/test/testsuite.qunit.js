@@ -35,6 +35,8 @@ sap.ui.define(function () {
 			"unit/TypeModel": { title: "Belge türü ve şablon ekran modeli" },
 			"unit/TypesMock": { title: "Belge türü ve şablon servisi" },
 			"unit/DocumentMock": { title: "Belge sahte servisi (createWithFile)" },
+			"unit/DraftCreate": { title: "Taslaklı kayıt oluşturma (iki istek)" },
+			"unit/ServicePost": { title: "Model hizmetine doğrudan oluşturma" },
 			"unit/I18nFormat": { title: "Çeviri metinleri: yer tutucu biçimleme" },
 			"unit/SysScreens": { title: "Sistem ekranları istekleri" },
 			"unit/ExplorerModel": { title: "Belge gezgini modeli" },

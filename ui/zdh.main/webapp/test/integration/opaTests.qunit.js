@@ -131,6 +131,13 @@ sap.ui.define([
 		Then.onTheShell.iSeeTaskBadge("6");
 	});
 
+	opaTest("vekil olarak kendini seçmek reddedilir ve neden gösterilir", function (Given, When, Then) {
+		When.onTheTasks.iPress("taskSubst").and.iChooseSubstitute("TESTUSER").and.iPress("substSave");
+		Then.onTheTasks.iSeeErrorBox("Vekil kendisi olamaz");
+		When.onTheTasks.iConfirm("Close");
+		When.onTheTasks.iPress("substCancel");
+	});
+
 	opaTest("vekâlet kaydedilir", function (Given, When, Then) {
 		When.onTheTasks.iPress("taskSubst").and.iChooseSubstitute("MAYDIN").and.iPress("substSave");
 		Then.onTheDashboard.iSeeToast("Murat Aydın");

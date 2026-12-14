@@ -11,9 +11,10 @@ sap.ui.define([
 	"zdh/lib/chartOptions",
 	"zdh/main/model/WfApi",
 	"zdh/main/screens/tasks/TaskModel",
-	"./DashModel"
+	"./DashModel",
+	"zdh/main/model/ServicePost"
 ], function (Controller, JSONModel, Sorter, Filter, FilterOperator, DateFormat, MessageToast, MessageBox, KpiTile,
-	chartOptions, WfApi, TaskModel, DashModel) {
+	chartOptions, WfApi, TaskModel, DashModel, ServicePost) {
 	"use strict";
 
 	var CARDS = ["inflow", "repo", "sector", "flow", "srv", "tasks", "activity"],
@@ -158,12 +159,8 @@ sap.ui.define([
 				if (aCtx.length) {
 					return aCtx[0].setProperty("Hidden", sHidden);
 				}
-				var oCtx = oList.create({ Uname: sUname, Hidden: sHidden });
-				return oCtx.created().catch(function (oError) {
-					// Başarısız oluşturma kuyrukta kalıp yeniden gönderilmesin.
-					oCtx.delete().catch(function () { /* zaten silindi */ });
-					throw oError;
-				});
+				// Doğrudan POST: reddedilirse hata döner (modelin create()'i hatayı bildirmez, isteği kuyrukta tutar).
+				return ServicePost.create(oRpt, "Dash", { Uname: sUname, Hidden: sHidden });
 			}).then(function () {
 				MessageToast.show(that._text("dashLayoutSaved"));
 			}, function (oError) {

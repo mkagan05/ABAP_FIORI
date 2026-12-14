@@ -11,9 +11,10 @@ sap.ui.define([
 	"sap/m/ColumnListItem",
 	"sap/m/Text",
 	"./ReportModel",
-	"zdh/main/screens/dash/DashModel"
+	"zdh/main/screens/dash/DashModel",
+	"zdh/main/model/ServicePost"
 ], function (Controller, JSONModel, Sorter, Filter, FilterOperator, DateFormat, MessageToast, MessageBox, Column,
-	ColumnListItem, Text, ReportModel, DashModel) {
+	ColumnListItem, Text, ReportModel, DashModel, ServicePost) {
 	"use strict";
 
 	/**
@@ -216,16 +217,11 @@ sap.ui.define([
 			return oRpt.bindList("/ReportSub", null, null, [new Filter("Report", FilterOperator.EQ, oData.Report),
 				new Filter("Weekday", FilterOperator.EQ, oData.Weekday), new Filter("Hour", FilterOperator.EQ, oData.Hour)])
 				.requestContexts(0, 1).then(function (aCtx) {
-					var oCtx;
 					if (aCtx.length) {
 						return Promise.all([aCtx[0].setProperty("Filter", oData.Filter), aCtx[0].setProperty("Active", true)]);
 					}
-					oCtx = oRpt.bindList("/ReportSub").create(oData);
-					return oCtx.created().catch(function (oError) {
-						// Başarısız oluşturma kuyrukta kalıp bir sonraki istekte yeniden gönderilmesin.
-						oCtx.delete().catch(function () { /* zaten silindi */ });
-						throw oError;
-					});
+					// Doğrudan POST: reddedilirse hata döner (modelin create()'i hatayı bildirmez, isteği kuyrukta tutar).
+					return ServicePost.create(oRpt, "ReportSub", oData);
 				}).then(function () {
 					MessageToast.show(that._text("rptSubSaved", [sDay, sHour]));
 				}, function (oError) {

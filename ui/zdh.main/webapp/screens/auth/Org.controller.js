@@ -8,7 +8,7 @@ sap.ui.define([
 
 	/**
 	 * Organizasyon (prototip "org"): şirket > sektör > birim ağacı, düğüm ayrıntısı, düğüm altındaki kişiler.
-	 * Yeni birim taslakla oluşturulur (POST Org + _OrgTx → Activate); SAP OM eşitlemesi Org.syncFromOm.
+	 * Yeni birim taslakla oluşturulur (POST Org → POST _OrgTx → Activate; ayrı istekler); SAP OM eşitlemesi Org.syncFromOm.
 	 */
 	return AuthBase.extend("zdh.main.screens.auth.Org", {
 		onInit: function () {
@@ -152,7 +152,7 @@ sap.ui.define([
 		},
 
 		onNewOrgSave: function (oEvent) {
-			var that = this, oDialog = oEvent.getSource().getParent(), oHttp = this._http();
+			var that = this, oDialog = oEvent.getSource().getParent();
 			var o = this._oState.getProperty("/newOrg");
 			var sCode = String(o.code || "").trim().toUpperCase(), sName = String(o.name || "").trim();
 			this._oState.setProperty("/newOrg/codeState", sCode ? "None" : "Error");
@@ -165,15 +165,11 @@ sap.ui.define([
 			var oBody = {
 				Code: sCode, Kind: oParent ? "U" : "S", ParentId: oParent ? oParent.OrgId : null,
 				CompCode: oParent ? oParent.CompCode || "" : this._oCore.company.code, CostCenter: String(o.cc || "").trim(),
-				Manager: String(o.mgr || "").trim().toUpperCase(), _OrgTx: [{ Lang: this._lang(), Text: sName }]
+				Manager: String(o.mgr || "").trim().toUpperCase()
 			};
 			this._oState.setProperty("/saving", true);
-			return oHttp.post("Org", oBody).then(function (oDraft) {
-				var sDraft = "Org(OrgId=" + oDraft.OrgId + ",IsActiveEntity=false)";
-				return oHttp.draftActivate(sDraft).catch(function (oError) {
-					return oHttp.draftDiscard(sDraft).catch(function () { return null; }).then(function () { throw oError; });
-				});
-			}).then(function (oActive) {
+			return this._createActive("Org", oBody, function (oDraft) { return { OrgId: oDraft.OrgId }; },
+				{ _OrgTx: [{ Lang: this._lang(), Text: sName }] }).then(function (oActive) {
 				that._oState.setProperty("/saving", false);
 				oDialog.close();
 				that._sSel = oActive.OrgId;

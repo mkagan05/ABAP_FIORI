@@ -49,6 +49,8 @@ CLASS lhc_document DEFINITION INHERITING FROM cl_abap_behavior_handler.
       IMPORTING keys FOR ACTION Document~purge.
     "! Belge bir evraka, kalite dokümanına ya da süren (R) akışa bağlı mı.
     METHODS is_linked IMPORTING iv_doc_id TYPE zdh_uuid RETURNING VALUE(rv) TYPE abap_bool.
+    "! Yarım kalmış kalıcı silme: depodaki içeriği silinmiş (saklama kimliği ve içeriği boş) sürüm var mı.
+    METHODS content_lost IMPORTING iv_doc_id TYPE zdh_uuid RETURNING VALUE(rv) TYPE abap_bool.
     METHODS request_purge FOR MODIFY
       IMPORTING keys FOR ACTION Document~requestPurge.
     METHODS restore FOR MODIFY
@@ -105,13 +107,21 @@ CLASS lhc_document IMPLEMENTATION.
       FAILED failed.
 
     DATA(lo_auth) = zcl_dh_auth=>get( ).
-    " OnlyOffice ve işaretli PDF yalnız okuma ister; kip ve kilit kuralları eylemde (zcl_dh_oo).
-    DATA(lv_only_read_actions) = xsdbool(
-      ( requested_authorizations-%action-editOnline = if_abap_behv=>mk-on
-        OR requested_authorizations-%action-forceSave = if_abap_behv=>mk-on
-        OR requested_authorizations-%action-logMarkedPdf = if_abap_behv=>mk-on )
-      AND requested_authorizations-%update <> if_abap_behv=>mk-on
-      AND requested_authorizations-%action-uploadNewVersion <> if_abap_behv=>mk-on ).
+    " Teslim alma (097) ve nihai kilit (129) iletisi yalnız o kuralın kapattığı bir işlem istendiyse eklenir.
+    " İzinli kalan eylemde (OnlyOffice, kilit koyma, nihai kilitli belgeyi çöpe atma) hata iletisi dönmez.
+    DATA(lv_asks_change) = xsdbool(
+         requested_authorizations-%update = if_abap_behv=>mk-on
+      OR requested_authorizations-%assoc-_Index = if_abap_behv=>mk-on
+      OR requested_authorizations-%assoc-_Folders = if_abap_behv=>mk-on
+      OR requested_authorizations-%assoc-_Objects = if_abap_behv=>mk-on
+      OR requested_authorizations-%action-uploadNewVersion = if_abap_behv=>mk-on
+      OR requested_authorizations-%action-checkOut = if_abap_behv=>mk-on
+      OR requested_authorizations-%action-archive = if_abap_behv=>mk-on
+      OR requested_authorizations-%action-decideChanges = if_abap_behv=>mk-on ).
+    DATA(lv_asks_delete) = xsdbool(
+         requested_authorizations-%action-moveToTrash = if_abap_behv=>mk-on
+      OR requested_authorizations-%action-restore = if_abap_behv=>mk-on
+      OR requested_authorizations-%action-requestPurge = if_abap_behv=>mk-on ).
     DATA(lv_admin) = lo_auth->is_admin( ).
     LOOP AT lt_docs INTO DATA(ls_doc).
       " Bu işlemde yaratılan belge henüz tabloda değildir; ilk sürüm, indeks, klasör ve nesne bağı yaratma
@@ -135,7 +145,7 @@ CLASS lhc_document IMPLEMENTATION.
           lv_change = abap_false.
           lv_delete = abap_false.
           lv_upload = abap_false.
-          IF lv_only_read_actions = abap_false.
+          IF lv_asks_change = abap_true OR lv_asks_delete = abap_true.
             APPEND VALUE #( %tky = ls_doc-%tky %msg = lx_locked ) TO reported-document.
           ENDIF.
       ENDTRY.
@@ -144,7 +154,7 @@ CLASS lhc_document IMPLEMENTATION.
       IF ls_doc-FinalLock = abap_true.
         lv_change = abap_false.
         lv_upload = abap_false.
-        IF lv_only_read_actions = abap_false.
+        IF lv_asks_change = abap_true.
           APPEND VALUE #( %tky = ls_doc-%tky %msg = zcx_dh=>create( iv_msgno = '129' ) ) TO reported-document.
         ENDIF.
       ENDIF.
@@ -558,11 +568,12 @@ CLASS lhc_document IMPLEMENTATION.
       APPEND VALUE #( %tky = ls_held-%tky %msg = zcx_dh=>create( iv_msgno = '172' ) ) TO reported-document.
     ENDLOOP.
 
-    " Zaten çöpteki belge için işlem etkisizdir.
+    " Zaten çöpteki (T) ya da silinmekte olan (X) belge için işlem etkisizdir. Önceki durum saklanır:
+    " geri yükleme taslağı taslak, etkin belgeyi etkin bırakır.
     MODIFY ENTITIES OF zr_dh_document IN LOCAL MODE
-      ENTITY Document UPDATE FIELDS ( Status TrashedAt )
-      WITH VALUE #( FOR ls_doc IN lt_docs WHERE ( Status <> 'T' AND Hold = abap_false )
-                    ( %tky = ls_doc-%tky Status = 'T' TrashedAt = lv_now ) ).
+      ENTITY Document UPDATE FIELDS ( Status StatusPrev TrashedAt )
+      WITH VALUE #( FOR ls_doc IN lt_docs WHERE ( Status <> 'T' AND Status <> 'X' AND Hold = abap_false )
+                    ( %tky = ls_doc-%tky Status = 'T' StatusPrev = ls_doc-Status TrashedAt = lv_now ) ).
 
     READ ENTITIES OF zr_dh_document IN LOCAL MODE
       ENTITY Document ALL FIELDS WITH CORRESPONDING #( keys )
@@ -598,6 +609,15 @@ CLASS lhc_document IMPLEMENTATION.
     ENDLOOP.
     MODIFY ENTITIES OF zr_dh_document IN LOCAL MODE
       ENTITY Document UPDATE FIELDS ( Status ) WITH lt_update.
+  ENDMETHOD.
+
+  METHOD content_lost.
+    " Saklama kimliği boş sürüm ya depoya yazılamamış (içerik tabloda bekler) ya da kalıcı silmede silinmiştir.
+    SELECT content FROM zdh_doc_ver WHERE doc_id = @iv_doc_id AND storage_id = @space INTO TABLE @DATA(lt_blank).
+    LOOP AT lt_blank TRANSPORTING NO FIELDS WHERE content IS INITIAL.
+      rv = abap_true.
+      RETURN.
+    ENDLOOP.
   ENDMETHOD.
 
   METHOD is_linked.
@@ -724,20 +744,28 @@ CLASS lhc_document IMPLEMENTATION.
     DATA lt_update TYPE TABLE FOR UPDATE zr_dh_document\\Document.
 
     READ ENTITIES OF zr_dh_document IN LOCAL MODE
-      ENTITY Document FIELDS ( Status ) WITH CORRESPONDING #( keys )
+      ENTITY Document FIELDS ( Status StatusPrev ) WITH CORRESPONDING #( keys )
       RESULT DATA(lt_docs).
 
     LOOP AT lt_docs INTO DATA(ls_doc).
       IF ls_doc-Status <> 'T' AND ls_doc-Status <> 'X'.
         APPEND VALUE #( %tky = ls_doc-%tky ) TO failed-document.
         APPEND VALUE #( %tky = ls_doc-%tky %msg = zcx_dh=>create( iv_msgno = '050' ) ) TO reported-document.
+      ELSEIF content_lost( ls_doc-DocId ) = abap_true.
+        " Kalıcı silme yarıda kalmış (PURGE_ERR): silinmiş sürümler boş dosya olarak açılırdı. Yalnız yeniden silinir.
+        APPEND VALUE #( %tky = ls_doc-%tky ) TO failed-document.
+        APPEND VALUE #( %tky = ls_doc-%tky %msg = zcx_dh=>create( iv_msgno = '176' ) ) TO reported-document.
       ELSE.
-        APPEND VALUE #( %tky = ls_doc-%tky Status = 'A' TrashedAt = 0 ) TO lt_update.
+        " Taslak taslak olarak döner: etkinleşmesi yalnız "arşivle" ile olur (tür akışı orada başlar).
+        APPEND VALUE #( %tky       = ls_doc-%tky
+                        Status     = COND #( WHEN ls_doc-StatusPrev = 'D' THEN 'D' ELSE 'A' )
+                        StatusPrev = ''
+                        TrashedAt  = 0 ) TO lt_update.
       ENDIF.
     ENDLOOP.
 
     MODIFY ENTITIES OF zr_dh_document IN LOCAL MODE
-      ENTITY Document UPDATE FIELDS ( Status TrashedAt ) WITH lt_update.
+      ENTITY Document UPDATE FIELDS ( Status StatusPrev TrashedAt ) WITH lt_update.
 
     READ ENTITIES OF zr_dh_document IN LOCAL MODE
       ENTITY Document ALL FIELDS WITH CORRESPONDING #( keys )

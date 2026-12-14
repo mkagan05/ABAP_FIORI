@@ -332,17 +332,12 @@ sap.ui.define([
 
 		/** Boş şablon: kod sunucu sırası yerine zaman damgasından (T + 36 tabanında 8 karakter). */
 		onNew: function () {
-			var that = this, oHttp = this._http();
+			var that = this;
 			var sCode = "T" + Date.now().toString(36).toUpperCase().slice(-8);
 			var sName = this._text("ctNewName");
 			this._oState.setProperty("/saving", true);
-			return oHttp.post("CabinetTpl", { Code: sCode, _CabinetTplTx: [{ Lang: this._lang(), Text: sName, Descr: "" }] })
-				.then(function (oDraft) {
-					var sDraft = that._entity("CabinetTpl", { TplId: oDraft.TplId, IsActiveEntity: false });
-					return oHttp.draftActivate(sDraft).catch(function (oError) {
-						return oHttp.draftDiscard(sDraft).catch(function () { return null; }).then(function () { throw oError; });
-					});
-				}).then(function (oActive) {
+			return this._createActive("CabinetTpl", { Code: sCode }, function (o) { return { TplId: o.TplId }; },
+				{ _CabinetTplTx: [{ Lang: this._lang(), Text: sName, Descr: "" }] }).then(function (oActive) {
 					that._oState.setProperty("/saving", false);
 					that._sSel = oActive.TplId;
 					that._iLvl = 0;

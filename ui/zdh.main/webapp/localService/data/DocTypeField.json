@@ -631,7 +631,7 @@
   "Doctype": "ZEV_IN",
   "Fieldname": "EXTNO",
   "Ftype": "C",
-  "Flen": 30,
+  "Flen": 40,
   "Required": false,
   "Searchable": true,
   "Facet": false,

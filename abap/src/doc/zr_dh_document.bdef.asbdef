@@ -12,7 +12,7 @@ etag master LocalLastChanged
   update;
 
   field ( numbering : managed, readonly ) DocId;
-  field ( readonly ) TitleSearch, CurVer, TrashedAt, CheckedOutBy, CheckedOutAt, CheckedOutByMe, FinalLock, Hold, HoldReason, HoldBy, HoldAt, CreatedBy, CreatedAt, ChangedBy, ChangedAt,
+  field ( readonly ) TitleSearch, CurVer, TrashedAt, StatusPrev, CheckedOutBy, CheckedOutAt, CheckedOutByMe, FinalLock, Hold, HoldReason, HoldBy, HoldAt, CreatedBy, CreatedAt, ChangedBy, ChangedAt,
                      LocalLastChanged, LastChanged;
   field ( mandatory : create, readonly : update ) Doctype;
   field ( mandatory ) Title;
@@ -71,6 +71,7 @@ etag master LocalLastChanged
       Status           = status;
       CurVer           = cur_ver;
       TrashedAt        = trashed_at;
+      StatusPrev       = status_prev;
       CheckedOutBy     = co_by;
       CheckedOutAt     = co_at;
       FinalLock        = final_lock;

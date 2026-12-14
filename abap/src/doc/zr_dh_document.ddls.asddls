@@ -23,6 +23,8 @@ define root view entity ZR_DH_Document
       status             as Status,
       cur_ver            as CurVer,
       trashed_at         as TrashedAt,
+      // Çöpe atılmadan önceki durum (A ya da D): geri yükleme buna döner.
+      status_prev        as StatusPrev,
       // Teslim al / teslim et (plan M3 Ruling 7)
       co_by              as CheckedOutBy,
       co_at              as CheckedOutAt,

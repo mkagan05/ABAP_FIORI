@@ -5,8 +5,9 @@ sap.ui.define([
 	"sap/m/MessageBox",
 	"zdh/lib/ODataHttp",
 	"zdh/main/model/EntityKey",
+	"zdh/main/model/DraftCreate",
 	"./AuthModel"
-], function (Controller, Fragment, DateFormat, MessageBox, ODataHttp, EntityKey, AuthModel) {
+], function (Controller, Fragment, DateFormat, MessageBox, ODataHttp, EntityKey, DraftCreate, AuthModel) {
 	"use strict";
 
 	var DATE = DateFormat.getDateInstance({ style: "medium" });
@@ -77,7 +78,7 @@ sap.ui.define([
 				all("User?" + ACTIVE + "&$top=5000"),
 				all("UserRole?" + ACTIVE + "&$top=20000"),
 				all("Role?" + ACTIVE + "&$expand=_RoleTx&$top=1000"),
-				all("Config?$filter=" + encodeURIComponent("startswith(ConfKey,'COMPANY_')")).catch(function () { return []; })
+				all("Config?$filter=" + encodeURIComponent("IsActiveEntity eq true and startswith(ConfKey,'COMPANY_')")).catch(function () { return []; })
 			]).then(function (a) {
 				var aOrgs = a[0].map(function (o) {
 					return Object.assign({}, o, { Text: that._pickText(o._OrgTx) || o.Code });
@@ -119,6 +120,18 @@ sap.ui.define([
 
 		_entity: function (sSet, mKeys) {
 			return EntityKey.path(sSet, mKeys);
+		},
+
+		/**
+		 * Yeni kayıt: üst taslak → alt satırlar → etkinleştirme, ayrı isteklerle (derin oluşturma yok).
+		 * @param {string} sSet varlık kümesi
+		 * @param {object} oParent üst kaydın gövdesi
+		 * @param {function(object):object} fnKeys taslak yanıtı → anahtar
+		 * @param {Object<string,object[]>} mChildren gezinme adı → satırlar
+		 * @returns {Promise<object>} etkinleşen kayıt
+		 */
+		_createActive: function (sSet, oParent, fnKeys, mChildren) {
+			return DraftCreate.create(this._http(), sSet, oParent, fnKeys, mChildren);
 		},
 
 		_dialog: function (sName) {

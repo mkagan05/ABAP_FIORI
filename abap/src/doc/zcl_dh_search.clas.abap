@@ -22,6 +22,9 @@ CLASS zcl_dh_search DEFINITION PUBLIC FINAL CREATE PUBLIC.
              "! Görüntü durumu (M7d Ruling 2): D taslak, F akışta, J reddedildi, A arşivlendi, S imzalı (eşleşmez).
              disp_status   TYPE c LENGTH 1,
              index_filters TYPE tt_index_filters,
+             "! Sıralama: C oluşturma tarihi; boşsa son değişiklik. Yön: sort_asc ise eskiden yeniye, değilse yeniden eskiye.
+             sort_by       TYPE c LENGTH 1,
+             sort_asc      TYPE abap_bool,
            END OF ty_request,
            BEGIN OF ty_result,
              doc_id       TYPE zdh_uuid,
@@ -183,6 +186,10 @@ CLASS zcl_dh_search IMPLEMENTATION.
     ENDIF.
     DATA(lv_where) = build( ).
     DATA(lv_top) = COND i( WHEN iv_top > 0 THEN iv_top ELSE 0 ).
+    " Sıralama sabit iki sütundan biridir (istekten metin alınmaz); doc_id sayfalamayı kararlı kılar.
+    DATA(lv_order) = COND string( WHEN ms_request-sort_by = 'C' THEN `d~created_at` ELSE `d~changed_at` )
+                  && COND string( WHEN ms_request-sort_asc = abap_true THEN ` ASCENDING` ELSE ` DESCENDING` )
+                  && `, d~doc_id`.
     SELECT d~doc_id, d~doctype, t~text AS doctype_text, d~title, d~org_id, o~text AS org_text,
            d~cur_ver, d~changed_at, d~status, d~created_at, d~hold
       FROM zdh_doc AS d
@@ -190,7 +197,7 @@ CLASS zcl_dh_search IMPLEMENTATION.
       LEFT OUTER JOIN zi_dh_doctypetext AS t ON t~doctype = d~doctype
       LEFT OUTER JOIN zi_dh_orgtext AS o ON o~orgid = d~org_id
       WHERE (lv_where)
-      ORDER BY d~changed_at DESCENDING, d~doc_id
+      ORDER BY (lv_order)
       INTO CORRESPONDING FIELDS OF TABLE @rt
       UP TO @lv_top ROWS OFFSET @iv_skip.
     enrich( CHANGING ct = rt ).
@@ -601,6 +608,15 @@ CLASS zcl_dh_search IMPLEMENTATION.
 
     rs-search = io_request->get_search_expression( ).
     REPLACE ALL OCCURRENCES OF `"` IN rs-search WITH ``.
+
+    " $orderby: yalnız ilk öğe, yalnız CreatedAt ya da ChangedAt; başka sütun varsayılan sırayı bırakır.
+    LOOP AT io_request->get_sort_elements( ) INTO DATA(ls_sort).
+      IF ls_sort-element_name = 'CREATEDAT' OR ls_sort-element_name = 'CHANGEDAT'.
+        rs-sort_by = COND #( WHEN ls_sort-element_name = 'CREATEDAT' THEN 'C' ).
+        rs-sort_asc = xsdbool( ls_sort-descending = abap_false ).
+      ENDIF.
+      EXIT.
+    ENDLOOP.
 
   ENDMETHOD.
 

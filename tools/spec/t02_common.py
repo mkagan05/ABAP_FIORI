@@ -159,6 +159,9 @@ MESSAGES = [
      "Статус блокировки документа уже такой"),
     ("175", "Only a new e-mail can be processed", "Yalnız yeni e-posta işlenebilir",
      "Обработать можно только новое письмо"),
+    ("176", "The content of some versions was already deleted: the document can only be deleted permanently",
+     "Bazı sürümlerin içeriği silinmiş: belge geri alınamaz, yalnız kalıcı silinebilir",
+     "Содержимое части версий уже удалено: документ можно только удалить окончательно"),
 ]
 
 OBJECTS = [

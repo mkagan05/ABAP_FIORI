@@ -33,6 +33,16 @@ sap.ui.define([
 				iEnterNote: function (sText) {
 					return this.waitFor({ id: /taskNote$/, actions: new EnterText({ text: sText }), errorMessage: "Açıklama alanı yok" });
 				},
+				/** Açık iletideki (MessageBox) düğmeye metniyle bas. */
+				iConfirm: function (sText) {
+					return this.waitFor({
+						controlType: "sap.m.Button",
+						searchOpenDialogs: true,
+						matchers: function (o) { return o.getText() === sText; },
+						actions: new Press(),
+						errorMessage: "ileti düğmesi yok: " + sText
+					});
+				},
 				iChooseSubstitute: function (sUser) {
 					return this.waitFor({
 						id: /substUser$/,
@@ -43,6 +53,15 @@ sap.ui.define([
 				}
 			},
 			assertions: {
+				iSeeErrorBox: function (sText) {
+					return this.waitFor({
+						controlType: "sap.m.Dialog",
+						searchOpenDialogs: true,
+						matchers: function (o) { return o.getType && o.getType() === "Message" && o.$().text().indexOf(sText) >= 0; },
+						success: function () { Opa5.assert.ok(true, "hata iletisi: " + sText); },
+						errorMessage: "hata iletisi yok: " + sText
+					});
+				},
 				iSeeTasksWithFirstSelected: function (iCount) {
 					return this.waitFor(Object.assign(list(function (oList) {
 						return oList.getItems().length === iCount && oList.getSelectedItem() === oList.getItems()[0];

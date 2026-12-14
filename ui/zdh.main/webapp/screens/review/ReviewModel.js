@@ -169,6 +169,23 @@ sap.ui.define([], function () {
 			return [1, 2, 3, 4, 5].map(function (i) { return fnText("rvRule" + i); });
 		},
 
+		/**
+		 * Sunucu DocText'te tek sürümün paragraflarını döndürür: karşılaştırmadan önce okunacak sürümler.
+		 * @param {Object<string, object[]>} mTexts sürüm no → okunmuş paragraflar
+		 * @param {string[]} aKeys karşılaştırılacak sürüm numaraları (metin)
+		 * @returns {int[]} henüz okunmamış sürümler, yinelenmeden
+		 */
+		missingTexts: function (mTexts, aKeys) {
+			var aOut = [];
+			(aKeys || []).forEach(function (sKey) {
+				var iVer = Number(sKey);
+				if (sKey !== "" && iVer > 0 && !(mTexts || {})[iVer] && aOut.indexOf(iVer) < 0) {
+					aOut.push(iVer);
+				}
+			});
+			return aOut;
+		},
+
 		/** Paragraf metni (başlık + gövde) karşılaştırma için tek satır. */
 		plain: function (sText) {
 			return String(sText || "").replace(/\s+/g, " ").trim();

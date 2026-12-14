@@ -11,7 +11,6 @@ CLASS zcl_dh_q_search IMPLEMENTATION.
 
     DATA(lo_search) = NEW zcl_dh_search( zcl_dh_search=>from_query( io_request ) ).
     DATA(lo_paging) = io_request->get_paging( ).
-    io_request->get_sort_elements( ).
 
     IF io_request->is_data_requested( ) = abap_true.
       DATA(lv_top) = lo_paging->get_page_size( ).
