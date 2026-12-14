@@ -741,6 +741,10 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
       SELECT * FROM zdh_index WHERE doc_id = @ms_doc-doc_id INTO TABLE @lt_index.
     ENDIF.
     LOOP AT lt_index INTO DATA(ls_index).
+      " Değeri olmayan alan hiçbir koşulu sağlamaz: boş satır "0" diye karşılaştırılmasın.
+      IF ls_index-value_c IS INITIAL AND ls_index-value_d IS INITIAL AND ls_index-value_n IS INITIAL.
+        CONTINUE.
+      ENDIF.
       DATA(lv_value) = COND string( WHEN ls_index-value_c IS NOT INITIAL THEN condense( CONV string( ls_index-value_c ) )
                                     WHEN ls_index-value_d IS NOT INITIAL THEN CONV string( ls_index-value_d )
                                     ELSE condense( |{ ls_index-value_n }| ) ).
@@ -806,7 +810,8 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD today.
-    CONVERT TIME STAMP now( ) TIME ZONE sy-zonlo INTO DATE rv_date.
+    " Görev listesi (ZI_DH_TaskVisible, $session.system_date) ve bildirimler sistem tarihini kullanır; aynı gün.
+    rv_date = sy-datum.
   ENDMETHOD.
 
   METHOD open_task.

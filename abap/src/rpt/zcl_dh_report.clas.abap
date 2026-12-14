@@ -141,6 +141,8 @@ CLASS zcl_dh_report DEFINITION PUBLIC FINAL CREATE PUBLIC.
     DATA mt_org TYPE tt_org_range.
     DATA mt_type TYPE tt_type_range.
     DATA mt_repo TYPE tt_repo_range.
+    "! Saklama raporunda hukuki kilitli belgeler sayılmaz (imha işi de atlar); diğer raporlarda boş.
+    DATA mt_hold TYPE RANGE OF abap_bool.
 
     METHODS period
       IMPORTING is_filter TYPE ty_filter
@@ -247,8 +249,10 @@ CLASS zcl_dh_report IMPLEMENTATION.
     IF lv_none = abap_true.
       RETURN.
     ENDIF.
+    CLEAR mt_hold.
     IF iv_all_time = abap_true.
       lv_to = '99991231235959'.
+      mt_hold = VALUE #( ( sign = 'I' option = 'EQ' low = abap_false ) ).
     ELSE.
       period( EXPORTING is_filter = is_filter IMPORTING ev_from = lv_from ev_to = lv_to ev_last = lv_last ).
     ENDIF.
@@ -264,7 +268,8 @@ CLASS zcl_dh_report IMPLEMENTATION.
                               on_error = @sql_tstmp_to_dats=>set_to_null ) AS day
         WHERE v~uname = @mv_uname AND d~status = 'A'
           AND d~created_at >= @lv_from AND d~created_at < @lv_to
-          AND d~doctype IN @mt_type AND r~repo_id IN @mt_repo AND d~org_id IN @mt_org )
+          AND d~doctype IN @mt_type AND r~repo_id IN @mt_repo AND d~org_id IN @mt_org
+          AND d~hold IN @mt_hold )
       SELECT FROM +docs
         FIELDS day, repo_id, doctype, org_id, COUNT(*) AS doc_count
         GROUP BY day, repo_id, doctype, org_id

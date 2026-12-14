@@ -53,6 +53,7 @@ CLASS zcx_dh IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD create.
+    " Sayı değişkenleri 50 karakterlik alana sağa yaslı çevrilir; baştaki boşluklar iletiye girmesin.
     ro_ex = NEW zcx_dh(
       textid   = VALUE #( msgid = gc_msgid
                           msgno = iv_msgno
@@ -60,10 +61,10 @@ CLASS zcx_dh IMPLEMENTATION.
                           attr2 = 'IF_T100_DYN_MSG~MSGV2'
                           attr3 = 'IF_T100_DYN_MSG~MSGV3'
                           attr4 = 'IF_T100_DYN_MSG~MSGV4' )
-      msgv1    = CONV #( iv_v1 )
-      msgv2    = CONV #( iv_v2 )
-      msgv3    = CONV #( iv_v3 )
-      msgv4    = CONV #( iv_v4 )
+      msgv1    = condense( CONV symsgv( iv_v1 ) )
+      msgv2    = condense( CONV symsgv( iv_v2 ) )
+      msgv3    = condense( CONV symsgv( iv_v3 ) )
+      msgv4    = condense( CONV symsgv( iv_v4 ) )
       severity = iv_severity ).
   ENDMETHOD.
 

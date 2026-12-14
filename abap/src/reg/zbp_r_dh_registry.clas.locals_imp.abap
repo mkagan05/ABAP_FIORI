@@ -169,6 +169,11 @@ CLASS lhc_registry IMPLEMENTATION.
           IF ls_key-%param-OrgId IS INITIAL.
             RAISE EXCEPTION zcx_dh=>create( iv_msgno = '137' iv_v1 = 'ORG_ID' ).
           ENDIF.
+          " Olmayan birime havale edilen kaydı kimse göremez.
+          SELECT SINGLE org_id FROM zdh_org WHERE org_id = @ls_key-%param-OrgId INTO @DATA(lv_org).
+          IF sy-subrc <> 0 OR lv_org IS INITIAL.
+            RAISE EXCEPTION zcx_dh=>create( iv_msgno = '137' iv_v1 = 'ORG_ID' ).
+          ENDIF.
           APPEND VALUE #( reg_id = ls_key-RegId action = `route` org_id = ls_key-%param-OrgId
                           resp = ls_key-%param-Resp note = ls_key-%param-Note ) TO lcl_buffer=>gt_ops.
         CATCH zcx_dh INTO DATA(lx_rule).

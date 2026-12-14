@@ -353,7 +353,9 @@ CLASS lcl_verify IMPLEMENTATION.
 
   METHOD check_failed_logon.
     " B6: SM20 başarısız giriş. Güvenlik denetim günlüğü veritabanında ise (RSAU_BUF_DATA) AU2 olayları sayılır.
-    DATA(lv_from) = |{ sy-datlo - 30 }|.
+    " SLGDATTIM: YYYYMMDDHHMMSS. Tarih farkı tamsayıdır; önce tarihe çevrilir.
+    DATA(lv_date) = CONV d( sy-datlo - 30 ).
+    DATA(lv_from) = |{ lv_date }000000|.
     TRY.
         DATA(lv_cnt) = count_rows( iv_from  = `RSAU_BUF_DATA`
                                    iv_where = |AREA = 'AU' AND SUBID = '2' AND SLGDATTIM >= { quote( lv_from ) }| ).

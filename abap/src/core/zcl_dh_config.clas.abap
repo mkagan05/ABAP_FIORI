@@ -60,7 +60,8 @@ CLASS zcl_dh_config IMPLEMENTATION.
 
   METHOD get_int.
     DATA(lv_value) = get_value( iv_key ).
-    IF lv_value IS INITIAL OR lv_value CN '0123456789'.
+    " 9 haneden uzun sayı i türüne sığmaz (taşma dökümü yerine varsayılan).
+    IF lv_value IS INITIAL OR lv_value CN '0123456789' OR strlen( lv_value ) > 9.
       rv = iv_default.
     ELSE.
       rv = lv_value.

@@ -382,13 +382,19 @@ CLASS zcl_dh_reg IMPLEMENTATION.
     DATA(ls_reg) = read( iv_reg ).
     ls_reg-status = check_transition( iv_dir = ls_reg-dir iv_from = ls_reg-status iv_action = `route` ).
     ls_reg-org_id = COND #( WHEN iv_org IS NOT INITIAL THEN iv_org ELSE ls_reg-org_id ).
-    ls_reg-resp = COND #( WHEN iv_resp IS NOT INITIAL THEN iv_resp ELSE manager( ls_reg-org_id ) ).
+    " Sorumlu verilmediyse birimin yöneticisi; yönetici de yoksa eski sorumlu kalır (kayıt sahipsiz kalmasın).
+    DATA(lv_manager) = manager( ls_reg-org_id ).
+    ls_reg-resp = COND #( WHEN iv_resp IS NOT INITIAL THEN iv_resp
+                          WHEN lv_manager IS NOT INITIAL THEN lv_manager
+                          ELSE ls_reg-resp ).
     ls_reg-changed_by = sy-uname.
     ls_reg-changed_at = iv_now.
     UPDATE zdh_reg FROM @ls_reg.
     log( iv_reg = iv_reg iv_event = 'H' iv_now = iv_now iv_org = ls_reg-org_id iv_resp = ls_reg-resp
          iv_note = iv_note ).
-    notify( ls_reg ).
+    IF ls_reg-resp IS NOT INITIAL.
+      notify( ls_reg ).
+    ENDIF.
   ENDMETHOD.
 
   METHOD apply_reply.
