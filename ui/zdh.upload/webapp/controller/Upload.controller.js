@@ -583,15 +583,7 @@ sap.ui.define([
 				MessageBox.error(oI18n.getText("csvTooMany", [oParsed.rows.length, CsvImport.MAX_ROWS]));
 				return Promise.resolve();
 			}
-			var iType = oParsed.header.map(function (h) { return h.toUpperCase(); }).indexOf("TUR");
-			var mSeen = {};
-			var aTypes = oParsed.rows.map(function (r) {
-				return String(r[iType] || "").trim().toUpperCase();
-			}).filter(function (t) {
-				var bNew = !!t && !mSeen[t] && !!(that._mTypes || {})[t];
-				mSeen[t] = true;
-				return bNew;
-			});
+			var aTypes = CsvImport.typeCodes(oParsed).filter(function (t) { return !!(that._mTypes || {})[t]; });
 			oCsv.setProperty("/busy", true);
 			return Promise.all(aTypes.map(function (t) { return that._typeDefs(t); })).then(function (aDefs) {
 				var mCatalog = { types: {}, orgs: that._mOrgCode || {} };

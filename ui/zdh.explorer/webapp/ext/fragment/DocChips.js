@@ -11,12 +11,21 @@ sap.ui.define(["sap/ui/core/format/DateFormat"], function (DateFormat) {
 		return isNaN(o.getTime()) ? "" : oDT.format(o);
 	}
 
+	var oD = DateFormat.getDateInstance({ style: "medium" });
+
+	/** Tarih alanı (abap.dats → "yyyy-MM-dd"): saat dilimi kaydırması olmadan, yalnız gün. */
+	function dateOnly(v) {
+		var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || "");
+		return m ? oD.format(new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]))) : "";
+	}
+
 	/**
 	 * Belge detayı çipleri ve bölümlerinin biçimlendiricileri.
 	 * @namespace zdh.explorer.ext.fragment.DocChips
 	 */
 	return {
 		dateTime: date,
+		dateOnly: dateOnly,
 
 		/** "Teslim alındı" ipucu: "<ad> teslim aldı · <zaman>"; desen i18n'den. */
 		coTooltip: function (sName, sUser, vAt, sPattern) {

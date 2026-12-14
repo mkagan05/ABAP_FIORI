@@ -4,8 +4,9 @@ sap.ui.define([
 	"sap/ui/model/json/JSONModel",
 	"sap/m/Token",
 	"zdh/lib/EChart",
-	"zdh/lib/echartsTheme"
-], function (BaseObject, Fragment, JSONModel, Token, EChart, echartsTheme) {
+	"zdh/lib/echartsTheme",
+	"zdh/explorer/ext/controller/FacetFilters"
+], function (BaseObject, Fragment, JSONModel, Token, EChart, echartsTheme, FacetFilters) {
 	"use strict";
 
 	var MAX_FIELDS = 4;
@@ -60,13 +61,16 @@ sap.ui.define([
 				mParams.$search = mFilters.search;
 			}
 			this._syncConditions();
-			var oBinding = this._oBase.getView().getModel().bindList("/FacetCount", null, null, mFilters.filters || [], mParams);
+			var oBinding = this._oBase.getView().getModel().bindList("/FacetCount", null, null, FacetFilters.keep(mFilters.filters), mParams);
 			var that = this;
 			this.iRequests = (this.iRequests || 0) + 1;
 			return oBinding.requestContexts(0, 500).then(function (aCtx) {
 				that._render(aCtx.map(function (oCtx) {
 					return oCtx.getObject();
 				}));
+			}, function () {
+				// Sayılar okunamadıysa eski sayılar yeni listeyle yan yana durmasın.
+				that._render([]);
 			});
 		},
 

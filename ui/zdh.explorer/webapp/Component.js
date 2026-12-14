@@ -14,7 +14,9 @@ sap.ui.define(["sap/fe/core/AppComponent"], function (AppComponent) {
 		init: function () {
 			AppComponent.prototype.init.apply(this, arguments);
 			this.getModel("cfg").setData({
-				wfUrl: this.getManifestObject().resolveUri(this.getManifestEntry("/sap.app/dataSources/wfService/uri"))
+				wfUrl: this.getManifestObject().resolveUri(this.getManifestEntry("/sap.app/dataSources/wfService/uri")),
+				mainUrl: this.getManifestObject().resolveUri(this.getManifestEntry("/sap.app/dataSources/mainService/uri")),
+				collabUrl: this.getManifestObject().resolveUri(this.getManifestEntry("/sap.app/dataSources/collabService/uri"))
 			});
 		}
 	});

@@ -4,8 +4,9 @@ sap.ui.define([
 	"sap/ui/model/Filter",
 	"zdh/lib/markupPdf",
 	"zdh/lib/i18n",
-	"zdh/explorer/ext/fragment/Preview"
-], function (MessageToast, MessageBox, Filter, markupPdf, libI18n, Preview) {
+	"zdh/explorer/ext/fragment/Preview",
+	"zdh/explorer/ext/controller/CollabPost"
+], function (MessageToast, MessageBox, Filter, markupPdf, libI18n, Preview, CollabPost) {
 	"use strict";
 
 	var NS = "com.sap.gateway.srvd.zui_dh_main.v0001.";
@@ -124,8 +125,8 @@ sap.ui.define([
 		onCreate: function (oEvent) {
 			var oLayer = oEvent.getSource(), oWork = oLayer.getModel("work"), oCollab = oLayer.getModel("collab");
 			var oData = DocMarkup.payload(oEvent.getParameter("mark"), oWork.getProperty("/docId"), oWork.getProperty("/verNo"));
-			var oList = oCollab.bindList("/Markup", null, null, null, { $$updateGroupId: "$auto" });
-			return oList.create(oData).created().then(function () {
+			var oHttp = CollabPost.http(oLayer.getModel("cfg").getProperty("/collabUrl"));
+			return CollabPost.create(oHttp, "Markup", oData).then(function () {
 				MessageToast.show(text(oLayer, "mkAdded"));
 				return DocMarkup.load(oCollab, oWork);
 			}, showError);

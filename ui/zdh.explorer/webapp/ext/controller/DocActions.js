@@ -11,9 +11,10 @@ sap.ui.define([
 	"sap/ui/model/Filter",
 	"zdh/lib/ShareDialog",
 	"zdh/explorer/ext/controller/DocCollab",
-	"zdh/explorer/ext/controller/NewVersion"
+	"zdh/explorer/ext/controller/NewVersion",
+	"zdh/explorer/ext/controller/CollabPost"
 ], function (MessageToast, MessageBox, Dialog, Input, TextArea, Button, SelectDialog, StandardListItem, mobileLibrary, Filter, ShareDialog,
-	DocCollab, NewVersion) {
+	DocCollab, NewVersion, CollabPost) {
 	"use strict";
 
 	var NS = "com.sap.gateway.srvd.zui_dh_main.v0001.";
@@ -37,10 +38,12 @@ sap.ui.define([
 		var fReload = oView.data("zdhReload");
 		return fReload ? fReload() : Promise.resolve();
 	}
-	function create(oModel, sPath, oData) {
-		var oList = oModel.bindList(sPath, null, null, null, { $$updateGroupId: "$auto" });
-		var oCtx = oList.create(oData);
-		return oCtx.created();
+	/** İşbirliği servisine tek kayıt; sunucu reddederse iletisiyle reddedilir (bkz. CollabPost). */
+	function collabHttp(oView) {
+		return CollabPost.http(oView.getModel("cfg").getProperty("/collabUrl"));
+	}
+	function create(oView, sSet, oData) {
+		return CollabPost.create(collabHttp(oView), sSet, oData);
 	}
 	function bound(oContext, sAction) {
 		var oOp = oContext.getModel().bindContext(NS + sAction + "(...)", oContext, { $$groupId: "$direct" });
@@ -235,7 +238,7 @@ sap.ui.define([
 			var sDocId = oDoc.getProperty("/docId"), bOn = oDoc.getProperty("/favorite");
 			var p = bOn ? oCollab.bindList("/Favorite", null, null, [new Filter("DocId", "EQ", sDocId)])
 				.requestContexts(0, 1).then(function (a) { return a[0] && a[0].delete("$auto"); })
-				: create(oCollab, "/Favorite", { DocId: sDocId });
+				: CollabPost.favorite(CollabPost.http(oView.getModel("cfg").getProperty("/mainUrl")), collabHttp(oView), sDocId);
 			return p.then(function () {
 				MessageToast.show(bundleOf(oView).getText(bOn ? "favRemoved" : "favAdded"));
 				return reload(oView);
@@ -261,7 +264,7 @@ sap.ui.define([
 					return;
 				}
 				oDialog.close();
-				create(oView.getModel("collab"), "/Tag", { DocId: oView.getModel("doc").getProperty("/docId"), Tag: sTag }).then(function () {
+				create(oView, "Tag", { DocId: oView.getModel("doc").getProperty("/docId"), Tag: sTag }).then(function () {
 					MessageToast.show(oBundle.getText("tagDone"));
 					return reload(oView);
 				}, showError);
@@ -279,7 +282,7 @@ sap.ui.define([
 			}
 			var aUsers = oDoc.getProperty("/users") || [];
 			var sMentions = DocCollab.mentions(sText, aUsers);
-			return create(oView.getModel("collab"), "/Comment", { DocId: oDoc.getProperty("/docId"), Text: sText, Mentions: sMentions })
+			return create(oView, "Comment", { DocId: oDoc.getProperty("/docId"), Text: sText, Mentions: sMentions })
 				.then(function () {
 					oText.setValue("");
 					var aNames = sMentions ? sMentions.split(",").map(function (u) {
@@ -307,7 +310,7 @@ sap.ui.define([
 					if (!sRel || sRel === sDocId) {
 						return;
 					}
-					create(oView.getModel("collab"), "/DocRelation", { DocId: sDocId, RelDocId: sRel, RelKind: oBundle.getText("relDefault") })
+					create(oView, "DocRelation", { DocId: sDocId, RelDocId: sRel, RelKind: oBundle.getText("relDefault") })
 						.then(function () {
 							MessageToast.show(oBundle.getText("relDone"));
 							return reload(oView);

@@ -121,6 +121,27 @@ sap.ui.define(["zdh/upload/model/ValueFormat"], function (ValueFormat) {
 		},
 
 		/**
+		 * CSV'de geçen tür kodları (tekil, büyük harf, geçiş sırasıyla); tür sütunu plan() ile aynı kuralla bulunur.
+		 * @param {{header: string[], rows: string[][]}} oParsed parse sonucu
+		 * @returns {string[]} tür kodları; tür sütunu yoksa boş
+		 */
+		typeCodes: function (oParsed) {
+			var iType = oParsed.header.map(function (h) { return FIXED[fold(h)]; }).indexOf("type");
+			var mSeen = {}, aOut = [];
+			if (iType < 0) {
+				return aOut;
+			}
+			oParsed.rows.forEach(function (r) {
+				var t = clean(r[iType]).toUpperCase();
+				if (t && !mSeen[t]) {
+					mSeen[t] = true;
+					aOut.push(t);
+				}
+			});
+			return aOut;
+		},
+
+		/**
 		 * Satır başına denetim. Türde olmayan sütun uyarıdır (değeri yazılmaz); diğer sorunlar satırı engeller.
 		 * @param {{header: string[], rows: string[][], lines: number[]}} oParsed parse sonucu
 		 * @param {{name: string, type: string, file: Blob}[]} aFiles seçilen belge dosyaları (adla eşleşir)
@@ -179,7 +200,8 @@ sap.ui.define(["zdh/upload/model/ValueFormat"], function (ValueFormat) {
 			if (!oType) {
 				return fail("csvErrNoType", [oRow.docType]);
 			}
-			oRow.title = mFixed.title || baseName(oFile.name);
+			// Title char(120); dosya adı 255 olabilir.
+			oRow.title = mFixed.title || baseName(oFile.name).slice(0, 120);
 			if (mFixed.org) {
 				oRow.orgId = (mCatalog.orgs || {})[mFixed.org.toUpperCase()] || "";
 				if (!oRow.orgId) {

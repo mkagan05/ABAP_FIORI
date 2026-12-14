@@ -31,7 +31,8 @@ sap.ui.define(["zdh/upload/model/DocService"], function (DocService) {
 				return DocService.base64(oFile.file).then(function (sContent) {
 					var oPayload = {
 						Doctype: oForm.docType,
-						Title: oForm.title || baseName(oFile.name)
+						// Title char(120); dosya adı 255 olabilir.
+						Title: oForm.title || baseName(oFile.name).slice(0, 120)
 					};
 					if (oForm.orgId) {
 						oPayload.OrgId = oForm.orgId;

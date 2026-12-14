@@ -124,6 +124,20 @@ sap.ui.define(["zdh/upload/model/CsvImport", "zdh/upload/model/ValueFormat"], fu
 		assert.strictEqual(CsvImport.plan(CsvImport.parse(a.join("\n")), aFiles, mCatalog).ready, 500, "tam 500 kabul");
 	});
 
+	QUnit.test("typeCodes: tür sütunu Türkçe başlıkla da bulunur, kodlar tekil ve büyük harf", function (assert) {
+		assert.deepEqual(CsvImport.typeCodes(CsvImport.parse("Dosya;Tür;Başlık\na.pdf;invoice;A\nb.pdf;INVOICE;B\nc.pdf;Contract;C\nd.pdf;;D")),
+			["INVOICE", "CONTRACT"]);
+		assert.deepEqual(CsvImport.typeCodes(CsvImport.parse("DOSYA;TÜR\na.pdf;invoice")), ["INVOICE"]);
+		assert.deepEqual(CsvImport.typeCodes(CsvImport.parse("Dosya;Baslik\na.pdf;A")), [], "tür sütunu yok");
+	});
+
+	QUnit.test("plan: başlık verilmezse dosya adından gelen başlık 120 karakterde kesilir", function (assert) {
+		var sLong = new Array(131).join("x");
+		var p = CsvImport.plan(CsvImport.parse("Dosya;Tur\n" + sLong + ".pdf;INVOICE"), [file(sLong + ".pdf")],
+			{ types: { INVOICE: { conf: 2, defs: [] } }, orgs: {} });
+		assert.strictEqual(p.rows[0].title.length, 120);
+	});
+
 	QUnit.module("ValueFormat");
 
 	QUnit.test("sayı ve tarih çevrilir", function (assert) {

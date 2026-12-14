@@ -19,7 +19,7 @@
 				<Text id="accUser" text="{doc>UserName}"/>
 				<Text id="accSource" text="{= ${doc>SourceKind} === 'G' ? ${i18n>accSrcG} : ${doc>SourceKind} === 'A' ? ${i18n>accSrcA} : ${doc>RoleName} }"/>
 				<Text id="accActions" text="{= ${doc>AllActions} ? ${i18n>accAll} : ${doc>Actions} }"/>
-				<Text id="accUntil" text="{ path: 'doc>ValidTo', formatter: 'DocChips.dateTime' }"/>
+				<Text id="accUntil" text="{ path: 'doc>ValidTo', formatter: 'DocChips.dateOnly' }"/>
 			</ColumnListItem>
 		</items>
 	</Table>

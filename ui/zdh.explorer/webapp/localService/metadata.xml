@@ -121,6 +121,11 @@
 				<Property Name="FolderId" Type="Edm.Guid" Nullable="false"/>
 				<Property Name="Text" Type="Edm.String" MaxLength="80"/>
 			</EntityType>
+			<EntityType Name="UserLangType">
+				<Key><PropertyRef Name="Uname"/></Key>
+				<Property Name="Uname" Type="Edm.String" MaxLength="12" Nullable="false"/>
+				<Property Name="Lang" Type="Edm.String" MaxLength="2"/>
+			</EntityType>
 			<EntityType Name="DocViewType">
 				<Key><PropertyRef Name="DocId"/></Key>
 				<Property Name="DocId" Type="Edm.Guid" Nullable="false"/>
@@ -239,6 +244,7 @@
 				<EntitySet Name="DocFolder" EntityType="com.sap.gateway.srvd.zui_dh_main.v0001.DocFolderType"/>
 				<EntitySet Name="Folder" EntityType="com.sap.gateway.srvd.zui_dh_main.v0001.FolderType"/>
 				<EntitySet Name="FolderName" EntityType="com.sap.gateway.srvd.zui_dh_main.v0001.FolderNameType"/>
+				<EntitySet Name="UserLang" EntityType="com.sap.gateway.srvd.zui_dh_main.v0001.UserLangType"/>
 				<EntitySet Name="DocView" EntityType="com.sap.gateway.srvd.zui_dh_main.v0001.DocViewType"/>
 				<EntitySet Name="VersionContent" EntityType="com.sap.gateway.srvd.zui_dh_main.v0001.VersionContentType"/>
 			</EntityContainer>

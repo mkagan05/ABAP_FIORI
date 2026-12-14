@@ -109,6 +109,33 @@ sap.ui.define(["zdh/lib/ODataHttp"], function (ODataHttp) {
 		});
 	});
 
+	QUnit.test("başarısız token isteği saklanmaz: sonraki yazma yeniden dener", function (assert) {
+		var iCall = 0, aUrls = [];
+		var fnFetch = function (sUrl, oInit) {
+			iCall++;
+			aUrls.push((oInit && oInit.method) + " " + sUrl);
+			if (iCall === 1) {
+				return Promise.reject(new Error("ağ koptu"));
+			}
+			var o = iCall === 2 ? { status: 200, headers: { "x-csrf-token": "T2" }, body: {} } : { status: 201, body: { id: 7 } };
+			return Promise.resolve({
+				ok: true, status: o.status,
+				headers: { get: function (s) { return (o.headers || {})[s.toLowerCase()] || null; } },
+				json: function () { return Promise.resolve(o.body); }
+			});
+		};
+		var oHttp = new ODataHttp(URL, fnFetch);
+		return oHttp.post("Doc", { a: 1 }).then(function () {
+			assert.ok(false, "ilk yazma reddedilmeliydi");
+		}, function (oError) {
+			assert.equal(oError.message, "ağ koptu");
+			return oHttp.post("Doc", { a: 1 });
+		}).then(function (o) {
+			assert.deepEqual(o, { id: 7 });
+			assert.deepEqual(aUrls, ["GET " + URL, "GET " + URL, "POST " + URL + "Doc"]);
+		});
+	});
+
 	QUnit.test("base64 encodes file bytes", function (assert) {
 		var oBlob = new Blob([new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x00, 0xff])]);
 		return ODataHttp.base64(oBlob).then(function (s) {

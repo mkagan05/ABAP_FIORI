@@ -17,6 +17,9 @@ sap.ui.define(function () {
 			"unit/CheckOutMock": { title: "Teslim al sahte servis" },
 			"unit/CollabMock": { title: "Belge inceleme sahte servisi" },
 			"unit/DocCollab": { title: "Belge işbirliği yardımcıları" },
+			"unit/CollabPost": { title: "Belge sayfası kayıt ekleme" },
+			"unit/DocChips": { title: "Belge çipleri biçimlendiricileri" },
+			"unit/FacetFilters": { title: "Sayaç paneli süzgeçleri" },
 			"unit/DocMarkup": { title: "İşaretleme ve tarayıcıda düzenleme yardımcıları" },
 			"integration/opaTests": { title: "Belge gezgini OPA", timeout: 240 }
 		}

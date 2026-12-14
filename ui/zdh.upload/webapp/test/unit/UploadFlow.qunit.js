@@ -58,6 +58,14 @@ sap.ui.define(["zdh/upload/model/UploadFlow"], function (UploadFlow) {
 		});
 	});
 
+	QUnit.test("dosya adından gelen başlık 120 karakterde kesilir (Title char 120)", function (assert) {
+		var d = deps([], null), sLong = new Array(131).join("x");
+		return UploadFlow.uploadOne({ name: sLong + ".pdf", type: "application/pdf", file: new Blob(["abc"]) }, oForm, d).then(function () {
+			assert.strictEqual(d.created[0].Title.length, 120);
+			assert.strictEqual(d.created[0].FileName, sLong + ".pdf", "dosya adı kesilmez");
+		});
+	});
+
 	QUnit.test("duplicate with reason uploads and stores the reason", function (assert) {
 		var aHits = [{ Kind: "H", Visible: true, DocId: "X", Title: "T" }];
 		var d = deps(aHits, { proceed: true, reason: "ikinci nüsha" });

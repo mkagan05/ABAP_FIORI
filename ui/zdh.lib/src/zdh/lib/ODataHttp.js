@@ -132,6 +132,7 @@ sap.ui.define(["sap/ui/base/Object"], function (BaseObject) {
 		},
 
 		_token: function () {
+			var that = this;
 			if (!this._pToken) {
 				this._pToken = this._fnFetch(this._sUrl, {
 					method: "GET",
@@ -139,6 +140,10 @@ sap.ui.define(["sap/ui/base/Object"], function (BaseObject) {
 					headers: { "X-CSRF-Token": "Fetch", "Accept": "application/json" }
 				}).then(function (oResponse) {
 					return oResponse.headers.get("x-csrf-token") || "";
+				}, function (oError) {
+					// Başarısız istek saklanmaz: sonraki yazma yeniden dener (ağ kopması kalıcı hataya dönmesin).
+					that._pToken = null;
+					throw oError;
 				});
 			}
 			return this._pToken;
