@@ -4,7 +4,7 @@
   "RoleId": "00000000-0000-0000-0000-0000000000b1",
   "OrgId": "00000000-0000-0000-0000-0000000000a1",
   "InclSub": true,
-  "ConfLevel": 2,
+  "ConfLevel": "2",
   "IsActiveEntity": true,
   "HasActiveEntity": false,
   "HasDraftEntity": false

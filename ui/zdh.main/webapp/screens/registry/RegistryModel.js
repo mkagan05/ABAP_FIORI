@@ -31,6 +31,32 @@ sap.ui.define([
 		/** Liste okuması: en yeni kayıtlar önce; 1000 satırdan sonrası kesilir (kararlar M5). */
 		LIST_PATH: "Registry?$orderby=CreatedAt%20desc&$top=1000",
 
+		/**
+		 * Evraka eklenen dosyanın ZEV_IN/ZEV_OUT belge gövdesi (derin oluşturma).
+		 * conf_level NUMC(1) olduğundan OData'da Edm.String'dir: sayı gönderilirse Gateway 400 döner.
+		 * @param {object} oForm evrak formu (Dir, Party, ExtNo, Subject, Rtype, RefNo, OrgId, ConfLevel)
+		 * @param {{name: string, type: string}} oFile dosya
+		 * @param {string} sContent base64 içerik
+		 * @returns {object} Document POST gövdesi
+		 */
+		docPayload: function (oForm, oFile, sContent) {
+			var bIn = oForm.Dir !== "O";
+			var aIndex = (bIn ? [["SENDER", oForm.Party], ["EXTNO", oForm.ExtNo], ["SUBJ", oForm.Subject], ["RTYPE", oForm.Rtype]]
+				: [["RCPT", oForm.Party], ["SUBJ", oForm.Subject], ["REFNO", oForm.RefNo]]).filter(function (a) {
+				return a[1];
+			}).map(function (a) { return { Fieldname: a[0], ValueC: a[1] }; });
+			return {
+				Doctype: bIn ? "ZEV_IN" : "ZEV_OUT",
+				Title: oForm.Subject || oFile.name,
+				OrgId: oForm.OrgId,
+				ConfLevel: String(Number(oForm.ConfLevel) || 0),
+				_Versions: [{ VerNo: 1, FileName: oFile.name, Mime: oFile.type || "application/octet-stream", Content: sContent,
+					DupReason: "" }],
+				_Index: aIndex,
+				_Folders: []
+			};
+		},
+
 		/** Bildirimden açılan kayıt listede yoksa (1000 sınırı) sona eklenir. @returns {object[]} */
 		withEntry: function (aRegs, oReg) {
 			if (!oReg || aRegs.some(function (r) { return r.RegId === oReg.RegId; })) {

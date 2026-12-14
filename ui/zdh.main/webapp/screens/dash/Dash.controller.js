@@ -50,8 +50,8 @@ sap.ui.define([
 		},
 
 		/** @returns {Promise<object[]>} küme satırları; hata ya da yetkisizlikte boş liste (panel çökmesin) */
-		_rows: function (sPath, iMax, aSorters) {
-			return this.getOwnerComponent().getModel("rpt").bindList(sPath, null, aSorters).requestContexts(0, iMax)
+		_rows: function (sPath, iMax, aSorters, aFilters) {
+			return this.getOwnerComponent().getModel("rpt").bindList(sPath, null, aSorters, aFilters).requestContexts(0, iMax)
 				.then(function (aCtx) {
 					return aCtx.map(function (c) { return c.getObject(); });
 				}, function () {
@@ -91,7 +91,8 @@ sap.ui.define([
 				this._rows("/KpiSnap", 500, [new Sorter("SnapDate", true)]),
 				this._rows("/RptVolume", 5000),
 				this._rows("/RptRepo", 100),
-				this._rows("/Repo", 100),
+				// Repo taslaklı BO: süzülmezse yöneticinin açık taslağı da listeye girer.
+				this._rows("/Repo", 100, null, [new Filter("IsActiveEntity", FilterOperator.EQ, true)]),
 				this._rows("/RptSector", 2000),
 				this._rows("/DocTypeName", 500),
 				this._rows("/RecentActivity", 6, [new Sorter("Ts", true)]),

@@ -51,7 +51,7 @@
 				<Property Name="Title" Type="Edm.String" MaxLength="120"/>
 				<Property Name="OrgId" Type="Edm.Guid"/>
 				<Property Name="OrgText" Type="Edm.String" MaxLength="80"/>
-				<Property Name="ConfLevel" Type="Edm.Byte"/>
+				<Property Name="ConfLevel" Type="Edm.String" MaxLength="1"/>
 				<Property Name="Status" Type="Edm.String" MaxLength="1"/>
 				<Property Name="CurVer" Type="Edm.Int32"/>
 				<Property Name="TrashedAt" Type="Edm.DateTimeOffset" Precision="7"/>

@@ -115,10 +115,10 @@ rows.FieldRule = ["R04", "R06"].flatMap((id) => FIELD_RULES.map(([dt, fld, rule]
 const CONF = { R01: 3, R02: 3, R07: 3, R08: 3 };
 rows.UserRole = [
 	// Eski sahte atama (gezgin ve yönetim yolculuğunun kullanıcısı) korunur.
-	{ Uname: "KAGAN", RoleId: ROLE_ID.R01, OrgId: ZERO, InclSub: true, ConfLevel: 3, Scope: "A", ValidFrom: null,
+	{ Uname: "KAGAN", RoleId: ROLE_ID.R01, OrgId: ZERO, InclSub: true, ConfLevel: "3", Scope: "A", ValidFrom: null,
 		ValidTo: null, ...ACTIVE },
 	...USERS.flatMap(([, , sap, unit, , roles]) => roles.map(([rid, scope]) => ({ Uname: sap, RoleId: ROLE_ID[rid],
-		OrgId: scope === "B" ? ORG_ID[unit] : ZERO, InclSub: scope === "B", ConfLevel: CONF[rid] || 2, Scope: scope,
+		OrgId: scope === "B" ? ORG_ID[unit] : ZERO, InclSub: scope === "B", ConfLevel: String(CONF[rid] || 2), Scope: scope,
 		ValidFrom: "2026-01-01", ValidTo: "2027-12-31", ...ACTIVE })))
 ];
 
@@ -129,7 +129,7 @@ const merge = (name, extra, key) => {
 	rows[name] = have.concat(extra.filter((e) => !have.some((h) => key.every((k) => h[k] === e[k]))));
 };
 merge("DocType", DOCTYPES.map(([id, , repo]) => ({ Doctype: id, RepoId: repo, RetentionMonths: 120, Kvkk: id === "ZHR_PER",
-	ConfDefault: 1, VersionMode: "KEEP", Active: true, ...ACTIVE })), ["Doctype"]);
+	ConfDefault: "1", VersionMode: "KEEP", Active: true, ...ACTIVE })), ["Doctype"]);
 merge("DocTypeText", DOCTYPES.map(([id, name]) => ({ Doctype: id, Lang: "en", Text: name, ...ACTIVE })), ["Doctype", "Lang"]);
 merge("DocTypeName", DOCTYPES.map(([id, name]) => ({ Doctype: id, Text: name })), ["Doctype"]);
 

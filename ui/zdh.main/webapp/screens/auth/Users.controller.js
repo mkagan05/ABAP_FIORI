@@ -8,9 +8,6 @@ sap.ui.define([
 ], function (AuthBase, JSONModel, MessageToast, MessageBox, AuthModel, ODataHttp) {
 	"use strict";
 
-	// Yeni atamanın gizlilik üst sınırı: "İç" (2); rol ekranından değiştirilebilir.
-	var DEFAULT_CONF = 2;
-
 	function iso(oDate) {
 		return oDate ? oDate.getFullYear() + "-" + String(oDate.getMonth() + 1).padStart(2, "0") + "-" +
 			String(oDate.getDate()).padStart(2, "0") : null;
@@ -190,8 +187,7 @@ sap.ui.define([
 				MessageToast.show(this._text("usUnitNeeded"));
 				return undefined;
 			}
-			var oBody = { Uname: sUname, RoleId: a.role, OrgId: a.scope === "B" ? a.org : this.ZERO, Scope: a.scope,
-				InclSub: true, ConfLevel: DEFAULT_CONF, ValidFrom: a.from || null, ValidTo: a.to || null };
+			var oBody = AuthModel.assignBody(sUname, a, this.ZERO);
 			var sDraft = this._assignPath(oBody, false);
 			var oRole = this._oCore.mRole[a.role];
 			this._oState.setProperty("/saving", true);

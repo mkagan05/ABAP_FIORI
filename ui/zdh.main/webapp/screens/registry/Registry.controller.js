@@ -282,27 +282,14 @@ sap.ui.define([
 
 		/** Dosyaları ZEV_IN/ZEV_OUT belgesi olarak yükler ve evraka bağlar (ilki asıl belge, zaten yoksa). */
 		_upload: function (sRegId, aFiles, oForm) {
-			var that = this, oHttp = this._http(), bIn = oForm.Dir !== "O";
+			var that = this, oHttp = this._http();
 			var bMain = this._sMainFor !== sRegId
 				&& !this._oState.getProperty("/regs").some(function (r) { return r.RegId === sRegId && r.MainDocId; });
 			return (aFiles || []).reduce(function (p, oFile) {
 				return p.then(function () {
 					return ODataHttp.base64(oFile.file);
 				}).then(function (sContent) {
-					var aIndex = (bIn ? [["SENDER", oForm.Party], ["EXTNO", oForm.ExtNo], ["SUBJ", oForm.Subject], ["RTYPE", oForm.Rtype]]
-						: [["RCPT", oForm.Party], ["SUBJ", oForm.Subject], ["REFNO", oForm.RefNo]]).filter(function (a) {
-						return a[1];
-					}).map(function (a) { return { Fieldname: a[0], ValueC: a[1] }; });
-					return that._oMain.post("Document", {
-						Doctype: bIn ? "ZEV_IN" : "ZEV_OUT",
-						Title: oForm.Subject || oFile.name,
-						OrgId: oForm.OrgId,
-						ConfLevel: Number(oForm.ConfLevel) || 0,
-						_Versions: [{ VerNo: 1, FileName: oFile.name, Mime: oFile.type || "application/octet-stream", Content: sContent,
-							DupReason: "" }],
-						_Index: aIndex,
-						_Folders: []
-					});
+					return that._oMain.post("Document", RegistryModel.docPayload(oForm, oFile, sContent));
 				}).then(function (oDoc) {
 					return oHttp.post("Registry(" + sRegId + ")/" + NS + "attach", { DocId: oDoc.DocId, IsMain: bMain }, "*");
 				}).then(function () {

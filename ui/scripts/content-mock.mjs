@@ -128,7 +128,7 @@ export function buildContent() {
 			FileSize: size, DispStatus: DISP[d.status], Source: "S", FolderText: "", Hold: hold,
 			Index: idx.map(({ Fieldname, FieldText, ValueC, Ftype }) => ({ Fieldname, FieldText, ValueC, Ftype })) });
 		documents.push({ DocId: id, Doctype: d.type, DocTypeText: t.name, Title: d.title, OrgId: u.OrgId, OrgText: text(u.OrgId),
-			ConfLevel: d.type === "ZHR_PER" ? 3 : 1, Status: status, CurVer: d.ver, CreatedBy: owner, CreatedAt: at,
+			ConfLevel: d.type === "ZHR_PER" ? "3" : "1", Status: status, CurVer: d.ver, CreatedBy: owner, CreatedAt: at,
 			ChangedBy: owner, ChangedAt: at, LocalLastChanged: at, TrashedAt: null, WfId: t.flow || "", CheckedOutBy: "",
 			CheckedOutByName: "", CheckedOutAt: null, CheckedOutByMe: false, FinalLock: false, Hold: hold,
 			HoldReason: hold ? "Dava 2026/07 · Toshkent İktisat Mahkemesi" : "", HoldBy: hold ? "ARAKHIMOVA" : "",

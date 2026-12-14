@@ -52,7 +52,7 @@ sap.ui.define([
 			var that = this, oModel = this.getView().getModel("rep");
 			if (!this._pLists) {
 				this._pLists = Promise.all([
-					this._rows("/RptSector", 2000), this._rows("/Repo", 100), this._rows("/DocTypeName", 500),
+					this._rows("/RptSector", 2000), this._rows("/Repo", 100, [new Filter("IsActiveEntity", FilterOperator.EQ, true)]), this._rows("/DocTypeName", 500),
 					// ZDH_CONFIG ana serviste (ZUI_DH_MAIN) durur; rapor servisinde yok.
 					this._rows("/Config", 1, [new Filter("ConfKey", FilterOperator.EQ, "STORAGE_CAP_GB"),
 						new Filter("IsActiveEntity", FilterOperator.EQ, true)], null, true)

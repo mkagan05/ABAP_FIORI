@@ -36,8 +36,9 @@ sap.ui.define(["zdh/upload/model/DocService"], function (DocService) {
 					if (oForm.orgId) {
 						oPayload.OrgId = oForm.orgId;
 					}
-					if (oForm.confLevel) {
-						oPayload.ConfLevel = Number(oForm.confLevel);
+					// conf_level NUMC(1): OData'da Edm.String; sayı gönderilirse Gateway 400 döner.
+					if (Number(oForm.confLevel)) {
+						oPayload.ConfLevel = String(Number(oForm.confLevel));
 					}
 					// "Taslak kaydet" (M7d Ruling 2): taslakta akış otomatik başlamaz; "Arşivle" sunucu varsayılanıyla.
 					if (oForm.draft) {

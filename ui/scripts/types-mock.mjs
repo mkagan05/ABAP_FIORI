@@ -36,7 +36,7 @@ const ids = new Set(TYPES.map((t) => t[0]));
 const LEGAL = { ZFI_INV: "Vergi Kodeksi md. 33 · muhasebe belgeleri", ZFI_PAY: "Vergi Kodeksi md. 33 · muhasebe belgeleri" };
 const oldTypes = read(OUT, "DocType");
 const typeRow = ([id, , repo, obj, objName, ret, flow]) => Object.assign(
-	{ Kvkk: id === "ZHR_PER", ConfDefault: 1, VersionMode: "A", Active: true },
+	{ Kvkk: id === "ZHR_PER", ConfDefault: "1", VersionMode: "A", Active: true },
 	oldTypes.find((r) => r.Doctype === id) || {},
 	{ Doctype: id, RepoId: repo, RetentionMonths: ret * 12, RetAction: "R", WfId: flow, WfStart: flow ? "A" : "M",
 		SapObj: obj, SapObjText: objName, RetStart: "D", LegalBasis: LEGAL[id] || "", HoldAllowed: true,

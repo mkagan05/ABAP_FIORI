@@ -1,36 +1,42 @@
 [
  {
   "RepoId": "Z1",
+  "IsActiveEntity": true,
   "Descr": "Finans belgeleri",
   "StorageKind": "CS",
   "Active": true
  },
  {
   "RepoId": "Z2",
+  "IsActiveEntity": true,
   "Descr": "Satış belgeleri",
   "StorageKind": "CS",
   "Active": true
  },
  {
   "RepoId": "Z3",
+  "IsActiveEntity": true,
   "Descr": "Satınalma belgeleri",
   "StorageKind": "CS",
   "Active": true
  },
  {
   "RepoId": "Z4",
+  "IsActiveEntity": true,
   "Descr": "Personel özlük",
   "StorageKind": "CS",
   "Active": true
  },
  {
   "RepoId": "Z5",
+  "IsActiveEntity": true,
   "Descr": "Hukuk ve sözleşmeler",
   "StorageKind": "CS",
   "Active": true
  },
  {
   "RepoId": "DM",
+  "IsActiveEntity": true,
   "Descr": "Teknik çizimler (DMS)",
   "StorageKind": "CS",
   "Active": true

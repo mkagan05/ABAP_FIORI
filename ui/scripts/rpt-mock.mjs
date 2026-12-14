@@ -31,7 +31,8 @@ const SETS = [
 		["Hour", "Edm.Byte"], ["Active", B]]],
 	["OrgName", [["OrgId", G, 1], ["Text", S(80)]]],
 	["DocTypeName", [["Doctype", S(20), 1], ["Text", S(80)]]],
-	["Repo", [["RepoId", S(2), 1], ["Descr", S(60)], ["StorageKind", S(2)], ["Active", B]]]
+	// Repo taslaklı BO'nun (ZC_DH_Repo) izdüşümüdür: gerçek serviste anahtar (RepoId, IsActiveEntity); okurken etkin kayıt süzülür.
+	["Repo", [["RepoId", S(2), 1], ["IsActiveEntity", B, 1], ["Descr", S(60)], ["StorageKind", S(2)], ["Active", B]]]
 ];
 let types = "", sets = "";
 for (const [name, props0, filters] of SETS) {
@@ -154,7 +155,7 @@ const RecentActivity = ACT.map(([u, n, a, t, dt, hm], i) => ({
 }));
 const OrgName = SECTORS.map((s) => ({ OrgId: s.id, Text: s.text })).concat(UNITS.map((u) => ({ OrgId: u.id, Text: u.text })));
 const DocTypeName = TYPES.map((t) => ({ Doctype: t[0], Text: t[1] }));
-const Repo = REPOS.map(([id, name]) => ({ RepoId: id, Descr: name, StorageKind: "CS", Active: true }));
+const Repo = REPOS.map(([id, name]) => ({ RepoId: id, IsActiveEntity: true, Descr: name, StorageKind: "CS", Active: true }));
 // Sunucu yanıt süresi: son 30 gün × 3 içerik sunucusu (gösterge paneli kartı; prototip 42 / 58 / 131 ms).
 const RptServerMs = [];
 for (let d = 29; d >= 0; d--) {

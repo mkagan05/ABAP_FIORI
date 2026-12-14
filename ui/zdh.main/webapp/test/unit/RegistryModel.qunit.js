@@ -128,4 +128,24 @@ sap.ui.define(["zdh/main/screens/registry/RegistryModel"], function (RegistryMod
 		assert.deepEqual(RegistryModel.withEntry(a, reg({ RegId: "b" })).map(function (r) { return r.RegId; }), ["a", "b"]);
 		assert.strictEqual(RegistryModel.withEntry(a, null), a);
 	});
+
+	QUnit.test("docPayload: gizlilik metin gider (NUMC = Edm.String), indeks yalnız dolu alanlar", function (assert) {
+		var oFile = { name: "yazi.pdf", type: "" };
+		var oIn = RegistryModel.docPayload({ Dir: "I", Party: "ABC A.\u015e.", ExtNo: "", Subject: "Teklif", Rtype: "RY", OrgId: "o1",
+			ConfLevel: "2" }, oFile, "QUJD");
+		assert.strictEqual(oIn.Doctype, "ZEV_IN");
+		assert.strictEqual(oIn.ConfLevel, "2", "sayı değil metin");
+		assert.strictEqual(oIn.OrgId, "o1");
+		assert.deepEqual(oIn._Index, [{ Fieldname: "SENDER", ValueC: "ABC A.\u015e." }, { Fieldname: "SUBJ", ValueC: "Teklif" },
+			{ Fieldname: "RTYPE", ValueC: "RY" }]);
+		assert.deepEqual(oIn._Versions, [{ VerNo: 1, FileName: "yazi.pdf", Mime: "application/octet-stream", Content: "QUJD",
+			DupReason: "" }]);
+		var oOut = RegistryModel.docPayload({ Dir: "O", Party: "XYZ", Subject: "", RefNo: "A-1", OrgId: "o2", ConfLevel: 3 },
+			{ name: "c.docx", type: "application/x" }, "QQ==");
+		assert.strictEqual(oOut.Doctype, "ZEV_OUT");
+		assert.strictEqual(oOut.Title, "c.docx", "konu boşsa dosya adı");
+		assert.strictEqual(oOut.ConfLevel, "3");
+		assert.deepEqual(oOut._Index, [{ Fieldname: "RCPT", ValueC: "XYZ" }, { Fieldname: "REFNO", ValueC: "A-1" }]);
+		assert.strictEqual(RegistryModel.docPayload({ Dir: "I", OrgId: "o", ConfLevel: "" }, oFile, "").ConfLevel, "0");
+	});
 });

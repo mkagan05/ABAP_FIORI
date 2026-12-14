@@ -4,7 +4,7 @@
   "RepoId": "CS",
   "RetentionMonths": 120,
   "Kvkk": false,
-  "ConfDefault": 1,
+  "ConfDefault": "1",
   "VersionMode": "KEEP",
   "Active": true,
   "IsActiveEntity": true,
@@ -16,7 +16,7 @@
   "RepoId": "CS",
   "RetentionMonths": 600,
   "Kvkk": true,
-  "ConfDefault": 3,
+  "ConfDefault": "3",
   "VersionMode": "KEEP",
   "Active": true,
   "IsActiveEntity": true,
@@ -25,7 +25,7 @@
  },
  {
   "Kvkk": false,
-  "ConfDefault": 1,
+  "ConfDefault": "1",
   "VersionMode": "KEEP",
   "Active": true,
   "Doctype": "ZFI_INV",
@@ -51,7 +51,7 @@
  },
  {
   "Kvkk": false,
-  "ConfDefault": 1,
+  "ConfDefault": "1",
   "VersionMode": "KEEP",
   "Active": true,
   "Doctype": "ZFI_PAY",
@@ -77,7 +77,7 @@
  },
  {
   "Kvkk": false,
-  "ConfDefault": 1,
+  "ConfDefault": "1",
   "VersionMode": "KEEP",
   "Active": true,
   "Doctype": "ZSD_CTR",
@@ -103,7 +103,7 @@
  },
  {
   "Kvkk": false,
-  "ConfDefault": 1,
+  "ConfDefault": "1",
   "VersionMode": "KEEP",
   "Active": true,
   "Doctype": "ZMM_PO",
@@ -129,7 +129,7 @@
  },
  {
   "Kvkk": true,
-  "ConfDefault": 1,
+  "ConfDefault": "1",
   "VersionMode": "KEEP",
   "Active": true,
   "Doctype": "ZHR_PER",
@@ -155,7 +155,7 @@
  },
  {
   "Kvkk": false,
-  "ConfDefault": 1,
+  "ConfDefault": "1",
   "VersionMode": "KEEP",
   "Active": true,
   "Doctype": "ZLG_CTR",
@@ -181,7 +181,7 @@
  },
  {
   "Kvkk": false,
-  "ConfDefault": 1,
+  "ConfDefault": "1",
   "VersionMode": "KEEP",
   "Active": true,
   "Doctype": "ZDM_DRW",
@@ -207,7 +207,7 @@
  },
  {
   "Kvkk": false,
-  "ConfDefault": 1,
+  "ConfDefault": "1",
   "VersionMode": "A",
   "Active": true,
   "Doctype": "ZEV_IN",
@@ -233,7 +233,7 @@
  },
  {
   "Kvkk": false,
-  "ConfDefault": 1,
+  "ConfDefault": "1",
   "VersionMode": "A",
   "Active": true,
   "Doctype": "ZEV_OUT",

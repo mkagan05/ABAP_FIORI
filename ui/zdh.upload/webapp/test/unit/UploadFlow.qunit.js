@@ -86,7 +86,7 @@ sap.ui.define(["zdh/upload/model/UploadFlow"], function (UploadFlow) {
 		var d = deps([], null);
 		return UploadFlow.uploadOne(oFile, Object.assign({}, oForm, { draft: true, confLevel: 3 }), d).then(function () {
 			assert.strictEqual(d.created[0].Status, "D");
-			assert.strictEqual(d.created[0].ConfLevel, 3);
+			assert.strictEqual(d.created[0].ConfLevel, "3", "NUMC alan OData'da Edm.String: sayı değil metin gider");
 		});
 	});
 
@@ -94,7 +94,7 @@ sap.ui.define(["zdh/upload/model/UploadFlow"], function (UploadFlow) {
 		var d = deps([], null);
 		return UploadFlow.uploadOne(oFile, Object.assign({}, oForm, { draft: false, confLevel: 1 }), d).then(function () {
 			assert.notOk("Status" in d.created[0]);
-			assert.strictEqual(d.created[0].ConfLevel, 1);
+			assert.strictEqual(d.created[0].ConfLevel, "1");
 		});
 	});
 

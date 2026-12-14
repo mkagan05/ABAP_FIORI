@@ -9,7 +9,7 @@ define view entity ZI_DH_UserLang
                                           and (    Cfg.conf_value = 'tr' or Cfg.conf_value = 'en'
                                                 or Cfg.conf_value = 'ru' or Cfg.conf_value = 'uz' )
 {
-  $session.user as Uname,
+  key $session.user as Uname,
   cast( coalesce( Pref.lang,
                   coalesce( cast( substring( Cfg.conf_value, 1, 2 ) as zdh_lang ),
                             case $session.system_language

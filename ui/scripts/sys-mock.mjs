@@ -127,7 +127,7 @@ write("IntCfg", INTS.map(([code, st, dest], i) => ({ Code: code, Status: st, Des
 	// Belgeler de Document'ta (durum T): purge / requestPurge bu satırlarda çalışır.
 	const docs = read("Document").filter((d) => !rows.some((r) => r.DocId === d.DocId));
 	write("Document", docs.concat(rows.map((r) => ({ DocId: r.DocId, Doctype: r.Doctype, DocTypeText: r.Doctype, Title: r.Title,
-		OrgId: ORG, OrgText: "Muhasebe", ConfLevel: 1, Status: "T", CurVer: 1, CreatedBy: r.TrashedBy, CreatedAt: ts("2026-10-01", "09:00"),
+		OrgId: ORG, OrgText: "Muhasebe", ConfLevel: "1", Status: "T", CurVer: 1, CreatedBy: r.TrashedBy, CreatedAt: ts("2026-10-01", "09:00"),
 		ChangedBy: r.TrashedBy, ChangedAt: r.TrashedAt, LocalLastChanged: r.TrashedAt, TrashedAt: r.TrashedAt, WfId: "",
 		CheckedOutBy: "", CheckedOutByName: "", CheckedOutAt: null, CheckedOutByMe: false, FinalLock: false }))));
 }

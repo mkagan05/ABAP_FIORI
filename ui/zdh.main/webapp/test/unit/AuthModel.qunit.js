@@ -107,4 +107,13 @@ sap.ui.define(["zdh/main/screens/auth/AuthModel"], function (AuthModel) {
 		assert.equal(AuthModel.cabBits({ V: true, U: true, X: true }), 21);
 		assert.deepEqual(AuthModel.cabFlags(21), { V: true, C: false, U: true, A: false, X: true });
 	});
+
+	QUnit.test("assignBody: rol atama gövdesi; gizlilik metin (NUMC = Edm.String), boş tarih null", function (assert) {
+		var Z = "00000000-0000-0000-0000-000000000000";
+		assert.deepEqual(AuthModel.assignBody("AYSE", { role: "r1", scope: "B", org: "o1", from: "2026-12-14", to: "" }, Z),
+			{ Uname: "AYSE", RoleId: "r1", OrgId: "o1", Scope: "B", InclSub: true, ConfLevel: "2", ValidFrom: "2026-12-14",
+				ValidTo: null });
+		assert.strictEqual(AuthModel.assignBody("AYSE", { role: "r1", scope: "O", org: "o1" }, Z).OrgId, Z,
+			"birim kapsamı değilse sıfır GUID");
+	});
 });

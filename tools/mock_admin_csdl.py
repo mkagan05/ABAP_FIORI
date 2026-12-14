@@ -20,7 +20,9 @@ GUID = {"OrgId", "ParentId", "RoleId", "TplId", "FolderId", "DefaultFolder", "Do
 BOOL = {"Active", "Kvkk", "Required", "Searchable", "Facet", "InclSub", "Inherit", "Locked", "Allowed",
         # M7c belge türü ve şablon
         "HoldAllowed", "MuteAssign", "MuteSla", "NotifRet90", "DynAuth", "SapMatch"}
-INT = {"Flen", "Seq", "RetentionMonths", "ConfLevel", "ConfDefault", "VerNo", "Value", "No", "Count",
+# ConfLevel/ConfDefault burada yok: conf_level NUMC(1) olduğundan OData'da Edm.String'dir (NUM1 dışında).
+NUM1 = {"ConfLevel", "ConfDefault"}
+INT = {"Flen", "Seq", "RetentionMonths", "VerNo", "Value", "No", "Count",
        # M7b sistem ekranları
        "Ms", "LastMs", "DiskPct", "Sort", "Docs", "Doctypes", "DaysLeft", "Ok", "Warn", "Fail",
        # M7c
@@ -51,7 +53,12 @@ QUERIES = [
 ]
 
 
-def edm(name):
+def edm(name, entity=""):
+    # CabinetLevel.Doctypes virgüllü tür listesi (STRING); RepoStat.Doctypes sayım.
+    if entity == "CabinetLevel" and name == "Doctypes":
+        return 'Type="Edm.String"'
+    if name in NUM1:
+        return 'Type="Edm.String" MaxLength="1"'
     if name in GUID:
         return 'Type="Edm.Guid"'
     if name in BOOL:
@@ -180,7 +187,7 @@ def main():
             keys = [ent.cds(k) for k in ent.keys]
             extra = [x.split(" as ")[-1].strip() for x in ent.proj_extra_fields]
             props = "".join(
-                f'<Property Name="{n}" {edm(n)}{" Nullable=\"false\"" if n in keys else ""}/>' for n in names + extra)
+                f'<Property Name="{n}" {edm(n, sname)}{" Nullable=\"false\"" if n in keys else ""}/>' for n in names + extra)
             types.extend(bo_actions(ent, tname))
             navs, bindings = "", ""
             if bo.draft:

@@ -32,7 +32,7 @@ for (const app of SRC) {
 const G = "Edm.Guid";
 const S = (n) => `Edm.String" MaxLength="${n}`;
 const EXTRA = {
-	AdminCheck: [["Client", S(3)]],
+	AdminCheck: [["Uname", S(12)]],
 	UserLang: [["Uname", S(12)], ["Lang", S(2), true]],
 	Folder: [["FolderId", G], ["ParentId", G, true], ["TplId", G, true], ["OrgId", G, true], ["Code", S(20), true]],
 	FolderName: [["FolderId", G], ["Text", S(80), true]],
@@ -101,7 +101,7 @@ const F1 = "00000000-0000-0000-0000-0000000000f1";
 const F2 = "00000000-0000-0000-0000-0000000000f2";
 const ORG = "00000000-0000-0000-0000-0000000000a1";
 const DATA = {
-	AdminCheck: [{ Client: "100" }],
+	AdminCheck: [{ Uname: "KAGAN" }],
 	UserLang: [{ Uname: "TESTUSER", Lang: "en" }],
 	Folder: [{ FolderId: F1, ParentId: null, TplId: null, OrgId: ORG, Code: "MUH" },
 		{ FolderId: F2, ParentId: F1, TplId: null, OrgId: ORG, Code: "FAT" }],

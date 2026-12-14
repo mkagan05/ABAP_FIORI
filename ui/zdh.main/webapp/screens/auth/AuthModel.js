@@ -1,6 +1,9 @@
 sap.ui.define([], function () {
 	"use strict";
 
+	// Yeni atamanın gizlilik üst sınırı: "İç" (2); rol ekranından değiştirilebilir. Metin: NUMC alan OData'da Edm.String.
+	var DEFAULT_CONF = "2";
+
 	/**
 	 * Yetki ekranları (Organizasyon, Roller, Kullanıcılar, Yetki analizi) için saf hesaplar.
 	 * Kurallar ZCL_DH_AUTH ile aynı; burada yalnız gösterim (plan M7a Task 5).
@@ -172,6 +175,18 @@ sap.ui.define([], function () {
 		return m;
 	}
 
+	/**
+	 * Kişiye rol atama gövdesi (UserRole taslağı). conf_level NUMC(1) olduğundan OData'da Edm.String'dir.
+	 * @param {string} sUname kullanıcı
+	 * @param {{role: string, scope: string, org: string, from: string, to: string}} oAssign atama formu
+	 * @param {string} sZero sıfır GUID (birim kapsamı dışında OrgId)
+	 * @returns {object} UserRole POST gövdesi
+	 */
+	function assignBody(sUname, oAssign, sZero) {
+		return { Uname: sUname, RoleId: oAssign.role, OrgId: oAssign.scope === "B" ? oAssign.org : sZero, Scope: oAssign.scope,
+			InclSub: true, ConfLevel: DEFAULT_CONF, ValidFrom: oAssign.from || null, ValidTo: oAssign.to || null };
+	}
+
 	return {
 		ACTIONS: ACTIONS,
 		CAB: CAB,
@@ -191,6 +206,7 @@ sap.ui.define([], function () {
 		keepArea: keepArea,
 		appFlags: appFlags,
 		appRows: appRows,
-		ruleRank: ruleRank
+		ruleRank: ruleRank,
+		assignBody: assignBody
 	};
 });
