@@ -1,13 +1,13 @@
 # DocHub — Özellik listesi ve durumu
 
-Güncelleme: 13.12.2026 (son commit `bd65f86`). Kaynak: prototipteki "Özellik haritası" (`ui/prototype/screens3.js`), tasarım belgeleri (`docs/superpowers/specs/`), kararlar (`docs/kararlar.md`).
+Güncelleme: 14.12.2026 (M7d). Kaynak: prototipteki "Özellik haritası" (`ui/prototype/screens3.js`), tasarım belgeleri (`docs/superpowers/specs/`), kararlar (`docs/kararlar.md`).
 
 **Durum işaretleri**
 
 | İşaret | Anlamı |
 |---|---|
 | ✅ | Yapıldı (hangi aşamada). Kod ve testler depoda; sisteme kurulum en sonda yapılacak. |
-| 🔜 | Sırada: M7d (Belge gezgini, Kabinetler, Belge yükle) ya da M8 (13.12.2026 kararıyla kapsama alınan dört özellik) |
+| 🔜 | Sırada: M8 (13.12.2026 kararıyla kapsama alınan dört özellik) |
 | ⏳ | Kod hazır, sistemden bilgi ya da kurulum bekliyor |
 | ⚠️ | Yapılmadı, kapsamda da yok: karar gerekli |
 | ❌ | Kapsam dışı (prototipte de "Planlandı") |
@@ -16,7 +16,7 @@ Güncelleme: 13.12.2026 (son commit `bd65f86`). Kaynak: prototipteki "Özellik h
 
 | Özellik | Durum | Not |
 |---|---|---|
-| Sürükle-bırak ve çoklu yükleme | ✅ Aşama 1 · 🔜 M7d | Belge yükle uygulaması çalışıyor; ekranın prototip düzeni M7d'de |
+| Sürükle-bırak ve çoklu yükleme | ✅ Aşama 1 · M7d | Prototip düzeni: 4 adım, SAP'den doldur, gizlilik, taslak kaydet, akışı başlat |
 | SAP nesnesine bağlama (belge ↔ SAP nesnesi) | ✅ Aşama 1 | |
 | SAP ArchiveLink ile otomatik gelen belgeler | ⏳ | Entegrasyon kartı ve bağlantı testi var (M7b); gerçek bağlantı Content Server bilgileri gelince |
 | Barkodlu toplu tarama, geç arşivleme | ✅ M5 (kısmen) | Evrak barkod etiketi yapıldı; tarama istasyonu bağlantısı yalnız kart olarak var |
@@ -29,19 +29,19 @@ Güncelleme: 13.12.2026 (son commit `bd65f86`). Kaynak: prototipteki "Özellik h
 
 | Özellik | Durum | Not |
 |---|---|---|
-| Kabinet ve klasör yapısı | ✅ Aşama 1 · 🔜 M7d | Prototip düzeni M7d'de |
-| Kabinet şablonları | ✅ M7c | Düzey zinciri, doğrulama, yayın, kopya, önizleme; kalıba göre klasör açma M7d'de |
+| Kabinet ve klasör yapısı | ✅ Aşama 1 · M7d | Kabinetler ekranı: şablondan klasör, üst veri, otomatik alt klasör, takip, toplu indirme |
+| Kabinet şablonları | ✅ M7c | Düzey zinciri, doğrulama, yayın, kopya, önizleme; kalıba göre klasör açma M7d |
 | Belge türü ve indeks alanı tanımları | ✅ M7c | SAP'den alan önerisi, türe özel biçim/boyut, bildirim bayrakları, 90 gün saklama uyarısı, gece indeks işi |
 | Aynı belgenin birden çok klasörde görünmesi | ✅ Aşama 1 | |
 | Etiketler ve favoriler | ✅ M3 | |
 | İlişkili belgeler | ✅ M3 | |
-| Kayıtlı aramalar (sanal klasör) | 🔜 M7d | |
+| Kayıtlı aramalar (sanal klasör) | ✅ M7d | Kişisel ya da herkesle paylaşılan |
 
 ## Arama
 
 | Özellik | Durum | Not |
 |---|---|---|
-| İndeks alanıyla koşullu arama | ✅ Aşama 1 · 🔜 M7d | Koşul satırları (alan/işleç/değer) M7d'de |
+| İndeks alanıyla koşullu arama | ✅ Aşama 1 · M7d | Belge gezgini: koşul satırları (=, ≠, >, <, içerir, arasında), toplu indirme, akış başlatma, Excel |
 | Genel arama çubuğu | ✅ | Üst çubuk |
 | Filtre özetleri (faset) | ✅ Aşama 1 | |
 | Tam metin arama | ❌ | |
@@ -89,7 +89,7 @@ Güncelleme: 13.12.2026 (son commit `bd65f86`). Kaynak: prototipteki "Özellik h
 | Rol + kapsam (kendi birimi, sektör, belirli birim, tüm şirket) | ✅ M7a | |
 | Organizasyon, roller ve izinler, kullanıcılar | ✅ M7a | |
 | Yetki analizi ("neden görebilir / göremez") | ✅ M7a | |
-| Klasör yetkisi ve devralma | ✅ Aşama 1 · 🔜 M7d | Kapsam türünün klasöre uygulanması M7d'de |
+| Klasör yetkisi ve devralma | ✅ Aşama 1 · M7d | Kabinet izinleri V/C/U/A/X uygulanıyor; klasör kuralları kapsam türüne uyuyor; devralma kapatılabiliyor |
 | Alan düzeyinde kısıt (gizle, maskele, salt okunur) | ✅ M7a | |
 | Gizlilik seviyesi | ✅ Aşama 1 | |
 | Denetim günlüğü (+ kişisel veri erişim günlüğü) | ✅ M7b | |

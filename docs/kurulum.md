@@ -1177,3 +1177,108 @@ Kabinet şablonunda **Yayınla** yalnız yayın tarihini ve kişiyi yazar. Klas�
 5. **Bildirim bayrakları:** bir türde "Akış adımı atandığında e-posta" çipini kapatın. O türden bir belgenin akışında görev açılınca e-posta gitmez (SOST'ta yok), uygulama içi bildirim gelir.
 6. **Kabinet şablonları:** K1 seçili; zincirde düzeyler, önizlemede örnek değerler. Kalıba var olmayan bir alan yazıp **Doğrula** → ileti 162 listede. Düzeltip **Yayınla** → ileti 165; SE16 `ZDH_CAB_TPL-PUBLISHED_AT` dolu. **Kopyala** → `<kod>_K` adlı yeni şablon, düzeyler aynı.
 7. **İndeks işi:** SM37'de `ZDH_INDEX_JOB` 01:00'de çalışmış, günlükte değişen satır sayısı.
+
+## 21. Belge gezgini, Kabinetler, Belge yükle (M7d)
+
+Ekranlar:
+- **Belge gezgini** (`explorer`): koşul satırları, kayıtlı aramalar, toplu indirme, akış başlatma, Excel.
+- **Kabinetler** (`cabinets`): şablondan klasör, kabinet izinleri V/C/U/A/X, otomatik bağlantı.
+- **Belge yükle**: prototip düzeni, SAP'den doldurma, taslak, gizlilik.
+
+Belge detayında iki yenilik var: **Yetki analizinde aç** ve taslak için **Arşivle**.
+
+Parola, anahtar ya da sunucu adresi istenmez.
+
+### 21.1 Etkinleştirme sırası
+
+abapGit çekmesi toplu etkinleştirir. Takılan nesne olursa şu sırayla elle etkinleştirin:
+
+1. `ZDOCHUB_CORE`:
+   - İleti sınıfı `ZDH`: 166 (klasöre belge ekleme izni yok), 167 (şablon yayınlanmamış), 168 (alan boş), 170 (yeni belge yalnız A ya da D), 171 (yalnız taslak arşivlenir).
+2. `ZDOCHUB_DOC`:
+   1. Alan adı `ZDH_DOC_STATUS` yeni değer `D` (Taslak).
+   2. Tablo `ZDH_FOLDER` yeni alanlar `LVL_SEQ`, `META`, `NO_INHERIT`.
+   3. Sınıflar:
+      - yeni: `ZCL_DH_CAB_AUTH`, `ZCL_DH_CAB_OPEN`, `ZCL_DH_Q_CABFOLDER`, `ZCL_DH_SAP_FILL`;
+      - değişen: `ZCL_DH_FOLDER_ACL_CALC`, `ZCL_DH_SEARCH`, `ZCL_DH_Q_SEARCH`.
+   4. Soyut varlıklar `ZA_DH_FolderGrant`, `ZA_DH_FolderInherit`, `ZA_DH_FolderRef`, `ZA_DH_NewCabinet`, `ZA_DH_OpenChild`.
+   5. Özel varlıklar `ZC_DH_CabFolder`, `ZC_DH_CabFolderAcl`, `ZC_DH_CabRolePerm`.
+   6. Değişen CDS:
+      - `ZI_DH_FolderUserRule` (rol kolu `ZI_DH_RoleCover` ile);
+      - `ZR_DH_Folder`, `ZC_DH_Folder` (DDLX ile birlikte);
+      - `ZC_DH_SearchResult` (yeni alanlar).
+   7. Davranış tanımları ve havuzları:
+      - `ZR_DH_Folder` / `ZC_DH_Folder` (`newCabinet`, `openChild`, `grantFolder`, `revokeFolder`, `removeFolder`, `setInherit`), havuz `ZBP_R_DH_FOLDER`;
+      - `ZR_DH_Document` / `ZC_DH_Document` (`archive`, klasör U denetimi 166), havuz `ZBP_R_DH_DOCUMENT`.
+3. `ZDOCHUB_ADMIN`:
+   - soyut varlıklar `ZA_DH_SapFill` ve `ZA_DH_IndexValue`;
+   - `ZR_DH_DocType` / `ZC_DH_DocType` (`fillFromSap` fonksiyonu), havuz `ZBP_R_DH_DOCTYPE`;
+   - değişen `ZCL_DH_Q_AUTH` (belge kimliği tireli de kabul edilir).
+4. `ZDOCHUB_COLLAB`:
+   - tablo `ZDH_SAVED_SRCH`;
+   - `ZR_DH_SavedSearch`, `ZC_DH_SavedSearch` (DCL ve DDLX ile birlikte), davranış tanımları, havuz `ZBP_R_DH_SAVEDSEARCH`;
+   - değişen `ZCL_DH_NOTIF` (`folder_doc`: klasör takibi bildirimi);
+   - en son servis tanımı `ZUI_DH_COLLAB`.
+5. `ZDOCHUB_DOC`: en son servis tanımı `ZUI_DH_MAIN`.
+6. Servis bağlamaları `ZUI_DH_MAIN_O4` ve `ZUI_DH_COLLAB_O4`'ü açıp **Publish** deyin. Yayın zaten varsa yeniden yükleyin (`/IWFND/V4_ADMIN` → hizmet grubunu yenile).
+7. Arayüz: `zdh.lib`, `zdh.main`, `zdh.upload`, `zdh.explorer` yeniden dağıtılır (toplu kurulum listesindeki sırayla).
+
+> İlk etkinleştirmede doğrulanacak: kabinet eylemleri `static action ( authorization : none )` olarak tanımlı; izin denetimi eylemin içinde yapılır. Söz dizimi reddedilirse metni bildirin.
+
+### 21.2 Kabinet izinleri
+
+Kabinet izinleri **Roller** ekranında (menü Yetkilendirme) verilir. Her rol için kabinet başına beş harf vardır:
+
+| Harf | Anlamı | Nerede denetlenir |
+|---|---|---|
+| V | Görüntüle | Kabinet ağacı (`ZC_DH_CabFolder`); V'siz kökün hiçbir klasörü görünmez |
+| C | Alt klasör aç | `openChild` |
+| U | Belge ekle | Belgeyi klasöre bağlarken (yükleme ya da bağlantı), ileti 166 |
+| A | Klasör yetkisi ver/al, devralmayı değiştir | `grantFolder`, `revokeFolder`, `setInherit` |
+| X | Boş klasörü sil | `removeFolder` (dolu klasörde ileti 041) |
+
+Kurallar:
+- Kişinin geçerli rollerinin harfleri birleşir (VEYA). Geçerli rol, süresi geçmemiş, kilitsiz ve kapsamı olan bir rol atamasıdır (`ZI_DH_RoleCover`).
+- Sistem yöneticisi (`ZDH_APP 02`) tüm harflere sahiptir.
+- **Taşı** ve **Yeni kabinet** yalnız yöneticidedir.
+
+Kurulumdan önce izin verilmemiş kabinetler yönetici dışındakilere görünmez. İlk iş olarak roller ekranında kabinet izinlerini verin.
+
+Klasör kuralları (`ZDH_FOLDER_ACL`) artık kapsam türüne uyar. Klasörün birimi doluysa rol kuralı yalnız o birimi kapsayan rol atamasında geçerlidir. Birimi boş klasörde rolü taşıyan herkese uygulanır.
+
+### 21.3 İlk kabinetin açılışı
+
+1. **Kabinet şablonları** ekranında şablonu **Yayınla**. Yayınlanmamış şablondan kabinet açılmaz (ileti 167).
+2. **Kabinetler** → **Yeni kabinet** (yönetici): şablonu ve adı seçin.
+3. Kabineti seçip **Alt klasör** deyin. Pencere sıradaki düzeyin üst veri alanlarını ister; ad, düzeyin ad kalıbından üretilir. Boş zorunlu alan ileti 168 verir.
+4. Düzeyin otomatik alt klasörleri (ör. Faturalar, Yazışmalar) kendiliğinden açılır.
+5. Şablon yayından sonra bozulduysa klasör açılmaz; şablon denetiminin ilk iletisi gösterilir.
+
+Şablonun açılış biçimi `OPEN_MODE = 'S'` (SAP kaydında otomatik açılış) bu aşamada uygulanmaz. Klasörler elle açılır: SAP'de sözleşme açılınca klasör kendiliğinden açılmaz.
+
+### 21.4 SAP'den doldurma
+
+**Belge yükle** ekranında **SAP'den doldur**, türün indeks alanlarından `SAP_SRC` (`TABLO-ALAN`) dolu olanları SAP tablosundan okur.
+
+- Nesne anahtarı boşlukla bölünür ve tablonun anahtar alanlarına eşlenir (MANDT hariç).
+- Türün SAP nesnesi tablosu (`SAP_OBJ`) temeldir; başka tablolar anahtar alan **adıyla** eşlenir. Eşlenemeyen tablo atlanır.
+- Her tablo okuması `S_TABU_NAM` (ACTVT 03, TABLE = tablo adı) denetimine tabidir. Yükleme yapan kullanıcılara okunacak tablolar için bu yetkiyi verin. Yetki yoksa alan boş kalır, kullanıcı elle doldurur.
+
+Nesne anahtarı belgeye SAP bağlantısı (`ZDH_DOC_OBJ`) olarak yazılır.
+
+### 21.5 Taslak ve arşivleme
+
+- **Taslak kaydet** belgeyi `D` durumunda oluşturur; akış başlamaz. Taslak, belgeyi görmeye yetkili herkese görünür.
+- Belge detayındaki **Arşivle** yalnız taslakta görünür. Belgeyi `A` yapar; türün akışı otomatikse (`WF_START = 'A'`) akışı başlatır.
+- **Barkodlu toplu tarama** kartının düğmeleri bilgi penceresi açar. Geç arşivleme (barkod) ikinci aşamadadır ve SAP OAC0/OAM1 yapılandırması gerektirir.
+
+### 21.6 Kontrol
+
+1. **Görünürlük:** V izni olmayan bir kullanıcıyla Kabinetler'i açın. O kabinet ağaçta yok; gezginde o kabinetin klasör süzgeci boş gelir.
+2. **C:** V'si olan ama C'si olmayan kullanıcıda **Alt klasör** düğmesi kapalı.
+3. **U:** U'su olmayan kullanıcı o klasöre yükleme yaptığında ileti 166 gelir; **Buraya yükle** kapalıdır.
+4. **Otomatik bağlantı:** "Faturalar" düzeyi SAP eşleşmeli bir sözleşme klasöründe, indeksinde o sözleşme numarasını taşıyan faturalar listelenir. `ZDH_FOLDER_DOC`'ta satır yoktur.
+5. **Kayıtlı arama:** gezginde koşullu bir arama kaydedin (**Herkesle paylaş** işaretli). Başka bir kullanıcıda çip görünür ama silinemez.
+6. **Toplu indir:** 3 belge seçin → `DocHub-<tarih>.zip`. 51 belge seçilirse ileti gelir, indirme olmaz.
+7. **Yetki analizi:** belge detayı → Kimler erişebilir → **Yetki analizinde aç**. Yetki analizi belgeyle açılır ve "Görüntüleyebilir" sonucunu gösterir.
+8. **Arşivle:** bir taslağı açıp **Arşivle** deyin. Durum Arşivlendi olur ve düğme kaybolur.

@@ -676,3 +676,75 @@ Plan: `docs/superpowers/plans/2026-12-13-m7c-tur-sablon.md`. Kurulum: `docs/kuru
 - Yeni düzeyin sırası etkin kayıttaki en büyük sıradan da büyük olur; silinmiş düzeyin sırası aynı kayıtta yeniden kullanılmaz (`TypeModel.nextSeq`).
 - İndeks yenileme (`ZCL_DH_INDEX_REBUILD`) ZDH_INDEX'i paket paket okur (varsayılan 5000), gece işi her paketten sonra kaydeder.
 - Ruling: Yayınlandıktan sonra düzeyler değişirse **Yayın tarihi** silinmez. RAP'ta düzey değişikliği kökün belirleyicisini tetiklemez; ek kayıt (save_modified) içinde kök satırı yazmak yönetilen kaydın sırasına bağlı ve doğrulanamıyor. Bunun yerine **M7d'de klasör açılışı şablon kurallarını (`ZCL_DH_CAB_TPL=>check`) etkin düzeyler üzerinde yeniden çalıştırır** ve sorun varsa klasörü açmaz. — Yanlışsa: ekranda "yayınlandı" görünen şablon sonradan bozulmuş olabilir; klasör açılışı yine engellenir.
+
+
+## M7d: Belge gezgini, Kabinetler, Belge yükle
+
+Plan: `docs/superpowers/plans/2026-12-13-m7d-gezgin-kabinet-yukleme.md`. Kurulum: `docs/kurulum.md` §21.
+
+### Planın kapsam kararları (özet)
+
+- Ekranlar `explorer`, `cabinets` rotalarında serbest görünüm. Menü ve üst çubuk araması gezgine gider; arama metni `?q=` ile taşınır. Eski FE liste raporu (`docs`) yer imleri için kalır. `zdh.cabinet` menüden çıktı; dosyaları temizlikte kaldırılır.
+- Belge durumu `D` (Taslak). Taslakta akış başlamaz; belge detayında **Arşivle** `D` → `A` yapar ve otomatik akışı başlatır. Görüntü durumu öncelik sırasıyla: Taslak, Akışta, Reddedildi, Arşivlendi. "İmzalı" süzgeçte durur, hiçbir belge eşleşmez (e-imza planlı).
+- Arama yeni alanlar (depo, SAP nesnesi, birim yolu, biçim, boyut, kaynak, klasör adı) ve işleçler (`EQ NE GT LT GE LE CP BT`) aldı. Sayı ve tarih kullanıcı biçiminden (`2.840.000`, `1,5`, `01.12.2026`) istemcide çevrilir; koşullar VE ile birleşir.
+- Kayıtlı arama `ZDH_SAVED_SRCH`, iş nesnesi `SavedSearch` (`ZUI_DH_COLLAB`): kişi yalnız kendi aramasını ekler/siler; paylaşılan aramalar herkese görünür.
+- Toplu indirme en çok 50 belge ya da 200 MB. Okunamayan belge atlanır, ZIP'e `HATALAR.txt` eklenir.
+- Klasör `LVL_SEQ`, `META`, `NO_INHERIT` aldı. Kullanıcıya açık ağaç `ZC_DH_CabFolder`, özel varlık olarak (rol bitlerinin VEYA'sı CDS'te yapılamıyor).
+- Kabinet izinleri V/C/U/A/X `ZCL_DH_CAB_AUTH` ile uygulanır (bekleyen kararlar C4). Taşı ve Yeni kabinet yönetici işi.
+- Klasör kuralının rol kolu `ZI_DH_RoleCover` ile: geçerlilik, kilit ve kapsam türü uygulanır (M7a satır 535).
+- Şablondan klasör açılışı şablon denetimini yeniden çalıştırır (M7c Son inceleme). `OPEN_MODE = 'S'` yok; klasörler elle açılır.
+- Otomatik bağlantı: SAP eşleşmeli düzeydeki klasör, üst verisinin ilk alan değerini indekste taşıyan belgeleri de listeler. Belge tek kopya, `ZDH_FOLDER_DOC` satırı yazılmaz.
+- Klasör paylaşımı süresizdir (klasör kuralı); belge paylaşım penceresi kullanılmaz.
+- Belge yükle: SAP'den doldurma (`ZCL_DH_SAP_FILL`, `S_TABU_NAM`), gizlilik 1–4, akışı başlat, taslak. Barkodlu tarama kartı bilgi penceresi açar (geç arşivleme ikinci aşama).
+
+### Uygulama sırasında verilen kararlar
+
+Biçim: karar — neden — yanlışsa maliyeti.
+
+- Ruling: görünürlük testi ZCL_DH_CAB_AUTH=>visible_folders'ta (hidden_without_v); sorgu sağlayıcısı io_request ile birim testlenemiyor, yalnız ona bağlanır — yanlışsa: sağlayıcı eşleme hatası testsiz kalır.
+- Ruling: expired_role_ignored yerine no_cover_no_bits — geçerlilik/kilit ZI_DH_RoleCover'da; test görünümü çift alır — yanlışsa: yok (görünüm M7a'da test edildi).
+- Ruling: gizli klasörün altı da gizli (ağaç kökten yürünür) — ağaçta asılı düğüm olmasın; belge görünürlüğü yine klasör başına — yanlışsa: üstü engelli ama kendisi izinli klasör ağaçta görünmez (belgeleri gezginde görünür).
+- Ruling: DocCount yalnız doğrudan bağlı ve kişinin görebildiği belgeler; otomatik bağlantılar sayılmaz — yanlışsa: ağaç sayacı sözleşme klasöründe tablodan az gösterir.
+- Ruling: CabFolder'a TplName, LvlName, SapMatch, DynAuth eklendi (ekran için) — yanlışsa: yok.
+- Ruling: 169 (klasör boş değil) eklenmedi; var olan 041 kullanıldı — aynı anlam, ikinci ileti çift bakım — yanlışsa yalnız ileti metni değişir.
+- Ruling: Klasör META'sı üst düzeylerin değerlerini de taşır (birikimli JSON) — alt düzey kalıbı {üst alan} kullanabilir, otomatik bağlama tek okumayla — yanlışsa META boyutu büyür, veri göçü yok.
+- Ruling: Testler plan_* yöntemlerinde; işleyici planı MODIFY ENTITIES ile uygular, DocFolder validateFolder ince sarmalayıcı (allowed(...,'U') CAB_AUTH testinde) — işleyici ABAP Unit'le sınanmadı — yanlışsa hata ilk kurulumda görülür.
+- Ruling: Kabinet eylemleri static action ( authorization : none ); izin içeride (V/C/U/A/X) — genel yetki yöneticiye özel olduğundan — yanlışsa söz dizimi aktivasyonda düzeltilir.
+- Ruling: Klasör takibi bildirimi FOLLOW türü, alt tür FOLDER (yeni alan değeri yok) — yanlışsa yalnız metin anahtarı.
+- Ruling: Yeni klasörün Code'u adın ilk 40 karakteri; ad kullanıcı dilinde FolderTx — yanlışsa diğer dillerde code görünür.
+- Ruling: Arama durumu verilmezse A ve D (taslak) birlikte gelir; FE liste raporunun varsayılan süzgeci A kalır — gezgin taslağı da göstermeli — yanlışsa gösterge sayıları taslağı da sayar.
+- Ruling: Taslak olmayan belgeyi arşivleme yeni ileti 171; eylem örnek özelliğiyle yalnız D'de etkin — plan iletiyi belirtmemişti — yanlışsa yalnız metin.
+- Ruling: Tarih koşulu YYYYMMDD ve eski YYYY-AA-GG biçimini kabul eder — geriye uyum — maliyeti yok.
+- Ruling: Kayıtlı aramada ad boşsa 168 (&1 = Name), ölçüt 4000 üstü 011 — mevcut iletiler — yanlışsa yalnız metin.
+- Ruling: Document testlerinde given_scope kişiye c_folder kabinetinde varsayılan 31 bit verir (Task 2 validateFolder'ın sonucu); folder_link_needs_u yalnız V ile 166 bekler.
+- Ruling: Arşivlenen taslakta akış kayıtta belge ve indeks tablodan okunarak başlar; denetim kaydı ARCHIVE (RESTORE değil).
+- Ruling: "Navoi" serbest metin sayısı 2 (brief 3 tahmin ediyordu; prototip süzgeci 2 sayar) — prototip süzgeciyle sabitlendi; ayrıca yalnız indekste geçen değer testi (szl-2026-0141 → 4) eklendi — yanlışsa: test sayısı değişir, davranış değişmez.
+- Ruling: "Sözleşmeler kökü 35" prototip ağaç sayacıdır (doğrudan sayıların toplamı, aynı belge birden çok sözleşmede); arama tek kopya verdiği için listede ayrık belge sayısı gelir. Test ikisini ayrı doğrular — yanlışsa: kabinet ekranında "Belgeler (n)" prototipteki 35 yerine ayrık sayıyı gösterir.
+- Ruling: Otomatik bağlantı için sahte veride sözleşme klasörlerinin Faturalar'ındaki faturalara "Sözleşme no" (ZZ_CTRNO) indeks satırı eklenir; aynı fatura birden çok sözleşmedeyse ilk sözleşme yazılır. ZFI_INV tür tanımına alan eklenmez (M7c ekran sayıları değişmesin) — yanlışsa: sahte veride tür tanımında olmayan indeks satırı var.
+- Ruling: Sahte sunucunun $filter ayrıştırıcısı dize değerinde " kabul etmiyor; IndexFilter JSON'u için zdh.main test/middleware/siblingApps.js SearchResult isteğinde " → ″ çevirir, sahte işleyici geri çevirir. Yalnız düz GET (ODataHttp) isteklerinde çalışır, $batch içinde değil — yanlışsa: gezgin $batch ile okursa sahtede koşul süzgeci hata verir (sistemde sorun yok).
+- Ruling: Sahte "Sorumlu birim" üst verisi birim kodu (EN-SA) taşır (sunucu ZDH_ORG.CODE ile eşler); ekran yolu gösterir. Sahte kullanıcı yönetici: tüm klasörlerde Perms 31. Sahte openChild şablon denetimini yeniden çalıştırmaz (sunucu testleri kapsar) — yanlışsa: bozuk şablonla sahtede klasör açılır.
+- Ruling: Sahte Source tüm prototip belgelerinde S (hepsinin DocObject satırı var, ZLG_CTR'nin ZDH_CTR'si dahil); sunucu kuralı değişmedi — yanlışsa: DocHub sözleşme kaydı SAP kaynağı görünür.
+- Ruling: zdh.main OPA'daki iki "SearchResult 3 satır" doğrulaması (FE docs listesi) 56 yeni belgeyle değişir; Task 5 bu testleri gezgin rotasına göre yeniden yazar, Task 4'te zdh.main karma çalıştırılmadı (brief yalnız node testleri ve lint:abap ister).
+- Ruling: varsayılan koşul satırı WRBTR ">" ve "Koşul ekle" LIFNR "=" (prototipin "Tutar >" / "Satıcı =") — alan yoksa ilk aranabilir alan — yanlışsa: varsayılan satır başka alanla açılır.
+- Ruling: "1.5" gibi tek noktalı sayı belirsiz sayılır, satır kırmızı — kullanıcı biçimi nokta binlik, virgül ondalık — yanlışsa: noktalı ondalık yazan kullanıcı uyarı görür.
+- Ruling: sahte veride gezgin sayımı 59 (56 prototip belgesi + 3 eski satır) — eski OPA satırları korunur — yanlışsa: yalnız test sayısı.
+- Ruling: "İmzalı" (S) süzgeçte durur, hiçbir belge eşleşmez (plan Ruling 2) — yanlışsa: süzgeç boş döner.
+- Ruling: üst çubuk araması (?q=) yeni aramadır; önceki süzgeç ve koşulları temizler — prototipte genel arama yalnız metinle açar — yanlışsa: kullanıcının önceki süzgeci aramada kaybolur.
+- Ruling: eski opaTests'teki "belge gezginine dönünce varsayılan süzgeç" senaryosu FE listesini (#…&/docs) doğrudan açar; menü artık gezgine gider — FE kapsamı korunur — yanlışsa: yalnız test yolu.
+- Ruling: SZL-2026-0141 yetki kartı 5 satır (planın OPA'sında 4): sahte veride 3 CAB rolü + EPETROVA klasör ACL'si + dinamik satır — prototipin sabit 4 satırı değil, veriden — yanlışsa: yalnız test sayısı.
+- Ruling: "Taşı" mevcut örnek eylemi Folder(<id>)/move'u çağırır (yönetici); sahte metadata'ya move eklendi, hedef ağacı aynı kabinetle ve taşınan klasörün altı dışıyla sınırlı — yanlışsa: kabinetler arası taşıma ekrandan yapılamaz.
+- Ruling: "Paylaş" ve "Ekle" aynı pencereyi açar (kişi ya da rol, izin Görüntüle ya da Engelli) → grantFolder; bitiş tarihi yok (plan Ruling 11) — yanlışsa: süreli klasör paylaşımı yok.
+- Ruling: upload rotası "upload:?query:" oldu; ?folder= okunması Task 7'de — yanlışsa: Task 7'ye kadar hedef klasör seçili gelmez.
+- Ruling: Task 5 commit'i cb* i18n metinlerini de taşıdı (üretici eski anahtarları silmiyor) — zararsız — yanlışsa: yok.
+- Ruling: SAP'den doldurma anahtarı tabloya alan adıyla eşlenir (türün SAP nesnesi tablosu temel) — farklı anahtarlı tablo atlanır, yanlış satır okunmaz; her okuma S_TABU_NAM 03 ile — yanlışsa: bazı alanlar boş kalır, kullanıcı elle doldurur.
+- Ruling: belge yükü (ConfLevel/Status/_Objects) testleri DocService değil UploadFlow'da — yük orada kuruluyor — yanlışsa: yalnızca test yeri.
+- Ruling: Status yalnızca taslakta 'D' gönderilir; arşivle varsayılan durumu sunucuya bırakır — yanlışsa: sunucu varsayılanı farklıysa belge taslak dışı bir durumda açılır.
+- Ruling: barkod kartı bilgi penceresi açar (tarama istasyonu yönetimi kapsam dışı) — yanlışsa: prototipteki kuyruk ekranı eksik kalır.
+- Ruling: "Gizli" İngilizcede "Confidential" — gizlilik seviyesi standardı — yanlışsa: yalnızca metin.
+- Ruling: mock'a DocumentType/_Folders ve _Objects gezinmeleri eklendi — derin eklemeyi sahte sunucu da kabul etsin — yanlışsa: yalnızca demo.
+- Ruling: zdh.lib Uploader'a filesChanged olayı eklendi (adım göstergesi için) — yanlışsa: ek, geriye uyumlu.
+- Ruling: akış adları DocService.flowNames ile okunur, wf servisi yoksa/okunamazsa boş harita — yükleme akışsız sürer — yanlışsa: akış adı yerine kimlik görünür.
+- Ruling: effectiveHash "#" olmadan döner (mevcut reviewHash ve navigate kalıbı, navigate "#" ekler) — plan "#…" yazmıştı — yanlışsa: yalnızca imza farkı.
+- Ruling: ZCL_DH_Q_AUTH find_doc tireli OData kimliğini de kabul eder (Ruling 14'ün "doğrulanmazsa" kolu: kimlik 32 onaltılık değil 8-4-4-4-12 geliyordu) + test query_step_docid_with_dashes (SAP dışında çalışmaz) — yanlışsa: belge detayından gelen test "Belge bulunamadı" der.
+- Ruling: effectiveHash testi yeni DocActions.qunit.js yerine mevcut DocMarkup.qunit.js "DocActions inceleme bağlantıları" modülüne eklendi (reviewHash testleri orada) — yanlışsa: yalnızca dosya yeri.
+- Ruling: explorer sahte verisine taslak belge d6 eklendi (Arşivle OPA'sı için); explorer testleri uygulamadan önce yazıldı ama RED koşusu yalnızca zdh.main OPA için izlendi — yanlışsa: explorer testlerinin kendiliğinden geçme ihtimali (Arşivle düğmesi yeni olduğundan düşük).
