@@ -172,4 +172,19 @@ sap.ui.define(["zdh/upload/model/DocService"], function (DocService) {
 			assert.deepEqual(JSON.parse(fnFetch.calls[1].init.body), {});
 		});
 	});
+
+	QUnit.test("mailStatus postanın güncel durumunu okur", function (assert) {
+		var fnFetch = fakeFetch([{ status: 200, body: { MailId: "M1", Status: "X" } }]);
+		return new DocService(URL, fnFetch).mailStatus("M1").then(function (s) {
+			assert.strictEqual(s, "X");
+			assert.strictEqual(fnFetch.calls[0].url, URL + "MailInbox(M1)?$select=Status");
+		});
+	});
+
+	QUnit.test("mailStatus okunamayan postada boş döner", function (assert) {
+		var fnFetch = fakeFetch([{ status: 404, body: { error: { code: "x", message: "not found" } } }]);
+		return new DocService(URL, fnFetch).mailStatus("M1").then(function (s) {
+			assert.strictEqual(s, "");
+		});
+	});
 });

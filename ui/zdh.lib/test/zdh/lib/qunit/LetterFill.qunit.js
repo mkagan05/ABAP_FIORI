@@ -58,6 +58,25 @@ sap.ui.define(["zdh/lib/LetterFill", "sap/ui/thirdparty/jszip"], function (Lette
 		assert.strictEqual(LetterFill.fillXml(sSame, { Konu: "X" }), sSame, "değişmeyen belge aynen döner");
 	});
 
+	QUnit.test("sekme ve satır sonu yerinde kalır", function (assert) {
+		var NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+		var sIn = doc("<w:p><w:r><w:t>Sayı:</w:t></w:r><w:r><w:tab/><w:t>{{Evrak</w:t></w:r><w:r><w:t>No}}</w:t></w:r>" +
+			"<w:r><w:tab/><w:t>Tarih: {{Tarih}}</w:t></w:r></w:p>" +
+			"<w:p><w:r><w:t>Sayın {{Alici}}</w:t><w:br/><w:t>Konu x</w:t></w:r></w:p>");
+		var sOut = LetterFill.fillXml(sIn, { EvrakNo: "GDN-1", Tarih: "14.12.2026", Alici: "A & <B>" });
+		var oDoc = new DOMParser().parseFromString(sOut, "application/xml");
+		// Belge sırasıyla metin, sekme ve satır sonları
+		var aSeq = [];
+		Array.prototype.forEach.call(oDoc.getElementsByTagNameNS(NS, "r"), function (r) {
+			Array.prototype.forEach.call(r.childNodes, function (n) {
+				if (n.localName === "t" && n.textContent) { aSeq.push(n.textContent); }
+				if (n.localName === "tab") { aSeq.push("<TAB>"); }
+				if (n.localName === "br") { aSeq.push("<BR>"); }
+			});
+		});
+		assert.deepEqual(aSeq, ["Sayı:", "<TAB>", "GDN-1", "<TAB>", "Tarih: 14.12.2026", "Sayın A & <B>", "<BR>", "Konu x"]);
+	});
+
 	QUnit.test("values: kayıttan yer tutucu değerleri", function (assert) {
 		assert.deepEqual(LetterFill.values({ RegNo: "GDN-2026-000014", RegDate: "2026-12-14", Party: "Navoi Metall", Subject: "Fiyat teklifi",
 			RefNo: "GLN-2026-000003", OrgPath: "Merkez / Satın alma", CreatedByName: "Kağan Demir" }, "", ""), {

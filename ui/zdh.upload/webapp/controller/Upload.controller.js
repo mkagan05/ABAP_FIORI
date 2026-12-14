@@ -325,6 +325,26 @@ sap.ui.define([
 				MessageBox.error(oDh.getText("msg.requiredMissing"));
 				return;
 			}
+			var sMailId = this._oMail.getProperty("/activeId");
+			if (sMailId) {
+				// "Al" postayı ayırmaz: başkası işlediyse ya da yok sayıldıysa belge oluşturulmaz (175).
+				return this._oService.mailStatus(sMailId).then(function (sStatus) {
+					if (sStatus === "N") {
+						return this._upload(aFiles);
+					}
+					this.onMailRelease();
+					this.byId("uploader").reset();
+					MessageBox.error(oI18n.getText("mailGone"));
+					return this._loadMail();
+				}.bind(this));
+			}
+			return this._upload(aFiles);
+		},
+
+		_upload: function (aFiles) {
+			var oI18n = this._bundle("i18n");
+			var oDh = this._bundle("dh");
+			var oData = this._oForm.getData();
 			var bDraft = !!this._bDraft;
 			var oType = (this._mTypes || {})[oData.docType] || {};
 			var oForm = {
@@ -462,12 +482,13 @@ sap.ui.define([
 		_finishMail: function (aResults) {
 			var sMailId = this._oMail.getProperty("/activeId");
 			var aDocIds = MailQueue.docIds(aResults);
+			// Postanın formdaki işi bu yüklemeyle biter: belge oluşmadıysa posta kutuda kalır, sonraki yüklemeye bağlanmaz.
+			this.onMailRelease();
 			if (!sMailId || !aDocIds.length) {
 				return Promise.resolve();
 			}
 			var that = this;
 			return this._oService.markImported(sMailId, aDocIds).then(function () {
-				that.onMailRelease();
 				return that._loadMail();
 			}, function (e) {
 				that._showError(e);
@@ -511,6 +532,10 @@ sap.ui.define([
 			}
 			var pText = oFile.text ? oFile.text() : new Response(oFile).text();
 			return pText.then(function (sText) {
+				if (CsvImport.badEncoding(sText)) {
+					MessageBox.error(that._bundle("i18n").getText("csvErrEncoding"));
+					return;
+				}
 				that._oCsv.setProperty("/text", sText);
 			});
 		},

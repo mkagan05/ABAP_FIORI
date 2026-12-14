@@ -14,8 +14,8 @@ sap.ui.define(["sap/ui/thirdparty/jszip"], function (JSZip) {
 
 	/**
 	 * Giden yazı şablonu doldurma (plan M8 Task 3): Word belgesindeki {{Ad}} yer tutucuları.
-	 * Word bir yer tutucuyu birden çok w:t parçasına bölebilir: yer tutucu içeren paragrafta metin birleştirilir,
-	 * sonuç ilk parçaya yazılır, öbür parçalar boşalır (paragrafın yalnız ilk parçasının biçimi kalır).
+	 * Word bir yer tutucuyu birden çok w:t parçasına bölebilir: değer yer tutucunun başladığı parçaya yazılır,
+	 * yer tutucunun sonraki parçalardaki karakterleri silinir; öbür metin, sekme ve satır sonları yerinde kalır.
 	 * @namespace zdh.lib.LetterFill
 	 */
 	var LetterFill = {
@@ -32,15 +32,51 @@ sap.ui.define(["sap/ui/thirdparty/jszip"], function (JSZip) {
 				if (sAll.indexOf("{{") < 0) {
 					return sPara;
 				}
-				var sNew = sAll.replace(HOLE, function (m, sKey) {
-					return Object.prototype.hasOwnProperty.call(mValues, sKey) ? escape(mValues[sKey] == null ? "" : mValues[sKey]) : m;
+				// Her parçanın birleşik metindeki başlangıcı
+				var aStart = [], n = 0;
+				aParts.forEach(function (sPart) {
+					aStart.push(n);
+					n += sPart.length;
 				});
-				if (sNew === sAll) {
+				var partAt = function (iPos) {
+					var k = aStart.length - 1;
+					while (k > 0 && (aStart[k] > iPos || (aStart[k] === iPos && !aParts[k].length))) {
+						k--;
+					}
+					return k;
+				};
+				var aHits = [], m;
+				HOLE.lastIndex = 0;
+				while ((m = HOLE.exec(sAll)) !== null) {
+					if (Object.prototype.hasOwnProperty.call(mValues, m[1])) {
+						aHits.push({ from: m.index, to: m.index + m[0].length, value: escape(mValues[m[1]] == null ? "" : mValues[m[1]]) });
+					}
+				}
+				if (!aHits.length) {
 					return sPara;
 				}
+				var aNew = aParts.slice();
+				// Sondan başa: yalnız yer tutucunun kapladığı parçalar değişir; sekme, satır sonu ve öbür metin yerinde kalır.
+				aHits.reverse().forEach(function (h) {
+					var a = partAt(h.from), b = partAt(h.to - 1);
+					var iA = h.from - aStart[a], iB = h.to - aStart[b];
+					if (a === b) {
+						aNew[a] = aNew[a].slice(0, iA) + h.value + aNew[a].slice(iB);
+						return;
+					}
+					aNew[a] = aNew[a].slice(0, iA) + h.value;
+					for (var k = a + 1; k < b; k++) {
+						aNew[k] = "";
+					}
+					aNew[b] = aNew[b].slice(iB);
+				});
 				var i = 0;
-				return sPara.replace(TEXT, function (m, sOpen, sAttrs) {
-					var sText = i++ === 0 ? sNew : "";
+				return sPara.replace(TEXT, function (sM, sOpen, sAttrs) {
+					var sText = aNew[i], bChanged = sText !== aParts[i];
+					i++;
+					if (!bChanged) {
+						return sM;
+					}
 					// Baştaki/sondaki boşluk Word'de korunsun.
 					var sA = /xml:space=/.test(sAttrs) ? sAttrs : sAttrs + " xml:space=\"preserve\"";
 					return sOpen + sA + ">" + sText + "</w:t>";

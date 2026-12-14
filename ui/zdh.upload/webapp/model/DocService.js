@@ -90,6 +90,15 @@ sap.ui.define(["sap/ui/base/Object", "zdh/lib/ODataHttp", "zdh/upload/model/Mail
 				});
 		},
 
+		/** @returns {Promise<string>} postanın güncel durumu (N/I/X); okunamazsa "" (başkası işlemiş ya da izin yok) */
+		mailStatus: function (sMailId) {
+			return this._oHttp.get("MailInbox(" + sMailId + ")?$select=Status").then(function (oBody) {
+				return oBody.Status || "";
+			}, function () {
+				return "";
+			});
+		},
+
 		/** @returns {Promise} postayı "içe aktarıldı" yapar; oluşan belgeler virgülle */
 		markImported: function (sMailId, aDocIds) {
 			return this._oHttp.post("MailInbox(" + sMailId + ")/" + NS + ".markImported", { DocIds: (aDocIds || []).join(",") });

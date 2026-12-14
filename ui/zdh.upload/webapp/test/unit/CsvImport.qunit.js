@@ -119,4 +119,10 @@ sap.ui.define(["zdh/upload/model/CsvImport", "zdh/upload/model/ValueFormat"], fu
 		assert.strictEqual(ValueFormat.date("29.02.2025"), "", "takvimde yok");
 		assert.strictEqual(ValueFormat.date("2026-12-08"), "", "yalnız GG.AA.YYYY");
 	});
+
+	QUnit.test("UTF-8 olmayan dosya sezilir", function (assert) {
+		// Windows-1254 "Başlık" UTF-8 diye okununca U+FFFD olur
+		assert.ok(CsvImport.badEncoding("Dosya;Tur;Ba\uFFFDl\uFFFDk"), "değiştirme karakteri");
+		assert.notOk(CsvImport.badEncoding("Dosya;Tur;Başlık;Название"), "geçerli UTF-8");
+	});
 });

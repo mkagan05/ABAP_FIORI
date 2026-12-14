@@ -41,6 +41,14 @@ sap.ui.define(["zdh/upload/model/ValueFormat"], function (ValueFormat) {
 		MAX_ROWS: 500,
 
 		/**
+		 * Dosya UTF-8 değilse (ör. Excel'in yerel "CSV" kaydı, Windows-1254/1251) UTF-8 okuması U+FFFD üretir.
+		 * @returns {boolean} metin bozuk kodlanmış
+		 */
+		badEncoding: function (sText) {
+			return String(sText || "").indexOf("\uFFFD") >= 0;
+		},
+
+		/**
 		 * @param {string} sText CSV metni (UTF-8; BOM olabilir)
 		 * @returns {{header: string[], rows: string[][], lines: number[]}} başlık, boş olmayan satırlar ve kaynak satır numaraları
 		 */
