@@ -17,7 +17,8 @@ sap.ui.define(function () {
 			"unit/DocService": { title: "OData çağrıları" },
 			"unit/UploadFlow": { title: "Tek dosya akışı" },
 			"unit/UploadSteps": { title: "Adım göstergesi" },
-			"unit/CsvImport": { title: "CSV toplu içe aktarma" }
+			"unit/CsvImport": { title: "CSV toplu içe aktarma" },
+			"unit/MailQueue": { title: "E-posta kutusu" }
 		}
 	};
 });

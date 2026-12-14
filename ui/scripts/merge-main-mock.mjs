@@ -58,6 +58,29 @@ for (const [name, props] of Object.entries(EXTRA)) {
 	types += `<EntityType Name="${name}Type"><Key>${keys}</Key>${body}</EntityType>\n`;
 	sets += `<EntitySet Name="${name}" EntityType="SAP__self.${name}Type"/>\n`;
 }
+// M8: E-posta kutusu (ZC_DH_MailInbox + _Attachments, markImported / discard eylemleri); Belge yükle ekranı okur.
+if (!sets.includes('EntitySet Name="MailInbox"')) {
+	const NS = "com.sap.gateway.srvd.zui_dh_main.v0001";
+	types += '<EntityType Name="MailInboxType"><Key><PropertyRef Name="MailId"/></Key>' +
+		'<Property Name="MailId" Type="Edm.Guid" Nullable="false"/><Property Name="RuleId" Type="Edm.Guid"/>' +
+		'<Property Name="FromAddr" Type="Edm.String" MaxLength="241"/><Property Name="Subject" Type="Edm.String" MaxLength="255"/>' +
+		'<Property Name="ReceivedAt" Type="Edm.DateTimeOffset" Precision="7"/><Property Name="Status" Type="Edm.String" MaxLength="1"/>' +
+		'<Property Name="DoneBy" Type="Edm.String" MaxLength="12"/><Property Name="DoneAt" Type="Edm.DateTimeOffset" Precision="7"/>' +
+		'<Property Name="DocIds" Type="Edm.String"/><Property Name="Doctype" Type="Edm.String" MaxLength="20"/>' +
+		'<Property Name="OrgId" Type="Edm.Guid"/><Property Name="FolderId" Type="Edm.Guid"/><Property Name="AttCount" Type="Edm.Int32"/>' +
+		`<NavigationProperty Name="_Attachments" Type="Collection(${NS}.MailAttachmentType)"/></EntityType>\n` +
+		'<EntityType Name="MailAttachmentType"><Key><PropertyRef Name="MailId"/><PropertyRef Name="AttNo"/></Key>' +
+		'<Property Name="MailId" Type="Edm.Guid" Nullable="false"/><Property Name="AttNo" Type="Edm.Int32" Nullable="false"/>' +
+		'<Property Name="FileName" Type="Edm.String" MaxLength="255"/><Property Name="Mime" Type="Edm.String" MaxLength="128"/>' +
+		'<Property Name="FileSize" Type="Edm.Int64"/><Property Name="Content" Type="Edm.Binary"/></EntityType>\n' +
+		`<Action Name="markImported" IsBound="true"><Parameter Name="_it" Type="${NS}.MailInboxType" Nullable="false"/>` +
+		`<Parameter Name="DocIds" Type="Edm.String"/><ReturnType Type="${NS}.MailInboxType" Nullable="false"/></Action>\n` +
+		`<Action Name="discard" IsBound="true"><Parameter Name="_it" Type="${NS}.MailInboxType" Nullable="false"/>` +
+		`<ReturnType Type="${NS}.MailInboxType" Nullable="false"/></Action>\n`;
+	sets += '<EntitySet Name="MailInbox" EntityType="SAP__self.MailInboxType">' +
+		'<NavigationPropertyBinding Path="_Attachments" Target="MailAttachment"/></EntitySet>\n' +
+		'<EntitySet Name="MailAttachment" EntityType="SAP__self.MailAttachmentType"/>\n';
+}
 const out = '<?xml version="1.0" encoding="utf-8"?>\n' +
 	"<!-- Üretildi: ui/scripts/merge-main-mock.mjs (zdh.admin + zdh.explorer). Yalnız yerel test. -->\n" +
 	'<edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">\n' +
@@ -92,6 +115,8 @@ for (const [name, rows] of Object.entries(DATA)) {
 	writeFileSync(join(OUT, "data", `${name}.json`), JSON.stringify(rows, null, 2) + "\n");
 }
 console.log(`${OUT}/metadata.xml yazıldı`);
+// E-posta kutusu verisi (M8).
+await import("./mail-mock.mjs");
 // Yetki verisi (M7a): organizasyon, kişi, rol ve izin satırları ile EffAuth/AuthStep hesapları.
 await import("./auth-mock.mjs");
 // Sistem verisi (M7b): sunucular, depolar, entegrasyonlar, denetim, çöp kutusu, ayarlar.

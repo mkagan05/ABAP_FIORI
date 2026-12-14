@@ -1,0 +1,34 @@
+[
+ {
+  "MailId": "00000000-0000-0000-000d-000000000001",
+  "AttNo": 1,
+  "FileName": "fatura-2026-0412.pdf",
+  "Mime": "application/pdf",
+  "Content": "JVBERi0xLjQKMSAwIG9iajw8L1R5cGUvQ2F0YWxvZy9QYWdlcyAyIDAgUj4+ZW5kb2JqCjIgMCBvYmo8PC9UeXBlL1BhZ2VzL0tpZHNbMyAwIFJdL0NvdW50IDE+PmVuZG9iagozIDAgb2JqPDwvVHlwZS9QYWdlL1BhcmVudCAyIDAgUi9NZWRpYUJveFswIDAgMjAwIDIwMF0+PmVuZG9iagp0cmFpbGVyPDwvUm9vdCAxIDAgUj4+CiUlRU9GCg==",
+  "FileSize": 193
+ },
+ {
+  "MailId": "00000000-0000-0000-000d-000000000001",
+  "AttNo": 2,
+  "FileName": "irsaliye.png",
+  "Mime": "image/png",
+  "Content": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+  "FileSize": 70
+ },
+ {
+  "MailId": "00000000-0000-0000-000d-000000000002",
+  "AttNo": 1,
+  "FileName": "INV-7781.pdf",
+  "Mime": "application/pdf",
+  "Content": "JVBERi0xLjQKMSAwIG9iajw8L1R5cGUvQ2F0YWxvZy9QYWdlcyAyIDAgUj4+ZW5kb2JqCjIgMCBvYmo8PC9UeXBlL1BhZ2VzL0tpZHNbMyAwIFJdL0NvdW50IDE+PmVuZG9iagozIDAgb2JqPDwvVHlwZS9QYWdlL1BhcmVudCAyIDAgUi9NZWRpYUJveFswIDAgMjAwIDIwMF0+PmVuZG9iagp0cmFpbGVyPDwvUm9vdCAxIDAgUj4+CiUlRU9GCg==",
+  "FileSize": 193
+ },
+ {
+  "MailId": "00000000-0000-0000-000d-000000000003",
+  "AttNo": 1,
+  "FileName": "fatura-2026-0398.pdf",
+  "Mime": "application/pdf",
+  "Content": "JVBERi0xLjQKMSAwIG9iajw8L1R5cGUvQ2F0YWxvZy9QYWdlcyAyIDAgUj4+ZW5kb2JqCjIgMCBvYmo8PC9UeXBlL1BhZ2VzL0tpZHNbMyAwIFJdL0NvdW50IDE+PmVuZG9iagozIDAgb2JqPDwvVHlwZS9QYWdlL1BhcmVudCAyIDAgUi9NZWRpYUJveFswIDAgMjAwIDIwMF0+PmVuZG9iagp0cmFpbGVyPDwvUm9vdCAxIDAgUj4+CiUlRU9GCg==",
+  "FileSize": 193
+ }
+]

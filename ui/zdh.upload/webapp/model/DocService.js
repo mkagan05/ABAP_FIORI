@@ -1,4 +1,4 @@
-sap.ui.define(["sap/ui/base/Object", "zdh/lib/ODataHttp"], function (BaseObject, ODataHttp) {
+sap.ui.define(["sap/ui/base/Object", "zdh/lib/ODataHttp", "zdh/upload/model/MailQueue"], function (BaseObject, ODataHttp, MailQueue) {
 	"use strict";
 
 	var NS = "com.sap.gateway.srvd.zui_dh_main.v0001";
@@ -71,6 +71,33 @@ sap.ui.define(["sap/ui/base/Object", "zdh/lib/ODataHttp"], function (BaseObject,
 		/** @returns {Promise<object>} oluşturulan belge (DocId) */
 		createDocument: function (oPayload) {
 			return this._oHttp.post("Document", oPayload);
+		},
+
+		/** @returns {Promise<object[]>} E-posta kutusu (ZC_DH_MailInbox): işlenmemiş postalar, yeniden eskiye; görünürlük sunucuda */
+		mailInbox: function () {
+			return this._oHttp.get("MailInbox?$select=MailId,FromAddr,Subject,ReceivedAt,Doctype,OrgId,FolderId,AttCount" +
+				"&$filter=" + encodeURIComponent("Status eq 'N'") + "&$orderby=" + encodeURIComponent("ReceivedAt desc") + "&$top=200")
+				.then(function (oBody) {
+					return oBody.value || [];
+				});
+		},
+
+		/** @returns {Promise<File[]>} postanın ekleri, yükleyiciye eklenecek dosyalar */
+		mailAttachments: function (sMailId) {
+			return this._oHttp.get("MailInbox(" + sMailId + ")/_Attachments?$select=AttNo,FileName,Mime,Content&$orderby=AttNo")
+				.then(function (oBody) {
+					return MailQueue.toFiles(oBody.value || []);
+				});
+		},
+
+		/** @returns {Promise} postayı "içe aktarıldı" yapar; oluşan belgeler virgülle */
+		markImported: function (sMailId, aDocIds) {
+			return this._oHttp.post("MailInbox(" + sMailId + ")/" + NS + ".markImported", { DocIds: (aDocIds || []).join(",") });
+		},
+
+		/** @returns {Promise} postayı yok sayar (kuyruktan düşer) */
+		discardMail: function (sMailId) {
+			return this._oHttp.post("MailInbox(" + sMailId + ")/" + NS + ".discard", {});
 		}
 	});
 

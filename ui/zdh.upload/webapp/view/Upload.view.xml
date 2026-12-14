@@ -33,6 +33,27 @@
 								<Button id="csvOpen" text="{i18n>csvOpen}" icon="sap-icon://upload-to-cloud" press=".onCsvOpen"/>
 							</HBox>
 						</Panel>
+						<Panel id="mailCard" headerText="{i18n>mailCardTitle}" class="sapUiSmallMarginTop">
+							<Text id="mailCardHint" text="{i18n>mailCardHint}"/>
+							<MessageStrip id="mailActive" visible="{= !!${mail>/activeId} }" text="{mail>/activeText}" type="Information"
+								showCloseButton="true" close=".onMailRelease" class="sapUiTinyMarginTop"/>
+							<List id="mailList" items="{mail>/items}" noDataText="{i18n>mailEmpty}" growing="true" growingThreshold="10"
+								class="sapUiTinyMarginTop">
+								<CustomListItem id="mailItem">
+									<HBox id="mailRow" justifyContent="SpaceBetween" alignItems="Center" class="sapUiTinyMargin">
+										<VBox id="mailText">
+											<Label id="mailSubject" text="{mail>Subject}" design="Bold" wrapping="true"/>
+											<Text id="mailInfo" text="{mail>info}"/>
+										</VBox>
+										<HBox id="mailBtns">
+											<Button id="mailTake" text="{i18n>mailTake}" icon="sap-icon://download" type="Emphasized"
+												press=".onMailTake" class="sapUiTinyMarginEnd"/>
+											<Button id="mailDiscard" icon="sap-icon://decline" tooltip="{i18n>mailDiscard}" press=".onMailDiscard"/>
+										</HBox>
+									</HBox>
+								</CustomListItem>
+							</List>
+						</Panel>
 					</VBox>
 					<Panel id="formCard">
 						<f:SimpleForm id="headerForm" editable="true" layout="ResponsiveGridLayout"

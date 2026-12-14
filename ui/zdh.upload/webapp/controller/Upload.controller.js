@@ -17,16 +17,18 @@ sap.ui.define([
 	"zdh/upload/model/UploadRunner",
 	"zdh/upload/model/UploadSteps",
 	"zdh/upload/model/CsvImport",
+	"zdh/upload/model/MailQueue",
 	"sap/ui/core/Fragment",
 	"zdh/lib/AppNav"
 ], function (Controller, JSONModel, Filter, FilterOperator, Input, Label, Select, DatePicker, Item, MessageBox,
-	MessageToast, IndexForm, DocService, DupDialog, UploadFlow, UploadRunner, UploadSteps, CsvImport, Fragment, AppNav) {
+	MessageToast, IndexForm, DocService, DupDialog, UploadFlow, UploadRunner, UploadSteps, CsvImport, MailQueue, Fragment, AppNav) {
 	"use strict";
 
 	var ACTIVE_ONLY = new Filter("IsActiveEntity", FilterOperator.EQ, true);
 	var STEP_KEYS = { file: "stepFile", index: "stepIndex", sap: "stepSap", flow: "stepFlow" };
 	// Kabuk içinde "…&/upload?folder=<klasör>" (Kabinetler "Buraya yükle", M7d Ruling 11).
 	var FOLDER_IN_HASH = /[?&]folder=([0-9a-fA-F-]{36})/;
+	var NO_ID = "00000000-0000-0000-0000-000000000000";
 
 	function rows(oModel, sPath, aFilters) {
 		return oModel.bindList(sPath, null, null, aFilters || []).requestContexts(0, 1000).then(function (aCtx) {
@@ -59,6 +61,9 @@ sap.ui.define([
 			window.addEventListener("hashchange", this._fnHash);
 			this._updateSteps();
 			this._loadCatalog();
+			this._oMail = new JSONModel({ items: [], activeId: "", activeText: "" });
+			this.getView().setModel(this._oMail, "mail");
+			this._loadMail();
 		},
 
 		onExit: function () {
@@ -376,7 +381,96 @@ sap.ui.define([
 					if (aOk.length === aResults.length) {
 						that.byId("uploader").reset();
 					}
+					return that._finishMail(aResults);
 				});
+			});
+		},
+
+		// ------------------------------------------------------------ E-posta kutusu (M8 Task 7)
+		/** Kuyruktaki yeni postalar; servis ya da izin yoksa kart boş kalır. */
+		_loadMail: function () {
+			var oI18n = this._bundle("i18n"), oMail = this._oMail;
+			return this._oService.mailInbox().then(function (aRows) {
+				oMail.setProperty("/items", aRows.map(function (o) {
+					var sAt = o.ReceivedAt ? new Date(o.ReceivedAt).toLocaleString() : "";
+					return Object.assign({}, o, { info: oI18n.getText("mailInfo", [o.FromAddr || "", sAt, o.AttCount || 0]) });
+				}));
+			}, function () {
+				oMail.setProperty("/items", []);
+			});
+		},
+
+		/** "Al": kuralın türü, birimi ve klasörü forma, ekler yükleyiciye geçer; yükleme bitince posta içe aktarıldı olur. */
+		onMailTake: function (oEvent) {
+			var oMail = oEvent.getSource().getBindingContext("mail").getObject();
+			var oI18n = this._bundle("i18n"), oForm = this._oForm, that = this;
+			if (oMail.Doctype && (this._mTypes || {})[oMail.Doctype] && oForm.getProperty("/docType") !== oMail.Doctype) {
+				oForm.setProperty("/docType", oMail.Doctype);
+				this.onDocTypeChange();
+			}
+			if (oMail.OrgId && oMail.OrgId !== NO_ID) {
+				oForm.setProperty("/orgId", oMail.OrgId);
+			}
+			if (oMail.FolderId && oMail.FolderId !== NO_ID) {
+				oForm.setProperty("/folderId", oMail.FolderId);
+			}
+			oForm.setProperty("/title", oMail.Subject || "");
+			oForm.setProperty("/busy", true);
+			return this._oService.mailAttachments(oMail.MailId).then(function (aFiles) {
+				var oUploader = that.byId("uploader");
+				oUploader.reset();
+				// Türün biçim ve boyut kuralına uymayan ek yükleyicide reddedilir (fileRejected iletisi); sayılmaz.
+				var nAdded = aFiles.filter(function (f) {
+					return oUploader.addFile(f);
+				}).length;
+				that._oMail.setProperty("/activeId", oMail.MailId);
+				that._oMail.setProperty("/activeText", oI18n.getText("mailActive", [oMail.Subject || "", nAdded]));
+				oForm.setProperty("/busy", false);
+				MessageToast.show(oI18n.getText("mailTaken", [nAdded]));
+			}).catch(function (e) {
+				oForm.setProperty("/busy", false);
+				that._showError(e);
+			});
+		},
+
+		/** Formdaki postadan vazgeç (kuyrukta kalır). */
+		onMailRelease: function () {
+			this._oMail.setProperty("/activeId", "");
+			this._oMail.setProperty("/activeText", "");
+		},
+
+		onMailDiscard: function (oEvent) {
+			var oMail = oEvent.getSource().getBindingContext("mail").getObject();
+			var oI18n = this._bundle("i18n"), that = this;
+			MessageBox.confirm(oI18n.getText("mailDiscardQ", [oMail.Subject || ""]), {
+				onClose: function (sAction) {
+					if (sAction !== MessageBox.Action.OK) {
+						return;
+					}
+					that._oService.discardMail(oMail.MailId).then(function () {
+						if (that._oMail.getProperty("/activeId") === oMail.MailId) {
+							that.onMailRelease();
+						}
+						MessageToast.show(oI18n.getText("mailDiscarded"));
+						return that._loadMail();
+					}).catch(that._showError.bind(that));
+				}
+			});
+		},
+
+		/** Yükleme sonrası: formdaki postadan belge oluştuysa posta "içe aktarıldı" olur ve kuyruktan düşer. */
+		_finishMail: function (aResults) {
+			var sMailId = this._oMail.getProperty("/activeId");
+			var aDocIds = MailQueue.docIds(aResults);
+			if (!sMailId || !aDocIds.length) {
+				return Promise.resolve();
+			}
+			var that = this;
+			return this._oService.markImported(sMailId, aDocIds).then(function () {
+				that.onMailRelease();
+				return that._loadMail();
+			}, function (e) {
+				that._showError(e);
 			});
 		},
 

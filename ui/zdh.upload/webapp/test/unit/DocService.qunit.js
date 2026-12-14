@@ -123,4 +123,53 @@ sap.ui.define(["zdh/upload/model/DocService"], function (DocService) {
 			assert.ok(fnFetch.calls[0].url.indexOf("/wf/0001/Flow?") === 0, fnFetch.calls[0].url);
 		});
 	});
+
+	QUnit.test("mailInbox yeni postaları yeniden eskiye okur", function (assert) {
+		var fnFetch = fakeFetch([{ status: 200, body: { value: [{ MailId: "M1", Subject: "Fatura" }] } }]);
+		return new DocService(URL, fnFetch).mailInbox().then(function (a) {
+			assert.deepEqual(a, [{ MailId: "M1", Subject: "Fatura" }]);
+			var sUrl = decodeURIComponent(fnFetch.calls[0].url);
+			assert.ok(sUrl.indexOf(URL + "MailInbox?") === 0, sUrl);
+			assert.ok(sUrl.indexOf("$filter=Status eq 'N'") > 0, "yalnız yeni");
+			assert.ok(sUrl.indexOf("$orderby=ReceivedAt desc") > 0, "sıra");
+			assert.ok(sUrl.indexOf("$select=") > 0 && sUrl.indexOf("Content") < 0, "içerik okunmaz");
+		});
+	});
+
+	QUnit.test("mailAttachments postanın eklerini dosyaya çevirir", function (assert) {
+		var fnFetch = fakeFetch([{ status: 200, body: { value: [
+			{ AttNo: 1, FileName: "f.pdf", Mime: "application/pdf", Content: "YWJj" }] } }]);
+		return new DocService(URL, fnFetch).mailAttachments("11111111-2222-3333-4444-555555555555").then(function (a) {
+			assert.strictEqual(a.length, 1);
+			assert.strictEqual(a[0].name, "f.pdf");
+			assert.strictEqual(a[0].type, "application/pdf");
+			assert.strictEqual(a[0].size, 3, "abc");
+			assert.ok(fnFetch.calls[0].url.indexOf(URL + "MailInbox(11111111-2222-3333-4444-555555555555)/_Attachments?") === 0,
+				fnFetch.calls[0].url);
+		});
+	});
+
+	QUnit.test("markImported belge kimliklerini virgülle gönderir", function (assert) {
+		var fnFetch = fakeFetch([
+			{ status: 200, headers: { "x-csrf-token": "T1" }, body: {} },
+			{ status: 200, body: { MailId: "M1", Status: "I" } }
+		]);
+		return new DocService(URL, fnFetch).markImported("M1", ["D1", "D2"]).then(function () {
+			var oPost = fnFetch.calls[1];
+			assert.strictEqual(oPost.url, URL + "MailInbox(M1)/" + NS + ".markImported");
+			assert.strictEqual(oPost.init.method, "POST");
+			assert.deepEqual(JSON.parse(oPost.init.body), { DocIds: "D1,D2" });
+		});
+	});
+
+	QUnit.test("discardMail discard eylemini çağırır", function (assert) {
+		var fnFetch = fakeFetch([
+			{ status: 200, headers: { "x-csrf-token": "T1" }, body: {} },
+			{ status: 200, body: { MailId: "M1", Status: "X" } }
+		]);
+		return new DocService(URL, fnFetch).discardMail("M1").then(function () {
+			assert.strictEqual(fnFetch.calls[1].url, URL + "MailInbox(M1)/" + NS + ".discard");
+			assert.deepEqual(JSON.parse(fnFetch.calls[1].init.body), {});
+		});
+	});
 });
