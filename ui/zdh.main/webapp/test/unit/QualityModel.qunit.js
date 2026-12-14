@@ -129,4 +129,17 @@ sap.ui.define(["zdh/main/screens/quality/QualityModel", "sap/ui/core/Locale"], f
 		assert.equal(QualityModel.revSummary("", T), "qdRevFinal");
 		assert.equal(QualityModel.revSummary(null, T), "qdRevFinal");
 	});
+	QUnit.test("localDay: zaman damgası yerel güne çevrilir, tarih alanı olduğu gibi kalır", function (assert) {
+		var T0 = function (k) { return k; };
+		// Yerel 00:30: UTC'nin doğusundaki saat dilimlerinde UTC günü bir önceki gündür.
+		var sNewYear = new Date(2026, 0, 1, 0, 30).toISOString();
+		assert.equal(QualityModel.localDay(sNewYear), "2026-01-01");
+		assert.equal(QualityModel.localDay("2026-03-05"), "2026-03-05", "Edm.Date");
+		assert.equal(QualityModel.localDay(""), "");
+		assert.equal(QualityModel.localDay(null), "");
+		var aCr = [{ Status: "C", DecAt: sNewYear, CreatedAt: sNewYear }];
+		assert.equal(QualityModel.crKpis(aCr, new Date(2026, 5, 1), T0)[2].value, "1", "yılın ilk saatindeki karar bu yıla sayılır");
+		var oCh = QualityModel.ackCharts([{ Status: "D", StatusShown: "D", QdocCode: "X", AckAt: sNewYear }], new Date(2026, 0, 15), T0);
+		assert.equal(oCh.byMonth[11].value, 1, "ayın ilk saatindeki onay o aya sayılır");
+	});
 });

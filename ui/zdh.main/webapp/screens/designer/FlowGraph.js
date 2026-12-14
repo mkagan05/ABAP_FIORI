@@ -31,6 +31,9 @@ sap.ui.define([], function () {
 	var STEP = { id: "", kind: "task", name: "", sub: "", x: 0, y: 0, assign: "", role: "", user: "", rule: "", sla: 0, slaAct: "",
 		decisions: "", form: "", settings: "" };
 
+	var ASSIGNED = ["task", "parallel", "review"];
+	var PANEL_KEYS = ["assign", "role", "user", "rule", "slaAct", "form"];
+
 	function str(v) {
 		return v === undefined || v === null ? "" : String(v);
 	}
@@ -107,6 +110,43 @@ sap.ui.define([], function () {
 				}
 			});
 			return o;
+		},
+
+		/** Atanan isteyen türler: arka uç doğrulayıcısı (084) ve motor bunları görev gibi işler. */
+		hasAssignee: function (sKind) {
+			return ASSIGNED.indexOf(sKind) >= 0;
+		},
+
+		/**
+		 * Özellik panelindeki değerleri adıma yazar.
+		 * @param {object} o adım
+		 * @param {object} p panel (name, sub, hasSla, sla, assign, role, user, rule, slaAct, form, decisions[], set)
+		 */
+		applyPanel: function (o, p) {
+			var aDec = p.decisions || [];
+			o.name = p.name;
+			o.sub = p.sub;
+			o.sla = p.hasSla ? Number(p.sla) || 0 : o.sla;
+			if (this.hasAssignee(o.kind)) {
+				PANEL_KEYS.forEach(function (s) { o[s] = p[s] || ""; });
+				o.role = p.assign === "role" ? p.role || "" : "";
+				o.user = p.assign === "user" ? p.user || "" : "";
+				o.rule = o.kind === "parallel" ? p.rule || "all" : "";
+				o.decisions = ["A", "R", "B"].filter(function (d) { return aDec.indexOf(d) >= 0; }).join("") || "A";
+			}
+			var oSet = this.pickSettings(o.kind, p.set);
+			o.settings = Object.keys(oSet).length ? JSON.stringify(oSet) : "";
+		},
+
+		/**
+		 * Açılacak akış: adresteki akış; yoksa açık olan (kaydedilmemiş çizim korunur); o da yoksa ilki.
+		 * @returns {string} akış kimliği ya da ""
+		 */
+		pickFlow: function (sQuery, sOpen, aIds) {
+			if (sQuery && aIds.indexOf(sQuery) >= 0) {
+				return sQuery;
+			}
+			return sOpen && aIds.indexOf(sOpen) >= 0 ? sOpen : aIds[0] || "";
 		},
 
 		step: function (oGraph, sId) {

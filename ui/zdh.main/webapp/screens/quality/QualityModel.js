@@ -21,6 +21,15 @@ sap.ui.define([
 	function date(s) {
 		return s ? DATE.format(new Date(String(s).slice(0, 10) + "T00:00:00"), false) : "";
 	}
+	// Zaman damgası (Edm.DateTimeOffset, UTC) yerel güne çevrilir; tarih alanı (Edm.Date) olduğu gibi kalır.
+	function localDay(s) {
+		var sVal = String(s || "");
+		if (sVal.length <= 10) {
+			return sVal;
+		}
+		var o = new Date(sVal);
+		return isNaN(o.getTime()) ? sVal.slice(0, 10) : ym(o) + "-" + String(o.getDate()).padStart(2, "0");
+	}
 	function count(a, fn) {
 		return (a || []).filter(fn).length;
 	}
@@ -147,9 +156,12 @@ sap.ui.define([
 		},
 
 		/** Talep KPI'ları: Yeni, Kabul edildi, bu yıl Tamamlandı, bu yıl Reddedildi. */
+		/** @returns {string} yyyy-MM-dd: zaman damgasının yerel günü; tarih alanı olduğu gibi */
+		localDay: localDay,
+
 		crKpis: function (aCrs, oToday, fnText) {
 			var sYear = String((oToday || new Date()).getFullYear());
-			var bYear = function (c) { return String(c.DecAt || c.CreatedAt || "").slice(0, 4) === sYear; };
+			var bYear = function (c) { return localDay(c.DecAt || c.CreatedAt).slice(0, 4) === sYear; };
 			return [
 				{ key: "N", label: fnText("qcKpiNew"), value: int(count(aCrs, function (c) { return c.Status === "N"; })),
 					note: fnText("qcKpiNewNote"), state: "warn" },
@@ -176,7 +188,7 @@ sap.ui.define([
 				var oM = new Date(oNow.getFullYear(), oNow.getMonth() - i, 1);
 				var sKey = ym(oM);
 				byMonth.push({ key: sKey, text: MONTH.format(oM),
-					value: count(a, function (x) { return x.Status === "D" && String(x.AckAt || "").slice(0, 7) === sKey; }) });
+					value: count(a, function (x) { return x.Status === "D" && localDay(x.AckAt).slice(0, 7) === sKey; }) });
 			}
 			return { byStatus: byStatus, byDoc: byDoc, byMonth: byMonth };
 		},

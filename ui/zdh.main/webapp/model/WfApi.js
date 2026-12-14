@@ -46,10 +46,12 @@ sap.ui.define([], function () {
 		 * @param {string} sPath varlık yolu (path( ) ile) ya da statik eylem için küme yolu ("/FlowInstance")
 		 * @param {string} sName eylem adı (ad alanı eklenir)
 		 * @param {object} [mParams] parametreler
+		 * @param {boolean} [bAlone] kendi isteğiyle gönder: aynı anda başlatılan eylemler tek değişiklik kümesine
+		 *   girip birlikte geri alınmasın
 		 * @returns {Promise<object>} sonuç
 		 */
-		call: function (oModel, sPath, sName, mParams) {
-			var oOp = oModel.bindContext(sPath + "/" + NS + sName + "(...)");
+		call: function (oModel, sPath, sName, mParams, bAlone) {
+			var oOp = oModel.bindContext(sPath + "/" + NS + sName + "(...)", null, bAlone ? { $$groupId: "$direct" } : undefined);
 			Object.keys(mParams || {}).forEach(function (k) { oOp.setParameter(k, mParams[k]); });
 			// UI5 1.108'de invoke( ) yok (1.123'te geldi); execute( ) tek yol.
 			// ui5lint-disable-next-line no-deprecated-api

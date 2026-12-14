@@ -7,6 +7,11 @@ sap.ui.define(["zdh/upload/model/ValueFormat"], function (ValueFormat) {
 	function clean(v) {
 		return v == null ? "" : String(v).trim();
 	}
+	var TR = { "Ç": "C", "Ğ": "G", "İ": "I", "ı": "I", "Ö": "O", "Ş": "S", "Ü": "U" };
+	/** Sabit sütun adını karşılaştırma biçimine çevirir: "Tür", "BAŞLIK", "Gizlilik", "BİRİM" de tanınır. */
+	function fold(s) {
+		return s.toUpperCase().replace(/[ÇĞİıÖŞÜ]/g, function (c) { return TR[c]; });
+	}
 	function baseName(sName) {
 		var i = sName.lastIndexOf(".");
 		return i > 0 ? sName.slice(0, i) : sName;
@@ -129,12 +134,18 @@ sap.ui.define(["zdh/upload/model/ValueFormat"], function (ValueFormat) {
 			}
 			var aCols = oParsed.header.map(function (h) {
 				var sUp = h.toUpperCase();
-				return { fixed: FIXED[sUp], name: sUp };
+				return { fixed: FIXED[fold(h)], name: sUp };
 			});
-			var mFiles = {};
+			// Dosya adı önce tam, sonra büyük/küçük harfe bakmadan eşleşir (harf farkıyla birden çok dosya varsa eşleşmez).
+			var mFiles = {}, mLower = {};
 			(aFiles || []).forEach(function (f) {
+				var sLow = f.name.toLowerCase();
 				mFiles[f.name] = mFiles[f.name] || f;
+				mLower[sLow] = sLow in mLower && mLower[sLow] !== f ? null : f;
 			});
+			var fnFile = function (sName) {
+				return mFiles[sName] || mLower[String(sName).toLowerCase()] || null;
+			};
 			var aRows = oParsed.rows.map(function (aValues, n) {
 				var oRow = { line: (oParsed.lines || [])[n] || n + 2, file: null, fileName: "", docType: "", title: "", orgId: "",
 					conf: 0, index: [], warnings: [], status: "ok", error: null };
@@ -149,7 +160,7 @@ sap.ui.define(["zdh/upload/model/ValueFormat"], function (ValueFormat) {
 				});
 				oRow.fileName = mFixed.file || "";
 				oRow.docType = (mFixed.type || "").toUpperCase();
-				oRow.error = CsvImport._check(oRow, mFixed, mFields, mFiles, mCatalog);
+				oRow.error = CsvImport._check(oRow, mFixed, mFields, fnFile, mCatalog);
 				oRow.status = oRow.error ? "error" : "ok";
 				return oRow;
 			});
@@ -158,8 +169,8 @@ sap.ui.define(["zdh/upload/model/ValueFormat"], function (ValueFormat) {
 		},
 
 		/** @returns {{key: string, args: string[]}|null} ilk hata; satırın alanlarını doldurur */
-		_check: function (oRow, mFixed, mFields, mFiles, mCatalog) {
-			var oFile = mFiles[oRow.fileName];
+		_check: function (oRow, mFixed, mFields, fnFile, mCatalog) {
+			var oFile = fnFile(oRow.fileName);
 			if (!oFile) {
 				return fail("csvErrNoFile", [oRow.fileName]);
 			}

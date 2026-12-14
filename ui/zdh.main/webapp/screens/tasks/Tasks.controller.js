@@ -10,9 +10,10 @@ sap.ui.define([
 	"sap/m/MessageBox",
 	"./TaskModel",
 	"zdh/main/model/WfApi",
-	"zdh/main/model/ServicePost"
+	"zdh/main/model/ServicePost",
+	"zdh/main/model/Once"
 ], function (Controller, Fragment, JSONModel, Filter, FilterOperator, Sorter, DateFormat, MessageToast, MessageBox, TaskModel,
-	WfApi, ServicePost) {
+	WfApi, ServicePost, Once) {
 	"use strict";
 
 	var TIME = DateFormat.getTimeInstance({ pattern: "HH:mm" });
@@ -258,8 +259,9 @@ sap.ui.define([
 			}
 			var sMe = this.getOwnerComponent().getModel("view").getProperty("/uname");
 			// Doğrudan POST: reddedilirse (vekil kendisi 090, tarih 011) ileti gösterilir, pencere açık kalır.
-			return ServicePost.create(this._wf(), "Subst", { Uname: sMe, DateFrom: oSubst.from, Subst: oSubst.user, DateTo: oSubst.to })
-				.then(function () {
+			return Once.run(this, "subst", function () {
+				return ServicePost.create(that._wf(), "Subst", { Uname: sMe, DateFrom: oSubst.from, Subst: oSubst.user, DateTo: oSubst.to });
+			}).then(function () {
 					that.byId("substDialog").close();
 					MessageToast.show(that._text("tkSubstSaved", [DATE.format(ISO.parse(oSubst.from)), DATE.format(ISO.parse(oSubst.to)),
 						that._userName(oSubst.user)]));

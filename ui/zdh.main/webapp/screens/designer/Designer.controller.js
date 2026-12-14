@@ -8,8 +8,9 @@ sap.ui.define([
 	"sap/m/MessageBox",
 	"./FlowGraph",
 	"zdh/main/model/WfApi",
-	"zdh/main/model/ServicePost"
-], function (Controller, Fragment, JSONModel, Sorter, DateFormat, MessageToast, MessageBox, FlowGraph, WfApi, ServicePost) {
+	"zdh/main/model/ServicePost",
+	"zdh/main/model/Once"
+], function (Controller, Fragment, JSONModel, Sorter, DateFormat, MessageToast, MessageBox, FlowGraph, WfApi, ServicePost, Once) {
 	"use strict";
 
 	var DATE = DateFormat.getDateInstance({ style: "medium" });
@@ -91,8 +92,10 @@ sap.ui.define([
 			this._lists();
 			return this._loadFlows().then(function () {
 				var aFlows = that._ds().getProperty("/flows");
-				var sId = oQuery.f && that._row(oQuery.f) ? oQuery.f : aFlows.length ? aFlows[0].id : "";
-				var p = sId && sId !== that._sOpen ? that._open(sId) : Promise.resolve();
+				var sId = FlowGraph.pickFlow(oQuery.f, that._sOpen, aFlows.map(function (f) { return f.id; }));
+				var p = sId && sId !== that._sOpen ? that._askUnsaved().then(function (bGo) {
+					return bGo ? that._open(sId) : undefined;
+				}) : Promise.resolve();
 				return p.then(function () {
 					if (oQuery["new"]) {
 						that.onNewFlow();
@@ -155,7 +158,40 @@ sap.ui.define([
 				that._bDirty = false;
 				oDs.setProperty("/busy", false);
 				that._select(that._g.steps.length > 1 ? that._g.steps[1].id : "");
-			}, this._error.bind(this));
+			}, function (oError) {
+				// Okunamayan akışın kimliği altında önceki akışın çizimi kalmasın (Kaydet yanlış akışa yazardı);
+				// aynı akış yeniden seçilince yeniden okunur.
+				that._sOpen = "";
+				that._g = FlowGraph.fromJson("");
+				that._bDirty = false;
+				that._select("");
+				that._error(oError);
+			});
+		},
+
+		/** Kaydedilmemiş çizim varsa sorar. @returns {Promise<boolean>} devam edilsin mi */
+		_askUnsaved: function () {
+			var that = this;
+			if (!this._bDirty) {
+				return Promise.resolve(true);
+			}
+			return new Promise(function (resolve) {
+				MessageBox.confirm(that._text("dsUnsaved"), {
+					onClose: function (sAction) {
+						resolve(sAction === MessageBox.Action.OK);
+					}
+				});
+			});
+		},
+
+		/** Panelde yazılıp "Uygula"ya basılmamış adım değerleri kaydetmeden önce adıma alınır. */
+		_takePanel: function () {
+			var p = this._ds().getProperty("/p") || {}, o = p.mode === "step" && FlowGraph.step(this._g, p.id);
+			if (o && JSON.stringify(p) !== this._sPanel0) {
+				FlowGraph.applyPanel(o, p);
+				this._sPanel0 = JSON.stringify(p);
+				this._changed();
+			}
 		},
 
 		onFlowChange: function (oEvent) {
@@ -192,6 +228,7 @@ sap.ui.define([
 			var oEdge = sId && sId.indexOf(">") > 0 && this._edge(sId);
 			if (oStep) {
 				oDs.setProperty("/p", this._stepPanel(oStep));
+				this._sPanel0 = JSON.stringify(oDs.getProperty("/p"));
 			} else if (oEdge) {
 				oDs.setProperty("/p", this._edgePanel(oEdge));
 			} else {
@@ -229,7 +266,8 @@ sap.ui.define([
 				})
 			};
 			STEP_KEYS.forEach(function (s) { p[s] = o[s]; });
-			if (o.kind === "task" || o.kind === "parallel") {
+			p.assignee = FlowGraph.hasAssignee(o.kind);
+			if (p.assignee) {
 				p.assign = p.assign || "unitmgr";
 				p.slaAct = p.slaAct || "n";
 				p.form = p.form || "ro";
@@ -267,7 +305,12 @@ sap.ui.define([
 			o.x = oEvent.getParameter("x");
 			o.y = oEvent.getParameter("y");
 			this._changed();
-			this._select(o.id);
+			if (o.id === this._sSel) {
+				// Seçili adım taşınırken panelde yazılmış değerler silinmesin.
+				this._redraw();
+			} else {
+				this._select(o.id);
+			}
 		},
 
 		onCanvasConnect: function (oEvent) {
@@ -332,18 +375,7 @@ sap.ui.define([
 			if (!o) {
 				return;
 			}
-			o.name = p.name;
-			o.sub = p.sub;
-			o.sla = p.hasSla ? Number(p.sla) || 0 : o.sla;
-			if (o.kind === "task" || o.kind === "parallel") {
-				STEP_KEYS.forEach(function (s) { o[s] = p[s] || ""; });
-				o.role = p.assign === "role" ? p.role : "";
-				o.user = p.assign === "user" ? p.user : "";
-				o.rule = o.kind === "parallel" ? p.rule || "all" : "";
-				o.decisions = ["A", "R", "B"].filter(function (d) { return p.decisions.indexOf(d) >= 0; }).join("") || "A";
-			}
-			var oSet = FlowGraph.pickSettings(o.kind, p.set);
-			o.settings = Object.keys(oSet).length ? JSON.stringify(oSet) : "";
+			FlowGraph.applyPanel(o, p);
 			this._changed();
 			MessageToast.show(this._text("dsApplied"));
 			this._select(o.id);
@@ -379,6 +411,7 @@ sap.ui.define([
 		/** Değişiklik varsa saveGraph (son sürüm taslaksa günceller, yayındaysa yeni taslak açar). */
 		_save: function (bForce) {
 			var that = this;
+			this._takePanel();
 			if (!this._bDirty && !bForce) {
 				return Promise.resolve(null);
 			}
@@ -393,7 +426,9 @@ sap.ui.define([
 			oDs.setProperty("/busy", true);
 			this._save(true).then(function (r) {
 				oDs.setProperty("/busy", false);
-				MessageToast.show(that._text("dsSaved", [r.Ver]));
+				// Eylem yayındaki satırı döndürür; yeni taslağın sürümü yeniden okunan listededir.
+				var oRow = that._row(oDs.getProperty("/flowId"));
+				MessageToast.show(that._text("dsSaved", [oRow ? oRow.last.Ver : r.Ver]));
 			}, this._error.bind(this));
 		},
 
@@ -425,6 +460,7 @@ sap.ui.define([
 		/** Önce kaydet ve doğrula; hata varsa yayınlanmaz. Açık örnekler eski sürümle sürer. */
 		onPublish: function () {
 			var that = this, oDs = this._ds(), oRow = this._row(oDs.getProperty("/flowId"));
+			this._takePanel();
 			if (!this._bDirty && oRow.last.Status !== "D") {
 				MessageToast.show(this._text("dsNothingToPublish"));
 				return;
@@ -530,8 +566,10 @@ sap.ui.define([
 				return;
 			}
 			// Doğrudan POST: kod kullanımdaysa (094) ya da yetki yoksa (040) ileti gösterilir, pencere açık kalır.
-			return ServicePost.create(this._wf(), "Flow",
-				{ FlowId: sId, Ver: 1, Name: oNf.name.trim(), Doctypes: (oNf.doctypes || []).join(",") }).then(function () {
+			return Once.run(this, "newFlow", function () {
+				return ServicePost.create(that._wf(), "Flow",
+					{ FlowId: sId, Ver: 1, Name: oNf.name.trim(), Doctypes: (oNf.doctypes || []).join(",") });
+			}).then(function () {
 				that.byId("newFlowDialog").close();
 				MessageToast.show(that._text("dsCreated", [sId]));
 				return that._loadFlows().then(function () {

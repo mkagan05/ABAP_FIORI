@@ -14,9 +14,10 @@ sap.ui.define([
 	"zdh/lib/barcode128",
 	"zdh/lib/LetterFill",
 	"sap/ui/core/util/File",
-	"./RegistryModel"
+	"./RegistryModel",
+	"zdh/main/model/Once"
 ], function (Controller, Fragment, JSONModel, DateFormat, MessageToast, MessageBox, Dialog, TextArea, Button, Label, ODataHttp,
-	ShareDialog, barcode128, LetterFill, FileUtil, RegistryModel) {
+	ShareDialog, barcode128, LetterFill, FileUtil, RegistryModel, Once) {
 	"use strict";
 
 	var NS = "com.sap.gateway.srvd.zui_dh_reg.v0001.";
@@ -376,19 +377,27 @@ sap.ui.define([
 			var sTpl = oForm.Dir === "O" ? oForm.TplId : "";
 			this._oState.setProperty("/saving", true);
 			this._saveDraft().then(function (sId) {
-				return that._register(sId, oForm.printLabel, "*");
+				// Kayıt numarası alındıktan sonra form bu kayda bağlı kalmaz: sonraki adım başarısız olursa
+				// yeniden "Kaydet" kayıtlı evrakı güncellemeye çalışmasın.
+				return that._register(sId, oForm.printLabel, "*", function () {
+					that._resetForm("I");
+				});
 			}).then(function (oReg) {
-				return sTpl ? that._letter(oReg, sTpl, oForm) : null;
+				return sTpl ? that._letter(oReg, sTpl, oForm).catch(function (oError) {
+					throw new Error(that._text("rgLetterFailed", [oReg.RegNo, (oError && oError.message) || String(oError)]));
+				}) : null;
 			}).then(function () {
 				that._oState.setProperty("/saving", false);
-				that._resetForm("I");
 			}).catch(this._fail.bind(this));
 		},
 
 		/** register eylemi; numara kayıtta verilir, evrak yeniden okunur. sETag: If-Match (C10). */
-		_register: function (sId, bPrint, sETag) {
+		_register: function (sId, bPrint, sETag, fnRegistered) {
 			var that = this, oHttp = this._http();
 			return oHttp.post("Registry(" + sId + ")/" + NS + "register", {}, sETag).then(function () {
+				if (fnRegistered) {
+					fnRegistered();
+				}
 				return oHttp.get("Registry(" + sId + ")");
 			}).then(function (oReg) {
 				var sUnit = (oReg.OrgPath || "").split("/").pop().trim();
@@ -527,18 +536,23 @@ sap.ui.define([
 
 		_act: function (sAction, oBody, fnToast) {
 			var that = this, oReg = this._sel(), sETag = ODataHttp.etag(oReg);
-			return this._http().post("Registry(" + oReg.RegId + ")/" + NS + sAction, oBody || {}, sETag).then(function (oResult) {
-				return that._refresh(oReg.RegId).then(function () {
-					if (fnToast) {
-						MessageToast.show(fnToast(oResult));
-					}
-					return oResult;
-				});
-			}).catch(this._fail.bind(this));
+			return Once.run(this, "act", function () {
+				return that._http().post("Registry(" + oReg.RegId + ")/" + NS + sAction, oBody || {}, sETag).then(function (oResult) {
+					return that._refresh(oReg.RegId).then(function () {
+						if (fnToast) {
+							MessageToast.show(fnToast(oResult));
+						}
+						return oResult;
+					});
+				}).catch(that._fail.bind(that));
+			});
 		},
 
 		onRegister: function () {
-			this._register(this._sel().RegId, false, ODataHttp.etag(this._sel())).catch(this._fail.bind(this));
+			var that = this, oSel = this._sel();
+			Once.run(this, "act", function () {
+				return that._register(oSel.RegId, false, ODataHttp.etag(oSel)).catch(that._fail.bind(that));
+			});
 		},
 
 		onEdit: function () {

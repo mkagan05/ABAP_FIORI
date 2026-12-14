@@ -11,7 +11,7 @@
 			</VBox>
 			<VBox id="qdNewCodeBox">
 				<Label id="qdNewCodeL" text="{i18n>qdColCode}" required="true" labelFor="qdNewCode"/>
-				<Input id="qdNewCode" value="{qd>/nw/Code}" maxLength="30" placeholder="{qd>/nw/hint}" class="zdhMono"
+				<Input id="qdNewCode" value="{qd>/nw/Code}" maxLength="20" placeholder="{qd>/nw/hint}" class="zdhMono"
 					valueState="{qd>/err/Code}" valueStateText="{i18n>qdRequired}" liveChange=".onFieldChange"/>
 			</VBox>
 			<VBox id="qdNewCatBox">

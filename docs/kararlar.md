@@ -854,6 +854,14 @@ Projenin tamamı alan alan bağımsız inceleyicilerle okundu; her bulgu güncel
 - Sürüm yazımı çakıştığında depoya yazılmış içerik sahipsiz kalıyordu; INSERT başarısızsa içerik silinir (silinemezse `STORE_ORPH` denetim kaydı).
 - `ZCL_DH_SETUP` içinde `EXTNO` alan uzunluğu 30 idi; tablo alanı 40.
 - İnceleme ekranı: sürüm karşılaştırması arka uçta boş gelirdi (DocText tek sürüm döndürür); eksik sürüm `VerNo eq` ile okunur. Eski yerel kararlar yeniden açılışta temizlenir, kararlar sırayla işlenir, "128" yerine çevrilmiş metin gösterilir.
+- Tasarımcı: "Belge inceleme" adımına atanan seçilemiyordu (doğrulayıcı 084 ile yayını engelliyordu); atama alanları artık bu türde de var. Adres akış vermeden yeniden açıldığında kaydedilmemiş çizim korunur, başka akışa geçmeden önce sorulur. Okunamayan akışın kimliği altında önceki çizim kalmaz. "Uygula"ya basılmamış panel değerleri Kaydet/Doğrula/Yayınla öncesinde adıma alınır. "Taslak kaydedildi" iletisi yeni taslağın sürümünü gösterir.
+- Evrak: kayıt numarası alındıktan sonraki adım (şablondan yazı) başarısız olursa form kayıtlı evraka bağlı kalıyordu; form artık kayıt anında sıfırlanır, hata kayıt numarasıyla gösterilir.
+- Kalite ekranları zaman damgalarını UTC gününe göre gösteriyor ve sayıyordu; artık yerel güne göre.
+- Çift tıklama iki istek gönderiyordu (hatırlatma iki kez, ikinci istek 412); kalite dokümanı, evrak, paylaşım eylemleri ile vekâlet ve yeni akış pencereleri süren işlem bitene kadar ikinci çağrıyı yok sayar.
+- "Gecikenlerin hepsine hatırlat" tek değişiklik kümesinde gidiyor, biri reddedilince hiçbiri gönderilmiyordu; her örnek kendi isteğiyle gider.
+- Yeni kalite dokümanı kodu 30 karakter kabul ediyordu; alan 20.
+- CSV içe aktarma: "Tür", "Başlık", "BİRİM" gibi Türkçe harfli sabit başlıklar tanınmıyordu; dosya adı büyük/küçük harf farkıyla eşleşmiyordu.
+- Akış grafiği: aynı kimlikli ya da kimliksiz adım kaydetme aşamasında döküme yol açardı; ayrıştırmada atlanır (ilki kalır).
 
 ### Kararlar
 
@@ -877,6 +885,12 @@ Projenin tamamı alan alan bağımsız inceleyicilerle okundu; her bulgu güncel
 - Ruling: Sahte `DocText` arka uç gibi tek sürüm döndürür — cost if wrong: none.
 - Ruling: Bu düzeltmelerin OPA testleri kırmızı görülmedi (tek uzun yolculukta ilk hata sonraki testleri zaman aşımına düşürür); kırmızı kanıt birim düzeyindedir (DraftCreate, ServicePost, LanguagePref, DocumentMock, CollabMock, ReviewModel) — cost if wrong: bir OPA testi yanlış nedenle yeşil olabilir.
 - Ruling: `ltcl_document` yalnızca tabloları çiftliyor (CDS görünümlerini değil); test yeniden yazılmadı, sistem denetimi olarak kaydedildi (`cl_cds_test_environment` önerisi) — cost if wrong: testler sistemde gerçek veriye bağlı kalabilir.
+- Ruling: Tasarımcıda yalnızca adım paneli kaydetmeden önce kendiliğinden uygulanır; bağlantı (kenar) paneli uygulanmaz (koşul alanı denetimi var) — cost if wrong: "Uygula"ya basılmamış bağlantı değişikliği kaydedilmez.
+- Ruling: Çift gönderimde ikinci çağrı sessizce yok sayılır (düğme devre dışı bırakılmaz) — cost if wrong: kullanıcı ikinci tıklamanın yok sayıldığını görmez.
+- Ruling: Evrak formu kayıt anında sıfırlanır; şablondan yazı başarısız olursa kullanıcı yazıyı kayıtlı evraka "Dosya ekle" ile ekler — cost if wrong: formdaki şablon alanı değerleri yeniden girilir.
+- Ruling: CSV'de harf farkıyla birden çok dosya eşleşiyorsa satır "dosya yok" hatası alır — cost if wrong: kullanıcı dosya adını tam yazar.
+- Ruling: Grafikte yinelenen adım kimliği hata vermeden atlanır — cost if wrong: hatalı bir istemcinin ikinci adımı sessizce düşer.
+- Ruling: Tasarımcı, evrak ve çift gönderim düzeltmelerinin denetleyici kısımları için ayrı OPA testi yazılmadı; saf işlevler birim testlidir (FlowGraph, Once, QualityModel, CsvImport) ve tam OPA yolculuğu yeşildir — cost if wrong: denetleyici bağlantısındaki bir gerileme elle denemede görülür.
 
 ### Sistemde doğrulanacaklar
 

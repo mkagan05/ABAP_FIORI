@@ -99,7 +99,7 @@
 								<Input id="dsSub" value="{ds>/p/sub}"/>
 
 								<!-- Görev / paralel onay -->
-								<VBox id="dsTaskBox" visible="{= ${ds>/p/kind} === 'task' || ${ds>/p/kind} === 'parallel' }">
+								<VBox id="dsTaskBox" visible="{= !!${ds>/p/assignee} }">
 									<Label id="dsAssignLabel" text="{i18n>dsAssign}" labelFor="dsAssign"/>
 									<Select id="dsAssign" selectedKey="{ds>/p/assign}" width="100%">
 										<core:Item id="dsAsgUnit" key="unitmgr" text="{i18n>dsAsg_unitmgr}"/>

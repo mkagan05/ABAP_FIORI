@@ -83,6 +83,10 @@ CLASS zcl_dh_wf_graph IMPLEMENTATION.
                                          pretty_name = /ui2/cl_json=>pretty_mode-camel_case
                                CHANGING  data        = ls_json ).
     LOOP AT ls_json-steps INTO DATA(ls_s).
+      " Kimliksiz ya da yinelenen adım atlanır: tablo anahtarı (akış, sürüm, adım) yineleneni kabul etmez.
+      IF ls_s-id IS INITIAL OR line_exists( rs-steps[ step_id = ls_s-id ] ).
+        CONTINUE.
+      ENDIF.
       APPEND VALUE #( step_id   = ls_s-id
                       kind      = to_lower( ls_s-kind )
                       name      = ls_s-name

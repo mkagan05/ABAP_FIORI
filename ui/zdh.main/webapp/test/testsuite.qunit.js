@@ -37,6 +37,7 @@ sap.ui.define(function () {
 			"unit/DocumentMock": { title: "Belge sahte servisi (createWithFile)" },
 			"unit/DraftCreate": { title: "Taslaklı kayıt oluşturma (iki istek)" },
 			"unit/ServicePost": { title: "Model hizmetine doğrudan oluşturma" },
+			"unit/Once": { title: "Çift gönderim koruması" },
 			"unit/I18nFormat": { title: "Çeviri metinleri: yer tutucu biçimleme" },
 			"unit/SysScreens": { title: "Sistem ekranları istekleri" },
 			"unit/ExplorerModel": { title: "Belge gezgini modeli" },

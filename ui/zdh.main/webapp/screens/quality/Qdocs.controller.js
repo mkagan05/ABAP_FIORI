@@ -3,8 +3,9 @@ sap.ui.define([
 	"sap/ui/model/json/JSONModel",
 	"sap/m/MessageToast",
 	"./QualityModel",
-	"zdh/lib/ODataHttp"
-], function (QualityBase, JSONModel, MessageToast, QualityModel, ODataHttp) {
+	"zdh/lib/ODataHttp",
+	"zdh/main/model/Once"
+], function (QualityBase, JSONModel, MessageToast, QualityModel, ODataHttp, Once) {
 	"use strict";
 
 	var KINDS = ["R", "U", "K"];
@@ -142,13 +143,16 @@ sap.ui.define([
 		/** Bağlı eylem; ardından liste ve seçili kayıt yenilenir. */
 		_act: function (sAction, oBody) {
 			var that = this, oDoc = this._sel(), oState = this._oState;
-			oState.setProperty("/saving", true);
-			// C10: okunan sürüm (ETag) gönderilir; başkası arada değiştirdiyse sunucu 412 verir.
-			var sETag = ODataHttp.etag(oDoc);
-			return this._http().post("QDoc(" + oDoc.QdocId + ")/" + this.NS + sAction, oBody || {}, sETag).then(function (oResult) {
-				oState.setProperty("/saving", false);
-				return that._refresh(oDoc.QdocId).then(function () {
-					return oResult;
+			// Çift tıklama ikinci isteği göndermesin (hatırlatma iki kez gitmesin, ikinci istek 412 almasın).
+			return Once.run(this, "act", function () {
+				oState.setProperty("/saving", true);
+				// C10: okunan sürüm (ETag) gönderilir; başkası arada değiştirdiyse sunucu 412 verir.
+				var sETag = ODataHttp.etag(oDoc);
+				return that._http().post("QDoc(" + oDoc.QdocId + ")/" + that.NS + sAction, oBody || {}, sETag).then(function (oResult) {
+					oState.setProperty("/saving", false);
+					return that._refresh(oDoc.QdocId).then(function () {
+						return oResult;
+					});
 				});
 			});
 		},

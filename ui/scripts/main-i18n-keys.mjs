@@ -838,6 +838,7 @@ export default {
 	authGrant_D: { tr: "Görüntüle ve indir", en: "View and download", ru: "Просмотр и скачивание", uz: "Ko'rish va yuklab olish" },
 	langSaveFailed: { tr: "Dil tercihi kaydedilemedi: {0}", en: "The language preference could not be saved: {0}", ru: "Не удалось сохранить язык: {0}", uz: "Til sozlamasi saqlanmadi: {0}" },
 	rvStillEditing: { tr: "Belge hâlâ çevrimiçi düzenleniyor; düzenleyici kapanınca yeniden deneyin.", en: "The document is still being edited online; try again once the editor has closed.", ru: "Документ всё ещё редактируется онлайн; повторите после закрытия редактора.", uz: "Hujjat hali onlayn tahrirlanmoqda; muharrir yopilgach qayta urinib ko‘ring." },
+	rgLetterFailed: { tr: "{0} kaydedildi, ancak yazı şablondan oluşturulamadı: {1}", en: "{0} was registered, but the letter could not be created from the template: {1}", ru: "{0} зарегистрировано, но письмо не удалось создать из шаблона: {1}", uz: "{0} ro‘yxatga olindi, ammo xat shablondan yaratilmadi: {1}" },
 	langNoUser: { tr: "oturum kullanıcısı okunamadı", en: "the session user could not be read", ru: "не удалось определить пользователя", uz: "seans foydalanuvchisi aniqlanmadi" },
 	authRule_R: { tr: "Salt okunur", en: "Read-only", ru: "Только чтение", uz: "Faqat o'qish" },
 	authRule_M: { tr: "Maskele (son 4 hane)", en: "Mask (last 4 digits)", ru: "Маскировать (последние 4 знака)", uz: "Niqoblash (oxirgi 4 belgi)" },

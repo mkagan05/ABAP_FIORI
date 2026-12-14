@@ -5,8 +5,9 @@ sap.ui.define([
 	"sap/ui/core/format/DateFormat",
 	"sap/m/MessageToast",
 	"sap/m/MessageBox",
-	"./SharesModel"
-], function (Controller, JSONModel, Sorter, DateFormat, MessageToast, MessageBox, SharesModel) {
+	"./SharesModel",
+	"zdh/main/model/Once"
+], function (Controller, JSONModel, Sorter, DateFormat, MessageToast, MessageBox, SharesModel, Once) {
 	"use strict";
 
 	var NS = "com.sap.gateway.srvd.zui_dh_collab.v0001.";
@@ -86,13 +87,15 @@ sap.ui.define([
 		/** Bağlı eylem (revoke / approve / reject), sonra liste yeniden okunur. */
 		_act: function (oRow, sAction, sDoneKey) {
 			var that = this;
-			var oOp = this._collab().bindContext("/Share(" + oRow.id + ")/" + NS + sAction + "(...)", null, { $$groupId: "$direct" });
-			// ui5lint-disable-next-line no-deprecated-api -- 1.108'de invoke() yok
-			return oOp.execute().then(function () {
-				MessageToast.show(that._text(sDoneKey));
-				return that._load();
-			}, function (oError) {
-				MessageBox.error(oError.message || String(oError));
+			return Once.run(this, "act:" + oRow.id, function () {
+				var oOp = that._collab().bindContext("/Share(" + oRow.id + ")/" + NS + sAction + "(...)", null, { $$groupId: "$direct" });
+				// ui5lint-disable-next-line no-deprecated-api -- 1.108'de invoke() yok
+				return oOp.execute().then(function () {
+					MessageToast.show(that._text(sDoneKey));
+					return that._load();
+				}, function (oError) {
+					MessageBox.error(oError.message || String(oError));
+				});
 			});
 		},
 

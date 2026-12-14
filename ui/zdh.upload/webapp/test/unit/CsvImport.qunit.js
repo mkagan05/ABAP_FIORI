@@ -63,6 +63,23 @@ sap.ui.define(["zdh/upload/model/CsvImport", "zdh/upload/model/ValueFormat"], fu
 		assert.strictEqual(p.rows[1].conf, 3);
 	});
 
+	QUnit.test("plan: Türkçe harfli sabit başlıklar tanınır; dosya adı büyük/küçük harfe bakmadan eşleşir", function (assert) {
+		var p = CsvImport.plan(CsvImport.parse("Dosya;Tür;Başlık;BİRİM;Gizlilik;LIFNR\nF1.PDF;ZINV;Sözleşme;EN-HK;4;V1\n" +
+			"f2.pdf;ZCON;İkinci;;;"), aFiles, mCatalog);
+		assert.strictEqual(p.ready, 2, JSON.stringify(p.rows.map(function (r) { return r.error; })));
+		var r = p.rows[0];
+		assert.strictEqual(r.file, aFiles[0], "F1.PDF → f1.pdf");
+		assert.strictEqual(r.docType, "ZINV");
+		assert.strictEqual(r.title, "Sözleşme");
+		assert.strictEqual(r.orgId, "00000000-0000-0000-0000-0000000006a0");
+		assert.strictEqual(r.conf, 4);
+		assert.deepEqual(r.warnings, [], "sabit sütunlar indeks alanı sayılmaz");
+		var aTwo = [file("Rapor.pdf"), file("rapor.pdf")];
+		var q = CsvImport.plan(CsvImport.parse("DOSYA;TUR\nrapor.pdf;ZCON\nRAPOR.pdf;ZCON"), aTwo, mCatalog);
+		assert.strictEqual(q.rows[0].file, aTwo[1], "tam eşleşme önce gelir");
+		assert.strictEqual(q.rows[1].error.key, "csvErrNoFile", "harf farkıyla birden çok dosya varsa eşleşmez");
+	});
+
 	QUnit.test("plan: dosya yok / tür bilinmiyor / birim bilinmiyor / zorunlu boş / geçersiz sayı / listede yok", function (assert) {
 		var p = CsvImport.plan(CsvImport.parse("Dosya;Tur;Birim;LIFNR;WRBTR;BLDAT;CITY;Gizlilik\n" +
 			"yok.pdf;ZINV;;V1;;;;\n" +

@@ -99,7 +99,7 @@ sap.ui.define([
 			}
 			oFl.setProperty("/busy", true);
 			return Promise.all(aLate.map(function (i) {
-				return WfApi.call(oWf, WfApi.path("FlowInstance", { InstId: i.InstId }), "remind").then(function () {
+				return WfApi.call(oWf, WfApi.path("FlowInstance", { InstId: i.InstId }), "remind", null, true).then(function () {
 					return 1;
 				}, function () { return 0; });
 			})).then(function (aOk) {

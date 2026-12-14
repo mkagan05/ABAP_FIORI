@@ -3,8 +3,9 @@ sap.ui.define([
 	"sap/ui/core/Fragment",
 	"sap/ui/core/format/DateFormat",
 	"sap/m/MessageBox",
-	"zdh/lib/ODataHttp"
-], function (Controller, Fragment, DateFormat, MessageBox, ODataHttp) {
+	"zdh/lib/ODataHttp",
+	"./QualityModel"
+], function (Controller, Fragment, DateFormat, MessageBox, ODataHttp, QualityModel) {
 	"use strict";
 
 	var DATE = DateFormat.getDateInstance({ style: "medium" });
@@ -38,7 +39,7 @@ sap.ui.define([
 		},
 
 		_date: function (s) {
-			return s ? DATE.format(new Date(String(s).slice(0, 10) + "T00:00:00")) : "";
+			return s ? DATE.format(new Date(QualityModel.localDay(s) + "T00:00:00")) : "";
 		},
 
 		/** @returns {string} bugünün yerel tarihi (yyyy-MM-dd) */

@@ -4,6 +4,7 @@ CLASS ltcl_graph DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS
     METHODS json_roundtrip FOR TESTING.
     METHODS outgoing_sorted_by_seq FOR TESTING.
     METHODS start_step_found FOR TESTING.
+    METHODS duplicate_step_ids_dropped FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_graph IMPLEMENTATION.
@@ -49,5 +50,15 @@ CLASS ltcl_graph IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = lo_graph->start( )-step_id exp = 'n1' ).
     cl_abap_unit_assert=>assert_equals( act = lo_graph->step( 'n4' )-kind exp = 'end' ).
     cl_abap_unit_assert=>assert_initial( lo_graph->step( 'zz' ) ).
+  ENDMETHOD.
+
+  METHOD duplicate_step_ids_dropped.
+    " Aynı kimlikli ya da kimliksiz adım tabloya iki kez yazılamaz (kaydetme aşamasında döküm olurdu): ilki kalır.
+    DATA(ls_graph) = zcl_dh_wf_graph=>from_json(
+      `{"steps":[{"id":"n1","kind":"start","name":"A"},{"id":"n1","kind":"task","name":"B"},` &&
+      `{"id":"","kind":"task","name":"C"},{"id":"n2","kind":"end","name":"D"}],"edges":[]}` ).
+    cl_abap_unit_assert=>assert_equals( act = lines( ls_graph-steps ) exp = 2 ).
+    cl_abap_unit_assert=>assert_equals( act = ls_graph-steps[ step_id = 'n1' ]-name exp = 'A' ).
+    cl_abap_unit_assert=>assert_true( xsdbool( line_exists( ls_graph-steps[ step_id = 'n2' ] ) ) ).
   ENDMETHOD.
 ENDCLASS.

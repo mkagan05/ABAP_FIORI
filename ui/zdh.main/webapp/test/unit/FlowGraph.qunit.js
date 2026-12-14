@@ -133,4 +133,46 @@ sap.ui.define(["zdh/main/screens/designer/FlowGraph"], function (FlowGraph) {
 		assert.deepEqual(FlowGraph.pickSettings("task", { subst: false, mode: "track", collab: "co" }), { subst: false });
 		assert.deepEqual(FlowGraph.pickSettings("gateway", { mode: "track" }), {});
 	});
+	function bare(sKind) {
+		return { id: "s1", kind: sKind, name: "", sub: "", x: 0, y: 0, assign: "", role: "", user: "", rule: "", sla: 0, slaAct: "",
+			decisions: "", form: "", settings: "" };
+	}
+
+	QUnit.test("hasAssignee: görev, paralel onay ve belge inceleme atanan ister (doğrulayıcı 084)", function (assert) {
+		assert.deepEqual(Object.keys(FlowGraph.KINDS).filter(FlowGraph.hasAssignee), ["task", "parallel", "review"]);
+	});
+
+	QUnit.test("applyPanel: inceleme adımına atanan ve görev alanları yazılır", function (assert) {
+		var o = bare("review");
+		FlowGraph.applyPanel(o, { name: "İnceleme", sub: "hukuk", hasSla: true, sla: "3", assign: "role", role: "R1", user: "U1", rule: "any",
+			slaAct: "d", form: "ro", decisions: ["R", "A"], set: { mode: "suggest", subst: true } });
+		assert.equal(o.name, "İnceleme");
+		assert.equal(o.sla, 3);
+		assert.equal(o.assign, "role");
+		assert.equal(o.role, "R1");
+		assert.equal(o.user, "", "atama türü rol: kullanıcı boş");
+		assert.equal(o.rule, "", "kural yalnız paralel onayda");
+		assert.equal(o.decisions, "AR");
+		assert.equal(JSON.parse(o.settings).mode, "suggest");
+		assert.strictEqual(JSON.parse(o.settings).subst, undefined, "yalnız türün ayarları");
+	});
+
+	QUnit.test("applyPanel: atanan istemeyen türde atama alanlarına dokunulmaz", function (assert) {
+		var o = bare("gateway");
+		FlowGraph.applyPanel(o, { name: "Karar", sub: "", hasSla: false, sla: "9", assign: "role", role: "R1", decisions: ["A"], set: {} });
+		assert.equal(o.name, "Karar");
+		assert.equal(o.sla, 0, "SLA'sı olmayan türde SLA yazılmaz");
+		assert.equal(o.assign, "");
+		assert.equal(o.decisions, "");
+		assert.equal(o.settings, "");
+	});
+
+	QUnit.test("pickFlow: adres akış vermezse açık akış korunur", function (assert) {
+		assert.equal(FlowGraph.pickFlow("WF05", "WF02", ["WF01", "WF02", "WF05"]), "WF05", "adresteki akış");
+		assert.equal(FlowGraph.pickFlow("", "WF02", ["WF01", "WF02"]), "WF02", "açık akış kalır");
+		assert.equal(FlowGraph.pickFlow("YOK", "WF02", ["WF01", "WF02"]), "WF02", "bilinmeyen akış: açık olan");
+		assert.equal(FlowGraph.pickFlow(undefined, "", ["WF01", "WF02"]), "WF01", "hiçbiri: ilk akış");
+		assert.equal(FlowGraph.pickFlow("", "SILINDI", ["WF01"]), "WF01");
+		assert.equal(FlowGraph.pickFlow("", "", []), "");
+	});
 });
