@@ -1,0 +1,8 @@
+@EndUserText.label: 'DocHub e-mail inbox access'
+@MappingRole: true
+// Plan M8 Task 6: kuralın türünde ve biriminde UP izni olan kişi; yönetici hepsini.
+define role ZC_DH_MAILINBOX {
+  grant select on ZC_DH_MailInbox
+    where _Visible.Uname = aspect user
+       or ( ) = aspect pfcg_auth( ZDH_APP, ACTVT = '02' );
+}

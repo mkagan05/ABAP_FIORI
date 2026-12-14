@@ -98,6 +98,11 @@ sap.ui.define([
 			});
 		},
 
+		/** E-posta kutusundan içe aktarma kuralları (SO50 adresi → tür, birim, klasör): yönetim sayfası (M8). */
+		onMailRules: function () {
+			this.getOwnerComponent().navToAdminPath("MailRule");
+		},
+
 		onConfigure: function (oEvent) {
 			var o = oEvent.getSource().getBindingContext("sys").getObject();
 			this._oState.setProperty("/cfg", { Code: o.Code, title: this._text("intCfgTitle", [o.name]), Dest: o.Dest || "",

@@ -1475,4 +1475,6 @@ export default {
 	rgTplSaved: { tr: "Şablon kaydedildi", en: "Template saved", ru: "Шаблон сохранён", uz: "Shablon saqlandi" },
 	rgTplEmpty: { tr: "Şablon yok", en: "No templates", ru: "Шаблонов нет", uz: "Shablonlar yo'q" },
 	rgTplClose: { tr: "Kapat", en: "Close", ru: "Закрыть", uz: "Yopish" },
+	// M8 Task 6: e-posta kuralları
+	inMailRules: { tr: "E-posta kuralları", en: "E-mail rules", ru: "Правила эл. почты", uz: "E-pochta qoidalari" },
 };

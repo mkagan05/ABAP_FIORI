@@ -1,0 +1,29 @@
+managed implementation in class zbp_r_dh_mailin unique;
+strict ( 2 );
+
+// Plan M8 Task 6: satırı SO50 çıkışı (ZCL_DH_MAIL_STORE) yazar; burada yalnız içe aktarıldı / yok sayıldı geçişi.
+// Yalnız yeni posta işlenir (175). İzin: satırı gören (ZI_DH_MailVisible) ya da yönetici.
+define behavior for ZR_DH_MailIn alias MailIn
+persistent table zdh_mail_in
+lock master
+authorization master ( instance )
+{
+  internal update;
+  field ( readonly ) MailId, RuleId, FromAddr, Subject, ReceivedAt, Status, DoneBy, DoneAt, DocIds;
+
+  action markImported parameter ZA_DH_MailDocs result [1] $self;
+  action discard result [1] $self;
+
+  mapping for zdh_mail_in
+    {
+      MailId     = mail_id;
+      RuleId     = rule_id;
+      FromAddr   = from_addr;
+      Subject    = subject;
+      ReceivedAt = received_at;
+      Status     = status;
+      DoneBy     = done_by;
+      DoneAt     = done_at;
+      DocIds     = doc_ids;
+    }
+}

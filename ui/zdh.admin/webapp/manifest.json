@@ -216,6 +216,16 @@
 					"name": "AccessLogList",
 					"pattern": "AccessLog:?query:",
 					"target": "AccessLogList"
+				},
+				{
+					"name": "MailRuleList",
+					"pattern": "MailRule:?query:",
+					"target": "MailRuleList"
+				},
+				{
+					"name": "MailRuleObjectPage",
+					"pattern": "MailRule({key}):?query:",
+					"target": "MailRuleObjectPage"
 				}
 			],
 			"targets": {
@@ -624,6 +634,43 @@
 									}
 								}
 							}
+						}
+					}
+				},
+				"MailRuleList": {
+					"type": "Component",
+					"id": "MailRuleList",
+					"name": "sap.fe.templates.ListReport",
+					"options": {
+						"settings": {
+							"contextPath": "/MailRule",
+							"variantManagement": "None",
+							"initialLoad": "Enabled",
+							"controlConfiguration": {
+								"@com.sap.vocabularies.UI.v1.LineItem": {
+									"tableSettings": {
+										"type": "ResponsiveTable"
+									}
+								}
+							},
+							"navigation": {
+								"MailRule": {
+									"detail": {
+										"route": "MailRuleObjectPage"
+									}
+								}
+							}
+						}
+					}
+				},
+				"MailRuleObjectPage": {
+					"type": "Component",
+					"id": "MailRuleObjectPage",
+					"name": "sap.fe.templates.ObjectPage",
+					"options": {
+						"settings": {
+							"contextPath": "/MailRule",
+							"editableHeaderContent": false
 						}
 					}
 				}

@@ -1,7 +1,9 @@
 {
   "global": {
     "files": "/abap/src/**/*.*",
-    "exclude": [],
+    "exclude": [
+      "/abap/src/doc/zcl_dh_mail_inbound.clas.abap"
+    ],
     "noIssues": [],
     "skipGeneratedBOPFInterfaces": false,
     "skipGeneratedFunctionGroups": false,

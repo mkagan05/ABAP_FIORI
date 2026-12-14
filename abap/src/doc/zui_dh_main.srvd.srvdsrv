@@ -51,6 +51,9 @@ define service ZUI_DH_MAIN {
   expose ZC_DH_RepoStat         as RepoStat;
   expose ZC_DH_RepoMonth        as RepoMonth;
   expose ZC_DH_Trash            as Trash;
+  expose ZC_DH_MailRule         as MailRule;
+  expose ZC_DH_MailInbox        as MailInbox;
+  expose ZC_DH_MailAttachment   as MailAttachment;
   expose ZI_DH_DocTypeText      as DocTypeName;
   expose ZI_DH_FieldText        as FieldName;
   expose ZI_DH_FolderText       as FolderName;

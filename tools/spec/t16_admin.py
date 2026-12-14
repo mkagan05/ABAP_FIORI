@@ -1239,6 +1239,8 @@ EXPOSE = [
     ("ZC_DH_Server", "Server"), ("ZC_DH_IntCfg", "IntCfg"), ("ZC_DH_IntLog", "IntLog"),
     ("ZC_DH_AuditEvent", "AuditEvent"), ("ZC_DH_RepoStat", "RepoStat"), ("ZC_DH_RepoMonth", "RepoMonth"),
     ("ZC_DH_Trash", "Trash"),
+    # M8 Task 6: e-posta kutusundan içe aktarma.
+    ("ZC_DH_MailRule", "MailRule"), ("ZC_DH_MailInbox", "MailInbox"), ("ZC_DH_MailAttachment", "MailAttachment"),
     ("ZI_DH_DocTypeText", "DocTypeName"), ("ZI_DH_FieldText", "FieldName"), ("ZI_DH_FolderText", "FolderName"),
     ("ZI_DH_OrgText", "OrgName"), ("ZI_DH_RoleText", "RoleName"), ("ZI_DH_VListText", "ValueName"),
     ("ZI_DH_UserLang", "UserLang"), ("ZC_DH_AdminCheck", "AdminCheck"),

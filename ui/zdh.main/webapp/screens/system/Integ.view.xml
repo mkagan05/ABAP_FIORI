@@ -7,6 +7,7 @@
 					<Title id="inTitle" text="{i18n>navInteg}" level="H2" titleStyle="H3"/>
 					<Text id="inLead" text="{i18n>lead_integ}" class="zdhLead"/>
 				</VBox>
+				<Button id="inMailRules" text="{i18n>inMailRules}" icon="sap-icon://email" press=".onMailRules"/>
 			</HBox>
 
 			<grid:CSSGrid id="inCards" items="{sys>/cards}" gridTemplateColumns="repeat(auto-fill, minmax(19rem, 1fr))"

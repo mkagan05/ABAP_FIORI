@@ -16,7 +16,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "ui" / "zdh.admin" / "webapp" / "localService" / "metadata.xml"
 NS = "com.sap.gateway.srvd.zui_dh_main.v0001"
 
-GUID = {"OrgId", "ParentId", "RoleId", "TplId", "FolderId", "DefaultFolder", "DocId", "LogId", "ObjId"}
+GUID = {"OrgId", "ParentId", "RoleId", "TplId", "FolderId", "DefaultFolder", "DocId", "LogId", "ObjId", "RuleId"}
 BOOL = {"Active", "Kvkk", "Required", "Searchable", "Facet", "InclSub", "Inherit", "Locked", "Allowed",
         # M7c belge türü ve şablon
         "HoldAllowed", "MuteAssign", "MuteSla", "NotifRet90", "DynAuth", "SapMatch"}
@@ -70,6 +70,7 @@ def edm(name):
 
 
 CUSTOM = []   # özel varlıklar (t24 CUSTOM)
+ADMIN_BOS = []
 
 
 def load_spec():
@@ -83,6 +84,8 @@ def load_spec():
             admin = mod   # yönetim BO'larını tanımlayan spec (t16)
         if hasattr(mod, "CUSTOM"):
             CUSTOM.extend(mod.CUSTOM)
+        if hasattr(mod, "ADMIN_BOS"):
+            ADMIN_BOS.extend(mod.ADMIN_BOS)   # başka spec'lerde tanımlı yönetim BO'ları (M8: MailRule)
     return admin
 
 
@@ -155,7 +158,7 @@ DRAFT_ADMIN_TYPE = (
 def main():
     mod = load_spec()
     sets = {v: n for v, n in mod.EXPOSE}
-    bos = [b for b in mod.BOS if b.folder == "admin"]
+    bos = [b for b in mod.BOS if b.folder == "admin"] + ADMIN_BOS
     types, container, annos = [DRAFT_ADMIN_TYPE], [], []
     for aname, afields in ABSTRACT.items():
         types.append(f'<ComplexType Name="{aname}Type">'
