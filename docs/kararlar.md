@@ -863,6 +863,29 @@ Projenin tamamı alan alan bağımsız inceleyicilerle okundu; her bulgu güncel
 - CSV içe aktarma: "Tür", "Başlık", "BİRİM" gibi Türkçe harfli sabit başlıklar tanınmıyordu; dosya adı büyük/küçük harf farkıyla eşleşmiyordu.
 - Akış grafiği: aynı kimlikli ya da kimliksiz adım kaydetme aşamasında döküme yol açardı; ayrıştırmada atlanır (ilki kalır).
 
+- Derleme engelleri: tek sütunlu `SELECT … INTO TABLE @DATA(...)` sonuçları düz değer gibi okunuyordu (`zcl_dh_doc_access`, `zcl_dh_trash`, `zcl_dh_search`, bildirim ve takip kodu); satırlar artık bileşen adıyla okunur.
+- Gizlilik düzeyi `can`/`can_doc` denetiminde yoktu: düzeyi yetmeyen kullanıcı yazma eylemlerini çağırabiliyordu. İndirme (`DL`) ve paylaşım (`SH`) belge düzeyini de denetler.
+- Pasif depo: var olan içerik okunamıyor ve silinemiyordu; `get_repo( iv_inactive_ok )` ile okunur ve silinir.
+- "Kendi sektörü" kapsamı en üst birim için hiçbir birimi kapsamıyordu (`ZI_DH_RoleCover`).
+- Evrak: başkasının kaydına referans verilebiliyordu (040); silme `X` harfini denetlemiyordu; numara biçimi `{YYYY}` içermeyebiliyor ya da 20 karakteri aşabiliyordu (138).
+- İşbirliği: beş iş nesnesinde `internal update` eksikti (belirleme `MODIFY … UPDATE` çalışmazdı); bahsetme en çok 20, işaret geometrisi en çok 20 000 karakter; işaret yalnız sahibince değiştirilir.
+- Akış: sonraki adım hata verirse örnek açık kalıyordu, artık `X` (hata) ile kapanır; adımın izin vermediği karar 073; iletme ve yeniden atama hedefi kilitli olmayan SAP kullanıcısı olmalı; geçerli her vekil karar verebilir.
+- `USER_ADDR` (DDIC veritabanı görünümü) görünüm varlıklarında kaynak olamaz; yerine `ZI_DH_UserAddr` (`USR21` + `ADRP`).
+- Paylaşım: açılış günlüğü numarası yarışı; boş özetle arama; OTP rastgele bayt yoksa 124; parolasız bağlantı belge düzeyi `SHARE_NOPW_MAX_CONF` üstüne çıkınca açılmaz.
+- OnlyOffice: açık oturum süresi dolduktan sonra gelen kaydetme çağrısı reddediliyor, kullanıcının değişikliği kayboluyordu; açık (`O`) oturum süresi dolsa da kaydeder.
+- Belge sayfasından favori ekleme her zaman 040 alıyordu (anahtardaki `Uname` gönderilmiyordu; sahte servis kendisi dolduruyordu). Kullanıcı adı ana servisin `UserLang` kümesinden okunur.
+- Belge sayfasında etiket, yorum, ilişki, favori ve işaret eklerken sunucu reddi gösterilmiyordu (V4 `create()` başarısız isteği reddetmez); kayıtlar doğrudan POST ile gider (`CollabPost`).
+- CSV içe aktarmada tür kodları başlık "Tür"/"TÜR" yazılınca bulunamıyordu; dosya adından gelen başlık 120 karakteri aşınca yükleme 400 alıyordu.
+- Erişim tablosunda "geçerlilik sonu" tarih-saat olarak yazılıyordu; `ODataHttp` başarısız CSRF isteğini saklıyordu; sayaç paneli `FacetCount`'ta olmayan süzgeçle takılıyordu.
+- `FolderName` her klasörün adını her kullanıcıya veriyordu (kabinet V biti ve engel kuralları atlanıyordu); artık `ZC_DH_FolderName` yalnız görünür klasörleri döndürür.
+- Arama: iki belge türü ya da iki durum seçilince yalnız ilki aranıyordu, "eşit değil" "eşit" sayılıyordu; aralığa çevrilemeyen süzgeç tüm belgeleri gösteriyordu (artık boş sonuç). Uzun sayı koşulu döküm veriyordu.
+- Klasör `move` olmayan hedefe taşıyıp klasörü ağaçtan koparabiliyordu (043). `ZDH_FOLDER_EFF` iki eşzamanlı kayıtta yinelenen anahtar dökümü ya da kayıp engel kuralı üretebiliyordu (tablo kilidi + `MODIFY`).
+- Yönetim: depo, belge türü, birim, rol ve değer listesi başka kayıtlarca kullanılırken silinebiliyordu (177). Başkasının tercih satırında taslak açılabiliyordu. `suggestFields` yönetici olmayana da DDIC alan adlarını veriyordu.
+- İleti metinleri 118, 129, 165, 176 T100'ün 73 karakterini aşıyordu (içe aktarmada kesilirdi). Sayı ileti değişkenleri 46 boşlukla başlıyordu. `get_int` 10+ haneli ayarda döküm veriyordu. `ZDH_VERIFY` başarısız giriş denetimi hiçbir zaman olay bulamıyordu.
+- E-posta: `MAIL_SENDER` hiç kullanılmıyordu; artık gönderen adresi olarak ayarlanır.
+- Evrak havalesi olmayan birimi kabul ediyor, yöneticisiz birimde sorumluyu boşaltıyordu. Saklama raporu hukuki kilitli belgeyi "imha edilecek" sayıyordu. Akışta değeri olmayan indeks "0" diye karşılaştırılıyordu; vekâlet tarihi üç yerde farklı "bugün" kullanıyordu.
+- Kurulum belgeleri: `npm run deploy` görevi bulamıyordu (`--workspaces`); `zdh.lib` yanlış klasörden yükleniyordu; EN oturum dili, Horizon teması, `REG_REPO` adımı, `ZDH_VERIFY` kullanıcısı.
+
 ### Kararlar
 
 - Ruling: NUMC uyumsuzluğu arayüz/sahte veri tarafında düzeltildi, ABAP alanı değiştirilmedi — cost if wrong: none.
@@ -892,6 +915,43 @@ Projenin tamamı alan alan bağımsız inceleyicilerle okundu; her bulgu güncel
 - Ruling: Grafikte yinelenen adım kimliği hata vermeden atlanır — cost if wrong: hatalı bir istemcinin ikinci adımı sessizce düşer.
 - Ruling: Tasarımcı, evrak ve çift gönderim düzeltmelerinin denetleyici kısımları için ayrı OPA testi yazılmadı; saf işlevler birim testlidir (FlowGraph, Once, QualityModel, CsvImport) ve tam OPA yolculuğu yeşildir — cost if wrong: denetleyici bağlantısındaki bir gerileme elle denemede görülür.
 
+- Ruling: `ZI_DH_UserAddr` görünüm varlıklarında `USER_ADDR` yerine geçer — cost if wrong: `ADRP` satırı olmayan kullanıcının adı boş görünür; birleştirme koşulu yanlışsa hiçbir ad görünmez.
+- Ruling: Altı işbirliği nesnesine `internal update` eklendi — cost if wrong: none.
+- Ruling: Bahsetme 20, işaret geometrisi 20 000 karakterle sınırlı; işaret yalnız sahibince değiştirilir, sahibi ya da yönetici siler — cost if wrong: çok uzun serbest çizim reddedilir.
+- Ruling: Sonraki adımı hata veren akış `X` ile kapanır — cost if wrong: geçici bir Content Server hatası akışı bitirir, yeniden başlatmak gerekir.
+- Ruling: İzinli kararlar yalnız adımda `decisions` doluysa zorlanır; iletme/yeniden atama hedefi kilitsiz SAP kullanıcısı olmalı (test dikişi açıkken atlanır); geçerli her vekil karar verebilir — cost if wrong: eski akışlarda davranış değişmez; kilitli kullanıcıya görev verilemez.
+- Ruling: `can`/`can_doc` gizlilik düzeyini de denetler — cost if wrong: düzeyinin üstündeki belgede yazma yetkisine güvenen kullanıcı bu yetkiyi kaybeder.
+- Ruling: Pasif depodaki içerik okunur ve silinir; var olan belgenin yeni sürümü hâlâ oraya yazılabilir — cost if wrong: pasif depo büyümeye devam eder.
+- Ruling: En üst birimde "kendi sektörü" o birimin alt ağacını kapsar — cost if wrong: RAW alanda `is initial` görünüm varlığında etkinleşmeyebilir.
+- Ruling: Evrak referans denetimi yalnız referans yeni ya da değişmişse — cost if wrong: none.
+- Ruling: Numara biçimi `{YYYY}` içermeli ve 20 karaktere sığmalı — cost if wrong: yılsız mevcut biçim düzeltilene kadar 138 alır.
+- Ruling: OnlyOffice açık oturumu süresi dolsa da kaydeder (önceki karar değişti) — cost if wrong: unutulmuş açık sekme sonradan sürüm yazabilir.
+- Ruling: Paylaşım açılışında yalnız parola kuralı yeniden denetlenir; onay ve alan adı kuralları denetlenmez — cost if wrong: kural sıkılaştırıldıktan sonra eski bağlantılar eski kurala göre açılır.
+- Ruling: Favoride kullanıcı adı arayüzden gönderilir (sunucuda erken numaralama eklenmedi) — cost if wrong: `UserLang` okunamazsa favori eklenemez, hata gösterilir.
+- Ruling: Belge sayfası kayıtları doğrudan POST ile — cost if wrong: bu beş kayıt `$batch` dışında gider.
+- Ruling: `FolderName` görünür klasörlerle sınırlı (Roller ekranı yönetici olduğundan hepsini görür) — cost if wrong: kabinet izni olmayan kullanıcı yükleme ve evrak ekranında klasör adı göremez; bu istenen davranıştır.
+- Ruling: Çok değerli süzgeç yalnız belge türü ve durumda aralık olarak taşınır; diğer alanlarda ilk değer alınır. Yalnız "eşit değil" içeren durum süzgeci varsayılan kümeden (etkin, taslak) çıkarılır — cost if wrong: klasör, depo, sektör için çoklu seçim sessizce ilk değere iner.
+- Ruling: Aralığa çevrilemeyen süzgeç boş sonuç verir (hata iletisi yok) — cost if wrong: kullanıcı neden boş olduğunu görmez.
+- Ruling: İndeks süzgecinde kimlik listesi SQL alt sorgusuna çevrilmedi; yalnız kullanıcının görebildiği belgelerle sınırlandı — cost if wrong: on binlerce görünür belgeyle eşleşen süzgeç yine ifade sınırına takılıp döküm verebilir (sistemde hacim testi).
+- Ruling: `ZDH_FOLDER_EFF` yeniden kurulumu `ENQUEUE_E_TABLE` ile sıraya alınır; kilit alınamazsa yine kurulur — cost if wrong: çok yoğun eşzamanlı klasör kaydında kayıp engel kuralı olasılığı küçülür ama sıfırlanmaz.
+- Ruling: Kullanımdaki ana veri silme ön denetimle (`precheck`) reddedilir, taslak atma denetlenmez — cost if wrong: taslaklı nesnede ön denetim beklenenden farklı çağrılırsa silme hiç çalışmaz ya da denetim atlanır (sistemde denenir).
+- Ruling: `suggestFields` yönetici olmayana boş döner (hata vermez) — cost if wrong: none.
+- Ruling: `MAIL_SENDER` gönderen adresi olarak ayarlanır — cost if wrong: SAPconnect başka gönderen adresine izin vermiyorsa gönderim SOST'ta hata verir; anahtar boşaltılınca eski davranışa döner.
+- Ruling: Yöneticisiz birime havalede eski sorumlu kalır — cost if wrong: kayıt yeni birimde ama eski kişide görünür.
+- Ruling: Vekâlet tarihi sistem tarihi (`sy-datum`) — cost if wrong: saat dilimi farklı kullanıcıda gün sınırı sistem saatine göredir.
+- Ruling: `npm run deploy` için paket bağımlılığı depoya eklenmedi, belgeye `--workspaces` komutu yazıldı — cost if wrong: kurulumcu bir komut fazla çalıştırır.
+
+### Ertelenen küçük bulgular
+
+- Kullanıcı kilidi (`UserLock`) doğrudan oluşturulabilir: yönetici gerekçesiz ve başkası adına kilit yazabilir.
+- Birim döngü denetimi yalnız veritabanını okur; aynı anda iki kayıtla döngü oluşursa `ZDH_ORG_FLAT` sessizce güncellenmez.
+- Akış: aynı belgeye eşzamanlı iki başlatma iki örnek açabilir; paralel adımda yeniden atama bütün görevleri tek kişiye verir.
+- Kalite: geri çekilmiş dokümanın dağıtım satırları değiştirilebilir. Test `reg_delete_needs_x` kuralı gerçekten sınamıyor.
+- İşbirliği: klasör takibinde klasör doğrulanmıyor; belge+kullanıcı başına tek yetki satırı; `exp` içermeyen OnlyOffice belirteci kabul edilir; kimliksiz istekler satır yazar ve temizlenmez; `max_views` yarışı.
+- Arama: tür ve durum dışındaki alanlarda çoklu seçim; klasör süzgecinde çok alt klasörlü kabinette `IN` listesi büyüyebilir.
+- Sahte veride `Server.DiskPct`, `IntCfg.Sort` Int32 (arka uçta INT1). SSF: SSFA'daki algoritma çağrıya aktarılmıyor (belge "AES256-CBC" diyor). Servis kullanıcısı yetkileri nesne adlarıyla değil tablo adlarıyla tarif ediliyor. `bekleyen-kararlar.md` C1/C2 tohum anlatımı kodla uyuşmuyor.
+- Kitaplık yalnız Horizon temasıyla geliyor (belgeye ön koşul olarak yazıldı).
+
 ### Sistemde doğrulanacaklar
 
 - `createWithFile`: ikili (`Edm.Binary`) parametreli statik fabrika eylemi; base64 / base64url kabulü.
@@ -901,3 +961,11 @@ Projenin tamamı alan alan bağımsız inceleyicilerle okundu; her bulgu güncel
 - `VersionContent` akış (stream) anahtarları; ETag'siz varlıklarda `If-Match: *`.
 - Çöp işinin günde iki kez çalışması.
 - Kullanıcı yüklemesi sürüm yarışını kaybederse yinelenen anahtar dökümü (kilitleme eklenmedi).
+- `ZI_DH_UserAddr` etkinleşiyor ve adları döndürüyor mu (`USR21`/`ADRP` birleşimi).
+- Taslaklı nesnelerde `delete ( precheck )` ve `UserPref` örnek yetkisi (`%action-Edit`) etkinleşiyor mu; kullanımda depo silme 177 veriyor mu.
+- `ZC_DH_FolderName`: kabinet izni olmayan kullanıcıda boş, yöneticide tam liste.
+- `ENQUEUE_E_TABLE` kaydetme aşamasında çağrılabiliyor mu (klasör kaydı).
+- `FacetCount?$search=…` kabul ediliyor mu.
+- İndeks süzgeci ve klasör süzgeci gerçek hacimde (on binlerce belge) döküm veriyor mu.
+- `MAIL_SENDER` ile gönderim SOST'ta başarılı mı.
+- Bu gözden geçirmede eklenen ABAP birim testleri hiç çalıştırılmadı: `duplicate_step_ids_dropped`, `check_format_*`, `callback_after_expiry_saves`, `status_ranges`, `no_match_is_empty`, `long_number_no_dump`, `move_missing_target_fails`, `delete_used_repo_177`, `delete_unused_repo_ok`.

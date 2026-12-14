@@ -52,6 +52,11 @@ CLASS zcl_dh_mail DEFINITION PUBLIC FINAL CREATE PUBLIC.
     CLASS-METHODS html
       IMPORTING iv_value  TYPE any
       RETURNING VALUE(rv) TYPE string.
+    "! ZDH_CONFIG MAIL_SENDER doluysa gönderen adresi odur (iş ve servis kullanıcılarının SU01 adresi gerekmez);
+    "! boşsa SAPconnect çalışan kullanıcının adresini kullanır.
+    CLASS-METHODS apply_sender
+      IMPORTING io_request TYPE REF TO cl_bcs
+      RAISING   cx_bcs.
 ENDCLASS.
 
 CLASS zcl_dh_mail IMPLEMENTATION.
@@ -178,6 +183,7 @@ CLASS zcl_dh_mail IMPLEMENTATION.
           i_subject = CONV so_obj_des( is_mail-subject )
           i_text    = cl_document_bcs=>string_to_soli( is_mail-body ) ) ).
         lo_request->add_recipient( cl_cam_address_bcs=>create_internet_address( lv_email ) ).
+        apply_sender( lo_request ).
         lo_request->set_send_immediately( abap_true ).
         lo_request->send( ).
         zcl_dh_int_log=>add( iv_code = 'MAIL' iv_op = |{ is_mail-subject } · { iv_to_uname }|
@@ -198,6 +204,7 @@ CLASS zcl_dh_mail IMPLEMENTATION.
           i_subject = CONV so_obj_des( is_mail-subject )
           i_text    = cl_document_bcs=>string_to_soli( is_mail-body ) ) ).
         lo_request->add_recipient( cl_cam_address_bcs=>create_internet_address( CONV ad_smtpadr( iv_email ) ) ).
+        apply_sender( lo_request ).
         lo_request->set_send_immediately( abap_true ).
         lo_request->send( ).
         " Dış adres günlüğe yazılmaz (kişisel veri); yalnız konu.
@@ -209,4 +216,12 @@ CLASS zcl_dh_mail IMPLEMENTATION.
         RAISE EXCEPTION TYPE zcx_dh EXPORTING previous = lx_bcs.
     ENDTRY.
   ENDMETHOD.
+  METHOD apply_sender.
+    DATA(lv_sender) = condense( CONV string( zcl_dh_config=>get_instance( )->get_value( 'MAIL_SENDER' ) ) ).
+    IF lv_sender IS INITIAL.
+      RETURN.
+    ENDIF.
+    io_request->set_sender( cl_cam_address_bcs=>create_internet_address( CONV ad_smtpadr( lv_sender ) ) ).
+  ENDMETHOD.
+
 ENDCLASS.

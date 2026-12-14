@@ -24,6 +24,7 @@ Sistemler: **arka uç** S/4HANA 2022 (SAP_BASIS 7.57): ABAP, CDS, RAP, servis ba
 - [ ] Arka uçta SCOT: SMTP düğümü (giden posta) tanımlı; SOST gönderim işi planlı. (kurulum §10.5)
 - [ ] Arka uçta SCOT: SMTP **girişi** (gelen posta) açık; SMTP portu açık, DNS/posta sunucusunda DocHub adresleri SAP'ye yönlendirilmiş. (kurulum §22.5)
 - [ ] SICF'te yeni düğüm açma ve Web Dispatcher/ters vekilde yol açma yetkisi olan kişi belli. (kurulum §12.5, §13.7)
+- [ ] Launchpad teması **SAP Horizon** (Morning ya da Evening): `zdh.lib` yalnız Horizon tema dosyalarıyla gelir; Quartz, Belize ya da özel temada kitaplık denetimleri (KPI kutuları, zaman çizgisi, önizleme, yükleyici) biçimsiz görünür.
 - [ ] abapGit arka uçta kurulu. Kurulu değilse kurulum §1'e ve `docs/sistem-bilgileri.md` "Açık sorular"a bakın.
 
 ### 0.2 Henüz beklenen bilgiler (kod parametriktir)
@@ -54,6 +55,7 @@ Sistemler: **arka uç** S/4HANA 2022 (SAP_BASIS 7.57): ABAP, CDS, RAP, servis ba
 ### 1.1 Paket ve abapGit
 
 - [ ] SE80/SE21: paket `ZDOCHUB` yoksa oluşturun (yazılım bileşeni `HOME`, Z taşıma katmanı). (kurulum §1)
+- [ ] SAP GUI'ye **EN** diliyle girin: deponun ana dili İngilizcedir, abapGit başka oturum dilinde Pull'u reddeder (ya da abapGit → Advanced → Open in Main Language).
 - [ ] abapGit → **New Online**: depo ve dal kurulum §1'deki gibi; paket `ZDOCHUB`; Folder logic `PREFIX`. (kurulum §1)
 - [ ] **Pull**: sekiz alt paket gelir: `ZDOCHUB_CORE`, `ZDOCHUB_DOC`, `ZDOCHUB_ADMIN`, `ZDOCHUB_RPT`, `ZDOCHUB_WF`, `ZDOCHUB_COLLAB`, `ZDOCHUB_REG`, `ZDOCHUB_QM` (klasörler `abap/src/core`, `doc`, `admin`, `rpt`, `wf`, `collab`, `reg`, `qm`).
 - [ ] Depo özel ise GitHub erişim belirtecini yalnız abapGit penceresine girin, kaydetmeyin. (kurulum §1)
@@ -102,7 +104,7 @@ Test sınıfı olan nesneler (`*.clas.testclasses.abap`):
 
 ## 2. İlk değerler: `ZDH_SETUP` ve `ZDH_CONFIG`
 
-- [ ] Content Server deposu biliniyorsa önce `ZDH_CONFIG` `REG_REPO`'yu girin; yoksa boş bırakın (evrak türleri `ZD` ile açılır, sonra değiştirilir). (kurulum §14.3)
+- [ ] İlk kurulumda `REG_REPO` boştur (bu adımda Ayarlar ekranı henüz yok): evrak türleri `ZEV_IN`/`ZEV_OUT` `ZD` deposuyla açılır. **Üretim istemcisinde `ZD` oluşturulmaz**; bölüm 7.3'te bu iki türün deposu gerçek depoyla değiştirilene kadar evrak yüklemesi `ZDH/020` verir. (kurulum §14.3)
 - [ ] SE38 → `ZDH_SETUP` → **Test run** işaretli çalıştırın, listeyi okuyun. İşareti kaldırıp yeniden çalıştırın. `ZDH_APP` ACTVT `02` gerekir. (kurulum §3)
 - [ ] Rapor bir kerede yazar: temel `ZDH_CONFIG` değerleri, geliştirme deposu `ZD` (üretim dışı istemcide), 9 `ZDH_INT_CFG` satırı, sistem varsayılanları, belge türleri `ZEV_IN`/`ZEV_OUT`, taslak akışlar `WF05`/`WF06`, "Gelen-giden evrak" klasörü ve `REG_FOLDER`. (kurulum §3, §14.3, §19.3)
 - [ ] Tamam: SE16 `ZDH_CONFIG`, `ZDH_INT_CFG` dolu; geliştirme istemcisinde `ZDH_REPO`'da `ZD` var.
@@ -173,7 +175,7 @@ Her satır için arka uçta ADT → servis tanımında sağ tık → **New Servi
 | ACTVT | Anlamı |
 | --- | --- |
 | `16` | DocHub'ı kullan |
-| `02` | Yönet: yönetim ekranları, günlükler, `ZDH_SETUP`, `ZDH_VERIFY`, `ZDH_OO_SECRET`; tüm kabinet harfleri ve hukuki kilit |
+| `02` | Yönet: yönetim ekranları, günlükler, `ZDH_SETUP`, `ZDH_VERIFY`, `ZDH_OO_SECRET`, `ZDH_PERM_SEED`, `ZDH_FINAL_JOB`; tüm kabinet harfleri ve hukuki kilit |
 
 (kurulum §5, §13.5, §16.1, §21.2, §22.2)
 
@@ -232,7 +234,7 @@ Belge erişimini DocHub'ın kendi tabloları belirler (rol atamaları, belge tü
 
 - [ ] Giden: SCOT SMTP düğümü, SOST gönderim işi (bölüm 0.1). Bildirim, abonelik, paylaşım, tek kullanımlık kod ve okuma onayı e-postaları `CL_BCS` ile gider. (kurulum §10.5, §11.3, §12.6, §15.3)
 - [ ] Alıcıların e-posta adresi SU01'de dolu; adressiz kullanıcıya gönderilmez (`ZDH/069`). (kurulum §10.5)
-- [ ] `ZDH_CONFIG` `MAIL_SENDER` ve `APP_URL` dolu (bölüm 2). (kurulum §19.3, §10.3)
+- [ ] `ZDH_CONFIG` `MAIL_SENDER` ve `APP_URL` dolu (bölüm 2). `MAIL_SENDER` bütün DocHub e-postalarının gönderen adresidir; boşsa gönderen, işi çalıştıran kullanıcıdır ve o kullanıcının (SM36 iş kullanıcısı, `ZDH_SHARE_SRV`) SU01 e-posta adresi yoksa gönderim SOST'ta hata verir. (kurulum §19.3, §10.3)
 - [ ] Gelen: SCOT SMTP girişi açık (bölüm 0.1). (kurulum §22.5)
 - [ ] SO50: her DocHub adresi için kural: İletişim türü **İnternet posta**, Alıcı adresi = kural adresi, Çıkış sınıfı **`ZCL_DH_MAIL_INBOUND`**. (kurulum §22.5)
 - [ ] Aynı adresleri DocHub'da **Entegrasyonlar → E-posta kuralları** ile tanımlayın (bölüm 10). (kurulum §22.5)
@@ -288,8 +290,8 @@ Beş proje, bu sırayla. Kütüphane önce gelir.
 | 5 | `ui/zdh.main` | `ZDH_MAIN` | `zdh.main` (ana uygulama) |
 
 - [ ] Arka uç servisleri ön uçta yayınlanmış olmalı (bölüm 3).
-- [ ] **Yol A** (`npm run deploy`): `ui` klasöründe `npm ci`; ortam değişkenleri `DOCHUB_ABAP_URL`, `DOCHUB_ABAP_CLIENT`, `DOCHUB_TRANSPORT`; beş projeyi sırayla dağıtın. Kullanıcı adı ve parolayı araç sorar. (kurulum §6 Yol A)
-- [ ] **Yol B** (`/UI5/UI5_REPOSITORY_LOAD`): her projede `npx ui5 build --clean-dest` → `dist` ZIP → rapor: ad = BSP adı, paket `ZDOCHUB`, taşıma isteği. (kurulum §6 Yol B)
+- [ ] **Yol A** (`npm run deploy`): `ui` klasöründe `npm ci`, sonra bir kez `npm i -D @sap/ux-ui5-tooling --workspaces`; ortam değişkenleri `DOCHUB_ABAP_URL`, `DOCHUB_ABAP_CLIENT`, `DOCHUB_TRANSPORT`; beş projeyi sırayla dağıtın. Kullanıcı adı ve parolayı araç sorar. (kurulum §6 Yol A)
+- [ ] **Yol B** (`/UI5/UI5_REPOSITORY_LOAD`): her projede `npx ui5 build --clean-dest` → `dist` klasörü (**`zdh.lib` için `dist/resources/zdh/lib`**) → rapor: ad = BSP adı, paket `ZDOCHUB`, taşıma isteği. (kurulum §6 Yol B)
 - [ ] Her yüklemeden sonra `/UI5/APP_INDEX_CALCULATE`. BSP adlarını değiştirmeyin. (kurulum §6)
 - [ ] `ZDH_CABINET` daha önce dağıtıldıysa `/UI5/UI5_REPOSITORY_LOAD` → **Delete** ile silinebilir; `DocHubCabinet-display` eşlemesi ve `DocHubCabinet` anlamsal nesnesi artık gerekmez.
 - [ ] Tamam: SICF'te `/sap/bc/ui5_ui5/sap/zdh_lib`, `zdh_explorer`, `zdh_upload`, `zdh_admin`, `zdh_main` etkin; `https://<ön-uç>/sap/bc/ui5_ui5/sap/zdh_lib/library.js` açılıyor. (kurulum §6)
@@ -344,7 +346,7 @@ Yönetici (`ZDH_APP` 02) ile **DocHub** döşemesinden yapılır. Yönetim ekran
 
 ## 11. Kabul testi (sırayla)
 
-- [ ] 1. SE38 → `ZDH_VERIFY` (yönetici ile, sonra rolü atanmış test kullanıcısıyla): FAIL yok ya da yedek uygulandı. (kurulum §16.1, §16.3)
+- [ ] 1. SE38 → `ZDH_VERIFY` (yönetici ile, sonra DocHub rolü de atanmış bir yöneticiyle; rapor `ZDH_APP` ACTVT `02` ister, yalnız `ZDH_USER` rolündeki kullanıcı `ZDH/040` alır): FAIL yok ya da yedek uygulandı. OnlyOffice kurulmadıysa `OO_JWT` satırındaki FAIL yok sayılır. (kurulum §16.1, §16.3)
 - [ ] 2. Her servisin `$metadata`'sını kaydedip `node scripts/compare-metadata.mjs <dosya>` (`ui/` klasöründe): her servis için `Toplam 0 fark.` (kurulum §16.4)
 - [ ] 3. Temel kabul: `DH_TEST_A` A1–A10, `DH_TEST_B` B1–B6. (kurulum §9)
 - [ ] 4. Panel ve raporlar. (kurulum §10.7)

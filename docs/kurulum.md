@@ -195,7 +195,7 @@ Ayarlar her projenin `ui5-deploy.yaml` dosyasındadır. Ortam değişkenleri da�
 ```bash
 cd ui
 npm ci
-npm i -D @sap/ux-ui5-tooling            # bir kez
+npm i -D @sap/ux-ui5-tooling --workspaces   # bir kez; beş projenin her birine eklenir (UI5 CLI görevi projenin kendi package.json'ından bulur)
 export DOCHUB_ABAP_URL=https://<ön-uç>:<port>
 export DOCHUB_ABAP_CLIENT=<istemci>
 export DOCHUB_TRANSPORT=<taşıma isteği>
@@ -211,12 +211,12 @@ for p in zdh.lib zdh.explorer zdh.upload zdh.admin zdh.main; do (cd $p && npm ru
    npx ui5 build --clean-dest
    ```
 
-2. Oluşan `dist` klasörünü ZIP'leyin.
-3. Ön uçta SE38 → `/UI5/UI5_REPOSITORY_LOAD` raporunu çalıştırın:
+2. Yüklenecek klasör: dört uygulamada `dist`; **`zdh.lib` için `dist/resources/zdh/lib`** (kitaplık derlemesi `library.js` dosyasını bu alt klasöre yazar; `dist` kökü yüklenirse `…/zdh_lib/library.js` bulunamaz ve hiçbir uygulama açılmaz).
+3. Ön uçta SE38 → `/UI5/UI5_REPOSITORY_LOAD` raporunu çalıştırın (klasörden yükler; ZIP dosyasından yüklemek için `/UI5/UI5_REPOSITORY_LOAD_HTTP`; sistemde hangisi varsa):
    - Ad: tablodaki BSP adı
    - Paket: `ZDOCHUB`
    - Taşıma isteğinizi seçin
-   - Yükleme kaynağı: ZIP dosyası
+   - Yükleme kaynağı: 2. adımdaki klasör (ya da onun ZIP'i)
 4. Her yüklemeden sonra `/UI5/APP_INDEX_CALCULATE` raporunu çalıştırın. Uygulamaların `zdh.lib`'i, ana uygulamanın da iç içe açtığı üç uygulamayı bulması bu indekse bağlıdır. (İndeks bulamazsa ana uygulama `/sap/bc/ui5_ui5/sap/zdh_<ad>` yollarını kendisi dener; BSP adlarını değiştirmeyin.)
 
 **Tamam sayılır:**
@@ -1446,6 +1446,13 @@ Toplu kurulumda aşağıdaki nesneler de etkinleştirilir; ayrı bir taşıma ge
 | `ZR_DH_Document` BDEF | Yeni statik fabrika eylemi `createWithFile`; `StatusPrev` salt okunur. |
 | Belge servisi | `DocIndexMasked` servise açıldı; servis bağlaması yeniden yayımlanır. |
 | `ZDH_TRASH_JOB`, `ZDH_KPI_JOB` | Yeni parametre `P_DATE`. Varyantta **boş** bırakılır; boşsa iş günün tarihini kullanır. |
+| `ZI_DH_UserAddr` | Yeni görünüm varlığı (`USR21` + `ADRP`); `USER_ADDR` yerine. `ZI_DH_UserInfo`, `ZI_DH_WfUserVH`, `ZR_DH_FlowInstance`, `ZR_DH_Task`, `ZC_DH_WfLog`, `ZC_DH_RecentActivity`'den önce etkinleştirilir. |
+| `ZC_DH_FolderName` | Yeni özel varlık (yalnız görünür klasör adları); belge ve evrak servislerinde `FolderName` artık buna bağlıdır. İki servis bağlaması yeniden yayımlanır. |
+| `ZC_DH_FacetCount` | `@Search.searchable` eklendi. |
+| İşbirliği BDEF'leri | Altı nesnede `internal update`; `ZR_DH_UserPref` `authorization master ( global, instance )`. |
+| Yönetim BDEF'leri | `ZR_DH_Repo`, `ZR_DH_DocType`, `ZR_DH_Org`, `ZR_DH_Role`, `ZR_DH_ValueList`: `delete ( precheck )`. |
+| `ZDH` ileti sınıfı | Yeni ileti 177 (kayıt kullanımda, silinemez); 118, 129, 165, 176 metinleri kısaltıldı. |
+| `ZDH_CONFIG` `MAIL_SENDER` | Artık bütün DocHub e-postalarının gönderen adresi. |
 
 ### 23.2 İlk denenecekler
 
@@ -1454,3 +1461,9 @@ Toplu kurulumda aşağıdaki nesneler de etkinleştirilir; ayrı bir taşıma ge
 3. Bir taslak belgeyi çöpe atıp geri yükleyin: taslak olarak dönmelidir.
 4. İnceleme ekranında iki sürümü karşılaştırın.
 5. Dili değiştirin; sayfayı yenileyince seçilen dil kalmalıdır.
+6. Kişi adlarının göründüğünü denetleyin (görev listesi, akış günlüğü): `ZI_DH_UserAddr`.
+7. Belge sayfasında favori ekleyip kaldırın; 20 karakterden uzun etiket deneyin (sunucu iletisi görünmelidir).
+8. Kabinet izni olmayan kullanıcıyla belge yükle ekranını açın: klasör listesi boş olmalıdır.
+9. Bir belge türünün kullandığı depoyu silmeyi deneyin: 177 ile reddedilmelidir; kullanılmayan depo silinebilmelidir.
+10. Aramada iki belge türü seçin: ikisi de listelenmelidir. Geniş bir indeks koşuluyla (ör. tutar > 0) gerçek hacimde arayın.
+11. Bir bildirim e-postası gönderin: SOST'ta gönderen `MAIL_SENDER` adresi olmalıdır.
