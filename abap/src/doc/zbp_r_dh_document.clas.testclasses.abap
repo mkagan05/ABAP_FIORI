@@ -98,6 +98,9 @@ CLASS ltcl_document DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARML
       RETURNING VALUE(rs) TYPE ty_result.
     METHODS doc_count RETURNING VALUE(rv) TYPE i.
     METHODS create_with_index_folder_ok FOR TESTING.
+    "! Derin oluşturma yerine tek eylem (7.57): belge, ilk sürüm, indeks, klasör ve nesne bağı.
+    METHODS create_with_file_creates_all FOR TESTING.
+    METHODS create_with_file_needs_up_040 FOR TESTING.
     "! M7d: taslak, arşivle, durum denetimi, kabinette belge ekleme izni.
     METHODS create_draft_no_autostart FOR TESTING.
     METHODS archive_starts_flow FOR TESTING.
@@ -367,6 +370,63 @@ CLASS ltcl_document IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = lv_links exp = 1 ).
     SELECT COUNT(*) FROM zdh_audit WHERE obj_id = @ls_res-doc_id AND action = 'CREATE' INTO @DATA(lv_audit).
     cl_abap_unit_assert=>assert_equals( act = lv_audit exp = 1 ).
+  ENDMETHOD.
+
+  METHOD create_with_file_creates_all.
+    given_scope( ).
+    MODIFY ENTITIES OF zr_dh_document
+      ENTITY Document
+        EXECUTE createWithFile FROM VALUE #( ( %cid   = 'N'
+                                               %param = VALUE #( Doctype   = 'INVOICE'
+                                                                 Title     = 'Fatura'
+                                                                 FileName  = 'a.pdf'
+                                                                 Content   = 'CAFE'
+                                                                 FolderId  = c_folder
+                                                                 IndexJson = `[{"field":"VENDOR","value":"V7"}]`
+                                                                 BoType    = 'BKPF'
+                                                                 BoKey     = '100051000000012026' ) ) )
+      MAPPED DATA(ls_mapped)
+      FAILED DATA(ls_failed).
+    cl_abap_unit_assert=>assert_initial( ls_failed ).
+    COMMIT ENTITIES RESPONSE OF zr_dh_document FAILED DATA(ls_cf).
+    cl_abap_unit_assert=>assert_initial( ls_cf ).
+    DATA(lv_doc) = ls_mapped-document[ 1 ]-DocId.
+    SELECT SINGLE * FROM zdh_doc WHERE doc_id = @lv_doc INTO @DATA(ls_doc).
+    cl_abap_unit_assert=>assert_equals( act = ls_doc-title exp = 'Fatura' ).
+    cl_abap_unit_assert=>assert_equals( act = ls_doc-status exp = 'A' ).
+    cl_abap_unit_assert=>assert_equals( act = ls_doc-cur_ver exp = 1 ).
+    " Birim klasörden, gizlilik türün varsayılanından.
+    cl_abap_unit_assert=>assert_equals( act = ls_doc-org_id exp = c_org ).
+    cl_abap_unit_assert=>assert_equals( act = ls_doc-conf_level exp = '1' ).
+    SELECT SINGLE storage_id, ver_label FROM zdh_doc_ver WHERE doc_id = @lv_doc AND ver_no = 1 INTO @DATA(ls_ver).
+    cl_abap_unit_assert=>assert_equals( act = ls_ver-storage_id exp = 'TEST1' ).
+    cl_abap_unit_assert=>assert_equals( act = ls_ver-ver_label exp = 'v1.0' ).
+    SELECT SINGLE value_s FROM zdh_index WHERE doc_id = @lv_doc AND fieldname = 'VENDOR' INTO @DATA(lv_value_s).
+    cl_abap_unit_assert=>assert_equals( act = lv_value_s exp = 'V7' ).
+    SELECT COUNT(*) FROM zdh_folder_doc WHERE doc_id = @lv_doc AND folder_id = @c_folder INTO @DATA(lv_links).
+    cl_abap_unit_assert=>assert_equals( act = lv_links exp = 1 ).
+    SELECT COUNT(*) FROM zdh_doc_obj WHERE doc_id = @lv_doc AND bo_type = 'BKPF' INTO @DATA(lv_objects).
+    cl_abap_unit_assert=>assert_equals( act = lv_objects exp = 1 ).
+    SELECT COUNT(*) FROM zdh_audit WHERE obj_id = @lv_doc AND action = 'CREATE' INTO @DATA(lv_audit).
+    cl_abap_unit_assert=>assert_equals( act = lv_audit exp = 1 ).
+  ENDMETHOD.
+
+  METHOD create_with_file_needs_up_040.
+    " Yükleme (UP) kapsamı olmayan kişi eylemi çağıramaz (genel yetki); hiçbir satır yazılmaz.
+    given_scope( iv_with_upload = abap_false ).
+    DATA(lv_before) = doc_count( ).
+    MODIFY ENTITIES OF zr_dh_document
+      ENTITY Document
+        EXECUTE createWithFile FROM VALUE #( ( %cid   = 'N'
+                                               %param = VALUE #( Doctype   = 'INVOICE'
+                                                                 Title     = 'Fatura'
+                                                                 FileName  = 'a.pdf'
+                                                                 Content   = 'CAFE'
+                                                                 IndexJson = `[{"field":"VENDOR","value":"V7"}]` ) ) )
+      FAILED DATA(ls_failed).
+    cl_abap_unit_assert=>assert_not_initial( ls_failed ).
+    ROLLBACK ENTITIES.                                 "#EC CI_ROLLBACK
+    cl_abap_unit_assert=>assert_equals( act = doc_count( ) exp = lv_before ).
   ENDMETHOD.
 
   METHOD missing_required_index_010.

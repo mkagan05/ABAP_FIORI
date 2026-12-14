@@ -4,8 +4,9 @@ sap.ui.define([
 	"sap/ui/core/format/DateFormat",
 	"sap/ui/core/format/NumberFormat",
 	"sap/m/MessageBox",
-	"zdh/lib/ODataHttp"
-], function (Controller, Fragment, DateFormat, NumberFormat, MessageBox, ODataHttp) {
+	"zdh/lib/ODataHttp",
+	"zdh/main/model/EntityKey"
+], function (Controller, Fragment, DateFormat, NumberFormat, MessageBox, ODataHttp, EntityKey) {
 	"use strict";
 
 	var DATE = DateFormat.getDateInstance({ style: "medium" }),
@@ -73,14 +74,7 @@ sap.ui.define([
 
 		/** @returns {string} literal anahtarlı varlık yolu: Set('a') ya da Set(K1='a',K2=true) */
 		_entity: function (sSet, mKeys) {
-			var aKeys = Object.keys(mKeys);
-			function lit(v) {
-				return typeof v === "boolean" || /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(v) ? String(v) :
-					"'" + String(v).replace(/'/g, "''") + "'";
-			}
-			return sSet + "(" + (aKeys.length === 1 ? lit(mKeys[aKeys[0]]) : aKeys.map(function (k) {
-				return k + "=" + lit(mKeys[k]);
-			}).join(",")) + ")";
+			return EntityKey.short(sSet, mKeys);
 		},
 
 		_dialog: function (sName) {

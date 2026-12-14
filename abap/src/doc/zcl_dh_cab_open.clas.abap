@@ -140,7 +140,6 @@ CLASS zcl_dh_cab_open IMPLEMENTATION.
     rs-parent_id = iv_parent.
     rs-tpl_id = ls_par-tpl_id.
     rs-org_id = ls_par-org_id.
-    rs-lvl_seq = ls_par-lvl_seq + 1.
     rs-meta = COND #( WHEN ls_par-meta IS INITIAL THEN `{}` ELSE ls_par-meta ).
 
     DATA(lt_levels) = COND zcl_dh_cab_tpl=>tt_level( WHEN ls_par-tpl_id IS NOT INITIAL THEN levels( ls_par-tpl_id ) ).
@@ -153,15 +152,27 @@ CLASS zcl_dh_cab_open IMPLEMENTATION.
       ENDIF.
     ENDIF.
 
-    READ TABLE lt_levels INTO DATA(ls_level) WITH KEY seq = rs-lvl_seq.
-    IF sy-subrc <> 0.
+    " Düzey sıraları ardışık olmayabilir (silinen düzeyin sırası yeniden verilmez):
+    " sonraki düzey, sırası üst klasörünkinden büyük ilk düzeydir (lt_levels sıraya göre dizilidir).
+    DATA ls_level TYPE zcl_dh_cab_tpl=>ty_level.
+    DATA(lv_max) = 0.
+    LOOP AT lt_levels INTO DATA(ls_next).
+      IF ls_level IS INITIAL AND ls_next-seq > ls_par-lvl_seq.
+        ls_level = ls_next.
+      ENDIF.
+      lv_max = nmax( val1 = lv_max val2 = ls_next-seq ).
+    ENDLOOP.
+    IF ls_level IS INITIAL.
       " Son düzeyden sonra (ya da şablonsuz klasörde) serbest alt klasör: üst verisi üstten gelir.
+      rs-lvl_seq = ls_par-lvl_seq + 1.
       rs-name = condense( iv_name ).
       IF rs-name = ``.
         RAISE EXCEPTION zcx_dh=>create( iv_msgno = '168' iv_v1 = 'Ad' ).
       ENDIF.
       RETURN.
     ENDIF.
+
+    rs-lvl_seq = ls_level-seq.
 
     " Düzeyin kendi alanları girilen değerlerle üst klasörün değerlerine eklenir.
     lt_meta = meta_parse( rs-meta ).
@@ -207,7 +218,8 @@ CLASS zcl_dh_cab_open IMPLEMENTATION.
     LOOP AT zcl_dh_cab_tpl=>parse_subs( ls_level-auto_sub ) INTO DATA(ls_sub).
       APPEND condense( ls_sub-name ) TO rs-subs.
     ENDLOOP.
-    rs-sub_seq = lines( lt_levels ) + 1.
+    " Otomatik alt klasörler hiçbir düzeye denk gelmemeli: en büyük düzey sırasından büyük sıra alır.
+    rs-sub_seq = lv_max + 1.
   ENDMETHOD.
 
   METHOD levels.

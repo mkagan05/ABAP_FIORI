@@ -36,7 +36,7 @@ sap.ui.define(["zdh/upload/model/UploadFlow"], function (UploadFlow) {
 
 	QUnit.module("UploadFlow");
 
-	QUnit.test("no duplicate builds the deep payload", function (assert) {
+	QUnit.test("mükerrer yoksa createWithFile eyleminin düz gövdesi kurulur (derin oluşturma yok)", function (assert) {
 		var d = deps([], null);
 		return UploadFlow.uploadOne(oFile, oForm, d).then(function (oOut) {
 			assert.deepEqual(oOut, { docId: "D1" });
@@ -46,10 +46,15 @@ sap.ui.define(["zdh/upload/model/UploadFlow"], function (UploadFlow) {
 				Doctype: "INVOICE",
 				Title: "fatura-001",
 				OrgId: oForm.orgId,
-				_Versions: [{ VerNo: 1, FileName: "fatura-001.pdf", Mime: "application/pdf", Content: "YWJj", DupReason: "" }],
-				_Index: [{ Fieldname: "VENDOR", ValueC: "V100" }],
-				_Folders: [{ FolderId: oForm.folderId }]
+				FileName: "fatura-001.pdf",
+				Mime: "application/pdf",
+				Content: "YWJj",
+				DupReason: "",
+				IndexJson: '[{"field":"VENDOR","value":"V100"}]',
+				FolderId: oForm.folderId
 			});
+			assert.notOk(Object.keys(d.created[0]).some(function (k) { return k.charAt(0) === "_"; }),
+				"iç içe (derin) alan yok: RAP 7.57 derin oluşturmayı desteklemez");
 		});
 	});
 
@@ -59,10 +64,17 @@ sap.ui.define(["zdh/upload/model/UploadFlow"], function (UploadFlow) {
 		var oNoFolder = Object.assign({}, oForm, { folderId: "", orgId: "", title: "Özel başlık" });
 		return UploadFlow.uploadOne(oFile, oNoFolder, d).then(function () {
 			assert.deepEqual(d.askedWith, [aHits, "fatura-001.pdf"]);
-			assert.strictEqual(d.created[0]._Versions[0].DupReason, "ikinci nüsha");
+			assert.strictEqual(d.created[0].DupReason, "ikinci nüsha");
 			assert.strictEqual(d.created[0].Title, "Özel başlık");
-			assert.deepEqual(d.created[0]._Folders, [], "klasör yok");
+			assert.notOk("FolderId" in d.created[0], "klasör boşsa gönderilmez (boş GUID 400 verir)");
 			assert.notOk("OrgId" in d.created[0], "birim boşsa gönderilmez");
+		});
+	});
+
+	QUnit.test("indeks değeri yoksa IndexJson boş dizi metnidir", function (assert) {
+		var d = deps([], null);
+		return UploadFlow.uploadOne(oFile, Object.assign({}, oForm, { index: [] }), d).then(function () {
+			assert.strictEqual(d.created[0].IndexJson, "[]");
 		});
 	});
 
@@ -77,7 +89,7 @@ sap.ui.define(["zdh/upload/model/UploadFlow"], function (UploadFlow) {
 	QUnit.test("missing mime falls back to octet-stream", function (assert) {
 		var d = deps([], null);
 		return UploadFlow.uploadOne({ name: "plan.dwg", type: "", file: new Blob(["abc"]) }, oForm, d).then(function () {
-			assert.strictEqual(d.created[0]._Versions[0].Mime, "application/octet-stream");
+			assert.strictEqual(d.created[0].Mime, "application/octet-stream");
 			assert.strictEqual(d.created[0].Title, "plan");
 		});
 	});
@@ -98,14 +110,16 @@ sap.ui.define(["zdh/upload/model/UploadFlow"], function (UploadFlow) {
 		});
 	});
 
-	QUnit.test("nesne anahtarı _Objects olur", function (assert) {
+	QUnit.test("nesne anahtarı BoType/BoKey olur", function (assert) {
 		var d = deps([], null);
 		return UploadFlow.uploadOne(oFile, Object.assign({}, oForm, { sapObj: "BKPF", objKey: " 2000 5100014756 2026 " }), d)
 			.then(function () {
-				assert.deepEqual(d.created[0]._Objects, [{ BoType: "BKPF", BoKey: "2000 5100014756 2026" }]);
+				assert.strictEqual(d.created[0].BoType, "BKPF");
+				assert.strictEqual(d.created[0].BoKey, "2000 5100014756 2026");
 				return UploadFlow.uploadOne(oFile, Object.assign({}, oForm, { sapObj: "BKPF", objKey: " " }), d);
 			}).then(function () {
-				assert.notOk("_Objects" in d.created[1], "boş anahtar yazılmaz");
+				assert.notOk("BoType" in d.created[1], "boş anahtar yazılmaz");
+				assert.notOk("BoKey" in d.created[1]);
 			});
 	});
 });

@@ -831,7 +831,7 @@ CLASS ltcl_mask IMPLEMENTATION.
 
   METHOD field_rule_mask_last4.
     given( `1234567890` ).
-    cl_abap_unit_assert=>assert_equals( act = masked( ) exp = VALUE string_table( ( `******7890` ) ) ).
+    cl_abap_unit_assert=>assert_equals( act = masked( ) exp = VALUE string_table( ( `****7890` ) ) ).
   ENDMETHOD.
 
   METHOD field_rule_mask_short_value.

@@ -13,6 +13,7 @@ sap.ui.define(function () {
 		tests: {
 			"unit/Menu": { title: "Menü" },
 			"unit/AppPaths": { title: "Uygulama yolları" },
+			"unit/EntityKey": { title: "OData anahtar yolu" },
 			"unit/LanguagePref": { title: "Dil tercihi" },
 			"unit/RptMock": { title: "Rapor servisi" },
 			"unit/WfMock": { title: "Akış servisi" },
@@ -33,6 +34,8 @@ sap.ui.define(function () {
 			"unit/SysMock": { title: "Sistem servisi" },
 			"unit/TypeModel": { title: "Belge türü ve şablon ekran modeli" },
 			"unit/TypesMock": { title: "Belge türü ve şablon servisi" },
+			"unit/DocumentMock": { title: "Belge sahte servisi (createWithFile)" },
+			"unit/I18nFormat": { title: "Çeviri metinleri: yer tutucu biçimleme" },
 			"unit/SysScreens": { title: "Sistem ekranları istekleri" },
 			"unit/ExplorerModel": { title: "Belge gezgini modeli" },
 			"unit/CabinetModel": { title: "Kabinet ekran modeli" },

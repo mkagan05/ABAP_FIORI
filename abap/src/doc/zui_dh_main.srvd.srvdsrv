@@ -3,6 +3,7 @@ define service ZUI_DH_MAIN {
   expose ZC_DH_Document         as Document;
   expose ZC_DH_DocVersion       as DocVersion;
   expose ZC_DH_DocIndex         as DocIndex;
+  expose ZC_DH_DocIndexMasked   as DocIndexMasked;
   expose ZC_DH_DocFolder        as DocFolder;
   expose ZC_DH_DocObject        as DocObject;
   expose ZC_DH_VersionContent   as VersionContent;

@@ -7,6 +7,9 @@ CLASS ltcl_cab_open DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARML
                c_root  TYPE zdh_uuid VALUE '000000000000000000000000000000F1',
                c_cust  TYPE zdh_uuid VALUE '000000000000000000000000000000F2',
                c_proj  TYPE zdh_uuid VALUE '000000000000000000000000000000F3',
+               c_gap   TYPE zdh_uuid VALUE '000000000000000000000000000000C3',
+               c_groot TYPE zdh_uuid VALUE '000000000000000000000000000000F4',
+               c_gone  TYPE zdh_uuid VALUE '000000000000000000000000000000F5',
                c_org   TYPE zdh_uuid VALUE '000000000000000000000000000000A1',
                c_user  TYPE syuname VALUE 'DH_OPENUSR'.
     CLASS-DATA go_env TYPE REF TO if_osql_test_environment.
@@ -27,6 +30,7 @@ CLASS ltcl_cab_open DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARML
     METHODS free_sub_after_last_level FOR TESTING RAISING zcx_dh.
     METHODS dyn_auth_sets_org FOR TESTING RAISING zcx_dh.
     METHODS second_level_uses_upper_meta FOR TESTING RAISING zcx_dh.
+    METHODS level_seq_gap_opens_next_level FOR TESTING RAISING zcx_dh.
 ENDCLASS.
 
 CLASS ltcl_cab_open IMPLEMENTATION.
@@ -46,20 +50,27 @@ CLASS ltcl_cab_open IMPLEMENTATION.
     go_env->clear_doubles( ).
     zcl_dh_auth=>set_admin_double( abap_true ).
     lt_tpl = VALUE #( ( tpl_id = c_tpl code = 'MUSTERI' published_at = '20261201000000.0000000' )
+                      ( tpl_id = c_gap code = 'BOSLUK' published_at = '20261201000000.0000000' )
                       ( tpl_id = c_draft code = 'TASLAK' ) ).
     go_env->insert_test_data( lt_tpl ).
     DATA(lt_lvl) = VALUE tt_lvl(
       ( tpl_id = c_tpl seq = 1 lvl_name = 'Müşteri' name_pattern = '{Müşteri adı}'
         meta = `Müşteri adı;Sorumlu birim` dyn_auth = abap_true
         auto_sub = `[{"name":"Faturalar","types":[]},{"name":"Sözleşmeler","types":[]}]` )
-      ( tpl_id = c_tpl seq = 2 lvl_name = 'Proje' name_pattern = '{Müşteri adı} - {Proje}' meta = `Proje` ) ).
+      ( tpl_id = c_tpl seq = 2 lvl_name = 'Proje' name_pattern = '{Müşteri adı} - {Proje}' meta = `Proje` )
+      " 2. düzeyi silinmiş şablon: sıralar 1 ve 3.
+      ( tpl_id = c_gap seq = 1 lvl_name = 'Şirket' name_pattern = '{Şirket}' meta = `Şirket` )
+      ( tpl_id = c_gap seq = 3 lvl_name = 'Yıl' name_pattern = '{Yıl}' meta = `Yıl`
+        auto_sub = `[{"name":"Ekler","types":[]}]` ) ).
     go_env->insert_test_data( lt_lvl ).
     DATA(lt_folder) = VALUE tt_folder(
       ( folder_id = c_root tpl_id = c_tpl lvl_seq = 0 code = 'K' )
       ( folder_id = c_cust parent_id = c_root tpl_id = c_tpl lvl_seq = 1 code = 'M'
         meta = `{"Müşteri adı":"Acme","Sorumlu birim":"SAT"}` )
       ( folder_id = c_proj parent_id = c_cust tpl_id = c_tpl lvl_seq = 2 code = 'P'
-        meta = `{"Müşteri adı":"Acme","Sorumlu birim":"SAT","Proje":"Depo"}` ) ).
+        meta = `{"Müşteri adı":"Acme","Sorumlu birim":"SAT","Proje":"Depo"}` )
+      ( folder_id = c_groot tpl_id = c_gap lvl_seq = 0 code = 'G' )
+      ( folder_id = c_gone parent_id = c_groot tpl_id = c_gap lvl_seq = 1 code = 'G1' meta = `{"Şirket":"Acme"}` ) ).
     go_env->insert_test_data( lt_folder ).
     lt_org = VALUE #( ( org_id = c_org code = 'SAT' ) ).
     go_env->insert_test_data( lt_org ).
@@ -164,5 +175,15 @@ CLASS ltcl_cab_open IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = ls_plan-name exp = `Acme - Liman` ).
     cl_abap_unit_assert=>assert_equals( act = zcl_dh_cab_open=>meta_value( iv_meta = ls_plan-meta iv_name = `Müşteri adı` )
                                         exp = `Acme` ).
+  ENDMETHOD.
+
+  METHOD level_seq_gap_opens_next_level.
+    " Sıra 2 yok: 1. düzey klasörünün altı 3. düzeydir (serbest alt klasör değil).
+    DATA(ls_plan) = zcl_dh_cab_open=>plan_child( iv_parent = c_gone iv_meta = `{"Yıl":"2026"}` ).
+    cl_abap_unit_assert=>assert_equals( act = ls_plan-name exp = `2026` ).
+    cl_abap_unit_assert=>assert_equals( act = ls_plan-lvl_seq exp = 3 ).
+    cl_abap_unit_assert=>assert_equals( act = ls_plan-subs exp = VALUE string_table( ( `Ekler` ) ) ).
+    " Otomatik alt klasör hiçbir düzeye denk gelmez: en büyük sıradan (3) büyük.
+    cl_abap_unit_assert=>assert_equals( act = ls_plan-sub_seq exp = 4 ).
   ENDMETHOD.
 ENDCLASS.

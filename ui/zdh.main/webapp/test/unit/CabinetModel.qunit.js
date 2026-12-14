@@ -60,6 +60,22 @@ sap.ui.define(["zdh/main/screens/content/CabinetModel"], function (CabinetModel)
 		assert.deepEqual(CabinetModel.nextLevel(f("X", null, "x", 0, 0, { TplId: null }), LEVELS), { mode: "free" });
 	});
 
+	QUnit.test("nextLevel: sıra numarasında boşluk varsa sonraki düzey, kendinden büyük ilk düzeydir", function (assert) {
+		// Şablondan 2. düzey silindi: 1 ve 3 kaldı. 1. düzey klasörünün altı 3. düzeydir.
+		var aGap = [
+			{ TplId: "T1", Seq: 3, LvlName: "Sözleşme", Meta: "Sözleşme no" },
+			{ TplId: "T1", Seq: 1, LvlName: "Şirket", Meta: "Şirket kodu" },
+			{ TplId: "T2", Seq: 2, LvlName: "Başka", Meta: "X" }
+		];
+		var oNext = CabinetModel.nextLevel(f("C1", "R", "Şirket", 1, 0), aGap);
+		assert.strictEqual(oNext.mode, "meta");
+		assert.strictEqual(oNext.level.Seq, 3);
+		// Silinmiş 2. düzeyden kalan klasörün altı da 3. düzeydir.
+		assert.strictEqual(CabinetModel.nextLevel(f("I1", "C1", "İl", 2, 0), aGap).level.Seq, 3);
+		assert.strictEqual(CabinetModel.nextLevel(f("R", null, "Kök", 0, 0), aGap).level.Seq, 1);
+		assert.deepEqual(CabinetModel.nextLevel(f("K1", "C1", "SZL", 3, 0), aGap), { mode: "free" });
+	});
+
 	QUnit.test("aclRows kaynakları: rol → Kabinetten devralındı, üst ACL → Üst klasörden devralındı, DYN_AUTH → Şablondan",
 		function (assert) {
 			var aAcl = [

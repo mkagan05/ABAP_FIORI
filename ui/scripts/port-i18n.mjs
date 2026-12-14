@@ -45,7 +45,9 @@ if (missing.length) {
 }
 
 // .properties: ISO-8859-1 dışı karakterler \\uXXXX olarak kaçırılır (UI5 1.108 güvenli yolu).
-const esc = (s) => s.replace(/\\/g, "\\\\").replace(/\n/g, "\\n")
+// Yer tutuculu metinde kesme işareti iki kez yazılır (MessageFormat: tek ' alıntı başlatır, {0} dolmaz).
+const quote = (s) => (/\{\d+\}/.test(s) ? s.replace(/''/g, "'").replace(/'/g, "''") : s);
+const esc = (s) => quote(s).replace(/\\/g, "\\\\").replace(/\n/g, "\\n")
 	.replace(/[^\x20-\x7e]/g, (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
 const out = join(ui, "zdh.lib/src/zdh/lib/i18n");
 mkdirSync(out, { recursive: true });

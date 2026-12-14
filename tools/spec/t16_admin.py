@@ -1219,6 +1219,8 @@ define view entity ZC_DH_AdminCheck
 # Servis tanımı
 EXPOSE = [
     ("ZC_DH_Document", "Document"), ("ZC_DH_DocVersion", "DocVersion"), ("ZC_DH_DocIndex", "DocIndex"),
+    # Maskeli indeks değerleri (M7a Ruling 6): açılmazsa _IndexMasked ilişkisi serviste yer almaz.
+    ("ZC_DH_DocIndexMasked", "DocIndexMasked"),
     ("ZC_DH_DocFolder", "DocFolder"), ("ZC_DH_DocObject", "DocObject"),
     ("ZC_DH_VersionContent", "VersionContent"), ("ZC_DH_DocView", "DocView"),
     ("ZC_DH_SearchResult", "SearchResult"), ("ZC_DH_FacetCount", "FacetCount"),

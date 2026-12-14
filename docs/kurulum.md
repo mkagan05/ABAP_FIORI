@@ -1001,7 +1001,7 @@ abapGit çekmesi toplu etkinleştirir. Takılan nesne olursa şu sırayla elle e
 >
 > - `ZC_DH_DocIndex` DCL'inde `RuleRank is null` koşulu. Reddedilirse `RuleRank`, `ZR_DH_DocIndex`'te `coalesce` ile 0'a çevrilip koşul `RuleRank <= 1` yapılır.
 > - `ZI_DH_UserFieldRule` içinde `ON ... or Rule.doctype = '*'` (M7a Task 11 ile aynı yapı).
-> - `ZC_DH_DocIndexMasked` içinde `lpad`, `right`, `length`.
+> - `ZC_DH_DocIndexMasked` içinde `concat`, `right`, `length` (`lpad` kaldırıldı: uzunluğu sabit ister; maske sabit dört yıldızdır).
 > - Projeksiyon `ZC_DH_Document` içinde yeni ilişki `_IndexMasked`.
 
 ### 18.2 Birim testleri

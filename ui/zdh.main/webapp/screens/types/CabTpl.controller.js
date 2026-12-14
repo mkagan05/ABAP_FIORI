@@ -279,9 +279,10 @@ sap.ui.define([
 			}).catch(this._fail.bind(this));
 		},
 
-		_action: function (sName) {
+		_action: function (sName, oBody) {
 			var oHttp = this._http();
-			return oHttp.post(this._entity("CabinetTpl", { TplId: this._sSel, IsActiveEntity: true }) + "/" + oHttp._ns() + sName, {});
+			return oHttp.post(this._entity("CabinetTpl", { TplId: this._sSel, IsActiveEntity: true }) + "/" + oHttp._ns() + sName,
+				oBody || {});
 		},
 
 		onValidate: function () {
@@ -318,7 +319,8 @@ sap.ui.define([
 			var that = this;
 			this._oState.setProperty("/saving", true);
 			return this._saveIfDirty().then(function () {
-				return that._action("copy");
+				// Taslaklı BO'da factory action sonucu, ResultIsActiveEntity verilmezse taslak olur ve listede görünmez.
+				return that._action("copy", { ResultIsActiveEntity: true });
 			}).then(function (oNew) {
 				that._oState.setProperty("/saving", false);
 				that._sSel = oNew.TplId;

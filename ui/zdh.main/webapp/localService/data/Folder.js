@@ -74,7 +74,9 @@ module.exports = {
 		if (action.name === "openChild") {
 			const { f: par } = await need(base, data.ParentId, 2);
 			const lv = await levels(base, par.TplId);
-			const lvl = lv.find((l) => l.Seq === par.LvlSeq + 1);
+			// Sıra numaralarında boşluk olabilir: sonraki düzey, sırası üst klasörünkinden büyük ilk düzeydir.
+			const lvl = lv.filter((l) => l.Seq > par.LvlSeq).sort((a, b) => a.Seq - b.Seq)[0];
+			const maxSeq = lv.reduce((n, l) => Math.max(n, l.Seq), 0);
 			const meta = parse(par.Meta);
 			let name = String(data.Name || "").trim();
 			let orgId = par.OrgId;
@@ -97,14 +99,14 @@ module.exports = {
 			}
 			if (!name) { fail("168", "Ad"); }
 			const row = { FolderId: newId(), ParentId: par.FolderId, RootId: par.RootId, TplId: par.TplId, TplName: par.TplName,
-				LvlSeq: par.LvlSeq + 1, LvlName: lvl ? lvl.LvlName : "", Name: name.slice(0, 80), Meta: JSON.stringify(meta),
+				LvlSeq: lvl ? lvl.Seq : par.LvlSeq + 1, LvlName: lvl ? lvl.LvlName : "", Name: name.slice(0, 80), Meta: JSON.stringify(meta),
 				NoInherit: false, OrgId: orgId, SapMatch: !!(lvl && lvl.SapMatch), DynAuth: !!(lvl && lvl.DynAuth), DocCount: 0,
 				Perms: par.Perms };
 			await addFolder(base, row);
 			let subs = [];
 			try { subs = lvl && lvl.AutoSub ? JSON.parse(lvl.AutoSub) : []; } catch (e) { subs = []; }
 			for (const s of subs) {
-				await addFolder(base, Object.assign({}, row, { FolderId: newId(), ParentId: row.FolderId, LvlSeq: lv.length + 1,
+				await addFolder(base, Object.assign({}, row, { FolderId: newId(), ParentId: row.FolderId, LvlSeq: maxSeq + 1,
 					LvlName: "", Name: s.name, SapMatch: false, DynAuth: false }));
 			}
 			return { FolderId: row.FolderId };

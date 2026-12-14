@@ -151,7 +151,7 @@ write(OUT, "CabinetTplText", texts);
 writeFileSync(join(OUT, "CabinetTpl.js"), HEAD + `// validate / publish / copy: ZCL_DH_CAB_TPL ve ZBP_R_DH_CABINETTPL gibi (iletiler Türkçe).
 let seq = 0;
 const newId = () => "00000000-0000-0000-0008-" + (Date.now() % 1e8).toString(16).padStart(8, "0") + (++seq).toString(16).padStart(4, "0");
-const ACT = { IsActiveEntity: true, HasActiveEntity: false, HasDraftEntity: false };
+const flags = (bActive) => ({ IsActiveEntity: bActive, HasActiveEntity: false, HasDraftEntity: false });
 const ph = (s) => (String(s || "").match(/\\{([^{}]+)\\}/g) || []).map((x) => x.slice(1, -1).trim());
 function subs(s) {
 	try { const a = JSON.parse(s || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; }
@@ -192,6 +192,8 @@ module.exports = {
 			return row;
 		}
 		if (action.name !== "copy") { return undefined; }
+		// Taslaklı BO'da factory action: ResultIsActiveEntity verilmezse sonuç taslaktır (RAP %param-%is_draft).
+		const ACT = flags(data && data.ResultIsActiveEntity === true);
 		const [src] = await this.base.fetchEntries(keys);
 		const id = newId();
 		const row = Object.assign({}, src, ACT, { TplId: id, Code: String(src.Code).slice(0, 18) + "_K", PublishedAt: null,

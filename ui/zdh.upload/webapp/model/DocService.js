@@ -68,9 +68,13 @@ sap.ui.define(["sap/ui/base/Object", "zdh/lib/ODataHttp", "zdh/upload/model/Mail
 				});
 		},
 
-		/** @returns {Promise<object>} oluşturulan belge (DocId) */
+		/**
+		 * Belge, ilk sürüm, indeks, klasör ve nesne bağı tek eylemde (statik fabrika eylemi createWithFile).
+		 * @param {object} oPayload ZA_DH_NewDoc alanları
+		 * @returns {Promise<object>} oluşturulan belge (DocId)
+		 */
 		createDocument: function (oPayload) {
-			return this._oHttp.post("Document", oPayload);
+			return this._oHttp.post("Document/" + NS + ".createWithFile", oPayload);
 		},
 
 		/** @returns {Promise<object[]>} E-posta kutusu (ZC_DH_MailInbox): işlenmemiş postalar, yeniden eskiye; görünürlük sunucuda */

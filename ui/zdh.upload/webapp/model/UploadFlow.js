@@ -7,7 +7,7 @@ sap.ui.define(["zdh/upload/model/DocService"], function (DocService) {
 	}
 
 	/**
-	 * Tek dosyanın yükleme akışı: SHA-256 → checkDuplicate → (isabet varsa) kullanıcı kararı → derin oluşturma.
+	 * Tek dosyanın yükleme akışı: SHA-256 → checkDuplicate → (isabet varsa) kullanıcı kararı → createWithFile eylemi.
 	 */
 	return {
 		/**
@@ -44,18 +44,22 @@ sap.ui.define(["zdh/upload/model/DocService"], function (DocService) {
 					if (oForm.draft) {
 						oPayload.Status = "D";
 					}
-					oPayload._Versions = [{
-						VerNo: 1,
-						FileName: oFile.name,
-						Mime: oFile.type || "application/octet-stream",
-						Content: sContent,
-						DupReason: sReason
-					}];
-					oPayload._Index = oForm.index;
-					oPayload._Folders = oForm.folderId ? [{ FolderId: oForm.folderId }] : [];
+					// Düz eylem gövdesi (createWithFile): OData derin oluşturmayı RAP 7.57 desteklemez. Boş GUID
+					// gönderilmez (400 verir); indeks değerleri checkDuplicate ile aynı JSON biçiminde gider.
+					oPayload.FileName = oFile.name;
+					oPayload.Mime = oFile.type || "application/octet-stream";
+					oPayload.Content = sContent;
+					oPayload.DupReason = sReason;
+					oPayload.IndexJson = JSON.stringify((oForm.index || []).map(function (o) {
+						return { field: o.Fieldname, value: o.ValueC };
+					}));
+					if (oForm.folderId) {
+						oPayload.FolderId = oForm.folderId;
+					}
 					var sKey = String(oForm.objKey || "").trim();
 					if (oForm.sapObj && sKey) {
-						oPayload._Objects = [{ BoType: oForm.sapObj, BoKey: sKey }];
+						oPayload.BoType = oForm.sapObj;
+						oPayload.BoKey = sKey;
 					}
 					return oDeps.service.createDocument(oPayload).then(function (oDoc) {
 						return { docId: oDoc.DocId };

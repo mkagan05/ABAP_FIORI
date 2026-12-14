@@ -26,6 +26,9 @@ etag master LocalLastChanged
   association _Folders { create; }
   association _Objects { create; }
 
+  // Belge + ilk sürüm + indeks + klasör + SAP nesnesi bağı tek eylemde. OData derin oluşturma (deep insert)
+  // RAP'ta ABAP Platform 2023 ile geldi; 7.57'de istemci yaratma için bu eylemi çağırır.
+  static factory action createWithFile parameter ZA_DH_NewDoc [1];
   action uploadNewVersion parameter ZA_DH_NewVersion result [1] $self;
   action moveToTrash result [1] $self;
   action restore result [1] $self;
@@ -106,6 +109,9 @@ etag dependent by _Document
 
 define behavior for ZR_DH_DocIndex alias IndexValue
 persistent table zdh_index
+// Ek kayıt varlık başına tanımlanır: olmazsa save_modified indeks satırlarını hiç görmez
+// (otomatik akışın koşul değerleri, INDEX_* denetim kayıtları).
+with additional save
 lock dependent by _Document
 authorization dependent by _Document
 etag dependent by _Document
@@ -138,6 +144,8 @@ etag dependent by _Document
 
 define behavior for ZR_DH_DocFolder alias DocFolder
 persistent table zdh_folder_doc
+// Ek kayıt: klasör takipçilerine bildirim ve FOLDER_* denetim kayıtları save_modified'da.
+with additional save
 lock dependent by _Document
 authorization dependent by _Document
 etag dependent by _Document

@@ -4,8 +4,9 @@ sap.ui.define([
 	"sap/ui/core/format/DateFormat",
 	"sap/m/MessageBox",
 	"zdh/lib/ODataHttp",
+	"zdh/main/model/EntityKey",
 	"./AuthModel"
-], function (Controller, Fragment, DateFormat, MessageBox, ODataHttp, AuthModel) {
+], function (Controller, Fragment, DateFormat, MessageBox, ODataHttp, EntityKey, AuthModel) {
 	"use strict";
 
 	var DATE = DateFormat.getDateInstance({ style: "medium" });
@@ -117,11 +118,7 @@ sap.ui.define([
 		},
 
 		_entity: function (sSet, mKeys) {
-			return sSet + "(" + Object.keys(mKeys).map(function (k) {
-				var v = mKeys[k];
-				return k + "=" + (typeof v === "boolean" || /^[0-9a-f]{8}-/i.test(v) ? String(v) : "'" + String(v).replace(/'/g, "''") +
-					"'");
-			}).join(",") + ")";
+			return EntityKey.path(sSet, mKeys);
 		},
 
 		_dialog: function (sName) {

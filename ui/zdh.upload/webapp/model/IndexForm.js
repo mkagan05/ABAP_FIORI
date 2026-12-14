@@ -42,7 +42,7 @@ sap.ui.define([], function () {
 			});
 		},
 
-		/** @returns {{Fieldname: string, ValueC: string}[]} derin oluşturmadaki _Index satırları (boşlar hariç) */
+		/** @returns {{Fieldname: string, ValueC: string}[]} belgenin indeks satırları (boşlar hariç) */
 		toIndex: function (aDefs, mValues) {
 			return aDefs.filter(function (d) {
 				return clean(mValues[d.name]);

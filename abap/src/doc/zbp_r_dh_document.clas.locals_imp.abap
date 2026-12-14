@@ -39,6 +39,10 @@ CLASS lhc_document DEFINITION INHERITING FROM cl_abap_behavior_handler.
       IMPORTING keys FOR ACTION Document~releaseHold RESULT result.
     METHODS upload_new_version FOR MODIFY
       IMPORTING keys FOR ACTION Document~uploadNewVersion RESULT result.
+    "! Belge, ilk sürüm, indeks değerleri, klasör ve SAP nesnesi bağı tek eylemde. İstemci OData derin
+    "! oluşturma (deep insert) yerine bunu çağırır: RAP'ta derin oluşturma 7.57'de yok.
+    METHODS create_with_file FOR MODIFY
+      IMPORTING keys FOR ACTION Document~createWithFile.
     METHODS move_to_trash FOR MODIFY
       IMPORTING keys FOR ACTION Document~moveToTrash RESULT result.
     METHODS purge FOR MODIFY
@@ -70,14 +74,20 @@ CLASS lhc_document IMPLEMENTATION.
   METHOD get_global_authorizations.
     " Oluşturma: kullanıcının herhangi bir birim/tür için yükleme (UP) izni olmalı.
     " Birim ve türe göre kesin kontrol kaydetmede: validateAuth.
-    IF requested_authorizations-%create = if_abap_behv=>mk-on.
+    IF requested_authorizations-%create = if_abap_behv=>mk-on
+       OR requested_authorizations-%action-createWithFile = if_abap_behv=>mk-on.
       SELECT SINGLE @abap_true FROM zi_dh_userscope
         WHERE uname = @sy-uname AND action = 'UP'
         INTO @DATA(lv_any_upload).
-      IF lv_any_upload = abap_true.
-        result-%create = if_abap_behv=>auth-allowed.
-      ELSE.
-        result-%create = if_abap_behv=>auth-unauthorized.
+      DATA(lv_auth) = COND #( WHEN lv_any_upload = abap_true THEN if_abap_behv=>auth-allowed
+                              ELSE if_abap_behv=>auth-unauthorized ).
+      IF requested_authorizations-%create = if_abap_behv=>mk-on.
+        result-%create = lv_auth.
+      ENDIF.
+      IF requested_authorizations-%action-createWithFile = if_abap_behv=>mk-on.
+        result-%action-createWithFile = lv_auth.
+      ENDIF.
+      IF lv_any_upload = abap_false.
         APPEND VALUE #( %msg    = zcx_dh=>create( iv_msgno = '040' )
                         %global = if_abap_behv=>mk-on ) TO reported-document.
       ENDIF.
@@ -104,6 +114,14 @@ CLASS lhc_document IMPLEMENTATION.
       AND requested_authorizations-%action-uploadNewVersion <> if_abap_behv=>mk-on ).
     DATA(lv_admin) = lo_auth->is_admin( ).
     LOOP AT lt_docs INTO DATA(ls_doc).
+      " Bu işlemde yaratılan belge henüz tabloda değildir; ilk sürüm, indeks, klasör ve nesne bağı yaratma
+      " ile birlikte gelir. Yaratma yetkisi genel yetkide ve validateAuth'ta denetlenir; burada her şey açık
+      " (boş değer = izinli). Var olan belgeye sürüm yine yalnız uploadNewVersion ile eklenir.
+      SELECT SINGLE @abap_true FROM zdh_doc WHERE doc_id = @ls_doc-DocId INTO @DATA(lv_persisted) ##NEEDED.
+      IF sy-subrc <> 0.
+        APPEND VALUE #( %tky = ls_doc-%tky ) TO result.
+        CONTINUE.
+      ENDIF.
       DATA(lv_read) = lo_auth->can_read( ls_doc-DocId ).
       " Değiştirme ve yeni sürüm belgeye özel "Düzenleyebilir" izniyle de açılır (plan M3 Ruling 5); silme yalnız kapsamla.
       DATA(lv_change) = lo_auth->can_doc( iv_doc_id = ls_doc-DocId iv_action = 'CH' ).
@@ -282,6 +300,70 @@ CLASS lhc_document IMPLEMENTATION.
           APPEND VALUE #( %tky = ls_doc-%tky ) TO failed-document.
           APPEND VALUE #( %tky = ls_doc-%tky %msg = lx_error ) TO reported-document.
       ENDTRY.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD create_with_file.
+    DATA lt_values TYPE zif_dh_types=>tt_index_values.
+    DATA lt_index TYPE TABLE FOR CREATE zr_dh_document\\Document\_Index.
+    DATA lt_folders TYPE TABLE FOR CREATE zr_dh_document\\Document\_Folders.
+    DATA lt_objects TYPE TABLE FOR CREATE zr_dh_document\\Document\_Objects.
+
+    LOOP AT keys INTO DATA(ls_key).
+      CLEAR: lt_values, lt_index, lt_folders, lt_objects.
+      " IndexJson: [{"field":"VENDOR","value":"V100"}, ...] (checkDuplicate ile aynı biçim).
+      IF ls_key-%param-IndexJson IS NOT INITIAL.
+        /ui2/cl_json=>deserialize( EXPORTING json = ls_key-%param-IndexJson
+                                   CHANGING  data = lt_values ).
+      ENDIF.
+      IF lt_values IS NOT INITIAL.
+        lt_index = VALUE #( ( %cid_ref = ls_key-%cid
+                              %target  = VALUE #( FOR ls_value IN lt_values INDEX INTO lv_pos
+                                                  ( %cid      = |{ ls_key-%cid }_I{ lv_pos }|
+                                                    Fieldname = ls_value-field
+                                                    ValueC    = ls_value-value ) ) ) ).
+      ENDIF.
+      IF ls_key-%param-FolderId IS NOT INITIAL.
+        lt_folders = VALUE #( ( %cid_ref = ls_key-%cid
+                                %target  = VALUE #( ( %cid     = |{ ls_key-%cid }_F|
+                                                      FolderId = ls_key-%param-FolderId ) ) ) ).
+      ENDIF.
+      IF ls_key-%param-BoType IS NOT INITIAL AND ls_key-%param-BoKey IS NOT INITIAL.
+        lt_objects = VALUE #( ( %cid_ref = ls_key-%cid
+                                %target  = VALUE #( ( %cid   = |{ ls_key-%cid }_O|
+                                                      BoType = ls_key-%param-BoType
+                                                      BoKey  = ls_key-%param-BoKey ) ) ) ).
+      ENDIF.
+      " Belirleyiciler (varsayılanlar, özet, arama değeri) ve kayıttaki doğrulamalar yaratma ile aynı çalışır.
+      MODIFY ENTITIES OF zr_dh_document IN LOCAL MODE
+        ENTITY Document
+          CREATE FIELDS ( Doctype Title OrgId ConfLevel Status )
+            WITH VALUE #( ( %cid      = ls_key-%cid
+                            Doctype   = ls_key-%param-Doctype
+                            Title     = ls_key-%param-Title
+                            OrgId     = ls_key-%param-OrgId
+                            ConfLevel = ls_key-%param-ConfLevel
+                            Status    = ls_key-%param-Status ) )
+          CREATE BY \_Versions FIELDS ( VerNo FileName Mime Content DupReason )
+            WITH VALUE #( ( %cid_ref = ls_key-%cid
+                            %target  = VALUE #( ( %cid      = |{ ls_key-%cid }_V|
+                                                  VerNo     = 1
+                                                  FileName  = ls_key-%param-FileName
+                                                  Mime      = ls_key-%param-Mime
+                                                  Content   = ls_key-%param-Content
+                                                  DupReason = ls_key-%param-DupReason ) ) ) )
+          CREATE BY \_Index FIELDS ( Fieldname ValueC ) WITH lt_index
+          CREATE BY \_Folders FIELDS ( FolderId ) WITH lt_folders
+          CREATE BY \_Objects FIELDS ( BoType BoKey ) WITH lt_objects
+        MAPPED DATA(ls_mapped)
+        FAILED DATA(ls_failed)
+        REPORTED DATA(ls_reported).
+      APPEND LINES OF ls_reported-document TO reported-document.
+      IF ls_failed IS NOT INITIAL.
+        APPEND VALUE #( %cid = ls_key-%cid ) TO failed-document.
+        CONTINUE.
+      ENDIF.
+      APPEND LINES OF ls_mapped-document TO mapped-document.
     ENDLOOP.
   ENDMETHOD.
 
@@ -941,16 +1023,20 @@ CLASS lhc_index IMPLEMENTATION.
   METHOD validate_index_rule.
     " Var olan belgeye, kişinin rollerinde alan kuralı (R/M/H) olan alan eklenemez. Yeni belgenin
     " ilk değerleri serbesttir (belgeyi yaratan girer).
+    " Tür üstten okunur: yeni indeks satırı yalnız tampondadır, görünümün birleştirmeyle gelen Doctype alanı boştur.
     READ ENTITIES OF zr_dh_document IN LOCAL MODE
-      ENTITY IndexValue FIELDS ( Doctype Fieldname ) WITH CORRESPONDING #( keys )
-      RESULT DATA(lt_index).
+      ENTITY IndexValue FIELDS ( Fieldname ) WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_index)
+      ENTITY IndexValue BY \_Document FIELDS ( Doctype ) WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_docs).
     DATA(lo_auth) = zcl_dh_auth=>get( ).
     LOOP AT lt_index INTO DATA(ls_index).
-      SELECT SINGLE @abap_true FROM zdh_doc WHERE doc_id = @ls_index-DocId INTO @DATA(lv_exists).
-      IF lv_exists = abap_false.
+      SELECT SINGLE @abap_true FROM zdh_doc WHERE doc_id = @ls_index-DocId INTO @DATA(lv_exists) ##NEEDED.
+      IF sy-subrc <> 0.
         CONTINUE.
       ENDIF.
-      IF lo_auth->field_rule( iv_doctype = ls_index-Doctype iv_field = ls_index-Fieldname ) IS NOT INITIAL.
+      DATA(lv_doctype) = VALUE zdh_doctype( lt_docs[ DocId = ls_index-DocId ]-Doctype OPTIONAL ).
+      IF lo_auth->field_rule( iv_doctype = lv_doctype iv_field = ls_index-Fieldname ) IS NOT INITIAL.
         APPEND VALUE #( %tky = ls_index-%tky ) TO failed-indexvalue.
         APPEND VALUE #( %tky = ls_index-%tky %msg = zcx_dh=>create( iv_msgno = '040' ) ) TO reported-indexvalue.
       ENDIF.
@@ -967,8 +1053,8 @@ CLASS lhc_index IMPLEMENTATION.
       RESULT DATA(lt_docs).
 
     LOOP AT lt_docs INTO DATA(ls_doc).
-      SELECT SINGLE @abap_true FROM zdh_doc WHERE doc_id = @ls_doc-DocId INTO @DATA(lv_exists).
-      IF lv_exists = abap_false.
+      SELECT SINGLE @abap_true FROM zdh_doc WHERE doc_id = @ls_doc-DocId INTO @DATA(lv_exists) ##NEEDED.
+      IF sy-subrc <> 0.
         CONTINUE.
       ENDIF.
       READ ENTITIES OF zr_dh_document IN LOCAL MODE

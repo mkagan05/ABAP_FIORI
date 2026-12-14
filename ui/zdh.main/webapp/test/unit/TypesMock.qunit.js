@@ -40,8 +40,18 @@ sap.ui.define(["zdh/lib/ODataHttp"], function (ODataHttp) {
 			var sPath = "CabinetTpl(TplId=" + oK1.TplId + ",IsActiveEntity=true)";
 			return oHttp.post(sPath + "/" + NS + "publish", {}).then(function (oRes) {
 				assert.ok(oRes.PublishedAt, "yayın zamanı");
+				// Taslaklı BO'da factory action sonucu, ResultIsActiveEntity verilmezse taslaktır (RAP %param-%is_draft).
 				return oHttp.post(sPath + "/" + NS + "copy", {});
-			}).then(function () { return tpl(oHttp); });
+			}).then(function (oDraft) {
+				assert.strictEqual(oDraft.IsActiveEntity, false, "parametresiz kopya taslak");
+				return tpl(oHttp);
+			}).then(function (aNow) {
+				assert.equal(aNow.length, 4, "taslak kopya etkin listede yok");
+				return oHttp.post(sPath + "/" + NS + "copy", { ResultIsActiveEntity: true });
+			}).then(function (oCopy) {
+				assert.strictEqual(oCopy.IsActiveEntity, true, "ekranın gönderdiği biçim: etkin kopya");
+				return tpl(oHttp);
+			});
 		}).then(function (a) {
 			assert.equal(a.length, 5);
 			var oCopy = byCode(a, "K1_K");

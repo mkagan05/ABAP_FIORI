@@ -26,7 +26,10 @@ if (missing.length) {
 	console.error("Prototipte yok, { tr, en, ru, uz } verin:\n  " + missing.join("\n  "));
 	process.exit(1);
 }
-const esc = (s) => s.replace(/[^\x20-\x7e]/g, (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
+// Yer tutuculu metin getText(key, args) ile MessageFormat kurallarına göre biçimlenir: tek kesme işareti alıntı
+// başlatır ve {0} dolmaz ("O'tgan oy: {0}"). Bu metinlerde kesme işareti iki kez yazılır.
+const quote = (s) => (/\{\d+\}/.test(s) ? s.replace(/''/g, "'").replace(/'/g, "''") : s);
+const esc = (s) => quote(s).replace(/[^\x20-\x7e]/g, (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
 for (const [file, lang] of [["i18n", "en"], ["i18n_en", "en"], ["i18n_tr", "tr"], ["i18n_ru", "ru"], ["i18n_uz", "uz"]]) {
 	const path = join(ui, "zdh.main/webapp/i18n", file + ".properties");
 	const lines = readFileSync(path, "utf8").replace(/\n+$/, "").split("\n");

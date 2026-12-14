@@ -6,6 +6,7 @@ define behavior for ZC_DH_Document alias Document
   use create;
   use update;
 
+  use action createWithFile;
   use action uploadNewVersion;
   use action moveToTrash;
   use action restore;

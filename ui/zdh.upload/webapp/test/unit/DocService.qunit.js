@@ -42,21 +42,21 @@ sap.ui.define(["zdh/upload/model/DocService"], function (DocService) {
 		});
 	});
 
-	QUnit.test("createDocument fetches a CSRF token once and posts the deep payload", function (assert) {
+	QUnit.test("createDocument: belirteç bir kez alınır, createWithFile eylemi çağrılır", function (assert) {
 		var fnFetch = fakeFetch([
 			{ status: 200, headers: { "x-csrf-token": "T1" }, body: {} },
 			{ status: 201, body: { DocId: "D1" } },
 			{ status: 201, body: { DocId: "D2" } }
 		]);
 		var oService = new DocService(URL, fnFetch);
-		var oPayload = { Doctype: "INVOICE", Title: "t", _Versions: [], _Index: [], _Folders: [] };
+		var oPayload = { Doctype: "INVOICE", Title: "t", FileName: "a.pdf", Content: "YWJj", IndexJson: "[]" };
 		return oService.createDocument(oPayload).then(function (oDoc) {
 			assert.strictEqual(oDoc.DocId, "D1");
 			return oService.createDocument(oPayload);
 		}).then(function () {
 			assert.strictEqual(fnFetch.calls.length, 3, "belirteç bir kez");
 			assert.strictEqual(fnFetch.calls[0].init.headers["X-CSRF-Token"], "Fetch");
-			assert.strictEqual(fnFetch.calls[1].url, URL + "Document");
+			assert.strictEqual(fnFetch.calls[1].url, URL + "Document/" + NS + ".createWithFile");
 			assert.strictEqual(fnFetch.calls[1].init.method, "POST");
 			assert.strictEqual(fnFetch.calls[1].init.headers["X-CSRF-Token"], "T1");
 			assert.deepEqual(JSON.parse(fnFetch.calls[1].init.body), oPayload);

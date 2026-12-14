@@ -7,6 +7,8 @@ sap.ui.define([
 	// Ek A durum renkleri; X = süresi geçti (StatusShown).
 	var STATE = { H: "info", W: "warn", A: "good", C: "neutral", X: "bad", P: "warn", S: "good", D: "neutral" };
 	var DATE = DateFormat.getDateInstance({ style: "medium" });
+	// Sunucu: mükerrer içerik için gerekçe gerekli (ZCX_DH 033).
+	var DUP_REASON = "ZDH/033";
 
 	function int(n) {
 		var v = Number(n);
@@ -32,29 +34,50 @@ sap.ui.define([
 		LIST_PATH: "Registry?$orderby=CreatedAt%20desc&$top=1000",
 
 		/**
-		 * Evraka eklenen dosyanın ZEV_IN/ZEV_OUT belge gövdesi (derin oluşturma).
+		 * Evraka eklenen dosyanın ZEV_IN/ZEV_OUT belgesi: createWithFile eyleminin düz gövdesi.
 		 * conf_level NUMC(1) olduğundan OData'da Edm.String'dir: sayı gönderilirse Gateway 400 döner.
 		 * @param {object} oForm evrak formu (Dir, Party, ExtNo, Subject, Rtype, RefNo, OrgId, ConfLevel)
 		 * @param {{name: string, type: string}} oFile dosya
 		 * @param {string} sContent base64 içerik
-		 * @returns {object} Document POST gövdesi
+		 * @param {string} [sReason] mükerrer gerekçesi
+		 * @returns {object} createWithFile eylem gövdesi (ZA_DH_NewDoc; derin oluşturma yok)
 		 */
-		docPayload: function (oForm, oFile, sContent) {
+		docPayload: function (oForm, oFile, sContent, sReason) {
 			var bIn = oForm.Dir !== "O";
 			var aIndex = (bIn ? [["SENDER", oForm.Party], ["EXTNO", oForm.ExtNo], ["SUBJ", oForm.Subject], ["RTYPE", oForm.Rtype]]
 				: [["RCPT", oForm.Party], ["SUBJ", oForm.Subject], ["REFNO", oForm.RefNo]]).filter(function (a) {
 				return a[1];
-			}).map(function (a) { return { Fieldname: a[0], ValueC: a[1] }; });
-			return {
+			}).map(function (a) { return { field: a[0], value: a[1] }; });
+			var oBody = {
 				Doctype: bIn ? "ZEV_IN" : "ZEV_OUT",
 				Title: oForm.Subject || oFile.name,
-				OrgId: oForm.OrgId,
 				ConfLevel: String(Number(oForm.ConfLevel) || 0),
-				_Versions: [{ VerNo: 1, FileName: oFile.name, Mime: oFile.type || "application/octet-stream", Content: sContent,
-					DupReason: "" }],
-				_Index: aIndex,
-				_Folders: []
+				FileName: oFile.name,
+				Mime: oFile.type || "application/octet-stream",
+				Content: sContent,
+				DupReason: sReason || "",
+				IndexJson: JSON.stringify(aIndex)
 			};
+			// Boş GUID gönderilmez (Gateway 400 verir); birim boşsa sunucu varsayılanı.
+			if (oForm.OrgId) { oBody.OrgId = oForm.OrgId; }
+			return oBody;
+		},
+
+		/**
+		 * Belgeyi yükler; sunucu mükerrer gerekçesi isterse (ZDH/033) kullanıcıya sorar ve gerekçeyle bir kez daha dener.
+		 * Vazgeçilirse sunucunun ilk hatası kalır.
+		 * @param {function(string): Promise<object>} fnPost gerekçeyle yükleme
+		 * @param {function(): Promise<string|null>} fnAsk gerekçe sorusu (vazgeçilirse null)
+		 * @returns {Promise<object>} oluşturulan belge
+		 */
+		postWithReason: function (fnPost, fnAsk) {
+			return fnPost("").catch(function (oError) {
+				if (!oError || oError.code !== DUP_REASON) { throw oError; }
+				return fnAsk().then(function (sReason) {
+					if (!sReason) { throw oError; }
+					return fnPost(sReason);
+				});
+			});
 		},
 
 		/** Bildirimden açılan kayıt listede yoksa (1000 sınırı) sona eklenir. @returns {object[]} */

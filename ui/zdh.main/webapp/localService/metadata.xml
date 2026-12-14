@@ -243,6 +243,23 @@
 				<Parameter Name="_it" Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
 				<ReturnType Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
 			</Action>
+			<Action Name="createWithFile" IsBound="true">
+				<Parameter Name="_it" Type="Collection(com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType)" Nullable="false"/>
+				<Parameter Name="Doctype" Type="Edm.String" MaxLength="10"/>
+				<Parameter Name="Title" Type="Edm.String" MaxLength="120"/>
+				<Parameter Name="OrgId" Type="Edm.Guid"/>
+				<Parameter Name="ConfLevel" Type="Edm.String" MaxLength="1"/>
+				<Parameter Name="Status" Type="Edm.String" MaxLength="1"/>
+				<Parameter Name="FileName" Type="Edm.String" MaxLength="255"/>
+				<Parameter Name="Mime" Type="Edm.String" MaxLength="128"/>
+				<Parameter Name="Content" Type="Edm.Binary"/>
+				<Parameter Name="DupReason" Type="Edm.String"/>
+				<Parameter Name="FolderId" Type="Edm.Guid"/>
+				<Parameter Name="IndexJson" Type="Edm.String"/>
+				<Parameter Name="BoType" Type="Edm.String" MaxLength="10"/>
+				<Parameter Name="BoKey" Type="Edm.String" MaxLength="70"/>
+				<ReturnType Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+			</Action>
 			<Action Name="uploadNewVersion" IsBound="true">
 				<Parameter Name="_it" Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
 				<Parameter Name="FileName" Type="Edm.String" MaxLength="255"/>

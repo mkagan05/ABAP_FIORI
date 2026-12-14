@@ -59,15 +59,16 @@ sap.ui.define([], function () {
 		},
 
 		/**
-		 * Klasörün altında açılacak düzey: şablonda sıradaki düzey varsa üst veri alanları, yoksa serbest ad.
+		 * Klasörün altında açılacak düzey: şablonda sırası daha büyük bir düzey varsa üst veri alanları, yoksa serbest ad.
 		 * @returns {{mode: "meta"|"free", level?: object, fields?: string[]}}
 		 */
 		nextLevel: function (oFolder, aLevels) {
 			if (!oFolder || !oFolder.TplId) { return { mode: "free" }; }
-			var iNext = Number(oFolder.LvlSeq || 0) + 1;
+			// Sıra numaraları ardışık olmayabilir (silinen düzeyin sırası yeniden verilmez): kendinden büyük ilk düzey.
+			var iSeq = Number(oFolder.LvlSeq || 0);
 			var oLevel = (aLevels || []).filter(function (l) {
-				return l.TplId === oFolder.TplId && Number(l.Seq) === iNext;
-			})[0];
+				return l.TplId === oFolder.TplId && Number(l.Seq) > iSeq;
+			}).sort(function (a, b) { return Number(a.Seq) - Number(b.Seq); })[0];
 			if (!oLevel) { return { mode: "free" }; }
 			var aFields = String(oLevel.Meta || "").split(";").map(function (s) { return s.trim(); })
 				.filter(function (s) { return !!s; });

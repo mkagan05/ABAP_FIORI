@@ -2,7 +2,8 @@
 @EndUserText.label: 'DocHub masked document index value'
 @Metadata.allowExtensions: true
 // M7a Ruling 6: oturum kişisinin rollerinde "maskele" (M) kuralı geçerli olan dizin değerleri; yalnız son 4 karakter
-// açık (4 ve daha kısa değer tümüyle *). Bu satırların ham değeri ZC_DH_DocIndex'te DCL ile hiç verilmez.
+// açık (4 ve daha kısa değer tümüyle *). Maske sabit dört yıldızdır: lpad( ) uzunluğu sabit ister, ayrıca değerin
+// uzunluğu da belli olmaz. Bu satırların ham değeri ZC_DH_DocIndex'te DCL ile hiç verilmez.
 define view entity ZC_DH_DocIndexMasked
   as select from zdh_index           as Idx
     inner join   zdh_doc             as Doc  on Doc.doc_id = Idx.doc_id
@@ -18,7 +19,7 @@ define view entity ZC_DH_DocIndexMasked
       _FieldText.Text as FieldText,
       Doc.doctype   as Doctype,
       cast( case when length( Idx.value_c ) > 4
-                 then lpad( right( Idx.value_c, 4 ), length( Idx.value_c ), '*' )
+                 then concat( '****', right( Idx.value_c, 4 ) )
                  else '****' end as abap.char( 255 ) ) as ValueMasked,
       _Document,
       _FieldText

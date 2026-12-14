@@ -44,6 +44,47 @@ async function newInterim(base, row, note) {
 module.exports = {
 	getInitialDataSet: () => require("./Document.json"),
 	async executeAction(action, data, keys) {
+		if (action.name === "createWithFile") {
+			// Belge + ilk sürüm + indeks + klasör + nesne bağı tek eylemde (ZA_DH_NewDoc). İstemci OData derin
+			// oluşturma yerine bunu çağırır: RAP 7.57 derin oluşturmayı desteklemez.
+			const title = String(data.Title || "").trim();
+			if (!data.Doctype) { fail(this, "168", "Zorunlu alan boş: Doctype"); }
+			if (!title) { fail(this, "168", "Zorunlu alan boş: Title"); }
+			if (!String(data.FileName || "").trim()) { fail(this, "168", "Zorunlu alan boş: FileName"); }
+			// Küme bu sahte serviste yoksa (yalnız gezginin kendi sahte servisi) boş kabul edilir.
+			const set = async (name) => { try { return await this.base.getEntityInterface(name); } catch (e) { return null; } };
+			const all = async (name) => { const o = await set(name); return o ? (await o.getAllEntries()) || [] : []; };
+			const add = async (name, row) => { const o = await set(name); if (o) { await o.addEntry(row); } };
+			const type = (await all("DocType")).find((t) => t.Doctype === data.Doctype && t.IsActiveEntity !== false) || {};
+			const typeName = ((await all("DocTypeName")).find((t) => t.Doctype === data.Doctype) || {}).Text || data.Doctype;
+			const orgName = data.OrgId ? ((await all("OrgName")).find((o) => o.OrgId === data.OrgId) || {}).Text || "" : "";
+			const id = newId(), at = now();
+			const doc = { DocId: id, Doctype: data.Doctype, DocTypeText: typeName, Title: title, OrgId: data.OrgId || null,
+				OrgText: orgName, ConfLevel: data.ConfLevel || type.ConfDefault || "1", Status: data.Status || "A", CurVer: 1,
+				CreatedBy: ME, CreatedAt: at, ChangedBy: ME, ChangedAt: at, LocalLastChanged: at, TrashedAt: null, WfId: "",
+				CheckedOutBy: "", CheckedOutByName: "", CheckedOutAt: null, CheckedOutByMe: false, FinalLock: false };
+			await this.base.addEntry(doc);
+			let size = 0;
+			try { size = Buffer.from(String(data.Content || ""), "base64").length; } catch (e) { size = 0; }
+			await add("DocVersion", { DocId: id, VerNo: 1, FileName: data.FileName,
+				Mime: data.Mime || "application/octet-stream", FileSize: size, Sha256: "", RepoId: type.RepoId || "CS",
+				DupReason: data.DupReason || "", UploadedBy: ME, UploadedAt: at, VerLabel: "v1.0", IsInterim: false, IsLocked: false, Note: "" });
+			let index = [];
+			try { index = JSON.parse(data.IndexJson || "[]") || []; } catch (e) { index = []; }
+			const names = await all("FieldName");
+			for (const i of index) {
+				const text = (names.find((n) => n.Doctype === data.Doctype && n.Fieldname === i.field) || {}).Text || i.field;
+				await add("DocIndex", { DocId: id, Fieldname: i.field, FieldText: text, Doctype: data.Doctype, ValueC: String(i.value) });
+			}
+			if (data.FolderId) {
+				const folder = (await all("FolderName")).find((f) => f.FolderId === data.FolderId) || {};
+				await add("DocFolder", { DocId: id, FolderId: data.FolderId, FolderText: folder.Text || "" });
+			}
+			if (data.BoType && data.BoKey) {
+				await add("DocObject", { DocId: id, BoType: data.BoType, BoKey: data.BoKey });
+			}
+			return doc;
+		}
 		const [row] = await this.base.fetchEntries(keys);
 		let patch;
 		if (action.name === "checkOut") {

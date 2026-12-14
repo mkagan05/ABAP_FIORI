@@ -242,7 +242,8 @@ sap.ui.define([
 			var that = this, oHttp = this._http();
 			var sActive = this._entity("Role", { RoleId: this._sSel, IsActiveEntity: true });
 			this._oState.setProperty("/saving", true);
-			return oHttp.post(sActive + "/" + oHttp._ns() + "copy", {}).then(function (oNew) {
+			// Taslaklı BO'da factory action sonucu, ResultIsActiveEntity verilmezse taslak olur ve listede görünmez.
+			return oHttp.post(sActive + "/" + oHttp._ns() + "copy", { ResultIsActiveEntity: true }).then(function (oNew) {
 				that._oState.setProperty("/saving", false);
 				that._sSel = oNew.RoleId;
 				MessageToast.show(that._text("rlCopied", [oNew.Code]));

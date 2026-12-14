@@ -67,7 +67,7 @@ sap.ui.define([
 						errorMessage: "seçim yok: " + sId + " = " + sKey
 					});
 				},
-				/** Ana servise yazılan Document gövdelerini kaydeder (bir kez sarar). */
+				/** Ana servise giden createWithFile gövdelerini kaydeder (bir kez sarar). */
 				iSpyDocumentPosts: function () {
 					return this.waitFor({
 						success: function () {
@@ -77,7 +77,7 @@ sap.ui.define([
 							var fnPost = oProto.post;
 							if (!fnPost.__zdhSpy) {
 								oProto.post = function (sPath, oBody) {
-									if (sPath === "Document") {
+									if (/^Document\/.*\.createWithFile$/.test(sPath)) {
 										aPosted.push(oBody);
 									}
 									return fnPost.apply(this, arguments);
@@ -238,12 +238,11 @@ sap.ui.define([
 						autoWait: false,
 						check: function () {
 							return aPosted.some(function (o) {
-								var oVer = (o._Versions || [])[0] || {};
-								var m = /^(GDN-\d{4}-\d{6}) .+\.docx$/.exec(oVer.FileName || "");
+								var m = /^(GDN-\d{4}-\d{6}) .+\.docx$/.exec(o.FileName || "");
 								if (!m || o.Doctype !== "ZEV_OUT") {
 									return false;
 								}
-								var sXml = new JSZip(oVer.Content, { base64: true }).file("word/document.xml").asText();
+								var sXml = new JSZip(o.Content, { base64: true }).file("word/document.xml").asText();
 								return sXml.indexOf(m[1]) >= 0 && sXml.indexOf(sParty) >= 0 && sXml.indexOf("{{") < 0;
 							});
 						},

@@ -5,17 +5,22 @@ sap.ui.define([
 	"sap/ui/core/format/DateFormat",
 	"sap/m/MessageToast",
 	"sap/m/MessageBox",
+	"sap/m/Dialog",
+	"sap/m/TextArea",
+	"sap/m/Button",
+	"sap/m/Label",
 	"zdh/lib/ODataHttp",
 	"zdh/lib/ShareDialog",
 	"zdh/lib/barcode128",
 	"zdh/lib/LetterFill",
 	"sap/ui/core/util/File",
 	"./RegistryModel"
-], function (Controller, Fragment, JSONModel, DateFormat, MessageToast, MessageBox, ODataHttp, ShareDialog, barcode128,
-	LetterFill, FileUtil, RegistryModel) {
+], function (Controller, Fragment, JSONModel, DateFormat, MessageToast, MessageBox, Dialog, TextArea, Button, Label, ODataHttp,
+	ShareDialog, barcode128, LetterFill, FileUtil, RegistryModel) {
 	"use strict";
 
 	var NS = "com.sap.gateway.srvd.zui_dh_reg.v0001.";
+	var MAIN_NS = "com.sap.gateway.srvd.zui_dh_main.v0001.";
 	var VALUE_STATE = { info: "Information", warn: "Warning", good: "Success", bad: "Error", neutral: "None" };
 	var TONE = { neutral: "None", warn: "Warning", bad: "Error", good: "Success", info: "Information" };
 	var DATE = DateFormat.getDateInstance({ style: "medium" });
@@ -280,6 +285,36 @@ sap.ui.define([
 			});
 		},
 
+		/**
+		 * Mükerrer gerekçesi sorusu: aynı içerik sistemde varsa (örn. yarıda kalan önceki deneme) gerekçeyle yüklenir.
+		 * @returns {Promise<string|null>} gerekçe; vazgeçilirse null
+		 */
+		_askDupReason: function (sFileName) {
+			var that = this;
+			return new Promise(function (resolve) {
+				var oText = new TextArea({ width: "100%", rows: 3, liveChange: function () {
+					oOk.setEnabled(!!oText.getValue().trim());
+				} });
+				var oOk = new Button({ text: that._text("rgDupContinue"), type: "Emphasized", enabled: false, press: function () {
+					resolve(oText.getValue().trim());
+					oDialog.close();
+				} });
+				var oDialog = new Dialog({
+					title: that._text("rgDupTitle"),
+					type: "Message",
+					state: "Warning",
+					content: [new Label({ text: that._text("rgDupReason", [sFileName]), labelFor: oText, wrapping: true }), oText],
+					beginButton: oOk,
+					endButton: new Button({ text: that._text("rgCancel"), press: function () {
+						resolve(null);
+						oDialog.close();
+					} }),
+					afterClose: function () { oDialog.destroy(); }
+				});
+				oDialog.open();
+			});
+		},
+
 		/** Dosyaları ZEV_IN/ZEV_OUT belgesi olarak yükler ve evraka bağlar (ilki asıl belge, zaten yoksa). */
 		_upload: function (sRegId, aFiles, oForm) {
 			var that = this, oHttp = this._http();
@@ -289,7 +324,11 @@ sap.ui.define([
 				return p.then(function () {
 					return ODataHttp.base64(oFile.file);
 				}).then(function (sContent) {
-					return that._oMain.post("Document", RegistryModel.docPayload(oForm, oFile, sContent));
+					// Belge tek eylemle oluşur (createWithFile). İçerik sistemde varsa sunucu gerekçe ister (033).
+					return RegistryModel.postWithReason(function (sReason) {
+						return that._oMain.post("Document/" + MAIN_NS + "createWithFile",
+							RegistryModel.docPayload(oForm, oFile, sContent, sReason));
+					}, that._askDupReason.bind(that, oFile.name));
 				}).then(function (oDoc) {
 					return oHttp.post("Registry(" + sRegId + ")/" + NS + "attach", { DocId: oDoc.DocId, IsMain: bMain }, "*");
 				}).then(function () {

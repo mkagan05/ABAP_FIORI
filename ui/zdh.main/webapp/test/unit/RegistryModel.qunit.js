@@ -129,23 +129,57 @@ sap.ui.define(["zdh/main/screens/registry/RegistryModel"], function (RegistryMod
 		assert.strictEqual(RegistryModel.withEntry(a, null), a);
 	});
 
-	QUnit.test("docPayload: gizlilik metin gider (NUMC = Edm.String), indeks yalnız dolu alanlar", function (assert) {
+	QUnit.test("docPayload: createWithFile gövdesi (düz); gizlilik metin, indeks JSON, boş birim gönderilmez", function (assert) {
 		var oFile = { name: "yazi.pdf", type: "" };
 		var oIn = RegistryModel.docPayload({ Dir: "I", Party: "ABC A.\u015e.", ExtNo: "", Subject: "Teklif", Rtype: "RY", OrgId: "o1",
 			ConfLevel: "2" }, oFile, "QUJD");
-		assert.strictEqual(oIn.Doctype, "ZEV_IN");
-		assert.strictEqual(oIn.ConfLevel, "2", "sayı değil metin");
-		assert.strictEqual(oIn.OrgId, "o1");
-		assert.deepEqual(oIn._Index, [{ Fieldname: "SENDER", ValueC: "ABC A.\u015e." }, { Fieldname: "SUBJ", ValueC: "Teklif" },
-			{ Fieldname: "RTYPE", ValueC: "RY" }]);
-		assert.deepEqual(oIn._Versions, [{ VerNo: 1, FileName: "yazi.pdf", Mime: "application/octet-stream", Content: "QUJD",
-			DupReason: "" }]);
+		assert.deepEqual(oIn, {
+			Doctype: "ZEV_IN", Title: "Teklif", OrgId: "o1", ConfLevel: "2", FileName: "yazi.pdf",
+			Mime: "application/octet-stream", Content: "QUJD", DupReason: "",
+			IndexJson: JSON.stringify([{ field: "SENDER", value: "ABC A.\u015e." }, { field: "SUBJ", value: "Teklif" },
+				{ field: "RTYPE", value: "RY" }])
+		}, "iç içe (derin) alan yok: RAP 7.57 derin oluşturmayı desteklemez");
 		var oOut = RegistryModel.docPayload({ Dir: "O", Party: "XYZ", Subject: "", RefNo: "A-1", OrgId: "o2", ConfLevel: 3 },
-			{ name: "c.docx", type: "application/x" }, "QQ==");
+			{ name: "c.docx", type: "application/x" }, "QQ==", "ikinci nüsha");
 		assert.strictEqual(oOut.Doctype, "ZEV_OUT");
 		assert.strictEqual(oOut.Title, "c.docx", "konu boşsa dosya adı");
 		assert.strictEqual(oOut.ConfLevel, "3");
-		assert.deepEqual(oOut._Index, [{ Fieldname: "RCPT", ValueC: "XYZ" }, { Fieldname: "REFNO", ValueC: "A-1" }]);
-		assert.strictEqual(RegistryModel.docPayload({ Dir: "I", OrgId: "o", ConfLevel: "" }, oFile, "").ConfLevel, "0");
+		assert.strictEqual(oOut.DupReason, "ikinci nüsha");
+		assert.strictEqual(oOut.IndexJson, JSON.stringify([{ field: "RCPT", value: "XYZ" }, { field: "REFNO", value: "A-1" }]));
+		var oEmpty = RegistryModel.docPayload({ Dir: "I", OrgId: "", ConfLevel: "" }, oFile, "");
+		assert.strictEqual(oEmpty.ConfLevel, "0");
+		assert.notOk("OrgId" in oEmpty, "boş GUID gönderilmez (400 verir)");
+		assert.strictEqual(oEmpty.IndexJson, "[]");
+	});
+
+	QUnit.test("postWithReason: 033'te gerekçe sorulur ve bir kez daha denenir; vazgeçilirse ilk hata kalır", function (assert) {
+		var aCalls = [];
+		var oDup = Object.assign(new Error("Mükerrer için gerekçe gerekli"), { code: "ZDH/033" });
+		function post(sReason) {
+			aCalls.push(sReason);
+			return sReason ? Promise.resolve({ DocId: "D1" }) : Promise.reject(oDup);
+		}
+		return RegistryModel.postWithReason(post, function () { return Promise.resolve("yeniden tarandı"); }).then(function (oDoc) {
+			assert.deepEqual(oDoc, { DocId: "D1" });
+			assert.deepEqual(aCalls, ["", "yeniden tarandı"]);
+			aCalls = [];
+			return RegistryModel.postWithReason(post, function () { return Promise.resolve(null); });
+		}).then(function () {
+			assert.ok(false, "reddedilmeliydi");
+		}, function (oError) {
+			assert.strictEqual(oError, oDup, "vazgeçilince sunucunun iletisi gösterilir");
+			assert.deepEqual(aCalls, [""], "ikinci deneme yok");
+			var oOther = Object.assign(new Error("x"), { code: "ZDH/012" });
+			var iAsked = 0;
+			return RegistryModel.postWithReason(function () { return Promise.reject(oOther); }, function () {
+				iAsked++;
+				return Promise.resolve("r");
+			}).then(function () {
+				assert.ok(false, "reddedilmeliydi");
+			}, function (oError2) {
+				assert.strictEqual(oError2, oOther);
+				assert.strictEqual(iAsked, 0, "başka hatada soru yok");
+			});
+		});
 	});
 });

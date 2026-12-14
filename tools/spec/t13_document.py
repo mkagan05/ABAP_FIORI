@@ -9,6 +9,7 @@ OBJECTS = [
     (D, ddls_xml("ZR_DH_DocFolder", "DocHub document folder link")),
     (D, ddls_xml("ZR_DH_DocObject", "DocHub document business object link")),
     (D, ddls_xml("ZA_DH_NewVersion", "DocHub new version parameter", "A")),
+    (D, ddls_xml("ZA_DH_NewDoc", "DocHub new document parameter", "A")),
     (D, ddls_xml("ZA_DH_DecideChanges", "DocHub decide tracked changes parameter", "A")),
     (D, ddls_xml("ZA_DH_HoldReason", "DocHub legal hold reason", "A")),
     (D, clas_xml("ZCL_DH_HOLD", "DocHub legal hold", tests=True)),
