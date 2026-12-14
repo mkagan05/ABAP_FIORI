@@ -32,6 +32,11 @@ CLASS lhc_document DEFINITION INHERITING FROM cl_abap_behavior_handler.
       IMPORTING keys FOR ACTION Document~archive RESULT result.
     METHODS get_instance_features FOR INSTANCE FEATURES
       IMPORTING keys REQUEST requested_features FOR Document RESULT result ##NEEDED.
+    "! Hukuki kilit (plan M8 Task 1): kurallar ZCL_DH_HOLD'da; denetim kaydı kayıtta (HOLD/UNHOLD).
+    METHODS place_hold FOR MODIFY
+      IMPORTING keys FOR ACTION Document~placeHold RESULT result.
+    METHODS release_hold FOR MODIFY
+      IMPORTING keys FOR ACTION Document~releaseHold RESULT result.
     METHODS upload_new_version FOR MODIFY
       IMPORTING keys FOR ACTION Document~uploadNewVersion RESULT result.
     METHODS move_to_trash FOR MODIFY
@@ -152,6 +157,11 @@ CLASS lhc_document IMPLEMENTATION.
         %action-checkOut         = COND #( WHEN lv_change = abap_true THEN if_abap_behv=>auth-allowed
                                            ELSE if_abap_behv=>auth-unauthorized )
         %action-archive          = COND #( WHEN lv_change = abap_true THEN if_abap_behv=>auth-allowed
+                                           ELSE if_abap_behv=>auth-unauthorized )
+        " Hukuki kilit izni (yönetici ya da APP/HOLD) ve tür kuralı eylemde (ZCL_DH_HOLD, iletiyle).
+        %action-placeHold        = COND #( WHEN lv_read = abap_true OR lv_admin = abap_true THEN if_abap_behv=>auth-allowed
+                                           ELSE if_abap_behv=>auth-unauthorized )
+        %action-releaseHold      = COND #( WHEN lv_read = abap_true OR lv_admin = abap_true THEN if_abap_behv=>auth-allowed
                                            ELSE if_abap_behv=>auth-unauthorized )
         %action-decideChanges    = COND #( WHEN lv_change = abap_true THEN if_abap_behv=>auth-allowed
                                            ELSE if_abap_behv=>auth-unauthorized )
@@ -457,13 +467,19 @@ CLASS lhc_document IMPLEMENTATION.
     GET TIME STAMP FIELD lv_now.
 
     READ ENTITIES OF zr_dh_document IN LOCAL MODE
-      ENTITY Document FIELDS ( Status ) WITH CORRESPONDING #( keys )
+      ENTITY Document FIELDS ( Status Hold ) WITH CORRESPONDING #( keys )
       RESULT DATA(lt_docs).
+
+    " Hukuki kilit altındaki belge çöpe atılamaz (M8, 172).
+    LOOP AT lt_docs INTO DATA(ls_held) WHERE Hold = abap_true.
+      APPEND VALUE #( %tky = ls_held-%tky ) TO failed-document.
+      APPEND VALUE #( %tky = ls_held-%tky %msg = zcx_dh=>create( iv_msgno = '172' ) ) TO reported-document.
+    ENDLOOP.
 
     " Zaten çöpteki belge için işlem etkisizdir.
     MODIFY ENTITIES OF zr_dh_document IN LOCAL MODE
       ENTITY Document UPDATE FIELDS ( Status TrashedAt )
-      WITH VALUE #( FOR ls_doc IN lt_docs WHERE ( Status <> 'T' )
+      WITH VALUE #( FOR ls_doc IN lt_docs WHERE ( Status <> 'T' AND Hold = abap_false )
                     ( %tky = ls_doc-%tky Status = 'T' TrashedAt = lv_now ) ).
 
     READ ENTITIES OF zr_dh_document IN LOCAL MODE
@@ -475,7 +491,7 @@ CLASS lhc_document IMPLEMENTATION.
   METHOD purge.
     DATA lt_update TYPE TABLE FOR UPDATE zr_dh_document\\Document.
     READ ENTITIES OF zr_dh_document IN LOCAL MODE
-      ENTITY Document FIELDS ( Status ) WITH CORRESPONDING #( keys )
+      ENTITY Document FIELDS ( Status Hold ) WITH CORRESPONDING #( keys )
       RESULT DATA(lt_docs).
     DATA(lv_admin) = zcl_dh_auth=>get( )->is_admin( ).
     LOOP AT lt_docs INTO DATA(ls_doc).
@@ -486,6 +502,10 @@ CLASS lhc_document IMPLEMENTATION.
       ELSEIF ls_doc-Status <> 'T' AND ls_doc-Status <> 'X'.
         APPEND VALUE #( %tky = ls_doc-%tky ) TO failed-document.
         APPEND VALUE #( %tky = ls_doc-%tky %msg = zcx_dh=>create( iv_msgno = '157' ) ) TO reported-document.
+      ELSEIF ls_doc-Hold = abap_true.
+        " Hukuki kilit altındaki belge kalıcı silinemez (M8).
+        APPEND VALUE #( %tky = ls_doc-%tky ) TO failed-document.
+        APPEND VALUE #( %tky = ls_doc-%tky %msg = zcx_dh=>create( iv_msgno = '172' ) ) TO reported-document.
       ELSEIF is_linked( ls_doc-DocId ) = abap_true.
         " Evrak, kalite dokümanı ya da süren akış belgeye bağlıysa silinmez; önce bağ kaldırılır.
         APPEND VALUE #( %tky = ls_doc-%tky ) TO failed-document.
@@ -510,12 +530,15 @@ CLASS lhc_document IMPLEMENTATION.
 
   METHOD request_purge.
     READ ENTITIES OF zr_dh_document IN LOCAL MODE
-      ENTITY Document FIELDS ( Status ) WITH CORRESPONDING #( keys )
+      ENTITY Document FIELDS ( Status Hold ) WITH CORRESPONDING #( keys )
       RESULT DATA(lt_docs).
     LOOP AT lt_docs INTO DATA(ls_doc).
       IF ls_doc-Status <> 'T'.
         APPEND VALUE #( %tky = ls_doc-%tky ) TO failed-document.
         APPEND VALUE #( %tky = ls_doc-%tky %msg = zcx_dh=>create( iv_msgno = '157' ) ) TO reported-document.
+      ELSEIF ls_doc-Hold = abap_true.
+        APPEND VALUE #( %tky = ls_doc-%tky ) TO failed-document.
+        APPEND VALUE #( %tky = ls_doc-%tky %msg = zcx_dh=>create( iv_msgno = '172' ) ) TO reported-document.
       ELSE.
         zcl_dh_trash=>request_purge( ls_doc-DocId ).
       ENDIF.
@@ -558,12 +581,61 @@ CLASS lhc_document IMPLEMENTATION.
 
   METHOD get_instance_features.
     READ ENTITIES OF zr_dh_document IN LOCAL MODE
-      ENTITY Document FIELDS ( Status ) WITH CORRESPONDING #( keys )
+      ENTITY Document FIELDS ( Status Hold ) WITH CORRESPONDING #( keys )
       RESULT DATA(lt_docs).
     result = VALUE #( FOR ls_doc IN lt_docs
-                      ( %tky            = ls_doc-%tky
-                        %action-archive = COND #( WHEN ls_doc-Status = 'D' THEN if_abap_behv=>fc-o-enabled
-                                                  ELSE if_abap_behv=>fc-o-disabled ) ) ).
+                      ( %tky                = ls_doc-%tky
+                        %action-archive     = COND #( WHEN ls_doc-Status = 'D' THEN if_abap_behv=>fc-o-enabled
+                                                      ELSE if_abap_behv=>fc-o-disabled )
+                        %action-placeHold   = COND #( WHEN ls_doc-Hold = abap_false THEN if_abap_behv=>fc-o-enabled
+                                                      ELSE if_abap_behv=>fc-o-disabled )
+                        %action-releaseHold = COND #( WHEN ls_doc-Hold = abap_true THEN if_abap_behv=>fc-o-enabled
+                                                      ELSE if_abap_behv=>fc-o-disabled ) ) ).
+  ENDMETHOD.
+
+  METHOD place_hold.
+    DATA lt_update TYPE TABLE FOR UPDATE zr_dh_document\\Document.
+    DATA lv_now TYPE timestampl.
+    GET TIME STAMP FIELD lv_now.
+    LOOP AT keys INTO DATA(ls_key).
+      TRY.
+          zcl_dh_hold=>check_place( iv_doc = ls_key-DocId iv_reason = ls_key-%param-Reason ).
+          APPEND VALUE #( %tky = ls_key-%tky Hold = abap_true HoldReason = ls_key-%param-Reason
+                          HoldBy = sy-uname HoldAt = lv_now ) TO lt_update.
+        CATCH zcx_dh INTO DATA(lx_place).
+          APPEND VALUE #( %tky = ls_key-%tky ) TO failed-document.
+          APPEND VALUE #( %tky = ls_key-%tky %msg = lx_place ) TO reported-document.
+      ENDTRY.
+    ENDLOOP.
+    MODIFY ENTITIES OF zr_dh_document IN LOCAL MODE
+      ENTITY Document UPDATE FIELDS ( Hold HoldReason HoldBy HoldAt ) WITH lt_update.
+    READ ENTITIES OF zr_dh_document IN LOCAL MODE
+      ENTITY Document ALL FIELDS WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_result).
+    result = VALUE #( FOR ls_res IN lt_result ( %tky = ls_res-%tky %param = ls_res ) ).
+  ENDMETHOD.
+
+  "! Kilit kaldırılır; son gerekçe, kişi ve zaman kaldırmanınkidir (denetim kaydında ikisi de durur).
+  METHOD release_hold.
+    DATA lt_update TYPE TABLE FOR UPDATE zr_dh_document\\Document.
+    DATA lv_now TYPE timestampl.
+    GET TIME STAMP FIELD lv_now.
+    LOOP AT keys INTO DATA(ls_key).
+      TRY.
+          zcl_dh_hold=>check_release( iv_doc = ls_key-DocId iv_reason = ls_key-%param-Reason ).
+          APPEND VALUE #( %tky = ls_key-%tky Hold = abap_false HoldReason = ls_key-%param-Reason
+                          HoldBy = sy-uname HoldAt = lv_now ) TO lt_update.
+        CATCH zcx_dh INTO DATA(lx_release).
+          APPEND VALUE #( %tky = ls_key-%tky ) TO failed-document.
+          APPEND VALUE #( %tky = ls_key-%tky %msg = lx_release ) TO reported-document.
+      ENDTRY.
+    ENDLOOP.
+    MODIFY ENTITIES OF zr_dh_document IN LOCAL MODE
+      ENTITY Document UPDATE FIELDS ( Hold HoldReason HoldBy HoldAt ) WITH lt_update.
+    READ ENTITIES OF zr_dh_document IN LOCAL MODE
+      ENTITY Document ALL FIELDS WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_result).
+    result = VALUE #( FOR ls_res IN lt_result ( %tky = ls_res-%tky %param = ls_res ) ).
   ENDMETHOD.
 
   METHOD restore.
@@ -1042,6 +1114,12 @@ CLASS lsc_document IMPLEMENTATION.
     ENDLOOP.
 
     LOOP AT update-document INTO DATA(ls_updated).
+      IF ls_updated-%control-Hold = if_abap_behv=>mk-on.
+        " Hukuki kilit koyma/kaldırma (M8): gerekçe ayrıntıda.
+        zcl_dh_audit=>log( iv_obj_type = 'DOC' iv_obj_id = ls_updated-DocId
+                           iv_action   = COND string( WHEN ls_updated-Hold = abap_true THEN `HOLD` ELSE `UNHOLD` )
+                           iv_detail   = condense( CONV string( ls_updated-HoldReason ) ) ).
+      ENDIF.
       IF ls_updated-%control-Status = if_abap_behv=>mk-on AND ls_updated-Status = 'X'.
         purge_doc( ls_updated-DocId ).
         CONTINUE.

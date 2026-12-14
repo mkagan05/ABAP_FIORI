@@ -68,6 +68,9 @@ define custom entity ZC_DH_SearchResult
       Source      : abap.char(1);
       @EndUserText.label: 'Folder'
       FolderText  : zdh_text;
+      // Hukuki kilit (M8).
+      @EndUserText.label: 'Legal Hold'
+      Hold        : abap_boolean;
       // Filtre çubuğunda gizli; belge gezgininin faset paneli koşulları çip olarak gösterir.
       @EndUserText.label: 'Index Conditions'
       IndexFilter : abap.sstring(1333);

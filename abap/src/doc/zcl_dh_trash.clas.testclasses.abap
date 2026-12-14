@@ -17,6 +17,7 @@ CLASS ltcl_trash DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS
     METHODS trash_admin_sees_all FOR TESTING.
     METHODS trash_due_notifies_admins FOR TESTING.
     METHODS trash_due_not_repeated FOR TESTING.
+    METHODS trash_job_skips_held FOR TESTING.
     METHODS request_purge_notifies_admins FOR TESTING.
 ENDCLASS.
 
@@ -114,5 +115,12 @@ CLASS ltcl_trash IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = lv_link exp = 'trash' ).
     SELECT COUNT(*) FROM zdh_audit WHERE obj_id = @c_d1 AND action = 'PURGE_REQ' INTO @DATA(lv_audit).
     cl_abap_unit_assert=>assert_equals( act = lv_audit exp = 1 ).
+  ENDMETHOD.
+  METHOD trash_job_skips_held.
+    " Hukuki kilit altındaki belge (M8 Task 1): süresi dolsa da imha için bildirilmez.
+    UPDATE zdh_doc SET hold = @abap_true WHERE doc_id = @c_d2.
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_trash=>notify_due( iv_today = '20261201' ) exp = 0 ).
+    SELECT COUNT(*) FROM zdh_notif INTO @DATA(lv_notif).
+    cl_abap_unit_assert=>assert_equals( act = lv_notif exp = 0 ).
   ENDMETHOD.
 ENDCLASS.

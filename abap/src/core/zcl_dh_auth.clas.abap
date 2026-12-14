@@ -215,8 +215,14 @@ CLASS zcl_dh_auth IMPLEMENTATION.
     ENDIF.
     DATA(lv_has_doc) = xsdbool( ls_doc-doc_id IS NOT INITIAL ).
 
-    " 2. Hukuki kilit: ZDH_DOC'ta alan yok, uygulanmaz (M7a Task 2 ruling).
-    APPEND VALUE #( no = 2 result = 'N' ) TO rt.
+    " 2. Hukuki kilit (M8): kilitli belge silinemez; diğer işlemleri etkilemez.
+    IF lv_has_doc = abap_false.
+      APPEND VALUE #( no = 2 result = 'N' ) TO rt.
+    ELSEIF ls_doc-hold = abap_true AND iv_action = 'DL'.
+      APPEND VALUE #( no = 2 result = 'F' detail = `HOLD` ) TO rt.
+    ELSE.
+      APPEND VALUE #( no = 2 result = 'P' ) TO rt.
+    ENDIF.
 
     " 3. Rol izni (geçerli atamalar, tür ya da joker)
     DATA lt_perm_roles TYPE tt_role.

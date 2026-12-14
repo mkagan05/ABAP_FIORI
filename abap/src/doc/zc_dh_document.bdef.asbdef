@@ -10,6 +10,8 @@ define behavior for ZC_DH_Document alias Document
   use action moveToTrash;
   use action restore;
   use action archive;
+  use action placeHold;
+  use action releaseHold;
   use action purge;
   use action requestPurge;
   use action checkOut;

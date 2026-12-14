@@ -794,6 +794,30 @@
      <MSGNR>171</MSGNR>
      <TEXT>Only a draft document can be archived</TEXT>
     </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>172</MSGNR>
+     <TEXT>The document is under legal hold: it cannot be deleted or disposed of</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>173</MSGNR>
+     <TEXT>A legal hold cannot be placed on document type &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>174</MSGNR>
+     <TEXT>The document's hold status is already this</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>175</MSGNR>
+     <TEXT>Only a new e-mail can be processed</TEXT>
+    </T100>
    </T100>
    <T100_TEXTS>
     <item>
@@ -2105,6 +2129,46 @@
      <SPRSL>R</SPRSL>
      <MSGNR>171</MSGNR>
      <TEXT>Архивировать можно только черновик</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>172</MSGNR>
+     <TEXT>Belge hukuki kilit altında: silinemez ve imha edilemez</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>172</MSGNR>
+     <TEXT>Документ под юридической блокировкой: его нельзя удалить или уничтожить</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>173</MSGNR>
+     <TEXT>&amp;1 belge türünde hukuki kilit konamaz</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>173</MSGNR>
+     <TEXT>Для типа документа &amp;1 юридическая блокировка не допускается</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>174</MSGNR>
+     <TEXT>Belgenin kilit durumu zaten bu</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>174</MSGNR>
+     <TEXT>Статус блокировки документа уже такой</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>175</MSGNR>
+     <TEXT>Yalnız yeni e-posta işlenebilir</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>175</MSGNR>
+     <TEXT>Обработать можно только новое письмо</TEXT>
     </item>
    </T100_TEXTS>
   </asx:values>

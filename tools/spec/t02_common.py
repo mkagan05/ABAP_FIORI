@@ -149,6 +149,16 @@ MESSAGES = [
      "Новый документ может быть только активным (A) или черновиком (D)"),
     ("171", "Only a draft document can be archived", "Yalnız taslak belge arşivlenebilir",
      "Архивировать можно только черновик"),
+    # M8: hukuki kilit ve e-posta kuyruğu.
+    ("172", "The document is under legal hold: it cannot be deleted or disposed of",
+     "Belge hukuki kilit altında: silinemez ve imha edilemez",
+     "Документ под юридической блокировкой: его нельзя удалить или уничтожить"),
+    ("173", "A legal hold cannot be placed on document type &1", "&1 belge türünde hukuki kilit konamaz",
+     "Для типа документа &1 юридическая блокировка не допускается"),
+    ("174", "The document's hold status is already this", "Belgenin kilit durumu zaten bu",
+     "Статус блокировки документа уже такой"),
+    ("175", "Only a new e-mail can be processed", "Yalnız yeni e-posta işlenebilir",
+     "Обработать можно только новое письмо"),
 ]
 
 OBJECTS = [

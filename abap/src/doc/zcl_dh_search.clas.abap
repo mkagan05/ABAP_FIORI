@@ -45,6 +45,8 @@ CLASS zcl_dh_search DEFINITION PUBLIC FINAL CREATE PUBLIC.
              "! S: SAP nesnesine bağlı, H: yalnız DocHub.
              source       TYPE c LENGTH 1,
              folder_text  TYPE zdh_text,
+             "! Hukuki kilit (M8).
+             hold         TYPE abap_bool,
            END OF ty_result,
            tt_results TYPE STANDARD TABLE OF ty_result WITH EMPTY KEY,
            BEGIN OF ty_facet,
@@ -182,7 +184,7 @@ CLASS zcl_dh_search IMPLEMENTATION.
     DATA(lv_where) = build( ).
     DATA(lv_top) = COND i( WHEN iv_top > 0 THEN iv_top ELSE 0 ).
     SELECT d~doc_id, d~doctype, t~text AS doctype_text, d~title, d~org_id, o~text AS org_text,
-           d~cur_ver, d~changed_at, d~status, d~created_at
+           d~cur_ver, d~changed_at, d~status, d~created_at, d~hold
       FROM zdh_doc AS d
       INNER JOIN zi_dh_docvisible AS v ON v~docid = d~doc_id
       LEFT OUTER JOIN zi_dh_doctypetext AS t ON t~doctype = d~doctype

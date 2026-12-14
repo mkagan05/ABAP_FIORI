@@ -38,7 +38,8 @@ CLASS zcl_dh_q_search IMPLEMENTATION.
                         filesize    = ls_hit-file_size
                         dispstatus  = ls_hit-disp_status
                         source      = ls_hit-source
-                        foldertext  = ls_hit-folder_text ) TO lt_rows.
+                        foldertext  = ls_hit-folder_text
+                        hold        = ls_hit-hold ) TO lt_rows.
       ENDLOOP.
       io_response->set_data( lt_rows ).
     ENDIF.

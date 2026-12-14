@@ -90,7 +90,9 @@ CLASS zcl_dh_trash IMPLEMENTATION.
   METHOD notify_due.
     DATA(lv_days) = zcl_dh_config=>get_instance( )->get_trash_days( ).
     DATA(lt_admins) = admins( ).
-    SELECT doc_id, title, trashed_at FROM zdh_doc WHERE status = 'T' OR status = 'X' INTO TABLE @DATA(lt_docs).
+    " Hukuki kilit altındaki belge imha için bildirilmez (M8 Task 1).
+    SELECT doc_id, title, trashed_at FROM zdh_doc WHERE ( status = 'T' OR status = 'X' ) AND hold = @abap_false
+      INTO TABLE @DATA(lt_docs).
     LOOP AT lt_docs INTO DATA(ls_doc).
       " Yalnız süresi bugün dolan belge: önceki günlerde dolanlar her gün yeniden bildirilmez.
       " Bugün 0 ve dün 1 ise süre bugün doldu (iş bir gün çalışmazsa o günün belgeleri bildirilmez).

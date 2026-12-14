@@ -13,6 +13,7 @@ CLASS ltcl_retention DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARM
     METHODS ret_due_skips_zero_retention FOR TESTING.
     METHODS ret_due_flag_off_skips FOR TESTING.
     METHODS ret_due_skips_trashed FOR TESTING.
+    METHODS retention_skips_held FOR TESTING.
     METHODS end_date_clamps_month_end FOR TESTING.
 ENDCLASS.
 
@@ -77,5 +78,11 @@ CLASS ltcl_retention IMPLEMENTATION.
                                         exp = '20160229' ).
     cl_abap_unit_assert=>assert_equals( act = zcl_dh_retention=>end_date( iv_created = '20161201000000' iv_months = 120 )
                                         exp = '20261201' ).
+  ENDMETHOD.
+  METHOD retention_skips_held.
+    " Hukuki kilit altındaki belge (M8 Task 1) saklama sonu imha adayı olmaz.
+    put_type( iv_months = 120 iv_flag = abap_true ).
+    UPDATE zdh_doc SET hold = @abap_true WHERE doc_id = @c_doc.
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_retention=>notify_due( '20260902' ) exp = 0 ).
   ENDMETHOD.
 ENDCLASS.

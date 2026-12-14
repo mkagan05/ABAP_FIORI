@@ -10,6 +10,8 @@ OBJECTS = [
     (D, ddls_xml("ZR_DH_DocObject", "DocHub document business object link")),
     (D, ddls_xml("ZA_DH_NewVersion", "DocHub new version parameter", "A")),
     (D, ddls_xml("ZA_DH_DecideChanges", "DocHub decide tracked changes parameter", "A")),
+    (D, ddls_xml("ZA_DH_HoldReason", "DocHub legal hold reason", "A")),
+    (D, clas_xml("ZCL_DH_HOLD", "DocHub legal hold", tests=True)),
     (D, ddls_xml("ZA_DH_OoConfig", "DocHub OnlyOffice editor configuration", "A")),
     (D, ddls_xml("ZA_DH_EditOnline", "DocHub open in OnlyOffice parameter", "A")),
     (D, ddls_xml("ZA_DH_MarkedPdf", "DocHub marked PDF download parameter", "A")),

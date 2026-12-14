@@ -491,6 +491,8 @@ CLASS ltcl_explain DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLE
     "! M7a: açıklama zorlamayla aynı: D izni indirmeyi kapsar; engelli klasördeki belge görünmez.
     METHODS explain_grant_download FOR TESTING.
     METHODS explain_folder_blocked FOR TESTING.
+    "! M8: hukuki kilit silmeyi engeller (adım 2 F, HOLD); okuma etkilenmez.
+    METHODS explain_hold_blocks_delete FOR TESTING.
     METHODS matrix_cells_and_sources FOR TESTING.
     METHODS matrix_locked_marks_cells FOR TESTING.
     METHODS app_allowed_legacy_and_union FOR TESTING.
@@ -634,6 +636,19 @@ CLASS ltcl_explain IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = lt[ 4 ]-result exp = 'F' ).
     cl_abap_unit_assert=>assert_equals( act = lt[ 4 ]-detail exp = `FOLDER` ).
     cl_abap_unit_assert=>assert_false( zcl_dh_auth=>decide( lt ) ).
+  ENDMETHOD.
+
+  METHOD explain_hold_blocks_delete.
+    DATA lt_doc TYPE STANDARD TABLE OF zdh_doc WITH EMPTY KEY.
+    given_r1_own_unit( ).
+    lt_doc = VALUE #( ( doc_id = c_doc doctype = 'ZFI_INV' org_id = c_u1 conf_level = '1' status = 'A' hold = abap_true ) ).
+    go_env->insert_test_data( lt_doc ).
+    DATA(lt_dl) = steps( iv_action = 'DL' iv_doc = c_doc ).
+    cl_abap_unit_assert=>assert_equals( act = lt_dl[ 2 ]-result exp = 'F' ).
+    cl_abap_unit_assert=>assert_equals( act = lt_dl[ 2 ]-detail exp = `HOLD` ).
+    cl_abap_unit_assert=>assert_false( zcl_dh_auth=>decide( lt_dl ) ).
+    DATA(lt_rd) = steps( iv_doc = c_doc ).
+    cl_abap_unit_assert=>assert_equals( act = lt_rd[ 2 ]-result exp = 'P' ).
   ENDMETHOD.
 
   METHOD explain_no_home_unit.

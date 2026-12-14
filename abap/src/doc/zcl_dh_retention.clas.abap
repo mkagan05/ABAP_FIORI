@@ -20,7 +20,7 @@ CLASS zcl_dh_retention IMPLEMENTATION.
   METHOD notify_due.
     SELECT d~doc_id, d~title, d~created_at, t~retention_months
       FROM zdh_doc AS d INNER JOIN zdh_dtype AS t ON t~doctype = d~doctype
-      WHERE d~status = 'A' AND t~notif_ret90 = @abap_true AND t~retention_months > 0
+      WHERE d~status = 'A' AND d~hold = @abap_false AND t~notif_ret90 = @abap_true AND t~retention_months > 0
       INTO TABLE @DATA(lt_docs).
     IF lt_docs IS INITIAL.
       RETURN.

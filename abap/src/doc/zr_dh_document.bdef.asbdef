@@ -12,7 +12,7 @@ etag master LocalLastChanged
   update;
 
   field ( numbering : managed, readonly ) DocId;
-  field ( readonly ) TitleSearch, CurVer, TrashedAt, CheckedOutBy, CheckedOutAt, CheckedOutByMe, FinalLock, CreatedBy, CreatedAt, ChangedBy, ChangedAt,
+  field ( readonly ) TitleSearch, CurVer, TrashedAt, CheckedOutBy, CheckedOutAt, CheckedOutByMe, FinalLock, Hold, HoldReason, HoldBy, HoldAt, CreatedBy, CreatedAt, ChangedBy, ChangedAt,
                      LocalLastChanged, LastChanged;
   field ( mandatory : create, readonly : update ) Doctype;
   field ( mandatory ) Title;
@@ -31,6 +31,9 @@ etag master LocalLastChanged
   action restore result [1] $self;
   // Taslağı arşivle (D → A); tür akışı otomatikse kayıtta başlar.
   action ( features : instance ) archive result [1] $self;
+  // Hukuki kilit (plan M8 Task 1): izin ve tür kuralı ZCL_DH_HOLD'da (040, 168, 173, 174).
+  action ( features : instance ) placeHold parameter ZA_DH_HoldReason result [1] $self;
+  action ( features : instance ) releaseHold parameter ZA_DH_HoldReason result [1] $self;
   // Kalıcı silme (plan M7b Ruling 5): yalnız yönetici (040), yalnız çöpteki belge (157). Eylem durumu X
   // yapar; içerik ve satırlar kayıtta silinir, içerik silinemezse belge çöpte kalır (PURGE_ERR).
   action purge;
@@ -68,6 +71,10 @@ etag master LocalLastChanged
       CheckedOutBy     = co_by;
       CheckedOutAt     = co_at;
       FinalLock        = final_lock;
+      Hold             = hold;
+      HoldReason       = hold_reason;
+      HoldBy           = hold_by;
+      HoldAt           = hold_at;
       CreatedBy        = created_by;
       CreatedAt        = created_at;
       ChangedBy        = changed_by;

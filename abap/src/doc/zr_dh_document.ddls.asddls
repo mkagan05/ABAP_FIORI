@@ -12,6 +12,7 @@ define root view entity ZR_DH_Document
   association [0..1] to ZI_DH_OrgText     as _OrgText     on $projection.OrgId = _OrgText.OrgId
   association [0..1] to ZR_DH_DocType     as _DocType     on $projection.Doctype = _DocType.Doctype
   association [0..1] to ZI_DH_WfUserVH    as _CoUser      on $projection.CheckedOutBy = _CoUser.Uname
+  association [0..1] to ZI_DH_WfUserVH    as _HoldUser    on $projection.HoldBy = _HoldUser.Uname
 {
   key doc_id             as DocId,
       doctype            as Doctype,
@@ -28,6 +29,11 @@ define root view entity ZR_DH_Document
       cast( case when co_by = $session.user then 'X' else ' ' end as abap_boolean preserving type ) as CheckedOutByMe,
       // Nihai sürüm kilidi (plan M4 Ruling 7): yeni sürüm ve indeks değişikliği 129
       final_lock         as FinalLock,
+      // Hukuki kilit (plan M8 Task 1): çöpe atma, kalıcı silme ve imha 172
+      hold               as Hold,
+      hold_reason        as HoldReason,
+      hold_by            as HoldBy,
+      hold_at            as HoldAt,
       @Semantics.user.createdBy: true
       created_by         as CreatedBy,
       @Semantics.systemDateTime.createdAt: true
@@ -48,5 +54,6 @@ define root view entity ZR_DH_Document
       _DocTypeText,
       _OrgText,
       _DocType,
-      _CoUser
+      _CoUser,
+      _HoldUser
 }
