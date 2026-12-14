@@ -1282,3 +1282,151 @@ Nesne anahtarı belgeye SAP bağlantısı (`ZDH_DOC_OBJ`) olarak yazılır.
 6. **Toplu indir:** 3 belge seçin → `DocHub-<tarih>.zip`. 51 belge seçilirse ileti gelir, indirme olmaz.
 7. **Yetki analizi:** belge detayı → Kimler erişebilir → **Yetki analizinde aç**. Yetki analizi belgeyle açılır ve "Görüntüleyebilir" sonucunu gösterir.
 8. **Arşivle:** bir taslağı açıp **Arşivle** deyin. Durum Arşivlendi olur ve düğme kaybolur.
+
+## 22. Hukuki kilit, giden yazı şablonları, CSV ve e-posta içe aktarma (M8)
+
+Bu bölüm dört özellik getirir:
+- **Hukuki kilit:** belge detayında **Hukuki kilit koy** / **Kilidi kaldır**. Kilitli belge silinemez, çöpe atılamaz, imha adayı olmaz.
+- **Giden yazı şablonları:** Evrak kayıt ekranında **Yazı şablonları** (yönetici). Giden evrakta şablon seçilirse Word yazısı doldurulup evraka eklenir.
+- **CSV ile toplu içe aktarma:** Belge yükle ekranında **Toplu içe aktar** kartı.
+- **E-posta kutusu:** kural adreslerine gelen postalar Belge yükle ekranında bekler. **Al** formu doldurur ve ekleri ekler.
+
+Parola, anahtar ya da sunucu adresi istenmez. E-posta yalnız SAPconnect (SO50) ile alınır; POP/IMAP hesabı tanımlanmaz.
+
+### 22.1 Etkinleştirme sırası
+
+abapGit çekmesi toplu etkinleştirir. Takılan nesne olursa şu sırayla elle etkinleştirin:
+
+1. `ZDOCHUB_CORE`:
+   - İleti sınıfı `ZDH`: 172 (hukuki kilit: silinemez), 173 (tür kilide izin vermiyor), 174 (kilit durumu zaten bu), 175 (yalnız yeni posta işlenir).
+   - Değişen `ZCL_DH_AUTH` (yetki analizinde `HOLD` adımı).
+2. `ZDOCHUB_DOC`:
+   1. Tablo `ZDH_DOC` yeni alanları `HOLD`, `HOLD_REASON`, `HOLD_BY`, `HOLD_AT`.
+   2. Tablolar `ZDH_MAIL_RULE` (+ taslak `ZDH_MAIL_RULE_D`), `ZDH_MAIL_IN`, `ZDH_MAIL_ATT`.
+   3. Sınıflar:
+      - yeni: `ZCL_DH_HOLD`, `ZCL_DH_MAIL_STORE`, `ZCL_DH_MAIL_INBOUND`;
+      - değişen: `ZCL_DH_TRASH`, `ZCL_DH_RETENTION`, `ZCL_DH_SEARCH`, `ZCL_DH_Q_SEARCH`.
+   4. Soyut varlıklar `ZA_DH_HoldReason`, `ZA_DH_MailDocs`.
+   5. CDS:
+      - değişen `ZR_DH_Document`, `ZC_DH_Document`, `ZC_DH_SearchResult` (kilit alanları);
+      - yeni `ZI_DH_MailVisible`, `ZI_DH_MailAttCount`, `ZR_DH_MailIn`, `ZC_DH_MailInbox`, `ZC_DH_MailAttachment` (DCL ile birlikte);
+      - yeni `ZR_DH_MailRule`, `ZC_DH_MailRule` (DCL ve DDLX ile birlikte).
+   6. Davranış tanımları ve havuzları:
+      - `ZR_DH_Document` / `ZC_DH_Document` (`placeHold`, `releaseHold`; silme ve çöpe atma 172), havuz `ZBP_R_DH_DOCUMENT`;
+      - `ZR_DH_MailIn` / `ZC_DH_MailInbox` (`markImported`, `discard`), havuz `ZBP_R_DH_MAILIN`;
+      - `ZR_DH_MailRule` / `ZC_DH_MailRule`, havuz `ZBP_R_DH_MAILRULE`.
+   7. En son servis tanımı `ZUI_DH_MAIN`.
+3. `ZDOCHUB_REG`:
+   - tablo `ZDH_LTR_TPL`, sınıf `ZCL_DH_LETTER`;
+   - `ZR_DH_LetterTpl`, `ZC_DH_LetterTpl`, davranış tanımları, havuz `ZBP_R_DH_LETTERTPL`;
+   - en son servis tanımı `ZUI_DH_REG`.
+4. Servis bağlamaları `ZUI_DH_MAIN_O4` ve `ZUI_DH_REG_O4`'ü yeniden yükleyin (`/IWFND/V4_ADMIN` → hizmet grubunu yenile).
+5. Arayüz: `zdh.lib`, `zdh.main`, `zdh.upload`, `zdh.explorer`, `zdh.admin` yeniden dağıtılır (toplu kurulum listesindeki sırayla).
+
+> `ZCL_DH_MAIL_INBOUND` yerel denetimden (abaplint) geçmez: `IF_INBOUND_EXIT_BCS` arayüzü denetim bağımlılıklarında yok. Sınıf SAP imzasına göre yazıldı (`CREATE_INSTANCE`, `PROCESS_INBOUND`). Etkinleştirmede söz dizimi hatası çıkarsa metni bildirin. Kuyruk ve ekranlar bu sınıftan bağımsız çalışır.
+
+### 22.2 Hukuki kilit
+
+Kilidi koyabilecek kişiler:
+- Sistem yöneticisi (`ZDH_APP 02`).
+- **Roller** ekranında uygulama izni `HOLD` verilmiş rolü taşıyanlar.
+
+Kilit, yalnız **Hukuki kilit** işareti açık belge türlerinde konur (Belge türleri ekranı, mevcut alan `HOLD_ALLOWED`). İşaret kapalı türde ileti 173 gelir.
+
+Kurallar:
+- Kilit koyarken ve kaldırırken gerekçe zorunludur (168). Kilidi koyan, zamanı ve gerekçe belgede görünür; koyma ve kaldırma denetim kaydına `HOLD` olayı olarak yazılır.
+- Kilitli belgede silme, çöpe atma ve kalıcı silme 172 ile reddedilir.
+- Çöp kutusu ve saklama süresi işleri kilitli belge için bildirim üretmez; belge imha adayı olmaz.
+- Belge gezgini listesinde ve belge detayında kilitli belge **Hukuki kilit** çipiyle görünür.
+- Yetki analizinde kilitli belgenin silme sorusu "Hukuki kilit" adımında durur.
+
+### 22.3 Giden yazı şablonları
+
+Yönetici, Evrak kayıt ekranının başındaki **Yazı şablonları** düğmesiyle şablonları yönetir:
+- Word dosyası (`.docx`, en çok 2 MB) ve ad zorunludur.
+- Şablon etkin/pasif yapılabilir, indirilebilir, silinebilir.
+
+Şablon Word'de hazırlanır. Yer tutucular çift süslü parantezle yazılır:
+
+| Yer tutucu | Değer |
+|---|---|
+| `{{EvrakNo}}` | Evrak numarası (ör. GDN-2026-000123) |
+| `{{Tarih}}` | Kayıt tarihi |
+| `{{Alici}}` | Karşı taraf (alıcı) |
+| `{{Konu}}` | Konu |
+| `{{Ilgi}}` | İlgi (bağlı evrak numarası) |
+| `{{Birim}}` | Sorumlu birim |
+| `{{Hazirlayan}}` | Kaydı yapan kişi |
+
+Word bir yer tutucuyu birden çok parçaya bölse de doldurulur. Listede olmayan yer tutucu olduğu gibi kalır (yazım hatası yazıda görünür). Değerlerdeki `&`, `<`, `>` kaçışlanır.
+
+Kullanım: Evrak kayıt → yön **Giden** → **Şablon** seçilir → kaydet. Yazı `<Evrak no> <Konu>.docx` adıyla evraka eklenir. Evrakta başka dosya yoksa yazı ana belge olur. Doldurma başarısız olursa evrak kayıtlı kalır; hata gösterilir, yazı elle eklenir.
+
+Şablonları okuma herkese açıktır (`ZC_DH_LetterTpl` yapılandırma görünümü); yazma yalnız yöneticidedir.
+
+### 22.4 CSV ile toplu içe aktarma
+
+Belge yükle → **Toplu içe aktar** kartı → **CSV ile içe aktar**:
+1. CSV listesini seçin (UTF-8, `;` ya da `,` ayırıcı; ilk satır başlık; en çok 500 satır).
+2. Belge dosyalarını seçin (çoklu seçim).
+3. **Denetle**: her satır için durum ve hata gösterilir.
+4. **İçe aktar**: hazır satırlar sırayla yüklenir; hedef klasör formdaki klasördür. **Taslak olarak aktar** işaretliyse belgeler taslak oluşur.
+
+Sütunlar:
+
+| Sütun | Zorunlu | Anlamı |
+|---|---|---|
+| `Dosya` | evet | Seçilen dosyalardan birinin adı |
+| `Tur` | evet | Belge türü kodu (büyük/küçük harf fark etmez) |
+| `Baslik` | hayır | Belge başlığı |
+| `Birim` | hayır | Birim kodu (`Org.Code`) |
+| `Gizlilik` | hayır | 1–4; boşsa türün varsayılanı |
+| Türün alan adları | türe göre | İndeks değerleri. Sayı `1.234,56`, tarih `GG.AA.YYYY`, liste değeri kod olarak |
+
+Örnek:
+
+```
+Dosya;Tur;Baslik;Birim;VENDOR;DOCDATE;AMOUNT
+fatura-0412.pdf;INVOICE;Fatura 0412;EN;V100;13.12.2026;1.234,56
+fatura-0413.pdf;INVOICE;Fatura 0413;EN;V100;14.12.2026;980,00
+```
+
+Örnekteki `VENDOR`, `DOCDATE`, `AMOUNT` yerine kendi türünüzün alan adlarını yazın. Mükerrer belge bulunan satır atlanır. Elle başlatılan akışlar (WF_START = 'M') CSV ile başlamaz.
+
+### 22.5 E-posta içe aktarma
+
+Akış:
+1. Basis, SCOT'ta SMTP **girişini** açar (gelen posta). 10.5'teki gönderim ayarı yetmez; SAP sunucusunun SMTP portu açılmış ve DNS/posta sunucusunda ilgili adresler SAP'ye yönlendirilmiş olmalıdır.
+2. SO50'de her DocHub adresi için bir kural: **İletişim türü** İnternet posta, **Alıcı adresi** kuraldaki adres (ör. `fatura@kurum.uz`), **Çıkış adı/sınıfı** `ZCL_DH_MAIL_INBOUND`.
+3. Yönetici, Entegrasyonlar ekranındaki **E-posta kuralları** düğmesiyle kuralları tanımlar:
+   - **Adres:** SO50'deki alıcı adresi (büyük/küçük harf fark etmez).
+   - **Belge türü**, **Birim** (boşsa tüm birimler), **Klasör** (isteğe bağlı): Al'da forma geçer.
+   - **Etkin**.
+4. Gelen posta kurala uyarsa kuyruğa yazılır. Ekler belge türünün biçim ve boyut kurallarından geçer; uymayan ek alınmaz.
+5. Kullanılabilir ek yoksa postanın gövdesi (`<konu>.html` ya da `.txt`) ek olur. Bunu içe aktarabilmek için türün biçimlerine `html` ve `txt` eklenmelidir.
+6. Kurala uymayan posta kuyruğa yazılmaz; Entegrasyon günlüğüne `MAILIN` uyarısı düşer.
+
+Kullanıcı tarafı:
+- Postayı kuralın türünü taşıyan kullanıcılar görür (rol kapsamı türü ve birimi kapsamalı); yönetici hepsini görür.
+- **Al:** tür, birim, klasör ve başlık (konu) forma, ekler yükleyiciye gelir. Kullanıcı indeksi tamamlayıp yükler; belge oluşunca posta kutudan düşer (`markImported`).
+- **Yok say:** posta kutudan düşer, belge oluşmaz.
+- İşlenmiş postayı ikinci kez almak 175 verir.
+
+Kuyruk temizliği bu aşamada yok: işlenmiş ve yok sayılmış postalar `ZDH_MAIL_IN` / `ZDH_MAIL_ATT`'de kalır. Gerekirse tablo boyutu SE16'dan izlenir.
+
+### 22.6 Birim testleri
+
+SE80 ya da ADT'de ABAP Unit:
+- `ZCL_DH_HOLD`;
+- `ZCL_DH_TRASH`, `ZCL_DH_RETENTION` (`trash_job_skips_held`, `retention_skips_held`);
+- `ZCL_DH_LETTER`;
+- `ZCL_DH_MAIL_STORE` (kural eşleşmesi, CC ve büyük/küçük harf, gövde eki, 175).
+
+### 22.7 Kontrol
+
+1. **Kilit:** türde **Hukuki kilit** işaretini açın. Bir belgede **Hukuki kilit koy**: gerekçe girin. Çip görünür; **Çöpe at** 172 verir. **Kilidi kaldır** gerekçeyle çipi kaldırır. Denetim kaydında iki `HOLD` olayı vardır.
+2. **Tür izni:** işareti kapalı türde kilit 173 verir.
+3. **Şablon:** **Yazı şablonları** → `{{EvrakNo}}` ve `{{Alici}}` içeren bir .docx ekleyin. Giden evrak kaydedin, şablonu seçin. Evrakın eklerinde `GDN-… <konu>.docx` vardır; açınca numara ve alıcı dolu, `{{` kalmamıştır.
+4. **CSV:** yukarıdaki örnekle iki dosya içe aktarın; iki belge oluşur. Bilinmeyen türlü bir satır kırmızı kalır, aktarılmaz.
+5. **E-posta:** kural adresine ekli bir posta gönderin (adres CC'de de olabilir). SOIN'de posta görünür, Belge yükle → E-posta kutusunda satır çıkar. **Al** → yükle: belge oluşur, satır kutudan düşer.
+6. **Kural dışı:** kural adresi olmayan bir alıcıya gönderilen posta kutuda görünmez; Entegrasyon günlüğünde `MAILIN` uyarısı vardır.

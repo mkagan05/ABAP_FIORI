@@ -766,3 +766,70 @@ Kararlar:
 - Ruling: "Paylaş" (A kuralı) tek başına yetki vermez, yalnızca üstten gelen D engelini kaldırır; ipucu metni eklendi — yanlışsa: paylaşımın erişim açması beklenir, güvenlik modeli değişir.
 
 Ertelenenler: SAP'den doldurmada ALPHA/negatif/başlangıç tarihi; DocCount çöpü sayıyor; $orderby yok sayılıyor; bilinmeyen sorumlu birim sessiz; grantFolder girdi doğrulaması; STRING sütunlu FOR ALL ENTRIES (kurulumda izlenecek); tek dilli klasör adları; tümü başarısızken draftDone, taslakta akış başlatma, 168'de sabit 'Name'; RoleName ana serviste yok (rol seçenekleri kodla görünür).
+
+## M8: Hukuki kilit, giden yazı şablonları, CSV ve e-posta içe aktarma
+
+Spec: `docs/superpowers/specs/2026-12-14-m8-yakalama-giden-yazi-hukuki-kilit-design.md`. Plan: `docs/superpowers/plans/2026-12-14-m8-yakalama-giden-yazi-hukuki-kilit.md`. Kurulum: `docs/kurulum.md` §22.
+
+### Kapsam
+
+- Ruling: M8 için spec yoktu; tasarımı bu oturum yazdı (docs/superpowers/specs/2026-12-14-m8-…-design.md), kullanıcının "Her şey içinde olsun" kararı ve "durmadan devam" talimatıyla — ekransız özellikler mevcut ekranlara yerleştirildi — yanlışsa: yerleşim/kapsam kullanıcı incelemesinde değişir.
+
+### Hukuki kilit (arka uç)
+
+- Ruling: trash_job_skips_held ve retention_skips_held ltcl_hold yerine ZCL_DH_TRASH / ZCL_DH_RETENTION test sınıflarına yazıldı (çift kurulumları orada) — yanlışsa: yalnız dosya yeri.
+- Ruling: çöp kutusu ve saklama işleri kendiliğinden silmez, yalnız bildirir; "atlanır" = kilitli belge TRASH_DUE/RET_DUE bildirimi almaz; silme yolu purge ve request_purge 172 ile reddeder; moveToTrash da 172 — yanlışsa: kilitli belgenin çöpe atılabilmesi beklenseydi kullanıcı çöpe atamaz.
+- Ruling: releaseHold HoldReason/HoldBy/HoldAt'i kaldırmanın gerekçesi, kişisi ve zamanıyla günceller (kilit koyma bilgisi denetim kaydında, HOLD) — yanlışsa: belge üzerinde son kilidin gerekçesi görünmez, denetimden okunur.
+- Ruling: placeHold/releaseHold yetki denetimi okuma yetkisi ya da yönetici; asıl izin (yönetici ya da APP/HOLD) ZCL_DH_HOLD'da 040 ile — yanlışsa: düğme izinsiz kişide de etkin görünür, basınca 040.
+- Ruling: ABAP Unit SAP dışında çalışmaz; RED/GREEN kanıtı abaplint (sınıf yokken hata, şimdi 0) — testler kurulumda SE80/ADT'de koşulur.
+
+### Hukuki kilit (arayüz)
+
+- Ruling: gezgin belge detayında çöpe atma eylemi yok; explorer OPA'sındaki "çöpe at 172" adımı yerine sahte moveToTrash/purge 172 verir, OPA koy/çip/kaldır akışını sınar — yanlışsa: 172'nin arayüzdeki görünümü (MessageBox) testsiz.
+- Ruling: placeHold başlık eylemi Hold değilken herkese görünür; izinsiz kişide basınca 040 (izin arka uçta) — yanlışsa: izinsiz kişi işe yaramayan düğme görür; düzeltme bir HoldAllowed alanı.
+- Ruling: 10 başlık eyleminde (teslim alınmış belge) placeHold taşma menüsüne düşer; OPA eylem listesi yalnız araç çubuğundakileri sayar, o listede placeHold yok — yanlışsa: yalnız test beklentisi (1440 px genişliğe bağlı).
+- Ruling: çöp kutusu ekranına kilit çipi eklenmedi: kilitli belge çöpe atılamaz (172), çöpte kilitli belge oluşmaz — yanlışsa: çöpteyken kilit konan belge (arka uç izin veriyor) çöpte çipsiz görünür.
+- Ruling: sahte sunucu türün kilit iznini (173) denetlemez (tür verisinde HoldAllowed yok) — yanlışsa: yalnız yerel sahte davranış.
+
+### Giden yazı şablonu ve doldurma
+
+- Ruling: setChanged belirleyicisi yerine @Semantics.user.lastChangedBy / systemDateTime.lastChangedAt (yönetilen RAP alanları kendisi doldurur) — yanlışsa: ChangedBy/At boş kalır; düzeltme bir belirleyici.
+- Ruling: LetterTemplate taslaksız yönetilen iş nesnesi (ekran ODataHttp ile doğrudan yazar), ZC_DH_LetterTpl check-dcl PUBLIC_CONFIG'e gerekçeyle eklendi — yanlışsa: şablon adları herkesçe okunur (tasarım gereği).
+- Ruling: check_file ad (168 Name), içerik/dosya adı boş (168 Content), uzantı (002, uzantıyla), boyut 2 MB (003) sırasıyla denetler; ABAP Unit SAP dışında koşmaz, RED/GREEN abaplint ile (check_file yokken hata) — yanlışsa: ileti sırası farkı.
+- Ruling: LetterFill.fill Blob türünü kendisi verir (JSZip 2.x mimeType'ı yok sayıyor, test RED'de yakaladı); DOCX değilse (word/document.xml yok) Error — yanlışsa: yok.
+
+### Evrak ekranında şablondan giden yazı
+
+- Ruling: Mock attach cannot see the main service, so RegDoc FileName stays empty in the mock; the OPA checks the posted Document body (file name "<GDN no> <subject>.docx", document.xml holds the number and recipient, no "{{" left) instead of the registry file list — the real backend fills FileName from the version — cost if wrong: file list name untested in the mock.
+- Ruling: The letter is attached via the existing _upload path after register; it becomes the main document only when the user attached no files first (existing bMain rule), and the hint says "attached to the record" — cost if wrong: users expecting the letter as main document must reorder.
+- Ruling: If filling fails after register, the record stays registered without the letter and the error is shown — register is not rolled back — cost if wrong: user re-attaches manually.
+- Ruling: Sample templates are built by a dependency-free STORE zip writer (ui/scripts/mini-docx.mjs), not JSZip in node (not installed) — cost if wrong: none at runtime; mock-only.
+- Ruling: Template list reads without Content ($select); Content is fetched per use/download; base64url normalized on read — cost if wrong: none.
+
+### CSV ile toplu içe aktarma
+
+- Ruling: ValueFormat.date returns YYYY-MM-DD (server index validator format), not the explorer's YYYYMMDD filter format — cost if wrong: date index values rejected by the server.
+- Ruling: plan reports only the first blocking error per row (key+args, translated in the controller); unknown-type-column warnings are per row and only when the value is non-empty — cost if wrong: users fix errors one at a time.
+- Ruling: CSV import never starts manually-started (WF_START M) flows; auto flows start server-side; draft rows start none — cost if wrong: users start manual flows per document.
+- Ruling: Birim matches Org.Code case-insensitively (Org codes in the mock are sector codes such as EN) — cost if wrong: none.
+- Ruling: UI verified by a Playwright smoke run against the zdh.main mock (no zdh.upload OPA exists; plan names only unit tests) — cost if wrong: dialog regressions caught only by the final review.
+
+### E-posta kuyruğu (arka uç)
+
+- Ruling: ZCL_DH_MAIL_STORE mark_imported/discard validate (175) and return the new state; the RAP action writes it (managed internal update), because the action runs in the interaction phase where direct DB writes are not allowed — cost if wrong: none; tests cover the transition.
+- Ruling: receive( ) wraps match_rule + store and logs MAILIN W when no rule matches; the SO50 exit returns gc_continue then so other exits can still process the mail — cost if wrong: unmatched mail may be processed by another exit.
+- Ruling: when no attachment survives the file rules, the body becomes the single attachment (spec says "when there is no attachment"); the body attachment is not checked against the file rules at intake — the document type's formats must allow html/txt to import it (kurulum note) — cost if wrong: a body-only mail fails at upload until the admin allows html/txt.
+- Ruling: the address is stored as typed; matching lower-cases both sides and strips display names — cost if wrong: none.
+- Ruling: ZCL_DH_MAIL_INBOUND is excluded from abaplint (abaplint.json global.exclude) because the dependency set lacks IF_INBOUND_EXIT_BCS; the class is written to the SAP signature (create_instance/process_inbound, io_sreq, e_retcode) and must be checked at activation — cost if wrong: activation error in the exit only; the queue and UI are unaffected.
+- Ruling: MailAttachment.Content is always exposed (no virtual-element trick); clients use $select without Content for lists — cost if wrong: a careless client reads large lists.
+- Ruling: MailRule is an admin draft BO built with rap.gen (zdh.admin list/object page); it is reached from a new "E-posta kuralları" button on the Integrations screen, not a new menu item (menu stays at prototype parity) — cost if wrong: one extra click.
+- Ruling: MailInbox actions use instance authorization (visible via ZI_DH_MailVisible or admin, else 040) because DCL does not guard modifications — cost if wrong: none.
+
+### E-posta kutusu (arayüz)
+
+- Ruling: mock MailInbox lives in the zdh.main localService (generated by scripts/mail-mock.mjs via merge-main-mock), not a zdh.upload localService — zdh.upload has no mock server of its own and runs inside zdh.main — cost if wrong: none.
+- Ruling: mailAttachments returns File[] (File carries name/type/size, satisfying the brief's {name,type,file}) via MailQueue.toFiles — cost if wrong: none.
+- Ruling: markImported runs when at least one document was created from the taken mail (drafts included); a partial failure still marks it imported with the created ids — the user sees the failed rows in the results — cost if wrong: a mail with a failed attachment leaves the inbox; the remaining attachment must be re-sent.
+- Ruling: attachments the doc type's format/size rules reject are refused by the Uploader (fileRejected message) and not counted — cost if wrong: none.
+- Ruling: no OPA test for the inbox; DocService/MailQueue unit tests plus a Playwright smoke run (take → upload → mail leaves → discard) — cost if wrong: a controller regression is caught only by the final review / manual check.
+- Ruling: inbox read failure (no service or no authorization) leaves the card empty silently — cost if wrong: misconfiguration is not surfaced on this screen.

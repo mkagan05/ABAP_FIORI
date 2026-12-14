@@ -20,8 +20,8 @@ Güncelleme: 14.12.2026 (M7d). Kaynak: prototipteki "Özellik haritası" (`ui/pr
 | SAP nesnesine bağlama (belge ↔ SAP nesnesi) | ✅ Aşama 1 | |
 | SAP ArchiveLink ile otomatik gelen belgeler | ⏳ | Entegrasyon kartı ve bağlantı testi var (M7b); gerçek bağlantı Content Server bilgileri gelince |
 | Barkodlu toplu tarama, geç arşivleme | ✅ M5 (kısmen) | Evrak barkod etiketi yapıldı; tarama istasyonu bağlantısı yalnız kart olarak var |
-| E-posta kutusundan içe aktarma | 🔜 M8 | 13.12.2026 kararıyla kapsamda |
-| Toplu içe aktarma (CSV + dosyalar) | 🔜 M8 | 13.12.2026 kararıyla kapsamda |
+| E-posta kutusundan içe aktarma | ✅ M8 | SO50 çıkışı → kuyruk; Belge yükle ekranında E-posta kutusu; kurallar Entegrasyonlar → E-posta kuralları |
+| Toplu içe aktarma (CSV + dosyalar) | ✅ M8 | Belge yükle → Toplu içe aktar; en çok 500 satır |
 | OCR ve otomatik indeks önerisi | ❌ | Ekranda "Planlandı" rozeti |
 | Mobil tarama | ❌ | |
 
@@ -68,7 +68,7 @@ Güncelleme: 14.12.2026 (M7d). Kaynak: prototipteki "Özellik haritası" (`ui/pr
 | Görevlerim, vekâlet, SLA | ✅ M2 | |
 | Akış izleme | ✅ M2 | |
 | Gelen-giden evrak, numara, havale, cevap | ✅ M5 | |
-| Giden yazı şablonları | 🔜 M8 | 13.12.2026 kararıyla kapsamda |
+| Giden yazı şablonları | ✅ M8 | Word şablonu, {{EvrakNo}} vb. yer tutucular; giden evrakta seçilir |
 
 ## Paylaşım
 
@@ -94,7 +94,7 @@ Güncelleme: 14.12.2026 (M7d). Kaynak: prototipteki "Özellik haritası" (`ui/pr
 | Gizlilik seviyesi | ✅ Aşama 1 | |
 | Denetim günlüğü (+ kişisel veri erişim günlüğü) | ✅ M7b | |
 | Saklama süresi ve süresi dolanlar raporu | ✅ Aşama 1 / M1 | |
-| Hukuki kilit | 🔜 M8 | Tasarımda var; 13.12.2026 kararıyla M8'de |
+| Hukuki kilit | ✅ M8 | Koy/kaldır gerekçeli; silme, çöp ve imha engellenir |
 | Çöp kutusu, geri yükleme, onaylı kalıcı silme | ✅ M7b | |
 | E-imza | ❌ | Akışta adım "atlandı" diye geçer |
 
@@ -132,11 +132,6 @@ Güncelleme: 14.12.2026 (M7d). Kaynak: prototipteki "Özellik haritası" (`ui/pr
 
 Giriş ekranı (oturum Fiori Launchpad'de açılır), "Taleplerim" notları, "Özellik haritası" ve "Mimari ve varsayımlar" pencereleri, sarı değişiklik talebi kutuları.
 
-## Karar bekleyen dört madde
+## Karar bekleyen dört madde (kapandı)
 
-1. E-posta kutusundan içe aktarma.
-2. Toplu içe aktarma (CSV + dosyalar).
-3. Giden yazı şablonları.
-4. Hukuki kilit (tasarımda var, kodda eksik).
-
-İlk üçü prototipte "Birinci aşama" yazıyor ama tasarım belgesine girmedi. Hukuki kilit tasarımda var, kodda eksik.
+13.12.2026 kararıyla dört madde M8'de yapıldı: e-posta kutusundan içe aktarma, CSV ile toplu içe aktarma, giden yazı şablonları ve hukuki kilit. Kurulum: `docs/kurulum.md` §22.
