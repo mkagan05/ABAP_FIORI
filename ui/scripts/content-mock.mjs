@@ -415,6 +415,26 @@ export function writeContent() {
 	write("CabFolder", C.folders);
 	write("CabFolderAcl", C.folderAcl);
 	write("CabRolePerm", C.rolePerm);
+	// ZCL_DH_Q_CABFOLDER gibi: yetki satırları yalnız FolderId / RootId süzgeciyle verilir (süzgeçsiz boş).
+	for (const [name, key] of [["CabFolderAcl", "FolderId"], ["CabRolePerm", "RootId"]]) {
+		writeFileSync(join(OUT, `${name}.js`), `// Üretildi: ui/scripts/content-mock.mjs. Yalnız yerel test.
+"use strict";
+function has(n, name, seen) {
+	if (!n || typeof n !== "object" || seen.has(n)) { return false; }
+	seen.add(n);
+	if (n.identifier === name) { return true; }
+	return Object.values(n).some((v) => has(v, name, seen));
+}
+module.exports = {
+	getInitialDataSet: () => require("./${name}.json"),
+	async getAllEntries(req) {
+		const rows = await this.base.getAllEntries(req);
+		// İstek yoksa sahte sunucunun kendi iç okuması (grant/revoke): hepsi.
+		return !req || has(req.filterDefinition, "${key}", new Set()) ? rows : [];
+	}
+};
+`);
+	}
 	write("Folder", read("Folder").filter((r) => !fids.has(r.FolderId))
 		.concat(C.folders.map((f) => ({ FolderId: f.FolderId, ParentId: f.ParentId, TplId: f.TplId, OrgId: f.OrgId,
 			Code: f.Name.slice(0, 20) }))));

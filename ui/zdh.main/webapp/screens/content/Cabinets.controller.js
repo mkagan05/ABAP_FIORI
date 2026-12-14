@@ -95,15 +95,11 @@ sap.ui.define([
 			return Promise.all([
 				this._pStatic,
 				all(oHttp, "CabFolder?$top=5000"),
-				all(oHttp, "CabFolderAcl?$top=5000"),
-				all(oHttp, "CabRolePerm?$top=2000"),
 				all(this._service("collabService"), "Follow?$filter=" + encodeURIComponent("ObjKind eq 'F'") + "&$top=2000")
 			]).then(function (a) {
 				that._aFolders = a[1];
-				that._aAcl = a[2];
-				that._aRolePerms = a[3];
 				that._mFollow = {};
-				a[4].forEach(function (r) { if (!sMe || r.Uname === sMe) { that._mFollow[r.ObjId] = true; } });
+				a[2].forEach(function (r) { if (!sMe || r.Uname === sMe) { that._mFollow[r.ObjId] = true; } });
 				that._mById = {};
 				a[1].forEach(function (o) { that._mById[o.FolderId] = o; });
 				that._aTree = CabinetModel.tree(a[1]);
@@ -151,16 +147,37 @@ sap.ui.define([
 			this._oState.setProperty("/can", { V: true, C: CabinetModel.can(oFolder.Perms, "C"), U: CabinetModel.can(oFolder.Perms, "U"),
 				A: CabinetModel.can(oFolder.Perms, "A"), X: CabinetModel.can(oFolder.Perms, "X") });
 			this._oState.setProperty("/following", !!this._mFollow[sId]);
-			this._oState.setProperty("/acl", CabinetModel.aclRows(oFolder, aAnc, this._aAcl, this._aRolePerms, oLevel).map(function (r) {
-				return Object.assign({}, r, {
-					whoText: r.kind === "dyn" ? that._text("cbDynWho") : r.who,
-					kindText: that._text(KIND_KEY[r.kind]),
-					permsText: r.perms.map(function (p) { return that._text(PERM_KEY[p]); }).join(", "),
-					sourceText: that._text(SOURCE_KEY[r.source])
-				});
-			}));
+			this._oState.setProperty("/acl", []);
 			this._expandTo(aPath);
-			return this._loadDocs(sId);
+			return Promise.all([this._loadAcl(oFolder, aAnc, oLevel), this._loadDocs(sId)]);
+		},
+
+		/**
+		 * Klasör yetkileri kartı: sunucu satırları yalnız süzgeçle verir (ZCL_DH_Q_CABFOLDER: FolderId, RootId);
+		 * klasör ve üstleri için ayrı ayrı okunur.
+		 */
+		_loadAcl: function (oFolder, aAnc, oLevel) {
+			var that = this, oHttp = this._http(), sId = oFolder.FolderId;
+			function rows(sPath) {
+				return oHttp.get(sPath).then(function (o) { return o.value || []; });
+			}
+			var aIds = [oFolder].concat(aAnc).map(function (f) { return f.FolderId; });
+			var nReq = this._nAclReq = (this._nAclReq || 0) + 1;
+			return Promise.all(aIds.map(function (s) {
+				return rows("CabFolderAcl?$top=500&$filter=" + encodeURIComponent("FolderId eq " + s));
+			}).concat([rows("CabRolePerm?$top=500&$filter=" + encodeURIComponent("RootId eq " + oFolder.RootId))])).then(function (a) {
+				if (nReq !== that._nAclReq) { return; }
+				var aPerms = a.pop();
+				var aAcl = [].concat.apply([], a);
+				that._oState.setProperty("/acl", CabinetModel.aclRows(that._mById[sId], aAnc, aAcl, aPerms, oLevel).map(function (r) {
+					return Object.assign({}, r, {
+						whoText: r.kind === "dyn" ? that._text("cbDynWho") : r.who,
+						kindText: that._text(KIND_KEY[r.kind]),
+						permsText: r.perms.map(function (p) { return that._text(PERM_KEY[p]); }).join(", "),
+						sourceText: that._text(SOURCE_KEY[r.source])
+					});
+				}));
+			});
 		},
 
 		/** Ağaçta seçili klasörü ve üstlerini aç, seçili yap. */
@@ -312,7 +329,7 @@ sap.ui.define([
 		// ------------------------------------------------------------ yetkiler
 		onGrant: function () {
 			var that = this;
-			this._oState.setProperty("/grant", { kind: "U", who: "", effect: "A", opts: [] });
+			this._oState.setProperty("/grant", { kind: "U", who: "", whoText: "", effect: "A", opts: [] });
 			return this._principals().then(function () {
 				that.onGrantKind();
 				return that._dialog("FolderGrant");
@@ -342,14 +359,17 @@ sap.ui.define([
 			var sKind = this._oState.getProperty("/grant/kind");
 			this._oState.setProperty("/grant/opts", (this._mPrincipals || {})[sKind] || []);
 			this._oState.setProperty("/grant/who", "");
+			this._oState.setProperty("/grant/whoText", "");
 		},
 
 		onGrantOk: function () {
 			var that = this, oGrant = this._oState.getProperty("/grant");
 			var sId = this._oState.getProperty("/folder/FolderId");
-			if (!oGrant.who) { return Promise.resolve(); }
+			// Listeden seçilmediyse yazılan kullanıcı adı / rol kodu (yönetici olmayanlar listeyi okuyamaz).
+			var sWho = oGrant.who || String(oGrant.whoText || "").trim().toUpperCase();
+			if (!sWho) { return Promise.resolve(); }
 			this._oState.setProperty("/saving", true);
-			return this._folderAction("grantFolder", { FolderId: sId, PrincipalKind: oGrant.kind, Principal: oGrant.who,
+			return this._folderAction("grantFolder", { FolderId: sId, PrincipalKind: oGrant.kind, Principal: sWho,
 				Effect: oGrant.effect }).then(function () {
 				that._oState.setProperty("/saving", false);
 				return that._dialog("FolderGrant").then(function (oDialog) {
@@ -357,7 +377,41 @@ sap.ui.define([
 					return that._reload(sId);
 				});
 			}).then(function () {
-				MessageToast.show(that._text("cbGrantDone", [oGrant.who]));
+				MessageToast.show(that._text("cbGrantDone", [sWho]));
+			}).catch(function (oError) {
+				that._oState.setProperty("/saving", false);
+				that._fail(oError);
+			});
+		},
+
+		/** Bu klasörün kendi kuralını geri al (revokeFolder). */
+		onRevoke: function (oEvent) {
+			var that = this, oRow = oEvent.getSource().getBindingContext("cb").getObject();
+			var sId = this._oState.getProperty("/folder/FolderId");
+			return this._folderAction("revokeFolder", Object.assign({ FolderId: sId }, oRow.rule)).then(function () {
+				MessageToast.show(that._text("cbRevoked", [oRow.who]));
+				return that._reload(sId);
+			}).catch(this._fail.bind(this));
+		},
+
+		/** Boş klasörü sil (removeFolder); sunucu dolu klasörü 041 ile reddeder. */
+		onRemoveFolder: function () {
+			var that = this, oFolder = this._oState.getProperty("/folder");
+			return new Promise(function (resolve) {
+				MessageBox.confirm(that._text("cbDeleteConfirm", [oFolder.Name]), {
+					actions: [MessageBox.Action.DELETE, MessageBox.Action.CANCEL],
+					emphasizedAction: MessageBox.Action.DELETE,
+					onClose: resolve
+				});
+			}).then(function (sAction) {
+				if (sAction !== MessageBox.Action.DELETE) { return undefined; }
+				return that._folderAction("removeFolder", { FolderId: oFolder.FolderId }).then(function () {
+					MessageToast.show(that._text("cbDeleted", [oFolder.Name]));
+					return that._load().then(function () {
+						var oRoot = that._aFolders.filter(function (f) { return !f.ParentId; })[0];
+						return that._select(oFolder.ParentId || (oRoot && oRoot.FolderId));
+					});
+				});
 			}).catch(this._fail.bind(this));
 		},
 
@@ -378,7 +432,7 @@ sap.ui.define([
 			var sId = this._oState.getProperty("/folder/FolderId");
 			var sMe = this.getOwnerComponent().getModel("view").getProperty("/uname");
 			var bOn = !this._mFollow[sId];
-			var p = bOn ? oCollab.post("Follow", { ObjKind: "F", ObjId: sId })
+			var p = bOn ? oCollab.post("Follow", { Uname: sMe, ObjKind: "F", ObjId: sId })
 				: oCollab.del("Follow(Uname='" + encodeURIComponent(sMe) + "',ObjKind='F',ObjId=" + sId + ")");
 			return p.then(function () {
 				if (bOn) { that._mFollow[sId] = true; } else { delete that._mFollow[sId]; }

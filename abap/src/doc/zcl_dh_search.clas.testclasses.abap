@@ -43,6 +43,8 @@ CLASS ltcl_search DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLES
     METHODS filter_repo_sector FOR TESTING.
     METHODS auto_link_by_meta FOR TESTING.
     METHODS source_sap_or_hub FOR TESTING.
+    METHODS folder_without_v_empty FOR TESTING.
+    METHODS teardown.
     METHODS ids
       IMPORTING it        TYPE zcl_dh_search=>tt_results
       RETURNING VALUE(rt) TYPE string_table.
@@ -54,16 +56,23 @@ CLASS ltcl_search IMPLEMENTATION.
       ( 'ZDH_DOC' ) ( 'ZDH_INDEX' ) ( 'ZDH_DTFLD' ) ( 'ZDH_FOLDER' ) ( 'ZDH_FOLDER_DOC' )
       ( 'ZI_DH_DOCVISIBLE' ) ( 'ZI_DH_DOCTYPETEXT' ) ( 'ZI_DH_ORGTEXT' ) ( 'ZI_DH_USERMASKEDFIELD' )
       ( 'ZDH_DOC_VER' ) ( 'ZDH_DOC_OBJ' ) ( 'ZDH_ORG' ) ( 'ZDH_ORG_FLAT' ) ( 'ZDH_WF_INST' ) ( 'ZDH_CAB_LVL' )
-      ( 'ZDH_DTFLDT' ) ( 'ZI_DH_FOLDERTEXT' ) ) ).
+      ( 'ZDH_DTFLDT' ) ( 'ZI_DH_FOLDERTEXT' )
+      ( 'ZDH_FOLDER_EFF' ) ( 'ZDH_FOLDER_ACL' ) ( 'ZDH_ROLE' ) ( 'ZDH_ROLE_APP' ) ( 'ZI_DH_ROLECOVER' ) ) ).
   ENDMETHOD.
 
   METHOD class_teardown.
     go_env->destroy( ).
   ENDMETHOD.
 
+  METHOD teardown.
+    zcl_dh_auth=>clear_admin_double( ).
+  ENDMETHOD.
+
   METHOD setup.
     DATA lt_fld TYPE STANDARD TABLE OF zdh_dtfld WITH EMPTY KEY.
     go_env->clear_doubles( ).
+    " Klasör testleri kabinet izni olmadan yönetici gibi çalışır (V denetimi: folder_without_v_empty).
+    zcl_dh_auth=>set_admin_double( abap_true ).
     lt_fld = VALUE #( doctype = 'INVOICE'
       ( fieldname = 'CITY' ftype = 'C' flen = 60 searchable = abap_true facet = abap_true seq = 1 )
       ( fieldname = 'AMOUNT' ftype = 'N' flen = 15 seq = 2 )
@@ -188,6 +197,23 @@ CLASS ltcl_search IMPLEMENTATION.
     DATA(lt_hits) = search( VALUE #( folder_id = id( 101 ) ) ).
     cl_abap_unit_assert=>assert_equals( act = lines( lt_hits ) exp = 1 ).
     cl_abap_unit_assert=>assert_equals( act = lt_hits[ 1 ]-doc_id exp = id( 1 ) ).
+  ENDMETHOD.
+
+  METHOD folder_without_v_empty.
+    DATA lt_folder TYPE STANDARD TABLE OF zdh_folder WITH EMPTY KEY.
+    DATA lt_fd TYPE STANDARD TABLE OF zdh_folder_doc WITH EMPTY KEY.
+    lt_folder = VALUE #( ( folder_id = id( 101 ) code = 'ROOT' )
+                         ( folder_id = id( 102 ) parent_id = id( 101 ) code = 'SUB' )
+                         ( folder_id = id( 103 ) code = 'OTHER' ) ).
+    lt_fd = VALUE #( ( folder_id = id( 102 ) doc_id = id( 1 ) ) ( folder_id = id( 103 ) doc_id = id( 2 ) ) ).
+    go_env->insert_test_data( lt_folder ).
+    go_env->insert_test_data( lt_fd ).
+    given_doc( 1 ).
+    given_doc( 2 ).
+    " Kabinette V izni olmayan (yönetici değil, rol yok): kök ve alt klasör araması boş.
+    zcl_dh_auth=>set_admin_double( abap_false ).
+    cl_abap_unit_assert=>assert_initial( search( VALUE #( folder_id = id( 101 ) ) ) ).
+    cl_abap_unit_assert=>assert_initial( search( VALUE #( folder_id = id( 102 ) ) ) ).
   ENDMETHOD.
 
   METHOD parse_index_filter_json.

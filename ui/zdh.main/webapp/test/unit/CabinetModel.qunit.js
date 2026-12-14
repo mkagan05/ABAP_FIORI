@@ -78,13 +78,16 @@ sap.ui.define(["zdh/main/screens/content/CabinetModel"], function (CabinetModel)
 			assert.deepEqual(aRows, [
 				{ who: "Belge sorumlusu", kind: "role", perms: ["V", "C", "U", "A"], source: "cab" },
 				{ who: "Denetçi", kind: "role", perms: ["V"], source: "cab" },
-				{ who: "Elena Petrova", kind: "user", perms: ["V"], source: "here" },
+				{ who: "Elena Petrova", kind: "user", perms: ["V"], source: "here",
+					rule: { PrincipalKind: "U", Principal: "EPETROVA", Effect: "A" } },
 				{ who: "Stajyer", kind: "role", perms: ["D"], source: "parent" },
 				{ who: "AKARIMOV", kind: "user", perms: ["V"], source: "parent" }
 			]);
 			var aDyn = CabinetModel.aclRows(FOLDERS[3], aAnc.slice(0, 3), aAcl, aRole, LEVELS[2]);
 			assert.deepEqual(aDyn[aDyn.length - 1], { who: "", kind: "dyn", perms: ["V", "U"], source: "tpl" });
 			assert.strictEqual(aDyn[2].source, "here", "K1'in kendi satırı");
+			assert.deepEqual(aDyn[2].rule, { PrincipalKind: "R", Principal: "R06", Effect: "D" }, "geri alma anahtarı");
+			assert.strictEqual(aRows[3].rule, undefined, "devralınan satır geri alınamaz");
 		});
 
 	QUnit.test("aclRows: devralma kapalıysa üst klasör satırları gelmez", function (assert) {

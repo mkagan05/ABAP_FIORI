@@ -8,10 +8,8 @@ sap.ui.define([], function () {
 	/** Kullanıcı sayısı (. binlik, , ondalık) → noktalı ondalık; geçersizse "". */
 	function number(s) {
 		var t = String(s || "").trim().replace(/\s/g, "");
-		if (!/^-?[\d.]*(,\d+)?$/.test(t) || !/\d/.test(t)) { return ""; }
-		if (/\.\d{1,2}$/.test(t) && t.indexOf(",") < 0 && !/\.\d{3}/.test(t)) {
-			return ""; // "1.5" belirsiz: nokta binlik ayırıcıdır
-		}
+		// Nokta yalnızca üçlü binlik gruplamada geçerli ("1.234.56", "1.5" geçersiz).
+		if (!/^-?(\d{1,3}(\.\d{3})+|\d+)(,\d+)?$/.test(t)) { return ""; }
 		return t.replace(/\./g, "").replace(",", ".");
 	}
 

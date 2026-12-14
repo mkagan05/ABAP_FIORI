@@ -23,6 +23,7 @@ CLASS ltcl_cab_auth DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARML
     METHODS admin_all_bits FOR TESTING.
     METHODS allowed_checks_letter FOR TESTING.
     METHODS hidden_without_v FOR TESTING.
+    METHODS blocked_folder_denies_letters FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_cab_auth IMPLEMENTATION.
@@ -105,5 +106,16 @@ CLASS ltcl_cab_auth IMPLEMENTATION.
     zcl_dh_folder_acl_calc=>rebuild( ).
     lt_vis = zcl_dh_cab_auth=>visible_folders( c_user ).
     cl_abap_unit_assert=>assert_equals( act = lines( lt_vis ) exp = 1 ).
+  ENDMETHOD.
+
+  METHOD blocked_folder_denies_letters.
+    given_role( iv_role = c_r1 iv_bits = 31 ).
+    DATA lt_acl TYPE STANDARD TABLE OF zdh_folder_acl WITH EMPTY KEY.
+    lt_acl = VALUE #( ( folder_id = c_f2 principal_kind = 'U' principal = c_user effect = 'D' inherit = abap_false ) ).
+    go_env->insert_test_data( lt_acl ).
+    zcl_dh_folder_acl_calc=>rebuild( ).
+    cl_abap_unit_assert=>assert_true( zcl_dh_cab_auth=>allowed( iv_folder = c_f1 iv_code = 'U' iv_uname = c_user ) ).
+    cl_abap_unit_assert=>assert_false( zcl_dh_cab_auth=>allowed( iv_folder = c_f2 iv_code = 'U' iv_uname = c_user ) ).
+    cl_abap_unit_assert=>assert_false( zcl_dh_cab_auth=>allowed( iv_folder = c_f3 iv_code = 'C' iv_uname = c_user ) ).
   ENDMETHOD.
 ENDCLASS.

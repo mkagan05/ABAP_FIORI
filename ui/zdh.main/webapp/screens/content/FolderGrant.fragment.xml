@@ -7,14 +7,17 @@
 				<core:Item id="cbDlgGrantKindR" key="R" text="{i18n>cbKindRole}"/>
 			</Select>
 			<Label id="cbDlgGrantWhoLabel" text="{i18n>cbGrantWho}" required="true"/>
-			<Select id="cbDlgGrantWho" selectedKey="{cb>/grant/who}" items="{cb>/grant/opts}" width="100%" forceSelection="false">
+			<ComboBox id="cbDlgGrantWho" selectedKey="{cb>/grant/who}" value="{cb>/grant/whoText}" items="{cb>/grant/opts}"
+				width="100%" placeholder="{i18n>cbGrantWhoPh}">
 				<core:Item id="cbDlgGrantWhoItem" key="{cb>key}" text="{cb>text}"/>
-			</Select>
+			</ComboBox>
 			<Label id="cbDlgGrantPermLabel" text="{i18n>cbGrantPerm}"/>
 			<Select id="cbDlgGrantPerm" selectedKey="{cb>/grant/effect}" width="100%">
 				<core:Item id="cbDlgGrantPermA" key="A" text="{i18n>cbPermV}"/>
 				<core:Item id="cbDlgGrantPermD" key="D" text="{i18n>cbPermD}"/>
 			</Select>
+			<Label id="cbDlgGrantHintLabel" text=""/>
+			<Text id="cbDlgGrantHint" text="{i18n>cbGrantHint}"/>
 		</form:SimpleForm>
 		<beginButton>
 			<Button id="cbDlgGrantOk" text="{i18n>cbAdd}" type="Emphasized" press=".onGrantOk"/>

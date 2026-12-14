@@ -31,6 +31,42 @@ sap.ui.define([
 						errorMessage: "düğme yok: " + sId
 					});
 				},
+				/** Tablodaki görünür satır düğmesine bas (şablon kimliği sId, ilk görünen). */
+				iPressRowButton: function (sId) {
+					return this.waitFor({
+						controlType: "sap.m.Button",
+						matchers: function (o) { return new RegExp("--" + sId + "-").test(o.getId()); },
+						actions: new Press(),
+						errorMessage: "satır düğmesi yok: " + sId
+					});
+				},
+				/** Açık iletideki (MessageBox) düğmeye metniyle bas. */
+				/** Liste şablonundaki ilk kopyaya bas (ör. ilk alt klasör kartının bağlantısı). */
+				iPressFirst: function (sId) {
+					return this.waitFor({
+						id: new RegExp("--" + sId + "-.*-0$"),
+						actions: new Press(),
+						errorMessage: "ilk öğe yok: " + sId
+					});
+				},
+				iConfirm: function (sText) {
+					return this.waitFor({
+						controlType: "sap.m.Button",
+						searchOpenDialogs: true,
+						matchers: function (o) { return o.getText() === sText; },
+						actions: new Press(),
+						errorMessage: "ileti düğmesi yok: " + sText
+					});
+				},
+				/** Tablonun görünür satır sayısını sonraki iSeeRowsDelta için sakla. */
+				iRememberRows: function (sTableId) {
+					return this.waitFor({
+						id: byId(sTableId),
+						check: function (a) { return !a[0].getBusy(); },
+						success: function (a) { Opa5.getContext()[sTableId] = rowsOf(a[0]).length; },
+						errorMessage: "tablo yok: " + sTableId
+					});
+				},
 				iEnterText: function (sId, sText, bEnter) {
 					return this.waitFor({ id: byId(sId), searchOpenDialogs: inDialog(sId),
 						actions: new EnterText({ text: sText, pressEnterKey: !!bEnter }), errorMessage: "alan yok: " + sId });
@@ -122,6 +158,14 @@ sap.ui.define([
 						check: function (a) { return (a[0].isA("sap.m.Select") ? a[0].getSelectedKey() : a[0].getValue()) === sValue; },
 						success: function () { Opa5.assert.ok(true, sId + " = " + sValue); },
 						errorMessage: sId + " değeri " + sValue + " değil"
+					});
+				},
+				iSeeRowsDelta: function (sTableId, iDelta) {
+					return this.waitFor({
+						id: byId(sTableId),
+						check: function (a) { return !a[0].getBusy() && rowsOf(a[0]).length === Opa5.getContext()[sTableId] + iDelta; },
+						success: function () { Opa5.assert.ok(true, sTableId + " " + iDelta + " satır değişti"); },
+						errorMessage: sTableId + " satır sayısı " + iDelta + " değişmedi"
 					});
 				},
 				iSeeRows: function (sTableId, iCount) {

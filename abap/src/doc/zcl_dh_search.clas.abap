@@ -418,6 +418,14 @@ CLASS zcl_dh_search IMPLEMENTATION.
     DATA lt_seen TYPE tt_ids.
     DATA lt_level TYPE RANGE OF zdh_uuid.
 
+    " Kabinet görünürlüğü (V, engelli klasör): görünmeyen klasörle arama boş döner, alt ağaçta yalnız
+    " görünen klasörler gezilir; klasör adı (FolderText) da yalnız bunlardan gelir (M7d son inceleme).
+    DATA(lt_vis) = zcl_dh_cab_auth=>visible_folders( mv_uname ).
+    IF NOT line_exists( lt_vis[ folder_id = ms_request-folder_id ] ).
+      mv_empty = abap_true.
+      RETURN.
+    ENDIF.
+
     lt_level = VALUE #( ( sign = 'I' option = 'EQ' low = ms_request-folder_id ) ).
     WHILE lt_level IS NOT INITIAL.
       LOOP AT lt_level INTO DATA(ls_level).
@@ -430,7 +438,7 @@ CLASS zcl_dh_search IMPLEMENTATION.
       CLEAR lt_level.
       LOOP AT lt_children INTO DATA(lv_child).
         " Döngüye karşı: görülen klasör tekrar gezilmez.
-        IF NOT line_exists( lt_seen[ table_line = lv_child ] ).
+        IF NOT line_exists( lt_seen[ table_line = lv_child ] ) AND line_exists( lt_vis[ folder_id = lv_child ] ).
           APPEND VALUE #( sign = 'I' option = 'EQ' low = lv_child ) TO lt_level.
         ENDIF.
       ENDLOOP.

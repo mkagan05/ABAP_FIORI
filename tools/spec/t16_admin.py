@@ -133,18 +133,26 @@ FOLDER_CAB_IMPLS = r"""
         APPEND VALUE #( %cid = ls_key-%cid %msg = zcx_dh=>create( iv_msgno = '040' ) ) TO reported-folder.
         CONTINUE.
       ENDIF.
+      " Kabinet kökünü yalnız yönetici siler (kökü de yalnız o açar; CAB rol satırları kökün kimliğini taşır).
+      SELECT SINGLE parent_id FROM zdh_folder WHERE folder_id = @lv_folder INTO @DATA(lv_parent).
+      IF lv_parent IS INITIAL AND zcl_dh_auth=>get( )->is_admin( ) = abap_false.
+        APPEND VALUE #( %cid = ls_key-%cid ) TO failed-folder.
+        APPEND VALUE #( %cid = ls_key-%cid %msg = zcx_dh=>create( iv_msgno = '040' ) ) TO reported-folder.
+        CONTINUE.
+      ENDIF.
       SELECT SINGLE @abap_true FROM zdh_folder_doc WHERE folder_id = @lv_folder INTO @DATA(lv_has_doc).
       SELECT SINGLE @abap_true FROM zdh_folder WHERE parent_id = @lv_folder INTO @DATA(lv_has_child).
       IF lv_has_doc = abap_true OR lv_has_child = abap_true.
         APPEND VALUE #( %cid = ls_key-%cid ) TO failed-folder.
         APPEND VALUE #( %cid = ls_key-%cid %msg = zcx_dh=>create( iv_msgno = '041' ) ) TO reported-folder.
       ELSE.
+        " Takip satırları silinmez: etkileşim aşamasında veritabanına yazılmaz; silinmiş klasörün takibi
+        " bildirim üretmez (M7d son inceleme).
         MODIFY ENTITIES OF zr_dh_folder IN LOCAL MODE
           ENTITY Folder DELETE FROM VALUE #( ( FolderId = lv_folder ) ).
-        DELETE FROM zdh_follow WHERE obj_kind = 'F' AND obj_id = @lv_folder.
         APPEND VALUE #( %cid = ls_key-%cid %param-FolderId = lv_folder ) TO result.
       ENDIF.
-      CLEAR: lv_has_doc, lv_has_child.
+      CLEAR: lv_has_doc, lv_has_child, lv_parent.
     ENDLOOP.
   ENDMETHOD.
 

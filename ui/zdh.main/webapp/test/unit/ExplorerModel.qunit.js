@@ -30,6 +30,13 @@ sap.ui.define(["zdh/main/screens/content/ExplorerModel"], function (ExplorerMode
 		assert.deepEqual(JSON.parse(o.json), [{ field: "NAME1", op: "EQ", low: "x" }]);
 	});
 
+	QUnit.test("bozuk binlik gruplama geçersiz sayılır", function (assert) {
+		var o = ExplorerModel.conditionFilter([{ field: "WRBTR", op: ">", low: "1.234.56" },
+			{ field: "WRBTR", op: ">", low: "12.34" }, { field: "WRBTR", op: ">", low: "-1.234,5" }], TYPES);
+		assert.deepEqual(o.errors, [0, 1]);
+		assert.deepEqual(JSON.parse(o.json), [{ field: "WRBTR", op: "GT", low: "-1234.5" }]);
+	});
+
 	QUnit.test("boş koşul yok sayılır", function (assert) {
 		var o = ExplorerModel.conditionFilter([{ field: "WRBTR", op: ">", low: "  " }, { field: "", op: "=", low: "x" }], TYPES);
 		assert.equal(o.json, "");

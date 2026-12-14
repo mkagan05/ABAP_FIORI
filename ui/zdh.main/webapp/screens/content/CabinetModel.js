@@ -10,12 +10,17 @@ sap.ui.define([], function () {
 	}
 
 	function aclRow(oAcl, sSource) {
-		return {
+		var o = {
 			who: oAcl.PrincipalText || oAcl.Principal,
 			kind: oAcl.PrincipalKind === "R" ? "role" : "user",
 			perms: oAcl.Effect === "D" ? ["D"] : ["V"],
 			source: sSource
 		};
+		// Bu klasörün kendi kuralı geri alınabilir: revokeFolder anahtarı.
+		if (sSource === "here") {
+			o.rule = { PrincipalKind: oAcl.PrincipalKind, Principal: oAcl.Principal, Effect: oAcl.Effect || "A" };
+		}
+		return o;
 	}
 
 	return {

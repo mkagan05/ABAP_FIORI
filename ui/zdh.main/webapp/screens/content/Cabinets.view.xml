@@ -58,6 +58,8 @@
 										enabled="{= ${cb>/docs}.length > 0 }"/>
 									<Button id="cbMove" text="{i18n>cbMove}" icon="sap-icon://move" press=".onMove"
 										visible="{view>/admin}" enabled="{= !!${cb>/folder/ParentId} }"/>
+									<Button id="cbDelete" text="{i18n>cbDelete}" icon="sap-icon://delete" press=".onRemoveFolder"
+										visible="{cb>/can/X}"/>
 								</OverflowToolbar>
 								<HBox id="cbMeta" items="{cb>/meta}" wrap="Wrap" class="sapUiTinyMarginTop">
 									<VBox id="cbMetaItem" class="sapUiMediumMarginEnd sapUiTinyMarginBottom">
@@ -131,12 +133,15 @@
 										<Column id="cbAclColKind"><Text id="cbAclColKindText" text="{i18n>cbColKind}"/></Column>
 										<Column id="cbAclColPerms"><Text id="cbAclColPermsText" text="{i18n>cbColPerms}"/></Column>
 										<Column id="cbAclColSrc" minScreenWidth="Tablet" demandPopin="true"><Text id="cbAclColSrcText" text="{i18n>cbColSource}"/></Column>
+										<Column id="cbAclColDel" hAlign="End" width="3rem"/>
 									</columns>
 									<ColumnListItem id="cbAclRow">
 										<Label id="cbAclWho" text="{cb>whoText}" design="Bold"/>
 										<Text id="cbAclKind" text="{cb>kindText}"/>
 										<Text id="cbAclPerms" text="{cb>permsText}"/>
 										<Text id="cbAclSrc" text="{cb>sourceText}"/>
+										<Button id="cbAclDel" icon="sap-icon://decline" type="Transparent" tooltip="{i18n>cbRevoke}"
+											press=".onRevoke" visible="{= !!${cb>rule} &amp;&amp; ${cb>/can/A} }"/>
 									</ColumnListItem>
 								</Table>
 							</VBox>

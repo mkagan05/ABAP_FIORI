@@ -98,6 +98,11 @@ CLASS zcl_dh_cab_auth IMPLEMENTATION.
 
   METHOD allowed.
     rv = has_bit( iv_bits = bits( iv_root = root_of( iv_folder ) iv_uname = iv_uname ) iv_code = iv_code ).
+    " Kişiye engelli klasörde (ya da engelli üstün altında) hiçbir harf geçmez; yönetici hariç (M7d son inceleme).
+    IF rv = abap_true AND zcl_dh_auth=>get( iv_uname )->is_admin( ) = abap_false.
+      DATA(lt_vis) = visible_folders( iv_uname ).
+      rv = xsdbool( line_exists( lt_vis[ folder_id = iv_folder ] ) ).
+    ENDIF.
   ENDMETHOD.
 
   METHOD visible_folders.

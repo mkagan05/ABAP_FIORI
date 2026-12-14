@@ -748,3 +748,21 @@ Biçim: karar — neden — yanlışsa maliyeti.
 - Ruling: ZCL_DH_Q_AUTH find_doc tireli OData kimliğini de kabul eder (Ruling 14'ün "doğrulanmazsa" kolu: kimlik 32 onaltılık değil 8-4-4-4-12 geliyordu) + test query_step_docid_with_dashes (SAP dışında çalışmaz) — yanlışsa: belge detayından gelen test "Belge bulunamadı" der.
 - Ruling: effectiveHash testi yeni DocActions.qunit.js yerine mevcut DocMarkup.qunit.js "DocActions inceleme bağlantıları" modülüne eklendi (reviewHash testleri orada) — yanlışsa: yalnızca dosya yeri.
 - Ruling: explorer sahte verisine taslak belge d6 eklendi (Arşivle OPA'sı için); explorer testleri uygulamadan önce yazıldı ama RED koşusu yalnızca zdh.main OPA için izlendi — yanlışsa: explorer testlerinin kendiliğinden geçme ihtimali (Arşivle düğmesi yeni olduğundan düşük).
+
+### Son inceleme düzeltmeleri
+
+Düzeltilenler:
+- Klasör yetkileri kartı SAP'de boş kalıyordu: CabFolderAcl / CabRolePerm artık klasör ve üstleri için FolderId, kabinet için RootId süzgeciyle okunur (sahte sunucu da süzgeçsiz okumada boş döner).
+- Takip et isteğine Uname eklendi (sunucu yalnız kendi takibini kabul eder).
+- Klasör süzgeçli arama V hakkı olmayan ya da engelli klasörü ve altını dolaşmaz (ZCL_DH_SEARCH).
+- allowed(): izin biti olsa da engelli (D) klasörde hak verilmez (ZCL_DH_CAB_AUTH).
+- Klasör silme: takip satırlarını etkileşim evresinde silmez; kök klasörü yalnız yönetici siler.
+- Paylaş: yönetici olmayan kişi listeyi okuyamadığında kullanıcı adı / rol kodu yazılabilir; iletişim kutusunda kuralın yalnız üstten gelen kısıtlamayı kaldırdığı yazar.
+- Yetki satırından kaldırma (yalnız bu klasörün kendi kuralı) ve boş klasörü silme düğmeleri.
+- Gezgin sayı koşulu bozuk binlik gruplamayı ("1.234.56", "12.34") geçersiz sayar.
+
+Kararlar:
+- Ruling: V hakkı belge görünürlüğünü değil yalnızca ağacı ve klasör süzgeçli aramayı yönetir; belge görünürlüğü kapsamdan gelir — yanlışsa: klasör gizliliği bekleyen kurum belge düzeyinde sızıntı görür.
+- Ruling: "Paylaş" (A kuralı) tek başına yetki vermez, yalnızca üstten gelen D engelini kaldırır; ipucu metni eklendi — yanlışsa: paylaşımın erişim açması beklenir, güvenlik modeli değişir.
+
+Ertelenenler: SAP'den doldurmada ALPHA/negatif/başlangıç tarihi; DocCount çöpü sayıyor; $orderby yok sayılıyor; bilinmeyen sorumlu birim sessiz; grantFolder girdi doğrulaması; STRING sütunlu FOR ALL ENTRIES (kurulumda izlenecek); tek dilli klasör adları; tümü başarısızken draftDone, taslakta akış başlatma, 168'de sabit 'Name'; RoleName ana serviste yok (rol seçenekleri kodla görünür).

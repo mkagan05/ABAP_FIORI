@@ -94,6 +94,23 @@ sap.ui.define([
 		Then.onTheContent.iSeeText("cbFollow", "Follow");
 	});
 
+	opaTest("yetki: yazılan kullanıcıyla paylaş, satırdan kaldır; boş alt klasörü sil", function (Given, When, Then) {
+		Then.onTheContent.iSeeText("cbName", "SZL-2026-0300 · Test Kabel");
+		When.onTheContent.iRememberRows("cbAclTable");
+		When.onTheContent.iPress("cbShare");
+		When.onTheContent.iEnterText("cbDlgGrantWho", "akarimov");
+		When.onTheContent.iPress("cbDlgGrantOk");
+		Then.onTheContent.iSeeRowsDelta("cbAclTable", 1);
+		When.onTheContent.iPressRowButton("cbAclDel");
+		Then.onTheContent.iSeeRowsDelta("cbAclTable", 0);
+		When.onTheContent.iPressFirst("cbSubName");
+		Then.onTheContent.iSeeText("cbDocsTitle", "Documents (0)");
+		When.onTheContent.iPress("cbDelete");
+		When.onTheContent.iConfirm("Delete");
+		Then.onTheContent.iSeeText("cbName", "SZL-2026-0300 · Test Kabel");
+		Then.onTheContent.iSeeRows("cbSubs", 4);
+	});
+
 	opaTest("buraya yükle yükleme ekranını klasörle açar", function (Given, When, Then) {
 		When.onTheContent.iPress("cbUploadHere");
 		Then.onTheShell.iSeeHash(/#DocHub-manage&\/upload\?folder=00000000-0000-0000-000b-/);
