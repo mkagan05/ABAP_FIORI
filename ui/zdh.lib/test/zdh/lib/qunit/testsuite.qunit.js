@@ -30,7 +30,8 @@ sap.ui.define(function () {
 			markupPdf: { title: "markupPdf (pdf-lib)" },
 			barcode128: { title: "barcode128" },
 			OfficeEditor: { title: "OfficeEditor" },
-			textDiff: { title: "textDiff" }
+			textDiff: { title: "textDiff" },
+			ZipDownload: { title: "ZipDownload" }
 		}
 	};
 });

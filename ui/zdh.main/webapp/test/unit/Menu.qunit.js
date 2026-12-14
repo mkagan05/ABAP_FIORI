@@ -42,7 +42,7 @@ sap.ui.define(["zdh/main/model/Menu"], function (Menu) {
 	});
 
 	QUnit.test("hedefler: kabuk yolu, yönetim karması ya da yapım aşamasındaki ekran", function (assert) {
-		assert.deepEqual(Menu.item("explorer").target, { route: "docs" });
+		assert.deepEqual(Menu.item("explorer").target, { route: "explorer" });
 		assert.deepEqual(Menu.item("cabinets").target, { route: "cabinet" });
 		assert.deepEqual(Menu.item("trash").target, { route: "trash" });
 		assert.deepEqual(Menu.item("doctypes").target, { route: "doctypes" });
@@ -72,6 +72,7 @@ sap.ui.define(["zdh/main/model/Menu"], function (Menu) {
 
 	QUnit.test("karmadan seçili menü öğesi bulunur", function (assert) {
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/docs&/d/Document(DocId=1)"), "explorer");
+		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/explorer?q=Navoi"), "explorer", "M7d gezgin rotası");
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage"), "dash", "boş karma: gösterge paneli");
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/dash"), "dash");
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/reports?r=qual"), "reports");

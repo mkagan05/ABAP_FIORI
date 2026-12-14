@@ -351,6 +351,11 @@
 					"target": "doctypes"
 				},
 				{
+					"name": "explorer",
+					"pattern": "explorer:?query:",
+					"target": "docExplorer"
+				},
+				{
 					"name": "cabtpl",
 					"pattern": "cabtpl:?query:",
 					"target": "cabtpl"
@@ -519,6 +524,12 @@
 					"viewType": "XML",
 					"name": "zdh.main.screens.auth.Roles",
 					"id": "roles"
+				},
+				"docExplorer": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.content.Explorer",
+					"id": "docExplorer"
 				},
 				"doctypes": {
 					"type": "View",

@@ -12,7 +12,8 @@ sap.ui.define([
 	"./pages/Review",
 	"./pages/Registry",
 	"./pages/Quality",
-	"./pages/Auth"
+	"./pages/Auth",
+	"./pages/Content"
 ], function (Opa5, opaTest) {
 	"use strict";
 
@@ -47,9 +48,8 @@ sap.ui.define([
 
 	opaTest("toplam belge kutucuğu belge gezginini açar", function (Given, When, Then) {
 		When.onTheDashboard.iPressKpi("DOCS");
-		Then.onTheShell.iSeeHash(/#DocHub-manage&\/docs/);
-		Then.onTheShell.iSeeTableWithRows("SearchResult", 3);
-		Then.onTheShell.iSeeStatusFilter("A");
+		Then.onTheShell.iSeeHash(/#DocHub-manage&\/explorer/);
+		Then.onTheContent.iSeeRows("exTable", 59);
 	});
 
 	opaTest("raporlar menüsü belge hacmi raporunu açar", function (Given, When, Then) {
@@ -184,8 +184,8 @@ sap.ui.define([
 		Then.onTheShell.iSeeTableWithRows("ValueList", 1);
 	});
 
-	opaTest("belge gezginine dönünce varsayılan süzgeç geri gelir", function (Given, When, Then) {
-		When.onTheShell.iSelectMenu("explorer");
+	opaTest("belge listesine (Fiori Elements) dönünce varsayılan süzgeç geri gelir", function (Given, When, Then) {
+		When.onTheReview.iOpenHash("DocHub-manage&/docs");
 		Then.onTheShell.iSeeHash(/#DocHub-manage&\/docs/);
 		Then.onTheShell.iSeeStatusFilter("A");
 		Then.onTheShell.iSeeTableWithRows("SearchResult", 3);
@@ -216,8 +216,8 @@ sap.ui.define([
 
 	opaTest("genel arama belge gezgininde arar", function (Given, When, Then) {
 		When.onTheShell.iSearchGlobally("Fatura");
-		Then.onTheShell.iSeeHash(/#DocHub-manage&\/docs/);
-		Then.onTheShell.iSeeBasicSearch("Fatura");
+		Then.onTheShell.iSeeHash(/#DocHub-manage&\/explorer\?q=Fatura/);
+		Then.onTheContent.iSeeValue("exQ", "Fatura");
 	});
 
 	opaTest("menüden belge inceleme: inceleme bekleyen görevlerim", function (Given, When, Then) {

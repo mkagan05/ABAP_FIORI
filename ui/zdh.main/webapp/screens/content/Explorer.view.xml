@@ -1,0 +1,151 @@
+<mvc:View controllerName="zdh.main.screens.content.Explorer" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:f="sap.f"
+	xmlns:core="sap.ui.core" displayBlock="true" height="100%">
+	<Page id="exPage" showHeader="false" class="zdhScreen">
+		<VBox id="exBox" class="zdhScreenBody">
+			<HBox id="exHead" class="zdhScreenHead" justifyContent="SpaceBetween" alignItems="Start">
+				<VBox id="exHeadText">
+					<Title id="exTitle" text="{i18n>navExplorer}" level="H2" titleStyle="H3"/>
+					<Text id="exLead" text="{i18n>lead_explorer}" class="zdhLead"/>
+				</VBox>
+				<HBox id="exActions" class="sapUiTinyMarginTop">
+					<layoutData><FlexItemData id="exActionsFlex" shrinkFactor="0"/></layoutData>
+					<Button id="exSave" text="{i18n>exSaveSearch}" press=".onSaveSearch" class="sapUiTinyMarginEnd"/>
+					<Button id="exUpload" text="{i18n>exUpload}" icon="sap-icon://upload" type="Emphasized" press=".onUpload"/>
+				</HBox>
+			</HBox>
+			<MessageStrip id="exAssume" text="{i18n>exAssume}" type="Information" showIcon="true" class="sapUiSmallMarginBottom"/>
+
+			<f:Card id="exFilterCard" class="sapUiSmallMarginBottom">
+				<f:content>
+					<VBox id="exFilterBody" class="sapUiSmallMargin" width="100%">
+						<HBox id="exFilters" wrap="Wrap" alignItems="End">
+							<VBox id="exQBox" class="sapUiSmallMarginEnd sapUiTinyMarginBottom" width="18rem">
+								<Label id="exQLabel" text="{i18n>exQ}" labelFor="exQ"/>
+								<Input id="exQ" value="{ex>/q}" placeholder="{i18n>exQPh}" submit=".onSearch" width="100%"/>
+							</VBox>
+							<VBox id="exRepoBox" class="sapUiSmallMarginEnd sapUiTinyMarginBottom" width="13rem">
+								<Label id="exRepoLabel" text="{i18n>exRepo}" labelFor="exRepo"/>
+								<Select id="exRepo" selectedKey="{ex>/repo}" items="{ex>/repoOpts}" change=".onSearch" width="100%">
+									<core:Item id="exRepoItem" key="{ex>key}" text="{ex>text}"/>
+								</Select>
+							</VBox>
+							<VBox id="exTypeBox" class="sapUiSmallMarginEnd sapUiTinyMarginBottom" width="13rem">
+								<Label id="exTypeLabel" text="{i18n>exType}" labelFor="exType"/>
+								<Select id="exType" selectedKey="{ex>/type}" items="{ex>/typeOpts}" change=".onSearch" width="100%">
+									<core:Item id="exTypeItem" key="{ex>key}" text="{ex>text}"/>
+								</Select>
+							</VBox>
+							<VBox id="exSectorBox" class="sapUiSmallMarginEnd sapUiTinyMarginBottom" width="10rem">
+								<Label id="exSectorLabel" text="{i18n>exSector}" labelFor="exSector"/>
+								<Select id="exSector" selectedKey="{ex>/sector}" items="{ex>/sectorOpts}" change=".onSearch" width="100%">
+									<core:Item id="exSectorItem" key="{ex>key}" text="{ex>text}"/>
+								</Select>
+							</VBox>
+							<VBox id="exStatusBox" class="sapUiSmallMarginEnd sapUiTinyMarginBottom" width="10rem">
+								<Label id="exStatusLabel" text="{i18n>exStatus}" labelFor="exStatus"/>
+								<Select id="exStatus" selectedKey="{ex>/status}" items="{ex>/statusOpts}" change=".onSearch" width="100%">
+									<core:Item id="exStatusItem" key="{ex>key}" text="{ex>text}"/>
+								</Select>
+							</VBox>
+							<Button id="exGo" text="{i18n>exGo}" icon="sap-icon://search" type="Emphasized" press=".onSearch"
+								class="sapUiTinyMarginBottom"/>
+						</HBox>
+
+						<Panel id="exCondPanel" headerText="{i18n>exConds}" expandable="true" expanded="{ex>/condOpen}"
+							class="sapUiNoContentPadding sapUiTinyMarginTop">
+							<VBox id="exConds" items="{ex>/conds}">
+								<HBox id="exCond" alignItems="Center" class="sapUiTinyMarginBottom" wrap="Wrap">
+									<Select id="exCondField" selectedKey="{ex>field}" items="{path: 'ex>/fieldOpts', templateShareable: false}"
+										width="14rem" class="sapUiTinyMarginEnd" ariaLabelledBy="exCondFieldLabel">
+										<core:Item id="exCondFieldItem" key="{ex>key}" text="{ex>text}"/>
+									</Select>
+									<Select id="exCondOp" selectedKey="{ex>op}" width="7rem" class="sapUiTinyMarginEnd" change=".onOpChange">
+										<core:Item id="exOpEq" key="=" text="="/>
+										<core:Item id="exOpNe" key="≠" text="≠"/>
+										<core:Item id="exOpGt" key="&gt;" text="&gt;"/>
+										<core:Item id="exOpLt" key="&lt;" text="&lt;"/>
+										<core:Item id="exOpCp" key="içerir" text="{i18n>exOpContains}"/>
+										<core:Item id="exOpBt" key="arasında" text="{i18n>exOpBetween}"/>
+									</Select>
+									<Input id="exCondLow" value="{ex>low}" placeholder="{i18n>exValue}" width="12rem" submit=".onSearch"
+										valueState="{= ${ex>error} ? 'Error' : 'None' }" valueStateText="{i18n>exInvalid}"
+										class="sapUiTinyMarginEnd"/>
+									<Input id="exCondHigh" value="{ex>high}" placeholder="{i18n>exValue}" width="12rem" submit=".onSearch"
+										visible="{= ${ex>op} === 'arasında' }" valueState="{= ${ex>error} ? 'Error' : 'None' }"
+										valueStateText="{i18n>exInvalid}" class="sapUiTinyMarginEnd"/>
+									<Button id="exCondDel" icon="sap-icon://decline" type="Transparent" tooltip="{i18n>exRemoveCond}"
+										press=".onRemoveCond"/>
+								</HBox>
+							</VBox>
+							<HBox id="exCondBar" alignItems="Center" wrap="Wrap">
+								<Button id="exAddCond" text="{i18n>exAddCond}" icon="sap-icon://add" press=".onAddCond" class="sapUiSmallMarginEnd"/>
+								<Text id="exCondHint" text="{i18n>exCondHint}" class="zdhLead"/>
+							</HBox>
+							<core:InvisibleText id="exCondFieldLabel" text="{i18n>exCondField}"/>
+						</Panel>
+
+						<HBox id="exChips" alignItems="Center" wrap="Wrap" class="sapUiSmallMarginTop">
+							<Text id="exSavedLabel" text="{i18n>exSaved}" class="zdhLead sapUiSmallMarginEnd"/>
+							<HBox id="exChipList" items="{ex>/saved}" wrap="Wrap">
+								<HBox id="exChipBox" alignItems="Center" class="sapUiTinyMarginEnd">
+									<Button id="exChip" text="{ex>Name}" type="Ghost" press=".onSavedSearch"/>
+									<Button id="exChipDel" icon="sap-icon://decline" type="Transparent" visible="{ex>own}"
+										tooltip="{i18n>exDeleteSaved}" press=".onDeleteSaved"/>
+								</HBox>
+							</HBox>
+						</HBox>
+					</VBox>
+				</f:content>
+			</f:Card>
+
+			<f:Card id="exResultCard">
+				<f:content>
+					<VBox id="exResultBody" width="100%">
+						<OverflowToolbar id="exBar" style="Clear" class="sapUiSmallMarginBeginEnd">
+							<Title id="exCount" text="{ex>/countText}" level="H3"/>
+							<ToolbarSpacer id="exBarSpacer"/>
+							<Button id="exZip" text="{i18n>exZip}" icon="sap-icon://download" press=".onZip"
+								enabled="{= ${ex>/selCount} > 0 }"/>
+							<Button id="exFlow" text="{i18n>exFlow}" icon="sap-icon://process" press=".onStartFlow"
+								enabled="{= ${ex>/selCount} > 0 }"/>
+							<Button id="exExcel" text="{i18n>exExcel}" icon="sap-icon://excel-attachment" press=".onExcel"
+								enabled="{= ${ex>/rows}.length > 0 }"/>
+						</OverflowToolbar>
+						<Table id="exTable" items="{ex>/rows}" mode="MultiSelect" selectionChange=".onSelect" busy="{ex>/busy}"
+							busyIndicatorDelay="0" noDataText="{i18n>exEmpty}" fixedLayout="false" width="100%" sticky="ColumnHeaders">
+							<columns>
+								<Column id="exColDoc"><Text id="exColDocText" text="{i18n>exColDoc}"/></Column>
+								<Column id="exColType" minScreenWidth="Tablet" demandPopin="true"><Text id="exColTypeText" text="{i18n>exColType}"/></Column>
+								<Column id="exColSap" minScreenWidth="Desktop" demandPopin="true"><Text id="exColSapText" text="{i18n>exColSap}"/></Column>
+								<Column id="exColOrg" minScreenWidth="Desktop" demandPopin="true"><Text id="exColOrgText" text="{i18n>exColOrg}"/></Column>
+								<Column id="exColDate" minScreenWidth="Tablet" demandPopin="true"><Text id="exColDateText" text="{i18n>exColDate}"/></Column>
+								<Column id="exColSize" hAlign="End" minScreenWidth="Desktop" demandPopin="true"><Text id="exColSizeText" text="{i18n>exColSize}"/></Column>
+								<Column id="exColStatus"><Text id="exColStatusText" text="{i18n>exColStatus}"/></Column>
+							</columns>
+							<ColumnListItem id="exRow" type="Navigation" press=".onRowPress">
+								<VBox id="exDocCell">
+									<Label id="exDocTitle" text="{ex>Title}" design="Bold" wrapping="true"/>
+									<Text id="exDocSub" text="{ex>sub}" class="zdhLead"/>
+								</VBox>
+								<VBox id="exTypeCell">
+									<Text id="exTypeName" text="{ex>DocTypeText}"/>
+									<Text id="exTypeSub" text="{ex>typeSub}" class="zdhLead"/>
+								</VBox>
+								<VBox id="exSapCell">
+									<Text id="exSapObj" text="{ex>SapObj}"/>
+									<Text id="exSapKey" text="{ex>ObjKey}" class="zdhLead"/>
+								</VBox>
+								<Text id="exOrg" text="{ex>OrgPath}"/>
+								<Text id="exDate" text="{ex>date}"/>
+								<Text id="exSize" text="{ex>sizeText}"/>
+								<ObjectStatus id="exStatusPill" text="{ex>statusText}" state="{ex>statusState}" inverted="true"/>
+							</ColumnListItem>
+						</Table>
+						<Button id="exMore" text="{i18n>exMore}" width="100%" type="Transparent" press=".onMore"
+							visible="{= ${ex>/rows}.length &lt; ${ex>/count} }"/>
+					</VBox>
+				</f:content>
+			</f:Card>
+		</VBox>
+	</Page>
+</mvc:View>

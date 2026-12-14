@@ -6,9 +6,8 @@ sap.ui.define([
 	"sap/ui/core/format/DateFormat",
 	"sap/m/MessageBox",
 	"zdh/main/model/Menu",
-	"zdh/lib/AppNav",
 	"zdh/main/screens/shares/SharesModel"
-], function (Controller, Fragment, JSONModel, Sorter, DateFormat, MessageBox, Menu, AppNav, SharesModel) {
+], function (Controller, Fragment, JSONModel, Sorter, DateFormat, MessageBox, Menu, SharesModel) {
 	"use strict";
 
 	var NS = "com.sap.gateway.srvd.zui_dh_collab.v0001.";
@@ -52,14 +51,13 @@ sap.ui.define([
 			this.getOwnerComponent().navToAdminPath(oEvent.getParameter("key"));
 		},
 
-		/** Genel arama: belge gezginini açar ve metni filtre çubuğunun arama alanına yazar. */
+		/** Genel arama: belge gezginini ?q= ile açar (M7d Ruling 1); metin gezginin arama kutusuna yazılır. */
 		onSearch: function (oEvent) {
 			var sText = (oEvent.getParameter("query") || "").trim();
 			if (oEvent.getParameter("clearButtonPressed") || !sText) {
 				return;
 			}
-			AppNav.setListSearch(sText);
-			this.getOwnerComponent().navToItem("explorer");
+			this.getOwnerComponent().getRouter().navTo("explorer", { "?query": { q: sText } });
 		},
 
 		onTasks: function () {
