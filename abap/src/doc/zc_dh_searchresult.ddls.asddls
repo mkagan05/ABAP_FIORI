@@ -7,8 +7,9 @@
   presentationVariant: [{ sortOrder: [{ by: 'ChangedAt', direction: #DESC }] }]
 }
 @Search.searchable: true
-// Filtreler: DocType eq, FolderId eq (alt klasörler dahil), Status eq (varsayılan A), $search.
-// İndeks koşulları: IndexFilter eq '<JSON>', JSON [{"field","op":"EQ|CP|BT|GE|LE","low","high"}].
+// Filtreler: DocType eq, FolderId eq (alt klasörler ve otomatik bağlantı dahil), Status eq (varsayılan A ve D),
+// RepoId eq, SectorId eq, DispStatus eq (D/F/J/A/S), $search.
+// İndeks koşulları: IndexFilter eq '<JSON>', JSON [{"field","op":"EQ|NE|GT|LT|GE|LE|CP|BT","low","high"}].
 // IndexFilter bir parametre değil, süzülebilir alandır: Fiori Elements liste raporu düz varlık kümesine bağlanır.
 define custom entity ZC_DH_SearchResult
 {
@@ -43,6 +44,30 @@ define custom entity ZC_DH_SearchResult
       @Consumption.filter.defaultValue: 'A'
       @EndUserText.label: 'Status'
       Status      : zdh_doc_status;
+      @EndUserText.label: 'Created At'
+      CreatedAt   : timestampl;
+      @EndUserText.label: 'Content Repository'
+      RepoId      : zdh_repo_id;
+      @EndUserText.label: 'SAP Object'
+      SapObj      : abap.char(10);
+      @EndUserText.label: 'Object Key'
+      ObjKey      : abap.char(70);
+      @EndUserText.label: 'Sector'
+      SectorId    : sysuuid_x16;
+      @EndUserText.label: 'Unit Path'
+      OrgPath     : abap.sstring(255);
+      @EndUserText.label: 'File Format'
+      FileFormat  : abap.char(10);
+      @EndUserText.label: 'File Size'
+      FileSize    : abap.int8;
+      // D taslak, F akışta, J reddedildi, A arşivlendi.
+      @EndUserText.label: 'Display Status'
+      DispStatus  : abap.char(1);
+      // S SAP nesnesine bağlı, H yalnız DocHub.
+      @EndUserText.label: 'Source'
+      Source      : abap.char(1);
+      @EndUserText.label: 'Folder'
+      FolderText  : zdh_text;
       // Filtre çubuğunda gizli; belge gezgininin faset paneli koşulları çip olarak gösterir.
       @EndUserText.label: 'Index Conditions'
       IndexFilter : abap.sstring(1333);

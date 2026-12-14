@@ -5,7 +5,7 @@ C, D = "core", "doc"
 OBJECTS = [
     (C, intf_xml("ZIF_DH_VISIBILITY", "DocHub document visibility check")),
     (D, doma("ZDH_DOC_STATUS", "DocHub document status", "CHAR", 1,
-             values=[("A", "Active"), ("T", "Trash"), ("X", "Being purged")])),
+             values=[("A", "Active"), ("T", "Trash"), ("X", "Being purged"), ("D", "Draft")])),
     (D, dtel("ZDH_DOC_STATUS", "DocHub document status", domain="ZDH_DOC_STATUS")),
     (D, tabl("ZDH_DOC", "DocHub document", [
         ("CLIENT", "MANDT", True), ("DOC_ID", "ZDH_UUID", True), ("DOCTYPE", "ZDH_DOCTYPE", False),

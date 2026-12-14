@@ -71,6 +71,7 @@ CLASS ltcl_document DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARML
     CONSTANTS: c_org     TYPE zdh_uuid VALUE '000000000000000000000000000000A1',
                c_folder  TYPE zdh_uuid VALUE '000000000000000000000000000000F1',
                c_old_doc TYPE zdh_uuid VALUE '000000000000000000000000000000D0',
+               c_cab_role TYPE zdh_uuid VALUE '000000000000000000000000000000E1',
                c_hash    TYPE zdh_sha256 VALUE 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'.
     CLASS-DATA go_env TYPE REF TO if_osql_test_environment.
     DATA mo_storage TYPE REF TO ltd_storage.
@@ -78,7 +79,9 @@ CLASS ltcl_document DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARML
     CLASS-METHODS class_teardown.
     METHODS setup.
     METHODS teardown.
-    METHODS given_scope IMPORTING iv_with_upload TYPE abap_bool DEFAULT abap_true.
+    "! iv_cab_bits: kişinin c_folder kabinetindeki V/C/U/A/X bitleri (M7d Ruling 7).
+    METHODS given_scope IMPORTING iv_with_upload TYPE abap_bool DEFAULT abap_true
+                                  iv_cab_bits    TYPE i DEFAULT 31.
     METHODS create_doc
       IMPORTING iv_doctype TYPE zdh_doctype DEFAULT 'INVOICE'
                 iv_vendor  TYPE string DEFAULT `V1`
@@ -87,6 +90,7 @@ CLASS ltcl_document DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARML
                 iv_mime    TYPE string DEFAULT `application/pdf`
                 iv_ver_no  TYPE i DEFAULT 1
                 iv_file    TYPE string DEFAULT `a.pdf`
+                iv_status  TYPE zdh_doc_status OPTIONAL
       RETURNING VALUE(rs)  TYPE ty_result.
     METHODS run_action
       IMPORTING iv_doc_id TYPE zdh_uuid
@@ -94,6 +98,12 @@ CLASS ltcl_document DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARML
       RETURNING VALUE(rs) TYPE ty_result.
     METHODS doc_count RETURNING VALUE(rv) TYPE i.
     METHODS create_with_index_folder_ok FOR TESTING.
+    "! M7d: taslak, arşivle, durum denetimi, kabinette belge ekleme izni.
+    METHODS create_draft_no_autostart FOR TESTING.
+    METHODS archive_starts_flow FOR TESTING.
+    METHODS archive_active_fails_171 FOR TESTING.
+    METHODS status_x_rejected FOR TESTING.
+    METHODS folder_link_needs_u FOR TESTING.
     METHODS missing_required_index_010 FOR TESTING.
     METHODS duplicate_without_reason_033 FOR TESTING.
     METHODS duplicate_with_reason_saved FOR TESTING.
@@ -171,7 +181,9 @@ CLASS ltcl_document IMPLEMENTATION.
       ( 'ZDH_ORG' ) ( 'ZDH_ORG_FLAT' ) ( 'ZDH_USER_ROLE' ) ( 'ZDH_FLD_RULE' ) ( 'ZDH_SUBST' ) ( 'ZDH_OO_SESS' ) ( 'ZDH_ACCESS_LOG' ) ( 'ZI_DH_WFUSERVH' )
       ( 'ZDH_USER' ) ( 'ZDH_COMMENT' ) ( 'ZDH_TAG' ) ( 'ZDH_FAV' )
       ( 'ZDH_SHARE' ) ( 'ZDH_DOC_REL' ) ( 'ZDH_MARKUP' ) ( 'ZDH_FOLLOW' ) ( 'ZDH_FINAL_REQ' )
-      ( 'ZDH_REG_DOC' ) ( 'ZDH_QDOC' ) ) ).
+      ( 'ZDH_REG_DOC' ) ( 'ZDH_QDOC' )
+      ( 'ZDH_ROLE' ) ( 'ZDH_ROLE_APP' ) ( 'ZI_DH_ROLECOVER' ) ( 'ZDH_FOLDER_ACL' ) ( 'ZDH_FOLDER_EFF' ) ( 'ZDH_FOLDERT' )
+      ( 'ZI_DH_FOLDERTEXT' ) ) ).
   ENDMETHOD.
 
   METHOD class_teardown.
@@ -225,13 +237,19 @@ CLASS ltcl_document IMPLEMENTATION.
       APPEND VALUE #( uname = sy-uname orgid = c_org conflevel = '4' doctype = '*' action = 'UP' ) TO lt_scope.
     ENDIF.
     go_env->insert_test_data( lt_scope ).
+    DATA lt_cover TYPE STANDARD TABLE OF zi_dh_rolecover WITH EMPTY KEY.
+    DATA lt_app TYPE STANDARD TABLE OF zdh_role_app WITH EMPTY KEY.
+    lt_cover = VALUE #( ( Uname = sy-uname RoleId = c_cab_role OrgId = c_org ) ).
+    lt_app = VALUE #( ( role_id = c_cab_role area = 'CAB' code = zcl_dh_cab_auth=>code( c_folder ) value = iv_cab_bits ) ).
+    go_env->insert_test_data( lt_cover ).
+    go_env->insert_test_data( lt_app ).
   ENDMETHOD.
 
   METHOD create_doc.
     MODIFY ENTITIES OF zr_dh_document
       ENTITY Document
-        CREATE FIELDS ( Doctype Title )
-          WITH VALUE #( ( %cid = 'D' Doctype = iv_doctype Title = 'Test' ) )
+        CREATE FIELDS ( Doctype Title Status )
+          WITH VALUE #( ( %cid = 'D' Doctype = iv_doctype Title = 'Test' Status = iv_status ) )
         CREATE BY \_Versions FIELDS ( VerNo FileName Mime Content DupReason )
           WITH VALUE #( ( %cid_ref = 'D'
                           %target  = VALUE #( ( %cid = 'V' VerNo = iv_ver_no FileName = iv_file Mime = iv_mime
@@ -260,6 +278,9 @@ CLASS ltcl_document IMPLEMENTATION.
     ENDLOOP.
     LOOP AT ls_cr-indexvalue INTO DATA(ls_i) WHERE %msg IS BOUND.
       APPEND CAST if_t100_message( ls_i-%msg )->t100key-msgno TO rs-msgnos.
+    ENDLOOP.
+    LOOP AT ls_cr-docfolder INTO DATA(ls_f) WHERE %msg IS BOUND.
+      APPEND CAST if_t100_message( ls_f-%msg )->t100key-msgno TO rs-msgnos.
     ENDLOOP.
     rs-ok = xsdbool( ls_cf IS INITIAL ).
     IF rs-ok = abap_true.
@@ -297,6 +318,10 @@ CLASS ltcl_document IMPLEMENTATION.
       WHEN 'PURGE'.
         MODIFY ENTITIES OF zr_dh_document ENTITY Document
           EXECUTE purge FROM VALUE #( ( DocId = iv_doc_id ) )
+          FAILED ls_failed REPORTED ls_reported.
+      WHEN 'ARCHIVE'.
+        MODIFY ENTITIES OF zr_dh_document ENTITY Document
+          EXECUTE archive FROM VALUE #( ( DocId = iv_doc_id ) )
           FAILED ls_failed REPORTED ls_reported.
       WHEN 'REQPURGE'.
         MODIFY ENTITIES OF zr_dh_document ENTITY Document
@@ -512,6 +537,56 @@ CLASS ltcl_document IMPLEMENTATION.
     cl_abap_unit_assert=>assert_not_initial( lv_inst ).
     SELECT SINGLE assignee FROM zdh_wf_task WHERE inst_id = @lv_inst AND status = 'O' INTO @DATA(lv_assignee).
     cl_abap_unit_assert=>assert_equals( act = lv_assignee exp = 'CHECKER' ).
+  ENDMETHOD.
+
+  METHOD create_draft_no_autostart.
+    given_scope( ).
+    given_auto_flow( abap_true ).
+    DATA(ls_res) = create_doc( iv_status = 'D' ).
+    cl_abap_unit_assert=>assert_true( act = ls_res-ok msg = concat_lines_of( table = ls_res-msgnos sep = `,` ) ).
+    SELECT SINGLE status FROM zdh_doc WHERE doc_id = @ls_res-doc_id INTO @DATA(lv_status).
+    cl_abap_unit_assert=>assert_equals( act = lv_status exp = 'D' ).
+    SELECT COUNT(*) FROM zdh_wf_inst WHERE doc_id = @ls_res-doc_id INTO @DATA(lv_inst).
+    cl_abap_unit_assert=>assert_equals( act = lv_inst exp = 0 ).
+  ENDMETHOD.
+
+  METHOD archive_starts_flow.
+    given_scope( ).
+    given_auto_flow( abap_true ).
+    DATA(ls_res) = create_doc( iv_status = 'D' ).
+    DATA(ls_act) = run_action( iv_doc_id = ls_res-doc_id iv_action = 'ARCHIVE' ).
+    cl_abap_unit_assert=>assert_true( act = ls_act-ok msg = concat_lines_of( table = ls_act-msgnos sep = `,` ) ).
+    SELECT SINGLE status FROM zdh_doc WHERE doc_id = @ls_res-doc_id INTO @DATA(lv_status).
+    cl_abap_unit_assert=>assert_equals( act = lv_status exp = 'A' ).
+    SELECT COUNT(*) FROM zdh_wf_inst WHERE doc_id = @ls_res-doc_id AND status = 'R' INTO @DATA(lv_inst).
+    cl_abap_unit_assert=>assert_equals( act = lv_inst exp = 1 ).
+    SELECT COUNT(*) FROM zdh_audit WHERE obj_id = @ls_res-doc_id AND action = 'ARCHIVE' INTO @DATA(lv_audit).
+    cl_abap_unit_assert=>assert_equals( act = lv_audit exp = 1 ).
+  ENDMETHOD.
+
+  METHOD archive_active_fails_171.
+    given_scope( ).
+    DATA(ls_res) = create_doc( ).
+    DATA(ls_act) = run_action( iv_doc_id = ls_res-doc_id iv_action = 'ARCHIVE' ).
+    cl_abap_unit_assert=>assert_false( ls_act-ok ).
+    cl_abap_unit_assert=>assert_table_contains( line = `171` table = ls_act-msgnos ).
+  ENDMETHOD.
+
+  METHOD status_x_rejected.
+    given_scope( ).
+    DATA(ls_res) = create_doc( iv_status = 'X' ).
+    cl_abap_unit_assert=>assert_false( ls_res-ok ).
+    cl_abap_unit_assert=>assert_table_contains( line = `170` table = ls_res-msgnos ).
+  ENDMETHOD.
+
+  METHOD folder_link_needs_u.
+    " Kökte yalnız V (1): belge klasöre konamaz (166).
+    zcl_dh_auth=>set_admin_double( abap_false ).
+    given_scope( iv_cab_bits = 1 ).
+    DATA(ls_res) = create_doc( ).
+    zcl_dh_auth=>clear_admin_double( ).
+    cl_abap_unit_assert=>assert_false( ls_res-ok ).
+    cl_abap_unit_assert=>assert_table_contains( line = `166` table = ls_res-msgnos ).
   ENDMETHOD.
 
   METHOD auto_start_error_keeps_doc.

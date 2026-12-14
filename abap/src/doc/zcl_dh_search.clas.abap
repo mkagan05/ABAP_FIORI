@@ -15,8 +15,12 @@ CLASS zcl_dh_search DEFINITION PUBLIC FINAL CREATE PUBLIC.
            BEGIN OF ty_request,
              doctype       TYPE zdh_doctype,
              folder_id     TYPE zdh_uuid,
-             status        TYPE zdh_doc_status,   " boşsa A (etkin)
+             status        TYPE zdh_doc_status,   " boşsa A ve D (etkin ve taslak)
              search        TYPE string,
+             repo_id       TYPE zdh_repo_id,
+             sector_id     TYPE zdh_uuid,
+             "! Görüntü durumu (M7d Ruling 2): D taslak, F akışta, J reddedildi, A arşivlendi, S imzalı (eşleşmez).
+             disp_status   TYPE c LENGTH 1,
              index_filters TYPE tt_index_filters,
            END OF ty_request,
            BEGIN OF ty_result,
@@ -29,6 +33,18 @@ CLASS zcl_dh_search DEFINITION PUBLIC FINAL CREATE PUBLIC.
              cur_ver      TYPE i,
              changed_at   TYPE timestampl,
              status       TYPE zdh_doc_status,
+             created_at   TYPE timestampl,
+             repo_id      TYPE zdh_repo_id,
+             sap_obj      TYPE zdh_doc_obj-bo_type,
+             obj_key      TYPE zdh_doc_obj-bo_key,
+             sector_id    TYPE zdh_uuid,
+             org_path     TYPE string,
+             file_format  TYPE string,
+             file_size    TYPE int8,
+             disp_status  TYPE c LENGTH 1,
+             "! S: SAP nesnesine bağlı, H: yalnız DocHub.
+             source       TYPE c LENGTH 1,
+             folder_text  TYPE zdh_text,
            END OF ty_result,
            tt_results TYPE STANDARD TABLE OF ty_result WITH EMPTY KEY,
            BEGIN OF ty_facet,
@@ -53,11 +69,12 @@ CLASS zcl_dh_search DEFINITION PUBLIC FINAL CREATE PUBLIC.
     METHODS count RETURNING VALUE(rv) TYPE i.
     "! DOCTYPE, ORG ve facet = X indeks alanları; her alan için en çok 20 değer, sayıya göre azalan.
     METHODS facets RETURNING VALUE(rt) TYPE tt_facets.
-    "! [{"field":"X","op":"EQ|CP|BT|GE|LE","low":"..","high":".."}]; geçersiz JSON → boş.
+    "! [{"field":"X","op":"EQ|NE|GT|LT|GE|LE|CP|BT","low":"..","high":".."}]; geçersiz JSON → boş.
+    "! Sayı noktalı ondalık, tarih YYYYMMDD (ya da YYYY-AA-GG).
     CLASS-METHODS parse_index_filter
       IMPORTING iv_json   TYPE string
       RETURNING VALUE(rt) TYPE tt_index_filters.
-    "! OData sorgu isteğinden: DocType, FolderId, Status, IndexFilter (JSON) filtreleri ve $search.
+    "! OData sorgu isteğinden: DocType, FolderId, Status, RepoId, SectorId, DispStatus, IndexFilter (JSON) ve $search.
     CLASS-METHODS from_query
       IMPORTING io_request TYPE REF TO if_rap_query_request
       RETURNING VALUE(rs)  TYPE ty_request
@@ -66,7 +83,10 @@ CLASS zcl_dh_search DEFINITION PUBLIC FINAL CREATE PUBLIC.
     TYPES tt_ids TYPE SORTED TABLE OF zdh_uuid WITH UNIQUE KEY table_line.
     DATA ms_request TYPE ty_request.
     DATA mv_uname TYPE syuname.
-    DATA mv_status TYPE zdh_doc_status.
+    DATA mt_status_range TYPE RANGE OF zdh_doc_status.
+    "! Otomatik bağlantıyla (SAP_MATCH, M7d Ruling 10) klasör süzgecine giren belgeler ve klasörleri.
+    DATA mt_link_range TYPE RANGE OF zdh_uuid.
+    DATA mt_link_folder TYPE HASHED TABLE OF zdh_folder_doc WITH UNIQUE KEY doc_id.
     DATA mt_doctype_range TYPE RANGE OF zdh_doctype.
     DATA mt_folder_range TYPE RANGE OF zdh_uuid.
     DATA mt_doc_range TYPE RANGE OF zdh_uuid.
@@ -74,6 +94,12 @@ CLASS zcl_dh_search DEFINITION PUBLIC FINAL CREATE PUBLIC.
     "! İndeks filtreleri hiçbir belgeyle eşleşmedi: sorgu yapılmadan boş sonuç.
     DATA mv_empty TYPE abap_bool.
     METHODS collect_subfolders.
+    METHODS collect_auto_links.
+    "! Sayfadaki satırlara sürüm, SAP nesnesi, sektör, görüntü durumu ve klasör adı.
+    METHODS enrich CHANGING ct TYPE tt_results.
+    CLASS-METHODS disp_where
+      IMPORTING iv_disp   TYPE c
+      RETURNING VALUE(rv) TYPE string.
     METHODS resolve_index_filters.
     METHODS find_by_filter
       IMPORTING is_filter TYPE ty_index_filter
@@ -89,12 +115,20 @@ CLASS zcl_dh_search IMPLEMENTATION.
   METHOD constructor.
     ms_request = is_request.
     mv_uname = iv_uname.
-    mv_status = COND #( WHEN is_request-status IS INITIAL THEN 'A' ELSE is_request-status ).
+    IF is_request-status IS INITIAL.
+      mt_status_range = VALUE #( sign = 'I' option = 'EQ' ( low = 'A' ) ( low = 'D' ) ).
+    ELSE.
+      mt_status_range = VALUE #( ( sign = 'I' option = 'EQ' low = is_request-status ) ).
+    ENDIF.
+    IF is_request-disp_status = 'S'.
+      mv_empty = abap_true.     " e-imza planlı: imzalı belge yok
+    ENDIF.
     IF is_request-doctype IS NOT INITIAL.
       mt_doctype_range = VALUE #( ( sign = 'I' option = 'EQ' low = is_request-doctype ) ).
     ENDIF.
     IF is_request-folder_id IS NOT INITIAL.
       collect_subfolders( ).
+      collect_auto_links( ).
     ENDIF.
     DATA(lv_search) = condense( is_request-search ).
     IF lv_search IS NOT INITIAL.
@@ -106,12 +140,25 @@ CLASS zcl_dh_search IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD build.
-    rv_where = `v~uname = @mv_uname AND d~status = @mv_status`.
+    rv_where = `v~uname = @mv_uname AND d~status IN @mt_status_range`.
     IF mt_doctype_range IS NOT INITIAL.
       rv_where = rv_where && ` AND d~doctype IN @mt_doctype_range`.
     ENDIF.
-    IF mt_folder_range IS NOT INITIAL.
+    IF mt_folder_range IS NOT INITIAL AND mt_link_range IS INITIAL.
       rv_where = rv_where && ` AND d~doc_id IN ( SELECT doc_id FROM zdh_folder_doc WHERE folder_id IN @mt_folder_range )`.
+    ELSEIF mt_folder_range IS NOT INITIAL.
+      rv_where = rv_where && ` AND ( d~doc_id IN ( SELECT doc_id FROM zdh_folder_doc WHERE folder_id IN @mt_folder_range )`
+                          && ` OR d~doc_id IN @mt_link_range )`.
+    ENDIF.
+    IF ms_request-repo_id IS NOT INITIAL.
+      rv_where = rv_where && ` AND EXISTS ( SELECT doc_id FROM zdh_doc_ver AS rv WHERE rv~doc_id = d~doc_id`
+                          && ` AND rv~ver_no = d~cur_ver AND rv~repo_id = @ms_request-repo_id )`.
+    ENDIF.
+    IF ms_request-sector_id IS NOT INITIAL.
+      rv_where = rv_where && ` AND d~org_id IN ( SELECT org_id FROM zdh_org_flat WHERE ancestor_id = @ms_request-sector_id )`.
+    ENDIF.
+    IF ms_request-disp_status IS NOT INITIAL.
+      rv_where = rv_where && ` AND ` && disp_where( ms_request-disp_status ).
     ENDIF.
     IF mv_pattern_norm IS NOT INITIAL.
       rv_where = rv_where
@@ -135,7 +182,7 @@ CLASS zcl_dh_search IMPLEMENTATION.
     DATA(lv_where) = build( ).
     DATA(lv_top) = COND i( WHEN iv_top > 0 THEN iv_top ELSE 0 ).
     SELECT d~doc_id, d~doctype, t~text AS doctype_text, d~title, d~org_id, o~text AS org_text,
-           d~cur_ver, d~changed_at, d~status
+           d~cur_ver, d~changed_at, d~status, d~created_at
       FROM zdh_doc AS d
       INNER JOIN zi_dh_docvisible AS v ON v~docid = d~doc_id
       LEFT OUTER JOIN zi_dh_doctypetext AS t ON t~doctype = d~doctype
@@ -144,6 +191,156 @@ CLASS zcl_dh_search IMPLEMENTATION.
       ORDER BY d~changed_at DESCENDING, d~doc_id
       INTO CORRESPONDING FIELDS OF TABLE @rt
       UP TO @lv_top ROWS OFFSET @iv_skip.
+    enrich( CHANGING ct = rt ).
+  ENDMETHOD.
+
+  METHOD disp_where.
+    " Görüntü durumu SQL'de: F çalışan örnek; J son (en geç başlayan) örnek reddedildi; A ikisi de değil.
+    DATA(lv_running) = `EXISTS ( SELECT inst_id FROM zdh_wf_inst AS wr WHERE wr~doc_id = d~doc_id AND wr~status = 'R' )`.
+    DATA(lv_rejected) = `EXISTS ( SELECT inst_id FROM zdh_wf_inst AS wj WHERE wj~doc_id = d~doc_id AND wj~status = 'J'`
+                    && ` AND NOT EXISTS ( SELECT inst_id FROM zdh_wf_inst AS wl WHERE wl~doc_id = wj~doc_id`
+                    && ` AND wl~started_at > wj~started_at ) )`.
+    CASE iv_disp.
+      WHEN 'D'.
+        rv = `d~status = 'D'`.
+      WHEN 'F'.
+        rv = `d~status = 'A' AND ` && lv_running.
+      WHEN 'J'.
+        rv = `d~status = 'A' AND NOT ` && lv_running && ` AND ` && lv_rejected.
+      WHEN 'A'.
+        rv = `d~status = 'A' AND NOT ` && lv_running && ` AND NOT ` && lv_rejected.
+      WHEN OTHERS.
+        rv = `d~status = '#'`.    " bilinmeyen değer: eşleşme yok
+    ENDCASE.
+  ENDMETHOD.
+
+  METHOD enrich.
+    DATA lt_sector_ids TYPE RANGE OF zdh_uuid.
+    IF ct IS INITIAL.
+      RETURN.
+    ENDIF.
+    SELECT doc_id, ver_no, repo_id, file_name, file_size FROM zdh_doc_ver
+      FOR ALL ENTRIES IN @ct WHERE doc_id = @ct-doc_id AND ver_no = @ct-cur_ver
+      INTO TABLE @DATA(lt_ver).
+    SELECT doc_id, bo_type, bo_key FROM zdh_doc_obj
+      FOR ALL ENTRIES IN @ct WHERE doc_id = @ct-doc_id
+      INTO TABLE @DATA(lt_obj).
+    SORT lt_obj BY doc_id bo_type bo_key.
+    SELECT doc_id, status, started_at FROM zdh_wf_inst
+      FOR ALL ENTRIES IN @ct WHERE doc_id = @ct-doc_id
+      INTO TABLE @DATA(lt_inst).
+    SORT lt_inst BY doc_id started_at DESCENDING.
+    SELECT f~org_id, f~ancestor_id FROM zdh_org_flat AS f
+      INNER JOIN zdh_org AS o ON o~org_id = f~ancestor_id
+      FOR ALL ENTRIES IN @ct
+      WHERE f~org_id = @ct-org_id AND o~kind = 'S'
+      INTO TABLE @DATA(lt_sector).
+    LOOP AT lt_sector INTO DATA(ls_sec).
+      APPEND VALUE #( sign = 'I' option = 'EQ' low = ls_sec-ancestor_id ) TO lt_sector_ids.
+    ENDLOOP.
+    IF lt_sector_ids IS NOT INITIAL.
+      SORT lt_sector_ids BY low.
+      DELETE ADJACENT DUPLICATES FROM lt_sector_ids COMPARING low.
+      SELECT orgid, text FROM zi_dh_orgtext WHERE orgid IN @lt_sector_ids INTO TABLE @DATA(lt_sector_text).
+    ENDIF.
+    IF mt_folder_range IS NOT INITIAL.
+      SELECT fd~doc_id, fd~folder_id FROM zdh_folder_doc AS fd
+        FOR ALL ENTRIES IN @ct
+        WHERE fd~doc_id = @ct-doc_id AND fd~folder_id IN @mt_folder_range
+        INTO TABLE @DATA(lt_in_folder).
+      SORT lt_in_folder BY doc_id folder_id.
+    ENDIF.
+
+    LOOP AT ct ASSIGNING FIELD-SYMBOL(<ls_row>).
+      READ TABLE lt_ver INTO DATA(ls_ver) WITH KEY doc_id = <ls_row>-doc_id.
+      IF sy-subrc = 0.
+        <ls_row>-repo_id = ls_ver-repo_id.
+        <ls_row>-file_size = ls_ver-file_size.
+        DATA(lv_file) = condense( CONV string( ls_ver-file_name ) ).
+        FIND REGEX `\.([^.]+)$` IN lv_file SUBMATCHES DATA(lv_ext).
+        IF sy-subrc = 0.
+          <ls_row>-file_format = to_upper( lv_ext ).
+        ENDIF.
+      ENDIF.
+      READ TABLE lt_obj INTO DATA(ls_obj) WITH KEY doc_id = <ls_row>-doc_id BINARY SEARCH.
+      IF sy-subrc = 0.
+        <ls_row>-sap_obj = ls_obj-bo_type.
+        <ls_row>-obj_key = ls_obj-bo_key.
+        <ls_row>-source = 'S'.
+      ELSE.
+        <ls_row>-source = 'H'.
+      ENDIF.
+      READ TABLE lt_sector INTO ls_sec WITH KEY org_id = <ls_row>-org_id.
+      IF sy-subrc = 0.
+        <ls_row>-sector_id = ls_sec-ancestor_id.
+        DATA(lv_sector_text) = VALUE #( lt_sector_text[ orgid = ls_sec-ancestor_id ]-text OPTIONAL ).
+        <ls_row>-org_path = COND #( WHEN ls_sec-ancestor_id = <ls_row>-org_id OR lv_sector_text IS INITIAL
+                                    THEN <ls_row>-org_text
+                                    ELSE |{ lv_sector_text } / { <ls_row>-org_text }| ).
+      ELSE.
+        <ls_row>-org_path = <ls_row>-org_text.
+      ENDIF.
+      " Görüntü durumu: taslak > akışta > son örnek reddedildi > belgenin durumu.
+      <ls_row>-disp_status = <ls_row>-status.
+      IF <ls_row>-status = 'A'.
+        IF line_exists( lt_inst[ doc_id = <ls_row>-doc_id status = 'R' ] ).
+          <ls_row>-disp_status = 'F'.
+        ELSE.
+          READ TABLE lt_inst INTO DATA(ls_last) WITH KEY doc_id = <ls_row>-doc_id BINARY SEARCH.
+          IF sy-subrc = 0 AND ls_last-status = 'J'.
+            <ls_row>-disp_status = 'J'.
+          ENDIF.
+        ENDIF.
+      ENDIF.
+      IF mt_folder_range IS NOT INITIAL.
+        READ TABLE lt_in_folder INTO DATA(ls_in) WITH KEY doc_id = <ls_row>-doc_id BINARY SEARCH.
+        DATA(lv_folder) = COND zdh_uuid( WHEN sy-subrc = 0 THEN ls_in-folder_id
+                                         ELSE VALUE #( mt_link_folder[ doc_id = <ls_row>-doc_id ]-folder_id OPTIONAL ) ).
+        IF lv_folder IS NOT INITIAL.
+          SELECT SINGLE Text FROM zi_dh_foldertext WHERE FolderId = @lv_folder INTO @<ls_row>-folder_text.
+        ENDIF.
+      ENDIF.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD collect_auto_links.
+    " SAP_MATCH düzeyindeki klasör: düzey üst verisinin ilk alanı, adı (herhangi bir dilde metni ya da
+    " teknik adı) eşleşen indeks alanında aynı değeri taşıyan belgeler (M7d Ruling 10).
+    DATA lt_fields TYPE RANGE OF zdh_techname.
+    IF mt_folder_range IS INITIAL.
+      RETURN.
+    ENDIF.
+    SELECT f~folder_id, f~meta, l~meta AS lvl_meta FROM zdh_folder AS f
+      INNER JOIN zdh_cab_lvl AS l ON l~tpl_id = f~tpl_id AND l~seq = f~lvl_seq
+      WHERE f~folder_id IN @mt_folder_range AND l~sap_match = @abap_true
+      INTO TABLE @DATA(lt_match).
+    LOOP AT lt_match INTO DATA(ls_match).
+      SPLIT ls_match-lvl_meta AT `;` INTO DATA(lv_first) DATA(lv_rest) ##NEEDED.
+      lv_first = condense( lv_first ).
+      DATA(lv_value) = condense( zcl_dh_cab_open=>meta_value( iv_meta = ls_match-meta iv_name = lv_first ) ).
+      IF lv_first IS INITIAL OR lv_value IS INITIAL.
+        CONTINUE.
+      ENDIF.
+      DATA(lv_text) = CONV zdh_text( lv_first ).
+      DATA(lv_tech) = CONV zdh_techname( to_upper( lv_first ) ).
+      SELECT DISTINCT fieldname FROM zdh_dtfldt WHERE text = @lv_text INTO TABLE @DATA(lt_by_text).
+      SELECT DISTINCT fieldname FROM zdh_dtfld WHERE fieldname = @lv_tech INTO TABLE @DATA(lt_by_name).
+      lt_fields = VALUE #( FOR f1 IN lt_by_text ( sign = 'I' option = 'EQ' low = f1-fieldname ) ).
+      lt_fields = VALUE #( BASE lt_fields FOR f2 IN lt_by_name ( sign = 'I' option = 'EQ' low = f2-fieldname ) ).
+      IF lt_fields IS INITIAL.
+        CONTINUE.
+      ENDIF.
+      DATA(lv_norm) = CONV zdh_index-value_s( zcl_dh_index_validator=>normalize_for_search( lv_value ) ).
+      SELECT DISTINCT doc_id FROM zdh_index
+        WHERE fieldname IN @lt_fields AND value_s = @lv_norm
+        INTO TABLE @DATA(lt_docs).
+      LOOP AT lt_docs INTO DATA(ls_doc).
+        INSERT VALUE #( doc_id = ls_doc-doc_id folder_id = ls_match-folder_id ) INTO TABLE mt_link_folder.
+        IF sy-subrc = 0.
+          APPEND VALUE #( sign = 'I' option = 'EQ' low = ls_doc-doc_id ) TO mt_link_range.
+        ENDIF.
+      ENDLOOP.
+    ENDLOOP.
   ENDMETHOD.
 
   METHOD count.
@@ -284,7 +481,7 @@ CLASS zcl_dh_search IMPLEMENTATION.
     DATA lv_high_n TYPE zdh_index-value_n.
 
     DATA(lv_op) = to_upper( condense( is_filter-op ) ).
-    IF lv_op <> `EQ` AND lv_op <> `CP` AND lv_op <> `BT` AND lv_op <> `GE` AND lv_op <> `LE`.
+    IF NOT matches( val = lv_op regex = `EQ|NE|GT|LT|GE|LE|CP|BT` ).
       RETURN.     " bilinmeyen işleç: eşleşme yok
     ENDIF.
 
@@ -315,18 +512,19 @@ CLASS zcl_dh_search IMPLEMENTATION.
         WHERE fieldname = @is_filter-field AND value_n IN @lr_num
         INTO TABLE @rt.
     ELSEIF lv_ftype = 'D' AND lv_op <> `CP`.
-      FIND REGEX '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' IN lv_low.
-      IF sy-subrc <> 0.
+      " YYYYMMDD ya da YYYY-AA-GG.
+      REPLACE ALL OCCURRENCES OF `-` IN lv_low WITH ``.
+      REPLACE ALL OCCURRENCES OF `-` IN lv_high WITH ``.
+      IF NOT matches( val = lv_low regex = `[0-9]{8}` ).
         RETURN.
       ENDIF.
-      DATA(lv_low_d) = CONV d( lv_low(4) && lv_low+5(2) && lv_low+8(2) ).
+      DATA(lv_low_d) = CONV d( lv_low ).
       DATA(lv_high_d) = VALUE d( ).
       IF lv_op = `BT`.
-        FIND REGEX '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' IN lv_high.
-        IF sy-subrc <> 0.
+        IF NOT matches( val = lv_high regex = `[0-9]{8}` ).
           RETURN.
         ENDIF.
-        lv_high_d = lv_high(4) && lv_high+5(2) && lv_high+8(2).
+        lv_high_d = lv_high.
       ENDIF.
       lr_date = VALUE #( ( sign = 'I' option = lv_op low = lv_low_d high = lv_high_d ) ).
       SELECT DISTINCT doc_id FROM zdh_index
@@ -380,6 +578,12 @@ CLASS zcl_dh_search IMPLEMENTATION.
           rs-folder_id = lv_low.
         WHEN 'STATUS'.
           rs-status = lv_low.
+        WHEN 'REPOID'.
+          rs-repo_id = lv_low.
+        WHEN 'SECTORID'.
+          rs-sector_id = lv_low.
+        WHEN 'DISPSTATUS'.
+          rs-disp_status = lv_low.
         WHEN 'INDEXFILTER'.
           rs-index_filters = parse_index_filter( CONV #( lv_low ) ).
       ENDCASE.

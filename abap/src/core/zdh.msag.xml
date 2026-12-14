@@ -782,6 +782,18 @@
      <MSGNR>168</MSGNR>
      <TEXT>Field &amp;1 is empty</TEXT>
     </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>170</MSGNR>
+     <TEXT>A new document can only be active (A) or a draft (D)</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>171</MSGNR>
+     <TEXT>Only a draft document can be archived</TEXT>
+    </T100>
    </T100>
    <T100_TEXTS>
     <item>
@@ -2073,6 +2085,26 @@
      <SPRSL>R</SPRSL>
      <MSGNR>168</MSGNR>
      <TEXT>Поле &amp;1 не заполнено</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>170</MSGNR>
+     <TEXT>Belge durumu yalnız A ya da D olabilir</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>170</MSGNR>
+     <TEXT>Новый документ может быть только активным (A) или черновиком (D)</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>171</MSGNR>
+     <TEXT>Yalnız taslak belge arşivlenebilir</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>171</MSGNR>
+     <TEXT>Архивировать можно только черновик</TEXT>
     </item>
    </T100_TEXTS>
   </asx:values>

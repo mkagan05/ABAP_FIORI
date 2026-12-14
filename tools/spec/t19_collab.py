@@ -40,6 +40,12 @@ OBJECTS = [
         ("CLIENT", "MANDT", True), ("DOC_ID", "ZDH_UUID", True), ("TAG", "CHAR(40)", True),
         ("CREATED_BY", "SYUNAME", False), ("CREATED_AT", "TIMESTAMPL", False)],
         indexes=[("TAG", ["CLIENT", "TAG"])])),
+    # M7d Ruling 4: kayıtlı arama (ölçüt JSON; paylaşılan herkese görünür).
+    (K, tabl("ZDH_SAVED_SRCH", "DocHub saved search", [
+        ("CLIENT", "MANDT", True), ("SRCH_ID", "ZDH_UUID", True), ("UNAME", "SYUNAME", False),
+        ("NAME", "CHAR(60)", False), ("CRITERIA", "STRING", False), ("SHARED", "ABAP_BOOLEAN", False),
+        ("CREATED_AT", "TIMESTAMPL", False)],
+        indexes=[("USR", ["CLIENT", "UNAME"])])),
     (K, tabl("ZDH_FAV", "DocHub favorite document", [
         ("CLIENT", "MANDT", True), ("UNAME", "SYUNAME", True), ("DOC_ID", "ZDH_UUID", True),
         ("CREATED_AT", "TIMESTAMPL", False)])),
@@ -296,6 +302,33 @@ FOLLOW = _own_bo("Follow", "Follow", "zdh_follow",
                  "( ls_row-ObjKind <> 'D' AND ls_row-ObjKind <> 'F' ) "
                  "OR ( ls_row-ObjKind = 'D' AND lo_auth->can_read( ls_row-ObjId ) = abap_false )", "Follow")
 
+# Kayıtlı arama (M7d Ruling 4): kişi kendi aramasını ekler ve siler; paylaşılanı herkes görür.
+SAVEDSEARCH = Bo(
+    folder=K, pool="ZBP_R_DH_SAVEDSEARCH", auth="self", audit=False, instance_auth=True,
+    root_ops="create; delete;", dcl="Uname = aspect user or Shared = 'X'",
+    root=Ent("SavedSearch", "SavedSearch", "zdh_saved_srch",
+             [("srch_id", "SrchId"), ("uname", "Uname"), ("name", "Name"), ("criteria", "Criteria"),
+              ("shared", "Shared"), ("created_at", "CreatedAt")],
+             ["srch_id"], "Saved search", uuid_key="srch_id", readonly=["Uname", "CreatedAt"], title="Name",
+             extra_bdef="  determination setCreated on modify { create; }\n"
+                        "  validation validateSearch on save { create; }"),
+    children=[],
+    handler_defs=_defs("SavedSearch", [("set_created", "setCreated")], [("validate_search", "validateSearch")]),
+    handler_impls=_stamp("SavedSearch", ["Uname", "CreatedAt"]) + f"""
+  METHOD validate_search.
+    READ ENTITIES OF zr_dh_savedsearch IN LOCAL MODE
+      ENTITY SavedSearch FIELDS ( Name Criteria ) WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_rows).
+    LOOP AT lt_rows INTO DATA(ls_row).
+      IF condense( ls_row-Name ) = ``.
+        {_fail("SavedSearch", "zcx_dh=>create( iv_msgno = '168' iv_v1 = 'Name' )")}
+      ELSEIF strlen( ls_row-Criteria ) > 4000.
+        {_fail("SavedSearch", "zcx_dh=>create( iv_msgno = '011' iv_v1 = 'Criteria' iv_v2 = '> 4000' )")}
+      ENDIF.
+    ENDLOOP.
+  ENDMETHOD.
+""" + _inst_auth("SavedSearch", "ls_row-Uname = sy-uname"))
+
 # İlişki (Ruling 12): iki belgeyi de gören ve kaynak belgede CH izni olan ekler; ekleyen, CH sahibi ya da yönetici siler.
 DOCREL = Bo(
     folder=K, pool="ZBP_R_DH_DOCRELATION", auth="self", audit=False, instance_auth=True,
@@ -378,7 +411,7 @@ OBJECTS += [(K, clas_xml("ZCL_DH_MARKUP", "DocHub document markup rules", tests=
             (K, clas_xml("ZCL_DH_FINAL", "DocHub final version job", tests=True)),
             (K, prog_xml("ZDH_FINAL_JOB", "DocHub final version job", [("P_TEST", "Test run (no changes)")]))]
 
-for _bo in (COMMENT, TAG, FAVORITE, FOLLOW, DOCREL, MARKUP):
+for _bo in (COMMENT, TAG, FAVORITE, FOLLOW, DOCREL, MARKUP, SAVEDSEARCH):
     OBJECTS += build(_bo, tests=True)
 
 # ---------------------------------------------------------------- Elle yazılı: paylaşım, bildirim, salt okuma görünümleri
@@ -422,7 +455,7 @@ COLLAB_EXPOSE = [
     ("ZC_DH_DocTrack", "DocTrack"), ("ZC_DH_DocTrackSummary", "DocTrackSummary"), ("ZC_DH_DocAccess", "DocAccess"),
     ("ZC_DH_DocAccessLog", "DocAccessLog"), ("ZI_DH_WfUserVH", "UserName"),
     ("ZC_DH_DocChange", "DocChange"), ("ZC_DH_DocText", "DocText"), ("ZC_DH_CollabVersion", "CollabVersion"),
-    ("ZC_DH_DocWork", "DocWork"),
+    ("ZC_DH_DocWork", "DocWork"), ("ZC_DH_SavedSearch", "SavedSearch"),
 ]
 OBJECTS += [
     (K, ("zui_dh_collab.srvd.xml", _wrap("LCL_OBJECT_SRVD", _aff_meta("SRVD", "ZUI_DH_COLLAB", "SRVD/SRV",

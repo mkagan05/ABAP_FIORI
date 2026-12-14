@@ -24,4 +24,5 @@ define service ZUI_DH_COLLAB {
   expose ZC_DH_DocText          as DocText;
   expose ZC_DH_CollabVersion    as CollabVersion;
   expose ZC_DH_DocWork          as DocWork;
+  expose ZC_DH_SavedSearch      as SavedSearch;
 }

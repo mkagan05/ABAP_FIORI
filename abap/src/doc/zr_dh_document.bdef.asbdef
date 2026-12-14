@@ -12,12 +12,14 @@ etag master LocalLastChanged
   update;
 
   field ( numbering : managed, readonly ) DocId;
-  field ( readonly ) TitleSearch, Status, CurVer, TrashedAt, CheckedOutBy, CheckedOutAt, CheckedOutByMe, FinalLock, CreatedBy, CreatedAt, ChangedBy, ChangedAt,
+  field ( readonly ) TitleSearch, CurVer, TrashedAt, CheckedOutBy, CheckedOutAt, CheckedOutByMe, FinalLock, CreatedBy, CreatedAt, ChangedBy, ChangedAt,
                      LocalLastChanged, LastChanged;
   field ( mandatory : create, readonly : update ) Doctype;
   field ( mandatory ) Title;
   // Birim ve gizlilik yalnız oluştururken (setDefaults); sonradan değişirse görünürlük kayar.
   field ( readonly : update ) OrgId, ConfLevel;
+  // M7d Ruling 2: oluştururken A (boş) ya da D (taslak); sonra yalnız eylemlerle.
+  field ( readonly : update ) Status;
 
   association _Versions { create; }
   association _Index { create; }
@@ -27,6 +29,8 @@ etag master LocalLastChanged
   action uploadNewVersion parameter ZA_DH_NewVersion result [1] $self;
   action moveToTrash result [1] $self;
   action restore result [1] $self;
+  // Taslağı arşivle (D → A); tür akışı otomatikse kayıtta başlar.
+  action ( features : instance ) archive result [1] $self;
   // Kalıcı silme (plan M7b Ruling 5): yalnız yönetici (040), yalnız çöpteki belge (157). Eylem durumu X
   // yapar; içerik ve satırlar kayıtta silinir, içerik silinemezse belge çöpte kalır (PURGE_ERR).
   action purge;
@@ -48,6 +52,7 @@ etag master LocalLastChanged
   validation validateRepo on save { create; }
   validation validateAuth on save { create; }
   validation validateIndex on save { create; }
+  validation validateStatus on save { create; }
 
   mapping for zdh_doc
     {

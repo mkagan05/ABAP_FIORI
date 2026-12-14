@@ -1,0 +1,26 @@
+managed implementation in class zbp_r_dh_savedsearch unique;
+strict ( 2 );
+
+define behavior for ZR_DH_SavedSearch alias SavedSearch
+persistent table zdh_saved_srch
+lock master
+authorization master ( global, instance )
+{
+  create;
+  delete;
+
+  field ( numbering : managed, readonly ) SrchId;
+  field ( readonly ) Uname, CreatedAt;
+  determination setCreated on modify { create; }
+  validation validateSearch on save { create; }
+
+  mapping for zdh_saved_srch
+    {
+      SrchId           = srch_id;
+      Uname            = uname;
+      Name             = name;
+      Criteria         = criteria;
+      Shared           = shared;
+      CreatedAt        = created_at;
+    }
+}

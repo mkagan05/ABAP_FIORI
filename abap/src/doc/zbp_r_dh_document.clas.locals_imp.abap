@@ -4,6 +4,8 @@
 CLASS lcl_buffer DEFINITION FINAL.
   PUBLIC SECTION.
     CLASS-DATA gt_forced TYPE SORTED TABLE OF zdh_uuid WITH UNIQUE KEY table_line.
+    "! Taslaktan arşivlenen belgeler (M7d Ruling 2): kayıtta otomatik akış ve ARCHIVE denetim kaydı.
+    CLASS-DATA gt_archived TYPE SORTED TABLE OF zdh_uuid WITH UNIQUE KEY table_line.
 ENDCLASS.
 
 CLASS lhc_document DEFINITION INHERITING FROM cl_abap_behavior_handler.
@@ -22,6 +24,14 @@ CLASS lhc_document DEFINITION INHERITING FROM cl_abap_behavior_handler.
       IMPORTING keys FOR Document~validateAuth.
     METHODS validate_index FOR VALIDATE ON SAVE
       IMPORTING keys FOR Document~validateIndex.
+    "! Yeni belge yalnız A (etkin) ya da D (taslak) olabilir (170).
+    METHODS validate_status FOR VALIDATE ON SAVE
+      IMPORTING keys FOR Document~validateStatus.
+    "! Taslak → etkin (171 taslak değilse).
+    METHODS archive FOR MODIFY
+      IMPORTING keys FOR ACTION Document~archive RESULT result.
+    METHODS get_instance_features FOR INSTANCE FEATURES
+      IMPORTING keys REQUEST requested_features FOR Document RESULT result ##NEEDED.
     METHODS upload_new_version FOR MODIFY
       IMPORTING keys FOR ACTION Document~uploadNewVersion RESULT result.
     METHODS move_to_trash FOR MODIFY
@@ -141,6 +151,8 @@ CLASS lhc_document IMPLEMENTATION.
                                            ELSE if_abap_behv=>auth-unauthorized )
         %action-checkOut         = COND #( WHEN lv_change = abap_true THEN if_abap_behv=>auth-allowed
                                            ELSE if_abap_behv=>auth-unauthorized )
+        %action-archive          = COND #( WHEN lv_change = abap_true THEN if_abap_behv=>auth-allowed
+                                           ELSE if_abap_behv=>auth-unauthorized )
         %action-decideChanges    = COND #( WHEN lv_change = abap_true THEN if_abap_behv=>auth-allowed
                                            ELSE if_abap_behv=>auth-unauthorized )
         %action-editOnline       = COND #( WHEN lv_read = abap_true THEN if_abap_behv=>auth-allowed
@@ -158,7 +170,7 @@ CLASS lhc_document IMPLEMENTATION.
     DATA lt_update TYPE TABLE FOR UPDATE zr_dh_document\\Document.
 
     READ ENTITIES OF zr_dh_document IN LOCAL MODE
-      ENTITY Document FIELDS ( Doctype OrgId ConfLevel ) WITH CORRESPONDING #( keys )
+      ENTITY Document FIELDS ( Doctype OrgId ConfLevel Status ) WITH CORRESPONDING #( keys )
       RESULT DATA(lt_docs)
       ENTITY Document BY \_Folders FIELDS ( FolderId ) WITH CORRESPONDING #( keys )
       RESULT DATA(lt_folders).
@@ -166,7 +178,8 @@ CLASS lhc_document IMPLEMENTATION.
     LOOP AT lt_docs INTO DATA(ls_doc).
       APPEND INITIAL LINE TO lt_update ASSIGNING FIELD-SYMBOL(<ls_update>).
       <ls_update>-%tky      = ls_doc-%tky.
-      <ls_update>-Status    = 'A'.
+      " Taslak (D) olarak oluşturulabilir; boşsa etkin. Başka değer validateStatus'ta 170.
+      <ls_update>-Status    = COND #( WHEN ls_doc-Status IS INITIAL THEN 'A' ELSE ls_doc-Status ).
       <ls_update>-CurVer    = 1.
       <ls_update>-ConfLevel = ls_doc-ConfLevel.
       <ls_update>-OrgId     = ls_doc-OrgId.
@@ -507,6 +520,50 @@ CLASS lhc_document IMPLEMENTATION.
         zcl_dh_trash=>request_purge( ls_doc-DocId ).
       ENDIF.
     ENDLOOP.
+  ENDMETHOD.
+
+  METHOD validate_status.
+    READ ENTITIES OF zr_dh_document IN LOCAL MODE
+      ENTITY Document FIELDS ( Status ) WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_docs).
+    LOOP AT lt_docs INTO DATA(ls_doc) WHERE Status <> 'A' AND Status <> 'D'.
+      APPEND VALUE #( %tky = ls_doc-%tky ) TO failed-document.
+      APPEND VALUE #( %tky            = ls_doc-%tky
+                      %msg            = zcx_dh=>create( iv_msgno = '170' )
+                      %element-Status = if_abap_behv=>mk-on ) TO reported-document.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD archive.
+    DATA lt_update TYPE TABLE FOR UPDATE zr_dh_document\\Document.
+    READ ENTITIES OF zr_dh_document IN LOCAL MODE
+      ENTITY Document FIELDS ( Status ) WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_docs).
+    LOOP AT lt_docs INTO DATA(ls_doc).
+      IF ls_doc-Status <> 'D'.
+        APPEND VALUE #( %tky = ls_doc-%tky ) TO failed-document.
+        APPEND VALUE #( %tky = ls_doc-%tky %msg = zcx_dh=>create( iv_msgno = '171' ) ) TO reported-document.
+      ELSE.
+        APPEND VALUE #( %tky = ls_doc-%tky Status = 'A' ) TO lt_update.
+        INSERT ls_doc-DocId INTO TABLE lcl_buffer=>gt_archived.
+      ENDIF.
+    ENDLOOP.
+    MODIFY ENTITIES OF zr_dh_document IN LOCAL MODE
+      ENTITY Document UPDATE FIELDS ( Status ) WITH lt_update.
+    READ ENTITIES OF zr_dh_document IN LOCAL MODE
+      ENTITY Document ALL FIELDS WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_result).
+    result = VALUE #( FOR ls_res IN lt_result ( %tky = ls_res-%tky %param = ls_res ) ).
+  ENDMETHOD.
+
+  METHOD get_instance_features.
+    READ ENTITIES OF zr_dh_document IN LOCAL MODE
+      ENTITY Document FIELDS ( Status ) WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_docs).
+    result = VALUE #( FOR ls_doc IN lt_docs
+                      ( %tky            = ls_doc-%tky
+                        %action-archive = COND #( WHEN ls_doc-Status = 'D' THEN if_abap_behv=>fc-o-enabled
+                                                  ELSE if_abap_behv=>fc-o-disabled ) ) ).
   ENDMETHOD.
 
   METHOD restore.
@@ -901,6 +958,7 @@ CLASS lsc_document IMPLEMENTATION.
 
   METHOD save_modified.
     DATA lt_rows TYPE STANDARD TABLE OF zdh_doc_ver WITH EMPTY KEY.
+    DATA lt_arch_index TYPE zcl_dh_wf_engine=>tt_index.
 
     " Sürümler (unmanaged save): içerik saklama yerine yazılır, tabloda yalnız kimliği kalır.
     " Saklama hatasında kayıt kaybolmasın diye içerik tabloda bekler (StorageId boş).
@@ -961,7 +1019,7 @@ CLASS lsc_document IMPLEMENTATION.
 
     " Belge türünün akışı otomatik başlıyorsa (WF_START = A) motor çağrılır (M2 Ruling 5). Belge ve
     " indeks satırları bu LUW'da yazıldığından motor değerleri tablodan değil buradan alır.
-    LOOP AT create-document INTO DATA(ls_flow_doc).
+    LOOP AT create-document INTO DATA(ls_flow_doc) WHERE Status <> 'D'.
       TRY.
           zcl_dh_wf_engine=>auto_start(
             is_doc   = VALUE #( doc_id     = ls_flow_doc-DocId
@@ -988,7 +1046,21 @@ CLASS lsc_document IMPLEMENTATION.
         purge_doc( ls_updated-DocId ).
         CONTINUE.
       ENDIF.
-      IF ls_updated-%control-Status = if_abap_behv=>mk-on.
+      IF ls_updated-%control-Status = if_abap_behv=>mk-on
+         AND line_exists( lcl_buffer=>gt_archived[ table_line = ls_updated-DocId ] ).
+        " Taslak arşivlendi: tür akışı otomatikse şimdi başlar (oluşturmada başlamamıştı).
+        zcl_dh_audit=>log( iv_obj_type = 'DOC' iv_obj_id = ls_updated-DocId iv_action = 'ARCHIVE' ).
+        SELECT SINGLE * FROM zdh_doc WHERE doc_id = @ls_updated-DocId INTO @DATA(ls_arch_doc).
+        ls_arch_doc-status = 'A'.
+        SELECT doc_id, fieldname, value_c, value_n, value_d FROM zdh_index
+          WHERE doc_id = @ls_updated-DocId INTO CORRESPONDING FIELDS OF TABLE @lt_arch_index.
+        TRY.
+            zcl_dh_wf_engine=>auto_start( is_doc = ls_arch_doc it_index = lt_arch_index ).
+          CATCH zcx_dh INTO DATA(lx_arch_flow).
+            zcl_dh_audit=>log( iv_obj_type = 'DOC' iv_obj_id = ls_updated-DocId
+                               iv_action   = 'WF_ERR' iv_detail = lx_arch_flow->get_text( ) ).
+        ENDTRY.
+      ELSEIF ls_updated-%control-Status = if_abap_behv=>mk-on.
         zcl_dh_audit=>log( iv_obj_type = 'DOC' iv_obj_id = ls_updated-DocId
                            iv_action   = COND string( WHEN ls_updated-Status = 'T' THEN `TRASH` ELSE `RESTORE` ) ).
       ENDIF.
@@ -1076,11 +1148,11 @@ CLASS lsc_document IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD cleanup.
-    CLEAR lcl_buffer=>gt_forced.
+    CLEAR: lcl_buffer=>gt_forced, lcl_buffer=>gt_archived.
   ENDMETHOD.
 
   METHOD cleanup_finalize.
-    CLEAR lcl_buffer=>gt_forced.
+    CLEAR: lcl_buffer=>gt_forced, lcl_buffer=>gt_archived.
   ENDMETHOD.
 
   METHOD dup_detail.

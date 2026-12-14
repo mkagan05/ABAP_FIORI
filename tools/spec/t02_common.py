@@ -145,6 +145,10 @@ MESSAGES = [
      "У вас нет права добавлять документы в папку &1"),
     ("167", "The cabinet template is not published", "Kabinet şablonu yayınlanmamış", "Шаблон кабинета не опубликован"),
     ("168", "Field &1 is empty", "&1 alanı boş", "Поле &1 не заполнено"),
+    ("170", "A new document can only be active (A) or a draft (D)", "Belge durumu yalnız A ya da D olabilir",
+     "Новый документ может быть только активным (A) или черновиком (D)"),
+    ("171", "Only a draft document can be archived", "Yalnız taslak belge arşivlenebilir",
+     "Архивировать можно только черновик"),
 ]
 
 OBJECTS = [

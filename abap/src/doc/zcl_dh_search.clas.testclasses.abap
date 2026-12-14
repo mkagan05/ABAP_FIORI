@@ -36,13 +36,25 @@ CLASS ltcl_search DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLES
     METHODS masked_field_not_searchable FOR TESTING.
     METHODS masked_field_not_filterable FOR TESTING.
     METHODS given_masked IMPORTING iv_field TYPE zdh_techname.
+    "! M7d Ruling 2, 3, 10: işleçler, görüntü durumu, depo/sektör süzgeci, otomatik bağlantı, kaynak.
+    METHODS filter_ne_gt_lt FOR TESTING.
+    METHODS filter_bt_dates FOR TESTING.
+    METHODS disp_status_order FOR TESTING.
+    METHODS filter_repo_sector FOR TESTING.
+    METHODS auto_link_by_meta FOR TESTING.
+    METHODS source_sap_or_hub FOR TESTING.
+    METHODS ids
+      IMPORTING it        TYPE zcl_dh_search=>tt_results
+      RETURNING VALUE(rt) TYPE string_table.
 ENDCLASS.
 
 CLASS ltcl_search IMPLEMENTATION.
   METHOD class_setup.
     go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #(
       ( 'ZDH_DOC' ) ( 'ZDH_INDEX' ) ( 'ZDH_DTFLD' ) ( 'ZDH_FOLDER' ) ( 'ZDH_FOLDER_DOC' )
-      ( 'ZI_DH_DOCVISIBLE' ) ( 'ZI_DH_DOCTYPETEXT' ) ( 'ZI_DH_ORGTEXT' ) ( 'ZI_DH_USERMASKEDFIELD' ) ) ).
+      ( 'ZI_DH_DOCVISIBLE' ) ( 'ZI_DH_DOCTYPETEXT' ) ( 'ZI_DH_ORGTEXT' ) ( 'ZI_DH_USERMASKEDFIELD' )
+      ( 'ZDH_DOC_VER' ) ( 'ZDH_DOC_OBJ' ) ( 'ZDH_ORG' ) ( 'ZDH_ORG_FLAT' ) ( 'ZDH_WF_INST' ) ( 'ZDH_CAB_LVL' )
+      ( 'ZDH_DTFLDT' ) ( 'ZI_DH_FOLDERTEXT' ) ) ).
   ENDMETHOD.
 
   METHOD class_teardown.
@@ -54,7 +66,9 @@ CLASS ltcl_search IMPLEMENTATION.
     go_env->clear_doubles( ).
     lt_fld = VALUE #( doctype = 'INVOICE'
       ( fieldname = 'CITY' ftype = 'C' flen = 60 searchable = abap_true facet = abap_true seq = 1 )
-      ( fieldname = 'AMOUNT' ftype = 'N' flen = 15 seq = 2 ) ).
+      ( fieldname = 'AMOUNT' ftype = 'N' flen = 15 seq = 2 )
+      ( fieldname = 'DUE' ftype = 'D' flen = 8 seq = 3 )
+      ( fieldname = 'CONTRACT' ftype = 'C' flen = 20 seq = 4 ) ).
     go_env->insert_test_data( lt_fld ).
   ENDMETHOD.
 
@@ -78,6 +92,8 @@ CLASS ltcl_search IMPLEMENTATION.
                                        value_s = zcl_dh_index_validator=>normalize_for_search( iv_value ) ) ).
     IF iv_field = 'AMOUNT'.
       lt_index[ 1 ]-value_n = iv_value.
+    ELSEIF iv_field = 'DUE'.
+      lt_index[ 1 ]-value_d = iv_value.
     ENDIF.
     go_env->insert_test_data( lt_index ).
   ENDMETHOD.
@@ -208,5 +224,143 @@ CLASS ltcl_search IMPLEMENTATION.
     given_masked( 'AMOUNT' ).
     cl_abap_unit_assert=>assert_initial( search( VALUE #( index_filters = VALUE #(
                                            ( field = 'AMOUNT' op = `BT` low = `100` high = `1000` ) ) ) ) ).
+  ENDMETHOD.
+
+  METHOD ids.
+    LOOP AT it INTO DATA(ls).
+      APPEND |{ ls-doc_id }| TO rt.
+    ENDLOOP.
+    SORT rt.
+  ENDMETHOD.
+
+  METHOD filter_ne_gt_lt.
+    given_doc( 1 ).
+    given_index( iv_n = 1 iv_field = 'AMOUNT' iv_value = `100` ).
+    given_doc( 2 ).
+    given_index( iv_n = 2 iv_field = 'AMOUNT' iv_value = `200` ).
+    cl_abap_unit_assert=>assert_equals( exp = VALUE string_table( ( |{ id( 2 ) }| ) )
+      act = ids( search( VALUE #( index_filters = VALUE #( ( field = 'AMOUNT' op = `GT` low = `150` ) ) ) ) ) ).
+    cl_abap_unit_assert=>assert_equals( exp = VALUE string_table( ( |{ id( 1 ) }| ) )
+      act = ids( search( VALUE #( index_filters = VALUE #( ( field = 'AMOUNT' op = `LT` low = `150` ) ) ) ) ) ).
+    cl_abap_unit_assert=>assert_equals( exp = VALUE string_table( ( |{ id( 2 ) }| ) )
+      act = ids( search( VALUE #( index_filters = VALUE #( ( field = 'AMOUNT' op = `NE` low = `100` ) ) ) ) ) ).
+  ENDMETHOD.
+
+  METHOD filter_bt_dates.
+    given_doc( 1 ).
+    given_index( iv_n = 1 iv_field = 'DUE' iv_value = `20261201` ).
+    given_doc( 2 ).
+    given_index( iv_n = 2 iv_field = 'DUE' iv_value = `20261215` ).
+    " İstemci YYYYMMDD gönderir; eski YYYY-AA-GG biçimi de kabul edilir.
+    cl_abap_unit_assert=>assert_equals( exp = VALUE string_table( ( |{ id( 2 ) }| ) )
+      act = ids( search( VALUE #( index_filters = VALUE #(
+                   ( field = 'DUE' op = `BT` low = `20261205` high = `20261231` ) ) ) ) ) ).
+    cl_abap_unit_assert=>assert_equals( exp = VALUE string_table( ( |{ id( 2 ) }| ) )
+      act = ids( search( VALUE #( index_filters = VALUE #(
+                   ( field = 'DUE' op = `GE` low = `2026-12-05` ) ) ) ) ) ).
+  ENDMETHOD.
+
+  METHOD disp_status_order.
+    DATA lt_inst TYPE STANDARD TABLE OF zdh_wf_inst WITH EMPTY KEY.
+    given_doc( iv_n = 1 iv_status = 'D' ).
+    given_doc( 2 ).
+    given_doc( 3 ).
+    given_doc( 4 ).
+    " 2: çalışan örnek; 3: son örnek reddedildi; 4: eski ret, sonra tamamlandı.
+    lt_inst = VALUE #( ( inst_id = id( 201 ) doc_id = id( 2 ) status = 'R' started_at = 2 )
+                       ( inst_id = id( 301 ) doc_id = id( 3 ) status = 'C' started_at = 1 )
+                       ( inst_id = id( 302 ) doc_id = id( 3 ) status = 'J' started_at = 2 )
+                       ( inst_id = id( 401 ) doc_id = id( 4 ) status = 'J' started_at = 1 )
+                       ( inst_id = id( 402 ) doc_id = id( 4 ) status = 'C' started_at = 2 ) ).
+    go_env->insert_test_data( lt_inst ).
+    " Varsayılan süzgeç taslağı da getirir (etkin + taslak).
+    DATA(lt_hits) = search( VALUE #( ) ).
+    cl_abap_unit_assert=>assert_equals( act = lines( lt_hits ) exp = 4 ).
+    cl_abap_unit_assert=>assert_equals( act = lt_hits[ doc_id = id( 1 ) ]-disp_status exp = 'D' ).
+    cl_abap_unit_assert=>assert_equals( act = lt_hits[ doc_id = id( 2 ) ]-disp_status exp = 'F' ).
+    cl_abap_unit_assert=>assert_equals( act = lt_hits[ doc_id = id( 3 ) ]-disp_status exp = 'J' ).
+    cl_abap_unit_assert=>assert_equals( act = lt_hits[ doc_id = id( 4 ) ]-disp_status exp = 'A' ).
+    " DispStatus süzgeci sunucuda.
+    cl_abap_unit_assert=>assert_equals( exp = VALUE string_table( ( |{ id( 3 ) }| ) )
+                                        act = ids( search( VALUE #( disp_status = 'J' ) ) ) ).
+    cl_abap_unit_assert=>assert_equals( exp = VALUE string_table( ( |{ id( 2 ) }| ) )
+                                        act = ids( search( VALUE #( disp_status = 'F' ) ) ) ).
+    cl_abap_unit_assert=>assert_equals( exp = VALUE string_table( ( |{ id( 4 ) }| ) )
+                                        act = ids( search( VALUE #( disp_status = 'A' ) ) ) ).
+    cl_abap_unit_assert=>assert_equals( exp = VALUE string_table( ( |{ id( 1 ) }| ) )
+                                        act = ids( search( VALUE #( disp_status = 'D' ) ) ) ).
+  ENDMETHOD.
+
+  METHOD filter_repo_sector.
+    DATA lt_ver TYPE STANDARD TABLE OF zdh_doc_ver WITH EMPTY KEY.
+    DATA lt_org TYPE STANDARD TABLE OF zdh_org WITH EMPTY KEY.
+    DATA lt_flat TYPE STANDARD TABLE OF zdh_org_flat WITH EMPTY KEY.
+    DATA lt_doc TYPE tt_doc.
+    DATA lt_vis TYPE tt_vis.
+    " S1 > U1, S2 > U2; belge 1 U1'de (depo CS), belge 2 U2'de (depo AR).
+    lt_org = VALUE #( ( org_id = id( 901 ) code = 'S1' kind = 'S' ) ( org_id = id( 911 ) parent_id = id( 901 ) code = 'U1' kind = 'U' )
+                      ( org_id = id( 902 ) code = 'S2' kind = 'S' ) ( org_id = id( 912 ) parent_id = id( 902 ) code = 'U2' kind = 'U' ) ).
+    lt_flat = VALUE #( ( ancestor_id = id( 901 ) org_id = id( 901 ) depth = 0 ) ( ancestor_id = id( 901 ) org_id = id( 911 ) depth = 1 )
+                       ( ancestor_id = id( 911 ) org_id = id( 911 ) depth = 0 )
+                       ( ancestor_id = id( 902 ) org_id = id( 902 ) depth = 0 ) ( ancestor_id = id( 902 ) org_id = id( 912 ) depth = 1 )
+                       ( ancestor_id = id( 912 ) org_id = id( 912 ) depth = 0 ) ).
+    lt_doc = VALUE #( doctype = 'INVOICE' status = 'A' cur_ver = 1
+                      ( doc_id = id( 1 ) title = 'A' org_id = id( 911 ) ) ( doc_id = id( 2 ) title = 'B' org_id = id( 912 ) ) ).
+    lt_vis = VALUE #( ( docid = id( 1 ) uname = sy-uname ) ( docid = id( 2 ) uname = sy-uname ) ).
+    lt_ver = VALUE #( ver_no = 1 ( doc_id = id( 1 ) repo_id = 'CS' file_name = 'a.pdf' file_size = 2048 )
+                                 ( doc_id = id( 2 ) repo_id = 'AR' file_name = 'b.docx' file_size = 10 ) ).
+    go_env->insert_test_data( lt_org ).
+    go_env->insert_test_data( lt_flat ).
+    go_env->insert_test_data( lt_doc ).
+    go_env->insert_test_data( lt_vis ).
+    go_env->insert_test_data( lt_ver ).
+    cl_abap_unit_assert=>assert_equals( exp = VALUE string_table( ( |{ id( 2 ) }| ) )
+                                        act = ids( search( VALUE #( sector_id = id( 902 ) ) ) ) ).
+    cl_abap_unit_assert=>assert_equals( exp = VALUE string_table( ( |{ id( 1 ) }| ) )
+                                        act = ids( search( VALUE #( repo_id = 'CS' ) ) ) ).
+    DATA(lt_cs) = search( VALUE #( repo_id = 'CS' ) ).
+    DATA(ls_hit) = lt_cs[ 1 ].
+    cl_abap_unit_assert=>assert_equals( act = ls_hit-sector_id exp = id( 901 ) ).
+    cl_abap_unit_assert=>assert_equals( act = ls_hit-file_format exp = `PDF` ).
+    cl_abap_unit_assert=>assert_equals( act = ls_hit-file_size exp = 2048 ).
+    cl_abap_unit_assert=>assert_equals( act = ls_hit-repo_id exp = 'CS' ).
+  ENDMETHOD.
+
+  METHOD auto_link_by_meta.
+    DATA lt_folder TYPE STANDARD TABLE OF zdh_folder WITH EMPTY KEY.
+    DATA lt_lvl TYPE STANDARD TABLE OF zdh_cab_lvl WITH EMPTY KEY.
+    DATA lt_txt TYPE STANDARD TABLE OF zdh_dtfldt WITH EMPTY KEY.
+    DATA lt_ftext TYPE STANDARD TABLE OF zi_dh_foldertext WITH EMPTY KEY.
+    lt_lvl = VALUE #( ( tpl_id = id( 800 ) seq = 1 lvl_name = 'Sözleşme' meta = `Sözleşme no;Karşı taraf`
+                        sap_match = abap_true ) ).
+    lt_folder = VALUE #( ( folder_id = id( 101 ) tpl_id = id( 800 ) lvl_seq = 0 code = 'K' )
+                         ( folder_id = id( 102 ) parent_id = id( 101 ) tpl_id = id( 800 ) lvl_seq = 1 code = 'S'
+                           meta = `{"Sözleşme no":"SZL-1","Karşı taraf":"Acme"}` ) ).
+    lt_txt = VALUE #( ( doctype = 'INVOICE' fieldname = 'CONTRACT' lang = 'tr' text = 'Sözleşme no' ) ).
+    lt_ftext = VALUE #( ( FolderId = id( 102 ) Text = 'SZL-1 Acme' ) ).
+    go_env->insert_test_data( lt_lvl ).
+    go_env->insert_test_data( lt_folder ).
+    go_env->insert_test_data( lt_txt ).
+    go_env->insert_test_data( lt_ftext ).
+    given_doc( 1 ).
+    given_index( iv_n = 1 iv_field = 'CONTRACT' iv_value = `szl-1` ).
+    given_doc( 2 ).
+    given_index( iv_n = 2 iv_field = 'CONTRACT' iv_value = `SZL-2` ).
+    DATA(lt_hits) = search( VALUE #( folder_id = id( 101 ) ) ).
+    cl_abap_unit_assert=>assert_equals( exp = VALUE string_table( ( |{ id( 1 ) }| ) ) act = ids( lt_hits ) ).
+    cl_abap_unit_assert=>assert_equals( act = lt_hits[ 1 ]-folder_text exp = `SZL-1 Acme` ).
+  ENDMETHOD.
+
+  METHOD source_sap_or_hub.
+    DATA lt_obj TYPE STANDARD TABLE OF zdh_doc_obj WITH EMPTY KEY.
+    given_doc( 1 ).
+    given_doc( 2 ).
+    lt_obj = VALUE #( ( doc_id = id( 1 ) bo_type = 'BUS2081' bo_key = '5100000123 2026' ) ).
+    go_env->insert_test_data( lt_obj ).
+    DATA(lt_hits) = search( VALUE #( ) ).
+    cl_abap_unit_assert=>assert_equals( act = lt_hits[ doc_id = id( 1 ) ]-source exp = 'S' ).
+    cl_abap_unit_assert=>assert_equals( act = lt_hits[ doc_id = id( 1 ) ]-sap_obj exp = 'BUS2081' ).
+    cl_abap_unit_assert=>assert_equals( act = lt_hits[ doc_id = id( 1 ) ]-obj_key exp = '5100000123 2026' ).
+    cl_abap_unit_assert=>assert_equals( act = lt_hits[ doc_id = id( 2 ) ]-source exp = 'H' ).
   ENDMETHOD.
 ENDCLASS.

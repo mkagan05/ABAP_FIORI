@@ -27,7 +27,18 @@ CLASS zcl_dh_q_search IMPLEMENTATION.
                         orgtext     = ls_hit-org_text
                         curver      = ls_hit-cur_ver
                         changedat   = ls_hit-changed_at
-                        status      = ls_hit-status ) TO lt_rows.
+                        status      = ls_hit-status
+                        createdat   = ls_hit-created_at
+                        repoid      = ls_hit-repo_id
+                        sapobj      = ls_hit-sap_obj
+                        objkey      = ls_hit-obj_key
+                        sectorid    = ls_hit-sector_id
+                        orgpath     = ls_hit-org_path
+                        fileformat  = ls_hit-file_format
+                        filesize    = ls_hit-file_size
+                        dispstatus  = ls_hit-disp_status
+                        source      = ls_hit-source
+                        foldertext  = ls_hit-folder_text ) TO lt_rows.
       ENDLOOP.
       io_response->set_data( lt_rows ).
     ENDIF.
