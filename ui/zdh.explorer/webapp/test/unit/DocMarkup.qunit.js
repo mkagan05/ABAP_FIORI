@@ -63,4 +63,8 @@ sap.ui.define([
 		assert.strictEqual(DocActions.reviewHash(D1), "DocHub-manage&/review?d=" + D1);
 		assert.strictEqual(DocActions.reviewHash(D1, 3), "DocHub-manage&/review?d=" + D1 + "&cmp=3");
 	});
+
+	QUnit.test("effectiveHash yetki analizini belgeyle açar", function (assert) {
+		assert.strictEqual(DocActions.effectiveHash(D1), "DocHub-manage&/effective?doc=" + D1);
+	});
 });

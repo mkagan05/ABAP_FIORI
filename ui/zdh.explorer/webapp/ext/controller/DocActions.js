@@ -71,6 +71,34 @@ sap.ui.define([
 			return "DocHub-manage&/review?d=" + encodeURIComponent(sDocId) + (iCompare ? "&cmp=" + iCompare : "");
 		},
 
+		/**
+		 * Yetki analizi ekranının adresi; ekran belgeyi test kutusuna yazıp testi çalıştırır (M7d Ruling 14).
+		 * @param {string} sDocId belge
+		 * @returns {string} kabuk karması ("#" olmadan)
+		 */
+		effectiveHash: function (sDocId) {
+			return "DocHub-manage&/effective?doc=" + encodeURIComponent(sDocId);
+		},
+
+		/** Kimler erişebilir: "Yetki analizinde aç". */
+		onOpenEffective: function (oEvent) {
+			var oContext = viewOf(oEvent.getSource()).getBindingContext();
+			return oContext.requestProperty("DocId").then(function (sDocId) {
+				DocActions.navigate(DocActions.effectiveHash(sDocId));
+			});
+		},
+
+		/** Arşivle: taslak (D) belge arşivlenir; türün akışı otomatikse sunucu başlatır (this = ExtensionAPI). */
+		onArchive: function (oContext) {
+			var oBundle = this.getModel("i18n").getResourceBundle();
+			var oOp = oContext.getModel().bindContext(NS + "archive(...)", oContext, { $$groupId: "$direct" });
+			// ui5lint-disable-next-line no-deprecated-api -- 1.108'de invoke() yok
+			return oOp.execute().then(function () {
+				MessageToast.show(oBundle.getText("archived"));
+				return oContext.requestSideEffects(["Status", "ChangedBy", "ChangedAt"]);
+			}, showError);
+		},
+
 		/** Uygulamalar arası gezinme (testte değiştirilir). */
 		navigate: function (sHash) {
 			mobileLibrary.URLHelper.redirect("#" + sHash, false);

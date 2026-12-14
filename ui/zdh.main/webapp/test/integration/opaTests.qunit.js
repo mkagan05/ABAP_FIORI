@@ -494,6 +494,11 @@ sap.ui.define([
 		Then.onTheAuth.iSeeText("efResultText", "Document not found.");
 	});
 
+	opaTest("yetki analizi belge detayından ?doc= ile açılır ve testi çalıştırır", function (Given, When, Then) {
+		When.onTheReports.iOpenHash("#DocHub-manage&/effective?doc=00000000-0000-0000-0000-0000000000d1");
+		Then.onTheAuth.iSeeText("efVerdictDoc", "Can view");
+	});
+
 	opaTest("yetki analizi: kilitli kullanıcıda izin reddedilir", function (Given, When, Then) {
 		When.onTheAuth.iSelectKey("efUser", "SALIYEV");
 		Then.onTheAuth.iSeeRowValue("efMatrix", "Doctype", "ZFI_INV", "RD", "✕");

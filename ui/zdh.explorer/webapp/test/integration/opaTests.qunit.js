@@ -117,9 +117,12 @@ sap.ui.define([
 		When.onTheExplorer.iPressShareButton("close");
 	});
 
-	opaTest("kimler erişebilir 5 satır", function (Given, When, Then) {
+	opaTest("kimler erişebilir 5 satır; Yetki analizinde aç belgeyle gider", function (Given, When, Then) {
 		When.onTheExplorer.iGoToCustomSection("Access");
 		Then.onTheExplorer.iSeeTableRows("accessTable", 5);
+		When.onTheExplorer.iStubNavigation();
+		When.onTheExplorer.iPressButton("--accEffective");
+		Then.onTheExplorer.iSeeNavigation("DocHub-manage&/effective?doc=00000000-0000-0000-0000-0000000000d1");
 	});
 
 	opaTest("imzalar Planlandı", function (Given, When, Then) {
@@ -175,6 +178,16 @@ sap.ui.define([
 		When.onTheExplorer.iGoToSection("Versions");
 		When.onTheExplorer.iPressHeaderAction("reviewChanges");
 		Then.onTheExplorer.iSeeNavigation("DocHub-manage&/review?d=" + D5);
+		Then.onTheExplorer.iSeeHeaderAction("archive", false);
+	});
+
+	opaTest("taslak belgede Arşivle görünür; basınca belge arşivlenir", function (Given, When, Then) {
+		When.onTheExplorer.iOpenDocumentById("00000000-0000-0000-0000-0000000000d6");
+		When.onTheExplorer.iScrollToTop();
+		Then.onTheExplorer.iSeeHeaderAction("archive", true);
+		When.onTheExplorer.iPressHeaderAction("archive");
+		Then.onTheExplorer.iSeeToast("Document archived");
+		Then.onTheExplorer.iSeeHeaderAction("archive", false);
 		Then.iTeardownMyApp();
 	});
 });

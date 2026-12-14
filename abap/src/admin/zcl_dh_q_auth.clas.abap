@@ -13,7 +13,7 @@ CLASS zcl_dh_q_auth DEFINITION PUBLIC FINAL CREATE PUBLIC.
     CLASS-METHODS eff_rows
       IMPORTING iv_uname  TYPE syuname
       RETURNING VALUE(rt) TYPE tt_eff.
-    "! iv_docno: belge kimliği (32 onaltılık) ya da başlığı (büyük/küçük harf duyarsız); bulunamazsa 0 satır.
+    "! iv_docno: belge kimliği (32 onaltılık ya da tireli) ya da başlığı (büyük/küçük harf duyarsız); bulunamazsa 0 satır.
     "! Belge verilip tür verilmezse belgenin türü kullanılır ("Belge ile test et").
     CLASS-METHODS step_rows
       IMPORTING iv_uname   TYPE syuname
@@ -131,8 +131,13 @@ CLASS zcl_dh_q_auth IMPLEMENTATION.
 
   METHOD find_doc.
     DATA(lv_text) = condense( CONV string( iv_docno ) ).
-    IF strlen( lv_text ) = 32 AND matches( val = lv_text regex = `[0-9A-Fa-f]{32}` ).
-      DATA(lv_id) = CONV zdh_uuid( to_upper( lv_text ) ).
+    " Kimlik 32 onaltılık ya da OData biçiminde tireli (8-4-4-4-12) gelebilir.
+    DATA(lv_hex) = lv_text.
+    IF matches( val = lv_hex regex = `[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}` ).
+      lv_hex = replace( val = lv_hex sub = `-` with = `` occ = 0 ).
+    ENDIF.
+    IF strlen( lv_hex ) = 32 AND matches( val = lv_hex regex = `[0-9A-Fa-f]{32}` ).
+      DATA(lv_id) = CONV zdh_uuid( to_upper( lv_hex ) ).
       SELECT SINGLE doc_id FROM zdh_doc WHERE doc_id = @lv_id INTO @rv.
       IF rv IS NOT INITIAL.
         RETURN.

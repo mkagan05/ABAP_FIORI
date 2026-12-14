@@ -41,6 +41,12 @@ sap.ui.define([
 				var sUser = oQuery.user ? String(oQuery.user).toUpperCase() : that._oState.getProperty("/user") ||
 					(aUsers[0] && aUsers[0].Uname) || "";
 				return that._show(sUser);
+			}).then(function () {
+				// Belge detayından "Yetki analizinde aç" (M7d Ruling 14): belge test kutusuna yazılır, test çalışır.
+				if (oQuery.doc) {
+					that._oState.setProperty("/docNo", String(oQuery.doc));
+					return that.onTest();
+				}
 			}).catch(this._fail.bind(this));
 		},
 

@@ -384,6 +384,16 @@
 												"placement": "After",
 												"anchor": "newVersion"
 											}
+										},
+										"archive": {
+											"press": "zdh.explorer.ext.controller.DocActions.onArchive",
+											"text": "{i18n>archive}",
+											"visible": "{= %{Status} === 'D' }",
+											"enabled": true,
+											"position": {
+												"placement": "After",
+												"anchor": "startFlow"
+											}
 										}
 									},
 									"facets": {

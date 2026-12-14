@@ -4,6 +4,7 @@
 			<OverflowToolbar id="accessBar">
 				<Text id="accessHint" text="{i18n>accHint}"/>
 				<ToolbarSpacer id="accessSpacer"/>
+				<Button id="accEffective" text="{i18n>accEffective}" icon="sap-icon://role" press="DocActions.onOpenEffective"/>
 				<Button id="grantAccess" text="{i18n>accGrant}" icon="sap-icon://add-employee" press="DocActions.onGrant"/>
 			</OverflowToolbar>
 		</headerToolbar>

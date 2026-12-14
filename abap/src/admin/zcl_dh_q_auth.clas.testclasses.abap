@@ -13,6 +13,7 @@ CLASS ltcl_query DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS
     METHODS query_other_user_needs_admin FOR TESTING.
     METHODS query_step_rows_with_doc FOR TESTING.
     METHODS query_step_docno_not_found FOR TESTING.
+    METHODS query_step_docid_with_dashes FOR TESTING.
     METHODS query_step_doctype_from_doc FOR TESTING.
     "! M7a: yönetici olmayan kişi göremediği belgeyi AuthStep ile yoklayamaz (başlık, birim sızmaz).
     METHODS query_step_hidden_doc_self FOR TESTING.
@@ -86,6 +87,13 @@ CLASS ltcl_query IMPLEMENTATION.
   METHOD query_step_docno_not_found.
     cl_abap_unit_assert=>assert_initial( zcl_dh_q_auth=>step_rows( iv_uname = 'ALICE' iv_doctype = 'ZFI_INV'
                                                                    iv_action = 'RD' iv_docno = 'YOK-1' ) ).
+  ENDMETHOD.
+  METHOD query_step_docid_with_dashes.
+    " Belge detayından "Yetki analizinde aç": OData kimliği tireli gelir.
+    DATA(lt) = zcl_dh_q_auth=>step_rows( iv_uname = 'ALICE' iv_doctype = '' iv_action = 'RD'
+                                          iv_docno = '00000000-0000-0000-0000-0000000000d1' ).
+    cl_abap_unit_assert=>assert_equals( act = lines( lt ) exp = 7 ).
+    cl_abap_unit_assert=>assert_equals( act = lt[ 1 ]-docid exp = c_doc ).
   ENDMETHOD.
   METHOD query_step_doctype_from_doc.
     " "Belge ile test et": tür verilmez, belgenin türü kullanılır.
