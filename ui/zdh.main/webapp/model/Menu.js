@@ -18,7 +18,7 @@ sap.ui.define([], function () {
 		] },
 		{ key: "content", textKey: "grpContent", icon: "sap-icon://documents", items: [
 			{ key: "explorer", textKey: "navExplorer", icon: "sap-icon://search", route: "explorer" },
-			{ key: "cabinets", textKey: "navCabinets", icon: "sap-icon://folder", route: "cabinet" },
+			{ key: "cabinets", textKey: "navCabinets", icon: "sap-icon://folder", route: "cabinets" },
 			{ key: "evrak", textKey: "navEvrak", icon: "sap-icon://inbox", route: "registry" },
 			{ key: "upload", textKey: "navUpload", icon: "sap-icon://upload", route: "upload" },
 			{ key: "shares", textKey: "navShares", icon: "sap-icon://share-2", route: "shares" }

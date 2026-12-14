@@ -43,7 +43,7 @@ sap.ui.define(["zdh/main/model/Menu"], function (Menu) {
 
 	QUnit.test("hedefler: kabuk yolu, yönetim karması ya da yapım aşamasındaki ekran", function (assert) {
 		assert.deepEqual(Menu.item("explorer").target, { route: "explorer" });
-		assert.deepEqual(Menu.item("cabinets").target, { route: "cabinet" });
+		assert.deepEqual(Menu.item("cabinets").target, { route: "cabinets" });
 		assert.deepEqual(Menu.item("trash").target, { route: "trash" });
 		assert.deepEqual(Menu.item("doctypes").target, { route: "doctypes" });
 		assert.deepEqual(Menu.item("cabtpl").target, { route: "cabtpl" });
@@ -77,7 +77,8 @@ sap.ui.define(["zdh/main/model/Menu"], function (Menu) {
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/dash"), "dash");
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/reports?r=qual"), "reports");
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/trash"), "trash");
-		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/cabinet"), "cabinets");
+		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/cabinets?folder=00000000-0000-0000-000a-000000000004"), "cabinets",
+			"M7d kabinet rotası");
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/admin&/a/DocType(Doctype='X',IsActiveEntity=true)"), "doctypes");
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/admin&/a/ValueList"), "doctypes", "alt sekme üst öğeyi seçer");
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/admin&/a/Audit"), "audit");

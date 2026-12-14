@@ -296,7 +296,7 @@
 				},
 				{
 					"name": "upload",
-					"pattern": "upload",
+					"pattern": "upload:?query:",
 					"target": {
 						"name": "upload",
 						"prefix": "u"
@@ -354,6 +354,11 @@
 					"name": "explorer",
 					"pattern": "explorer:?query:",
 					"target": "docExplorer"
+				},
+				{
+					"name": "cabinets",
+					"pattern": "cabinets:?query:",
+					"target": "cabinets"
 				},
 				{
 					"name": "cabtpl",
@@ -530,6 +535,12 @@
 					"viewType": "XML",
 					"name": "zdh.main.screens.content.Explorer",
 					"id": "docExplorer"
+				},
+				"cabinets": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.content.Cabinets",
+					"id": "cabinets"
 				},
 				"doctypes": {
 					"type": "View",

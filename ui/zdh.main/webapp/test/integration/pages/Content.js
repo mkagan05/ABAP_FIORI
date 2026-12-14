@@ -12,6 +12,9 @@ sap.ui.define([
 	function inDialog(sId) {
 		return /^(exSs|cbDlg)[A-Z]/.test(sId);
 	}
+	function ctx(o) {
+		return o.getBindingContext("ex") || o.getBindingContext("cb");
+	}
 	function rowsOf(oTable) {
 		return oTable.getItems().filter(function (i) { return i.getVisible(); });
 	}
@@ -69,6 +72,31 @@ sap.ui.define([
 						errorMessage: "çip yok: " + sName
 					});
 				},
+				/** Kabinet ağacında başlığı sTitle olan ilk görünür düğüme bas. */
+				iPressTreeItem: function (sTitle) {
+					return this.waitFor({
+						controlType: "sap.m.StandardTreeItem",
+						matchers: function (o) { return /--cbNode-/.test(o.getId()) && o.getTitle() === sTitle; },
+						success: function (a) { new Press().executeOn(a[0]); },
+						errorMessage: "ağaçta düğüm yok: " + sTitle
+					});
+				},
+				/** Alt klasör penceresinin üst veri alanlarını doldur ({alan: değer}). */
+				iFillOpenFields: function (mValues) {
+					return this.waitFor({
+						id: byId("cbDlgOpenFields"),
+						searchOpenDialogs: true,
+						check: function (a) { return a[0].getItems().length > 0; },
+						success: function (a) {
+							a[0].getItems().forEach(function (oRow) {
+								var oCtx = oRow.getBindingContext("cb");
+								var sKey = oCtx.getProperty("key");
+								if (mValues[sKey] !== undefined) { oCtx.getModel().setProperty(oCtx.getPath() + "/value", mValues[sKey]); }
+							});
+						},
+						errorMessage: "alt klasör penceresi yok"
+					});
+				},
 				iPressRow: function (sTableId, iIndex) {
 					return this.waitFor({
 						id: byId(sTableId),
@@ -109,7 +137,7 @@ sap.ui.define([
 						id: byId(sTableId),
 						check: function (a) {
 							var aRows = rowsOf(a[0]);
-							return !a[0].getBusy() && aRows.length > 0 && aRows[0].getBindingContext("ex").getProperty(sPath) === sValue;
+							return !a[0].getBusy() && aRows.length > 0 && ctx(aRows[0]).getProperty(sPath) === sValue;
 						},
 						success: function () { Opa5.assert.ok(true, "ilk satır " + sPath + " = " + sValue); },
 						errorMessage: "ilk satır " + sPath + " " + sValue + " değil"

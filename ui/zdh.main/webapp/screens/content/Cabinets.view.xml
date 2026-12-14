@@ -1,0 +1,149 @@
+<mvc:View controllerName="zdh.main.screens.content.Cabinets" xmlns="sap.m" xmlns:mvc="sap.ui.core.mvc"
+	xmlns:core="sap.ui.core" xmlns:f="sap.f">
+	<Page id="cbPage" showHeader="false" class="zdhScreen">
+		<VBox id="cbBox" class="zdhScreenBody">
+			<HBox id="cbHead" class="zdhScreenHead" justifyContent="SpaceBetween" alignItems="Start">
+				<VBox id="cbHeadText">
+					<Title id="cbTitle" text="{i18n>navCabinets}" level="H2" titleStyle="H3"/>
+					<Text id="cbLead" text="{i18n>lead_cabinets}" class="zdhLead"/>
+				</VBox>
+				<HBox id="cbActions" class="sapUiTinyMarginTop">
+					<layoutData><FlexItemData id="cbActionsFlex" shrinkFactor="0"/></layoutData>
+					<Button id="cbTplBtn" text="{i18n>cbTemplates}" press=".onTemplates" visible="{view>/admin}"
+						class="sapUiTinyMarginEnd"/>
+					<Button id="cbNewCab" text="{i18n>cbNewCabinet}" icon="sap-icon://add-folder" type="Emphasized"
+						press=".onNewCabinet" visible="{view>/admin}"/>
+				</HBox>
+			</HBox>
+
+			<HBox id="cbMain" alignItems="Start" width="100%">
+				<f:Card id="cbTreeCard" width="20rem" class="sapUiSmallMarginEnd">
+					<f:layoutData><FlexItemData id="cbTreeFlex" shrinkFactor="0"/></f:layoutData>
+					<f:content>
+						<VBox id="cbTreeBody" width="100%">
+							<SearchField id="cbSearch" placeholder="{i18n>cbSearch}" search=".onFolderSearch"
+								class="sapUiSmallMargin" width="auto"/>
+							<Tree id="cbTree" items="{path: 'cb>/tree', parameters: {arrayNames: ['nodes']}}" mode="SingleSelectMaster"
+								itemPress=".onNodePress" noDataText="{i18n>cbNoFolder}" busy="{cb>/busy}" busyIndicatorDelay="0">
+								<StandardTreeItem id="cbNode" title="{cb>name}" counter="{cb>count}" type="Active"
+									icon="{= ${cb>lvlSeq} === 0 ? 'sap-icon://course-book' : 'sap-icon://folder-blank' }"/>
+							</Tree>
+						</VBox>
+					</f:content>
+				</f:Card>
+
+				<VBox id="cbDetail" width="100%" visible="{= !!${cb>/folder/FolderId} }">
+					<layoutData><FlexItemData id="cbDetailFlex" growFactor="1" minWidth="0"/></layoutData>
+					<f:Card id="cbFolderCard" class="sapUiSmallMarginBottom">
+						<f:content>
+							<VBox id="cbFolderBody" class="sapUiSmallMargin" width="100%">
+								<Breadcrumbs id="cbCrumbs" links="{cb>/crumbs}" currentLocationText="{cb>/folder/Name}">
+									<Link id="cbCrumb" text="{cb>name}" press=".onCrumb"/>
+								</Breadcrumbs>
+								<HBox id="cbNameRow" alignItems="Center" wrap="Wrap" class="sapUiTinyMarginTop">
+									<Title id="cbName" text="{cb>/folder/Name}" level="H2" titleStyle="H4"/>
+									<Text id="cbLevel" text="{cb>/levelText}" class="zdhChip"/>
+									<Text id="cbTpl" text="{cb>/tplText}" class="zdhChip" visible="{= !!${cb>/tplText} }"/>
+								</HBox>
+								<OverflowToolbar id="cbBar" style="Clear" class="sapUiTinyMarginTop">
+									<Button id="cbUploadHere" text="{i18n>cbUploadHere}" icon="sap-icon://upload" type="Emphasized"
+										press=".onUploadHere" enabled="{cb>/can/U}"/>
+									<Button id="cbSub" text="{i18n>cbSubfolder}" icon="sap-icon://add-folder" press=".onSubfolder"
+										enabled="{cb>/can/C}"/>
+									<Button id="cbShare" text="{i18n>cbShare}" icon="sap-icon://share-2" press=".onGrant"
+										enabled="{cb>/can/A}"/>
+									<Button id="cbFollow" text="{= ${cb>/following} ? ${i18n>cbUnfollow} : ${i18n>cbFollow} }"
+										icon="sap-icon://notification-2" press=".onFollow"/>
+									<Button id="cbDownload" text="{i18n>cbDownload}" icon="sap-icon://download" press=".onDownload"
+										enabled="{= ${cb>/docs}.length > 0 }"/>
+									<Button id="cbMove" text="{i18n>cbMove}" icon="sap-icon://move" press=".onMove"
+										visible="{view>/admin}" enabled="{= !!${cb>/folder/ParentId} }"/>
+								</OverflowToolbar>
+								<HBox id="cbMeta" items="{cb>/meta}" wrap="Wrap" class="sapUiTinyMarginTop">
+									<VBox id="cbMetaItem" class="sapUiMediumMarginEnd sapUiTinyMarginBottom">
+										<Label id="cbMetaKey" text="{cb>key}"/>
+										<Text id="cbMetaValue" text="{cb>value}"/>
+									</VBox>
+								</HBox>
+								<MessageStrip id="cbAuto" type="Information" showIcon="true" visible="{= !!${cb>/folder/SapMatch} }"
+									text="{i18n>cbAutoTitle} · {i18n>cbAutoText}" class="sapUiTinyMarginTop"/>
+							</VBox>
+						</f:content>
+					</f:Card>
+
+					<HBox id="cbSubs" items="{cb>/subs}" wrap="Wrap" class="sapUiSmallMarginBottom">
+						<VBox id="cbSubCard" class="zdhSubCard sapUiSmallMarginEnd sapUiTinyMarginBottom">
+							<HBox id="cbSubHead" alignItems="Center">
+								<core:Icon id="cbSubIcon" src="sap-icon://folder-blank" class="sapUiTinyMarginEnd"/>
+								<Link id="cbSubName" text="{cb>name}" press=".onSubPress"/>
+							</HBox>
+							<Text id="cbSubInfo" text="{cb>info}" class="zdhLead"/>
+						</VBox>
+					</HBox>
+
+					<f:Card id="cbDocsCard" class="sapUiSmallMarginBottom">
+						<f:content>
+							<VBox id="cbDocsBody" width="100%">
+								<OverflowToolbar id="cbDocsBar" style="Clear" class="sapUiSmallMarginBeginEnd">
+									<Title id="cbDocsTitle" text="{cb>/docsTitle}" level="H3"/>
+									<Text id="cbDocsHint" text="{i18n>cbDocsHint}" class="zdhLead"/>
+								</OverflowToolbar>
+								<Table id="cbTable" items="{cb>/docs}" noDataText="{i18n>cbEmpty}" busy="{cb>/docsBusy}"
+									busyIndicatorDelay="0" fixedLayout="false" width="100%">
+									<columns>
+										<Column id="cbColDoc"><Text id="cbColDocText" text="{i18n>exColDoc}"/></Column>
+										<Column id="cbColType" minScreenWidth="Tablet" demandPopin="true"><Text id="cbColTypeText" text="{i18n>exColType}"/></Column>
+										<Column id="cbColFolder" minScreenWidth="Desktop" demandPopin="true"><Text id="cbColFolderText" text="{i18n>cbColFolder}"/></Column>
+										<Column id="cbColSource" minScreenWidth="Tablet" demandPopin="true"><Text id="cbColSourceText" text="{i18n>cbColSource}"/></Column>
+										<Column id="cbColDate" minScreenWidth="Desktop" demandPopin="true"><Text id="cbColDateText" text="{i18n>exColDate}"/></Column>
+										<Column id="cbColStatus"><Text id="cbColStatusText" text="{i18n>exColStatus}"/></Column>
+									</columns>
+									<ColumnListItem id="cbRow" type="Navigation" press=".onRowPress">
+										<VBox id="cbDocCell">
+											<Label id="cbDocTitle" text="{cb>Title}" design="Bold" wrapping="true"/>
+											<Text id="cbDocSub" text="{cb>sub}" class="zdhLead"/>
+										</VBox>
+										<Text id="cbDocType" text="{cb>DocTypeText}"/>
+										<Text id="cbDocFolder" text="{cb>folderText}"/>
+										<ObjectStatus id="cbDocSource" text="{cb>sourceText}" inverted="true"
+											state="{= ${cb>Source} === 'S' ? 'None' : 'Information' }"/>
+										<Text id="cbDocDate" text="{cb>date}"/>
+										<ObjectStatus id="cbDocStatus" text="{cb>statusText}" state="{cb>statusState}" inverted="true"/>
+									</ColumnListItem>
+								</Table>
+							</VBox>
+						</f:content>
+					</f:Card>
+
+					<f:Card id="cbAclCard">
+						<f:content>
+							<VBox id="cbAclBody" width="100%">
+								<OverflowToolbar id="cbAclBar" style="Clear" class="sapUiSmallMarginBeginEnd">
+									<Title id="cbAclTitle" text="{i18n>cbAcl}" level="H3"/>
+									<ToolbarSpacer id="cbAclSpacer"/>
+									<CheckBox id="cbInherit" text="{i18n>cbInherit}" selected="{= !${cb>/folder/NoInherit} }"
+										enabled="{cb>/can/A}" select=".onInherit"/>
+									<Button id="cbAclAdd" text="{i18n>cbAdd}" icon="sap-icon://add" press=".onGrant" enabled="{cb>/can/A}"/>
+								</OverflowToolbar>
+								<Table id="cbAclTable" items="{cb>/acl}" fixedLayout="false" width="100%">
+									<columns>
+										<Column id="cbAclColWho"><Text id="cbAclColWhoText" text="{i18n>cbColWho}"/></Column>
+										<Column id="cbAclColKind"><Text id="cbAclColKindText" text="{i18n>cbColKind}"/></Column>
+										<Column id="cbAclColPerms"><Text id="cbAclColPermsText" text="{i18n>cbColPerms}"/></Column>
+										<Column id="cbAclColSrc" minScreenWidth="Tablet" demandPopin="true"><Text id="cbAclColSrcText" text="{i18n>cbColSource}"/></Column>
+									</columns>
+									<ColumnListItem id="cbAclRow">
+										<Label id="cbAclWho" text="{cb>whoText}" design="Bold"/>
+										<Text id="cbAclKind" text="{cb>kindText}"/>
+										<Text id="cbAclPerms" text="{cb>permsText}"/>
+										<Text id="cbAclSrc" text="{cb>sourceText}"/>
+									</ColumnListItem>
+								</Table>
+							</VBox>
+						</f:content>
+					</f:Card>
+				</VBox>
+			</HBox>
+		</VBox>
+	</Page>
+</mvc:View>

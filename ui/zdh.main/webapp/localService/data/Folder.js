@@ -35,9 +35,29 @@ async function addFolder(base, row) {
 }
 module.exports = {
 	getInitialDataSet: () => require("./Folder.json"),
-	async executeAction(action, data) {
+	async executeAction(action, data, keys) {
 		self = this;
 		const base = this.base;
+		if (action.name === "move") {
+			const id = keys && keys.FolderId;
+			const { o, rows } = await cabinet(base);
+			const par = rows.find((r) => r.FolderId === data.NewParent);
+			let up = par;
+			while (up) {   // kendi altına taşınamaz
+				if (up.FolderId === id) { fail("040"); }
+				up = rows.find((r) => r.FolderId === up.ParentId);
+			}
+			if (!par || !rows.some((r) => r.FolderId === id)) { fail("040"); }
+			const moved = new Set([id]);
+			let grew = true;
+			while (grew) {
+				grew = false;
+				rows.forEach((r) => { if (r.ParentId && moved.has(r.ParentId) && !moved.has(r.FolderId)) { moved.add(r.FolderId); grew = true; } });
+			}
+			await o.updateEntry({ FolderId: id }, { ParentId: par.FolderId });
+			for (const m of moved) { await o.updateEntry({ FolderId: m }, { RootId: par.RootId }); }
+			return { FolderId: id, ParentId: par.FolderId, Code: "" };
+		}
 		if (action.name === "newCabinet") {
 			const oTpl = await base.getEntityInterface("CabinetTpl");
 			const tpl = ((await oTpl.getAllEntries()) || []).find((t) => t.TplId === data.TplId && t.IsActiveEntity !== false);

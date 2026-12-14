@@ -60,6 +60,43 @@ sap.ui.define([
 	opaTest("satıra basınca belge ayrıntısı açılır", function (Given, When, Then) {
 		When.onTheContent.iPressRow("exTable", 0);
 		Then.onTheShell.iSeeHash(/docs&\/d\/Document\(DocId=/);
+	});
+
+	QUnit.module("Kabinetler (M7d)");
+
+	opaTest("kabinet ağacı: ilk sözleşme klasörü, 7 belge, kaynak çipleri, 5 yetki satırı", function (Given, When, Then) {
+		When.onTheShell.iSelectMenu("cabinets");
+		Then.onTheShell.iSeeHash(/#DocHub-manage&\/cabinets/);
+		Then.onTheContent.iSeeText("cbName", "SZL-2026-0141 · Toshkent Energo Servis");
+		Then.onTheContent.iSeeText("cbLevel", "Sözleşme");
+		Then.onTheContent.iSeeText("cbDocsTitle", "Documents (7)");
+		Then.onTheContent.iSeeRows("cbTable", 7);
+		Then.onTheContent.iSeeFirstCell("cbTable", "Source", "S");
+		Then.onTheContent.iSeeRows("cbAclTable", 5);
+		Then.onTheContent.iSeeRows("cbSubs", 5);
+	});
+
+	opaTest("şablondan alt klasör: Toshkent altında yeni sözleşme klasörü", function (Given, When, Then) {
+		When.onTheContent.iPressTreeItem("Toshkent");
+		Then.onTheContent.iSeeText("cbName", "Toshkent");
+		When.onTheContent.iPress("cbSub");
+		When.onTheContent.iFillOpenFields({ "Sözleşme no": "SZL-2026-0300", "Karşı taraf": "Test Kabel" });
+		When.onTheContent.iPress("cbDlgOpenOk");
+		Then.onTheContent.iSeeText("cbName", "SZL-2026-0300 · Test Kabel");
+		Then.onTheContent.iSeeRows("cbSubs", 5);
+		Then.onTheContent.iSeeText("cbDocsTitle", "Documents (0)");
+	});
+
+	opaTest("takip et / takibi bırak", function (Given, When, Then) {
+		When.onTheContent.iPress("cbFollow");
+		Then.onTheContent.iSeeText("cbFollow", "Unfollow");
+		When.onTheContent.iPress("cbFollow");
+		Then.onTheContent.iSeeText("cbFollow", "Follow");
+	});
+
+	opaTest("buraya yükle yükleme ekranını klasörle açar", function (Given, When, Then) {
+		When.onTheContent.iPress("cbUploadHere");
+		Then.onTheShell.iSeeHash(/#DocHub-manage&\/upload\?folder=00000000-0000-0000-000b-/);
 		Then.iTeardownMyApp();
 	});
 });
