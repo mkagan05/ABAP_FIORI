@@ -45,4 +45,5 @@ OBJECTS = [
     (D, ddls_xml("ZC_DH_CabFolder", "DocHub cabinet folder", "Q")),
     (D, ddls_xml("ZC_DH_CabFolderAcl", "DocHub cabinet folder rule", "Q")),
     (D, ddls_xml("ZC_DH_CabRolePerm", "DocHub cabinet role permission", "Q")),
+    (D, ddls_xml("ZC_DH_FolderName", "DocHub visible folder name", "Q")),
 ]

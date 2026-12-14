@@ -84,6 +84,13 @@ CLASS lhc_folder IMPLEMENTATION.
           EXIT.
         ENDIF.
       ENDWHILE.
+      " Olmayan hedefe taşınan klasör ağaçtan kopar ve kimseye görünmez olur.
+      IF ls_key-%param-NewParent IS NOT INITIAL.
+        SELECT COUNT(*) FROM zdh_folder WHERE folder_id = @ls_key-%param-NewParent.
+        IF sy-dbcnt = 0.
+          lv_cycle = abap_true.
+        ENDIF.
+      ENDIF.
       IF lv_cycle = abap_true.
         APPEND VALUE #( %tky = ls_key-%tky ) TO failed-folder.
         APPEND VALUE #( %tky = ls_key-%tky %msg = zcx_dh=>create( iv_msgno = '043' ) ) TO reported-folder.

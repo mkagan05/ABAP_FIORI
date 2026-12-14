@@ -57,7 +57,7 @@ define service ZUI_DH_MAIN {
   expose ZC_DH_MailAttachment   as MailAttachment;
   expose ZI_DH_DocTypeText      as DocTypeName;
   expose ZI_DH_FieldText        as FieldName;
-  expose ZI_DH_FolderText       as FolderName;
+  expose ZC_DH_FolderName       as FolderName;
   expose ZI_DH_OrgText          as OrgName;
   expose ZI_DH_RoleText         as RoleName;
   expose ZI_DH_VListText        as ValueName;

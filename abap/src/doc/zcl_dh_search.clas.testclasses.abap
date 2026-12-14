@@ -29,6 +29,9 @@ CLASS ltcl_search DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLES
     METHODS index_filter_bt_numeric FOR TESTING.
     METHODS index_filter_injection_quoted FOR TESTING.
     METHODS trashed_excluded_by_default FOR TESTING.
+    METHODS status_ranges FOR TESTING.
+    METHODS no_match_is_empty FOR TESTING.
+    METHODS long_number_no_dump FOR TESTING.
     METHODS folder_includes_subfolders FOR TESTING.
     METHODS parse_index_filter_json FOR TESTING.
     "! M7a: maskeli ya da gizli alanın değeri facet'te görünmez, aramada ve filtrede eşleşmez.
@@ -182,6 +185,37 @@ CLASS ltcl_search IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = lines( lt_hits ) exp = 1 ).
     lt_hits = search( VALUE #( status = 'T' ) ).
     cl_abap_unit_assert=>assert_equals( act = lt_hits[ 1 ]-doc_id exp = id( 2 ) ).
+  ENDMETHOD.
+
+  METHOD status_ranges.
+    given_doc( 1 ).
+    given_doc( iv_n = 2 iv_status = 'D' ).
+    given_doc( iv_n = 3 iv_status = 'T' ).
+    " Birden çok durum: hepsi aranır.
+    DATA(lt_hits) = search( VALUE #( statuses = VALUE #( sign = 'I' option = 'EQ' ( low = 'A' ) ( low = 'T' ) ) ) ).
+    cl_abap_unit_assert=>assert_equals( act = lines( lt_hits ) exp = 2 ).
+    " Yalnız hariç tutma: varsayılan kümeden (A, D) çıkarılır; çöp kutusu açılmaz.
+    lt_hits = search( VALUE #( statuses = VALUE #( ( sign = 'E' option = 'EQ' low = 'D' ) ) ) ).
+    cl_abap_unit_assert=>assert_equals( act = lines( lt_hits ) exp = 1 ).
+    cl_abap_unit_assert=>assert_equals( act = lt_hits[ 1 ]-doc_id exp = id( 1 ) ).
+    " Birden çok tür.
+    lt_hits = search( VALUE #( doctypes = VALUE #( sign = 'I' option = 'EQ' ( low = 'INVOICE' ) ( low = 'CONTRACT' ) ) ) ).
+    cl_abap_unit_assert=>assert_equals( act = lines( lt_hits ) exp = 2 ).
+    lt_hits = search( VALUE #( doctypes = VALUE #( ( sign = 'E' option = 'EQ' low = 'INVOICE' ) ) ) ).
+    cl_abap_unit_assert=>assert_initial( lt_hits ).
+  ENDMETHOD.
+
+  METHOD no_match_is_empty.
+    given_doc( 1 ).
+    cl_abap_unit_assert=>assert_initial( search( VALUE #( no_match = abap_true ) ) ).
+  ENDMETHOD.
+
+  METHOD long_number_no_dump.
+    given_doc( 1 ).
+    " 21 haneden uzun sayı dönüştürülmeden elenir (taşma yok), sonuç boş.
+    DATA(lt_hits) = search( VALUE #( index_filters = VALUE #(
+      ( field = 'AMOUNT' op = `GT` low = `1234567890123456789012345` ) ) ) ).
+    cl_abap_unit_assert=>assert_initial( lt_hits ).
   ENDMETHOD.
 
   METHOD folder_includes_subfolders.

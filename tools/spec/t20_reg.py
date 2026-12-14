@@ -97,7 +97,7 @@ OBJECTS = [
 REG_EXPOSE = [
     ("ZC_DH_Registry", "Registry"), ("ZC_DH_RegDoc", "RegDoc"), ("ZC_DH_RegLog", "RegLog"),
     ("ZC_DH_RegKpi", "RegKpi"), ("ZI_DH_WfUserVH", "UserName"), ("ZI_DH_OrgText", "OrgName"),
-    ("ZI_DH_FolderText", "FolderName"), ("ZC_DH_LetterTpl", "LetterTemplate"),
+    ("ZC_DH_FolderName", "FolderName"), ("ZC_DH_LetterTpl", "LetterTemplate"),
 ]
 OBJECTS += [
     (R, ("zui_dh_reg.srvd.xml", _wrap("LCL_OBJECT_SRVD", _aff_meta("SRVD", "ZUI_DH_REG", "SRVD/SRV",

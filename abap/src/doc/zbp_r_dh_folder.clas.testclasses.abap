@@ -2,6 +2,7 @@ CLASS ltcl_folder DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLES
   PRIVATE SECTION.
     CONSTANTS: c_parent TYPE zdh_uuid VALUE '000000000000000000000000000000F1',
                c_child  TYPE zdh_uuid VALUE '000000000000000000000000000000F2',
+               c_missing TYPE zdh_uuid VALUE '000000000000000000000000000000FF',
                c_doc    TYPE zdh_uuid VALUE '000000000000000000000000000000D1'.
     CLASS-DATA go_env TYPE REF TO if_osql_test_environment.
     CLASS-METHODS class_setup.
@@ -10,6 +11,7 @@ CLASS ltcl_folder DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLES
     METHODS teardown.
     METHODS folder_delete_nonempty_fails FOR TESTING.
     METHODS folder_move_into_child_fails FOR TESTING.
+    METHODS move_missing_target_fails FOR TESTING.
     METHODS create_with_acl_writes_eff FOR TESTING.
 ENDCLASS.
 
@@ -55,6 +57,17 @@ CLASS ltcl_folder IMPLEMENTATION.
   METHOD folder_move_into_child_fails.
     MODIFY ENTITIES OF zr_dh_folder ENTITY Folder
       EXECUTE move FROM VALUE #( ( FolderId = c_parent %param-NewParent = c_child ) )
+      FAILED DATA(ls_failed) REPORTED DATA(ls_reported).
+
+    cl_abap_unit_assert=>assert_not_initial( ls_failed-folder ).
+    cl_abap_unit_assert=>assert_equals(
+      act = CAST if_t100_message( ls_reported-folder[ 1 ]-%msg )->t100key-msgno exp = '043' ).
+  ENDMETHOD.
+
+  METHOD move_missing_target_fails.
+    " Olmayan üst klasöre taşıma reddedilir (klasör ağaçtan kopmasın).
+    MODIFY ENTITIES OF zr_dh_folder ENTITY Folder
+      EXECUTE move FROM VALUE #( ( FolderId = c_child %param-NewParent = c_missing ) )
       FAILED DATA(ls_failed) REPORTED DATA(ls_reported).
 
     cl_abap_unit_assert=>assert_not_initial( ls_failed-folder ).

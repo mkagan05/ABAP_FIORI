@@ -25,6 +25,11 @@ CLASS zcl_dh_search DEFINITION PUBLIC FINAL CREATE PUBLIC.
              "! Sıralama: C oluşturma tarihi; boşsa son değişiklik. Yön: sort_asc ise eskiden yeniye, değilse yeniden eskiye.
              sort_by       TYPE c LENGTH 1,
              sort_asc      TYPE abap_bool,
+             "! Çok değerli / hariç tutan süzgeçler (liste raporu); doluysa doctype ve status yerine geçer.
+             doctypes      TYPE RANGE OF zdh_doctype,
+             statuses      TYPE RANGE OF zdh_doc_status,
+             "! Süzgeç aralığa çevrilemedi: tüm belgeler yerine boş sonuç.
+             no_match      TYPE abap_bool,
            END OF ty_request,
            BEGIN OF ty_result,
              doc_id       TYPE zdh_uuid,
@@ -120,15 +125,23 @@ CLASS zcl_dh_search IMPLEMENTATION.
   METHOD constructor.
     ms_request = is_request.
     mv_uname = iv_uname.
-    IF is_request-status IS INITIAL.
+    IF is_request-statuses IS NOT INITIAL.
+      mt_status_range = is_request-statuses.
+      IF NOT line_exists( mt_status_range[ sign = 'I' ] ).
+        " Yalnız hariç tutma ("ne"): varsayılan küme (etkin ve taslak) içinden çıkarılır, çöp kutusu açılmaz.
+        mt_status_range = VALUE #( BASE mt_status_range sign = 'I' option = 'EQ' ( low = 'A' ) ( low = 'D' ) ).
+      ENDIF.
+    ELSEIF is_request-status IS INITIAL.
       mt_status_range = VALUE #( sign = 'I' option = 'EQ' ( low = 'A' ) ( low = 'D' ) ).
     ELSE.
       mt_status_range = VALUE #( ( sign = 'I' option = 'EQ' low = is_request-status ) ).
     ENDIF.
-    IF is_request-disp_status = 'S'.
-      mv_empty = abap_true.     " e-imza planlı: imzalı belge yok
+    IF is_request-disp_status = 'S' OR is_request-no_match = abap_true.
+      mv_empty = abap_true.     " e-imza planlı: imzalı belge yok; anlaşılmayan süzgeç: sonuç yok
     ENDIF.
-    IF is_request-doctype IS NOT INITIAL.
+    IF is_request-doctypes IS NOT INITIAL.
+      mt_doctype_range = is_request-doctypes.
+    ELSEIF is_request-doctype IS NOT INITIAL.
       mt_doctype_range = VALUE #( ( sign = 'I' option = 'EQ' low = is_request-doctype ) ).
     ENDIF.
     IF is_request-folder_id IS NOT INITIAL.
@@ -425,7 +438,6 @@ CLASS zcl_dh_search IMPLEMENTATION.
 
   METHOD collect_subfolders.
     DATA lt_seen TYPE tt_ids.
-    DATA lt_level TYPE RANGE OF zdh_uuid.
 
     " Kabinet görünürlüğü (V, engelli klasör): görünmeyen klasörle arama boş döner, alt ağaçta yalnız
     " görünen klasörler gezilir; klasör adı (FolderText) da yalnız bunlardan gelir (M7d son inceleme).
@@ -435,22 +447,27 @@ CLASS zcl_dh_search IMPLEMENTATION.
       RETURN.
     ENDIF.
 
-    lt_level = VALUE #( ( sign = 'I' option = 'EQ' low = ms_request-folder_id ) ).
-    WHILE lt_level IS NOT INITIAL.
-      LOOP AT lt_level INTO DATA(ls_level).
-        INSERT ls_level-low INTO TABLE lt_seen.
-        IF sy-subrc = 0.
-          APPEND ls_level TO mt_folder_range.
-        ENDIF.
-      ENDLOOP.
-      SELECT folder_id FROM zdh_folder WHERE parent_id IN @lt_level INTO TABLE @DATA(lt_children).
-      CLEAR lt_level.
-      LOOP AT lt_children INTO DATA(ls_child).
+    " Alt ağaç bellekte gezilir (görünür klasörler üstleriyle birlikte elde): düzey başına IN listeli okuma
+    " çok alt klasörlü kabinette ifade sınırını aşardı.
+    DATA lt_by_parent TYPE SORTED TABLE OF zcl_dh_cab_auth=>ty_visible WITH NON-UNIQUE KEY parent_id folder_id.
+    DATA lt_todo TYPE STANDARD TABLE OF zdh_uuid WITH EMPTY KEY.
+    DATA lt_next TYPE STANDARD TABLE OF zdh_uuid WITH EMPTY KEY.
+    lt_by_parent = lt_vis.
+    lt_todo = VALUE #( ( ms_request-folder_id ) ).
+    WHILE lt_todo IS NOT INITIAL.
+      CLEAR lt_next.
+      LOOP AT lt_todo INTO DATA(lv_folder).
         " Döngüye karşı: görülen klasör tekrar gezilmez.
-        IF NOT line_exists( lt_seen[ table_line = ls_child-folder_id ] ) AND line_exists( lt_vis[ folder_id = ls_child-folder_id ] ).
-          APPEND VALUE #( sign = 'I' option = 'EQ' low = ls_child-folder_id ) TO lt_level.
+        INSERT lv_folder INTO TABLE lt_seen.
+        IF sy-subrc <> 0.
+          CONTINUE.
         ENDIF.
+        APPEND VALUE #( sign = 'I' option = 'EQ' low = lv_folder ) TO mt_folder_range.
+        LOOP AT lt_by_parent INTO DATA(ls_child) WHERE parent_id = lv_folder.
+          APPEND ls_child-folder_id TO lt_next.
+        ENDLOOP.
       ENDLOOP.
+      lt_todo = lt_next.
     ENDWHILE.
   ENDMETHOD.
 
@@ -487,7 +504,17 @@ CLASS zcl_dh_search IMPLEMENTATION.
         RETURN.
       ENDIF.
     ENDLOOP.
-    mt_doc_range = VALUE #( FOR lv_doc IN lt_ids ( sign = 'I' option = 'EQ' low = lv_doc ) ).
+    " Aralığa yalnız kişinin görebildiği belgeler girer: süzgeç tüm belgelerle eşleşse de IN listesi
+    " kişinin görünür belge sayısını aşmaz (çok geniş liste ifade sınırına takılır).
+    SELECT docid FROM zi_dh_docvisible
+      FOR ALL ENTRIES IN @lt_ids
+      WHERE docid = @lt_ids-table_line AND uname = @mv_uname
+      INTO TABLE @DATA(lt_visible).
+    IF lt_visible IS INITIAL.
+      mv_empty = abap_true.
+      RETURN.
+    ENDIF.
+    mt_doc_range = VALUE #( FOR ls_visible IN lt_visible ( sign = 'I' option = 'EQ' low = ls_visible-docid ) ).
   ENDMETHOD.
 
   METHOD find_by_filter.
@@ -510,14 +537,14 @@ CLASS zcl_dh_search IMPLEMENTATION.
     DATA(lv_high) = condense( is_filter-high ).
 
     IF lv_ftype = 'N' AND lv_op <> `CP`.
-      FIND REGEX '^-?[0-9]+([.,][0-9]+)?$' IN lv_low.
+      FIND REGEX '^-?[0-9]{1,21}([.,][0-9]{1,10})?$' IN lv_low.
       IF sy-subrc <> 0.
         RETURN.
       ENDIF.
       REPLACE ALL OCCURRENCES OF `,` IN lv_low WITH `.`.
       lv_low_n = lv_low.
       IF lv_op = `BT`.
-        FIND REGEX '^-?[0-9]+([.,][0-9]+)?$' IN lv_high.
+        FIND REGEX '^-?[0-9]{1,21}([.,][0-9]{1,10})?$' IN lv_high.
         IF sy-subrc <> 0.
           RETURN.
         ENDIF.
@@ -584,17 +611,24 @@ CLASS zcl_dh_search IMPLEMENTATION.
     TRY.
         lt_ranges = io_request->get_filter( )->get_as_ranges( ).
       CATCH cx_rap_query_filter_no_range.
+        " Aralığa çevrilemeyen süzgeç yok sayılırsa liste tüm belgeleri gösterir; boş sonuç döner.
         CLEAR lt_ranges.
+        rs-no_match = abap_true.
     ENDTRY.
     LOOP AT lt_ranges INTO DATA(ls_pair) WHERE range IS NOT INITIAL.
       DATA(lv_low) = ls_pair-range[ 1 ]-low.
       CASE ls_pair-name.
         WHEN 'DOCTYPE'.
+          " Birden çok tür ya da "ne" seçilebilir: bütün satırlar işaret ve seçenekleriyle alınır.
           rs-doctype = lv_low.
+          rs-doctypes = VALUE #( FOR ls_dt IN ls_pair-range
+                                 ( sign = ls_dt-sign option = ls_dt-option low = ls_dt-low high = ls_dt-high ) ).
         WHEN 'FOLDERID'.
           rs-folder_id = lv_low.
         WHEN 'STATUS'.
           rs-status = lv_low.
+          rs-statuses = VALUE #( FOR ls_st IN ls_pair-range
+                                 ( sign = ls_st-sign option = ls_st-option low = ls_st-low high = ls_st-high ) ).
         WHEN 'REPOID'.
           rs-repo_id = lv_low.
         WHEN 'SECTORID'.

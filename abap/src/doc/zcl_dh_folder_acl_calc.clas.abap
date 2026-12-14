@@ -52,6 +52,19 @@ CLASS zcl_dh_folder_acl_calc IMPLEMENTATION.
     DATA lt_none TYPE tt_state.
     DATA lt_ids TYPE tt_ids.
 
+    " Aynı anda iki klasör kaydı (kilit klasör başına) tabloyu birlikte yeniden kurmasın: ikincisi birincinin
+    " kaydını bekler, sonra okur. Kilit alınamazsa (bekleme süresi doldu) yine de kurulur; yazma MODIFY iledir.
+    CALL FUNCTION 'ENQUEUE_E_TABLE'
+      EXPORTING
+        mode_rstable   = 'E'
+        tabname        = 'ZDH_FOLDER_EFF'
+        _scope         = '1'
+        _wait          = abap_true
+      EXCEPTIONS
+        foreign_lock   = 1
+        system_failure = 2
+        OTHERS         = 3 ##FM_SUBRC_OK.
+
     SELECT parent_id, folder_id, no_inherit FROM zdh_folder INTO TABLE @lt_links.
     SELECT * FROM zdh_folder_acl INTO TABLE @lt_acl.
     LOOP AT lt_links INTO DATA(ls_any).
@@ -72,7 +85,7 @@ CLASS zcl_dh_folder_acl_calc IMPLEMENTATION.
 
     DELETE FROM zdh_folder_eff.
     IF lt_eff IS NOT INITIAL.
-      INSERT zdh_folder_eff FROM TABLE @lt_eff.
+      MODIFY zdh_folder_eff FROM TABLE @lt_eff.
     ENDIF.
   ENDMETHOD.
 

@@ -1,5 +1,5 @@
 "! <p class="shorttext synchronized">DocHub cabinet folder query</p>
-"! ZC_DH_CabFolder, ZC_DH_CabFolderAcl, ZC_DH_CabRolePerm (plan M7d Ruling 6, 12). Özel varlıklarda DCL
+"! ZC_DH_CabFolder, ZC_DH_CabFolderAcl, ZC_DH_CabRolePerm, ZC_DH_FolderName (plan M7d Ruling 6, 12). Özel varlıklarda DCL
 "! olmadığından görünürlük burada: ZCL_DH_CAB_AUTH=>visible_folders.
 CLASS zcl_dh_q_cabfolder DEFINITION PUBLIC FINAL CREATE PUBLIC.
   PUBLIC SECTION.
@@ -7,7 +7,10 @@ CLASS zcl_dh_q_cabfolder DEFINITION PUBLIC FINAL CREATE PUBLIC.
     TYPES tt_folder TYPE STANDARD TABLE OF zc_dh_cabfolder WITH EMPTY KEY.
     TYPES tt_acl TYPE STANDARD TABLE OF zc_dh_cabfolderacl WITH EMPTY KEY.
     TYPES tt_perm TYPE STANDARD TABLE OF zc_dh_cabroleperm WITH EMPTY KEY.
+    TYPES tt_name TYPE STANDARD TABLE OF zc_dh_foldername WITH EMPTY KEY.
     CLASS-METHODS folder_rows RETURNING VALUE(rt) TYPE tt_folder.
+    "! Kullanıcıya açık klasörlerin adları (FolderName).
+    CLASS-METHODS name_rows RETURNING VALUE(rt) TYPE tt_name.
     CLASS-METHODS acl_rows
       IMPORTING iv_folder TYPE zdh_uuid
       RETURNING VALUE(rt) TYPE tt_acl.
@@ -47,6 +50,14 @@ CLASS zcl_dh_q_cabfolder IMPLEMENTATION.
           DELETE lt_folder WHERE parentid <> lv_id.
         ENDIF.
         respond( EXPORTING io_request = io_request io_response = io_response CHANGING ct_rows = lt_folder ).
+      WHEN 'ZC_DH_FOLDERNAME'.
+        DATA(lt_name) = name_rows( ).
+        DATA(lv_folder) = filter_value( it_ranges = lt_ranges iv_name = `FOLDERID` ).
+        IF lv_folder IS NOT INITIAL.
+          lv_id = lv_folder.
+          DELETE lt_name WHERE folderid <> lv_id.
+        ENDIF.
+        respond( EXPORTING io_request = io_request io_response = io_response CHANGING ct_rows = lt_name ).
       WHEN 'ZC_DH_CABFOLDERACL'.
         lv_id = filter_value( it_ranges = lt_ranges iv_name = `FOLDERID` ).
         IF lv_id IS NOT INITIAL.
@@ -103,6 +114,20 @@ CLASS zcl_dh_q_cabfolder IMPLEMENTATION.
                       perms = ls_vis-perms ) TO rt.
     ENDLOOP.
     SORT rt BY parentid name.
+  ENDMETHOD.
+
+  METHOD name_rows.
+    DATA(lt_vis) = zcl_dh_cab_auth=>visible_folders( ).
+    IF lt_vis IS INITIAL.
+      RETURN.
+    ENDIF.
+    SELECT t~FolderId, t~Text
+      FROM zi_dh_foldertext AS t
+      FOR ALL ENTRIES IN @lt_vis
+      WHERE t~FolderId = @lt_vis-folder_id
+      INTO TABLE @DATA(lt_rows).
+    rt = VALUE #( FOR r IN lt_rows ( folderid = r-FolderId text = r-Text ) ).
+    SORT rt BY text folderid.
   ENDMETHOD.
 
   METHOD acl_rows.

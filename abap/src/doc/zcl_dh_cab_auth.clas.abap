@@ -114,8 +114,14 @@ CLASS zcl_dh_cab_auth IMPLEMENTATION.
     DATA lt_todo TYPE STANDARD TABLE OF ty_visible WITH EMPTY KEY.
     DATA lt_next TYPE STANDARD TABLE OF ty_visible WITH EMPTY KEY.
 
-    SELECT folder_id, parent_id FROM zdh_folder INTO TABLE @DATA(lt_all).
-    SORT lt_all BY parent_id folder_id.
+    TYPES: BEGIN OF ty_link,
+             folder_id TYPE zdh_uuid,
+             parent_id TYPE zdh_uuid,
+           END OF ty_link.
+    " Alt klasör araması üst klasöre göre sıralı tablodan: düz tabloda her klasör için tüm tablo taranırdı.
+    DATA lt_all TYPE SORTED TABLE OF ty_link WITH NON-UNIQUE KEY parent_id folder_id.
+
+    SELECT folder_id, parent_id FROM zdh_folder INTO TABLE @lt_all.
     DATA(lt_blocked) = zcl_dh_folder_acl_calc=>blocked_folders( iv_uname ).
     DATA(lv_admin) = zcl_dh_auth=>get( iv_uname )->is_admin( ).
 
