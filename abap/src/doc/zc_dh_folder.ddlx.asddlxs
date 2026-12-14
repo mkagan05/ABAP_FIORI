@@ -22,4 +22,13 @@ annotate entity ZC_DH_Folder with
   @UI: { lineItem: [{ position: 40 }], identification: [{ position: 40 }] }
   Code;
 
+  @UI: { lineItem: [{ position: 50 }], identification: [{ position: 50 }] }
+  LvlSeq;
+
+  @UI: { lineItem: [{ position: 60 }], identification: [{ position: 60 }] }
+  Meta;
+
+  @UI: { lineItem: [{ position: 70 }], identification: [{ position: 70 }] }
+  NoInherit;
+
 }

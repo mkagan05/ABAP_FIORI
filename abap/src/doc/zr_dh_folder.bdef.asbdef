@@ -23,6 +23,9 @@ authorization master ( global )
       TplId            = tpl_id;
       OrgId            = org_id;
       Code             = code;
+      LvlSeq           = lvl_seq;
+      Meta             = meta;
+      NoInherit        = no_inherit;
     }
 }
 

@@ -118,7 +118,7 @@ CLASS lsc_folder IMPLEMENTATION.
   METHOD save_folder.
     DATA lv_fields TYPE string.
     LOOP AT create-folder INTO DATA(ls_new).
-      INSERT zdh_folder FROM @( VALUE zdh_folder( folder_id = ls_new-FolderId parent_id = ls_new-ParentId tpl_id = ls_new-TplId org_id = ls_new-OrgId code = ls_new-Code ) ).
+      INSERT zdh_folder FROM @( VALUE zdh_folder( folder_id = ls_new-FolderId parent_id = ls_new-ParentId tpl_id = ls_new-TplId org_id = ls_new-OrgId code = ls_new-Code lvl_seq = ls_new-LvlSeq meta = ls_new-Meta no_inherit = ls_new-NoInherit ) ).
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_new-FolderId
                          iv_action   = 'CREATE' iv_detail = |Folder { ls_new-FolderId }| ).
     ENDLOOP.
@@ -136,6 +136,15 @@ CLASS lsc_folder IMPLEMENTATION.
       IF ls_upd-%control-Code = if_abap_behv=>mk-on.
         ls_row-code = ls_upd-Code.
       ENDIF.
+      IF ls_upd-%control-LvlSeq = if_abap_behv=>mk-on.
+        ls_row-lvl_seq = ls_upd-LvlSeq.
+      ENDIF.
+      IF ls_upd-%control-Meta = if_abap_behv=>mk-on.
+        ls_row-meta = ls_upd-Meta.
+      ENDIF.
+      IF ls_upd-%control-NoInherit = if_abap_behv=>mk-on.
+        ls_row-no_inherit = ls_upd-NoInherit.
+      ENDIF.
       UPDATE zdh_folder FROM @ls_row.
       CLEAR lv_fields.
       IF ls_upd-%control-ParentId = if_abap_behv=>mk-on.
@@ -149,6 +158,15 @@ CLASS lsc_folder IMPLEMENTATION.
       ENDIF.
       IF ls_upd-%control-Code = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` Code`.
+      ENDIF.
+      IF ls_upd-%control-LvlSeq = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` LvlSeq`.
+      ENDIF.
+      IF ls_upd-%control-Meta = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` Meta`.
+      ENDIF.
+      IF ls_upd-%control-NoInherit = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` NoInherit`.
       ENDIF.
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_upd-FolderId
                          iv_action   = 'UPDATE' iv_detail = |Folder { ls_upd-FolderId }:{ lv_fields }| ).

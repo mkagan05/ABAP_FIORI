@@ -10,6 +10,9 @@ define root view entity ZC_DH_Folder
       TplId,
       OrgId,
       Code,
+      LvlSeq,
+      Meta,
+      NoInherit,
       _FolderAcl : redirected to composition child ZC_DH_FolderAcl,
       _FolderTx : redirected to composition child ZC_DH_FolderTx
 }

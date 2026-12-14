@@ -22,7 +22,8 @@ FOLDER = Bo(
     auth_actions=["move"],
     root=Ent("Folder", "Folder", "zdh_folder",
              [("folder_id", "FolderId"), ("parent_id", "ParentId"), ("tpl_id", "TplId"),
-              ("org_id", "OrgId"), ("code", "Code")],
+              ("org_id", "OrgId"), ("code", "Code"), ("lvl_seq", "LvlSeq"), ("meta", "Meta"),
+              ("no_inherit", "NoInherit")],
              ["folder_id"], "Folder", uuid_key="folder_id", readonly_update=["ParentId"],
              extra_bdef="  action move parameter ZA_DH_MoveFolder result [1] $self;"),
     children=[
@@ -1006,6 +1007,7 @@ EXPOSE = [
     ("ZC_DH_SearchResult", "SearchResult"), ("ZC_DH_FacetCount", "FacetCount"),
     ("ZC_DH_Folder", "Folder"), ("ZC_DH_FolderAcl", "FolderAcl"), ("ZC_DH_FolderTx", "FolderText"),
     ("ZC_DH_FolderUsage", "FolderUsage"),
+    ("ZC_DH_CabFolder", "CabFolder"), ("ZC_DH_CabFolderAcl", "CabFolderAcl"), ("ZC_DH_CabRolePerm", "CabRolePerm"),
     ("ZC_DH_DocType", "DocType"), ("ZC_DH_DocTypeField", "DocTypeField"), ("ZC_DH_DocTypeDupKey", "DocTypeDupKey"),
     ("ZC_DH_DocTypeTx", "DocTypeText"), ("ZC_DH_DocTypeFieldTx", "DocTypeFieldText"),
     ("ZC_DH_CabinetTpl", "CabinetTpl"), ("ZC_DH_CabinetLevel", "CabinetLevel"),

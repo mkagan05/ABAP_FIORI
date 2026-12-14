@@ -10,6 +10,9 @@ define root view entity ZR_DH_Folder
       tpl_id             as TplId,
       org_id             as OrgId,
       code               as Code,
+      lvl_seq            as LvlSeq,
+      meta               as Meta,
+      no_inherit         as NoInherit,
       _FolderAcl,
       _FolderTx
 }
