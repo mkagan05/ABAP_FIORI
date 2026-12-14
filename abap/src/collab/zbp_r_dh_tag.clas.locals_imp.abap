@@ -40,7 +40,9 @@ CLASS lhc_tag IMPLEMENTATION.
       " Kayıtlı etiketler + bu işlemde eklenenler (aynı belge).
       SELECT COUNT(*) FROM zdh_tag WHERE doc_id = @ls_row-DocId AND tag <> @ls_row-Tag INTO @DATA(lv_saved).
       DATA(lv_new) = REDUCE i( INIT n = 0 FOR k IN keys WHERE ( DocId = ls_row-DocId ) NEXT n = n + 1 ).
-      IF condense( ls_row-Tag ) = `` OR ls_row-Tag <> to_lower( ls_row-Tag ) OR ls_row-Tag CA '# '.
+      " Sabit uzunluklu alanda CA sondaki boşlukları da sayar: karşılaştırma sıkıştırılmış metinle yapılır.
+      DATA(lv_tag) = condense( CONV string( ls_row-Tag ) ).
+      IF lv_tag = `` OR ls_row-Tag <> to_lower( ls_row-Tag ) OR lv_tag CA '# '.
         APPEND VALUE #( %tky = ls_row-%tky ) TO failed-tag.
         APPEND VALUE #( %tky = ls_row-%tky %msg = zcx_dh=>create( iv_msgno = '011' iv_v1 = 'Tag' iv_v2 = ls_row-Tag ) ) TO reported-tag.
       ELSEIF lo_auth->can_read( ls_row-DocId ) = abap_false.

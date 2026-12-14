@@ -390,10 +390,23 @@ const SRVD = new Map(files.filter((p) => p.endsWith(".srvd.srvdsrv")).map((p) =>
   return [lc(/define\s+service\s+(\w+)/i.exec(s)[1]), new Map([...s.matchAll(/expose\s+(\w+)(?:\s+as\s+(\w+))?/gi)].map((m) => [m[2] || m[1], m[1]]))];
 }));
 for (const p of files.filter((f) => /\/localService\/.*metadata\.xml$/.test(f)).sort()) {
-  const rel = relative(ROOT, p), app = `${rel.split("/")[1]}${/localService\/(\w+)\//.exec(rel) ? "" : ""}`;
+  const app = relative(ROOT, p).split("/")[1];
   for (const schema of find(parseXml(read(p)), "Schema")) {
     const m = /^com\.sap\.gateway\.srvd\.(\w+)\.v\d+$/.exec(schema.at.Namespace || "");
-    if (m && SRVD.has(m[1])) { checkSchema(schema, m[1].toUpperCase(), SRVD.get(m[1]), app); }
+    if (!m || !SRVD.has(m[1])) { continue; }
+    checkSchema(schema, m[1].toUpperCase(), SRVD.get(m[1]), app);
+    // sahte veri (data/<Küme>.json): $metadata'da olmayan alanı sahte sunucu yine de döndürür
+    for (const [set, name] of SRVD.get(m[1])) {
+      const ent = cds(name), file = p.replace(/metadata\.xml$/, `data/${set}.json`);
+      if (!ent || !files.includes(file)) { continue; }
+      const real = fields(ent), navs = new Set(ent.elements.filter((e) => e.assoc).map((e) => e.name));
+      const rows = JSON.parse(read(file)), seen = new Set((Array.isArray(rows) ? rows : []).flatMap((r) => Object.keys(r)));
+      for (const k of seen) {
+        if (!real.has(k) && !navs.has(k) && !FRAMEWORK_PROPS.has(k) && !FRAMEWORK_NAVS.has(k) && !/^(@|SAP__|__)|@/.test(k)) {
+          A(`${m[1].toUpperCase()} ${set}`, `mock data field ${k} (data/${set}.json), not in CDS`, app);
+        }
+      }
+    }
   }
 }
 

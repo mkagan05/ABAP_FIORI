@@ -53,6 +53,6 @@ CLASS lhc_notification IMPLEMENTATION.
     ENDIF.
     MODIFY ENTITIES OF zr_dh_notification IN LOCAL MODE
       ENTITY Notification UPDATE FIELDS ( IsRead )
-      WITH VALUE #( FOR id IN lt_ids ( NotifId = id IsRead = abap_true ) ).
+      WITH VALUE #( FOR id IN lt_ids ( NotifId = id-notif_id IsRead = abap_true ) ).
   ENDMETHOD.
 ENDCLASS.

@@ -141,11 +141,34 @@ def _user_assoc(field):
             f"_{field}User")
 
 
-def _inst_auth(alias, cond, ops=("delete",), msgno="040"):
-    """Örnek yetkisi: koşul (ls_row üzerinde) doğruysa izin; değilse msgno iletisi (varsayılan 040)."""
+def _inst_auth(alias, cond, ops=("delete",), msgno="040", admin_delete=False):
+    """Örnek yetkisi: koşul (ls_row üzerinde) doğruysa izin; değilse msgno iletisi (varsayılan 040).
+    admin_delete: silme yönetici için de serbest (güncelleme yalnız koşula bağlı); ikisi birlikte istense de ayrı hesaplanır."""
     fields = sorted(set(re.findall(r"ls_row-(\w+)", cond)))
-    sets = "\n".join(f"                      %{op} = COND #( WHEN requested_authorizations-%{op} = if_abap_behv=>mk-on THEN lv_auth )"
+    val = lambda op: "lv_del" if admin_delete and op == "delete" else "lv_auth"
+    sets = "\n".join(f"                      %{op} = COND #( WHEN requested_authorizations-%{op} = if_abap_behv=>mk-on THEN {val(op)} )"
                      for op in ops)
+    if admin_delete:
+        return f"""
+  METHOD get_instance_authorizations.
+    READ ENTITIES OF zr_dh_{alias.lower()} IN LOCAL MODE
+      ENTITY {alias} FIELDS ( {' '.join(fields)} ) WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_rows) FAILED failed.
+    DATA(lv_admin) = zcl_dh_auth=>get( )->is_admin( ).
+    LOOP AT lt_rows INTO DATA(ls_row).
+      DATA(lv_auth) = COND abp_behv_auth( WHEN {cond} THEN if_abap_behv=>auth-allowed
+                                          ELSE if_abap_behv=>auth-unauthorized ).
+      DATA(lv_del) = COND abp_behv_auth( WHEN lv_admin = abap_true THEN if_abap_behv=>auth-allowed ELSE lv_auth ).
+      APPEND VALUE #( %tky    = ls_row-%tky
+{sets} )
+             TO result.
+      IF ( requested_authorizations-%update = if_abap_behv=>mk-on AND lv_auth = if_abap_behv=>auth-unauthorized )
+         OR ( requested_authorizations-%delete = if_abap_behv=>mk-on AND lv_del = if_abap_behv=>auth-unauthorized ).
+        APPEND VALUE #( %tky = ls_row-%tky %msg = zcx_dh=>create( iv_msgno = '{msgno}' ) ) TO reported-{alias.lower()}.
+      ENDIF.
+    ENDLOOP.
+  ENDMETHOD.
+"""
     return f"""
   METHOD get_instance_authorizations.
     READ ENTITIES OF zr_dh_{alias.lower()} IN LOCAL MODE
@@ -201,7 +224,7 @@ import re  # noqa: E402
 # Yorum (Ruling 15): 1000 karakter, düzenlenmez; yazan ya da yönetici siler; bahsedilen ve takipçilere bildirim.
 COMMENT = Bo(
     folder=K, pool="ZBP_R_DH_COMMENT", auth="self", audit=False, instance_auth=True,
-    root_ops="create; delete;", dcl="_Visible.Uname = aspect user",
+    root_ops="create; internal update; delete;", dcl="_Visible.Uname = aspect user",
     root=Ent("Comment", "Comment", "zdh_comment",
              [("comment_id", "CommentId"), ("doc_id", "DocId"), ("uname", "Uname"), ("created_at", "CreatedAt"),
               ("text", "Text"), ("mentions", "Mentions")],
@@ -243,7 +266,7 @@ COMMENT = Bo(
 # (istemci düzeltir, sunucu denetler); ekleyen ya da yönetici siler.
 TAG = Bo(
     folder=K, pool="ZBP_R_DH_TAG", auth="self", audit=False, instance_auth=True,
-    root_ops="create; delete;", dcl="_Visible.Uname = aspect user",
+    root_ops="create; internal update; delete;", dcl="_Visible.Uname = aspect user",
     root=Ent("Tag", "Tag", "zdh_tag",
              [("doc_id", "DocId"), ("tag", "Tag"), ("created_by", "CreatedBy"), ("created_at", "CreatedAt")],
              ["doc_id", "tag"], "Tag", readonly=["CreatedBy", "CreatedAt"], title="Tag", assocs=[_VISIBLE],
@@ -259,7 +282,9 @@ TAG = Bo(
       " Kayıtlı etiketler + bu işlemde eklenenler (aynı belge).
       SELECT COUNT(*) FROM zdh_tag WHERE doc_id = @ls_row-DocId AND tag <> @ls_row-Tag INTO @DATA(lv_saved).
       DATA(lv_new) = REDUCE i( INIT n = 0 FOR k IN keys WHERE ( DocId = ls_row-DocId ) NEXT n = n + 1 ).
-      IF condense( ls_row-Tag ) = `` OR ls_row-Tag <> to_lower( ls_row-Tag ) OR ls_row-Tag CA '# '.
+      " Sabit uzunluklu alanda CA sondaki boşlukları da sayar: karşılaştırma sıkıştırılmış metinle yapılır.
+      DATA(lv_tag) = condense( CONV string( ls_row-Tag ) ).
+      IF lv_tag = `` OR ls_row-Tag <> to_lower( ls_row-Tag ) OR lv_tag CA '# '.
         {_fail("Tag", "zcx_dh=>create( iv_msgno = '011' iv_v1 = 'Tag' iv_v2 = ls_row-Tag )")}
       ELSEIF lo_auth->can_read( ls_row-DocId ) = abap_false.
         {_fail("Tag", "zcx_dh=>create( iv_msgno = '040' )")}
@@ -275,7 +300,7 @@ def _own_bo(view, alias, table, fields, keys, extra_check, label):
     """Kişinin kendi satırı (favori, takip): yalnız kendisi ekler/siler, yalnız kendisininkini görür."""
     return Bo(
         folder=K, pool=f"ZBP_R_DH_{view.upper()}", auth="self", audit=False, instance_auth=True,
-        root_ops="create; delete;", dcl="Uname = aspect user",
+        root_ops="create; internal update; delete;", dcl="Uname = aspect user",
         root=Ent(view, alias, table, fields, keys, label, readonly=["CreatedAt"], title=fields[1][1],
                  extra_bdef="  determination setCreated on modify { create; }\n"
                             f"  validation validateOwn on save {{ create; }}"),
@@ -305,7 +330,7 @@ FOLLOW = _own_bo("Follow", "Follow", "zdh_follow",
 # Kayıtlı arama (M7d Ruling 4): kişi kendi aramasını ekler ve siler; paylaşılanı herkes görür.
 SAVEDSEARCH = Bo(
     folder=K, pool="ZBP_R_DH_SAVEDSEARCH", auth="self", audit=False, instance_auth=True,
-    root_ops="create; delete;", dcl="Uname = aspect user or Shared = 'X'",
+    root_ops="create; internal update; delete;", dcl="Uname = aspect user or Shared = 'X'",
     root=Ent("SavedSearch", "SavedSearch", "zdh_saved_srch",
              [("srch_id", "SrchId"), ("uname", "Uname"), ("name", "Name"), ("criteria", "Criteria"),
               ("shared", "Shared"), ("created_at", "CreatedAt")],
@@ -332,7 +357,7 @@ SAVEDSEARCH = Bo(
 # İlişki (Ruling 12): iki belgeyi de gören ve kaynak belgede CH izni olan ekler; ekleyen, CH sahibi ya da yönetici siler.
 DOCREL = Bo(
     folder=K, pool="ZBP_R_DH_DOCRELATION", auth="self", audit=False, instance_auth=True,
-    root_ops="create; delete;", dcl="_Visible.Uname = aspect user",
+    root_ops="create; internal update; delete;", dcl="_Visible.Uname = aspect user",
     root=Ent("DocRelation", "DocRelation", "zdh_doc_rel",
              [("doc_id", "DocId"), ("rel_doc_id", "RelDocId"), ("rel_kind", "RelKind"), ("created_by", "CreatedBy"),
               ("created_at", "CreatedAt")],
@@ -394,9 +419,7 @@ MARKUP = Bo(
       ENDTRY.
     ENDLOOP.
   ENDMETHOD.
-""" + _inst_auth("Markup", "ls_row-CreatedBy = sy-uname OR ( lo_auth->is_admin( ) = abap_true "
-                 "AND requested_authorizations-%update <> if_abap_behv=>mk-on )",
-                 ops=("update", "delete"), msgno="131"))
+""" + _inst_auth("Markup", "ls_row-CreatedBy = sy-uname", ops=("update", "delete"), msgno="131", admin_delete=True))
 
 OBJECTS += [(K, clas_xml("ZCL_DH_MARKUP", "DocHub document markup rules", tests=True)),
             (K, clas_xml("ZCL_DH_DOCX", "DocHub DOCX tracked changes", tests=True)),

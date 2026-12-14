@@ -130,7 +130,7 @@ define view entity ZC_DH_RecentActivity
   as select from    zdh_audit        as Audit
     inner join      ZI_DH_DocVisible as Visible on Visible.DocId = Audit.obj_id
     inner join      zdh_doc          as Doc     on Doc.doc_id = Audit.obj_id
-    left outer join user_addr        as Actor   on Actor.bname = Audit.uname
+    left outer join ZI_DH_UserAddr  as Actor   on Actor.bname = Audit.uname
 {
   key Audit.log_id      as LogId,
   key Visible.Uname     as Uname,

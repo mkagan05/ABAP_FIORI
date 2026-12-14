@@ -135,6 +135,10 @@ CLASS zcl_dh_wf_engine DEFINITION PUBLIC FINAL CREATE PRIVATE.
                 iv_actor TYPE syuname
       RAISING   zcx_dh.
     METHODS finish IMPORTING iv_status TYPE zdh_wf_inst_status.
+    "! Adım ilerlerken hata: örnek açık görevsiz "çalışıyor" kalmasın diye hata durumunda (X) biter.
+    METHODS fail_error
+      IMPORTING iv_step  TYPE zdh_wf_step_id
+                ix_error TYPE REF TO zcx_dh.
     METHODS fail
       IMPORTING iv_msgno TYPE symsgno
                 iv_step  TYPE zdh_wf_step_id
@@ -160,6 +164,10 @@ CLASS zcl_dh_wf_engine DEFINITION PUBLIC FINAL CREATE PRIVATE.
       RETURNING VALUE(rv_id) TYPE zdh_uuid
       RAISING   zcx_dh.
     CLASS-METHODS today RETURNING VALUE(rv_date) TYPE d.
+    "! Görev verilebilecek kullanıcı: var ve kilitli değil (ZI_DH_WfUserVH ile aynı kural).
+    CLASS-METHODS user_ok
+      IMPORTING iv_user      TYPE syuname
+      RETURNING VALUE(rv_ok) TYPE abap_bool.
     CLASS-METHODS open_task
       IMPORTING iv_task   TYPE zdh_uuid
                 iv_user   TYPE syuname
@@ -224,7 +232,11 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
     IF ls_start IS INITIAL.
       lo_engine->fail( iv_msgno = '079' iv_step = space ).
     ELSE.
-      lo_engine->enter( iv_step = ls_start-step_id iv_actor = iv_user ).
+      TRY.
+          lo_engine->enter( iv_step = ls_start-step_id iv_actor = iv_user ).
+        CATCH zcx_dh INTO DATA(lx_error).
+          lo_engine->fail_error( iv_step = ls_start-step_id ix_error = lx_error ).
+      ENDTRY.
     ENDIF.
     rv_inst = ls_inst-inst_id.
   ENDMETHOD.
@@ -246,6 +258,14 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
       RAISE EXCEPTION zcx_dh=>create( iv_msgno = '073' ).
     ENDIF.
     rs = open_task( iv_task = iv_task iv_user = iv_user ).
+    " Adımın izin verdiği kararlar (boşsa kısıt yok): arayüz düğmeleri gizler, kural burada uygulanır.
+    SELECT SINGLE step~decisions FROM zdh_wf_inst AS inst
+      INNER JOIN zdh_wf_step AS step ON step~flow_id = inst~flow_id AND step~ver = inst~ver
+      WHERE inst~inst_id = @rs-inst_id AND step~step_id = @rs-step_id
+      INTO @DATA(lv_allowed).
+    IF lv_allowed IS NOT INITIAL AND lv_allowed NA iv_decision.
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '073' ).
+    ENDIF.
     DATA(lv_note) = condense( iv_note ).
     " Turu tamamla (inceleme görevinin onayı): açık OnlyOffice oturumu kapanmadan olmaz (plan M4 Ruling 10).
     IF iv_decision = 'A'.
@@ -281,12 +301,17 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
     ENDIF.
     lo_engine->log( iv_step = ls_task-step_id iv_event = 'DECIDE' iv_user = iv_user
                     iv_detail = condense( |{ iv_decision } { iv_note }| ) ).
-    lo_engine->complete_step( is_task = ls_task iv_decision = iv_decision iv_actor = iv_user ).
+    " Karar yazıldı: sonraki adım hata verirse (ör. içerik okunamadı) örnek görevsiz açık kalmaz, hatayla biter.
+    TRY.
+        lo_engine->complete_step( is_task = ls_task iv_decision = iv_decision iv_actor = iv_user ).
+      CATCH zcx_dh INTO DATA(lx_error).
+        lo_engine->fail_error( iv_step = ls_task-step_id ix_error = lx_error ).
+    ENDTRY.
   ENDMETHOD.
 
   METHOD check_forward.
     rs = open_task( iv_task = iv_task iv_user = iv_user ).
-    IF iv_to IS INITIAL OR iv_to = rs-assignee.
+    IF iv_to IS INITIAL OR iv_to = rs-assignee OR user_ok( iv_to ) = abap_false.
       RAISE EXCEPTION zcx_dh=>create( iv_msgno = '011' iv_v1 = 'ToUser' iv_v2 = iv_to ).
     ENDIF.
   ENDMETHOD.
@@ -326,6 +351,9 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
     SELECT SINGLE * FROM zdh_wf_task WHERE task_id = @iv_task INTO @DATA(ls_task).
     IF sy-subrc <> 0 OR ls_task-status <> 'O'.
       RAISE EXCEPTION zcx_dh=>create( iv_msgno = '073' ).
+    ENDIF.
+    IF user_ok( iv_to ) = abap_false.
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '011' iv_v1 = 'ToUser' iv_v2 = iv_to ).
     ENDIF.
     DATA(lv_from) = ls_task-assignee.
     ls_task-assignee = iv_to.
@@ -401,7 +429,11 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
                 CONTINUE.
               ENDIF.
               lo_engine->log( iv_step = ls_task-step_id iv_event = 'DECIDE' iv_user = sy-uname iv_detail = `A SLA` ).
-              lo_engine->complete_step( is_task = ls_task iv_decision = 'A' iv_actor = ls_task-assignee ).
+              TRY.
+                  lo_engine->complete_step( is_task = ls_task iv_decision = 'A' iv_actor = ls_task-assignee ).
+                CATCH zcx_dh INTO DATA(lx_step).
+                  lo_engine->fail_error( iv_step = ls_task-step_id ix_error = lx_step ).
+              ENDTRY.
             WHEN OTHERS.
               IF lo_notify IS BOUND AND lv_mgr IS NOT INITIAL.
                 lo_notify->task_overdue( is_task = ls_task iv_to = lv_mgr ).
@@ -415,8 +447,10 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD can_decide.
+    " Görev listesiyle (ZI_DH_TaskVisible) aynı kural: o gün geçerli her vekil karar verebilir.
     rv_ok = xsdbool( iv_user = is_task-assignee
-                     OR zcl_dh_wf_assign=>substitute( iv_uname = is_task-assignee iv_date = today( ) ) = iv_user ).
+                     OR zcl_dh_wf_assign=>is_substitute( iv_uname = is_task-assignee iv_subst = iv_user
+                                                         iv_date  = today( ) ) = abap_true ).
   ENDMETHOD.
 
   METHOD now.
@@ -646,6 +680,19 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
     MESSAGE ID 'ZDH' TYPE 'S' NUMBER iv_msgno WITH lv_v1 INTO DATA(lv_text).
     log( iv_step = iv_step iv_event = 'ERROR' iv_detail = |{ iv_msgno } { lv_text }| ).
     finish( 'X' ).
+  ENDMETHOD.
+
+  METHOD fail_error.
+    log( iv_step = iv_step iv_event = 'ERROR' iv_detail = ix_error->get_text( ) ).
+    finish( 'X' ).
+  ENDMETHOD.
+
+  METHOD user_ok.
+    IF gv_seams = abap_true.
+      rv_ok = abap_true.
+      RETURN.
+    ENDIF.
+    SELECT SINGLE @abap_true FROM usr02 WHERE bname = @iv_user AND uflag = 0 INTO @rv_ok.
   ENDMETHOD.
 
   METHOD pending_changes.

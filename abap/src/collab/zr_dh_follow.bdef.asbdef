@@ -7,6 +7,7 @@ lock master
 authorization master ( global, instance )
 {
   create;
+  internal update;
   delete;
 
   field ( readonly ) CreatedAt;

@@ -23,6 +23,12 @@ CLASS zcl_dh_wf_assign DEFINITION PUBLIC FINAL CREATE PUBLIC.
       IMPORTING iv_uname        TYPE syuname
                 iv_date         TYPE d DEFAULT sy-datum
       RETURNING VALUE(rv_uname) TYPE syuname.
+    "! iv_subst o gün iv_uname'in vekillerinden biri mi (çakışan vekâletlerde hepsi geçerli).
+    CLASS-METHODS is_substitute
+      IMPORTING iv_uname     TYPE syuname
+                iv_subst     TYPE syuname
+                iv_date      TYPE d DEFAULT sy-datum
+      RETURNING VALUE(rv_ok) TYPE abap_bool.
     CLASS-METHODS manager_of
       IMPORTING iv_org          TYPE zdh_uuid
       RETURNING VALUE(rv_uname) TYPE syuname.
@@ -91,6 +97,12 @@ CLASS zcl_dh_wf_assign IMPLEMENTATION.
     IF sy-subrc = 0 AND lv_subst IS NOT INITIAL AND lv_subst <> iv_uname.
       rv_uname = lv_subst.
     ENDIF.
+  ENDMETHOD.
+
+  METHOD is_substitute.
+    SELECT SINGLE @abap_true FROM zdh_subst
+      WHERE uname = @iv_uname AND subst = @iv_subst AND date_from <= @iv_date AND date_to >= @iv_date
+      INTO @rv_ok.
   ENDMETHOD.
 
   METHOD manager_of.

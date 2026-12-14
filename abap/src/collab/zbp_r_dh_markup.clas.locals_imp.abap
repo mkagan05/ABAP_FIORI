@@ -60,15 +60,17 @@ CLASS lhc_markup IMPLEMENTATION.
     READ ENTITIES OF zr_dh_markup IN LOCAL MODE
       ENTITY Markup FIELDS ( CreatedBy ) WITH CORRESPONDING #( keys )
       RESULT DATA(lt_rows) FAILED failed.
-    DATA(lo_auth) = zcl_dh_auth=>get( ).
+    DATA(lv_admin) = zcl_dh_auth=>get( )->is_admin( ).
     LOOP AT lt_rows INTO DATA(ls_row).
-      DATA(lv_auth) = COND abp_behv_auth( WHEN ls_row-CreatedBy = sy-uname OR ( lo_auth->is_admin( ) = abap_true AND requested_authorizations-%update <> if_abap_behv=>mk-on ) THEN if_abap_behv=>auth-allowed
+      DATA(lv_auth) = COND abp_behv_auth( WHEN ls_row-CreatedBy = sy-uname THEN if_abap_behv=>auth-allowed
                                           ELSE if_abap_behv=>auth-unauthorized ).
+      DATA(lv_del) = COND abp_behv_auth( WHEN lv_admin = abap_true THEN if_abap_behv=>auth-allowed ELSE lv_auth ).
       APPEND VALUE #( %tky    = ls_row-%tky
                       %update = COND #( WHEN requested_authorizations-%update = if_abap_behv=>mk-on THEN lv_auth )
-                      %delete = COND #( WHEN requested_authorizations-%delete = if_abap_behv=>mk-on THEN lv_auth ) )
+                      %delete = COND #( WHEN requested_authorizations-%delete = if_abap_behv=>mk-on THEN lv_del ) )
              TO result.
-      IF lv_auth = if_abap_behv=>auth-unauthorized.
+      IF ( requested_authorizations-%update = if_abap_behv=>mk-on AND lv_auth = if_abap_behv=>auth-unauthorized )
+         OR ( requested_authorizations-%delete = if_abap_behv=>mk-on AND lv_del = if_abap_behv=>auth-unauthorized ).
         APPEND VALUE #( %tky = ls_row-%tky %msg = zcx_dh=>create( iv_msgno = '131' ) ) TO reported-markup.
       ENDIF.
     ENDLOOP.

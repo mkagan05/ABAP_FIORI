@@ -4,6 +4,7 @@ from abapgit_gen import ddls_xml, clas_xml  # noqa: E402
 C, D = "core", "doc"
 OBJECTS = [
     (C, ddls_xml("ZI_DH_UserLang", "DocHub language of the session user")),
+    (C, ddls_xml("ZI_DH_UserAddr", "DocHub user full name")),
     (D, ddls_xml("ZI_DH_DocTypeText", "DocHub document type text")),
     (D, ddls_xml("ZI_DH_FieldText", "DocHub index field text")),
     (D, ddls_xml("ZI_DH_FolderText", "DocHub folder text")),

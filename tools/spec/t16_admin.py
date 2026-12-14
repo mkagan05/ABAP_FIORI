@@ -991,7 +991,7 @@ OBJECTS += [
 // Kişi ekranı için salt okunur bilgiler: SAP tam adı, son giriş, arayüz dili, DocHub kilidi.
 define view entity ZI_DH_UserInfo
   as select from    zdh_user      as Usr
-    left outer join user_addr     as Addr on Addr.bname = Usr.uname
+    left outer join ZI_DH_UserAddr as Addr on Addr.bname = Usr.uname
     left outer join usr02         as Logon on Logon.bname = Usr.uname
     left outer join zdh_user_pref as Pref on Pref.uname = Usr.uname
     left outer join zdh_user_lock as Lck on Lck.uname = Usr.uname

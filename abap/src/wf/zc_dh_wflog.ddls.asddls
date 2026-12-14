@@ -7,7 +7,7 @@ define view entity ZC_DH_WfLog
     left outer join zdh_wf_step as Step  on  Step.flow_id = Inst.flow_id
                                          and Step.ver     = Inst.ver
                                          and Step.step_id = Log.step_id
-    left outer join user_addr   as Actor on Actor.bname = Log.uname
+    left outer join ZI_DH_UserAddr as Actor on Actor.bname = Log.uname
   association [0..*] to ZI_DH_DocVisible as _Visible on _Visible.DocId = $projection.DocId
 {
   key Log.inst_id      as InstId,

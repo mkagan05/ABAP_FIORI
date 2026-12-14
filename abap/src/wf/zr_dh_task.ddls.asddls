@@ -9,7 +9,7 @@ define root view entity ZR_DH_Task
                                                  and Step.step_id = Task.step_id
     left outer join ZI_DH_WfFlowText as FlowText on FlowText.FlowId = Inst.flow_id
     left outer join zdh_doc          as Doc      on Doc.doc_id = Inst.doc_id
-    left outer join user_addr        as Sender   on Sender.bname = Inst.started_by
+    left outer join ZI_DH_UserAddr  as Sender   on Sender.bname = Inst.started_by
   association [0..*] to ZI_DH_TaskVisible as _Visible on _Visible.TaskId = $projection.TaskId
 {
   key Task.task_id        as TaskId,

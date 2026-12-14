@@ -4,6 +4,7 @@
 "! Kayıt aşamasından ya da kendi LUW'u olan işleyicilerden çağrılır; COMMIT çağıranındır.
 CLASS zcl_dh_notif DEFINITION PUBLIC FINAL CREATE PUBLIC.
   PUBLIC SECTION.
+    CONSTANTS gc_max_mentions TYPE i VALUE 20.
     CLASS-METHODS add
       IMPORTING iv_user   TYPE syuname
                 iv_kind   TYPE zdh_notif_kind
@@ -59,7 +60,8 @@ CLASS zcl_dh_notif IMPLEMENTATION.
     SPLIT iv_mentions AT `,` INTO TABLE DATA(lt_parts).
     LOOP AT lt_parts INTO DATA(lv_part).
       lv_user = to_upper( condense( lv_part ) ).
-      IF lv_user IS NOT INITIAL.
+      " Bahsedilen başına bir yetki nesnesi ve görünürlük sorgusu çalışır: en çok gc_max_mentions ad işlenir.
+      IF lv_user IS NOT INITIAL AND lines( lt_users ) < gc_max_mentions.
         INSERT lv_user INTO TABLE lt_users.
       ENDIF.
     ENDLOOP.
@@ -81,11 +83,11 @@ CLASS zcl_dh_notif IMPLEMENTATION.
 
   METHOD followers.
     SELECT uname FROM zdh_follow WHERE obj_kind = 'D' AND obj_id = @iv_doc INTO TABLE @DATA(lt_users).
-    LOOP AT lt_users INTO DATA(lv_user).
-      IF zcl_dh_auth=>get( lv_user )->can_read( iv_doc ) = abap_false.
+    LOOP AT lt_users INTO DATA(ls_user).
+      IF zcl_dh_auth=>get( ls_user-uname )->can_read( iv_doc ) = abap_false.
         CONTINUE.
       ENDIF.
-      add( iv_user = lv_user iv_kind = iv_kind it_params = it_params iv_link = doc_link( iv_doc ) iv_actor = iv_except ).
+      add( iv_user = ls_user-uname iv_kind = iv_kind it_params = it_params iv_link = doc_link( iv_doc ) iv_actor = iv_except ).
     ENDLOOP.
   ENDMETHOD.
 
@@ -116,16 +118,15 @@ CLASS zcl_dh_notif IMPLEMENTATION.
     ENDIF.
     SORT lt_users BY uname.
     SELECT SINGLE title FROM zdh_doc WHERE doc_id = @iv_doc INTO @DATA(lv_title).
-    DATA(lv_lang) = zcl_dh_language=>get_user_language( ).
-    SELECT SINGLE text FROM zdh_foldert WHERE folder_id = @iv_folder AND lang = @lv_lang INTO @DATA(lv_folder).
-    IF sy-subrc <> 0.
-      SELECT text FROM zdh_foldert WHERE folder_id = @iv_folder ORDER BY lang INTO @lv_folder UP TO 1 ROWS.
-      ENDSELECT.
-    ENDIF.
+    SELECT lang, text FROM zdh_foldert WHERE folder_id = @iv_folder ORDER BY lang INTO TABLE @DATA(lt_texts).
     LOOP AT lt_users INTO DATA(ls_user).
       IF zcl_dh_auth=>get( ls_user-uname )->can_read( iv_doc ) = abap_false.
         CONTINUE.
       ENDIF.
+      " Klasör adı bildirimi alanın dilinde saklanır (yoksa ilk bulunan dil).
+      DATA(lv_lang) = zcl_dh_language=>get_user_language( iv_uname = ls_user-uname ).
+      DATA(lv_folder) = VALUE zdh_foldert-text( lt_texts[ lang = lv_lang ]-text
+                                                DEFAULT VALUE #( lt_texts[ 1 ]-text OPTIONAL ) ).
       add( iv_user   = ls_user-uname
            iv_kind   = 'FOLLOW'
            it_params = VALUE #( ( `FOLDER` ) ( condense( CONV string( lv_title ) ) )

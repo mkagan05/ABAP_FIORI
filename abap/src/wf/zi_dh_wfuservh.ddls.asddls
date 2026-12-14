@@ -5,7 +5,7 @@
 // Görev devretme, vekâlet ve örnek devri için kullanıcı seçimi: SAP kullanıcı adı ve tam ad.
 // Kilitli kullanıcılar listelenmez (USR02-UFLAG = 0).
 define view entity ZI_DH_WfUserVH
-  as select from user_addr as Addr
+  as select from ZI_DH_UserAddr as Addr
     inner join   usr02     as Logon on Logon.bname = Addr.bname
 {
       @Search.defaultSearchElement: true

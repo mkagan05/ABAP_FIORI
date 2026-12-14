@@ -6,6 +6,7 @@ CLASS zcl_dh_markup DEFINITION PUBLIC FINAL CREATE PUBLIC.
   PUBLIC SECTION.
     CONSTANTS gc_max_per_page TYPE i VALUE 200.
     CONSTANTS gc_max_points TYPE i VALUE 500.
+    CONSTANTS gc_max_geom TYPE i VALUE 20000.
     CONSTANTS gc_max_text TYPE i VALUE 500.
 
     TYPES tt_pt TYPE STANDARD TABLE OF f WITH EMPTY KEY.
@@ -89,7 +90,8 @@ CLASS zcl_dh_markup IMPLEMENTATION.
                       WHEN 'H' THEN VALUE #( ( `x` ) ( `y` ) ( `w` ) ( `h` ) )
                       WHEN 'D' THEN VALUE #( ( `pts` ) )
                       ELSE VALUE #( ( `x` ) ( `y` ) ) ).
-    IF has_keys( iv_json = iv_json it_keys = lt_keys ) = abap_false.
+    " Bilinmeyen anahtarlar ayrıştırmada yok sayılır: boyut sınırı olmadan istenildiği kadar veri saklanabilirdi.
+    IF strlen( iv_json ) > gc_max_geom OR has_keys( iv_json = iv_json it_keys = lt_keys ) = abap_false.
       RETURN.
     ENDIF.
     TRY.
