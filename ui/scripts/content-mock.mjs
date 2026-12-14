@@ -167,6 +167,21 @@ function patchMetadata() {
 		prop("SapObj", STR(10)), prop("ObjKey", STR(70)), prop("SectorId", "Edm.Guid"), prop("OrgPath", STR(162)),
 		prop("FileFormat", STR(10)), prop("FileSize", "Edm.Int64"), prop("DispStatus", STR(1)), prop("Source", STR(1)),
 		prop("FolderText", STR(80))]);
+	// Belge yükle derin oluşturması (_Folders, _Objects; arka uçtaki ZC_DH_Document gibi).
+	const nav = (name, type, extra) => `<NavigationProperty Name="${name}" Type="${type}"${extra}`;
+	add("DocumentType", [nav("_Folders", `Collection(${NS}.DocFolderType)`, ' Partner="_Document"/>'),
+		nav("_Objects", `Collection(${NS}.DocObjectType)`, ' Partner="_Document"/>')]);
+	for (const [child, partner] of [["DocFolder", "_Folders"], ["DocObject", "_Objects"]]) {
+		add(child + "Type", [nav("_Document", `${NS}.DocumentType`, ` Nullable="false" Partner="${partner}">` +
+			'<ReferentialConstraint Property="DocId" ReferencedProperty="DocId"/></NavigationProperty>')]);
+		x = x.replace(`<EntitySet Name="${child}" EntityType="SAP__self.${child}Type"/>`,
+			`<EntitySet Name="${child}" EntityType="SAP__self.${child}Type"><NavigationPropertyBinding Path="_Document" Target="Document"/></EntitySet>`);
+	}
+	if (x.indexOf('<NavigationPropertyBinding Path="_Folders"') < 0) {
+		x = x.replace('<NavigationPropertyBinding Path="_Index" Target="DocIndex"/>',
+			'<NavigationPropertyBinding Path="_Index" Target="DocIndex"/><NavigationPropertyBinding Path="_Folders" Target="DocFolder"/>' +
+			'<NavigationPropertyBinding Path="_Objects" Target="DocObject"/>');
+	}
 	const ops = [
 		["newCabinet", "Folder", [["TplId", "Edm.Guid"], ["Name", STR(80)]]],
 		["openChild", "Folder", [["ParentId", "Edm.Guid"], ["Meta", STR(1333)], ["Name", STR(80)]]],
@@ -178,7 +193,7 @@ function patchMetadata() {
 	let more = "";
 	if (x.indexOf('ComplexType Name="ZA_DH_FolderRefType"') < 0) {
 		more += `<ComplexType Name="ZA_DH_FolderRefType">${prop("FolderId", "Edm.Guid")}</ComplexType>\n`;
-		more += `<ComplexType Name="ZA_DH_SapFillType">${prop("Fieldname", STR(30))}${prop("ValueC", STR(255))}</ComplexType>\n`;
+		more += `<ComplexType Name="ZA_DH_IndexValueType">${prop("Fieldname", STR(30))}${prop("ValueC", STR(255))}</ComplexType>\n`;
 	}
 	for (const [name, set, params] of ops) {
 		if (x.indexOf(`<Action Name="${name}"`) >= 0) { continue; }
@@ -194,7 +209,7 @@ function patchMetadata() {
 	if (x.indexOf('<Function Name="fillFromSap"') < 0) {
 		more += `<Function Name="fillFromSap" IsBound="true"><Parameter Name="_it" Type="Collection(${NS}.DocTypeType)" Nullable="false"/>` +
 			`<Parameter Name="Doctype" Type="${STR(20)}"/><Parameter Name="ObjKey" Type="${STR(70)}"/>` +
-			`<ReturnType Type="Collection(${NS}.ZA_DH_SapFillType)" Nullable="false"/></Function>\n`;
+			`<ReturnType Type="Collection(${NS}.ZA_DH_IndexValueType)" Nullable="false"/></Function>\n`;
 	}
 	x = x.replace('<EntityContainer Name="Container">', more + '<EntityContainer Name="Container">');
 	writeFileSync(META, x);

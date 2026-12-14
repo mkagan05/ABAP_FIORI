@@ -96,9 +96,18 @@ async function fillFromSap(base, data) {
 	const same = docs.filter((d) => d.DocType === data.Doctype);
 	const doc = same.find((d) => d.ObjKey === String(data.ObjKey || "").trim()) || same[0];
 	if (!doc) { return []; }
-	const src = fields.filter((f) => f.Doctype === data.Doctype && f.SapSrc && f.IsActiveEntity !== false).map((f) => f.Fieldname);
-	return idx.filter((x) => x.DocId === doc.DocId && src.indexOf(x.Fieldname) >= 0)
-		.map((x) => ({ Fieldname: x.Fieldname, ValueC: x.ValueC }));
+	const src = {};
+	fields.filter((f) => f.Doctype === data.Doctype && f.SapSrc && f.IsActiveEntity !== false).forEach((f) => { src[f.Fieldname] = f.Ftype; });
+	// Sunucu biçimi (ZCL_DH_INDEX_VALIDATOR): tarih yyyy-MM-dd, sayı noktalı ondalık; örnek veri prototip biçiminde.
+	const fmt = (t, v) => {
+		const s = String(v || "");
+		const d = /^(\\d{2})\\.(\\d{2})\\.(\\d{4})$/.exec(s);
+		if (t === "D" && d) { return d[3] + "-" + d[2] + "-" + d[1]; }
+		if (t === "N") { return s.replace(/\\s/g, "").replace(/\\.(?=\\d{3}(\\D|$))/g, "").replace(",", "."); }
+		return s;
+	};
+	return idx.filter((x) => x.DocId === doc.DocId && src[x.Fieldname] !== undefined)
+		.map((x) => ({ Fieldname: x.Fieldname, ValueC: fmt(src[x.Fieldname], x.ValueC) }));
 }
 module.exports = {
 	getInitialDataSet: () => require("./DocType.json"),

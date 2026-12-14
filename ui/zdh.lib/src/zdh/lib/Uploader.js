@@ -30,6 +30,8 @@ sap.ui.define([
 			events: {
 				/** files: [{ file: Blob, name, size, type }] */
 				filesReady: { parameters: { files: { type: "object[]" } } },
+				/** Seçili dosya sayısı değişti (eklendi, silindi, temizlendi) */
+				filesChanged: { parameters: { count: { type: "int" } } },
 				fileRejected: {
 					parameters: { name: { type: "string" }, code: { type: "string" }, message: { type: "string" } }
 				}
@@ -100,6 +102,11 @@ sap.ui.define([
 				return that._accept(oFile);
 			}
 		});
+		var fnChanged = function () {
+			that._changed();
+		};
+		this._oUppy.on("file-added", fnChanged);
+		this._oUppy.on("file-removed", fnChanged);
 		this._oUppy.use(Uppy.Dashboard, {
 			inline: true,
 			target: this._oHost,
@@ -165,8 +172,24 @@ sap.ui.define([
 	 */
 	Uploader.prototype.reset = function () {
 		if (this._oUppy) {
-			this._oUppy.cancelAll();
+			this._bResetting = true;
+			try {
+				this._oUppy.cancelAll();
+			} finally {
+				this._bResetting = false;
+			}
+			this._changed();
 		}
+	};
+
+	/** filesChanged yalnız sayı değişince; temizlerken bir kez. */
+	Uploader.prototype._changed = function () {
+		var iCount = this.getFiles().length;
+		if (this._bResetting || iCount === this._iLastCount) {
+			return;
+		}
+		this._iLastCount = iCount;
+		this.fireFilesChanged({ count: iCount });
 	};
 
 	/** Ayarlar sunucudan sonradan gelebilir: Uppy notu güncellenir (kurallar her eklemede canlı okunur). */

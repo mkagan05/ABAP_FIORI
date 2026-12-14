@@ -83,4 +83,21 @@ sap.ui.define(["zdh/lib/uploadRules", "zdh/lib/Uploader"], function (uploadRules
 			assert.strictEqual(oUploader._oUppy.getPlugin("Dashboard").opts.note, "pdf · ≤ 5 MB");
 		});
 	});
+
+	QUnit.test("Uploader dosya sayısı değişince filesChanged yayar", function (assert) {
+		this.oUploader = new Uploader({ maxFileSizeMb: 1, allowedExtensions: "pdf" });
+		var oUploader = this.oUploader;
+		var aCounts = [];
+		oUploader.attachFilesChanged(function (oEvent) {
+			aCounts.push(oEvent.getParameter("count"));
+		});
+		oUploader.placeAt("qunit-fixture");
+		return oUploader.ready().then(function () {
+			oUploader.addFile(new File(["%PDF"], "a.pdf", { type: "application/pdf" }));
+			oUploader.addFile(new File(["%PDF1"], "b.pdf", { type: "application/pdf" }));
+			oUploader.addFile(new File(["x"], "c.exe", { type: "application/octet-stream" }));
+			oUploader.reset();
+			assert.deepEqual(aCounts, [1, 2, 0], "eklenen, reddedilmeyen ve temizlenen");
+		});
+	});
 });

@@ -158,7 +158,7 @@
 				<Property Name="LocalLastChanged" Type="Edm.DateTimeOffset" Precision="7"/>
 				<NavigationProperty Name="_Versions" Type="Collection(com.sap.gateway.srvd.zui_dh_main.v0001.DocVersionType)" Partner="_Document"/>
 				<NavigationProperty Name="_Index" Type="Collection(com.sap.gateway.srvd.zui_dh_main.v0001.DocIndexType)" Partner="_Document"/>
-			</EntityType>
+			<NavigationProperty Name="_Folders" Type="Collection(com.sap.gateway.srvd.zui_dh_main.v0001.DocFolderType)" Partner="_Document"/><NavigationProperty Name="_Objects" Type="Collection(com.sap.gateway.srvd.zui_dh_main.v0001.DocObjectType)" Partner="_Document"/></EntityType>
 			<EntityType Name="DocVersionType">
 				<Key><PropertyRef Name="DocId"/><PropertyRef Name="VerNo"/></Key>
 				<Property Name="DocId" Type="Edm.Guid" Nullable="false"/>
@@ -195,7 +195,7 @@
 				<Property Name="DocId" Type="Edm.Guid" Nullable="false"/>
 				<Property Name="FolderId" Type="Edm.Guid" Nullable="false"/>
 				<Property Name="FolderText" Type="Edm.String" MaxLength="80"/>
-			</EntityType>
+			<NavigationProperty Name="_Document" Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false" Partner="_Folders"><ReferentialConstraint Property="DocId" ReferencedProperty="DocId"/></NavigationProperty></EntityType>
 			<EntityType Name="FolderType">
 				<Key><PropertyRef Name="FolderId"/></Key>
 				<Property Name="FolderId" Type="Edm.Guid" Nullable="false"/>
@@ -293,10 +293,10 @@
 <EntityType Name="CabFolderType"><Key><PropertyRef Name="FolderId"/></Key><Property Name="FolderId" Type="Edm.Guid" Nullable="false"/><Property Name="ParentId" Type="Edm.Guid"/><Property Name="RootId" Type="Edm.Guid"/><Property Name="TplId" Type="Edm.Guid"/><Property Name="TplName" Type="Edm.String" MaxLength="80"/><Property Name="LvlSeq" Type="Edm.Int32"/><Property Name="LvlName" Type="Edm.String" MaxLength="40"/><Property Name="Name" Type="Edm.String" MaxLength="80"/><Property Name="Meta" Type="Edm.String" MaxLength="1333"/><Property Name="NoInherit" Type="Edm.Boolean"/><Property Name="OrgId" Type="Edm.Guid"/><Property Name="SapMatch" Type="Edm.Boolean"/><Property Name="DynAuth" Type="Edm.Boolean"/><Property Name="DocCount" Type="Edm.Int32"/><Property Name="Perms" Type="Edm.Int32"/></EntityType>
 <EntityType Name="CabFolderAclType"><Key><PropertyRef Name="FolderId"/><PropertyRef Name="PrincipalKind"/><PropertyRef Name="Principal"/><PropertyRef Name="Effect"/></Key><Property Name="FolderId" Type="Edm.Guid" Nullable="false"/><Property Name="PrincipalKind" Type="Edm.String" MaxLength="1" Nullable="false"/><Property Name="Principal" Type="Edm.String" MaxLength="40" Nullable="false"/><Property Name="Effect" Type="Edm.String" MaxLength="1" Nullable="false"/><Property Name="PrincipalText" Type="Edm.String" MaxLength="80"/><Property Name="Inherit" Type="Edm.Boolean"/></EntityType>
 <EntityType Name="CabRolePermType"><Key><PropertyRef Name="RootId"/><PropertyRef Name="RoleId"/></Key><Property Name="RootId" Type="Edm.Guid" Nullable="false"/><Property Name="RoleId" Type="Edm.Guid" Nullable="false"/><Property Name="RoleText" Type="Edm.String" MaxLength="80"/><Property Name="Bits" Type="Edm.Int32"/></EntityType>
-<EntityType Name="DocObjectType"><Key><PropertyRef Name="DocId"/><PropertyRef Name="BoType"/><PropertyRef Name="BoKey"/></Key><Property Name="DocId" Type="Edm.Guid" Nullable="false"/><Property Name="BoType" Type="Edm.String" MaxLength="10" Nullable="false"/><Property Name="BoKey" Type="Edm.String" MaxLength="70" Nullable="false"/></EntityType>
+<EntityType Name="DocObjectType"><Key><PropertyRef Name="DocId"/><PropertyRef Name="BoType"/><PropertyRef Name="BoKey"/></Key><Property Name="DocId" Type="Edm.Guid" Nullable="false"/><Property Name="BoType" Type="Edm.String" MaxLength="10" Nullable="false"/><Property Name="BoKey" Type="Edm.String" MaxLength="70" Nullable="false"/><NavigationProperty Name="_Document" Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false" Partner="_Objects"><ReferentialConstraint Property="DocId" ReferencedProperty="DocId"/></NavigationProperty></EntityType>
 <EntityType Name="ValueNameType"><Key><PropertyRef Name="Vlist"/><PropertyRef Name="ValCode"/></Key><Property Name="Vlist" Type="Edm.String" MaxLength="20" Nullable="false"/><Property Name="ValCode" Type="Edm.String" MaxLength="10" Nullable="false"/><Property Name="Text" Type="Edm.String" MaxLength="80"/></EntityType>
 <ComplexType Name="ZA_DH_FolderRefType"><Property Name="FolderId" Type="Edm.Guid"/></ComplexType>
-<ComplexType Name="ZA_DH_SapFillType"><Property Name="Fieldname" Type="Edm.String" MaxLength="30"/><Property Name="ValueC" Type="Edm.String" MaxLength="255"/></ComplexType>
+<ComplexType Name="ZA_DH_IndexValueType"><Property Name="Fieldname" Type="Edm.String" MaxLength="30"/><Property Name="ValueC" Type="Edm.String" MaxLength="255"/></ComplexType>
 <Action Name="newCabinet" IsBound="true"><Parameter Name="_it" Type="Collection(com.sap.gateway.srvd.zui_dh_main.v0001.FolderType)" Nullable="false"/><Parameter Name="TplId" Type="Edm.Guid"/><Parameter Name="Name" Type="Edm.String" MaxLength="80"/><ReturnType Type="com.sap.gateway.srvd.zui_dh_main.v0001.ZA_DH_FolderRefType"/></Action>
 <Action Name="openChild" IsBound="true"><Parameter Name="_it" Type="Collection(com.sap.gateway.srvd.zui_dh_main.v0001.FolderType)" Nullable="false"/><Parameter Name="ParentId" Type="Edm.Guid"/><Parameter Name="Meta" Type="Edm.String" MaxLength="1333"/><Parameter Name="Name" Type="Edm.String" MaxLength="80"/><ReturnType Type="com.sap.gateway.srvd.zui_dh_main.v0001.ZA_DH_FolderRefType"/></Action>
 <Action Name="grantFolder" IsBound="true"><Parameter Name="_it" Type="Collection(com.sap.gateway.srvd.zui_dh_main.v0001.FolderType)" Nullable="false"/><Parameter Name="FolderId" Type="Edm.Guid"/><Parameter Name="PrincipalKind" Type="Edm.String" MaxLength="1"/><Parameter Name="Principal" Type="Edm.String" MaxLength="40"/><Parameter Name="Effect" Type="Edm.String" MaxLength="1"/><ReturnType Type="com.sap.gateway.srvd.zui_dh_main.v0001.ZA_DH_FolderRefType"/></Action>
@@ -304,7 +304,7 @@
 <Action Name="removeFolder" IsBound="true"><Parameter Name="_it" Type="Collection(com.sap.gateway.srvd.zui_dh_main.v0001.FolderType)" Nullable="false"/><Parameter Name="FolderId" Type="Edm.Guid"/><ReturnType Type="com.sap.gateway.srvd.zui_dh_main.v0001.ZA_DH_FolderRefType"/></Action>
 <Action Name="setInherit" IsBound="true"><Parameter Name="_it" Type="Collection(com.sap.gateway.srvd.zui_dh_main.v0001.FolderType)" Nullable="false"/><Parameter Name="FolderId" Type="Edm.Guid"/><Parameter Name="Inherit" Type="Edm.Boolean"/><ReturnType Type="com.sap.gateway.srvd.zui_dh_main.v0001.ZA_DH_FolderRefType"/></Action>
 <Action Name="move" IsBound="true"><Parameter Name="_it" Type="com.sap.gateway.srvd.zui_dh_main.v0001.FolderType" Nullable="false"/><Parameter Name="NewParent" Type="Edm.Guid"/><ReturnType Type="com.sap.gateway.srvd.zui_dh_main.v0001.FolderType"/></Action>
-<Function Name="fillFromSap" IsBound="true"><Parameter Name="_it" Type="Collection(com.sap.gateway.srvd.zui_dh_main.v0001.DocTypeType)" Nullable="false"/><Parameter Name="Doctype" Type="Edm.String" MaxLength="20"/><Parameter Name="ObjKey" Type="Edm.String" MaxLength="70"/><ReturnType Type="Collection(com.sap.gateway.srvd.zui_dh_main.v0001.ZA_DH_SapFillType)" Nullable="false"/></Function>
+<Function Name="fillFromSap" IsBound="true"><Parameter Name="_it" Type="Collection(com.sap.gateway.srvd.zui_dh_main.v0001.DocTypeType)" Nullable="false"/><Parameter Name="Doctype" Type="Edm.String" MaxLength="20"/><Parameter Name="ObjKey" Type="Edm.String" MaxLength="70"/><ReturnType Type="Collection(com.sap.gateway.srvd.zui_dh_main.v0001.ZA_DH_IndexValueType)" Nullable="false"/></Function>
 <EntityContainer Name="Container">
 
 <EntitySet Name="DocType" EntityType="com.sap.gateway.srvd.zui_dh_main.v0001.DocTypeType"><NavigationPropertyBinding Path="SiblingEntity" Target="DocType"/><NavigationPropertyBinding Path="_DocTypeField" Target="DocTypeField"/><NavigationPropertyBinding Path="_DocTypeDupKey" Target="DocTypeDupKey"/><NavigationPropertyBinding Path="_DocTypeTx" Target="DocTypeText"/><NavigationPropertyBinding Path="_DocTypeFieldTx" Target="DocTypeFieldText"/></EntitySet>
@@ -347,7 +347,7 @@
 				<EntitySet Name="FacetCount" EntityType="com.sap.gateway.srvd.zui_dh_main.v0001.FacetCountType"/>
 				<EntitySet Name="Document" EntityType="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType">
 					<NavigationPropertyBinding Path="_Versions" Target="DocVersion"/>
-					<NavigationPropertyBinding Path="_Index" Target="DocIndex"/>
+					<NavigationPropertyBinding Path="_Index" Target="DocIndex"/><NavigationPropertyBinding Path="_Folders" Target="DocFolder"/><NavigationPropertyBinding Path="_Objects" Target="DocObject"/>
 				</EntitySet>
 				<EntitySet Name="DocVersion" EntityType="com.sap.gateway.srvd.zui_dh_main.v0001.DocVersionType">
 					<NavigationPropertyBinding Path="_Document" Target="Document"/>
@@ -369,7 +369,7 @@
 <EntitySet Name="CabFolder" EntityType="SAP__self.CabFolderType"/>
 <EntitySet Name="CabFolderAcl" EntityType="SAP__self.CabFolderAclType"/>
 <EntitySet Name="CabRolePerm" EntityType="SAP__self.CabRolePermType"/>
-<EntitySet Name="DocObject" EntityType="SAP__self.DocObjectType"/>
+<EntitySet Name="DocObject" EntityType="SAP__self.DocObjectType"><NavigationPropertyBinding Path="_Document" Target="Document"/></EntitySet>
 <EntitySet Name="ValueName" EntityType="SAP__self.ValueNameType"/>
 </EntityContainer>
 <Annotations Target="SAP__self.Container/DocType"><Annotation Term="Common.DraftRoot"><Record><PropertyValue Property="ActivationAction" String="com.sap.gateway.srvd.zui_dh_main.v0001.Activate"/><PropertyValue Property="EditAction" String="com.sap.gateway.srvd.zui_dh_main.v0001.Edit"/><PropertyValue Property="PreparationAction" String="com.sap.gateway.srvd.zui_dh_main.v0001.Prepare"/></Record></Annotation></Annotations>

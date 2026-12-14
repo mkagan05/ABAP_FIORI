@@ -15,12 +15,16 @@ sap.ui.define([
 	"zdh/upload/model/DupDialog",
 	"zdh/upload/model/UploadFlow",
 	"zdh/upload/model/UploadRunner",
+	"zdh/upload/model/UploadSteps",
 	"zdh/lib/AppNav"
 ], function (Controller, JSONModel, Filter, FilterOperator, Input, Label, Select, DatePicker, Item, MessageBox,
-	MessageToast, IndexForm, DocService, DupDialog, UploadFlow, UploadRunner, AppNav) {
+	MessageToast, IndexForm, DocService, DupDialog, UploadFlow, UploadRunner, UploadSteps, AppNav) {
 	"use strict";
 
 	var ACTIVE_ONLY = new Filter("IsActiveEntity", FilterOperator.EQ, true);
+	var STEP_KEYS = { file: "stepFile", index: "stepIndex", sap: "stepSap", flow: "stepFlow" };
+	// Kabuk içinde "…&/upload?folder=<klasör>" (Kabinetler "Buraya yükle", M7d Ruling 11).
+	var FOLDER_IN_HASH = /[?&]folder=([0-9a-fA-F-]{36})/;
 
 	function rows(oModel, sPath, aFilters) {
 		return oModel.bindList(sPath, null, null, aFilters || []).requestContexts(0, 1000).then(function (aCtx) {
@@ -34,13 +38,58 @@ sap.ui.define([
 		onInit: function () {
 			this._oForm = new JSONModel({
 				busy: false, docTypes: [], orgs: [], folders: [], docType: "", title: "", orgId: "",
-				folderId: this.getOwnerComponent().getStartupFolder(), fields: [], values: {}, results: [],
+				folderId: this.getOwnerComponent().getStartupFolder() || this._hashFolder(), fields: [], values: {}, results: [],
+				steps: [], files: 0, repoText: "", sapObj: "", sapObjLabel: "", objKey: "", conf: "2", flowText: "",
+				flowAuto: false, startFlow: false,
 				// ZCL_DH_CONFIG varsayılanları; Config satırları gelince üzerine yazılır
 				maxMb: 100, extensions: "pdf,tif,tiff,jpg,jpeg,png,docx,xlsx,dwg"
 			});
 			this.getView().setModel(this._oForm, "form");
-			this._oService = new DocService(this.getOwnerComponent().getManifestEntry("/sap.app/dataSources/mainService/uri"));
+			this._oService = new DocService(this.getOwnerComponent().getManifestEntry("/sap.app/dataSources/mainService/uri"),
+				undefined, this.getOwnerComponent().getManifestEntry("/sap.app/dataSources/wfService/uri"));
+			this._oForm.attachPropertyChange(this._updateSteps, this);
+			this._fnHash = function () {
+				var sFolder = this._hashFolder();
+				if (sFolder) {
+					this._oForm.setProperty("/folderId", sFolder);
+				}
+			}.bind(this);
+			window.addEventListener("hashchange", this._fnHash);
+			this._updateSteps();
 			this._loadCatalog();
+		},
+
+		onExit: function () {
+			window.removeEventListener("hashchange", this._fnHash);
+		},
+
+		_hashFolder: function () {
+			var m = FOLDER_IN_HASH.exec(window.location.hash || "");
+			return m ? m[1] : "";
+		},
+
+		/** Adım göstergesi (UploadSteps): dosya, zorunlu indeksler, SAP nesne anahtarı. */
+		_updateSteps: function () {
+			var oData = this._oForm.getData();
+			var oI18n = this._bundle("i18n");
+			var aSteps = UploadSteps.state({
+				files: oData.files,
+				requiredOk: !!oData.docType && !IndexForm.missing(oData.fields, oData.values).length,
+				needsSap: !!oData.sapObj,
+				objKey: oData.objKey
+			});
+			this._oForm.setProperty("/steps", aSteps.map(function (s, i) {
+				return Object.assign(s, { text: (s.done ? "" : (i + 1) + " ") + oI18n.getText(STEP_KEYS[s.key]) });
+			}));
+		},
+
+		onFilesChanged: function (oEvent) {
+			this._oForm.setProperty("/files", oEvent.getParameter("count"));
+			this._updateSteps();
+		},
+
+		onStepInput: function () {
+			this._updateSteps();
 		},
 
 		_odata: function () {
@@ -55,22 +104,48 @@ sap.ui.define([
 					return { key: o[sKey], text: o.Text };
 				};
 			};
+			var that = this;
 			Promise.all([
 				// Yönetim nesneleri draftlı: yalnız etkin örnekler (açık taslaklar değil).
 				rows(oModel, "/DocType", [new Filter("Active", FilterOperator.EQ, true), ACTIVE_ONLY]),
 				rows(oModel, "/DocTypeName"),
 				rows(oModel, "/OrgName"),
 				rows(oModel, "/FolderName"),
-				rows(oModel, "/Config", [ACTIVE_ONLY])
+				rows(oModel, "/Config", [ACTIVE_ONLY]),
+				rows(oModel, "/Org", [ACTIVE_ONLY]),
+				rows(oModel, "/Repo", [ACTIVE_ONLY]),
+				this._oService.flowNames()
 			]).then(function (a) {
 				var mNames = {};
 				a[1].forEach(function (o) {
 					mNames[o.Doctype] = o.Text;
 				});
+				that._mTypes = {};
+				a[0].forEach(function (o) {
+					that._mTypes[o.Doctype] = o;
+				});
+				that._mRepo = {};
+				a[6].forEach(function (o) {
+					that._mRepo[o.RepoId] = o.Descr || "";
+				});
+				that._mFlow = a[7];
 				oForm.setProperty("/docTypes", a[0].map(function (o) {
-					return { key: o.Doctype, text: mNames[o.Doctype] || o.Doctype };
+					return { key: o.Doctype, text: (mNames[o.Doctype] || o.Doctype) + " (" + o.Doctype + ")" };
 				}));
-				oForm.setProperty("/orgs", a[2].map(fnKeyText("OrgId")));
+				// Sektör / birim: "Enerji / Muhasebe" (birim yolu).
+				var mOrgName = {}, mOrg = {};
+				a[2].forEach(function (o) {
+					mOrgName[o.OrgId] = o.Text;
+				});
+				a[5].forEach(function (o) {
+					mOrg[o.OrgId] = o;
+				});
+				oForm.setProperty("/orgs", a[2].map(function (o) {
+					var oUp = mOrg[o.OrgId] && mOrg[o.OrgId].ParentId;
+					return { key: o.OrgId, text: (oUp && mOrgName[oUp] ? mOrgName[oUp] + " / " : "") + o.Text };
+				}).sort(function (x, y) {
+					return x.text.localeCompare(y.text);
+				}));
 				oForm.setProperty("/folders", a[3].map(fnKeyText("FolderId")));
 				a[4].forEach(function (o) {
 					if (o.ConfKey === "MAX_FILE_MB" && parseInt(o.ConfValue, 10) > 0) {
@@ -89,8 +164,10 @@ sap.ui.define([
 			var that = this;
 			this._oForm.setProperty("/values", {});
 			this._oForm.setProperty("/fields", []);
+			this._applyType(sType);
 			if (!sType) {
 				this._renderIndexForm();
+				this._updateSteps();
 				return;
 			}
 			Promise.all([rows(oModel, "/DocTypeField", [oByType, ACTIVE_ONLY]), rows(oModel, "/FieldName", [oByType])]).then(function (a) {
@@ -117,8 +194,45 @@ sap.ui.define([
 					});
 					that._oForm.setProperty("/fields", IndexForm.build(aFields, mLists));
 					that._renderIndexForm();
+					that._updateSteps();
 				});
 			}).catch(this._showError.bind(this));
+		},
+
+		/** Türün deposu, SAP nesnesi, gizlilik varsayılanı ve akışı (Ruling 13). */
+		_applyType: function (sType) {
+			var oType = (this._mTypes || {})[sType] || {};
+			var oI18n = this._bundle("i18n");
+			var sFlow = oType.WfId ? (this._mFlow || {})[oType.WfId] || oType.WfId : "";
+			this._oForm.setProperty("/repoText", oType.RepoId ? oType.RepoId + ((this._mRepo || {})[oType.RepoId] ?
+				" · " + this._mRepo[oType.RepoId] : "") : "");
+			this._oForm.setProperty("/sapObj", oType.SapObj || "");
+			this._oForm.setProperty("/sapObjLabel", oI18n.getText("sapObj", [oType.SapObjText || oType.SapObj || ""]));
+			this._oForm.setProperty("/objKey", "");
+			this._oForm.setProperty("/conf", String(oType.ConfDefault || 2));
+			this._oForm.setProperty("/flowText", sFlow ? oI18n.getText("startFlow", [sFlow]) : "");
+			this._oForm.setProperty("/flowAuto", oType.WfStart === "A");
+			this._oForm.setProperty("/startFlow", !!sFlow);
+		},
+
+		onFillFromSap: function () {
+			var oData = this._oForm.getData();
+			var oI18n = this._bundle("i18n");
+			var that = this;
+			if (!oData.docType || !String(oData.objKey || "").trim()) {
+				return Promise.resolve();
+			}
+			this._oForm.setProperty("/busy", true);
+			return this._oService.fillFromSap(oData.docType, oData.objKey).then(function (aRows) {
+				that._oForm.setProperty("/busy", false);
+				that._oForm.setProperty("/values", IndexForm.fill(oData.fields, oData.values, aRows));
+				that._updateSteps();
+				MessageToast.show(oI18n.getText(aRows.length ? "filled" : "fillNone"));
+			}).catch(this._showError.bind(this));
+		},
+
+		onBarcode: function () {
+			MessageBox.information(this._bundle("i18n").getText("barcodeInfo"));
 		},
 
 		_renderIndexForm: function () {
@@ -142,7 +256,8 @@ sap.ui.define([
 						}))
 					});
 				} else if (oDef.type === "date") {
-					oControl = new DatePicker({ value: "{" + sPath + "}", valueFormat: "yyyy-MM-dd" });
+					oControl = new DatePicker({ value: "{" + sPath + "}", valueFormat: "yyyy-MM-dd", displayFormat: "dd.MM.yyyy",
+						placeholder: oBundle.getText("datePh") });
 				} else {
 					oControl = new Input({
 						value: "{" + sPath + "}",
@@ -156,7 +271,15 @@ sap.ui.define([
 			});
 		},
 
+		/** "Arşivle": belge etkin durumda oluşur (akış türe göre). */
 		onUpload: function () {
+			this._bDraft = false;
+			this.byId("uploader").submit();
+		},
+
+		/** "Taslak kaydet": Status D, akış başlamaz (M7d Ruling 2). */
+		onDraft: function () {
+			this._bDraft = true;
 			this.byId("uploader").submit();
 		},
 
@@ -178,19 +301,28 @@ sap.ui.define([
 				return;
 			}
 			var aMissing = IndexForm.missing(oData.fields, oData.values);
+			this._updateSteps();
 			this._markMissing(aMissing);
 			if (aMissing.length) {
 				MessageBox.error(oDh.getText("msg.requiredMissing"));
 				return;
 			}
+			var bDraft = !!this._bDraft;
+			var oType = (this._mTypes || {})[oData.docType] || {};
 			var oForm = {
 				docType: oData.docType,
 				title: aFiles.length === 1 ? oData.title.trim() : "",
 				orgId: oData.orgId,
 				folderId: oData.folderId,
 				index: IndexForm.toIndex(oData.fields, oData.values),
-				dupJson: IndexForm.toDupJson(oData.fields, oData.values)
+				dupJson: IndexForm.toDupJson(oData.fields, oData.values),
+				confLevel: Number(oData.conf) || 0,
+				draft: bDraft,
+				sapObj: oData.sapObj,
+				objKey: oData.objKey
 			};
+			// Elle başlatılan akış (WF_START = 'M'); 'A' türünde sunucu kendisi başlatır, taslakta hiç başlamaz.
+			var sStartFlow = !bDraft && oData.startFlow && oType.WfId && oType.WfStart !== "A" ? oType.WfId : "";
 			var oDeps = {
 				service: this._oService,
 				askDuplicate: function (aHits, sName) {
@@ -204,19 +336,35 @@ sap.ui.define([
 				}.bind(this)
 			};
 			this._oForm.setProperty("/busy", true);
+			var that = this;
 			UploadRunner.run(aFiles, function (oFile) {
 				return UploadFlow.uploadOne(oFile, oForm, oDeps);
 			}).then(function (aResults) {
-				this._oForm.setProperty("/busy", false);
-				this._oForm.setProperty("/results", aResults);
-				var iOk = aResults.filter(function (o) {
+				var aOk = aResults.filter(function (o) {
 					return o.status === "ok";
-				}).length;
-				MessageToast.show(oDh.getText("msg.uploadDone", [iOk]));
-				if (iOk === aResults.length) {
-					this.byId("uploader").reset();
-				}
-			}.bind(this));
+				});
+				var nFlowOk = 0, nFlowFail = 0;
+				var pFlows = !sStartFlow ? Promise.resolve() : aOk.reduce(function (p, o) {
+					return p.then(function () {
+						return that._oService.startFlow(o.docId, sStartFlow).then(function () { nFlowOk++; }, function () { nFlowFail++; });
+					});
+				}, Promise.resolve());
+				return pFlows.then(function () {
+					that._oForm.setProperty("/busy", false);
+					that._oForm.setProperty("/results", aResults);
+					var aMsg = [bDraft ? oI18n.getText("draftDone") : oDh.getText("msg.uploadDone", [aOk.length])];
+					if (nFlowOk) {
+						aMsg.push(oI18n.getText("flowStarted", [nFlowOk]));
+					}
+					if (nFlowFail) {
+						aMsg.push(oI18n.getText("flowFailed", [nFlowFail]));
+					}
+					MessageToast.show(aMsg.join(" · "));
+					if (aOk.length === aResults.length) {
+						that.byId("uploader").reset();
+					}
+				});
+			});
 		},
 
 		_markMissing: function (aMissing) {

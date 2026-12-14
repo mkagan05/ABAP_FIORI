@@ -15,7 +15,8 @@ sap.ui.define(function () {
 			"unit/DupDialog": { title: "Mükerrer iletişim kutusu" },
 			"unit/UploadRunner": { title: "Dosya başına yükleme" },
 			"unit/DocService": { title: "OData çağrıları" },
-			"unit/UploadFlow": { title: "Tek dosya akışı" }
+			"unit/UploadFlow": { title: "Tek dosya akışı" },
+			"unit/UploadSteps": { title: "Adım göstergesi" }
 		}
 	};
 });

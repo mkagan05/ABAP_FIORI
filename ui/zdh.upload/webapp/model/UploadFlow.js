@@ -12,7 +12,8 @@ sap.ui.define(["zdh/upload/model/DocService"], function (DocService) {
 	return {
 		/**
 		 * @param {{name: string, type: string, file: Blob}} oFile Uploader'dan gelen dosya
-		 * @param {{docType: string, title: string, orgId: string, folderId: string, index: object[], dupJson: string}} oForm form
+		 * @param {{docType: string, title: string, orgId: string, folderId: string, index: object[], dupJson: string,
+		 *   confLevel?: number, draft?: boolean, sapObj?: string, objKey?: string}} oForm form
 		 * @param {{service: object, askDuplicate: function(object[], string): Promise<{proceed: boolean, reason: string}>}} oDeps bağımlılıklar
 		 * @returns {Promise<{docId: string}|{skipped: true}>} sonuç; sunucu hatası reddedilir
 		 */
@@ -35,6 +36,13 @@ sap.ui.define(["zdh/upload/model/DocService"], function (DocService) {
 					if (oForm.orgId) {
 						oPayload.OrgId = oForm.orgId;
 					}
+					if (oForm.confLevel) {
+						oPayload.ConfLevel = Number(oForm.confLevel);
+					}
+					// "Taslak kaydet" (M7d Ruling 2): taslakta akış otomatik başlamaz; "Arşivle" sunucu varsayılanıyla.
+					if (oForm.draft) {
+						oPayload.Status = "D";
+					}
 					oPayload._Versions = [{
 						VerNo: 1,
 						FileName: oFile.name,
@@ -44,6 +52,10 @@ sap.ui.define(["zdh/upload/model/DocService"], function (DocService) {
 					}];
 					oPayload._Index = oForm.index;
 					oPayload._Folders = oForm.folderId ? [{ FolderId: oForm.folderId }] : [];
+					var sKey = String(oForm.objKey || "").trim();
+					if (oForm.sapObj && sKey) {
+						oPayload._Objects = [{ BoType: oForm.sapObj, BoKey: sKey }];
+					}
 					return oDeps.service.createDocument(oPayload).then(function (oDoc) {
 						return { docId: oDoc.DocId };
 					});

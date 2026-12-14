@@ -22,6 +22,7 @@ etag master LocalLastChanged
   association _DocTypeFieldTx { create; with draft; }
   validation validateRepo on save { create; update; field RepoId; }
   static function suggestFields parameter ZA_DH_SapObj result [0..*] ZA_DH_FieldSug;
+  static function ( authorization : none ) fillFromSap parameter ZA_DH_SapFill result [0..*] ZA_DH_IndexValue;
 
   draft action Edit;
   draft action Activate optimized;

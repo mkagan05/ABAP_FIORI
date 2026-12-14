@@ -8,6 +8,8 @@ CLASS lhc_doctype DEFINITION INHERITING FROM cl_abap_behavior_handler.
       IMPORTING keys FOR DocType~validateRepo.
     METHODS suggest_fields FOR READ
       IMPORTING keys FOR FUNCTION DocType~suggestFields RESULT result.
+    METHODS fill_from_sap FOR READ
+      IMPORTING keys FOR FUNCTION DocType~fillFromSap RESULT result.
 ENDCLASS.
 
 CLASS lhc_doctype IMPLEMENTATION.
@@ -41,6 +43,16 @@ CLASS lhc_doctype IMPLEMENTATION.
       LOOP AT zcl_dh_dtype_suggest=>for_object( iv_obj = lv_obj it_existing = lt_names ) INTO DATA(ls_sug).
         APPEND VALUE #( %cid = ls_key-%cid %param = VALUE #( Fieldname = ls_sug-fieldname Ftype = ls_sug-ftype
                                                              Flen = ls_sug-flen SapSrc = ls_sug-sap_src ) ) TO result.
+      ENDLOOP.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD fill_from_sap.
+    " "SAP'den doldur" (M7d Ruling 13): herkese açık (authorization : none); okuma ZCL_DH_SAP_FILL'de S_TABU_NAM ile.
+    LOOP AT keys INTO DATA(ls_key).
+      LOOP AT zcl_dh_sap_fill=>fill( iv_doctype = ls_key-%param-Doctype iv_key = ls_key-%param-ObjKey ) INTO DATA(ls_val).
+        APPEND VALUE #( %cid = ls_key-%cid %param = VALUE #( Fieldname = ls_val-fieldname ValueC = ls_val-value_c ) )
+          TO result.
       ENDLOOP.
     ENDLOOP.
   ENDMETHOD.

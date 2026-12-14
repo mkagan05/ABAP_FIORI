@@ -35,4 +35,13 @@ sap.ui.define(["zdh/upload/model/IndexForm"], function (IndexForm) {
 		assert.strictEqual(IndexForm.toDupJson(aDefs, { VENDOR: "V100", CITY: "IST" }),
 			'[{"field":"VENDOR","value":"V100"},{"field":"CITY","value":"IST"}]', "mükerrer anahtar JSON'u");
 	});
+
+	QUnit.test("fill: SAP değerleri yalnız tanımlı alanlara yazılır, listede olmayan değer atlanır", function (assert) {
+		var aDefs = [{ name: "BUKRS", type: "text" }, { name: "BLDAT", type: "date" },
+			{ name: "WAERS", type: "list", items: [{ key: "UZS", text: "UZS" }] }];
+		var mOut = IndexForm.fill(aDefs, { BUKRS: "1000", KEEP: "x" }, [
+			{ Fieldname: "BUKRS", ValueC: "2000" }, { Fieldname: "BLDAT", ValueC: "2026-11-28" },
+			{ Fieldname: "WAERS", ValueC: "USD" }, { Fieldname: "XYZ", ValueC: "1" }]);
+		assert.deepEqual(mOut, { BUKRS: "2000", BLDAT: "2026-11-28", KEEP: "x" });
+	});
 });

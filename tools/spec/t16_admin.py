@@ -271,7 +271,8 @@ DOCTYPE = Bo(
              ["doctype"], "Document type", title="Doctype",
              value_helps={"RepoId": ("ZC_DH_Repo", "RepoId")},
              extra_bdef="  validation validateRepo on save { create; update; field RepoId; }\n"
-                        "  static function suggestFields parameter ZA_DH_SapObj result [0..*] ZA_DH_FieldSug;"),
+                        "  static function suggestFields parameter ZA_DH_SapObj result [0..*] ZA_DH_FieldSug;\n"
+                        "  static function ( authorization : none ) fillFromSap parameter ZA_DH_SapFill result [0..*] ZA_DH_IndexValue;"),
     children=[
         Ent("DocTypeField", "DocTypeField", "zdh_dtfld",
             [("doctype", "Doctype"), ("fieldname", "Fieldname"), ("ftype", "Ftype"), ("flen", "Flen"),
@@ -290,11 +291,13 @@ DOCTYPE = Bo(
             [("doctype", "Doctype"), ("fieldname", "Fieldname"), ("lang", "Lang"), ("text", "Text")],
             ["doctype", "fieldname", "lang"], "Index field text"),
     ],
-    proj_extra="  use function suggestFields;",
+    proj_extra="  use function suggestFields;\n  use function fillFromSap;",
     handler_defs="""    METHODS validate_repo FOR VALIDATE ON SAVE
       IMPORTING keys FOR DocType~validateRepo.
     METHODS suggest_fields FOR READ
-      IMPORTING keys FOR FUNCTION DocType~suggestFields RESULT result.""",
+      IMPORTING keys FOR FUNCTION DocType~suggestFields RESULT result.
+    METHODS fill_from_sap FOR READ
+      IMPORTING keys FOR FUNCTION DocType~fillFromSap RESULT result.""",
     handler_impls="""
   METHOD suggest_fields.
     " "SAP'den alan öner" (M7c Ruling 4): SAP tablosunun tanımlı olmayan alanlarından en çok üç öneri.
@@ -306,6 +309,16 @@ DOCTYPE = Bo(
       LOOP AT zcl_dh_dtype_suggest=>for_object( iv_obj = lv_obj it_existing = lt_names ) INTO DATA(ls_sug).
         APPEND VALUE #( %cid = ls_key-%cid %param = VALUE #( Fieldname = ls_sug-fieldname Ftype = ls_sug-ftype
                                                              Flen = ls_sug-flen SapSrc = ls_sug-sap_src ) ) TO result.
+      ENDLOOP.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD fill_from_sap.
+    " "SAP'den doldur" (M7d Ruling 13): herkese açık (authorization : none); okuma ZCL_DH_SAP_FILL'de S_TABU_NAM ile.
+    LOOP AT keys INTO DATA(ls_key).
+      LOOP AT zcl_dh_sap_fill=>fill( iv_doctype = ls_key-%param-Doctype iv_key = ls_key-%param-ObjKey ) INTO DATA(ls_val).
+        APPEND VALUE #( %cid = ls_key-%cid %param = VALUE #( Fieldname = ls_val-fieldname ValueC = ls_val-value_c ) )
+          TO result.
       ENDLOOP.
     ENDLOOP.
   ENDMETHOD.
@@ -908,6 +921,16 @@ OBJECTS += [
             "@EndUserText.label: 'DocHub SAP object parameter'\n"
             "// SAP'den alan öner: SAP tablosu (nesne türü) ve öneri yapılan belge türü (M7c Ruling 4).\n"
             "define abstract entity ZA_DH_SapObj\n{\n  SapObj  : abap.char(30);\n  Doctype : zdh_doctype;\n}\n")),
+    (D, clas_xml("ZCL_DH_SAP_FILL", "DocHub fill index from SAP", tests=True)),
+    (A, ddls_xml("ZA_DH_SapFill", "DocHub fill from SAP parameter", "A")),
+    (A, raw("za_dh_sapfill.ddls.asddls",
+            "@EndUserText.label: 'DocHub fill from SAP parameter'\n"
+            "// Belge yükle \"SAP'den doldur\": belge türü ve SAP nesne anahtarı (M7d Ruling 13).\n"
+            "define abstract entity ZA_DH_SapFill\n{\n  Doctype : zdh_doctype;\n  ObjKey  : abap.char(70);\n}\n")),
+    (A, ddls_xml("ZA_DH_IndexValue", "DocHub index value", "A")),
+    (A, raw("za_dh_indexvalue.ddls.asddls",
+            "@EndUserText.label: 'DocHub index value'\n"
+            "define abstract entity ZA_DH_IndexValue\n{\n  Fieldname : zdh_techname;\n  ValueC    : abap.char(255);\n}\n")),
     (A, ddls_xml("ZA_DH_FieldSug", "DocHub index field suggestion", "A")),
     (A, raw("za_dh_fieldsug.ddls.asddls",
             "@EndUserText.label: 'DocHub index field suggestion'\n"

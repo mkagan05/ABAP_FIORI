@@ -81,4 +81,31 @@ sap.ui.define(["zdh/upload/model/UploadFlow"], function (UploadFlow) {
 			assert.strictEqual(d.created[0].Title, "plan");
 		});
 	});
+
+	QUnit.test("taslak Status D gönderir, gizlilik gönderilir", function (assert) {
+		var d = deps([], null);
+		return UploadFlow.uploadOne(oFile, Object.assign({}, oForm, { draft: true, confLevel: 3 }), d).then(function () {
+			assert.strictEqual(d.created[0].Status, "D");
+			assert.strictEqual(d.created[0].ConfLevel, 3);
+		});
+	});
+
+	QUnit.test("arşivle: Status gönderilmez (sunucu varsayılanı), gizlilik 0 değilse gider", function (assert) {
+		var d = deps([], null);
+		return UploadFlow.uploadOne(oFile, Object.assign({}, oForm, { draft: false, confLevel: 1 }), d).then(function () {
+			assert.notOk("Status" in d.created[0]);
+			assert.strictEqual(d.created[0].ConfLevel, 1);
+		});
+	});
+
+	QUnit.test("nesne anahtarı _Objects olur", function (assert) {
+		var d = deps([], null);
+		return UploadFlow.uploadOne(oFile, Object.assign({}, oForm, { sapObj: "BKPF", objKey: " 2000 5100014756 2026 " }), d)
+			.then(function () {
+				assert.deepEqual(d.created[0]._Objects, [{ BoType: "BKPF", BoKey: "2000 5100014756 2026" }]);
+				return UploadFlow.uploadOne(oFile, Object.assign({}, oForm, { sapObj: "BKPF", objKey: " " }), d);
+			}).then(function () {
+				assert.notOk("_Objects" in d.created[1], "boş anahtar yazılmaz");
+			});
+	});
 });

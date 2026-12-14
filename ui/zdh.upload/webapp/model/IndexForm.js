@@ -51,6 +51,27 @@ sap.ui.define([], function () {
 			});
 		},
 
+		/**
+		 * "SAP'den doldur" sonucunu formun değerlerine yazar: yalnız formda olan alanlar; liste alanında listede olmayan
+		 * değer atlanır. Diğer değerler korunur.
+		 * @returns {Object<string, string>} yeni değerler
+		 */
+		fill: function (aDefs, mValues, aRows) {
+			var mOut = Object.assign({}, mValues);
+			(aRows || []).forEach(function (r) {
+				var oDef = aDefs.filter(function (d) { return d.name === r.Fieldname; })[0];
+				var sValue = clean(r.ValueC);
+				if (!oDef || !sValue) {
+					return;
+				}
+				if (oDef.type === "list" && !(oDef.items || []).some(function (o) { return o.key === sValue; })) {
+					return;
+				}
+				mOut[oDef.name] = sValue;
+			});
+			return mOut;
+		},
+
 		/** @returns {string} checkDuplicate IndexJson parametresi: [{"field":..,"value":..}] */
 		toDupJson: function (aDefs, mValues) {
 			return JSON.stringify(this.toIndex(aDefs, mValues).map(function (o) {

@@ -87,4 +87,40 @@ sap.ui.define(["zdh/upload/model/DocService"], function (DocService) {
 			assert.strictEqual(fnFetch.calls[3].init.headers["X-CSRF-Token"], "T2");
 		});
 	});
+
+	QUnit.test("fillFromSap DocType statik fonksiyonunu takma adlarla çağırır", function (assert) {
+		var fnFetch = fakeFetch([{ status: 200, body: { value: [{ Fieldname: "BUKRS", ValueC: "2000" }] } }]);
+		var oService = new DocService(URL, fnFetch);
+		return oService.fillFromSap("ZFI_INV", "2000 5100014756 2026").then(function (a) {
+			assert.deepEqual(a, [{ Fieldname: "BUKRS", ValueC: "2000" }]);
+			var sUrl = fnFetch.calls[0].url;
+			assert.ok(sUrl.indexOf(URL + "DocType/" + NS + ".fillFromSap(Doctype=@d,ObjKey=@k)?") === 0, sUrl);
+			assert.ok(sUrl.indexOf("@k=" + encodeURIComponent("'2000 5100014756 2026'")) > 0, "anahtar");
+		});
+	});
+
+	QUnit.test("startFlow akış servisine gönderir", function (assert) {
+		var fnFetch = fakeFetch([
+			{ status: 200, headers: { "x-csrf-token": "T1" }, body: {} },
+			{ status: 204, body: {} }
+		]);
+		var oService = new DocService(URL, fnFetch, "/wf/0001/");
+		return oService.startFlow("D1", "WF01").then(function () {
+			var oPost = fnFetch.calls[fnFetch.calls.length - 1];
+			assert.strictEqual(oPost.url, "/wf/0001/FlowInstance/com.sap.gateway.srvd.zui_dh_wf.v0001.startFlow");
+			assert.deepEqual(JSON.parse(oPost.init.body), { DocId: "D1", FlowId: "WF01" });
+		});
+	});
+
+	QUnit.test("flowNames etkin sürümün adını, yoksa ilk sürümünkini verir", function (assert) {
+		var fnFetch = fakeFetch([{ status: 200, body: { value: [
+			{ FlowId: "WF01", Ver: 1, Name: "Eski", Status: "R" },
+			{ FlowId: "WF01", Ver: 2, Name: "Fatura onayı", Status: "A" },
+			{ FlowId: "WF02", Ver: 1, Name: "Taslak akış", Status: "D" }] } }]);
+		var oService = new DocService(URL, fnFetch, "/wf/0001/");
+		return oService.flowNames().then(function (m) {
+			assert.deepEqual(m, { WF01: "Fatura onayı", WF02: "Taslak akış" });
+			assert.ok(fnFetch.calls[0].url.indexOf("/wf/0001/Flow?") === 0, fnFetch.calls[0].url);
+		});
+	});
 });

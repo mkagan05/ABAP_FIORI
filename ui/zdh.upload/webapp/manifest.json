@@ -12,6 +12,11 @@
 				"uri": "/sap/opu/odata4/sap/zui_dh_main_o4/srvd/sap/zui_dh_main/0001/",
 				"type": "OData",
 				"settings": { "odataVersion": "4.0" }
+			},
+			"wfService": {
+				"uri": "/sap/opu/odata4/sap/zui_dh_wf_o4/srvd/sap/zui_dh_wf/0001/",
+				"type": "OData",
+				"settings": { "odataVersion": "4.0" }
 			}
 		},
 		"crossNavigation": {
