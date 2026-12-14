@@ -112,10 +112,10 @@ CLASS zcl_dh_trash IMPLEMENTATION.
       RETURN.
     ENDIF.
     SELECT uname FROM zdh_user ORDER BY uname INTO TABLE @DATA(lt_users).
-    LOOP AT lt_users INTO DATA(lv_user).
-      AUTHORITY-CHECK OBJECT 'ZDH_APP' FOR USER lv_user ID 'ACTVT' FIELD '02'.
+    LOOP AT lt_users INTO DATA(ls_user).
+      AUTHORITY-CHECK OBJECT 'ZDH_APP' FOR USER ls_user-uname ID 'ACTVT' FIELD '02'.
       IF sy-subrc = 0.
-        APPEND lv_user TO rt.
+        APPEND ls_user-uname TO rt.
       ENDIF.
     ENDLOOP.
   ENDMETHOD.

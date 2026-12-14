@@ -61,7 +61,7 @@ CLASS lhc_cabinettpl IMPLEMENTATION.
 
   METHOD publish.
     " Yayınla (M7c Ruling 6): sorun yoksa yayın zamanı ve kişisi yazılır; klasör açılışı M7d'de bu kurala göre.
-    DATA lt_update TYPE TABLE FOR UPDATE zr_dh_cabinettpl\CabinetTpl.
+    DATA lt_update TYPE TABLE FOR UPDATE zr_dh_cabinettpl\\CabinetTpl.
     DATA lv_now TYPE timestampl.
     GET TIME STAMP FIELD lv_now.
     LOOP AT keys INTO DATA(ls_key).

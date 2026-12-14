@@ -9,11 +9,14 @@ CLASS zcl_dh_auth DEFINITION PUBLIC FINAL CREATE PRIVATE.
       IMPORTING iv_uname  TYPE syuname DEFAULT sy-uname
       RETURNING VALUE(ro) TYPE REF TO zcl_dh_auth.
     "! Kullanıcının bu birim ve belge türü için işlem izni var mı ('*' tür joker).
+    "! iv_conf_level: belgenin gizlilik düzeyi; verilirse kapsamın düzeyi en az o kadar olmalı
+    "! (ZI_DH_DocVisible ve ZI_DH_DocEditor ile aynı kural).
     METHODS can
-      IMPORTING iv_action  TYPE zdh_action
-                iv_doctype TYPE zdh_doctype
-                iv_org_id  TYPE zdh_uuid
-      RETURNING VALUE(rv)  TYPE abap_bool.
+      IMPORTING iv_action     TYPE zdh_action
+                iv_doctype    TYPE zdh_doctype
+                iv_org_id     TYPE zdh_uuid
+                iv_conf_level TYPE zdh_conf_level OPTIONAL
+      RETURNING VALUE(rv)     TYPE abap_bool.
     "! Belge düzeyinde işlem: belgenin birimi ve türü için kapsam ya da süresi dolmamış belgeye özel izin
     "! (V, D → RD; E → RD, UP, CH; silme ve paylaşma izinle verilmez — plan M3 Ruling 5).
     METHODS can_doc
@@ -126,15 +129,18 @@ CLASS zcl_dh_auth IMPLEMENTATION.
         AND action = @iv_action
         AND orgid = @iv_org_id
         AND ( doctype = @iv_doctype OR doctype = '*' )
+        AND conflevel >= @iv_conf_level
       INTO @rv.
   ENDMETHOD.
 
   METHOD can_doc.
-    SELECT SINGLE doctype, org_id FROM zdh_doc WHERE doc_id = @iv_doc_id INTO @DATA(ls_doc).
+    SELECT SINGLE doctype, org_id, conf_level FROM zdh_doc WHERE doc_id = @iv_doc_id INTO @DATA(ls_doc).
     IF sy-subrc <> 0.
       RETURN.
     ENDIF.
-    IF can( iv_action = iv_action iv_doctype = ls_doc-doctype iv_org_id = ls_doc-org_id ) = abap_true.
+    " Kullanıcının düzeyinin üstündeki belgede kapsam yazma hakkı vermez (belge kimliğini bilmek yetmez).
+    IF can( iv_action = iv_action iv_doctype = ls_doc-doctype iv_org_id = ls_doc-org_id
+            iv_conf_level = ls_doc-conf_level ) = abap_true.
       rv = abap_true.
       RETURN.
     ENDIF.

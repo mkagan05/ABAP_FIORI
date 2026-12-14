@@ -73,8 +73,10 @@ CLASS lhc_registry IMPLEMENTATION.
              AND ( ls_row-created_by = sy-uname
                    OR zcl_dh_reg=>can_act( iv_action = 'CH' is_reg = ls_row ) = abap_true )
         THEN if_abap_behv=>auth-allowed ELSE if_abap_behv=>auth-unauthorized ).
+      " Taslağı iptal etmek evrak izni X ister (M7a kararı).
       DATA(lv_delete) = COND abp_behv_auth(
         WHEN ls_row IS NOT INITIAL
+             AND zcl_dh_reg=>reg_code_ok( `X` ) = abap_true
              AND ( ls_row-created_by = sy-uname
                    OR zcl_dh_reg=>can_act( iv_action = 'DL' is_reg = ls_row ) = abap_true )
         THEN if_abap_behv=>auth-allowed ELSE if_abap_behv=>auth-unauthorized ).

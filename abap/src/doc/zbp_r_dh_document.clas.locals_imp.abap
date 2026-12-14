@@ -127,7 +127,7 @@ CLASS lhc_document IMPLEMENTATION.
       " Bu işlemde yaratılan belge henüz tabloda değildir; ilk sürüm, indeks, klasör ve nesne bağı yaratma
       " ile birlikte gelir. Yaratma yetkisi genel yetkide ve validateAuth'ta denetlenir; burada her şey açık
       " (boş değer = izinli). Var olan belgeye sürüm yine yalnız uploadNewVersion ile eklenir.
-      SELECT SINGLE @abap_true FROM zdh_doc WHERE doc_id = @ls_doc-DocId INTO @DATA(lv_persisted) ##NEEDED.
+      SELECT SINGLE conf_level FROM zdh_doc WHERE doc_id = @ls_doc-DocId INTO @DATA(lv_conf).
       IF sy-subrc <> 0.
         APPEND VALUE #( %tky = ls_doc-%tky ) TO result.
         CONTINUE.
@@ -135,7 +135,8 @@ CLASS lhc_document IMPLEMENTATION.
       DATA(lv_read) = lo_auth->can_read( ls_doc-DocId ).
       " Değiştirme ve yeni sürüm belgeye özel "Düzenleyebilir" izniyle de açılır (plan M3 Ruling 5); silme yalnız kapsamla.
       DATA(lv_change) = lo_auth->can_doc( iv_doc_id = ls_doc-DocId iv_action = 'CH' ).
-      DATA(lv_delete) = lo_auth->can( iv_action = 'DL' iv_doctype = ls_doc-Doctype iv_org_id = ls_doc-OrgId ).
+      DATA(lv_delete) = lo_auth->can( iv_action = 'DL' iv_doctype = ls_doc-Doctype iv_org_id = ls_doc-OrgId
+                                         iv_conf_level = lv_conf ).
       DATA(lv_upload) = lo_auth->can_doc( iv_doc_id = ls_doc-DocId iv_action = 'UP' ).
       " Başkasının teslim aldığı belgeye yazılmaz (plan M3 Ruling 7): güncelleme, indeks/klasör/nesne
       " (bağımlı yetki), yeni sürüm ve çöpe atma kapanır; iletide teslim alan görünür.

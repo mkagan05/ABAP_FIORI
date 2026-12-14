@@ -229,6 +229,18 @@ CLASS zcl_dh_reg IMPLEMENTATION.
        OR reg_code_ok( COND #( WHEN is_reg-dir = 'O' THEN `O` ELSE `I` ) ) = abap_false.
       RAISE EXCEPTION zcx_dh=>create( iv_msgno = '040' ).
     ENDIF.
+    " İlgi evrakı istemciden gelir: gönderimde o evrak "Cevaplandı" olur ve numarası görünür. Yeni ya da
+    " değişen ilgi için çağıranın o evrakta yetkisi olmalı (kaydı açan, sorumlusu ya da CH kapsamı).
+    IF is_reg-ref_id IS NOT INITIAL.
+      SELECT SINGLE ref_id FROM zdh_reg WHERE reg_id = @is_reg-reg_id INTO @DATA(lv_ref_saved).
+      IF lv_ref_saved <> is_reg-ref_id.
+        SELECT SINGLE * FROM zdh_reg WHERE reg_id = @is_reg-ref_id INTO @DATA(ls_ref).
+        IF sy-subrc <> 0 OR ( ls_ref-created_by <> sy-uname AND ls_ref-resp <> sy-uname
+                              AND can_act( iv_action = 'CH' is_reg = ls_ref ) = abap_false ).
+          RAISE EXCEPTION zcx_dh=>create( iv_msgno = '040' ).
+        ENDIF.
+      ENDIF.
+    ENDIF.
   ENDMETHOD.
 
   METHOD read.

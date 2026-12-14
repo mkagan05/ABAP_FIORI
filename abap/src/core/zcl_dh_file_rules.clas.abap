@@ -40,7 +40,7 @@ CLASS zcl_dh_file_rules IMPLEMENTATION.
     DATA(lv_ext) = extension( iv_file_name ).
     DATA(lt_allowed) = lo_config->get_allowed_extensions( ).
     IF ls_type-formats IS NOT INITIAL.
-      SPLIT to_lower( condense( val = CONV string( ls_type-formats ) del = ` ` ) ) AT `,` INTO TABLE lt_type_ext.
+      SPLIT to_lower( condense( val = CONV string( ls_type-formats ) from = ` ` to = `` ) ) AT `,` INTO TABLE lt_type_ext.
       DELETE lt_type_ext WHERE table_line IS INITIAL.
       lt_allowed = lt_type_ext.
     ENDIF.

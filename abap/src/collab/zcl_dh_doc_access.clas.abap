@@ -103,8 +103,8 @@ CLASS zcl_dh_doc_access IMPLEMENTATION.
         AND u~from_dat <= @sy-datum AND u~to_dat >= @sy-datum
       ORDER BY u~uname
       INTO TABLE @DATA(lt_admin).
-    LOOP AT lt_admin INTO DATA(lv_admin).
-      APPEND VALUE #( uname = lv_admin actions = gc_all_actions source_kind = 'A' ) TO rt.
+    LOOP AT lt_admin INTO DATA(ls_admin).
+      APPEND VALUE #( uname = ls_admin-uname actions = gc_all_actions source_kind = 'A' ) TO rt.
     ENDLOOP.
   ENDMETHOD.
 
@@ -138,8 +138,8 @@ CLASS zcl_dh_doc_access IMPLEMENTATION.
       WHERE mine~doc_id = @iv_doc AND other~doc_id <> @iv_doc
       ORDER BY other~doc_id
       INTO TABLE @DATA(lt_same).
-    LOOP AT lt_same INTO DATA(lv_same).
-      APPEND VALUE #( rel_doc_id = lv_same source = 'S' ) TO lt_candidates.
+    LOOP AT lt_same INTO DATA(ls_same).
+      APPEND VALUE #( rel_doc_id = ls_same-doc_id source = 'S' ) TO lt_candidates.
     ENDLOOP.
 
     SELECT DISTINCT other~doc_id
@@ -162,19 +162,19 @@ CLASS zcl_dh_doc_access IMPLEMENTATION.
         APPEND ls_candidate TO rt.
       ENDIF.
     ENDLOOP.
-    LOOP AT lt_folder INTO DATA(lv_folder_doc).
+    LOOP AT lt_folder INTO DATA(ls_folder_doc).
       IF lv_folder_rows >= gc_folder_max.
         EXIT.
       ENDIF.
-      IF line_exists( rt[ rel_doc_id = lv_folder_doc ] ).
+      IF line_exists( rt[ rel_doc_id = ls_folder_doc-doc_id ] ).
         CONTINUE.
       ENDIF.
       SELECT SINGLE @abap_true FROM zdh_doc AS d
         INNER JOIN zi_dh_docvisible AS v ON v~docid = d~doc_id
-        WHERE d~doc_id = @lv_folder_doc AND d~status <> 'T' AND v~uname = @iv_user
+        WHERE d~doc_id = @ls_folder_doc-doc_id AND d~status <> 'T' AND v~uname = @iv_user
         INTO @lv_ok.
       IF sy-subrc = 0.
-        APPEND VALUE #( rel_doc_id = lv_folder_doc source = 'C' ) TO rt.
+        APPEND VALUE #( rel_doc_id = ls_folder_doc-doc_id source = 'C' ) TO rt.
         lv_folder_rows += 1.
       ENDIF.
     ENDLOOP.

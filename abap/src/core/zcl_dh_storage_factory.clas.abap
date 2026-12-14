@@ -32,7 +32,7 @@ CLASS zcl_dh_storage_factory IMPLEMENTATION.
     ENDIF.
 
     DATA(lo_config) = zcl_dh_config=>get_instance( ).
-    DATA(ls_repo) = lo_config->get_repo( iv_repo_id ).
+    DATA(ls_repo) = lo_config->get_repo( iv_repo_id = iv_repo_id iv_inactive_ok = abap_true ).
     CASE ls_repo-storage_kind.
       WHEN 'DB'.
         IF lo_config->is_production( ) = abap_true.

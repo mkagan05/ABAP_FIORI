@@ -11,6 +11,9 @@ CLASS ltcl_number DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLES
     METHODS number_out_format FOR TESTING RAISING zcx_dh.
     METHODS number_bad_format_138 FOR TESTING.
     METHODS check_format_bad_138 FOR TESTING.
+    METHODS check_format_no_year_138 FOR TESTING.
+    METHODS check_format_too_long_138 FOR TESTING.
+    METHODS format_138 IMPORTING iv_fmt TYPE string.
     METHODS check_format_default_ok FOR TESTING RAISING zcx_dh.
     METHODS number_qcr_default FOR TESTING RAISING zcx_dh.
 ENDCLASS.
@@ -85,6 +88,28 @@ CLASS ltcl_number IMPLEMENTATION.
       CATCH zcx_dh INTO DATA(lx).
         cl_abap_unit_assert=>assert_equals( act = lx->if_t100_message~t100key-msgno exp = '138' ).
     ENDTRY.
+  ENDMETHOD.
+
+  METHOD format_138.
+    DATA lt_conf TYPE STANDARD TABLE OF zdh_config WITH EMPTY KEY.
+    lt_conf = VALUE #( ( conf_key = 'REG_IN_FMT' conf_value = iv_fmt ) ).
+    go_env->insert_test_data( lt_conf ).
+    TRY.
+        zcl_dh_number=>check_format( 'REG_IN' ).
+        cl_abap_unit_assert=>fail( `138 bekleniyordu` ).
+      CATCH zcx_dh INTO DATA(lx).
+        cl_abap_unit_assert=>assert_equals( act = lx->if_t100_message~t100key-msgno exp = '138' ).
+    ENDTRY.
+  ENDMETHOD.
+
+  METHOD check_format_no_year_138.
+    " Sayaç yıl başına: yıl olmayan biçimde numara her yıl yinelenirdi.
+    format_138( `E-{NNNNNN}` ).
+  ENDMETHOD.
+
+  METHOD check_format_too_long_138.
+    " 27 karakterlik numara 20 karakterlik alana kesilerek yazılırdı.
+    format_138( `KURUM-EVRAK-{YYYY}-{NNNNNN}` ).
   ENDMETHOD.
 
   METHOD check_format_default_ok.

@@ -233,6 +233,8 @@ CLASS zcl_dh_qdm IMPLEMENTATION.
             INNER JOIN zdh_org_flat AS f ON f~org_id = ur~org_id
             LEFT OUTER JOIN zdh_user_lock AS l ON l~uname = ur~uname
             WHERE f~ancestor_id = @lv_org AND l~uname IS NULL
+              AND ( ur~valid_from <= @sy-datum OR ur~valid_from = '00000000' )
+              AND ( ur~valid_to >= @sy-datum OR ur~valid_to = '00000000' )
             APPENDING TABLE @lt_users.
         WHEN 'K'.
           APPEND CONV syuname( to_upper( lv_who ) ) TO lt_users.
@@ -342,6 +344,8 @@ CLASS zcl_dh_qdm IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD check_cr_create.
+    " Biçim hatası kaydetme aşamasına (döküm) kalmasın.
+    zcl_dh_number=>check_format( zcl_dh_number=>gc_object-qcr ).
     DATA(lv_missing) = COND string( WHEN is_cr-qdoc_id IS INITIAL THEN `QDOC_ID`
                                     WHEN is_cr-reason IS INITIAL THEN `REASON`
                                     WHEN condense( CONV string( is_cr-text ) ) = `` THEN `TEXT` ).

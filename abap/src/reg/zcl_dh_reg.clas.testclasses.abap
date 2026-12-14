@@ -280,8 +280,8 @@ CLASS ltcl_flow IMPLEMENTATION.
 
   METHOD events.
     SELECT event FROM zdh_reg_log WHERE reg_id = @iv_id ORDER BY log_no INTO TABLE @DATA(lt_ev).
-    LOOP AT lt_ev INTO DATA(lv_ev).
-      rv = rv && lv_ev.
+    LOOP AT lt_ev INTO DATA(ls_ev).
+      rv = rv && ls_ev-event.
     ENDLOOP.
   ENDMETHOD.
 

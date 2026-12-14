@@ -226,7 +226,8 @@ CLASS zcl_dh_share IMPLEMENTATION.
     SELECT SINGLE * FROM zdh_doc WHERE doc_id = @is_req-doc_id INTO @DATA(ls_doc).
     IF sy-subrc <> 0 OR zcl_dh_auth=>get( iv_user )->can( iv_action  = 'SH'
                                                           iv_doctype = ls_doc-doctype
-                                                          iv_org_id  = ls_doc-org_id ) = abap_false.
+                                                          iv_org_id  = ls_doc-org_id
+                                                          iv_conf_level = ls_doc-conf_level ) = abap_false.
       RAISE EXCEPTION zcx_dh=>create( iv_msgno = '100' ).
     ENDIF.
     " Paylaşan belgeyi kendisi görmeli (gizlilik, klasör engeli); göremediğini izinle açamaz.

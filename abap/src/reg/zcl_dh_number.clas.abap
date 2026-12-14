@@ -45,6 +45,12 @@ CLASS zcl_dh_number IMPLEMENTATION.
     IF sy-subrc <> 0.
       RAISE EXCEPTION zcx_dh=>create( iv_msgno = '138' iv_v1 = lv_fmt ).
     ENDIF.
+    " Sayaç yıl başına tutulur: yıl yoksa numara her yıl yinelenir. Numara alanı 20 karakterdir
+    " ({YYYY} 4 karakter, {N…} ayraçsız uzunluğunda yer tutar): uzun biçim sessizce kesilirdi.
+    DATA(lv_len) = strlen( lv_fmt ) - 4.
+    IF lv_fmt NS `{YYYY}` OR lv_len > 20.
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '138' iv_v1 = lv_fmt ).
+    ENDIF.
   ENDMETHOD.
 
   METHOD next.

@@ -24,9 +24,12 @@ CLASS zcl_dh_config DEFINITION PUBLIC FINAL CREATE PRIVATE.
     METHODS get_share_days RETURNING VALUE(rv) TYPE i.
     "! Tercihi olmayan kişinin DocHub dili (tr, en, ru, uz); tanımsız ya da geçersizse boş
     METHODS get_default_lang RETURNING VALUE(rv) TYPE zdh_lang.
+    "! iv_inactive_ok: etkin olmayan depo da döner (var olan içeriği okumak ve silmek için);
+    "! yeni belge için depo seçilirken verilmez.
     METHODS get_repo
-      IMPORTING iv_repo_id TYPE zdh_repo_id
-      RETURNING VALUE(rs)  TYPE zdh_repo
+      IMPORTING iv_repo_id     TYPE zdh_repo_id
+                iv_inactive_ok TYPE abap_bool DEFAULT abap_false
+      RETURNING VALUE(rs)      TYPE zdh_repo
       RAISING   zcx_dh.
     "! Üretim istemcisi mi (T000-CCCATEGORY = 'P')
     METHODS is_production RETURNING VALUE(rv) TYPE abap_bool.
@@ -102,7 +105,7 @@ CLASS zcl_dh_config IMPLEMENTATION.
 
   METHOD get_repo.
     SELECT SINGLE * FROM zdh_repo WHERE repo_id = @iv_repo_id INTO @rs.
-    IF sy-subrc <> 0 OR rs-active = abap_false.
+    IF sy-subrc <> 0 OR ( rs-active = abap_false AND iv_inactive_ok = abap_false ).
       RAISE EXCEPTION zcx_dh=>create( iv_msgno = '020' iv_v1 = iv_repo_id ).
     ENDIF.
   ENDMETHOD.

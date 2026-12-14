@@ -445,10 +445,10 @@ CLASS zcl_dh_search IMPLEMENTATION.
       ENDLOOP.
       SELECT folder_id FROM zdh_folder WHERE parent_id IN @lt_level INTO TABLE @DATA(lt_children).
       CLEAR lt_level.
-      LOOP AT lt_children INTO DATA(lv_child).
+      LOOP AT lt_children INTO DATA(ls_child).
         " Döngüye karşı: görülen klasör tekrar gezilmez.
-        IF NOT line_exists( lt_seen[ table_line = lv_child ] ) AND line_exists( lt_vis[ folder_id = lv_child ] ).
-          APPEND VALUE #( sign = 'I' option = 'EQ' low = lv_child ) TO lt_level.
+        IF NOT line_exists( lt_seen[ table_line = ls_child-folder_id ] ) AND line_exists( lt_vis[ folder_id = ls_child-folder_id ] ).
+          APPEND VALUE #( sign = 'I' option = 'EQ' low = ls_child-folder_id ) TO lt_level.
         ENDIF.
       ENDLOOP.
     ENDWHILE.

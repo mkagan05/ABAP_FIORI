@@ -54,6 +54,25 @@ where UserRole.scope = 'S'
   and ( UserRole.valid_to   >= $session.system_date or UserRole.valid_to   = '00000000' )
   and Lock.uname is null
 union
+  // Kendi sektörü, kullanıcının birimi en üst düzeydeyse (üst birimi yok): sektör kendi birimidir.
+  select from zdh_user_role as UserRole
+    inner join zdh_user      as Home on Home.uname = UserRole.uname
+    inner join zdh_org       as Unit on Unit.org_id = Home.org_id
+    inner join zdh_org_flat  as Flat on Flat.ancestor_id = Unit.org_id
+    left outer join zdh_user_lock as Lock on Lock.uname = UserRole.uname
+{
+  key UserRole.uname      as Uname,
+  key UserRole.role_id    as RoleId,
+  key Flat.org_id         as OrgId,
+      UserRole.conf_level as ConfLevel,
+      UserRole.scope      as Scope
+}
+where UserRole.scope = 'S'
+  and Unit.parent_id is initial
+  and ( UserRole.valid_from <= $session.system_date or UserRole.valid_from = '00000000' )
+  and ( UserRole.valid_to   >= $session.system_date or UserRole.valid_to   = '00000000' )
+  and Lock.uname is null
+union
   select from zdh_user_role as UserRole
     inner join ZI_DH_OrgAll  as AllOrg on AllOrg.Scope = UserRole.scope
     left outer join zdh_user_lock as Lock on Lock.uname = UserRole.uname

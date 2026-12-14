@@ -140,7 +140,7 @@ CLASS lhc_share IMPLEMENTATION.
     LOOP AT it_keys ASSIGNING FIELD-SYMBOL(<ls_key>).
       ASSIGN COMPONENT '%TKY' OF STRUCTURE <ls_key> TO FIELD-SYMBOL(<ls_tky>).
       APPEND INITIAL LINE TO lt_update ASSIGNING FIELD-SYMBOL(<ls_upd>).
-      <ls_upd>-%tky = CORRESPONDING #( <ls_tky> ).
+      <ls_upd>-%tky = <ls_tky>.
       <ls_upd>-Status = iv_status.
       <ls_upd>-%control-Status = if_abap_behv=>mk-on.
       IF iv_decide = abap_true.
