@@ -6,6 +6,8 @@ CLASS lhc_role DEFINITION INHERITING FROM cl_abap_behavior_handler.
       IMPORTING REQUEST requested_authorizations FOR Role RESULT result.
     METHODS copy FOR MODIFY
       IMPORTING keys FOR ACTION Role~copy.
+    METHODS precheck_delete FOR PRECHECK
+      IMPORTING keys FOR DELETE Role.
 ENDCLASS.
 
 CLASS lhc_role IMPLEMENTATION.
@@ -68,6 +70,22 @@ CLASS lhc_role IMPLEMENTATION.
       APPEND LINES OF ls_mapped-role TO mapped-role.
       APPEND LINES OF ls_failed-role TO failed-role.
       APPEND LINES OF ls_reported-role TO reported-role.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD precheck_delete.
+    " Başka kayıtların gösterdiği ana veri silinmez (177): silinirse o kayıtlar boşa düşer.
+    DATA lv_used TYPE abap_bool.
+    LOOP AT keys INTO DATA(ls_key) WHERE %is_draft = if_abap_behv=>mk-off.
+      lv_used = abap_false.
+      SELECT SINGLE role_id FROM zdh_user_role WHERE role_id = @ls_key-RoleId INTO @DATA(lv_1).
+      IF sy-subrc = 0 AND lv_1 IS NOT INITIAL.
+        lv_used = abap_true.
+      ENDIF.
+      IF lv_used = abap_true.
+        APPEND VALUE #( %tky = ls_key-%tky ) TO failed-role.
+        APPEND VALUE #( %tky = ls_key-%tky %msg = zcx_dh=>create( iv_msgno = '177' ) ) TO reported-role.
+      ENDIF.
     ENDLOOP.
   ENDMETHOD.
 

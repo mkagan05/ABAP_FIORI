@@ -95,7 +95,8 @@ CLASS ltcl_doctype IMPLEMENTATION.
     DATA lt_msgnos TYPE string_table.
     create_type( EXPORTING iv_vlist = '' IMPORTING ev_ok = lv_ok et_msgnos = lt_msgnos ).
     cl_abap_unit_assert=>assert_true( lv_ok ).
-    SELECT detail FROM zdh_audit WHERE obj_type = 'CFG' AND action = 'CREATE' INTO TABLE @DATA(lt_detail).
+    SELECT detail FROM zdh_audit WHERE obj_type = 'CFG' AND action = 'CREATE' INTO TABLE @DATA(lt_rows).
+    DATA(lt_detail) = VALUE string_table( FOR ls_row IN lt_rows ( CONV string( ls_row-detail ) ) ).
     cl_abap_unit_assert=>assert_table_contains( line = `DocType INVOICE2` table = lt_detail ).
     cl_abap_unit_assert=>assert_table_contains( line = `DocTypeField INVOICE2/CITY` table = lt_detail ).
   ENDMETHOD.

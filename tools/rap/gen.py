@@ -180,7 +180,8 @@ def _bdef(bo: Bo) -> str:
         out.append("with additional save")
     if bo.draft:
         out += [f"draft table {draft_table(r)}", "lock master total etag LastChanged",
-                "authorization master ( global )", "etag master LocalLastChanged", "{"]
+                "authorization master ( global, instance )" if bo.instance_auth else "authorization master ( global )",
+                "etag master LocalLastChanged", "{"]
     else:
         out += ["lock master",
                 "authorization master ( global, instance )" if bo.instance_auth else "authorization master ( global )", "{"]

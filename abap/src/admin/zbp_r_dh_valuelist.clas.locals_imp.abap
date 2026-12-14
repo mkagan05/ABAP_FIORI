@@ -4,7 +4,8 @@ CLASS lhc_valuelist DEFINITION INHERITING FROM cl_abap_behavior_handler.
   PRIVATE SECTION.
     METHODS get_global_authorizations FOR GLOBAL AUTHORIZATION
       IMPORTING REQUEST requested_authorizations FOR ValueList RESULT result.
-
+    METHODS precheck_delete FOR PRECHECK
+      IMPORTING keys FOR DELETE ValueList.
 ENDCLASS.
 
 CLASS lhc_valuelist IMPLEMENTATION.
@@ -28,6 +29,22 @@ CLASS lhc_valuelist IMPLEMENTATION.
     result-%action-Edit = lv_auth.
   ENDMETHOD.
 
+
+  METHOD precheck_delete.
+    " Başka kayıtların gösterdiği ana veri silinmez (177): silinirse o kayıtlar boşa düşer.
+    DATA lv_used TYPE abap_bool.
+    LOOP AT keys INTO DATA(ls_key) WHERE %is_draft = if_abap_behv=>mk-off.
+      lv_used = abap_false.
+      SELECT SINGLE vlist FROM zdh_dtfld WHERE vlist = @ls_key-Vlist INTO @DATA(lv_1).
+      IF sy-subrc = 0 AND lv_1 IS NOT INITIAL.
+        lv_used = abap_true.
+      ENDIF.
+      IF lv_used = abap_true.
+        APPEND VALUE #( %tky = ls_key-%tky ) TO failed-valuelist.
+        APPEND VALUE #( %tky = ls_key-%tky %msg = zcx_dh=>create( iv_msgno = '177' ) ) TO reported-valuelist.
+      ENDIF.
+    ENDLOOP.
+  ENDMETHOD.
 
 ENDCLASS.
 

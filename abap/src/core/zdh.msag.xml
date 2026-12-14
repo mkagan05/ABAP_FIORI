@@ -824,6 +824,12 @@
      <MSGNR>176</MSGNR>
      <TEXT>The content of some versions was already deleted: the document can only be deleted permanently</TEXT>
     </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>177</MSGNR>
+     <TEXT>The record is still in use and cannot be deleted</TEXT>
+    </T100>
    </T100>
    <T100_TEXTS>
     <item>
@@ -2185,6 +2191,16 @@
      <SPRSL>R</SPRSL>
      <MSGNR>176</MSGNR>
      <TEXT>Содержимое части версий уже удалено: документ можно только удалить окончательно</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>177</MSGNR>
+     <TEXT>Kayıt kullanımda olduğu için silinemez</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>177</MSGNR>
+     <TEXT>Запись используется и не может быть удалена</TEXT>
     </item>
    </T100_TEXTS>
   </asx:values>

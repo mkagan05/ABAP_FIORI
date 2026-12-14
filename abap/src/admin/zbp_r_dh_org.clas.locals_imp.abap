@@ -8,6 +8,8 @@ CLASS lhc_org DEFINITION INHERITING FROM cl_abap_behavior_handler.
       IMPORTING keys FOR Org~validateParent.
     METHODS sync_from_om FOR MODIFY
       IMPORTING keys FOR ACTION Org~syncFromOm RESULT result.
+    METHODS precheck_delete FOR PRECHECK
+      IMPORTING keys FOR DELETE Org.
 ENDCLASS.
 
 CLASS lhc_org IMPLEMENTATION.
@@ -81,6 +83,34 @@ CLASS lhc_org IMPLEMENTATION.
           EXIT.
         ENDIF.
       ENDWHILE.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD precheck_delete.
+    " Başka kayıtların gösterdiği ana veri silinmez (177): silinirse o kayıtlar boşa düşer.
+    DATA lv_used TYPE abap_bool.
+    LOOP AT keys INTO DATA(ls_key) WHERE %is_draft = if_abap_behv=>mk-off.
+      lv_used = abap_false.
+      SELECT SINGLE parent_id FROM zdh_org WHERE parent_id = @ls_key-OrgId INTO @DATA(lv_1).
+      IF sy-subrc = 0 AND lv_1 IS NOT INITIAL.
+        lv_used = abap_true.
+      ENDIF.
+      SELECT SINGLE org_id FROM zdh_user WHERE org_id = @ls_key-OrgId INTO @DATA(lv_2).
+      IF sy-subrc = 0 AND lv_2 IS NOT INITIAL.
+        lv_used = abap_true.
+      ENDIF.
+      SELECT SINGLE org_id FROM zdh_user_role WHERE org_id = @ls_key-OrgId INTO @DATA(lv_3).
+      IF sy-subrc = 0 AND lv_3 IS NOT INITIAL.
+        lv_used = abap_true.
+      ENDIF.
+      SELECT SINGLE org_id FROM zdh_doc WHERE org_id = @ls_key-OrgId INTO @DATA(lv_4).
+      IF sy-subrc = 0 AND lv_4 IS NOT INITIAL.
+        lv_used = abap_true.
+      ENDIF.
+      IF lv_used = abap_true.
+        APPEND VALUE #( %tky = ls_key-%tky ) TO failed-org.
+        APPEND VALUE #( %tky = ls_key-%tky %msg = zcx_dh=>create( iv_msgno = '177' ) ) TO reported-org.
+      ENDIF.
     ENDLOOP.
   ENDMETHOD.
 

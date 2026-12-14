@@ -12,7 +12,7 @@ etag master LocalLastChanged
 {
   create;
   update;
-  delete;
+  delete ( precheck );
 
   field ( numbering : managed, readonly ) RoleId;
   field ( readonly ) LocalLastChanged, LastChanged;

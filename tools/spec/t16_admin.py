@@ -247,6 +247,13 @@ FOLDER = Bo(
           EXIT.
         ENDIF.
       ENDWHILE.
+      " Olmayan hedefe taşınan klasör ağaçtan kopar ve kimseye görünmez olur.
+      IF ls_key-%param-NewParent IS NOT INITIAL.
+        SELECT SINGLE folder_id FROM zdh_folder WHERE folder_id = @ls_key-%param-NewParent INTO @DATA(lv_target).
+        IF sy-subrc <> 0 OR lv_target IS INITIAL.
+          lv_cycle = abap_true.
+        ENDIF.
+      ENDIF.
       IF lv_cycle = abap_true.
         APPEND VALUE #( %tky = ls_key-%tky ) TO failed-folder.
         APPEND VALUE #( %tky = ls_key-%tky %msg = zcx_dh=>create( iv_msgno = '043' ) ) TO reported-folder.
@@ -309,6 +316,10 @@ DOCTYPE = Bo(
     handler_impls="""
   METHOD suggest_fields.
     " "SAP'den alan öner" (M7c Ruling 4): SAP tablosunun tanımlı olmayan alanlarından en çok üç öneri.
+    " İşlevler genel yetki denetiminden geçmez: yönetici olmayana öneri (DDIC alan adları) dönmez.
+    IF zcl_dh_auth=>get( )->is_admin( ) = abap_false.
+      RETURN.
+    ENDIF.
     LOOP AT keys INTO DATA(ls_key).
       DATA(lv_obj) = to_upper( condense( CONV string( ls_key-%param-SapObj ) ) ).
       DATA(lv_type) = to_upper( condense( CONV string( ls_key-%param-Doctype ) ) ).
@@ -797,6 +808,42 @@ REPO = Bo(
   ENDMETHOD.
 """)
 
+# ---------------------------------------------------------------- Kullanımdaki ana veri silinmez
+def _guard_delete(bo, key, uses):
+    """Kök silmeye ön denetim: uses = [(tablo, sütun)]; satır varsa 177. Taslak atma (discard) denetlenmez."""
+    alias = bo.root.alias
+    checks = "".join(f"""      SELECT SINGLE {col} FROM {tab} WHERE {col} = @ls_key-{key} INTO @DATA(lv_{n}).
+      IF sy-subrc = 0 AND lv_{n} IS NOT INITIAL.
+        lv_used = abap_true.
+      ENDIF.
+""" for n, (tab, col) in enumerate(uses, 1))
+    bo.root_ops = bo.root_ops.replace("delete;", "delete ( precheck );")
+    assert "delete ( precheck );" in bo.root_ops
+    bo.handler_defs = (bo.handler_defs.rstrip() + "\n" if bo.handler_defs.strip() else "") + f"""    METHODS precheck_delete FOR PRECHECK
+      IMPORTING keys FOR DELETE {alias}."""
+    bo.handler_impls = bo.handler_impls.rstrip("\n") + f"""
+
+  METHOD precheck_delete.
+    " Başka kayıtların gösterdiği ana veri silinmez (177): silinirse o kayıtlar boşa düşer.
+    DATA lv_used TYPE abap_bool.
+    LOOP AT keys INTO DATA(ls_key){" WHERE %is_draft = if_abap_behv=>mk-off" if bo.draft else ""}.
+      lv_used = abap_false.
+{checks}      IF lv_used = abap_true.
+        APPEND VALUE #( %tky = ls_key-%tky ) TO failed-{alias.lower()}.
+        APPEND VALUE #( %tky = ls_key-%tky %msg = zcx_dh=>create( iv_msgno = '177' ) ) TO reported-{alias.lower()}.
+      ENDIF.
+    ENDLOOP.
+  ENDMETHOD.
+"""
+
+
+_guard_delete(REPO, "RepoId", [("zdh_dtype", "repo_id"), ("zdh_doc_ver", "repo_id")])
+_guard_delete(DOCTYPE, "Doctype", [("zdh_doc", "doctype")])
+_guard_delete(ORG, "OrgId", [("zdh_org", "parent_id"), ("zdh_user", "org_id"), ("zdh_user_role", "org_id"),
+                             ("zdh_doc", "org_id")])
+_guard_delete(ROLE, "RoleId", [("zdh_user_role", "role_id")])
+_guard_delete(VLIST, "Vlist", [("zdh_dtfld", "vlist")])
+
 # ---------------------------------------------------------------- Config
 CONFIG = Bo(
     folder=A, draft=True, pool="ZBP_R_DH_CONFIG",
@@ -807,6 +854,7 @@ CONFIG = Bo(
 # ---------------------------------------------------------------- User preference (kendi satırı)
 USERPREF = Bo(
     folder=A, draft=True, pool="ZBP_R_DH_USERPREF", auth="self", root_ops="create; update;", audit=False,
+    instance_auth=True,
     dcl="Uname = aspect user",
     root=Ent("UserPref", "UserPref", "zdh_user_pref",
              [("uname", "Uname"), ("lang", "Lang"), ("default_folder", "DefaultFolder")],
@@ -814,8 +862,25 @@ USERPREF = Bo(
              extra_bdef="  validation validateOwner on save { create; update; }"),
     children=[],
     handler_defs="""    METHODS validate_owner FOR VALIDATE ON SAVE
-      IMPORTING keys FOR UserPref~validateOwner.""",
+      IMPORTING keys FOR UserPref~validateOwner.
+    METHODS get_instance_authorizations FOR INSTANCE AUTHORIZATION
+      IMPORTING keys REQUEST requested_authorizations FOR UserPref RESULT result.""",
     handler_impls="""
+  METHOD get_instance_authorizations.
+    " Başkasının tercih satırında taslak açılamaz (taslak kilidi sahibinin dil değişikliğini engellerdi).
+    LOOP AT keys INTO DATA(ls_key).
+      DATA(lv_auth) = COND abp_behv_auth( WHEN ls_key-Uname = sy-uname THEN if_abap_behv=>auth-allowed
+                                          ELSE if_abap_behv=>auth-unauthorized ).
+      APPEND VALUE #( %tky         = ls_key-%tky
+                      %update      = COND #( WHEN requested_authorizations-%update = if_abap_behv=>mk-on THEN lv_auth )
+                      %action-Edit = COND #( WHEN requested_authorizations-%action-Edit = if_abap_behv=>mk-on THEN lv_auth ) )
+             TO result.
+      IF lv_auth = if_abap_behv=>auth-unauthorized.
+        APPEND VALUE #( %tky = ls_key-%tky %msg = zcx_dh=>create( iv_msgno = '040' ) ) TO reported-userpref.
+      ENDIF.
+    ENDLOOP.
+  ENDMETHOD.
+
   METHOD validate_owner.
     " Kullanıcı yalnız kendi tercih satırını yazabilir.
     LOOP AT keys INTO DATA(ls_key) WHERE Uname <> sy-uname.

@@ -6,6 +6,8 @@ CLASS lhc_repo DEFINITION INHERITING FROM cl_abap_behavior_handler.
       IMPORTING REQUEST requested_authorizations FOR Repo RESULT result.
     METHODS validate_storage FOR VALIDATE ON SAVE
       IMPORTING keys FOR Repo~validateStorage.
+    METHODS precheck_delete FOR PRECHECK
+      IMPORTING keys FOR DELETE Repo.
 ENDCLASS.
 
 CLASS lhc_repo IMPLEMENTATION.
@@ -42,6 +44,26 @@ CLASS lhc_repo IMPLEMENTATION.
       APPEND VALUE #( %tky                 = ls_repo-%tky
                       %msg                 = zcx_dh=>create( iv_msgno = '022' )
                       %element-StorageKind = if_abap_behv=>mk-on ) TO reported-repo.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD precheck_delete.
+    " Başka kayıtların gösterdiği ana veri silinmez (177): silinirse o kayıtlar boşa düşer.
+    DATA lv_used TYPE abap_bool.
+    LOOP AT keys INTO DATA(ls_key) WHERE %is_draft = if_abap_behv=>mk-off.
+      lv_used = abap_false.
+      SELECT SINGLE repo_id FROM zdh_dtype WHERE repo_id = @ls_key-RepoId INTO @DATA(lv_1).
+      IF sy-subrc = 0 AND lv_1 IS NOT INITIAL.
+        lv_used = abap_true.
+      ENDIF.
+      SELECT SINGLE repo_id FROM zdh_doc_ver WHERE repo_id = @ls_key-RepoId INTO @DATA(lv_2).
+      IF sy-subrc = 0 AND lv_2 IS NOT INITIAL.
+        lv_used = abap_true.
+      ENDIF.
+      IF lv_used = abap_true.
+        APPEND VALUE #( %tky = ls_key-%tky ) TO failed-repo.
+        APPEND VALUE #( %tky = ls_key-%tky %msg = zcx_dh=>create( iv_msgno = '177' ) ) TO reported-repo.
+      ENDIF.
     ENDLOOP.
   ENDMETHOD.
 

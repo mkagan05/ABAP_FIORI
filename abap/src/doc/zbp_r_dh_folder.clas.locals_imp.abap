@@ -86,8 +86,8 @@ CLASS lhc_folder IMPLEMENTATION.
       ENDWHILE.
       " Olmayan hedefe taşınan klasör ağaçtan kopar ve kimseye görünmez olur.
       IF ls_key-%param-NewParent IS NOT INITIAL.
-        SELECT COUNT(*) FROM zdh_folder WHERE folder_id = @ls_key-%param-NewParent.
-        IF sy-dbcnt = 0.
+        SELECT SINGLE folder_id FROM zdh_folder WHERE folder_id = @ls_key-%param-NewParent INTO @DATA(lv_target).
+        IF sy-subrc <> 0 OR lv_target IS INITIAL.
           lv_cycle = abap_true.
         ENDIF.
       ENDIF.

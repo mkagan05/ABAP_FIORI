@@ -11,11 +11,14 @@ CLASS ltcl_repo DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
                 et_msgnos  TYPE string_table.
     METHODS db_storage_in_production_022 FOR TESTING.
     METHODS cs_storage_in_production_ok FOR TESTING.
+    METHODS delete_used_repo_177 FOR TESTING.
+    METHODS delete_unused_repo_ok FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_repo IMPLEMENTATION.
   METHOD class_setup.
-    go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #( ( 'ZDH_REPO' ) ( 'T000' ) ) ).
+    go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #( ( 'ZDH_REPO' ) ( 'T000' ) ( 'ZDH_AUDIT' )
+      ( 'ZDH_DTYPE' ) ( 'ZDH_DOC_VER' ) ) ).
   ENDMETHOD.
 
   METHOD class_teardown.
@@ -60,5 +63,35 @@ CLASS ltcl_repo IMPLEMENTATION.
   METHOD cs_storage_in_production_ok.
     create_repo( EXPORTING iv_kind = 'CS' IMPORTING ev_ok = DATA(lv_ok) ).
     cl_abap_unit_assert=>assert_true( lv_ok ).
+  ENDMETHOD.
+
+  METHOD delete_used_repo_177.
+    " Belge türünün gösterdiği depo silinemez.
+    DATA lt_repo TYPE STANDARD TABLE OF zdh_repo WITH EMPTY KEY.
+    DATA lt_type TYPE STANDARD TABLE OF zdh_dtype WITH EMPTY KEY.
+    lt_repo = VALUE #( ( repo_id = 'T2' storage_kind = 'CS' active = abap_true ) ).
+    lt_type = VALUE #( ( doctype = 'INVOICE' repo_id = 'T2' ) ).
+    go_env->insert_test_data( lt_repo ).
+    go_env->insert_test_data( lt_type ).
+
+    MODIFY ENTITIES OF zr_dh_repo ENTITY Repo
+      DELETE FROM VALUE #( ( RepoId = 'T2' %is_draft = if_abap_behv=>mk-off ) )
+      FAILED DATA(ls_failed) REPORTED DATA(ls_reported).
+
+    cl_abap_unit_assert=>assert_not_initial( ls_failed-repo ).
+    cl_abap_unit_assert=>assert_equals(
+      act = CAST if_t100_message( ls_reported-repo[ 1 ]-%msg )->t100key-msgno exp = '177' ).
+  ENDMETHOD.
+
+  METHOD delete_unused_repo_ok.
+    DATA lt_repo TYPE STANDARD TABLE OF zdh_repo WITH EMPTY KEY.
+    lt_repo = VALUE #( ( repo_id = 'T3' storage_kind = 'CS' active = abap_true ) ).
+    go_env->insert_test_data( lt_repo ).
+
+    MODIFY ENTITIES OF zr_dh_repo ENTITY Repo
+      DELETE FROM VALUE #( ( RepoId = 'T3' %is_draft = if_abap_behv=>mk-off ) )
+      FAILED DATA(ls_failed).
+
+    cl_abap_unit_assert=>assert_initial( ls_failed-repo ).
   ENDMETHOD.
 ENDCLASS.

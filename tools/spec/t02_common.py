@@ -162,6 +162,8 @@ MESSAGES = [
     ("176", "The content of some versions was already deleted: the document can only be deleted permanently",
      "Bazı sürümlerin içeriği silinmiş: belge geri alınamaz, yalnız kalıcı silinebilir",
      "Содержимое части версий уже удалено: документ можно только удалить окончательно"),
+    ("177", "The record is still in use and cannot be deleted", "Kayıt kullanımda olduğu için silinemez",
+     "Запись используется и не может быть удалена"),
 ]
 
 OBJECTS = [

@@ -10,6 +10,8 @@ CLASS lhc_doctype DEFINITION INHERITING FROM cl_abap_behavior_handler.
       IMPORTING keys FOR FUNCTION DocType~suggestFields RESULT result.
     METHODS fill_from_sap FOR READ
       IMPORTING keys FOR FUNCTION DocType~fillFromSap RESULT result.
+    METHODS precheck_delete FOR PRECHECK
+      IMPORTING keys FOR DELETE DocType.
 ENDCLASS.
 
 CLASS lhc_doctype IMPLEMENTATION.
@@ -35,6 +37,10 @@ CLASS lhc_doctype IMPLEMENTATION.
 
   METHOD suggest_fields.
     " "SAP'den alan öner" (M7c Ruling 4): SAP tablosunun tanımlı olmayan alanlarından en çok üç öneri.
+    " İşlevler genel yetki denetiminden geçmez: yönetici olmayana öneri (DDIC alan adları) dönmez.
+    IF zcl_dh_auth=>get( )->is_admin( ) = abap_false.
+      RETURN.
+    ENDIF.
     LOOP AT keys INTO DATA(ls_key).
       DATA(lv_obj) = to_upper( condense( CONV string( ls_key-%param-SapObj ) ) ).
       DATA(lv_type) = to_upper( condense( CONV string( ls_key-%param-Doctype ) ) ).
@@ -70,6 +76,22 @@ CLASS lhc_doctype IMPLEMENTATION.
                         %element-RepoId = if_abap_behv=>mk-on ) TO reported-doctype.
       ENDIF.
       CLEAR lv_exists.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD precheck_delete.
+    " Başka kayıtların gösterdiği ana veri silinmez (177): silinirse o kayıtlar boşa düşer.
+    DATA lv_used TYPE abap_bool.
+    LOOP AT keys INTO DATA(ls_key) WHERE %is_draft = if_abap_behv=>mk-off.
+      lv_used = abap_false.
+      SELECT SINGLE doctype FROM zdh_doc WHERE doctype = @ls_key-Doctype INTO @DATA(lv_1).
+      IF sy-subrc = 0 AND lv_1 IS NOT INITIAL.
+        lv_used = abap_true.
+      ENDIF.
+      IF lv_used = abap_true.
+        APPEND VALUE #( %tky = ls_key-%tky ) TO failed-doctype.
+        APPEND VALUE #( %tky = ls_key-%tky %msg = zcx_dh=>create( iv_msgno = '177' ) ) TO reported-doctype.
+      ENDIF.
     ENDLOOP.
   ENDMETHOD.
 

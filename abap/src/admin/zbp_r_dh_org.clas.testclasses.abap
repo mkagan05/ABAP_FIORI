@@ -11,7 +11,7 @@ ENDCLASS.
 CLASS ltcl_org IMPLEMENTATION.
   METHOD class_setup.
     go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #(
-      ( 'ZDH_ORG' ) ( 'ZDH_ORGT' ) ( 'ZDH_ORG_FLAT' ) ) ).
+      ( 'ZDH_ORG' ) ( 'ZDH_ORGT' ) ( 'ZDH_ORG_FLAT' ) ( 'ZDH_AUDIT' ) ) ).
   ENDMETHOD.
 
   METHOD class_teardown.

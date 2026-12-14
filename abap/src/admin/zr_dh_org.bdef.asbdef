@@ -11,7 +11,7 @@ etag master LocalLastChanged
 {
   create;
   update;
-  delete;
+  delete ( precheck );
 
   field ( numbering : managed, readonly ) OrgId;
   field ( readonly ) LocalLastChanged, LastChanged;
