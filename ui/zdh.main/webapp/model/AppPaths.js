@@ -4,7 +4,6 @@ sap.ui.define([], function () {
 	/** Kabuğun iç içe açtığı uygulamalar ve ABAP deposundaki BSP adları (ui5-deploy.yaml) */
 	var APPS = {
 		"zdh/explorer": "zdh_explorer",
-		"zdh/cabinet": "zdh_cabinet",
 		"zdh/upload": "zdh_upload",
 		"zdh/admin": "zdh_admin"
 	};

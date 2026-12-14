@@ -107,9 +107,6 @@
 				"zdh.explorer": {
 					"lazy": true
 				},
-				"zdh.cabinet": {
-					"lazy": true
-				},
 				"zdh.upload": {
 					"lazy": true
 				},
@@ -210,10 +207,6 @@
 				"name": "zdh.explorer",
 				"lazy": true
 			},
-			"cabinet": {
-				"name": "zdh.cabinet",
-				"lazy": true
-			},
 			"upload": {
 				"name": "zdh.upload",
 				"lazy": true
@@ -286,14 +279,6 @@
 					}
 				},
 
-				{
-					"name": "cabinet",
-					"pattern": "cabinet",
-					"target": {
-						"name": "cabinet",
-						"prefix": "c"
-					}
-				},
 				{
 					"name": "upload",
 					"pattern": "upload:?query:",
@@ -406,14 +391,6 @@
 					"type": "Component",
 					"usage": "explorer",
 					"id": "explorer",
-					"options": {
-						"manifest": true
-					}
-				},
-				"cabinet": {
-					"type": "Component",
-					"usage": "cabinet",
-					"id": "cabinet",
 					"options": {
 						"manifest": true
 					}

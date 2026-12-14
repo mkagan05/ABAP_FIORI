@@ -8,6 +8,8 @@ Bu belge, kodu sisteme almaktan iki kullanıcıyla kabul testine kadar sırayla 
 
 Sistem bilgileri `docs/sistem-bilgileri.md` içindedir.
 
+**Tek seferlik kurulum** için `docs/toplu-kurulum.md` kontrol listesini izleyin: tüm aşamaları bağımlılık sırasıyla bir kez geçer ve buradaki bölümlere bağlanır. Bu belge aşama aşama ayrıntıdır.
+
 **Güvenlik kuralı.** Parola, kullanıcı şifresi ve sertifika anahtarı bu depoya ve bu belgeye yazılmaz. RFC hedefleri SM59'da, sertifikalar STRUST'ta, dağıtım kullanıcısının parolası dağıtım anında girilir.
 
 | # | Adım | Sistem | Kim |
@@ -34,7 +36,7 @@ Sistem bilgileri `docs/sistem-bilgileri.md` içindedir.
    - Repository: `https://github.com/mkagan05/ABAP_FIORI`
    - Branch: `claude/asama1-cekirdek` (birleştirildiyse `main`)
    - Package: `ZDOCHUB`
-   - Folder logic: `PREFIX`. Alt paketler `abap/src/core`, `abap/src/doc` ve `abap/src/admin` klasörlerinden gelir.
+   - Folder logic: `PREFIX`. Sekiz alt paket `abap/src/` altındaki `core`, `doc`, `admin`, `rpt`, `wf`, `collab`, `reg`, `qm` klasörlerinden gelir.
 3. **Pull** ile nesneleri alın ve taşıma isteğini seçin.
 
 Depo özel ise abapGit kimlik doğrulaması sorar. GitHub kişisel erişim belirtecini yalnız o pencereye girin; hiçbir yere kaydetmeyin.
@@ -80,7 +82,7 @@ Raporu çalıştırmak için `ZDH_APP` ACTVT `02` yetkisi gerekir.
 
 İstemci SCC4'te üretim (`P`) olarak işaretliyse `ZD` deposu açılmaz. Üretimde yalnız Content Server deposu kullanılır (8. adım).
 
-**Tamam sayılır:** SE16'da `ZDH_CONFIG` tablosunda 3 satır var; geliştirme istemcisinde `ZDH_REPO` tablosunda `ZD` satırı var.
+**Tamam sayılır:** SE16'da `ZDH_CONFIG` tablosunda en az bu 3 satır var (sonraki aşamaların anahtarları da yazılır, §14.3, §19.3); geliştirme istemcisinde `ZDH_REPO` tablosunda `ZD` satırı var.
 
 ## 4. Servis bağlaması ve yayın
 
@@ -149,7 +151,7 @@ DCL bu tabloları okur. PFCG yalnız "uygulamaya girebilir mi" sorusunu yanıtla
 
 | Rol | Menü (Yetki varsayılanı) | Yetkiler |
 | --- | --- | --- |
-| `ZDH_USER` | **SAP Gateway OData V4 Backend Service Group and Assignments** (`G4BA`) → `ZUI_DH_MAIN_O4` | `ZDH_APP` ACTVT `16` |
+| `ZDH_USER` | **SAP Gateway OData V4 Backend Service Group and Assignments** (`G4BA`) → altı grup: `ZUI_DH_MAIN_O4`, `ZUI_DH_RPT_O4`, `ZUI_DH_WF_O4`, `ZUI_DH_COLLAB_O4`, `ZUI_DH_REG_O4`, `ZUI_DH_QM_O4` | `ZDH_APP` ACTVT `16` |
 | `ZDH_ADMIN` | `ZDH_USER` ile aynı | `ZDH_APP` ACTVT `02`, `16` |
 
 Menüdeki öğe `S_SERVICE` yetkisini kendisi üretir.
@@ -158,10 +160,10 @@ Menüdeki öğe `S_SERVICE` yetkisini kendisi üretir.
 
 | Rol | Menü | Ek |
 | --- | --- | --- |
-| `ZDH_USER` | Katalog `ZDH_CATALOG_USER` ve grup `ZDH_GROUP_USER` | Hub'da V4 servis grubu için `S_SERVICE` (menüde **SAP Gateway: Service Groups Metadata**, `IWSG`, `ZUI_DH_MAIN_O4`) |
+| `ZDH_USER` | Katalog `ZDH_CATALOG_USER` ve grup `ZDH_GROUP_USER` | Hub'da V4 servis grubu için `S_SERVICE` (menüde **SAP Gateway: Service Groups Metadata**, `IWSG`, 5.1'deki altı grup) |
 | `ZDH_ADMIN` | Ek olarak katalog `ZDH_CATALOG_ADMIN` ve grup `ZDH_GROUP_ADMIN` | Aynı |
 
-Hub'daki `IWSG` menü öğesinin V4 grubu için adı sürüme göre değişebilir. PFCG listede `ZUI_DH_MAIN_O4` göstermiyorsa SU53 çıktısını bana iletin.
+Hub'daki `IWSG` menü öğesinin V4 grubu için adı sürüme göre değişebilir. PFCG listede gruplar görünmüyorsa SU53 çıktısını bana iletin.
 
 **Test kullanıcıları:**
 
@@ -174,14 +176,15 @@ Hub'daki `IWSG` menü öğesinin V4 grubu için adı sürüme göre değişebili
 
 ## 6. UI dağıtımı (ön uç)
 
-Ön uca altı UI5 projesi dağıtılır. Kütüphane önce gelir. Kullanıcılar yalnız **DocHub ana uygulamasını** (`zdh.main`) açar: sol menüdeki her ekran (belge gezgini, kabinet, yükleme, yapılandırma, yetkilendirme, çöp kutusu, ayarlar) bu uygulamanın içinde açılır; diğer beş proje ona iç içe bileşen olarak yüklenir.
+Ön uca beş UI5 projesi dağıtılır. Kütüphane önce gelir. Kullanıcılar yalnız **DocHub ana uygulamasını** (`zdh.main`) açar: sol menüdeki her ekran (belge gezgini, kabinetler, yükleme, yapılandırma, yetkilendirme, çöp kutusu, ayarlar) bu uygulamanın içinde açılır; diğer dört proje ona iç içe bileşen olarak yüklenir.
+
+Eski `zdh.cabinet` (`ZDH_CABINET`) kaldırıldı; Kabinetler ekranı artık ana uygulamanın içindedir (M7d). Daha önce dağıtıldıysa `/UI5/UI5_REPOSITORY_LOAD` ile silinebilir.
 
 | Proje | BSP uygulaması (UI5 deposu) | Uygulama kimliği |
 | --- | --- | --- |
 | `ui/zdh.lib` | `ZDH_LIB` | `zdh.lib` (kütüphane) |
 | `ui/zdh.explorer` | `ZDH_EXPLORER` | `zdh.explorer` |
 | `ui/zdh.upload` | `ZDH_UPLOAD` | `zdh.upload` |
-| `ui/zdh.cabinet` | `ZDH_CABINET` | `zdh.cabinet` |
 | `ui/zdh.admin` | `ZDH_ADMIN` | `zdh.admin` |
 | `ui/zdh.main` | `ZDH_MAIN` | `zdh.main` (ana uygulama, sol menü) |
 
@@ -196,7 +199,7 @@ npm i -D @sap/ux-ui5-tooling            # bir kez
 export DOCHUB_ABAP_URL=https://<ön-uç>:<port>
 export DOCHUB_ABAP_CLIENT=<istemci>
 export DOCHUB_TRANSPORT=<taşıma isteği>
-for p in zdh.lib zdh.explorer zdh.upload zdh.cabinet zdh.admin zdh.main; do (cd $p && npm run deploy); done
+for p in zdh.lib zdh.explorer zdh.upload zdh.admin zdh.main; do (cd $p && npm run deploy); done
 ```
 
 ### Yol B: `/UI5/UI5_REPOSITORY_LOAD` (ek araç gerekmez)
@@ -214,20 +217,19 @@ for p in zdh.lib zdh.explorer zdh.upload zdh.cabinet zdh.admin zdh.main; do (cd 
    - Paket: `ZDOCHUB`
    - Taşıma isteğinizi seçin
    - Yükleme kaynağı: ZIP dosyası
-4. Her yüklemeden sonra `/UI5/APP_INDEX_CALCULATE` raporunu çalıştırın. Uygulamaların `zdh.lib`'i, ana uygulamanın da iç içe açtığı dört uygulamayı bulması bu indekse bağlıdır. (İndeks bulamazsa ana uygulama `/sap/bc/ui5_ui5/sap/zdh_<ad>` yollarını kendisi dener; BSP adlarını değiştirmeyin.)
+4. Her yüklemeden sonra `/UI5/APP_INDEX_CALCULATE` raporunu çalıştırın. Uygulamaların `zdh.lib`'i, ana uygulamanın da iç içe açtığı üç uygulamayı bulması bu indekse bağlıdır. (İndeks bulamazsa ana uygulama `/sap/bc/ui5_ui5/sap/zdh_<ad>` yollarını kendisi dener; BSP adlarını değiştirmeyin.)
 
 **Tamam sayılır:**
-- SICF'te `/sap/bc/ui5_ui5/sap/zdh_main`, `/sap/bc/ui5_ui5/sap/zdh_explorer` (ve diğer dördü) etkin.
+- SICF'te `/sap/bc/ui5_ui5/sap/zdh_main`, `/sap/bc/ui5_ui5/sap/zdh_explorer` (ve diğer üçü) etkin.
 - `https://<ön-uç>/sap/bc/ui5_ui5/sap/zdh_lib/library.js` dosyası açılıyor.
 
 ## 7. Launchpad içeriği (ön uç)
 
 ### 7.1 Anlamsal nesneler
 
-`/UI2/SEMOBJ` ile beş anlamsal nesne oluşturun:
+`/UI2/SEMOBJ` ile dört anlamsal nesne oluşturun:
 - `DocHub` (ana uygulama — kullanıcıların açtığı tek döşeme)
 - `DocHubDocument`
-- `DocHubCabinet`
 - `DocHubAdmin`
 - `DocHubUserPref`
 
@@ -251,7 +253,6 @@ Kullanıcıya görünen **tek döşeme** `DocHub-manage`'dir. Aşağıdaki diğe
 | `DocHubDocument-search` | `zdh.explorer` / `ZDH_EXPLORER` | Belge Gezgini |
 | `DocHubDocument-display` | `zdh.explorer` / `ZDH_EXPLORER` | Döşeme yok. Parametre `DocId`; **Allow additional parameters** işaretli. |
 | `DocHubDocument-upload` | `zdh.upload` / `ZDH_UPLOAD` | Belge Yükle. Parametre `Folder` isteğe bağlı. |
-| `DocHubCabinet-display` | `zdh.cabinet` / `ZDH_CABINET` | Kabinet. Parametre `Folder` isteğe bağlı. |
 | `DocHubUserPref-manage` | `zdh.admin` / `ZDH_ADMIN` | Dilim. Parametre `page=UserPref` (varsayılan değer). |
 
 **`ZDH_CATALOG_ADMIN` — DocHub yönetim:**
@@ -265,7 +266,7 @@ Döşeme başlıkları Launchpad'de katalog dilinde görünür. Uygulamanın iç
 ### 7.3 Gruplar
 
 `/UI2/FLPD_CUST` → **Groups**:
-- `ZDH_GROUP_USER`: kullanıcı kataloğundaki dört döşeme
+- `ZDH_GROUP_USER`: **DocHub** döşemesi (`DocHub-manage`). Tablodaki öbür döşemeler isteğe bağlıdır; tüm ekranlar DocHub'ın içinde açılır.
 - `ZDH_GROUP_ADMIN`: yönetim döşemesi
 
 SAP_UI 7.57'de alanlar ve sayfalar (`/UI2/FLP_CUS_CONF` → Spaces and Pages) da kullanılabilir. Gruplar plana uygun olan yoldur. Hangisini seçeceğinize kurum standardınız karar verir.
@@ -274,7 +275,7 @@ SAP_UI 7.57'de alanlar ve sayfalar (`/UI2/FLP_CUS_CONF` → Spaces and Pages) da
 
 PFCG'de ön uç rollerinin menüsüne katalog ve grubu ekleyin (5.2).
 
-**Tamam sayılır:** `DH_TEST_A` ile Launchpad'de beş döşeme görünüyor; `DH_TEST_B` ile dört döşeme görünüyor (yönetim yok).
+**Tamam sayılır:** `DH_TEST_A` Launchpad'de **DocHub** ve **DocHub Yapılandırma** döşemelerini görüyor; `DH_TEST_B` yalnız **DocHub**'ı görüyor (yönetim menüsü de yok).
 
 ## 8. Content Server deposu (bilgiler gelince)
 
@@ -315,7 +316,7 @@ Hazırlık için `DH_TEST_A` ile DocHub Yapılandırma'da şunları yapın. Her 
 | --- | --- | --- |
 | A1 | **Belge Yükle**: `FATURA`, klasör seçili, iki PDF, `VENDOR=ACME` | İki satır "yüklendi". Belge kimlikleri bağlantılı. |
 | A2 | Aynı dosyayı aynı `VENDOR` ile tekrar yükle | Mükerrer penceresi açılır, eşleşen belge bağlantıyla görünür. Gerekçe yazmadan devam edilemez. Gerekçeyle devam edince yüklenir. |
-| A3 | **Kabinet**: klasörü seç | Belgeler tabloda görünür. Ağaç haritası klasör boyutunu gösterir. |
+| A3 | **Kabinetler** (ana uygulamanın menüsünde): klasörü seç | Belgeler tabloda görünür. Ağaç haritası klasör boyutunu gösterir. |
 | A4 | **Belge Gezgini**: `ACME` ile ara | Sonuçlar gelir. Faset panelinde `FATURA` ve `VENDOR` sayıları doğrudur. Faset tıklanınca süzülür. |
 | A5 | Bir belgeyi aç | Önizleme (PDF) görünür. Sürüm 1 listelenir. |
 | A6 | **Yeni sürüm** yükle | Sürüm 2 güncel olur. Önizleme yeni dosyayı gösterir. |
@@ -412,7 +413,7 @@ Kod `ZDOCHUB_WF` paketindedir (abapGit alt klasörü `wf`). 1–10. adımlar yap
 1. `ZDOCHUB_WF` içindeki nesneleri etkinleştirin. Sıra sorun çıkarırsa önce veri öğeleri ve tablolar (`ZDH_WF`, `ZDH_WFT`, `ZDH_WF_STEP`, `ZDH_WF_EDGE`, `ZDH_WF_INST`, `ZDH_WF_TASK`, `ZDH_WF_LOG`, `ZDH_SUBST`), sonra CDS, sonra davranış tanımları ve servis tanımı `ZUI_DH_WF`.
 2. `ZDOCHUB_DOC` içindeki `ZR_DH_Document` ve `ZC_DH_Document`'ı yeniden etkinleştirin: belge artık türünün akışını (`WfId`) taşır.
 3. `ZDOCHUB_RPT` içindeki `ZC_DH_RptSla`, `ZCL_DH_KPI`, `ZCL_DH_REPORT`, `ZCL_DH_Q_REPORT` ve `ZUI_DH_RPT`'yi yeniden etkinleştirin (SLA raporu, bekleyen onay ve SLA KPI'ları).
-4. ABAP Unit çalıştırın: `ZCL_DH_WF_*` sınıfları, `ZBP_R_DH_FLOW`, `ZBP_R_DH_FLOWINSTANCE`, `ZBP_R_DH_TASK`, `ZBP_R_DH_SUBST`, ayrıca `ZCL_DH_KPI` ve `ZCL_DH_REPORT`.
+4. ABAP Unit çalıştırın: `ZCL_DH_WF_*` sınıfları, `ZBP_R_DH_FLOW`, `ZBP_R_DH_FLOWINSTANCE`, `ZBP_R_DH_TASK`, ayrıca `ZCL_DH_KPI` ve `ZCL_DH_REPORT` (`ZBP_R_DH_SUBST` birim testi içermez).
 
 **Tamam sayılır:** tüm testler yeşil.
 
@@ -605,7 +606,7 @@ Document Server (Community ya da Enterprise, 7.x ve üstü) SAP'den ayrı bir su
    - `services.CoAuthoring.token.enable.request.outbox = true`
    - `services.CoAuthoring.secret.inbox/outbox/session.string` = en az 32 karakterlik rastgele bir anahtar (üçü aynı).
    Anahtarı başka bir yere yazmayın; 13.5'te SAP'ye aynısını girersiniz. Sonra `supervisorctl restart all`.
-3. Document Server'dan SAP'nin `/sap/bc/zdh_oo` adresine (13.6) HTTPS çıkışı açık olmalı (dosya indirme ve kayıt geri çağırması bu yoldan gelir).
+3. Document Server'dan SAP'nin `/sap/bc/zdh_oo` adresine (13.7) HTTPS çıkışı açık olmalı (dosya indirme ve kayıt geri çağırması bu yoldan gelir).
 4. PDF/A dönüştürme: nihai sürüm adımı ConvertService'e `pdf.pdfa = true` gönderir. Kurulu sürümün PDF/A ürettiğini 13.10'daki kontrolle doğrulayın; desteklemiyorsa çıktı sıradan PDF olur (kararlar: M4).
 
 ### 13.4 SSL ve SSF uygulaması `ZDHOO`
@@ -689,7 +690,7 @@ Kod `ZDOCHUB_REG` paketindedir (abapGit alt klasörü `reg`). Resmî gelen ve gi
    2. Sınıflar `ZIF_DH_CALENDAR`, `ZCL_DH_CALENDAR`, `ZCL_DH_NUMBER`, `ZCL_DH_REG`.
    3. CDS `ZI_DH_RegVisible`, `ZI_DH_RegPath`, `ZI_DH_RegDocCount`, `ZR_DH_Registry`, `ZC_DH_Registry`, `ZC_DH_RegDoc`, `ZC_DH_RegLog` (ve DCL'leri), soyut varlıklar `ZA_DH_Reg*`, özel varlık `ZC_DH_RegKpi` ve `ZCL_DH_Q_REG`.
    4. Davranış tanımları `ZR_DH_Registry` / `ZC_DH_Registry`, `ZBP_R_DH_REGISTRY`, son olarak servis tanımı `ZUI_DH_REG`.
-3. ABAP Unit çalıştırın: `ZCL_DH_REG`, `ZCL_DH_NUMBER`, `ZCL_DH_CALENDAR`, `ZCL_DH_SETUP`.
+3. ABAP Unit çalıştırın: `ZCL_DH_REG`, `ZCL_DH_NUMBER`, `ZCL_DH_SETUP` (`ZCL_DH_CALENDAR` birim testi içermez; `ZCL_DH_REG` testleri sahte takvimle çalışır).
 
 > Bu testler geliştirme ortamında çalıştırılamadı (yalnız abaplint denetimi yapıldı). Sistemde ilk kez burada çalışacaklar; kırmızı test çıkarsa bildirin.
 
@@ -898,7 +899,7 @@ Kalite paneli menüsündeki rozet kullanıcının bekleyen okuma onayı sayısı
 
 ## 16. Sistem doğrulama paketi
 
-Geliştirme ortamında denenemeyen konuları (`docs/bekleyen-kararlar.md` bölüm B) kurulumda hızla doğrulamak içindir. Her konunun hazır bir yedeği vardır. 15. adım bitince, ilk kabul testinden önce çalıştırın; sorun çıkarsa çıktıyı bana iletin.
+Geliştirme ortamında denenemeyen konuları (`docs/bekleyen-kararlar.md` bölüm B) kurulumda hızla doğrulamak içindir. Her konunun hazır bir yedeği vardır. Tüm bölümlerin etkinleştirmesi bitince (§22 dahil), ilk kabul testinden önce çalıştırın; sorun çıkarsa çıktıyı bana iletin.
 
 ### 16.1 `ZDH_VERIFY` (arka uç)
 
@@ -1015,7 +1016,7 @@ ABAP Unit çalıştırın: `ZCL_DH_AUTH` (`ltcl_explain`, `ltcl_scope`, `ltcl_ma
    1. SE38 → `ZDH_PERM_SEED` → **P_TEST** işaretli çalıştırın. Rapor, `RD` izni olan her rol ve belge türü için eksik `DW`/`WF` satırlarını listeler, hiçbir şey yazmaz.
    2. Listeyi gözden geçirin. Uygunsa **P_TEST** boş bırakıp yeniden çalıştırın. Rapor tekrar çalıştırılabilir; var olan satıra dokunmaz.
    3. İndirmemesi gereken roller varsa **Roller ve izinler** ekranında o rolün **İndir** sütunundaki işaretleri kaldırıp **Kaydet** deyin.
-2. **Şirket adı ve kodu.** SM30 ya da yönetim uygulamasındaki **Ayarlar** (`Config`) ekranında iki anahtar girin: `COMPANY_NAME` (ör. şirketin tam adı) ve `COMPANY_CODE` (SAP şirket kodu). Girilmezse organizasyon ağacının kökü "Şirket" diye görünür.
+2. **Şirket adı ve kodu.** Yönetim uygulamasındaki **Ayarlar** (`Config`) ekranında iki anahtar girin: `COMPANY_NAME` (ör. şirketin tam adı) ve `COMPANY_CODE` (SAP şirket kodu). Girilmezse organizasyon ağacının kökü "Şirket" diye görünür.
 3. **Kişi eşitleme.** **Kullanıcılar** ekranında **SAP'den eşitle**. Diyalog kullanıcısı (`USTYP = A`) olup kilitli olmayan ve DocHub'da olmayan SAP kullanıcıları eklenir. Rol atamaları elle yapılır.
 4. **SAP OM eşitlemesi (isteğe bağlı).** **Organizasyon** ekranındaki **SAP OM'den eşitle** düğmesi, sistemde `ZCL_DH_ORG_SYNC` sınıfı (statik `RUN` yöntemi, sonuç sayısı döner) varsa çalışır. Yoksa ileti 155 gelir; birimler elle bakılır. Bu sınıf DocHub'la gelmez, OM yapınıza göre yazılmalıdır.
 5. **Kişilerin ana birimi.** "Kendi birimi" ve "sektör" kapsamları kişinin ana birimine (`ZDH_USER.ORG_ID`) bakar. Ana birimi boş kişide bu iki kapsam hiçbir belge göstermez (Yetki analizinde 4. adım "Ana birim tanımlı değil"). Eşitlemeden sonra **Kullanıcılar** ekranında her kişinin birimini kontrol edin.
@@ -1221,7 +1222,7 @@ abapGit çekmesi toplu etkinleştirir. Takılan nesne olursa şu sırayla elle e
    - en son servis tanımı `ZUI_DH_COLLAB`.
 5. `ZDOCHUB_DOC`: en son servis tanımı `ZUI_DH_MAIN`.
 6. Servis bağlamaları `ZUI_DH_MAIN_O4` ve `ZUI_DH_COLLAB_O4`'ü açıp **Publish** deyin. Yayın zaten varsa yeniden yükleyin (`/IWFND/V4_ADMIN` → hizmet grubunu yenile).
-7. Arayüz: `zdh.lib`, `zdh.main`, `zdh.upload`, `zdh.explorer` yeniden dağıtılır (toplu kurulum listesindeki sırayla).
+7. Arayüz: `zdh.lib`, `zdh.main`, `zdh.upload`, `zdh.explorer` yeniden dağıtılır (`docs/toplu-kurulum.md` §8'deki sırayla).
 
 > İlk etkinleştirmede doğrulanacak: kabinet eylemleri `static action ( authorization : none )` olarak tanımlı; izin denetimi eylemin içinde yapılır. Söz dizimi reddedilirse metni bildirin.
 
@@ -1321,7 +1322,7 @@ abapGit çekmesi toplu etkinleştirir. Takılan nesne olursa şu sırayla elle e
    - `ZR_DH_LetterTpl`, `ZC_DH_LetterTpl`, davranış tanımları, havuz `ZBP_R_DH_LETTERTPL`;
    - en son servis tanımı `ZUI_DH_REG`.
 4. Servis bağlamaları `ZUI_DH_MAIN_O4` ve `ZUI_DH_REG_O4`'ü yeniden yükleyin (`/IWFND/V4_ADMIN` → hizmet grubunu yenile).
-5. Arayüz: `zdh.lib`, `zdh.main`, `zdh.upload`, `zdh.explorer`, `zdh.admin` yeniden dağıtılır (toplu kurulum listesindeki sırayla).
+5. Arayüz: `zdh.lib`, `zdh.main`, `zdh.upload`, `zdh.explorer`, `zdh.admin` yeniden dağıtılır (`docs/toplu-kurulum.md` §8'deki sırayla).
 
 > `ZCL_DH_MAIL_INBOUND` yerel denetimden (abaplint) geçmez: `IF_INBOUND_EXIT_BCS` arayüzü denetim bağımlılıklarında yok. Sınıf SAP imzasına göre yazıldı (`CREATE_INSTANCE`, `PROCESS_INBOUND`). Etkinleştirmede söz dizimi hatası çıkarsa metni bildirin. Kuyruk ve ekranlar bu sınıftan bağımsız çalışır.
 
