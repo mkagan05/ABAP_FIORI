@@ -440,7 +440,11 @@ CLASS zcl_dh_share IMPLEMENTATION.
                   OR ls_doc-status = 'T'
                   OR ( ( is_share-kind = 'E' OR is_share-kind = 'L' )
                        AND CONV i( ls_doc-conf_level ) > cfg_int( iv_key = gc_key-ext_max_conf
-                                                                  iv_def = gc_default_ext_max_conf ) ) ).
+                                                                  iv_def = gc_default_ext_max_conf ) )
+                  " Belge sonradan parola gerektiren düzeye çıkarıldıysa parolasız bağlantı açılmaz.
+                  OR ( is_share-kind = 'L' AND is_share-has_pw = abap_false
+                       AND CONV i( ls_doc-conf_level ) > cfg_int( iv_key = gc_key-nopw_max
+                                                                  iv_def = gc_default_nopw_max ) ) ).
   ENDMETHOD.
 
   METHOD pw_throttled.
@@ -456,6 +460,10 @@ CLASS zcl_dh_share IMPLEMENTATION.
       RETURN.
     ENDIF.
     DATA(lv_hash) = sha256( iv_token ).
+    " Özet hesaplanamazsa boş döner: boş özet iç paylaşım satırlarıyla (özeti boş) eşleşmesin.
+    IF lv_hash IS INITIAL.
+      RETURN.
+    ENDIF.
     SELECT SINGLE * FROM zdh_share WHERE token_hash = @lv_hash INTO @rs.
   ENDMETHOD.
 
@@ -496,6 +504,10 @@ CLASS zcl_dh_share IMPLEMENTATION.
       RAISE EXCEPTION zcx_dh=>create( iv_msgno = '124' ).
     ENDIF.
     lv_rnd = random_bytes( 4 ).
+    IF lv_rnd IS INITIAL.
+      " Güvenli rastgele üretilemezse kod verilmez (hep 000000 olurdu).
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '124' ).
+    ENDIF.
     DATA(lv_int) = CONV i( lv_rnd ).
     rv_code = CONV n6( abs( lv_int MOD 1000000 ) ).
     ls_otp-code_hash = otp_hash( iv_share = iv_share iv_code = rv_code ).
@@ -542,12 +554,20 @@ CLASS zcl_dh_share IMPLEMENTATION.
       RETURN.
     ENDIF.
     SELECT MAX( open_no ) FROM zdh_share_open WHERE share_id = @iv_share INTO @DATA(lv_no).
-    INSERT zdh_share_open FROM @( VALUE zdh_share_open( share_id = iv_share
-                                           open_no  = lv_no + 1
-                                           at       = iv_now
-                                           ip       = iv_ip
-                                           result   = iv_result
-                                           reason   = iv_reason ) ).
+    " Eşzamanlı istekler aynı sıra numarasını okur: satır kaybolmasın diye (parola deneme sınırı bu satırları
+    " sayar) anahtar doluysa sonraki numara denenir.
+    DO 50 TIMES.
+      lv_no = lv_no + 1.
+      INSERT zdh_share_open FROM @( VALUE zdh_share_open( share_id = iv_share
+                                             open_no  = lv_no
+                                             at       = iv_now
+                                             ip       = iv_ip
+                                             result   = iv_result
+                                             reason   = iv_reason ) ).
+      IF sy-subrc = 0.
+        EXIT.
+      ENDIF.
+    ENDDO.
     IF iv_result <> 'O'.
       RETURN.
     ENDIF.

@@ -112,7 +112,7 @@ CLASS ltcl_oo DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
     METHODS callback_foreign_url_rejected FOR TESTING RAISING zcx_dh.
     METHODS callback_body_token_accepted FOR TESTING RAISING zcx_dh.
     METHODS callback_retry_idempotent FOR TESTING RAISING zcx_dh.
-    METHODS callback_expired_rejected FOR TESTING RAISING zcx_dh.
+    METHODS callback_after_expiry_saves FOR TESTING RAISING zcx_dh.
     METHODS callback_after_final_rejected FOR TESTING RAISING zcx_dh.
     METHODS forcesave_keeps_shared_key FOR TESTING RAISING zcx_dh.
     METHODS view_session_not_editing FOR TESTING RAISING zcx_dh.
@@ -428,12 +428,12 @@ CLASS ltcl_oo IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = versions( ) exp = 2 ).
   ENDMETHOD.
 
-  METHOD callback_expired_rejected.
+  METHOD callback_after_expiry_saves.
+    " Sekme oturum süresinden uzun açık kaldı: açık oturumun kaydı yine yazılır (değişiklik kaybolmaz).
     DATA(lv_key) = CONV string( opened( )-session-doc_key ).
     UPDATE zdh_oo_sess SET expires_at = '20261209090000' WHERE doc_key = @lv_key.
-    cl_abap_unit_assert=>assert_equals( act = callback( iv_key = lv_key iv_status = 2 ) exp = `{"error":1}` ).
-    cl_abap_unit_assert=>assert_equals( act = versions( ) exp = 1 ).
-    cl_abap_unit_assert=>assert_equals( act = callback( iv_key = lv_key iv_status = 6 ) exp = `{"error":1}` ).
+    cl_abap_unit_assert=>assert_equals( act = callback( iv_key = lv_key iv_status = 2 ) exp = `{"error":0}` ).
+    cl_abap_unit_assert=>assert_equals( act = versions( ) exp = 2 ).
   ENDMETHOD.
 
   METHOD callback_after_final_rejected.

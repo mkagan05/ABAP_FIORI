@@ -362,7 +362,7 @@ Ekran görüntüleri `#review` ile yan yana karşılaştırıldı. Düzen (başl
 
 ### M4 son inceleme düzeltmeleri
 
-- OnlyOffice kayıt bildirimi (callback) oturumun durumunu, süresini ve nihai kilidi denetler: kaydetme (2/6) yalnız açık ve süresi dolmamış bir düzenleme (T/S) oturumuyla yazılır; aynı anahtarın yinelenen 2'si yeniden yazmaz (`{"error":0}`); `ZCL_DH_VERSION=>WRITE` nihai kilitte 129, yazılamazsa 133 verir.
+- OnlyOffice kayıt bildirimi (callback) oturumun durumunu, süresini ve nihai kilidi denetler: kaydetme (2/6) yalnız açık bir düzenleme (T/S) oturumuyla yazılır (14.12.2026 gözden geçirmesi: oturum süresi geçmiş olsa da açık oturum kaydeder; süre yalnız dosya jetonunu sınırlar); aynı anahtarın yinelenen 2'si yeniden yazmaz (`{"error":0}`); `ZCL_DH_VERSION=>WRITE` nihai kilitte 129, yazılamazsa 133 verir.
 - Ara kaydetme (forcesave) anahtar paylaşımını bozmaz: ortak anahtar sürüme göre değil belgeye göre (açık T/S oturumlar) bulunur.
 - Görüntüleme (V) oturumları düzenleme kilidi sayılmaz: kendi anahtarlarını açar, kaydetmez ve teslim almayı bırakmaz.
 - Ara sürümler yalnız düzenleme yetkilisine verilir; okuyucu `VersionContent`'te en son yayımlanmış (ara olmayan) sürümü alır, yoksa bulunamadı.

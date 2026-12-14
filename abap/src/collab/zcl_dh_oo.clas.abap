@@ -338,7 +338,10 @@ CLASS zcl_dh_oo IMPLEMENTATION.
     DATA(lv_live) = abap_false.
     LOOP AT lt_sess INTO DATA(ls_s) WHERE mode <> 'V'.
       INSERT CONV string( ls_s-uname ) INTO TABLE lt_users.
-      IF ls_s-status = 'O' AND ls_s-expires_at > iv_now.
+      " Açık (O) düzenleme oturumu süresi geçse de kaydeder: sekmesi uzun süre açık kalan kullanıcının
+      " değişiklikleri kaybolmasın, belge teslim alınmış kalmasın. Süre yalnız dosya jetonunu sınırlar;
+      " bildirim imzalıdır ve kaydedilen oturum S olduğundan yinelenemez.
+      IF ls_s-status = 'O'.
         lv_live = abap_true.
       ENDIF.
     ENDLOOP.
@@ -349,8 +352,8 @@ CLASS zcl_dh_oo IMPLEMENTATION.
     CASE ls_cb-status.
       WHEN 2 OR 6.
         IF lv_live = abap_false.
-          " Yineleme: kaydedilmiş (S) oturumun durum 2'si yeniden yazılmaz. Süresi geçmiş, kapanmış
-          " ya da yalnız görüntüleme anahtarı kaydedemez.
+          " Yineleme: kaydedilmiş (S) oturumun durum 2'si yeniden yazılmaz. Kapanmış ya da yalnız
+          " görüntüleme anahtarı kaydedemez.
           IF ls_cb-status = 2 AND line_exists( lt_sess[ status = 'S' ] ).
             rv = `{"error":0}`.
           ELSE.
