@@ -16,7 +16,8 @@ sap.ui.define(function () {
 			"unit/UploadRunner": { title: "Dosya başına yükleme" },
 			"unit/DocService": { title: "OData çağrıları" },
 			"unit/UploadFlow": { title: "Tek dosya akışı" },
-			"unit/UploadSteps": { title: "Adım göstergesi" }
+			"unit/UploadSteps": { title: "Adım göstergesi" },
+			"unit/CsvImport": { title: "CSV toplu içe aktarma" }
 		}
 	};
 });

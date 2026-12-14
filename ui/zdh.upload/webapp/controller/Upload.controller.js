@@ -16,9 +16,11 @@ sap.ui.define([
 	"zdh/upload/model/UploadFlow",
 	"zdh/upload/model/UploadRunner",
 	"zdh/upload/model/UploadSteps",
+	"zdh/upload/model/CsvImport",
+	"sap/ui/core/Fragment",
 	"zdh/lib/AppNav"
 ], function (Controller, JSONModel, Filter, FilterOperator, Input, Label, Select, DatePicker, Item, MessageBox,
-	MessageToast, IndexForm, DocService, DupDialog, UploadFlow, UploadRunner, UploadSteps, AppNav) {
+	MessageToast, IndexForm, DocService, DupDialog, UploadFlow, UploadRunner, UploadSteps, CsvImport, Fragment, AppNav) {
 	"use strict";
 
 	var ACTIVE_ONLY = new Filter("IsActiveEntity", FilterOperator.EQ, true);
@@ -137,8 +139,12 @@ sap.ui.define([
 				a[2].forEach(function (o) {
 					mOrgName[o.OrgId] = o.Text;
 				});
+				that._mOrgCode = {};
 				a[5].forEach(function (o) {
 					mOrg[o.OrgId] = o;
+					if (o.Code) {
+						that._mOrgCode[String(o.Code).toUpperCase()] = o.OrgId;
+					}
 				});
 				oForm.setProperty("/orgs", a[2].map(function (o) {
 					var oUp = mOrg[o.OrgId] && mOrg[o.OrgId].ParentId;
@@ -159,8 +165,6 @@ sap.ui.define([
 
 		onDocTypeChange: function () {
 			var sType = this._oForm.getProperty("/docType");
-			var oModel = this._odata();
-			var oByType = new Filter("Doctype", FilterOperator.EQ, sType);
 			var that = this;
 			this._oForm.setProperty("/values", {});
 			this._oForm.setProperty("/fields", []);
@@ -170,7 +174,18 @@ sap.ui.define([
 				this._updateSteps();
 				return;
 			}
-			Promise.all([rows(oModel, "/DocTypeField", [oByType, ACTIVE_ONLY]), rows(oModel, "/FieldName", [oByType])]).then(function (a) {
+			this._typeDefs(sType).then(function (aDefs) {
+				that._oForm.setProperty("/fields", aDefs);
+				that._renderIndexForm();
+				that._updateSteps();
+			}).catch(this._showError.bind(this));
+		},
+
+		/** Türün etkin indeks alanları ve değer listeleri → IndexForm tanımları. @returns {Promise<object[]>} */
+		_typeDefs: function (sType) {
+			var oModel = this._odata();
+			var oByType = new Filter("Doctype", FilterOperator.EQ, sType);
+			return Promise.all([rows(oModel, "/DocTypeField", [oByType, ACTIVE_ONLY]), rows(oModel, "/FieldName", [oByType])]).then(function (a) {
 				var mText = {};
 				a[1].forEach(function (o) {
 					mText[o.Fieldname] = o.Text;
@@ -192,11 +207,9 @@ sap.ui.define([
 					aValues.forEach(function (o) {
 						(mLists[o.Vlist] = mLists[o.Vlist] || []).push({ key: o.ValCode, text: o.Text });
 					});
-					that._oForm.setProperty("/fields", IndexForm.build(aFields, mLists));
-					that._renderIndexForm();
-					that._updateSteps();
+					return IndexForm.build(aFields, mLists);
 				});
-			}).catch(this._showError.bind(this));
+			});
 		},
 
 		/** Türün deposu, SAP nesnesi, gizlilik varsayılanı ve akışı (Ruling 13). */
@@ -364,6 +377,157 @@ sap.ui.define([
 						that.byId("uploader").reset();
 					}
 				});
+			});
+		},
+
+		// ------------------------------------------------------------ CSV ile toplu içe aktarma (M8 Task 5)
+		onCsvOpen: function () {
+			if (!this._oCsv) {
+				this._oCsv = new JSONModel();
+				this.getView().setModel(this._oCsv, "csv");
+			}
+			this._oCsv.setData({ text: "", files: [], docsText: "", draft: false, rows: [], ready: 0, summary: "",
+				summaryType: "Information", busy: false, done: false });
+			if (!this._pCsvDialog) {
+				this._pCsvDialog = Fragment.load({ id: this.getView().getId(), name: "zdh.upload.view.CsvImport", controller: this })
+					.then(function (oDialog) {
+						this.getView().addDependent(oDialog);
+						return oDialog;
+					}.bind(this));
+			}
+			var that = this;
+			this._pCsvDialog.then(function (oDialog) {
+				that.byId("csvFile").clear();
+				that.byId("csvDocs").clear();
+				oDialog.open();
+			});
+		},
+
+		onCsvClose: function (oEvent) {
+			oEvent.getSource().getParent().close();
+		},
+
+		onCsvFile: function (oEvent) {
+			var oFile = (oEvent.getParameter("files") || [])[0];
+			var that = this;
+			this._oCsv.setProperty("/text", "");
+			this._csvReset();
+			if (!oFile) {
+				return Promise.resolve();
+			}
+			var pText = oFile.text ? oFile.text() : new Response(oFile).text();
+			return pText.then(function (sText) {
+				that._oCsv.setProperty("/text", sText);
+			});
+		},
+
+		onCsvDocs: function (oEvent) {
+			var aFiles = Array.prototype.slice.call(oEvent.getParameter("files") || []).map(function (f) {
+				return { name: f.name, type: f.type, file: f };
+			});
+			this._oCsv.setProperty("/files", aFiles);
+			this._oCsv.setProperty("/docsText", aFiles.length ? this._bundle("i18n").getText("csvDocsN", [aFiles.length]) : "");
+			this._csvReset();
+		},
+
+		_csvReset: function () {
+			this._oCsv.setProperty("/rows", []);
+			this._oCsv.setProperty("/ready", 0);
+			this._oCsv.setProperty("/summary", "");
+			this._oCsv.setProperty("/done", false);
+		},
+
+		_csvText: function (oMsg) {
+			return this._bundle("i18n").getText(oMsg.key, oMsg.args);
+		},
+
+		/** Satırın ekran durumu: hazır (uyarılarıyla) ya da hata metni. */
+		_csvRow: function (oRow) {
+			var that = this;
+			var aWarn = oRow.warnings.map(function (w) { return that._csvText(w); });
+			return Object.assign(oRow, {
+				statusText: oRow.status === "ok" ? [this._bundle("i18n").getText("csvReady")].concat(aWarn).join(" · ")
+					: this._csvText(oRow.error),
+				state: oRow.status === "ok" ? (aWarn.length ? "Warning" : "Success") : "Error"
+			});
+		},
+
+		onCsvAnalyze: function () {
+			var oCsv = this._oCsv, oI18n = this._bundle("i18n"), that = this;
+			var sText = oCsv.getProperty("/text"), aFiles = oCsv.getProperty("/files");
+			if (!sText || !aFiles.length) {
+				MessageToast.show(oI18n.getText("csvNeedFiles"));
+				return Promise.resolve();
+			}
+			var oParsed = CsvImport.parse(sText);
+			if (oParsed.rows.length > CsvImport.MAX_ROWS) {
+				MessageBox.error(oI18n.getText("csvTooMany", [oParsed.rows.length, CsvImport.MAX_ROWS]));
+				return Promise.resolve();
+			}
+			var iType = oParsed.header.map(function (h) { return h.toUpperCase(); }).indexOf("TUR");
+			var mSeen = {};
+			var aTypes = oParsed.rows.map(function (r) {
+				return String(r[iType] || "").trim().toUpperCase();
+			}).filter(function (t) {
+				var bNew = !!t && !mSeen[t] && !!(that._mTypes || {})[t];
+				mSeen[t] = true;
+				return bNew;
+			});
+			oCsv.setProperty("/busy", true);
+			return Promise.all(aTypes.map(function (t) { return that._typeDefs(t); })).then(function (aDefs) {
+				var mCatalog = { types: {}, orgs: that._mOrgCode || {} };
+				aTypes.forEach(function (t, n) {
+					mCatalog.types[t] = { conf: Number(that._mTypes[t].ConfDefault) || 2, defs: aDefs[n] };
+				});
+				var oPlan = CsvImport.plan(oParsed, aFiles, mCatalog);
+				oCsv.setProperty("/rows", oPlan.rows.map(that._csvRow.bind(that)));
+				oCsv.setProperty("/ready", oPlan.ready);
+				oCsv.setProperty("/summary", oI18n.getText("csvSummary", [oPlan.ready, oPlan.errors]));
+				oCsv.setProperty("/summaryType", oPlan.errors ? "Warning" : "Success");
+				oCsv.setProperty("/busy", false);
+			}).catch(function (e) {
+				oCsv.setProperty("/busy", false);
+				that._showError(e);
+			});
+		},
+
+		/** Hazır satırlar sırayla yüklenir; mükerrer isabet satırı atlar (soru sorulmaz). */
+		onCsvImport: function () {
+			var oCsv = this._oCsv, oI18n = this._bundle("i18n"), that = this;
+			var bDraft = !!oCsv.getProperty("/draft"), sFolder = this._oForm.getProperty("/folderId");
+			var aRows = oCsv.getProperty("/rows");
+			var oDeps = { service: this._oService, askDuplicate: function () { return Promise.resolve({ proceed: false, reason: "" }); } };
+			var n = { ok: 0, skipped: 0 };
+			oCsv.setProperty("/busy", true);
+			return aRows.reduce(function (p, oRow, i) {
+				if (oRow.status !== "ok") {
+					return p;
+				}
+				return p.then(function () {
+					return UploadFlow.uploadOne(oRow.file, {
+						docType: oRow.docType, title: oRow.title, orgId: oRow.orgId, folderId: sFolder, index: oRow.index,
+						dupJson: JSON.stringify(oRow.index.map(function (o) { return { field: o.Fieldname, value: o.ValueC }; })),
+						confLevel: oRow.conf, draft: bDraft
+					}, oDeps).then(function (oResult) {
+						var bSkip = !!oResult.skipped;
+						n[bSkip ? "skipped" : "ok"]++;
+						oCsv.setProperty("/rows/" + i + "/status", bSkip ? "skipped" : "done");
+						oCsv.setProperty("/rows/" + i + "/statusText", oI18n.getText(bSkip ? "csvSkipped" : "csvCreated"));
+						oCsv.setProperty("/rows/" + i + "/state", bSkip ? "Warning" : "Success");
+					}, function (e) {
+						oCsv.setProperty("/rows/" + i + "/status", "error");
+						oCsv.setProperty("/rows/" + i + "/statusText", (e && e.message) || String(e));
+						oCsv.setProperty("/rows/" + i + "/state", "Error");
+					});
+				});
+			}, Promise.resolve()).then(function () {
+				var iErr = oCsv.getProperty("/rows").filter(function (r) { return r.status === "error"; }).length;
+				var sDone = oI18n.getText("csvDone", [n.ok, n.skipped, iErr]);
+				oCsv.setProperty("/busy", false);
+				oCsv.setProperty("/done", true);
+				oCsv.setProperty("/summary", sDone);
+				oCsv.setProperty("/summaryType", iErr ? "Warning" : "Success");
+				MessageToast.show(sDone);
 			});
 		},
 

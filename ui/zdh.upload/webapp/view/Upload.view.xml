@@ -27,6 +27,12 @@
 								<Button id="scanStations" text="{i18n>scanStations}" icon="sap-icon://print" press=".onBarcode"/>
 							</HBox>
 						</Panel>
+						<Panel id="csvCard" headerText="{i18n>csvCardTitle}" class="sapUiSmallMarginTop">
+							<Text id="csvCardHint" text="{i18n>csvCardHint}"/>
+							<HBox id="csvCardBar" class="sapUiSmallMarginTop">
+								<Button id="csvOpen" text="{i18n>csvOpen}" icon="sap-icon://upload-to-cloud" press=".onCsvOpen"/>
+							</HBox>
+						</Panel>
 					</VBox>
 					<Panel id="formCard">
 						<f:SimpleForm id="headerForm" editable="true" layout="ResponsiveGridLayout"
