@@ -7,4 +7,5 @@ define service ZUI_DH_REG {
   expose ZI_DH_WfUserVH         as UserName;
   expose ZI_DH_OrgText          as OrgName;
   expose ZI_DH_FolderText       as FolderName;
+  expose ZC_DH_LetterTpl        as LetterTemplate;
 }

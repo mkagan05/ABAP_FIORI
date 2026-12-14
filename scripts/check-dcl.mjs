@@ -19,6 +19,8 @@ const PUBLIC_CONFIG = new Set([
   "ZC_DH_RoleApp", "ZC_DH_FieldRule",
   // Kabinet şablonu adı ve açıklaması (M7c): şablon ve düzeyleri gibi yapılandırma; yazma yalnız yöneticiye.
   "ZC_DH_CabinetTplTx",
+  // Giden yazı şablonu (M8): gizli bilgi değil, her evrak kaydeden okur; yazma yalnız yöneticiye (davranış yetkisi).
+  "ZC_DH_LetterTpl",
 ]);
 const files = [];
 const walk = (d) => readdirSync(d).forEach((f) => {

@@ -31,7 +31,8 @@ sap.ui.define(function () {
 			barcode128: { title: "barcode128" },
 			OfficeEditor: { title: "OfficeEditor" },
 			textDiff: { title: "textDiff" },
-			ZipDownload: { title: "ZipDownload" }
+			ZipDownload: { title: "ZipDownload" },
+			LetterFill: { title: "LetterFill" }
 		}
 	};
 });

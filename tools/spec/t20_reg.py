@@ -79,13 +79,25 @@ OBJECTS = [
     (R, dcls_xml("ZC_DH_RegLog", "DocHub correspondence history access")),
     (R, ddls_xml("ZC_DH_RegKpi", "DocHub correspondence KPIs", "Q")),
     (R, clas_xml("ZCL_DH_Q_REG", "DocHub correspondence KPI query")),
+    # ---------------------------------------------------------------- M8: giden yazı şablonları (plan M8 Task 3)
+    (R, tabl("ZDH_LTR_TPL", "DocHub outgoing letter template", [
+        ("CLIENT", "MANDT", True), ("TPL_ID", "ZDH_UUID", True), ("NAME", "CHAR(80)", False),
+        ("DESCR", "CHAR(255)", False), ("FILE_NAME", "CHAR(255)", False), ("CONTENT", "RAWSTRING", False),
+        ("ACTIVE", "ABAP_BOOLEAN", False), ("CHANGED_BY", "SYUNAME", False), ("CHANGED_AT", "TIMESTAMPL", False),
+        ("LOCAL_LAST_CHANGED", "TIMESTAMPL", False)])),
+    (R, clas_xml("ZCL_DH_LETTER", "DocHub outgoing letter template rules", tests=True)),
+    (R, ddls_xml("ZR_DH_LetterTpl", "DocHub outgoing letter template")),
+    (R, ddls_xml("ZC_DH_LetterTpl", "DocHub outgoing letter template", "P")),
+    (R, bdef_xml("ZR_DH_LetterTpl", "DocHub outgoing letter template")),
+    (R, bdef_xml("ZC_DH_LetterTpl", "DocHub outgoing letter template projection")),
+    (R, clas_xml("ZBP_R_DH_LETTERTPL", "DocHub outgoing letter template behavior")),
 ]
 
 # ---------------------------------------------------------------- Servis ZUI_DH_REG (bağlama ZUI_DH_REG_O4: docs/kurulum.md)
 REG_EXPOSE = [
     ("ZC_DH_Registry", "Registry"), ("ZC_DH_RegDoc", "RegDoc"), ("ZC_DH_RegLog", "RegLog"),
     ("ZC_DH_RegKpi", "RegKpi"), ("ZI_DH_WfUserVH", "UserName"), ("ZI_DH_OrgText", "OrgName"),
-    ("ZI_DH_FolderText", "FolderName"),
+    ("ZI_DH_FolderText", "FolderName"), ("ZC_DH_LetterTpl", "LetterTemplate"),
 ]
 OBJECTS += [
     (R, ("zui_dh_reg.srvd.xml", _wrap("LCL_OBJECT_SRVD", _aff_meta("SRVD", "ZUI_DH_REG", "SRVD/SRV",
