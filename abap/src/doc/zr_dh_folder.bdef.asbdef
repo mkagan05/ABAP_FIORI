@@ -15,6 +15,12 @@ authorization master ( global )
   association _FolderAcl { create; }
   association _FolderTx { create; }
   action move parameter ZA_DH_MoveFolder result [1] $self;
+  static action ( authorization : none ) newCabinet parameter ZA_DH_NewCabinet result [1] ZA_DH_FolderRef;
+  static action ( authorization : none ) openChild parameter ZA_DH_OpenChild result [1] ZA_DH_FolderRef;
+  static action ( authorization : none ) grantFolder parameter ZA_DH_FolderGrant result [1] ZA_DH_FolderRef;
+  static action ( authorization : none ) revokeFolder parameter ZA_DH_FolderGrant result [1] ZA_DH_FolderRef;
+  static action ( authorization : none ) removeFolder parameter ZA_DH_FolderRef result [1] ZA_DH_FolderRef;
+  static action ( authorization : none ) setInherit parameter ZA_DH_FolderInherit result [1] ZA_DH_FolderRef;
 
   mapping for zdh_folder
     {

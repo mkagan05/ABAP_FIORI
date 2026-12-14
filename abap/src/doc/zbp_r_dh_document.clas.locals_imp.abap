@@ -861,6 +861,27 @@ CLASS lhc_index IMPLEMENTATION.
 ENDCLASS.
 
 
+CLASS lhc_docfolder DEFINITION INHERITING FROM cl_abap_behavior_handler.
+  PRIVATE SECTION.
+    "! Belgeyi klasöre koymak klasörün kökünde U (belge ekle) izni ister (166, M7d Ruling 7).
+    METHODS validate_folder FOR VALIDATE ON SAVE
+      IMPORTING keys FOR DocFolder~validateFolder.
+ENDCLASS.
+
+CLASS lhc_docfolder IMPLEMENTATION.
+  METHOD validate_folder.
+    LOOP AT keys INTO DATA(ls_key).
+      IF zcl_dh_cab_auth=>allowed( iv_folder = ls_key-FolderId iv_code = 'U' ) = abap_false.
+        SELECT SINGLE Text FROM zi_dh_foldertext WHERE FolderId = @ls_key-FolderId INTO @DATA(lv_name).
+        APPEND VALUE #( %tky = ls_key-%tky ) TO failed-docfolder.
+        APPEND VALUE #( %tky = ls_key-%tky
+                        %msg = zcx_dh=>create( iv_msgno = '166' iv_v1 = lv_name ) ) TO reported-docfolder.
+      ENDIF.
+      CLEAR lv_name.
+    ENDLOOP.
+  ENDMETHOD.
+ENDCLASS.
+
 CLASS lsc_document DEFINITION INHERITING FROM cl_abap_behavior_saver.
   PROTECTED SECTION.
     METHODS save_modified REDEFINITION.
@@ -1002,6 +1023,8 @@ CLASS lsc_document IMPLEMENTATION.
                          iv_action   = 'INDEX_DEL' iv_detail = |{ ls_idx_d-Fieldname }| ).
     ENDLOOP.
     LOOP AT create-docfolder INTO DATA(ls_fld_c).
+      " Klasörü (ya da üstünü) takip edenlere bildirim (M7d Ruling 11).
+      zcl_dh_notif=>folder_doc( iv_folder = ls_fld_c-FolderId iv_doc = ls_fld_c-DocId ).
       IF line_exists( create-document[ DocId = ls_fld_c-DocId ] ).
         CONTINUE.
       ENDIF.

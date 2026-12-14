@@ -39,6 +39,7 @@ OBJECTS = [
         ("PRINCIPAL", "ZDH_PRINCIPAL", True), ("BLOCKED", "ABAP_BOOLEAN", False)])),
     (D, clas_xml("ZCL_DH_FOLDER_ACL_CALC", "DocHub effective folder access", tests=True)),
     # M7d: kabinet izinleri (V/C/U/A/X) ve kullanıcıya açık klasör görünümleri.
+    (D, clas_xml("ZCL_DH_CAB_OPEN", "DocHub cabinet folder opening", tests=True)),
     (D, clas_xml("ZCL_DH_CAB_AUTH", "DocHub cabinet permissions", tests=True)),
     (D, clas_xml("ZCL_DH_Q_CABFOLDER", "DocHub cabinet folder query")),
     (D, ddls_xml("ZC_DH_CabFolder", "DocHub cabinet folder", "Q")),

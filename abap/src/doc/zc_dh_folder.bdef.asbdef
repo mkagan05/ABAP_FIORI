@@ -7,6 +7,12 @@ define behavior for ZC_DH_Folder alias Folder
   use update;
   use delete;
   use action move;
+  use action newCabinet;
+  use action openChild;
+  use action grantFolder;
+  use action revokeFolder;
+  use action removeFolder;
+  use action setInherit;
   use association _FolderAcl { create; }
   use association _FolderTx { create; }
 }

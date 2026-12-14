@@ -21,6 +21,12 @@ CLASS zcl_dh_notif DEFINITION PUBLIC FINAL CREATE PUBLIC.
                 iv_kind   TYPE zdh_notif_kind
                 it_params TYPE string_table
                 iv_except TYPE syuname DEFAULT sy-uname.
+    "! Klasöre belge eklendi (M7d Ruling 11): klasörü ya da üst klasörlerinden birini takip edenler,
+    "! belgeyi görüyorlarsa FOLLOW/FOLDER bildirimi alır; her kişiye bir kez.
+    CLASS-METHODS folder_doc
+      IMPORTING iv_folder TYPE zdh_uuid
+                iv_doc    TYPE zdh_uuid
+                iv_except TYPE syuname DEFAULT sy-uname.
     CLASS-METHODS doc_link
       IMPORTING iv_doc    TYPE zdh_uuid
       RETURNING VALUE(rv) TYPE string.
@@ -80,6 +86,52 @@ CLASS zcl_dh_notif IMPLEMENTATION.
         CONTINUE.
       ENDIF.
       add( iv_user = lv_user iv_kind = iv_kind it_params = it_params iv_link = doc_link( iv_doc ) iv_actor = iv_except ).
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD folder_doc.
+    DATA lt_chain TYPE STANDARD TABLE OF zdh_uuid WITH EMPTY KEY.
+    DATA lv_cursor TYPE zdh_uuid.
+    lv_cursor = iv_folder.
+    " Döngüye karşı en çok 100 adım.
+    DO 100 TIMES.
+      IF lv_cursor IS INITIAL OR line_exists( lt_chain[ table_line = lv_cursor ] ).
+        EXIT.
+      ENDIF.
+      APPEND lv_cursor TO lt_chain.
+      SELECT SINGLE parent_id FROM zdh_folder WHERE folder_id = @lv_cursor INTO @lv_cursor.
+      IF sy-subrc <> 0.
+        EXIT.
+      ENDIF.
+    ENDDO.
+    IF lt_chain IS INITIAL.
+      RETURN.
+    ENDIF.
+    SELECT DISTINCT uname FROM zdh_follow
+      FOR ALL ENTRIES IN @lt_chain
+      WHERE obj_kind = 'F' AND obj_id = @lt_chain-table_line
+      INTO TABLE @DATA(lt_users).
+    IF lt_users IS INITIAL.
+      RETURN.
+    ENDIF.
+    SORT lt_users BY uname.
+    SELECT SINGLE title FROM zdh_doc WHERE doc_id = @iv_doc INTO @DATA(lv_title).
+    DATA(lv_lang) = zcl_dh_language=>get_user_language( ).
+    SELECT SINGLE text FROM zdh_foldert WHERE folder_id = @iv_folder AND lang = @lv_lang INTO @DATA(lv_folder).
+    IF sy-subrc <> 0.
+      SELECT text FROM zdh_foldert WHERE folder_id = @iv_folder ORDER BY lang INTO @lv_folder UP TO 1 ROWS.
+      ENDSELECT.
+    ENDIF.
+    LOOP AT lt_users INTO DATA(ls_user).
+      IF zcl_dh_auth=>get( ls_user-uname )->can_read( iv_doc ) = abap_false.
+        CONTINUE.
+      ENDIF.
+      add( iv_user   = ls_user-uname
+           iv_kind   = 'FOLLOW'
+           it_params = VALUE #( ( `FOLDER` ) ( condense( CONV string( lv_title ) ) )
+                                ( condense( CONV string( lv_folder ) ) ) )
+           iv_link   = doc_link( iv_doc )
+           iv_actor  = iv_except ).
     ENDLOOP.
   ENDMETHOD.
 

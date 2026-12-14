@@ -8,6 +8,22 @@ CLASS lhc_folder DEFINITION INHERITING FROM cl_abap_behavior_handler.
       IMPORTING keys FOR DELETE Folder.
     METHODS move FOR MODIFY
       IMPORTING keys FOR ACTION Folder~move RESULT result.
+    METHODS new_cabinet FOR MODIFY
+      IMPORTING keys FOR ACTION Folder~newCabinet RESULT result.
+    METHODS open_child FOR MODIFY
+      IMPORTING keys FOR ACTION Folder~openChild RESULT result.
+    METHODS grant_folder FOR MODIFY
+      IMPORTING keys FOR ACTION Folder~grantFolder RESULT result.
+    METHODS revoke_folder FOR MODIFY
+      IMPORTING keys FOR ACTION Folder~revokeFolder RESULT result.
+    METHODS remove_folder FOR MODIFY
+      IMPORTING keys FOR ACTION Folder~removeFolder RESULT result.
+    METHODS set_inherit FOR MODIFY
+      IMPORTING keys FOR ACTION Folder~setInherit RESULT result.
+    "! Planı yazar (klasör, kullanıcı dilinde ad, otomatik alt klasörler); yeni klasörün kimliği.
+    METHODS apply_plan
+      IMPORTING is_plan   TYPE zcl_dh_cab_open=>ty_plan
+      RETURNING VALUE(rv) TYPE zdh_uuid.
 ENDCLASS.
 
 CLASS lhc_folder IMPLEMENTATION.
@@ -83,6 +99,138 @@ CLASS lhc_folder IMPLEMENTATION.
       ENTITY Folder ALL FIELDS WITH CORRESPONDING #( keys )
       RESULT DATA(lt_result).
     result = VALUE #( FOR ls_res IN lt_result ( %tky = ls_res-%tky %param = ls_res ) ).
+  ENDMETHOD.
+
+  METHOD new_cabinet.
+    LOOP AT keys INTO DATA(ls_key).
+      TRY.
+          DATA(lv_id) = apply_plan( zcl_dh_cab_open=>plan_cabinet( iv_tpl  = ls_key-%param-TplId
+                                                                   iv_name = CONV #( ls_key-%param-Name ) ) ).
+          APPEND VALUE #( %cid = ls_key-%cid %param-FolderId = lv_id ) TO result.
+        CATCH zcx_dh INTO DATA(lx).
+          APPEND VALUE #( %cid = ls_key-%cid ) TO failed-folder.
+          APPEND VALUE #( %cid = ls_key-%cid %msg = lx ) TO reported-folder.
+      ENDTRY.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD open_child.
+    LOOP AT keys INTO DATA(ls_key).
+      TRY.
+          DATA(lv_id) = apply_plan( zcl_dh_cab_open=>plan_child( iv_parent = ls_key-%param-ParentId
+                                                                 iv_meta   = CONV #( ls_key-%param-Meta )
+                                                                 iv_name   = CONV #( ls_key-%param-Name ) ) ).
+          APPEND VALUE #( %cid = ls_key-%cid %param-FolderId = lv_id ) TO result.
+        CATCH zcx_dh INTO DATA(lx).
+          APPEND VALUE #( %cid = ls_key-%cid ) TO failed-folder.
+          APPEND VALUE #( %cid = ls_key-%cid %msg = lx ) TO reported-folder.
+      ENDTRY.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD apply_plan.
+    DATA(lv_lang) = zcl_dh_language=>get_user_language( ).
+    MODIFY ENTITIES OF zr_dh_folder IN LOCAL MODE
+      ENTITY Folder
+        CREATE FIELDS ( ParentId TplId OrgId Code LvlSeq Meta )
+        WITH VALUE #( ( %cid = 'NEW' ParentId = is_plan-parent_id TplId = is_plan-tpl_id OrgId = is_plan-org_id
+                        Code = is_plan-name LvlSeq = is_plan-lvl_seq Meta = is_plan-meta ) )
+        CREATE BY \_FolderTx FIELDS ( Lang Text )
+        WITH VALUE #( ( %cid_ref = 'NEW'
+                        %target  = VALUE #( ( %cid = 'NEWTX' Lang = lv_lang Text = is_plan-name ) ) ) )
+      MAPPED DATA(ls_mapped).
+    rv = VALUE #( ls_mapped-folder[ 1 ]-FolderId OPTIONAL ).
+    " Otomatik alt klasörler (M7c AUTO_SUB) son düzeyden sonraki serbest düzeyde açılır.
+    LOOP AT is_plan-subs INTO DATA(lv_sub).
+      apply_plan( VALUE #( parent_id = rv tpl_id = is_plan-tpl_id org_id = is_plan-org_id
+                           lvl_seq = is_plan-sub_seq name = lv_sub meta = is_plan-meta ) ).
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD grant_folder.
+    " Paylaş / erişim ver: A izni; kişi (U) ya da rol (R) kuralı, süresiz, alt klasörlere iner.
+    LOOP AT keys INTO DATA(ls_key).
+      DATA(lv_folder) = CONV zdh_uuid( ls_key-%param-FolderId ).
+      IF zcl_dh_cab_auth=>allowed( iv_folder = lv_folder iv_code = 'A' ) = abap_false.
+        APPEND VALUE #( %cid = ls_key-%cid ) TO failed-folder.
+        APPEND VALUE #( %cid = ls_key-%cid %msg = zcx_dh=>create( iv_msgno = '040' ) ) TO reported-folder.
+        CONTINUE.
+      ENDIF.
+      DATA(lv_kind) = CONV zdh_principal_kind( to_upper( ls_key-%param-PrincipalKind ) ).
+      DATA(lv_principal) = CONV zdh_principal( to_upper( condense( ls_key-%param-Principal ) ) ).
+      DATA(lv_effect) = CONV zdh_acl_effect( COND #( WHEN ls_key-%param-Effect = 'D' THEN 'D' ELSE 'A' ) ).
+      SELECT SINGLE @abap_true FROM zdh_folder_acl
+        WHERE folder_id = @lv_folder AND principal_kind = @lv_kind AND principal = @lv_principal
+          AND effect = @lv_effect
+        INTO @DATA(lv_exists).
+      IF lv_exists = abap_false.
+        MODIFY ENTITIES OF zr_dh_folder IN LOCAL MODE
+          ENTITY Folder
+            CREATE BY \_FolderAcl FIELDS ( PrincipalKind Principal Effect Inherit )
+            WITH VALUE #( ( FolderId = lv_folder
+                            %target  = VALUE #( ( %cid = 'ACL' PrincipalKind = lv_kind Principal = lv_principal
+                                                  Effect = lv_effect Inherit = abap_true ) ) ) ).
+      ENDIF.
+      CLEAR lv_exists.
+      APPEND VALUE #( %cid = ls_key-%cid %param-FolderId = lv_folder ) TO result.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD revoke_folder.
+    LOOP AT keys INTO DATA(ls_key).
+      DATA(lv_folder) = CONV zdh_uuid( ls_key-%param-FolderId ).
+      IF zcl_dh_cab_auth=>allowed( iv_folder = lv_folder iv_code = 'A' ) = abap_false.
+        APPEND VALUE #( %cid = ls_key-%cid ) TO failed-folder.
+        APPEND VALUE #( %cid = ls_key-%cid %msg = zcx_dh=>create( iv_msgno = '040' ) ) TO reported-folder.
+        CONTINUE.
+      ENDIF.
+      MODIFY ENTITIES OF zr_dh_folder IN LOCAL MODE
+        ENTITY FolderAcl DELETE FROM VALUE #( ( FolderId      = lv_folder
+                                                PrincipalKind = to_upper( ls_key-%param-PrincipalKind )
+                                                Principal     = to_upper( condense( ls_key-%param-Principal ) )
+                                                Effect        = COND #( WHEN ls_key-%param-Effect = 'D' THEN 'D' ELSE 'A' ) ) ).
+      APPEND VALUE #( %cid = ls_key-%cid %param-FolderId = lv_folder ) TO result.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD remove_folder.
+    " X izni; yalnız boş klasör (041).
+    LOOP AT keys INTO DATA(ls_key).
+      DATA(lv_folder) = CONV zdh_uuid( ls_key-%param-FolderId ).
+      IF zcl_dh_cab_auth=>allowed( iv_folder = lv_folder iv_code = 'X' ) = abap_false.
+        APPEND VALUE #( %cid = ls_key-%cid ) TO failed-folder.
+        APPEND VALUE #( %cid = ls_key-%cid %msg = zcx_dh=>create( iv_msgno = '040' ) ) TO reported-folder.
+        CONTINUE.
+      ENDIF.
+      SELECT SINGLE @abap_true FROM zdh_folder_doc WHERE folder_id = @lv_folder INTO @DATA(lv_has_doc).
+      SELECT SINGLE @abap_true FROM zdh_folder WHERE parent_id = @lv_folder INTO @DATA(lv_has_child).
+      IF lv_has_doc = abap_true OR lv_has_child = abap_true.
+        APPEND VALUE #( %cid = ls_key-%cid ) TO failed-folder.
+        APPEND VALUE #( %cid = ls_key-%cid %msg = zcx_dh=>create( iv_msgno = '041' ) ) TO reported-folder.
+      ELSE.
+        MODIFY ENTITIES OF zr_dh_folder IN LOCAL MODE
+          ENTITY Folder DELETE FROM VALUE #( ( FolderId = lv_folder ) ).
+        DELETE FROM zdh_follow WHERE obj_kind = 'F' AND obj_id = @lv_folder.
+        APPEND VALUE #( %cid = ls_key-%cid %param-FolderId = lv_folder ) TO result.
+      ENDIF.
+      CLEAR: lv_has_doc, lv_has_child.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD set_inherit.
+    " A izni; Inherit = false ise üst klasör kuralları bu klasöre inmez (NO_INHERIT).
+    LOOP AT keys INTO DATA(ls_key).
+      DATA(lv_folder) = CONV zdh_uuid( ls_key-%param-FolderId ).
+      IF zcl_dh_cab_auth=>allowed( iv_folder = lv_folder iv_code = 'A' ) = abap_false.
+        APPEND VALUE #( %cid = ls_key-%cid ) TO failed-folder.
+        APPEND VALUE #( %cid = ls_key-%cid %msg = zcx_dh=>create( iv_msgno = '040' ) ) TO reported-folder.
+        CONTINUE.
+      ENDIF.
+      MODIFY ENTITIES OF zr_dh_folder IN LOCAL MODE
+        ENTITY Folder UPDATE FIELDS ( NoInherit )
+        WITH VALUE #( ( FolderId = lv_folder NoInherit = xsdbool( ls_key-%param-Inherit = abap_false ) ) ).
+      APPEND VALUE #( %cid = ls_key-%cid %param-FolderId = lv_folder ) TO result.
+    ENDLOOP.
   ENDMETHOD.
 
 ENDCLASS.

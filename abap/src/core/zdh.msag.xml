@@ -764,6 +764,24 @@
      <MSGNR>165</MSGNR>
      <TEXT>Template published. Existing folders are kept, new folders follow the new rule.</TEXT>
     </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>166</MSGNR>
+     <TEXT>You may not add documents to folder &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>167</MSGNR>
+     <TEXT>The cabinet template is not published</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>168</MSGNR>
+     <TEXT>Field &amp;1 is empty</TEXT>
+    </T100>
    </T100>
    <T100_TEXTS>
     <item>
@@ -2025,6 +2043,36 @@
      <SPRSL>R</SPRSL>
      <MSGNR>165</MSGNR>
      <TEXT>Шаблон опубликован. Существующие папки сохраняются, новые создаются по новому правилу.</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>166</MSGNR>
+     <TEXT>&amp;1 klasörüne belge ekleme izniniz yok</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>166</MSGNR>
+     <TEXT>У вас нет права добавлять документы в папку &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>167</MSGNR>
+     <TEXT>Kabinet şablonu yayınlanmamış</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>167</MSGNR>
+     <TEXT>Шаблон кабинета не опубликован</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>168</MSGNR>
+     <TEXT>&amp;1 alanı boş</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>168</MSGNR>
+     <TEXT>Поле &amp;1 не заполнено</TEXT>
     </item>
    </T100_TEXTS>
   </asx:values>

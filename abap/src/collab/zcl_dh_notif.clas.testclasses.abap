@@ -12,6 +12,7 @@ CLASS ltcl_notif DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS
     METHODS mention_visible_user_notified FOR TESTING.
     METHODS mention_invisible_user_skipped FOR TESTING.
     METHODS followers_except_actor FOR TESTING.
+    METHODS folder_doc_notifies_followers FOR TESTING.
     METHODS rows
       IMPORTING iv_kind   TYPE zdh_notif_kind
       RETURNING VALUE(rt) TYPE string_table.
@@ -20,7 +21,7 @@ ENDCLASS.
 CLASS ltcl_notif IMPLEMENTATION.
   METHOD class_setup.
     go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #(
-      ( 'ZDH_NOTIF' ) ( 'ZDH_DOC' ) ( 'ZDH_FOLLOW' ) ( 'ZI_DH_DOCVISIBLE' ) ) ).
+      ( 'ZDH_NOTIF' ) ( 'ZDH_DOC' ) ( 'ZDH_FOLLOW' ) ( 'ZI_DH_DOCVISIBLE' ) ( 'ZDH_FOLDER' ) ( 'ZDH_FOLDERT' ) ) ).
   ENDMETHOD.
 
   METHOD class_teardown.
@@ -89,5 +90,26 @@ CLASS ltcl_notif IMPLEMENTATION.
                              iv_except = 'ALICE' ).
     " ALICE eylemi yapan, DAVE artık göremiyor.
     cl_abap_unit_assert=>assert_equals( act = rows( 'FOLLOW' ) exp = VALUE string_table( ( `BOB` ) ) ).
+  ENDMETHOD.
+
+  METHOD folder_doc_notifies_followers.
+    " Klasörü ya da üst klasörünü takip edenler, belgeyi görüyorlarsa bilgilenir (M7d Ruling 11).
+    DATA lt_folder TYPE STANDARD TABLE OF zdh_folder WITH EMPTY KEY.
+    DATA lt_text TYPE STANDARD TABLE OF zdh_foldert WITH EMPTY KEY.
+    DATA lt_follow TYPE STANDARD TABLE OF zdh_follow WITH EMPTY KEY.
+    CONSTANTS: c_top TYPE zdh_uuid VALUE '000000000000000000000000000000F1',
+               c_sub TYPE zdh_uuid VALUE '000000000000000000000000000000F2'.
+    lt_folder = VALUE #( ( folder_id = c_top ) ( folder_id = c_sub parent_id = c_top ) ).
+    lt_text = VALUE #( ( folder_id = c_sub lang = zcl_dh_language=>get_user_language( ) text = 'Faturalar' ) ).
+    " BOB alt klasörü, CAROL üst klasörü, DAVE (göremez) üst klasörü takip ediyor.
+    lt_follow = VALUE #( obj_kind = 'F' ( uname = 'BOB' obj_id = c_sub ) ( uname = 'CAROL' obj_id = c_top )
+                                        ( uname = 'DAVE' obj_id = c_top ) ).
+    go_env->insert_test_data( lt_folder ).
+    go_env->insert_test_data( lt_text ).
+    go_env->insert_test_data( lt_follow ).
+    zcl_dh_notif=>folder_doc( iv_folder = c_sub iv_doc = c_doc iv_except = 'ALICE' ).
+    cl_abap_unit_assert=>assert_equals( act = rows( 'FOLLOW' ) exp = VALUE string_table( ( `BOB` ) ( `CAROL` ) ) ).
+    SELECT SINGLE params FROM zdh_notif WHERE uname = 'BOB' INTO @DATA(lv_params).
+    cl_abap_unit_assert=>assert_equals( act = lv_params exp = `["FOLDER","Fatura 4711","Faturalar"]` ).
   ENDMETHOD.
 ENDCLASS.

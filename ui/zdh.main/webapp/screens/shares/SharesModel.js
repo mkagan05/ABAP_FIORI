@@ -11,7 +11,7 @@ sap.ui.define([
 	// Bildirim türleri (ZCL_DH_NOTIF=>add çağıranları); alt türlü olanlarda ilk parametre alt türdür.
 	var SUBKIND = { SHARE_APPR: true, FOLLOW: true };
 	var NOTIF_KEYS = ["ntTASK", "ntMENTION", "ntSHARE", "ntSHARE_READ", "ntSHARE_APPR_ASK", "ntSHARE_APPR_OK",
-		"ntSHARE_APPR_NO", "ntFOLLOW_COMMENT", "ntFOLLOW_NEWVER", "ntFOLLOW", "ntREG", "ntACK", "ntCR", "ntPURGE_REQ", "ntTRASH_DUE", "ntRET_DUE",
+		"ntSHARE_APPR_NO", "ntFOLLOW_COMMENT", "ntFOLLOW_NEWVER", "ntFOLLOW_FOLDER", "ntFOLLOW", "ntREG", "ntACK", "ntCR", "ntPURGE_REQ", "ntTRASH_DUE", "ntRET_DUE",
 		"ntOther"];
 
 	function num(v) {

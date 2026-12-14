@@ -450,6 +450,7 @@ export default {
 	ntSHARE_APPR_NO: { tr: "Paylaşım reddedildi: {0} → {1}", en: "Share rejected: {0} → {1}", ru: "Доступ отклонён: {0} → {1}", uz: "Ulashish rad etildi: {0} → {1}" },
 	ntFOLLOW_COMMENT: { tr: "Takip ettiğiniz belgeye yorum: {0}", en: "New comment on a document you follow: {0}", ru: "Новый комментарий к отслеживаемому документу: {0}", uz: "Kuzatilayotgan hujjatga izoh: {0}" },
 	ntFOLLOW_NEWVER: { tr: "Takip ettiğiniz belgenin yeni sürümü: {0}", en: "New version of a document you follow: {0}", ru: "Новая версия отслеживаемого документа: {0}", uz: "Kuzatilayotgan hujjatning yangi versiyasi: {0}" },
+	ntFOLLOW_FOLDER: { tr: "Takip ettiğiniz {1} klasörüne belge eklendi: {0}", en: "Document added to folder {1} you follow: {0}", ru: "В отслеживаемую папку {1} добавлен документ: {0}", uz: "Kuzatilayotgan {1} jildiga hujjat qo'shildi: {0}" },
 	ntFOLLOW: { tr: "Takip ettiğiniz belgede değişiklik: {0}", en: "Change on a document you follow: {0}", ru: "Изменение в отслеживаемом документе: {0}", uz: "Kuzatilayotgan hujjatda o'zgarish: {0}" },
 	ntOther: { tr: "Yeni bildirim", en: "New notification", ru: "Новое уведомление", uz: "Yangi bildirishnoma" },
 	ntAllRead: { tr: "Tümünü okundu say", en: "Mark all as read", ru: "Отметить все как прочитанные", uz: "Hammasini o'qilgan deb belgilash" },

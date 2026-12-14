@@ -134,6 +134,7 @@ etag dependent by _Document
 
   field ( readonly ) DocId;
   field ( mandatory : create, readonly : update ) FolderId;
+  validation validateFolder on save { create; }
 
   association _Document;
 

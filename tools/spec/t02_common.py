@@ -140,6 +140,11 @@ MESSAGES = [
     ("165", "Template published. Existing folders are kept, new folders follow the new rule.",
      "Şablon yayınlandı. Mevcut klasörler korunur, yeni klasörler yeni kurala göre açılır.",
      "Шаблон опубликован. Существующие папки сохраняются, новые создаются по новому правилу."),
+    # M7d: kabinet klasörleri.
+    ("166", "You may not add documents to folder &1", "&1 klasörüne belge ekleme izniniz yok",
+     "У вас нет права добавлять документы в папку &1"),
+    ("167", "The cabinet template is not published", "Kabinet şablonu yayınlanmamış", "Шаблон кабинета не опубликован"),
+    ("168", "Field &1 is empty", "&1 alanı boş", "Поле &1 не заполнено"),
 ]
 
 OBJECTS = [

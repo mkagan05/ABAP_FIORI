@@ -81,6 +81,7 @@ sap.ui.define(["zdh/main/screens/shares/SharesModel"], function (SharesModel) {
 		assert.equal(fnN("MENTION", ["Fatura 1", "Murat"]), "ntMENTION(Fatura 1|Murat)");
 		assert.equal(fnN("SHARE_APPR", ["ASK", "Fatura 1", "a@b.uz", "MAYDIN"]), "ntSHARE_APPR_ASK(Fatura 1|a@b.uz|MAYDIN)");
 		assert.equal(fnN("FOLLOW", ["COMMENT", "Fatura 1", "SIVANOV"]), "ntFOLLOW_COMMENT(Fatura 1|SIVANOV)");
+		assert.equal(fnN("FOLLOW", ["FOLDER", "Fatura 1", "Faturalar"]), "ntFOLLOW_FOLDER(Fatura 1|Faturalar)");
 		assert.equal(SharesModel.notifText({ Kind: "TASK", Params: "bozuk" }, T), "ntTASK", "bozuk parametre");
 		assert.equal(fnN("REG", ["GLN-2026-004531", "Teslimat programı"]), "ntREG(GLN-2026-004531|Teslimat programı)");
 		assert.equal(fnN("ACK", ["PR-SAT-003", "6"]), "ntACK(PR-SAT-003|6)");
