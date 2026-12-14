@@ -11,6 +11,8 @@
 				<HBox id="rgHeadActs">
 					<Button id="rgLabel" text="{i18n>rgLabel}" icon="sap-icon://bar-code" press=".onLabel"
 						enabled="{= !!${rg>/sel/RegNo} }" class="sapUiTinyMarginEnd"/>
+					<Button id="rgTemplates" text="{i18n>rgTemplates}" icon="sap-icon://doc-attachment" press=".onTemplates"
+						visible="{= !!${view>/admin} }" class="sapUiTinyMarginEnd"/>
 					<Button id="rgNewOut" text="{i18n>rgNewOut}" icon="sap-icon://outbox" press=".onNewOut" class="sapUiTinyMarginEnd"/>
 					<Button id="rgNewIn" text="{i18n>rgNewIn}" icon="sap-icon://add" type="Emphasized" press=".onNewIn"/>
 				</HBox>
@@ -215,6 +217,13 @@
 								<Label id="rgDueL" text="{i18n>rgDueF}" labelFor="rgDue"/>
 								<Select id="rgDue" selectedKey="{rg>/form/DueRule}" width="100%" items="{rg>/dues}">
 									<core:Item id="rgDueItem" key="{rg>key}" text="{rg>text}"/>
+								</Select>
+							</VBox>
+							<VBox id="rgTplBox" visible="{= ${rg>/form/Dir} === 'O' }">
+								<Label id="rgTplL" text="{i18n>rgTplF}" labelFor="rgTpl"/>
+								<Select id="rgTpl" selectedKey="{rg>/form/TplId}" width="100%" items="{rg>/tplOptions}" forceSelection="false"
+									tooltip="{i18n>rgTplHint}">
+									<core:Item id="rgTplItem" key="{rg>TplId}" text="{rg>Name}"/>
 								</Select>
 							</VBox>
 							<VBox id="rgFolderBox">

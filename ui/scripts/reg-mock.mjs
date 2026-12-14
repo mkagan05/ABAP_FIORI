@@ -5,6 +5,7 @@
 // Zaman: tarihler sabittir (2026-12-08'e göre); süresi geçti ve gecikme günleri bu güne göre yazılır.
 import { writeFileSync, mkdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
+import { docx } from "./mini-docx.mjs";
 const OUT = "zdh.main/webapp/localService/reg";
 const NS = "com.sap.gateway.srvd.zui_dh_reg.v0001";
 const G = "Edm.Guid", I = "Edm.Int32", T = "Edm.DateTimeOffset\" Precision=\"7", DT = "Edm.Date", B = "Edm.Boolean";
@@ -25,6 +26,8 @@ const SETS = [
 		["OrgId", G], ["OrgPath", S(80)], ["Resp", S(12)], ["RespName", S(80)], ["Note", S(255)]]],
 	["RegKpi", [["Id", S(1), 1], ["TodayIn", I], ["YesterdayIn", I], ["Waiting", I], ["DueThisWeek", I], ["Overdue", I],
 		["OldestOverdueDays", I], ["MonthOut", I], ["PendingOut", I]]],
+	["LetterTemplate", [["TplId", G, 1], ["Name", S(80)], ["Descr", S(255)], ["FileName", S(255)], ["Content", "Edm.Binary"],
+		["Active", B], ["ChangedBy", S(12)], ["ChangedAt", T], ["LocalLastChanged", T]]],
 	["UserName", [["Uname", S(12), 1], ["Name", S(80)]]],
 	["OrgName", [["OrgId", G, 1], ["Text", S(80)]]],
 	["FolderName", [["FolderId", G, 1], ["Text", S(80)]]]
@@ -141,7 +144,18 @@ const RegKpi = [{ Id: "X", TodayIn: 18, YesterdayIn: 23, Waiting: 42, DueThisWee
 	MonthOut: 214, PendingOut: 9 }];
 const UserName = Object.entries(USERS).map(([Uname, Name]) => ({ Uname, Name }));
 const OrgName = UNITS.map((u) => ({ OrgId: u.OrgId, Text: u.path }));
-const DATA = { Registry, RegDoc, RegLog, RegKpi, UserName, OrgName, FolderName: FOLDERS };
+// Giden yazı şablonları (M8 Task 3-4): gerçek küçük DOCX; "{{EvrakNo}}" Word'deki gibi iki parçaya bölünmüş.
+const para = (...runs) => "<w:p>" + runs.map((t) => `<w:r><w:t xml:space="preserve">${t}</w:t></w:r>`).join("") + "</w:p>";
+const LETTER = [para("Sayı: {{Evrak", "No}}"), para("Tarih: {{Tarih}}"), para("İlgi: {{Ilgi}}"), para("Sayın {{Alici}}"),
+	para("Konu: {{Konu}}"), para("Saygılarımızla,"), para("{{Hazirlayan}} · {{Birim}}")];
+const REPLY = [para("{{Birim}}"), para("Sayı: {{EvrakNo}} · {{Tarih}}"), para("{{Alici}}"), para("İlgi: {{Ilgi}} sayılı yazınız"),
+	para("Konu: {{Konu}}"), para("{{Hazirlayan}}")];
+const LetterTemplate = [
+	["Genel giden yazı", "Antetli resmî yazı: sayı, tarih, alıcı, konu", "Genel-giden-yazi.docx", LETTER, 0xa001],
+	["Cevap yazısı", "Gelen evraka cevap; İlgi alanı dolu", "Cevap-yazisi.docx", REPLY, 0xa002]
+].map(([Name, Descr, FileName, body, n]) => ({ TplId: guid(n), Name, Descr, FileName, Content: docx(body).toString("base64"),
+	Active: true, ChangedBy: "ZKOC", ChangedAt: "2026-11-02T09:00:00.0000000Z", LocalLastChanged: "2026-11-02T09:00:00.0000000Z" }));
+const DATA = { Registry, RegDoc, RegLog, RegKpi, LetterTemplate, UserName, OrgName, FolderName: FOLDERS };
 
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(join(OUT, "data"), { recursive: true });
@@ -333,6 +347,33 @@ module.exports = {
 };
 `
 };
+files["LetterTemplate.js"] = `const c = require("./_common");
+const rows = require("./LetterTemplate.json");
+// ZCL_DH_LETTER check_file: ad ve içerik zorunlu (168), yalnız .docx (002), en çok 2 MB (003).
+function check(base, row) {
+	if (!String(row.Name || "").trim()) { c.fail(base, "168", "Zorunlu alan boş: Name"); }
+	if (!row.Content) { c.fail(base, "168", "Zorunlu alan boş: Content"); }
+	if (!/\\.docx$/i.test(row.FileName || "")) { c.fail(base, "002", "Dosya türüne izin verilmiyor: " + (row.FileName || "")); }
+	if (Math.floor(String(row.Content).length * 3 / 4) > 2 * 1024 * 1024) { c.fail(base, "003", "Dosya 2 MB sınırını aşıyor"); }
+}
+module.exports = {
+	getInitialDataSet: () => JSON.parse(JSON.stringify(rows)),
+	async addEntry(entry) {
+		const all = await this.base.getAllEntries();
+		const row = Object.assign({ Descr: "", Active: true }, entry, {
+			TplId: entry.TplId || "00000000-0000-0000-0000-" + (0xa100 + all.length).toString(16).padStart(12, "0"),
+			ChangedBy: c.ME, ChangedAt: c.iso(Date.now()), LocalLastChanged: c.iso(Date.now()) });
+		check(this, row);
+		return this.base.addEntry(row);
+	},
+	async updateEntry(keys, patch) {
+		const [row] = await this.base.fetchEntries(keys);
+		const merged = Object.assign({}, row, patch, { ChangedBy: c.ME, ChangedAt: c.iso(Date.now()) });
+		check(this, merged);
+		return this.base.updateEntry(keys, merged);
+	}
+};
+`;
 for (const [name, body] of Object.entries(files)) {
 	writeFileSync(join(OUT, "data", name), HEAD + body);
 }

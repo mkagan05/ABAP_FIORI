@@ -8,9 +8,11 @@ sap.ui.define([
 	"zdh/lib/ODataHttp",
 	"zdh/lib/ShareDialog",
 	"zdh/lib/barcode128",
+	"zdh/lib/LetterFill",
+	"sap/ui/core/util/File",
 	"./RegistryModel"
 ], function (Controller, Fragment, JSONModel, DateFormat, MessageToast, MessageBox, ODataHttp, ShareDialog, barcode128,
-	RegistryModel) {
+	LetterFill, FileUtil, RegistryModel) {
 	"use strict";
 
 	var NS = "com.sap.gateway.srvd.zui_dh_reg.v0001.";
@@ -23,6 +25,15 @@ sap.ui.define([
 		var v = String(s || "");
 		return /^[0-9a-f]{32}$/i.test(v) ? [v.slice(0, 8), v.slice(8, 12), v.slice(12, 16), v.slice(16, 20), v.slice(20)].join("-")
 			.toLowerCase() : v;
+	}
+	/** Edm.Binary (base64 ya da base64url) → bayt dizisi */
+	function bytes(s) {
+		var sBin = window.atob(String(s || "").replace(/-/g, "+").replace(/_/g, "/"));
+		var a = new Uint8Array(sBin.length);
+		for (var i = 0; i < sBin.length; i++) {
+			a[i] = sBin.charCodeAt(i);
+		}
+		return a;
 	}
 	function esc(s) {
 		return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
@@ -41,7 +52,7 @@ sap.ui.define([
 			this._oState = new JSONModel({
 				busy: false, saving: false, tab: "in", kpis: this._kpis(null), regs: [], rows: [], selId: "", sel: {}, selRow: {},
 				selUnit: "", selConf: "", selAtt: "", docs: [], timeline: [], form: {}, err: {}, files: [], filesText: "",
-				units: [], users: [], folders: [], route: {}, file: {},
+				units: [], users: [], folders: [], route: {}, file: {}, tpls: [], tplOptions: [], tplNew: {},
 				types: ["RY", "DL", "TB", "TK", "FT"].map(function (k) { return { key: k, text: fnText("rgType" + k) }; }),
 				channels: ["K", "E", "M", "R"].map(function (k) { return { key: k, text: fnText("rgCh" + k) }; }),
 				confs: [0, 1, 2, 3, 4].map(function (k) { return { key: String(k), text: fnText("conf" + k) }; }),
@@ -92,6 +103,7 @@ sap.ui.define([
 				oState.setProperty("/units", a[0].value || []);
 				oState.setProperty("/users", [{ Uname: "", Name: "" }].concat(a[1].value || []));
 				oState.setProperty("/folders", a[2].value || []);
+				that._loadTemplates();
 				return that._refresh(guid(oQuery.id));
 			}).catch(this._fail.bind(this));
 		},
@@ -185,7 +197,7 @@ sap.ui.define([
 		/** @param {string} [sETag] düzenlenen taslağın okunan ETag'i (C10; ilk kayıtta If-Match) */
 		_resetForm: function (sDir, oFrom, sETag) {
 			var oToday = new Date();
-			var oForm = Object.assign(RegistryModel.formDefaults(sDir, oToday), oFrom || {});
+			var oForm = Object.assign(RegistryModel.formDefaults(sDir, oToday), { TplId: "" }, oFrom || {});
 			oForm.folderText = this._text("rgFolderAuto", [String(oToday.getFullYear()), MONTH.format(oToday)]);
 			this._sEditId = oFrom && oFrom.RegId || "";
 			this._sEditETag = this._sEditId ? ODataHttp.etag({ "@odata.etag": sETag }) : "";
@@ -335,9 +347,12 @@ sap.ui.define([
 				return;
 			}
 			var that = this, oForm = this._oState.getProperty("/form");
+			var sTpl = oForm.Dir === "O" ? oForm.TplId : "";
 			this._oState.setProperty("/saving", true);
 			this._saveDraft().then(function (sId) {
 				return that._register(sId, oForm.printLabel, "*");
+			}).then(function (oReg) {
+				return sTpl ? that._letter(oReg, sTpl, oForm) : null;
 			}).then(function () {
 				that._oState.setProperty("/saving", false);
 				that._resetForm("I");
@@ -356,8 +371,127 @@ sap.ui.define([
 				if (bPrint) {
 					that._printLabel(oReg);
 				}
-				return that._refresh(sId);
+				return that._refresh(sId).then(function () {
+					return oReg;
+				});
 			});
+		},
+
+		// ------------------------------------------------------------ giden yazı şablonu (M8 Task 4)
+		/** Şablon listesi (içeriksiz); formdaki seçenekler yalnız etkin olanlar. */
+		_loadTemplates: function () {
+			var oState = this._oState, that = this;
+			return this._http().get("LetterTemplate?$select=TplId,Name,Descr,FileName,Active&$orderby=Name").then(function (o) {
+				var aAll = o.value || [];
+				oState.setProperty("/tpls", aAll);
+				oState.setProperty("/tplOptions", [{ TplId: "", Name: that._text("rgTplNone") }].concat(aAll.filter(function (t) {
+					return t.Active;
+				})));
+				var sSel = oState.getProperty("/form/TplId");
+				if (sSel && !aAll.some(function (t) { return t.TplId === sSel && t.Active; })) {
+					oState.setProperty("/form/TplId", "");
+				}
+			}).catch(this._fail.bind(this));
+		},
+
+		/**
+		 * Kayıtta numara verilen giden evrak için şablon doldurulur ve "<numara> <konu>.docx" olarak evraka eklenir.
+		 * @returns {Promise} yazı yüklenip evrak yeniden okununca
+		 */
+		_letter: function (oReg, sTplId, oForm) {
+			var that = this;
+			return this._http().get("LetterTemplate(" + sTplId + ")?$select=Content").then(function (oTpl) {
+				return LetterFill.fill(bytes(oTpl.Content), LetterFill.values(oReg));
+			}).then(function (oBlob) {
+				var sName = (oReg.RegNo + " " + (oReg.Subject || "")).replace(/[\\/:*?"<>|]+/g, "-").trim().slice(0, 250) + ".docx";
+				return that._upload(oReg.RegId, [{ file: oBlob, name: sName, type: LetterFill.MIME }],
+					Object.assign({}, oForm, { RefNo: oReg.RefNo || oForm.RefNo }));
+			}).then(function () {
+				MessageToast.show(that._text("rgTplCreated", [oReg.RegNo]));
+				return that._refresh(oReg.RegId);
+			});
+		},
+
+		onTemplates: function () {
+			this._oState.setProperty("/tplNew", { Name: "", Descr: "", file: null, errName: "None", errFile: "None" });
+			this._loadTemplates();
+			this._dialog("Templates").then(function (o) { o.open(); });
+		},
+
+		onTplClose: function (oEvent) {
+			oEvent.getSource().getParent().close();
+		},
+
+		onTplFile: function (oEvent) {
+			var aFiles = oEvent.getParameter("files") || [];
+			this._oState.setProperty("/tplNew/file", aFiles[0] || null);
+			this._oState.setProperty("/tplNew/errFile", "None");
+		},
+
+		onTplFileWrong: function () {
+			this._oState.setProperty("/tplNew/file", null);
+			this._oState.setProperty("/tplNew/errFile", "Error");
+		},
+
+		onTplAdd: function () {
+			var that = this, oState = this._oState, o = oState.getProperty("/tplNew");
+			var bName = !!String(o.Name || "").trim();
+			var bFile = !!o.file && /\.docx$/i.test(o.file.name) && o.file.size <= 2 * 1024 * 1024;
+			oState.setProperty("/tplNew/errName", bName ? "None" : "Error");
+			oState.setProperty("/tplNew/errFile", bFile ? "None" : "Error");
+			if (!bName || !bFile) {
+				return;
+			}
+			ODataHttp.base64(o.file).then(function (sContent) {
+				return that._http().post("LetterTemplate", { Name: o.Name.trim(), Descr: o.Descr || "", FileName: o.file.name,
+					Content: sContent, Active: true });
+			}).then(function () {
+				MessageToast.show(that._text("rgTplAdded", [o.Name.trim()]));
+				oState.setProperty("/tplNew", { Name: "", Descr: "", file: null, errName: "None", errFile: "None" });
+				var oUploader = that.byId("rgTplFile");
+				if (oUploader) {
+					oUploader.clear();
+				}
+				return that._loadTemplates();
+			}).catch(this._fail.bind(this));
+		},
+
+		_tplRow: function (oEvent) {
+			return oEvent.getSource().getBindingContext("rg").getObject();
+		},
+
+		onTplActive: function (oEvent) {
+			var that = this, oTpl = this._tplRow(oEvent);
+			this._http().patch("LetterTemplate(" + oTpl.TplId + ")", { Active: !!oEvent.getParameter("state") }, "*").then(function () {
+				MessageToast.show(that._text("rgTplSaved"));
+				return that._loadTemplates();
+			}).catch(function (e) {
+				that._loadTemplates();
+				that._fail(e);
+			});
+		},
+
+		onTplDelete: function (oEvent) {
+			var that = this, oTpl = this._tplRow(oEvent);
+			MessageBox.confirm(this._text("rgTplDeleteQ", [oTpl.Name]), {
+				emphasizedAction: MessageBox.Action.OK,
+				onClose: function (sAction) {
+					if (sAction !== MessageBox.Action.OK) {
+						return;
+					}
+					that._http().del("LetterTemplate(" + oTpl.TplId + ")", "*").then(function () {
+						MessageToast.show(that._text("rgTplDeleted"));
+						return that._loadTemplates();
+					}).catch(that._fail.bind(that));
+				}
+			});
+		},
+
+		onTplDownload: function (oEvent) {
+			var oTpl = this._tplRow(oEvent);
+			this._http().get("LetterTemplate(" + oTpl.TplId + ")?$select=Content,FileName").then(function (o) {
+				FileUtil.save(bytes(o.Content), String(o.FileName || "sablon.docx").replace(/\.docx$/i, ""), "docx", LetterFill.MIME);
+			}).catch(this._fail.bind(this));
 		},
 
 		// ------------------------------------------------------------ ayrıntı eylemleri

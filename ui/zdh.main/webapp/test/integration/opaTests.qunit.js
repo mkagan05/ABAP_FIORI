@@ -321,6 +321,40 @@ sap.ui.define([
 		Then.onTheRegistry.iSeeLabelPrinted("GLN-2026-00");
 	});
 
+	opaTest("giden yazı şablonları: yönetici penceresinde ekle ve sil", function (Given, When, Then) {
+		When.onTheRegistry.iPress("rgNewOut");
+		Then.onTheRegistry.iSeeTemplateOptions(3);
+		When.onTheRegistry.iPress("rgTemplates");
+		Then.onTheRegistry.iSeeTemplates(2);
+		When.onTheRegistry.iPress("rgTplAdd");
+		Then.onTheRegistry.iSeeFieldError("rgTplName");
+		When.onTheRegistry.iEnterText("rgTplName", "Teklif yazısı");
+		When.onTheRegistry.iEnterText("rgTplDescr", "Fiyat teklifi");
+		When.onTheRegistry.iChooseTemplateFile("Teklif.docx");
+		When.onTheRegistry.iPress("rgTplAdd");
+		Then.onTheDashboard.iSeeToast("Template added: Teklif yazısı");
+		Then.onTheRegistry.iSeeTemplates(3);
+		When.onTheRegistry.iPressTemplateRowButton("Teklif yazısı", "rgTplDelete");
+		When.onTheRegistry.iConfirm("OK");
+		Then.onTheDashboard.iSeeToast("Template deleted");
+		Then.onTheRegistry.iSeeTemplates(2);
+		When.onTheRegistry.iPress("rgTplClose");
+		Then.onTheRegistry.iSeeTemplateOptions(3);
+	});
+
+	opaTest("şablonla giden evrak kaydedilir; yazı numarayı ve alıcıyı taşır", function (Given, When, Then) {
+		When.onTheRegistry.iSpyDocumentPosts();
+		When.onTheRegistry.iPress("rgNewOut");
+		When.onTheRegistry.iEnterText("rgParty", "Olmaliq KMK");
+		When.onTheRegistry.iEnterText("rgSubject", "Sözleşme yenileme");
+		When.onTheRegistry.iSelectKey("rgUnit", "00000000-0000-0000-0000-0000000006a0");
+		When.onTheRegistry.iSelectKey("rgTpl", "00000000-0000-0000-0000-00000000a001");
+		When.onTheRegistry.iPress("rgSave");
+		Then.onTheDashboard.iSeeToast("letter created from template");
+		Then.onTheRegistry.iSeeLetterUploaded("Olmaliq KMK");
+		Then.onTheRegistry.iSeeText("rgDetAtt", "1 files");
+	});
+
 	opaTest("kalite paneli: menüden 6 KPI, %91 okuma onayı, benim 1 bekleyen onayım", function (Given, When, Then) {
 		When.onTheShell.iSelectMenu("qpanel");
 		Then.onTheShell.iSeeHash(/#DocHub-manage&\/qpanel/);
