@@ -1352,6 +1352,7 @@ export default {
 	exStS: "İmzalı",
 	exStD: "Taslak",
 	exStJ: "Reddedildi",
+	exHold: { tr: "Hukuki kilit", en: "Legal hold", ru: "Юридическая блокировка", uz: "Huquqiy qulf" },
 	exConds: "İndeks koşulları",
 	exCondField: { tr: "İndeks alanı", en: "Index field", ru: "Поле индекса", uz: "Indeks maydoni" },
 	exOpContains: "içerir",

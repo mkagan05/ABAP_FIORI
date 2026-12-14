@@ -641,9 +641,20 @@ module.exports = {
 				await oTrash.removeEntry({ DocId: row.DocId });
 			}
 			patch = { Status: "A", TrashedAt: null };
+		} else if (action.name === "placeHold" || action.name === "releaseHold") {
+			// Hukuki kilit (M8, ZCL_DH_HOLD): gerekçe zorunlu (168), ikinci kez koyma / kilitsizi kaldırma 174.
+			// Sahte kullanıcı yönetici; türün kilit izni (173) sahtede denetlenmez.
+			const on = action.name === "placeHold";
+			if (!String(data.Reason || "").trim()) { fail(this, "168", "Zorunlu alan boş: Reason"); }
+			if (!!row.Hold === on) { fail(this, "174", on ? "Belge zaten hukuki kilit altında" : "Belge hukuki kilit altında değil"); }
+			patch = { Hold: on, HoldReason: String(data.Reason).trim(), HoldBy: ME, HoldByName: ME_NAME, HoldAt: now() };
+		} else if (action.name === "moveToTrash") {
+			if (row.Hold) { fail(this, "172", "Belge hukuki kilit altında: silinemez"); }
+			patch = row.Status === "T" ? {} : { Status: "T", TrashedAt: now() };
 		} else if (action.name === "purge" || action.name === "requestPurge") {
 			// Kalıcı silme (M7b): yalnız çöpteki belge (157); sahte kullanıcı yönetici. Çöp kutusu satırı da gider.
 			if (row.Status !== "T") { fail(this, "157", "Yalnız çöp kutusundaki belgeler kalıcı silinebilir"); }
+			if (row.Hold) { fail(this, "172", "Belge hukuki kilit altında: silinemez"); }
 			if (action.name === "requestPurge") { return undefined; }
 			const oTrash = await this.base.getEntityInterface("Trash");
 			if (oTrash) {

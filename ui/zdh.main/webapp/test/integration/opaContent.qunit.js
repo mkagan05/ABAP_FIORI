@@ -27,6 +27,10 @@ sap.ui.define([
 		Then.onTheContent.iSeeChips(4, 0);
 	});
 
+	opaTest("gezginde kilitli belge çipi", function (Given, When, Then) {
+		Then.onTheContent.iSeeVisibleCopies("exHoldChip", 1);
+	});
+
 	opaTest("tutar koşulu (> 100.000.000) 15 belge bulur", function (Given, When, Then) {
 		When.onTheContent.iSetCondition(0, "WRBTR", ">", "100.000.000");
 		When.onTheContent.iPress("exGo");

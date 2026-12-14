@@ -3,6 +3,7 @@ sap.ui.define([
 	"sap/m/MessageBox",
 	"sap/m/Dialog",
 	"sap/m/Input",
+	"sap/m/TextArea",
 	"sap/m/Button",
 	"sap/m/SelectDialog",
 	"sap/m/StandardListItem",
@@ -11,7 +12,7 @@ sap.ui.define([
 	"zdh/lib/ShareDialog",
 	"zdh/explorer/ext/controller/DocCollab",
 	"zdh/explorer/ext/controller/NewVersion"
-], function (MessageToast, MessageBox, Dialog, Input, Button, SelectDialog, StandardListItem, mobileLibrary, Filter, ShareDialog,
+], function (MessageToast, MessageBox, Dialog, Input, TextArea, Button, SelectDialog, StandardListItem, mobileLibrary, Filter, ShareDialog,
 	DocCollab, NewVersion) {
 	"use strict";
 
@@ -60,6 +61,23 @@ sap.ui.define([
 	 * bağlamı); bölüm işleyicileri olay kaynağından görünüme ulaşır.
 	 * @namespace zdh.explorer.ext.controller.DocActions
 	 */
+	/** placeHold / releaseHold: gerekçe sorulur, bağlı eylem çalışır, başlık alanları yenilenir. */
+	function hold(oApi, oContext, sAction, sTitleKey, sDoneKey) {
+		var oBundle = oApi.getModel("i18n").getResourceBundle();
+		return DocActions.holdDialog(oApi, sTitleKey).then(function (sReason) {
+			if (sReason === null) {
+				return undefined;
+			}
+			var oOp = oContext.getModel().bindContext(NS + sAction + "(...)", oContext, { $$groupId: "$direct" });
+			oOp.setParameter("Reason", sReason);
+			// ui5lint-disable-next-line no-deprecated-api -- 1.108'de invoke() yok
+			return oOp.execute().then(function () {
+				MessageToast.show(oBundle.getText(sDoneKey));
+				return oContext.requestSideEffects(["Hold", "HoldReason", "HoldBy", "HoldByName", "HoldAt"]);
+			}, showError);
+		});
+	}
+
 	var DocActions = {
 		/**
 		 * DocHub ana uygulamasındaki "Belge inceleme" ekranının adresi (M4 Ruling 11).
@@ -97,6 +115,53 @@ sap.ui.define([
 				MessageToast.show(oBundle.getText("archived"));
 				return oContext.requestSideEffects(["Status", "ChangedBy", "ChangedAt"]);
 			}, showError);
+		},
+
+		/**
+		 * Hukuki kilit gerekçesi penceresi (en çok 120 karakter, zorunlu).
+		 * @param {object} oHost addDependent ve i18n modeli olan nesne (ExtensionAPI ya da görünüm)
+		 * @param {string} sTitleKey pencere başlığı i18n anahtarı
+		 * @returns {Promise<string|null>} gerekçe; vazgeçilirse null
+		 */
+		holdDialog: function (oHost, sTitleKey) {
+			var oBundle = oHost.getModel("i18n").getResourceBundle();
+			return new Promise(function (resolve) {
+				var sReason = null;
+				var oText = new TextArea("holdReason", { width: "100%", rows: 3, maxLength: 120, placeholder: oBundle.getText("holdReasonPh"),
+					liveChange: function () { oText.setValueState("None"); } });
+				var oDialog = new Dialog("holdDialog", {
+					title: oBundle.getText(sTitleKey),
+					contentWidth: "26rem",
+					content: [oText],
+					beginButton: new Button("holdOk", { text: oBundle.getText(sTitleKey), type: "Emphasized", press: function () {
+						var s = oText.getValue().trim();
+						if (!s) {
+							oText.setValueState("Error");
+							oText.setValueStateText(oBundle.getText("holdReasonReq"));
+							return;
+						}
+						sReason = s;
+						oDialog.close();
+					} }),
+					endButton: new Button("holdCancel", { text: oBundle.getText("cancel"), press: function () { oDialog.close(); } }),
+					afterClose: function () {
+						oDialog.destroy();
+						resolve(sReason);
+					}
+				}).addStyleClass("sapUiContentPadding");
+				oHost.addDependent(oDialog);
+				oDialog.open();
+			});
+		},
+
+		/** Başlık eylemi: hukuki kilit koy (this = ExtensionAPI). */
+		onPlaceHold: function (oContext) {
+			return hold(this, oContext, "placeHold", "holdPlace", "holdPlaced");
+		},
+
+		/** Başlık eylemi: hukuki kilidi kaldır (this = ExtensionAPI). */
+		onReleaseHold: function (oContext) {
+			return hold(this, oContext, "releaseHold", "holdRelease", "holdReleased");
 		},
 
 		/** Uygulamalar arası gezinme (testte değiştirilir). */

@@ -3,6 +3,9 @@
 		<ObjectStatus id="coChip" text="{i18n>coChip}" icon="sap-icon://locked" state="Warning" inverted="true"
 			visible="{= !!${CheckedOutBy} }" class="sapUiTinyMarginEnd"
 			tooltip="{ parts: [{ path: 'CheckedOutByName' }, { path: 'CheckedOutBy' }, { path: 'CheckedOutAt' }, { path: 'i18n>coTooltip' }], formatter: 'DocChips.coTooltip' }"/>
+		<ObjectStatus id="holdChip" text="{i18n>holdChip}" icon="sap-icon://shield" state="Error" inverted="true"
+			visible="{= ${Hold} === true }" class="sapUiTinyMarginEnd"
+			tooltip="{ parts: [{ path: 'HoldReason' }, { path: 'HoldByName' }, { path: 'HoldBy' }, { path: 'HoldAt' }], formatter: 'DocChips.holdTooltip' }"/>
 		<ObjectStatus id="cabinet" icon="sap-icon://folder-blank" text="{doc>/cabinet}" tooltip="{i18n>cabinet}"
 			visible="{= !!${doc>/cabinet} }" class="sapUiSmallMarginEnd"/>
 		<HBox id="tags" wrap="Wrap" alignItems="Center" items="{ path: 'doc>/tags', templateShareable: false }">

@@ -394,6 +394,26 @@
 												"placement": "After",
 												"anchor": "startFlow"
 											}
+										},
+										"placeHold": {
+											"press": "zdh.explorer.ext.controller.DocActions.onPlaceHold",
+											"text": "{i18n>holdPlace}",
+											"visible": "{= %{Hold} !== true }",
+											"enabled": true,
+											"position": {
+												"placement": "After",
+												"anchor": "archive"
+											}
+										},
+										"releaseHold": {
+											"press": "zdh.explorer.ext.controller.DocActions.onReleaseHold",
+											"text": "{i18n>holdRelease}",
+											"visible": "{= %{Hold} === true }",
+											"enabled": true,
+											"position": {
+												"placement": "After",
+												"anchor": "placeHold"
+											}
 										}
 									},
 									"facets": {

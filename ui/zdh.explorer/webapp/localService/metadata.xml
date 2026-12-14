@@ -29,6 +29,7 @@
 				<Property Name="ChangedAt" Type="Edm.DateTimeOffset" Precision="7"/>
 				<Property Name="Status" Type="Edm.String" MaxLength="1"/>
 				<Property Name="IndexFilter" Type="Edm.String" MaxLength="1333"/>
+				<Property Name="Hold" Type="Edm.Boolean"/>
 			</EntityType>
 			<EntityType Name="FacetCountType">
 				<Key><PropertyRef Name="Field"/><PropertyRef Name="Value"/></Key>
@@ -59,6 +60,11 @@
 				<Property Name="CheckedOutAt" Type="Edm.DateTimeOffset" Precision="7"/>
 				<Property Name="CheckedOutByMe" Type="Edm.Boolean"/>
 				<Property Name="FinalLock" Type="Edm.Boolean"/>
+				<Property Name="Hold" Type="Edm.Boolean"/>
+				<Property Name="HoldReason" Type="Edm.String" MaxLength="120"/>
+				<Property Name="HoldBy" Type="Edm.String" MaxLength="12"/>
+				<Property Name="HoldByName" Type="Edm.String" MaxLength="80"/>
+				<Property Name="HoldAt" Type="Edm.DateTimeOffset" Precision="7"/>
 				<Property Name="CreatedBy" Type="Edm.String" MaxLength="12"/>
 				<Property Name="CreatedAt" Type="Edm.DateTimeOffset" Precision="7"/>
 				<Property Name="ChangedBy" Type="Edm.String" MaxLength="12"/>
@@ -151,6 +157,16 @@
 			</Action>
 			<Action Name="archive" IsBound="true">
 				<Parameter Name="_it" Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+				<ReturnType Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+			</Action>
+			<Action Name="placeHold" IsBound="true">
+				<Parameter Name="_it" Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+				<Parameter Name="Reason" Type="Edm.String" MaxLength="120"/>
+				<ReturnType Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+			</Action>
+			<Action Name="releaseHold" IsBound="true">
+				<Parameter Name="_it" Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+				<Parameter Name="Reason" Type="Edm.String" MaxLength="120"/>
 				<ReturnType Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
 			</Action>
 			<Action Name="restore" IsBound="true">

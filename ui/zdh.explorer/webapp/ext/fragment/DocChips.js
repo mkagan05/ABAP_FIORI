@@ -26,6 +26,11 @@ sap.ui.define(["sap/ui/core/format/DateFormat"], function (DateFormat) {
 			return String(sPattern || "{0} · {1}").replace("{0}", sName || sUser).replace("{1}", date(vAt));
 		},
 
+		/** Hukuki kilit ipucu: "<gerekçe> · <ad> · <zaman>". */
+		holdTooltip: function (sReason, sName, sUser, vAt) {
+			return [sReason, sName || sUser, date(vAt)].filter(Boolean).join(" · ");
+		},
+
 		/** Favori düğmesi simgesi. */
 		favIcon: function (bOn) {
 			return bOn ? "sap-icon://favorite" : "sap-icon://unfavorite";

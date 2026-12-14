@@ -168,6 +168,17 @@ sap.ui.define([
 						errorMessage: sTableId + " satır sayısı " + iDelta + " değişmedi"
 					});
 				},
+				/** Liste şablonundan çoğalan denetimlerden görünenlerin sayısı (ör. kilit çipi). */
+				iSeeVisibleCopies: function (sId, iCount) {
+					return this.waitFor({
+						controlType: "sap.m.ObjectStatus",
+						visible: false,
+						matchers: function (o) { return new RegExp("--" + sId + "-").test(o.getId()); },
+						check: function (a) { return a.filter(function (o) { return o.getVisible(); }).length === iCount; },
+						success: function () { Opa5.assert.ok(true, sId + ": " + iCount + " görünür"); },
+						errorMessage: sId + " görünür sayısı " + iCount + " değil"
+					});
+				},
 				iSeeRows: function (sTableId, iCount) {
 					return this.waitFor({
 						id: byId(sTableId),

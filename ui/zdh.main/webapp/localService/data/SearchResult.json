@@ -11,6 +11,7 @@
   "DispStatus": "A",
   "Source": "H",
   "FolderText": "",
+  "Hold": false,
   "DocId": "00000000-0000-0000-0000-0000000000d1",
   "DocType": "INVOICE",
   "DocTypeText": "Gelen fatura",
@@ -35,6 +36,7 @@
   "DispStatus": "A",
   "Source": "H",
   "FolderText": "",
+  "Hold": false,
   "DocId": "00000000-0000-0000-0000-0000000000d2",
   "DocType": "INVOICE",
   "DocTypeText": "Gelen fatura",
@@ -59,6 +61,7 @@
   "DispStatus": "A",
   "Source": "H",
   "FolderText": "",
+  "Hold": false,
   "DocId": "00000000-0000-0000-0000-0000000000d3",
   "DocType": "CONTRACT",
   "DocTypeText": "Satış sözleşmesi",
@@ -93,7 +96,8 @@
   "FileSize": 2411725,
   "DispStatus": "F",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": true
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001293",
@@ -117,7 +121,8 @@
   "FileSize": 1258291,
   "DispStatus": "D",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001292",
@@ -141,7 +146,8 @@
   "FileSize": 3565158,
   "DispStatus": "J",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001291",
@@ -165,7 +171,8 @@
   "FileSize": 3984589,
   "DispStatus": "J",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001290",
@@ -189,7 +196,8 @@
   "FileSize": 2516582,
   "DispStatus": "A",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-00000000128f",
@@ -213,7 +221,8 @@
   "FileSize": 419430,
   "DispStatus": "A",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-00000000128e",
@@ -237,7 +246,8 @@
   "FileSize": 1992294,
   "DispStatus": "A",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-00000000128d",
@@ -261,7 +271,8 @@
   "FileSize": 2831155,
   "DispStatus": "F",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-00000000128c",
@@ -285,7 +296,8 @@
   "FileSize": 1677722,
   "DispStatus": "A",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-00000000128b",
@@ -309,7 +321,8 @@
   "FileSize": 524288,
   "DispStatus": "D",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-00000000128a",
@@ -333,7 +346,8 @@
   "FileSize": 2097152,
   "DispStatus": "A",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001289",
@@ -357,7 +371,8 @@
   "FileSize": 3355443,
   "DispStatus": "J",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001288",
@@ -381,7 +396,8 @@
   "FileSize": 3355443,
   "DispStatus": "A",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001287",
@@ -405,7 +421,8 @@
   "FileSize": 734003,
   "DispStatus": "J",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001286",
@@ -429,7 +446,8 @@
   "FileSize": 2621440,
   "DispStatus": "A",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001285",
@@ -453,7 +471,8 @@
   "FileSize": 2306867,
   "DispStatus": "A",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001284",
@@ -477,7 +496,8 @@
   "FileSize": 4404019,
   "DispStatus": "D",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001283",
@@ -501,7 +521,8 @@
   "FileSize": 1887437,
   "DispStatus": "A",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001282",
@@ -525,7 +546,8 @@
   "FileSize": 1048576,
   "DispStatus": "A",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001281",
@@ -549,7 +571,8 @@
   "FileSize": 1048576,
   "DispStatus": "J",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001280",
@@ -573,7 +596,8 @@
   "FileSize": 943718,
   "DispStatus": "F",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-00000000127f",
@@ -597,7 +621,8 @@
   "FileSize": 1677722,
   "DispStatus": "D",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-00000000127e",
@@ -621,7 +646,8 @@
   "FileSize": 1153434,
   "DispStatus": "A",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-00000000127d",
@@ -645,7 +671,8 @@
   "FileSize": 3040870,
   "DispStatus": "J",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-00000000127c",
@@ -669,7 +696,8 @@
   "FileSize": 629146,
   "DispStatus": "A",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-00000000127b",
@@ -693,7 +721,8 @@
   "FileSize": 2097152,
   "DispStatus": "A",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-00000000127a",
@@ -717,7 +746,8 @@
   "FileSize": 4299162,
   "DispStatus": "D",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001279",
@@ -741,7 +771,8 @@
   "FileSize": 1363149,
   "DispStatus": "A",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001278",
@@ -765,7 +796,8 @@
   "FileSize": 209715,
   "DispStatus": "A",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001277",
@@ -789,7 +821,8 @@
   "FileSize": 1992294,
   "DispStatus": "D",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001276",
@@ -813,7 +846,8 @@
   "FileSize": 2306867,
   "DispStatus": "F",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001275",
@@ -837,7 +871,8 @@
   "FileSize": 3774874,
   "DispStatus": "J",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001274",
@@ -861,7 +896,8 @@
   "FileSize": 1677722,
   "DispStatus": "A",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001273",
@@ -885,7 +921,8 @@
   "FileSize": 3565158,
   "DispStatus": "A",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001272",
@@ -909,7 +946,8 @@
   "FileSize": 3879731,
   "DispStatus": "A",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001271",
@@ -933,7 +971,8 @@
   "FileSize": 1677722,
   "DispStatus": "D",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001270",
@@ -957,7 +996,8 @@
   "FileSize": 3145728,
   "DispStatus": "A",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-00000000126f",
@@ -981,7 +1021,8 @@
   "FileSize": 314573,
   "DispStatus": "F",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-00000000126e",
@@ -1005,7 +1046,8 @@
   "FileSize": 2726298,
   "DispStatus": "A",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-00000000126d",
@@ -1029,7 +1071,8 @@
   "FileSize": 2831155,
   "DispStatus": "A",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-00000000126c",
@@ -1053,7 +1096,8 @@
   "FileSize": 1258291,
   "DispStatus": "D",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-00000000126b",
@@ -1077,7 +1121,8 @@
   "FileSize": 629146,
   "DispStatus": "D",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-00000000126a",
@@ -1101,7 +1146,8 @@
   "FileSize": 3984589,
   "DispStatus": "F",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001269",
@@ -1125,7 +1171,8 @@
   "FileSize": 419430,
   "DispStatus": "J",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001268",
@@ -1149,7 +1196,8 @@
   "FileSize": 2516582,
   "DispStatus": "A",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001267",
@@ -1173,7 +1221,8 @@
   "FileSize": 3565158,
   "DispStatus": "A",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001266",
@@ -1197,7 +1246,8 @@
   "FileSize": 2726298,
   "DispStatus": "F",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001265",
@@ -1221,7 +1271,8 @@
   "FileSize": 2306867,
   "DispStatus": "F",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001264",
@@ -1245,7 +1296,8 @@
   "FileSize": 419430,
   "DispStatus": "A",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001263",
@@ -1269,7 +1321,8 @@
   "FileSize": 1887437,
   "DispStatus": "A",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001262",
@@ -1293,7 +1346,8 @@
   "FileSize": 314573,
   "DispStatus": "F",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001261",
@@ -1317,7 +1371,8 @@
   "FileSize": 2097152,
   "DispStatus": "A",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001260",
@@ -1341,7 +1396,8 @@
   "FileSize": 3670016,
   "DispStatus": "D",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-00000000125f",
@@ -1365,7 +1421,8 @@
   "FileSize": 3879731,
   "DispStatus": "A",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-00000000125e",
@@ -1389,7 +1446,8 @@
   "FileSize": 1048576,
   "DispStatus": "A",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  },
  {
   "DocId": "00000000-0000-0000-0009-00000000125d",
@@ -1413,6 +1471,7 @@
   "FileSize": 2097152,
   "DispStatus": "A",
   "Source": "S",
-  "FolderText": ""
+  "FolderText": "",
+  "Hold": false
  }
 ]

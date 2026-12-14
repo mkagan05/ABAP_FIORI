@@ -273,7 +273,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": true,
+  "HoldReason": "Dava 2026/07 · Toshkent İktisat Mahkemesi",
+  "HoldBy": "ARAKHIMOVA",
+  "HoldByName": "Aziza Rakhimova",
+  "HoldAt": "2026-11-28T09:00:00.0000000Z"
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001293",
@@ -296,7 +301,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001292",
@@ -319,7 +329,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001291",
@@ -342,7 +357,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001290",
@@ -365,7 +385,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-00000000128f",
@@ -388,7 +413,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-00000000128e",
@@ -411,7 +441,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-00000000128d",
@@ -434,7 +469,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-00000000128c",
@@ -457,7 +497,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-00000000128b",
@@ -480,7 +525,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-00000000128a",
@@ -503,7 +553,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001289",
@@ -526,7 +581,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001288",
@@ -549,7 +609,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001287",
@@ -572,7 +637,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001286",
@@ -595,7 +665,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001285",
@@ -618,7 +693,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001284",
@@ -641,7 +721,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001283",
@@ -664,7 +749,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001282",
@@ -687,7 +777,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001281",
@@ -710,7 +805,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001280",
@@ -733,7 +833,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-00000000127f",
@@ -756,7 +861,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-00000000127e",
@@ -779,7 +889,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-00000000127d",
@@ -802,7 +917,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-00000000127c",
@@ -825,7 +945,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-00000000127b",
@@ -848,7 +973,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-00000000127a",
@@ -871,7 +1001,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001279",
@@ -894,7 +1029,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001278",
@@ -917,7 +1057,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001277",
@@ -940,7 +1085,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001276",
@@ -963,7 +1113,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001275",
@@ -986,7 +1141,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001274",
@@ -1009,7 +1169,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001273",
@@ -1032,7 +1197,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001272",
@@ -1055,7 +1225,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001271",
@@ -1078,7 +1253,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001270",
@@ -1101,7 +1281,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-00000000126f",
@@ -1124,7 +1309,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-00000000126e",
@@ -1147,7 +1337,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-00000000126d",
@@ -1170,7 +1365,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-00000000126c",
@@ -1193,7 +1393,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-00000000126b",
@@ -1216,7 +1421,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-00000000126a",
@@ -1239,7 +1449,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001269",
@@ -1262,7 +1477,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001268",
@@ -1285,7 +1505,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001267",
@@ -1308,7 +1533,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001266",
@@ -1331,7 +1561,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001265",
@@ -1354,7 +1589,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001264",
@@ -1377,7 +1617,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001263",
@@ -1400,7 +1645,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001262",
@@ -1423,7 +1673,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001261",
@@ -1446,7 +1701,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-000000001260",
@@ -1469,7 +1729,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-00000000125f",
@@ -1492,7 +1757,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-00000000125e",
@@ -1515,7 +1785,12 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  },
  {
   "DocId": "00000000-0000-0000-0009-00000000125d",
@@ -1538,6 +1813,11 @@
   "CheckedOutByName": "",
   "CheckedOutAt": null,
   "CheckedOutByMe": false,
-  "FinalLock": false
+  "FinalLock": false,
+  "Hold": false,
+  "HoldReason": "",
+  "HoldBy": "",
+  "HoldByName": "",
+  "HoldAt": null
  }
 ]

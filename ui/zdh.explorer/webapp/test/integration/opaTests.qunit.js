@@ -79,7 +79,8 @@ sap.ui.define([
 	opaTest("teslim al → çip ve ipucu; teslim et → yeni sürüm penceresi", function (Given, When, Then) {
 		var D1 = "00000000-0000-0000-0000-0000000000d1";
 		When.onTheExplorer.iScrollToTop();
-		Then.onTheExplorer.iSeeHeaderActions(["download", "markup", "checkOut", "mail", "link", "sign", "newVersion", "startFlow"]);
+		Then.onTheExplorer.iSeeHeaderActions(["download", "markup", "checkOut", "mail", "link", "sign", "newVersion", "startFlow",
+			"placeHold"]);
 		When.onTheExplorer.iPressHeaderAction("checkOut");
 		Then.onTheExplorer.iSeeToast("The document is yours: others cannot upload a new version");
 		Then.onTheExplorer.iSeeCheckoutChip("Kağan");
@@ -133,7 +134,7 @@ sap.ui.define([
 	opaTest("başkasının teslim aldığı belgede Teslim al yok, ipucu ad gösterir", function (Given, When, Then) {
 		When.onTheExplorer.iOpenDocumentById("00000000-0000-0000-0000-0000000000d3");
 		Then.onTheExplorer.iSeeCheckoutChip("Sergey Ivanov");
-		Then.onTheExplorer.iSeeHeaderActions(["download", "mail", "link", "sign", "newVersion"]);
+		Then.onTheExplorer.iSeeHeaderActions(["download", "mail", "link", "sign", "newVersion", "placeHold"]);
 	});
 
 	opaTest("gizli belgeyi dış e-postayla paylaşma 102 iletisini gösterir", function (Given, When, Then) {
@@ -152,7 +153,8 @@ sap.ui.define([
 		var D1 = "00000000-0000-0000-0000-0000000000d1";
 		When.onTheExplorer.iOpenDocumentById(D1);
 		When.onTheExplorer.iScrollToTop();
-		Then.onTheExplorer.iSeeHeaderActions(["download", "markup", "checkOut", "mail", "link", "sign", "newVersion", "startFlow"]);
+		Then.onTheExplorer.iSeeHeaderActions(["download", "markup", "checkOut", "mail", "link", "sign", "newVersion", "startFlow",
+			"placeHold"]);
 		When.onTheExplorer.iPressHeaderAction("markup");
 		Then.onTheExplorer.iSeeMarkupBar();
 		Then.onTheExplorer.iSeeMarks(3);
@@ -179,6 +181,25 @@ sap.ui.define([
 		When.onTheExplorer.iPressHeaderAction("reviewChanges");
 		Then.onTheExplorer.iSeeNavigation("DocHub-manage&/review?d=" + D5);
 		Then.onTheExplorer.iSeeHeaderAction("archive", false);
+	});
+
+	opaTest("hukuki kilit: gerekçesiz olmaz; koyunca çip, kaldırınca çip gider", function (Given, When, Then) {
+		When.onTheExplorer.iOpenDocumentById("00000000-0000-0000-0000-0000000000d2");
+		When.onTheExplorer.iScrollToTop();
+		Then.onTheExplorer.iSeeHeaderAction("releaseHold", false);
+		When.onTheExplorer.iPressHeaderAction("placeHold");
+		When.onTheExplorer.iPressDialogButton("holdOk");
+		Then.onTheExplorer.iSeeHoldReasonError();
+		When.onTheExplorer.iEnterHoldReason("Dava 2026/14");
+		When.onTheExplorer.iPressDialogButton("holdOk");
+		Then.onTheExplorer.iSeeToast("Legal hold placed");
+		Then.onTheExplorer.iSeeHoldChip(true);
+		Then.onTheExplorer.iSeeHeaderAction("placeHold", false);
+		When.onTheExplorer.iPressHeaderAction("releaseHold");
+		When.onTheExplorer.iEnterHoldReason("Dava kapandı");
+		When.onTheExplorer.iPressDialogButton("holdOk");
+		Then.onTheExplorer.iSeeToast("Legal hold released");
+		Then.onTheExplorer.iSeeHoldChip(false);
 	});
 
 	opaTest("taslak belgede Arşivle görünür; basınca belge arşivlenir", function (Given, When, Then) {

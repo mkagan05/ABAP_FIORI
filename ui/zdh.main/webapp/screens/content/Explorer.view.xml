@@ -126,6 +126,8 @@
 								<VBox id="exDocCell">
 									<Label id="exDocTitle" text="{ex>Title}" design="Bold" wrapping="true"/>
 									<Text id="exDocSub" text="{ex>sub}" class="zdhLead"/>
+									<ObjectStatus id="exHoldChip" text="{i18n>exHold}" icon="sap-icon://shield" state="Error" inverted="true"
+										visible="{= ${ex>Hold} === true }"/>
 								</VBox>
 								<VBox id="exTypeCell">
 									<Text id="exTypeName" text="{ex>DocTypeText}"/>

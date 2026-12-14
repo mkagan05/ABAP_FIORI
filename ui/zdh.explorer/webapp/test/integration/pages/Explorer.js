@@ -86,6 +86,24 @@ sap.ui.define([
 						errorMessage: "düğme yok: " + sIdEnd
 					});
 				},
+				iPressDialogButton: function (sIdEnd) {
+					return this.waitFor({
+						controlType: "sap.m.Button",
+						searchOpenDialogs: true,
+						matchers: function (o) { return o.getId().endsWith(sIdEnd) && o.getEnabled(); },
+						actions: new Press(),
+						errorMessage: "pencere düğmesi yok: " + sIdEnd
+					});
+				},
+				iEnterHoldReason: function (sText) {
+					return this.waitFor({
+						controlType: "sap.m.TextArea",
+						searchOpenDialogs: true,
+						matchers: function (o) { return /holdReason$/.test(o.getId()); },
+						actions: new EnterText({ text: sText }),
+						errorMessage: "kilit gerekçesi alanı yok"
+					});
+				},
 				iResetServerCounters: function () {
 					return this.iWaitForPromise(fetchJson("/__dochub_test/reset", "POST"));
 				},
@@ -338,6 +356,25 @@ sap.ui.define([
 							});
 							Opa5.assert.ok(false, "teslim alındı çipi yok: " + sName + " · " + (a.join(";") || "denetim yok"));
 						}
+					});
+				},
+				iSeeHoldReasonError: function () {
+					return this.waitFor({
+						controlType: "sap.m.TextArea",
+						searchOpenDialogs: true,
+						matchers: function (o) { return /holdReason$/.test(o.getId()) && o.getValueState() === "Error"; },
+						success: function () { Opa5.assert.ok(true, "gerekçe zorunlu"); },
+						errorMessage: "boş gerekçe hata göstermedi"
+					});
+				},
+				iSeeHoldChip: function (bVisible) {
+					return this.waitFor({
+						controlType: "sap.m.ObjectStatus",
+						visible: false,
+						matchers: function (o) { return /--holdChip$/.test(o.getId()); },
+						check: function (a) { return a.some(function (o) { return o.getVisible() === bVisible; }); },
+						success: function () { Opa5.assert.ok(true, "kilit çipi " + (bVisible ? "görünür" : "gizli")); },
+						errorMessage: "kilit çipi " + (bVisible ? "görünmüyor" : "hâlâ görünür")
 					});
 				},
 				iSeeNoCheckoutChip: function () {

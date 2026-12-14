@@ -120,15 +120,19 @@ export function buildContent() {
 			idx.push({ DocId: id, Fieldname: "ZZ_CTRNO", FieldText: "Sözleşme no", Doctype: d.type, ValueC: ctrNo[d.id], Ftype: "C" });
 		}
 		const status = d.status === "Taslak" ? "D" : "A";
+		// M8: ilk prototip belgesi hukuki kilit altında (gezgin çipi ve 172 denetimi için).
+		const hold = d === D.docs[0];
 		docs.push({ DocId: id, DocType: d.type, DocTypeText: t.name, Title: d.title, OrgId: u.OrgId, OrgText: text(u.OrgId),
 			FolderId: null, CurVer: d.ver, ChangedAt: at, Status: status, IndexFilter: "", CreatedAt: at, RepoId: t.repo,
 			SapObj: t.obj, ObjKey: d.objKey, SectorId: sector.OrgId, OrgPath: DH.orgPath(d.unit), FileFormat: d.fmt,
-			FileSize: size, DispStatus: DISP[d.status], Source: "S", FolderText: "",
+			FileSize: size, DispStatus: DISP[d.status], Source: "S", FolderText: "", Hold: hold,
 			Index: idx.map(({ Fieldname, FieldText, ValueC, Ftype }) => ({ Fieldname, FieldText, ValueC, Ftype })) });
 		documents.push({ DocId: id, Doctype: d.type, DocTypeText: t.name, Title: d.title, OrgId: u.OrgId, OrgText: text(u.OrgId),
 			ConfLevel: d.type === "ZHR_PER" ? 3 : 1, Status: status, CurVer: d.ver, CreatedBy: owner, CreatedAt: at,
 			ChangedBy: owner, ChangedAt: at, LocalLastChanged: at, TrashedAt: null, WfId: t.flow || "", CheckedOutBy: "",
-			CheckedOutByName: "", CheckedOutAt: null, CheckedOutByMe: false, FinalLock: false });
+			CheckedOutByName: "", CheckedOutAt: null, CheckedOutByMe: false, FinalLock: false, Hold: hold,
+			HoldReason: hold ? "Dava 2026/07 · Toshkent İktisat Mahkemesi" : "", HoldBy: hold ? "ARAKHIMOVA" : "",
+			HoldByName: hold ? "Aziza Rakhimova" : "", HoldAt: hold ? at : null });
 		idx.forEach(({ Ftype, ...r }) => index.push(r));
 		for (let v = 1; v <= d.ver; v++) {
 			versions.push({ DocId: id, VerNo: v, FileName: `${d.id.toLowerCase()}${v > 1 ? "-v" + v : ""}.${ext}`, Mime: mime,
@@ -403,7 +407,7 @@ export function writeContent() {
 	const ids = new Set(C.docs.map((d) => d.DocId));
 	const keep = (name) => read(name).filter((r) => !ids.has(r.DocId));
 	const DEF = { CreatedAt: null, RepoId: "CS", SapObj: "", ObjKey: "", SectorId: null, OrgPath: "", FileFormat: "PDF",
-		FileSize: 0, DispStatus: "A", Source: "H", FolderText: "" };
+		FileSize: 0, DispStatus: "A", Source: "H", FolderText: "", Hold: false };
 	write("SearchResult", keep("SearchResult").map((r) => Object.assign({}, DEF, { CreatedAt: r.ChangedAt }, r))
 		.concat(C.docs.map(({ Index, ...r }) => r)));
 	write("Document", keep("Document").concat(C.documents));
