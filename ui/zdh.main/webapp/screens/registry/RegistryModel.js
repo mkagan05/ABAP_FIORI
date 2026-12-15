@@ -52,11 +52,15 @@ sap.ui.define([
 				Doctype: bIn ? "ZEV_IN" : "ZEV_OUT",
 				Title: oForm.Subject || oFile.name,
 				ConfLevel: String(Number(oForm.ConfLevel) || 0),
+				// Gateway V4 (7.57) eylem parametrelerinin hepsini zorunlu sayar: boş Status sunucuda A olur.
+				Status: "",
 				FileName: oFile.name,
 				Mime: oFile.type || "application/octet-stream",
 				Content: sContent,
 				DupReason: sReason || "",
-				IndexJson: JSON.stringify(aIndex)
+				IndexJson: JSON.stringify(aIndex),
+				BoType: "",
+				BoKey: ""
 			};
 			// Boş GUID gönderilmez (Gateway 400 verir); birim boşsa sunucu varsayılanı.
 			if (oForm.OrgId) { oBody.OrgId = oForm.OrgId; }

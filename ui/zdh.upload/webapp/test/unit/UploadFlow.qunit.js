@@ -46,12 +46,16 @@ sap.ui.define(["zdh/upload/model/UploadFlow"], function (UploadFlow) {
 				Doctype: "INVOICE",
 				Title: "fatura-001",
 				OrgId: oForm.orgId,
+				ConfLevel: "0",
+				Status: "",
 				FileName: "fatura-001.pdf",
 				Mime: "application/pdf",
 				Content: "YWJj",
 				DupReason: "",
 				IndexJson: '[{"field":"VENDOR","value":"V100"}]',
-				FolderId: oForm.folderId
+				FolderId: oForm.folderId,
+				BoType: "",
+				BoKey: ""
 			});
 			assert.notOk(Object.keys(d.created[0]).some(function (k) { return k.charAt(0) === "_"; }),
 				"iç içe (derin) alan yok: RAP 7.57 derin oluşturmayı desteklemez");
@@ -110,10 +114,10 @@ sap.ui.define(["zdh/upload/model/UploadFlow"], function (UploadFlow) {
 		});
 	});
 
-	QUnit.test("arşivle: Status gönderilmez (sunucu varsayılanı), gizlilik 0 değilse gider", function (assert) {
+	QUnit.test("arşivle: Status boş gider (sunucu varsayılanı A; Gateway V4 tüm parametreleri ister)", function (assert) {
 		var d = deps([], null);
 		return UploadFlow.uploadOne(oFile, Object.assign({}, oForm, { draft: false, confLevel: 1 }), d).then(function () {
-			assert.notOk("Status" in d.created[0]);
+			assert.strictEqual(d.created[0].Status, "");
 			assert.strictEqual(d.created[0].ConfLevel, "1");
 		});
 	});
@@ -126,8 +130,8 @@ sap.ui.define(["zdh/upload/model/UploadFlow"], function (UploadFlow) {
 				assert.strictEqual(d.created[0].BoKey, "2000 5100014756 2026");
 				return UploadFlow.uploadOne(oFile, Object.assign({}, oForm, { sapObj: "BKPF", objKey: " " }), d);
 			}).then(function () {
-				assert.notOk("BoType" in d.created[1], "boş anahtar yazılmaz");
-				assert.notOk("BoKey" in d.created[1]);
+				assert.strictEqual(d.created[1].BoType, "", "boş anahtar boş metin gider (zorunlu parametre)");
+				assert.strictEqual(d.created[1].BoKey, "");
 			});
 	});
 });

@@ -37,14 +37,12 @@ sap.ui.define(["zdh/upload/model/DocService"], function (DocService) {
 					if (oForm.orgId) {
 						oPayload.OrgId = oForm.orgId;
 					}
+					// Gateway V4 (7.57) eylem parametrelerinin hepsini zorunlu sayar (GUID dışında Nullable=false):
+					// eksik alan "No value for mandatory parameter" verir. Boş değerler sunucuda varsayılana döner.
 					// conf_level NUMC(1): OData'da Edm.String; sayı gönderilirse Gateway 400 döner.
-					if (Number(oForm.confLevel)) {
-						oPayload.ConfLevel = String(Number(oForm.confLevel));
-					}
-					// "Taslak kaydet" (M7d Ruling 2): taslakta akış otomatik başlamaz; "Arşivle" sunucu varsayılanıyla.
-					if (oForm.draft) {
-						oPayload.Status = "D";
-					}
+					oPayload.ConfLevel = String(Number(oForm.confLevel) || 0);
+					// "Taslak kaydet" (M7d Ruling 2): taslakta akış otomatik başlamaz; "Arşivle" boş gider, sunucu A yapar.
+					oPayload.Status = oForm.draft ? "D" : "";
 					// Düz eylem gövdesi (createWithFile): OData derin oluşturmayı RAP 7.57 desteklemez. Boş GUID
 					// gönderilmez (400 verir); indeks değerleri checkDuplicate ile aynı JSON biçiminde gider.
 					oPayload.FileName = oFile.name;
@@ -58,10 +56,9 @@ sap.ui.define(["zdh/upload/model/DocService"], function (DocService) {
 						oPayload.FolderId = oForm.folderId;
 					}
 					var sKey = String(oForm.objKey || "").trim();
-					if (oForm.sapObj && sKey) {
-						oPayload.BoType = oForm.sapObj;
-						oPayload.BoKey = sKey;
-					}
+					var bObj = Boolean(oForm.sapObj && sKey);
+					oPayload.BoType = bObj ? oForm.sapObj : "";
+					oPayload.BoKey = bObj ? sKey : "";
 					return oDeps.service.createDocument(oPayload).then(function (oDoc) {
 						return { docId: oDoc.DocId };
 					});

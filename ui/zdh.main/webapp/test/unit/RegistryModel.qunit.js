@@ -134,10 +134,11 @@ sap.ui.define(["zdh/main/screens/registry/RegistryModel"], function (RegistryMod
 		var oIn = RegistryModel.docPayload({ Dir: "I", Party: "ABC A.\u015e.", ExtNo: "", Subject: "Teklif", Rtype: "RY", OrgId: "o1",
 			ConfLevel: "2" }, oFile, "QUJD");
 		assert.deepEqual(oIn, {
-			Doctype: "ZEV_IN", Title: "Teklif", OrgId: "o1", ConfLevel: "2", FileName: "yazi.pdf",
+			Doctype: "ZEV_IN", Title: "Teklif", OrgId: "o1", ConfLevel: "2", Status: "", FileName: "yazi.pdf",
 			Mime: "application/octet-stream", Content: "QUJD", DupReason: "",
 			IndexJson: JSON.stringify([{ field: "SENDER", value: "ABC A.\u015e." }, { field: "SUBJ", value: "Teklif" },
-				{ field: "RTYPE", value: "RY" }])
+				{ field: "RTYPE", value: "RY" }]),
+			BoType: "", BoKey: ""
 		}, "iç içe (derin) alan yok: RAP 7.57 derin oluşturmayı desteklemez");
 		var oOut = RegistryModel.docPayload({ Dir: "O", Party: "XYZ", Subject: "", RefNo: "A-1", OrgId: "o2", ConfLevel: 3 },
 			{ name: "c.docx", type: "application/x" }, "QQ==", "ikinci nüsha");
