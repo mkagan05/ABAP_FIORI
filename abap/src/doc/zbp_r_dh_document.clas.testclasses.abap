@@ -864,7 +864,9 @@ CLASS ltcl_document IMPLEMENTATION.
     DATA(ls_res) = create_doc( iv_file = `sozlesme.docx` iv_content = tracked_docx( )
                                iv_mime = `application/vnd.openxmlformats-officedocument.wordprocessingml.document` ).
     visible( ls_res-doc_id ).
-    DATA(ls_act) = edit_online( EXPORTING iv_doc_id = ls_res-doc_id IMPORTING es_config = DATA(ls_config) ).
+    " 7.57: fonksiyonel çağrıda IMPORTING için satır içi DATA( ) yazılamaz; önce tanımlanır.
+    DATA ls_config TYPE za_dh_ooconfig.
+    DATA(ls_act) = edit_online( EXPORTING iv_doc_id = ls_res-doc_id IMPORTING es_config = ls_config ).
     cl_abap_unit_assert=>assert_true( act = ls_act-ok msg = concat_lines_of( table = ls_act-msgnos sep = `,` ) ).
     cl_abap_unit_assert=>assert_char_cp( act = ls_config-config exp = '*"trackChanges":true*' ).
     cl_abap_unit_assert=>assert_equals( act = ls_config-apiurl exp = `https://oo.example.com/web-apps/apps/api/documents/api.js` ).

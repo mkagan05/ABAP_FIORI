@@ -46,6 +46,7 @@ const walk = (d) => readdirSync(d).forEach((f) => {
       [/\bMETHODS\s+cleanup\s+REDEFINITION\b/i, "with additional/unmanaged save'de CLEANUP yeniden tanımlanamaz"],
       [/\babp_behv_(auth|op_ctrl)\b/i, "ABP_BEHV_* tipi yok; zif_dh_types=>ty_behv_* kullanın"],
       [/\bMETHODS\s+lock\s+FOR\s+MODIFY\b/i, "LOCK yöntem adı kilit işleyicisine ayrılmış"],
+      [/DATA\(\w+\)\s*=\s*[\w>=~-]+\([^\n]*\bIMPORTING\b[^\n]*=\s*DATA\(/i, "fonksiyonel çağrıda IMPORTING için satır içi DATA( ) yazılamaz; önce tanımlayın"],
     ]) if (re.test(code)) { console.error(`${p}: ${msg}`); errors++; }
   } else if (p.endsWith(".bdef.asbdef")) {
     // 7.57 BDEF: "Activate optimized" ve işlev seçenekleri yok; taslak eylem adları ayrılmış.
