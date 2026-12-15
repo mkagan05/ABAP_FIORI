@@ -277,12 +277,12 @@ PFCG'de ön uç rollerinin menüsüne katalog ve grubu ekleyin (5.2).
 
 **Tamam sayılır:** `DH_TEST_A` Launchpad'de **DocHub** ve **DocHub Yapılandırma** döşemelerini görüyor; `DH_TEST_B` yalnız **DocHub**'ı görüyor (yönetim menüsü de yok).
 
-## 8. Content Server deposu (bilgiler gelince)
+## 8. Content Server deposu
 
-Content Server adresi, sürümü ve OAC0 depo kimliği henüz verilmedi. Bu adım o bilgiler gelince yapılır. Kod hazırdır ve parametriktir.
+Bilgiler `docs/sistem-bilgileri.md` "Content Server" bölümündedir (geliştirme `http://10.34.23.33:1090/sapcs`, üretim `http://10.34.23.32:1090/sapcs`, depo `ZTEST`). Kod parametriktir; yalnız tablolar dolar.
 
-1. **Basis, arka uçta:** OAC0'da HTTP Content Server deposu tanımlanır.
-   - Depo kimliği 2 karakterdir (ör. `CS`).
+1. **Basis, arka uçta:** OAC0'da HTTP Content Server deposu tanımlanır (yapıldı: `ZTEST`).
+   - Depo kimliği en çok 10 karakterdir (ör. `ZTEST`).
    - Sunucu adresi ve portu girilir.
    - Gerekiyorsa sertifika STRUST'a eklenir.
    - CSADMIN ile bağlantı sınanır.

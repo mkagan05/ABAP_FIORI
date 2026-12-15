@@ -991,3 +991,8 @@ Projenin tamamı alan alan bağımsız inceleyicilerle okundu; her bulgu güncel
 - `count( * )` zaten INT4: aynı türe CAST uyarısı kaldırıldı.
 - Ruling: AccessControl uyarıları (ZC `#CHECK`, ZR `#NOT_REQUIRED`) bilerek bırakıldı: yetki ZC katmanında — yanlışsa maliyet: yalnız uyarı.
 - Ruling: OData adları yeniden adlandırıldı; arayüz, mock üreticileri ve testler aynı adlara taşındı — yanlışsa maliyet: kaçan bir bağlama boş alan gösterir (mock sözleşme denetimi 0 fark).
+
+### Content Server bilgileri (15.12.2026)
+
+- `ZDH_REPO_ID` 2 → 10 karakter: Basis OAC0'da `ZTEST` (5 karakter) açtı; KPro depo kimliği (`CREP_ID`) 10 karakterdir. Tablolar veri öğesiyle tiplendiği için yalnız veri öğesi değişti; abapGit çekişinde ilgili tablolar yeniden etkinleşir (henüz veri yok).
+- Güvenlik = 1 ve HTTPS yok: depolar `SEC_MODE = S` (imzalı URL) ile kaydedilir.

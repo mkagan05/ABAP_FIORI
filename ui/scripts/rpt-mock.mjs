@@ -8,14 +8,14 @@ const NS = "com.sap.gateway.srvd.zui_dh_rpt.v0001";
 const G = "Edm.Guid", I = "Edm.Int32", L = "Edm.Int64", B = "Edm.Boolean", T = "Edm.DateTimeOffset";
 const S = (n) => `Edm.String" MaxLength="${n}`;
 const D = (p, s) => `Edm.Decimal" Precision="${p}" Scale="${s}`;
-const FILTERS = [["FromMonth", S(6)], ["ToMonth", S(6)], ["SectorId", G], ["RepoId", S(2)], ["Doctype", S(20)]];
+const FILTERS = [["FromMonth", S(6)], ["ToMonth", S(6)], ["SectorId", G], ["RepoId", S(10)], ["Doctype", S(20)]];
 // [ad, alanlar([ad, tür, anahtar?]), süzgeç alanları?]
 const SETS = [
 	["KpiSnap", [["SnapDate", "Edm.Date", 1], ["Kpi", S(10), 1], ["Value", D(31, 4)]]],
 	["RecentActivity", [["LogId", G, 1], ["Uname", S(12), 1], ["Ts", T], ["Actor", S(12)], ["ActorName", S(80)],
 		["Action", S(10)], ["DocId", G], ["Title", S(120)], ["Doctype", S(20)]]],
-	["RptVolume", [["YearMonth", S(6), 1], ["RepoId", S(2), 1], ["Doctype", S(20), 1], ["DocCount", I]], true],
-	["RptRepo", [["RepoId", S(2), 1], ["DocCount", I], ["Bytes", L], ["GrowthPct", D(9, 1)]], true],
+	["RptVolume", [["YearMonth", S(6), 1], ["RepoId", S(10), 1], ["Doctype", S(20), 1], ["DocCount", I]], true],
+	["RptRepo", [["RepoId", S(10), 1], ["DocCount", I], ["Bytes", L], ["GrowthPct", D(9, 1)]], true],
 	["RptSector", [["SectorId", G, 1], ["Doctype", S(20), 1], ["SectorText", S(80)], ["DocCount", I]], true],
 	["RptUnit", [["SectorId", G, 1], ["OrgId", G, 1], ["SectorText", S(80)], ["OrgText", S(80)], ["DocCount", I],
 		["MonthCount", I]], true],
@@ -32,7 +32,7 @@ const SETS = [
 	["OrgName", [["OrgId", G, 1], ["Text", S(80)]]],
 	["DocTypeName", [["Doctype", S(20), 1], ["Text", S(80)]]],
 	// Repo taslaklı BO'nun (ZC_DH_Repo) izdüşümüdür: gerçek serviste anahtar (RepoId, IsActiveEntity); okurken etkin kayıt süzülür.
-	["Repo", [["RepoId", S(2), 1], ["IsActiveEntity", B, 1], ["Descr", S(60)], ["StorageKind", S(2)], ["Active", B]]]
+	["Repo", [["RepoId", S(10), 1], ["IsActiveEntity", B, 1], ["Descr", S(60)], ["StorageKind", S(2)], ["Active", B]]]
 ];
 let types = "", sets = "";
 for (const [name, props0, filters] of SETS) {

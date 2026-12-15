@@ -41,10 +41,24 @@ Rapor: https://claude.ai/artifact/9Jg5ucM1ndenoaYJ8xio8D
 - Namespace: `Z`, paket `ZDOCHUB`.
 - Fiori uygulamaları Fiori (Gateway) sunucusundaki Launchpad'de; OData V4 çalışıyor.
 
+## Content Server (Basis'ten, 15.12.2026)
+
+| | Geliştirme | Üretim |
+|---|---|---|
+| S/4 sistemi | OHD | OHP |
+| Content Server SID | OCD | OCP |
+| Adres | `http://10.34.23.33:1090/sapcs` | `http://10.34.23.32:1090/sapcs` |
+| OAC0 depo kimliği | `ZTEST` | `ZTEST` |
+| Depo sertifikası | kendinden imzalı, CN=OHD, 10.04.2026–01.01.2038 | kendinden imzalı, CN=OHP, 10.04.2026–01.01.2038 |
+
+- SAP Content Server 7.53 (yama 1515), MaxDB 7.9.11.11 (SAPDBStorage), HTTP arayüzü 0047.
+- Güvenlik = 1 (imzalı URL). HTTPS yok.
+- OAC0 tamam; OAC2/OAC3 uygulama ekibine bırakıldı (DocHub ArchiveLink kullanmaz, KPro ile yazar).
+- `ZTEST` geçici ad; kalıcı ad uygulama ekibiyle kararlaştırılabilir. Değişirse yalnız tablolar güncellenir.
+- Disk: E: ~49 GB boş, %90'da otomatik genişleme. L: (log) diski %90 dolu: Basis izlemeli.
+
 ## Açık sorular
 
-- Content Server: MaxDB sürümü, sunucu adresi ve portu, HTTP/HTTPS.
-- OAC0 depo kimlikleri.
 - abapGit arka uçta kurulu mu (kurulu değilse kod elle veya abapGit tek program sürümüyle aktarılır).
 
 Not: Şifre, parola ve sertifika anahtarları bu depoya yazılmaz; SAP'de SM59 ve STRUST'ta tutulur.

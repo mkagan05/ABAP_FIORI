@@ -16,8 +16,8 @@
     <SCRTEXT_L>Content repository ID</SCRTEXT_L>
     <DTELMASTER>E</DTELMASTER>
     <DATATYPE>CHAR</DATATYPE>
-    <LENG>000002</LENG>
-    <OUTPUTLEN>000002</OUTPUTLEN>
+    <LENG>000010</LENG>
+    <OUTPUTLEN>000010</OUTPUTLEN>
    </DD04V>
   </asx:values>
  </asx:abap>

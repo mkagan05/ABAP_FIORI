@@ -29,7 +29,7 @@ Sistemler: **arka uç** S/4HANA 2022 (SAP_BASIS 7.57): ABAP, CDS, RAP, servis ba
 
 ### 0.2 Henüz beklenen bilgiler (kod parametriktir)
 
-- [ ] Content Server adresi, sürümü ve OAC0 depo kimlikleri **henüz verilmedi**. Gelince yalnız tablolar dolar: `ZDH_REPO` (Depolar), `ZDH_SERVER` (Sunucular), `ZDH_CONFIG` (`REG_REPO`), `ZDH_INT_CFG` (Entegrasyonlar). Kod değişmez. (kurulum §8, §14.4, §19.3)
+- [x] Content Server bilgileri geldi (15.12.2026, `docs/sistem-bilgileri.md`): depo `ZTEST`, geliştirme `http://10.34.23.33:1090/sapcs`, üretim `http://10.34.23.32:1090/sapcs`. Yalnız tablolar dolar: `ZDH_REPO` (Depolar), `ZDH_SERVER` (Sunucular), `ZDH_CONFIG` (`REG_REPO`), `ZDH_INT_CFG` (Entegrasyonlar). Kod değişmez. (kurulum §8, §14.4, §19.3)
 - [ ] Bilgiler gelmeden kurulum sürer: geliştirme/test istemcisinde `ZD` (DB) deposu kullanılır. Üretim istemcisinde `ZD` açılmaz. (kurulum §3)
 
 ### 0.3 OnlyOffice (kurumun BT ekibi)
@@ -268,12 +268,12 @@ Belge erişimini DocHub'ın kendi tabloları belirler (rol atamaları, belge tü
 - [ ] Launchpad CSP kullanılıyorsa `OO_URL` sunucusunu `script-src` ve `frame-src`'e ekleyin. (kurulum §13.8)
 - [ ] Kontrol: `/sap/bc/zdh_oo/deneme` → 404; `/sap/bc/zdh_oo/file?token=x` → 403. (kurulum §13.7)
 
-### 7.3 Content Server (bilgiler gelince)
+### 7.3 Content Server
 
-- [ ] Basis: OAC0'da HTTP Content Server deposu (2 karakter kimlik, ör. `CS`); gerekirse sertifika STRUST'a; CSADMIN ile sınayın. (kurulum §8)
-- [ ] DocHub **Depolar ve sunucular → Sunucu ekle**: sunucu kimliği, adres ya da SM59 hedefi, sertifika bitiş tarihi. (kurulum §19.3 madde 2)
-- [ ] **Depolar**: yeni depo, kimlik OAC0 ile **aynı**, saklama `CS`, etkin; **Sunucu** ve **Güvenlik** alanları. (kurulum §8, §19.3 madde 3)
-- [ ] `ZDH_CONFIG` `REG_REPO` = bu depo; Belge türlerinde (`ZEV_IN`, `ZEV_OUT` dahil) **Depo** alanını değiştirin. (kurulum §8, §14.3)
+- [x] Basis: OAC0'da `ZTEST` deposu tanımlı (OHD ve OHP). CSADMIN ile bağlantıyı bir kez sınayın. Depo sertifikası kendinden imzalı; Güvenlik = 1 olduğu için OAC0'da sertifika gönderilip etkinleştirilmiş olmalı (Basis). (kurulum §8)
+- [ ] DocHub **Depolar ve sunucular → Sunucu ekle** (her sistemde kendi sunucusu): geliştirmede kimlik `OCD`, adres `http://10.34.23.33:1090/sapcs`; üretimde kimlik `OCP`, adres `http://10.34.23.32:1090/sapcs`; sertifika bitişi `01.01.2038`. (kurulum §19.3 madde 2)
+- [ ] **Depolar**: yeni depo `ZTEST` (OAC0 ile **aynı**), saklama `CS`, etkin; **Sunucu** `OCD`/`OCP`, **Güvenlik** `İmzalı URL` (S). HTTPS olmadığından "şifreli" seçilmez. (kurulum §8, §19.3 madde 3)
+- [ ] `ZDH_CONFIG` `REG_REPO` = `ZTEST`; Belge türlerinde (`ZEV_IN`, `ZEV_OUT` dahil) **Depo** alanını değiştirin. (kurulum §8, §14.3)
 - [ ] **Entegrasyonlar → Yapılandır**: gerekiyorsa SM59 hedef adları. (kurulum §19.3 madde 4)
 - [ ] Üretim istemcisinde `DB` depo kaydedilemez (ileti `022`). (kurulum §8)
 

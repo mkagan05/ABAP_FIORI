@@ -185,7 +185,7 @@ OBJECTS = [
     (C, dtel("ZDH_ACTION", "DocHub action", domain="ZDH_ACTION")),
     (C, dtel("ZDH_STORAGE_KIND", "DocHub storage kind", domain="ZDH_STORAGE_KIND")),
     (C, dtel("ZDH_CONF_LEVEL", "DocHub confidentiality level", domain="ZDH_CONF_LEVEL")),
-    (C, dtel("ZDH_REPO_ID", "Content repository ID", dtype="CHAR", length=2)),
+    (C, dtel("ZDH_REPO_ID", "Content repository ID", dtype="CHAR", length=10)),
     (C, dtel("ZDH_TECHNAME", "DocHub technical name", dtype="CHAR", length=30)),
     (C, dtel("ZDH_TEXT", "DocHub text", dtype="CHAR", length=80)),
     (C, dtel("ZDH_SHA256", "SHA-256 content hash", dtype="CHAR", length=64)),
