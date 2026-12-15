@@ -187,7 +187,9 @@ npm run start:live
 ```
 
 - Tarayıcı SAP giriş penceresini açar; kullanıcı adı ve parola yalnız SAP'ye gider, hiçbir dosyaya yazılmaz.
-- Kurum içi sertifika hatasında: `$env:NODE_EXTRA_CA_CERTS = "C:\yol\kok-sertifika.crt"` (TLS doğrulaması kapatılmaz).
+- Adres sertifikadaki adla verilir: tam alan adı (ör. `https://<sunucu>.aksa.com:44300`); kısa adla `Hostname/IP does not match certificate's altnames` alınır.
+- `unable to verify the first certificate` hatasında Node'a Windows sertifika deposunu kullandırın (Node 22.15+): `$env:NODE_OPTIONS = "--use-system-ca"`. Olmazsa kök/ara sertifikayı PEM olarak dışa aktarıp `$env:NODE_EXTRA_CA_CERTS = "C:\yol\sirket-ca.crt"` verin (TLS doğrulaması kapatılmaz).
+- Dil: adrese `?sap-language=TR` ekleyin ya da üst çubuktan seçin (arka uçta kişisel tercih olarak saklanır).
 - Sahte verilerle çalışmak için eski komut: `npm start`.
 
 ## 6. UI dağıtımı (ön uç)
