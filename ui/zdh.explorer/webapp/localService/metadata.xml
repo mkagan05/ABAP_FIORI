@@ -208,7 +208,7 @@
 			</ComplexType>
 			<Action Name="editOnline" IsBound="true">
 				<Parameter Name="_it" Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
-				<Parameter Name="Mode" Type="Edm.String" MaxLength="1"/>
+				<Parameter Name="EditMode" Type="Edm.String" MaxLength="1"/>
 				<ReturnType Type="com.sap.gateway.srvd.zui_dh_main.v0001.ZA_DH_OoConfig" Nullable="false"/>
 			</Action>
 			<Action Name="forceSave" IsBound="true">

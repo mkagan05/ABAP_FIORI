@@ -49,13 +49,13 @@ OBJECTS = [
         ("CLIENT", "MANDT", True), ("FLOW_ID", "ZDH_WF_ID", True), ("VER", "INT4", True),
         ("STEP_ID", "ZDH_WF_STEP_ID", True), ("KIND", "ZDH_WF_KIND", False), ("NAME", "ZDH_TEXT", False),
         ("SUB", "ZDH_TEXT", False), ("X", "INT4", False), ("Y", "INT4", False),
-        ("ASSIGN", "ZDH_WF_ASSIGN_KIND", False), ("ROLE_ID", "ZDH_UUID", False), ("UNAME", "SYUNAME", False),
-        ("RULE", "CHAR(3)", False), ("SLA_H", "INT4", False), ("SLA_ACT", "CHAR(1)", False),
+        ("ASSIGN_KIND", "ZDH_WF_ASSIGN_KIND", False), ("ROLE_ID", "ZDH_UUID", False), ("UNAME", "SYUNAME", False),
+        ("ASSIGN_RULE", "CHAR(3)", False), ("SLA_H", "INT4", False), ("SLA_ACT", "CHAR(1)", False),
         ("DECISIONS", "CHAR(30)", False), ("FORM", "ZDH_TEXT", False), ("SETTINGS", "STRING", False)])),
     (W, tabl("ZDH_WF_EDGE", "DocHub flow edge", [
         ("CLIENT", "MANDT", True), ("FLOW_ID", "ZDH_WF_ID", True), ("VER", "INT4", True),
         ("EDGE_NO", "INT4", True), ("SRC", "ZDH_WF_STEP_ID", False), ("TGT", "ZDH_WF_STEP_ID", False),
-        ("LABEL", "ZDH_TEXT", False), ("IS_RETURN", "ABAP_BOOLEAN", False), ("SEQ", "INT4", False),
+        ("EDGE_LABEL", "ZDH_TEXT", False), ("IS_RETURN", "ABAP_BOOLEAN", False), ("SEQ", "INT4", False),
         ("C_FIELD", "CHAR(30)", False), ("C_OP", "CHAR(2)", False), ("C_LOW", "CHAR(60)", False),
         ("C_HIGH", "CHAR(60)", False)])),
     # ---------------------------------------------------------------- Çalışma zamanı
@@ -74,7 +74,7 @@ OBJECTS = [
         indexes=[("INST", ["CLIENT", "INST_ID"]), ("ASG", ["CLIENT", "ASSIGNEE", "STATUS"])])),
     (W, tabl("ZDH_WF_LOG", "DocHub flow instance history", [
         ("CLIENT", "MANDT", True), ("INST_ID", "ZDH_UUID", True), ("LOG_NO", "INT4", True),
-        ("AT", "TIMESTAMPL", False), ("STEP_ID", "ZDH_WF_STEP_ID", False), ("EVENT", "ZDH_WF_EVENT", False),
+        ("LOGGED_AT", "TIMESTAMPL", False), ("STEP_ID", "ZDH_WF_STEP_ID", False), ("EVENT", "ZDH_WF_EVENT", False),
         ("UNAME", "SYUNAME", False), ("DETAIL", "STRING", False)])),
     (W, tabl("ZDH_SUBST", "DocHub substitution", [
         ("CLIENT", "MANDT", True), ("UNAME", "SYUNAME", True), ("DATE_FROM", "DATS", True),

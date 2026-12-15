@@ -611,8 +611,8 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
 
     DATA(ls_step) = mo_graph->step( is_task-step_id ).
     DATA(lv_rule) = COND string( WHEN ls_step-kind <> 'parallel' THEN `any`
-                                 WHEN ls_step-rule IS INITIAL THEN `all`
-                                 ELSE to_lower( ls_step-rule ) ).
+                                 WHEN ls_step-assign_rule IS INITIAL THEN `all`
+                                 ELSE to_lower( ls_step-assign_rule ) ).
     IF iv_decision = 'B'.
       lv_outcome = 'B'.
     ELSE.
@@ -786,7 +786,7 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
     SELECT MAX( log_no ) FROM zdh_wf_log WHERE inst_id = @ms_inst-inst_id INTO @lv_no.
     DATA(ls_log) = VALUE zdh_wf_log( inst_id = ms_inst-inst_id
                                      log_no  = lv_no + 1
-                                     at      = now( )
+                                     logged_at = now( )
                                      step_id = iv_step
                                      event   = iv_event
                                      uname   = iv_user

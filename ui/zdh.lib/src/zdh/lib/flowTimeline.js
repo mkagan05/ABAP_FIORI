@@ -32,7 +32,7 @@ sap.ui.define([], function () {
 			var aLogs = (aLog || []).slice().sort(function (a, b) { return a.LogNo - b.LogNo; });
 			var aOut = [], sWaiting = "", sFinalWait = "";
 			aLogs.forEach(function (l) {
-				var oAt = new Date(ms(l.At));
+				var oAt = new Date(ms(l.LoggedAt));
 				switch (l.Event) {
 					case "START":
 						aOut.push({ title: name(l.StepId), text: l.UserName + " · " + oFmt.date(oAt) + " " + oFmt.time(oAt), state: "done" });

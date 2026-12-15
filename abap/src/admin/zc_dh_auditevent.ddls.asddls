@@ -1,4 +1,5 @@
 @AccessControl.authorizationCheck: #MANDATORY
+@Metadata.ignorePropagatedAnnotations: true
 @EndUserText.label: 'DocHub audit event'
 @UI.presentationVariant: [{ sortOrder: [{ by: 'Ts', direction: #DESC }] }]
 // Kod: V görüntüledi, D indirdi, U yükledi, E indeks değiştirdi, F onayladı/karar verdi, P yazdırdı,

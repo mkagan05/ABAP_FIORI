@@ -64,7 +64,7 @@ sap.ui.define([
 	}
 	function years(oData) {
 		var m = {};
-		(oData.RptRetention || []).forEach(function (o) { m[o.Year] = true; });
+		(oData.RptRetention || []).forEach(function (o) { m[o.CalYear] = true; });
 		return Object.keys(m).sort();
 	}
 	function storageGb(oData, aMonths) {
@@ -204,14 +204,14 @@ sap.ui.define([
 					var mRow = {};
 					(oData.RptRetention || []).forEach(function (o) {
 						var r = mRow[o.Doctype] = mRow[o.Doctype] || { type: typeName(oCtx, o.Doctype) };
-						r["y" + o.Year] = (r["y" + o.Year] || 0) + num(o.Destroy) + num(o.Review);
+						r["y" + o.CalYear] = (r["y" + o.CalYear] || 0) + num(o.Destroy) + num(o.Review);
 					});
 					return Object.keys(mRow).map(function (k) { return mRow[k]; });
 				case "sec":
 					return (oData.RptSecurity || []).slice().sort(function (a, b) {
-						return a.Month < b.Month ? -1 : 1;
+						return a.YearMonth < b.YearMonth ? -1 : 1;
 					}).map(function (o) {
-						return { month: monthLabel(o.Month), denied: num(o.Denied) };
+						return { month: monthLabel(o.YearMonth), denied: num(o.Denied) };
 					});
 				default:
 					return [];
@@ -243,7 +243,7 @@ sap.ui.define([
 			var aMonths = DashModel.months(oCtx.today), aLabels = aMonths.map(function (m) { return m.label; });
 			switch (sKey) {
 				case "vol":
-					var mCell = sumBy(oData.RptVolume || [], function (o) { return o.Doctype + "|" + o.Month; }, function (o) { return num(o.DocCount); }),
+					var mCell = sumBy(oData.RptVolume || [], function (o) { return o.Doctype + "|" + o.YearMonth; }, function (o) { return num(o.DocCount); }),
 						mType = sumBy(oData.RptVolume || [], function (o) { return o.Doctype; }, function (o) { return num(o.DocCount); });
 					return chartOptions.stackedBar(aLabels, Object.keys(mType).sort(function (a, b) {
 						return mType[b] - mType[a];
@@ -277,7 +277,7 @@ sap.ui.define([
 					aCells = (oData.RptActivity || []).map(function (o) {
 						var v = num(o.Views) + num(o.Downloads);
 						nMax = Math.max(nMax, v);
-						return [num(o.Hour), num(o.Weekday) - 1, v];
+						return [num(o.HourOfDay), num(o.Weekday) - 1, v];
 					});
 					return chartOptions.heatmap(Array.from({ length: 24 }, function (x, h) { return String(h); }), aDays, aCells, nMax);
 				case "qual":
@@ -287,8 +287,8 @@ sap.ui.define([
 				case "ret":
 					var aYears = years(oData), mD = {}, mR = {};
 					(oData.RptRetention || []).forEach(function (o) {
-						mD[o.Year] = (mD[o.Year] || 0) + num(o.Destroy);
-						mR[o.Year] = (mR[o.Year] || 0) + num(o.Review);
+						mD[o.CalYear] = (mD[o.CalYear] || 0) + num(o.Destroy);
+						mR[o.CalYear] = (mR[o.CalYear] || 0) + num(o.Review);
 					});
 					return chartOptions.stackedBar(aYears, [
 						{ name: fnText("rptDestroy"), data: aYears.map(function (y) { return mD[y]; }) },
@@ -305,7 +305,7 @@ sap.ui.define([
 						{ name: fnText("rptColSlaH"), data: aS.map(function (o) { return num(o.SlaHours); }) }, { unit: fnText("rptUnitHour") });
 				case "sec":
 					var mDen = {};
-					(oData.RptSecurity || []).forEach(function (o) { mDen[o.Month] = num(o.Denied); });
+					(oData.RptSecurity || []).forEach(function (o) { mDen[o.YearMonth] = num(o.Denied); });
 					return chartOptions.line(aLabels, [{ name: fnText("rptColDenied"), area: true, color: "#D20A0A",
 						data: aMonths.map(function (m) { return mDen[m.key] || 0; }) }]);
 				default:

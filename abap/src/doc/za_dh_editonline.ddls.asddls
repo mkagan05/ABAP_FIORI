@@ -2,5 +2,5 @@
 define abstract entity ZA_DH_EditOnline
 {
   // T izleyerek düzenle, S öneri, V salt okunur (boşsa T)
-  Mode : abap.char(1);
+  EditMode : abap.char(1);
 }

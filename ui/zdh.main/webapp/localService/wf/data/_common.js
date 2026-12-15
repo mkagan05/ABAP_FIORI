@@ -24,7 +24,7 @@ async function addLog(base, row, stepId, event, user, detail) {
 	const oLog = await base.base.getEntityInterface("WfLog");
 	const all = await oLog.getAllEntries();
 	const no = all.filter((l) => l.InstId === row.InstId).reduce((m, l) => Math.max(m, l.LogNo), 0) + 1;
-	await oLog.addEntry({ InstId: row.InstId, LogNo: no, DocId: row.DocId, FlowId: row.FlowId, At: iso(Date.now()),
+	await oLog.addEntry({ InstId: row.InstId, LogNo: no, DocId: row.DocId, FlowId: row.FlowId, LoggedAt: iso(Date.now()),
 		StepId: stepId, StepName: row.StepName || "", Event: event, Uname: user, UserName: USERS[user] || user, Detail: detail });
 }
 module.exports = { shiftRows, fail, addLog, iso, USERS, ME };

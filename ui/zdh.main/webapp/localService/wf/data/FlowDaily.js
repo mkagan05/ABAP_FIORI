@@ -2,4 +2,4 @@
 "use strict";
 const { shiftRows } = require("./_common");
 const rows = require("./FlowDaily.json");
-module.exports = { getInitialDataSet: () => shiftRows(rows, ["Day"], true) };
+module.exports = { getInitialDataSet: () => shiftRows(rows, ["StatDate"], true) };

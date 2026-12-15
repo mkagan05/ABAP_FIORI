@@ -75,7 +75,7 @@ OBJECTS = [
         indexes=[("TOK", ["CLIENT", "TOKEN_HASH"]), ("TGT", ["CLIENT", "TARGET_ID"]), ("CRT", ["CLIENT", "CREATED_BY"])])),
     (K, tabl("ZDH_SHARE_OPEN", "DocHub share open log", [
         ("CLIENT", "MANDT", True), ("SHARE_ID", "ZDH_UUID", True), ("OPEN_NO", "INT4", True),
-        ("AT", "TIMESTAMPL", False), ("IP", "CHAR(45)", False), ("RESULT", "CHAR(1)", False),
+        ("OPENED_AT", "TIMESTAMPL", False), ("IP", "CHAR(45)", False), ("OPEN_RESULT", "CHAR(1)", False),
         ("REASON", "CHAR(10)", False)])),
     (K, tabl("ZDH_SHARE_OTP", "DocHub share one-time code", [
         ("CLIENT", "MANDT", True), ("SHARE_ID", "ZDH_UUID", True), ("CODE_HASH", "RAW(32)", False),
@@ -87,14 +87,14 @@ OBJECTS = [
     # ---------------------------------------------------------------- M4: işaret, OnlyOffice, nihai sürüm
     (K, tabl("ZDH_MARKUP", "DocHub document markup", [
         ("CLIENT", "MANDT", True), ("MARK_ID", "ZDH_UUID", True), ("DOC_ID", "ZDH_UUID", False),
-        ("VER_NO", "INT4", False), ("PAGE", "INT4", False), ("KIND", "CHAR(1)", False), ("GEOM", "STRING", False),
+        ("VER_NO", "INT4", False), ("PAGE_NO", "INT4", False), ("KIND", "CHAR(1)", False), ("GEOM", "STRING", False),
         ("COLOR", "CHAR(7)", False), ("TEXT", "STRING", False), ("STAMP", "CHAR(10)", False),
         ("CREATED_BY", "SYUNAME", False), ("CREATED_AT", "TIMESTAMPL", False)],
         indexes=[("DOC", ["CLIENT", "DOC_ID", "VER_NO"])])),
     (K, tabl("ZDH_OO_SESS", "DocHub OnlyOffice editing session", [
         ("CLIENT", "MANDT", True), ("SESS_ID", "ZDH_UUID", True), ("DOC_ID", "ZDH_UUID", False),
         ("VER_NO", "INT4", False), ("DOC_KEY", "CHAR(128)", False), ("UNAME", "SYUNAME", False),
-        ("MODE", "CHAR(1)", False), ("TOKEN_HASH", "RAW(32)", False), ("TOKEN_USED", "ABAP_BOOLEAN", False),
+        ("EDIT_MODE", "CHAR(1)", False), ("TOKEN_HASH", "RAW(32)", False), ("TOKEN_USED", "ABAP_BOOLEAN", False),
         ("EXPIRES_AT", "TIMESTAMPL", False), ("STATUS", "CHAR(1)", False), ("CREATED_AT", "TIMESTAMPL", False)],
         indexes=[("KEY", ["CLIENT", "DOC_KEY"]), ("TOK", ["CLIENT", "TOKEN_HASH"]), ("DOC", ["CLIENT", "DOC_ID", "STATUS"])])),
     (K, tabl("ZDH_SECRET", "DocHub secret (SSF enveloped)", [
@@ -387,7 +387,7 @@ MARKUP = Bo(
     folder=K, pool="ZBP_R_DH_MARKUP", auth="self", audit=False, instance_auth=True,
     root_ops="create; update; delete;", dcl="_Visible.Uname = aspect user",
     root=Ent("Markup", "Markup", "zdh_markup",
-             [("mark_id", "MarkId"), ("doc_id", "DocId"), ("ver_no", "VerNo"), ("page", "Page"), ("kind", "Kind"),
+             [("mark_id", "MarkId"), ("doc_id", "DocId"), ("ver_no", "VerNo"), ("page_no", "PageNo"), ("kind", "Kind"),
               ("geom", "Geom"), ("color", "Color"), ("text", "Text"), ("stamp", "Stamp"),
               ("created_by", "CreatedBy"), ("created_at", "CreatedAt")],
              ["mark_id"], "Markup", uuid_key="mark_id", readonly=["CreatedBy", "CreatedAt", "IsMine"],
@@ -412,7 +412,7 @@ MARKUP = Bo(
       ENDIF.
       TRY.
           zcl_dh_markup=>validate( VALUE #( mark_id = ls_row-MarkId doc_id = ls_row-DocId ver_no = ls_row-VerNo
-                                            page = ls_row-Page kind = ls_row-Kind geom = ls_row-Geom
+                                            page_no = ls_row-PageNo kind = ls_row-Kind geom = ls_row-Geom
                                             color = ls_row-Color text = ls_row-Text stamp = ls_row-Stamp ) ).
         CATCH zcx_dh INTO DATA(lx).
           {_fail("Markup", "lx")}

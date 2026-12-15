@@ -60,6 +60,8 @@ Sistemler: **arka uç** S/4HANA 2022 (SAP_BASIS 7.57): ABAP, CDS, RAP, servis ba
 - [ ] **Pull**: sekiz alt paket gelir: `ZDOCHUB_CORE`, `ZDOCHUB_DOC`, `ZDOCHUB_ADMIN`, `ZDOCHUB_RPT`, `ZDOCHUB_WF`, `ZDOCHUB_COLLAB`, `ZDOCHUB_REG`, `ZDOCHUB_QM` (klasörler `abap/src/core`, `doc`, `admin`, `rpt`, `wf`, `collab`, `reg`, `qm`).
 - [ ] Depo özel ise GitHub erişim belirtecini yalnız abapGit penceresine girin, kaydetmeyin. (kurulum §1)
 - [ ] Tamam: abapGit listesinde kırmızı (eksik) nesne yok.
+- [ ] SAP sistemi github.com'a ulaşamıyorsa (`NIECONN_REFUSED`): **New Offline** depo açın, kökünde `.abapgit.xml` olan ZIP'i **Import ZIP** ile yükleyip **Pull** yapın. Güncellemelerde aynı depoda yeni ZIP → Import ZIP → Pull.
+- [ ] 15.12.2026 öncesi bir çekimden kalan **veri öğesi `ZDH_VLIST`** varsa silin (SE11 → Veri türü → `ZDH_VLIST` → Sil): aynı adlı tabloyla çakışır; yerine `ZDH_VLIST_ID` geldi. abapGit Pull silme önerirse onaylayın.
 
 ### 1.2 Toplu etkinleştirme (tüm paketler, tek sıra)
 

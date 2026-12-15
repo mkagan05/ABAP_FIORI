@@ -33,14 +33,14 @@ CLASS ltcl_number IMPLEMENTATION.
 
   METHOD counter.
     DATA lt_num TYPE STANDARD TABLE OF zdh_num WITH EMPTY KEY.
-    lt_num = VALUE #( ( object = 'REG_IN' year = iv_year last = iv_last ) ).
+    lt_num = VALUE #( ( object = 'REG_IN' num_year = iv_year last_no = iv_last ) ).
     go_env->insert_test_data( lt_num ).
   ENDMETHOD.
 
   METHOD number_first_of_year.
     cl_abap_unit_assert=>assert_equals( act = zcl_dh_number=>next( iv_object = 'REG_IN' iv_date = '20261203' )
                                         exp = `GLN-2026-000001` ).
-    SELECT SINGLE last FROM zdh_num WHERE object = 'REG_IN' AND year = '2026' INTO @DATA(lv_last).
+    SELECT SINGLE last_no FROM zdh_num WHERE object = 'REG_IN' AND num_year = '2026' INTO @DATA(lv_last).
     cl_abap_unit_assert=>assert_equals( act = lv_last exp = 1 ).
   ENDMETHOD.
 
@@ -56,7 +56,7 @@ CLASS ltcl_number IMPLEMENTATION.
     counter( iv_year = '2026' iv_last = 4531 ).
     cl_abap_unit_assert=>assert_equals( act = zcl_dh_number=>next( iv_object = 'REG_IN' iv_date = '20270101' )
                                         exp = `GLN-2027-000001` ).
-    SELECT SINGLE last FROM zdh_num WHERE object = 'REG_IN' AND year = '2026' INTO @DATA(lv_last).
+    SELECT SINGLE last_no FROM zdh_num WHERE object = 'REG_IN' AND num_year = '2026' INTO @DATA(lv_last).
     cl_abap_unit_assert=>assert_equals( act = lv_last exp = 4531 ).
   ENDMETHOD.
 

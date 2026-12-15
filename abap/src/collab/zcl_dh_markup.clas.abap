@@ -47,7 +47,7 @@ ENDCLASS.
 
 CLASS zcl_dh_markup IMPLEMENTATION.
   METHOD validate.
-    IF is_mark-page < 1.
+    IF is_mark-page_no < 1.
       fail( `PAGE` ).
     ENDIF.
     IF NOT ( is_mark-kind = 'H' OR is_mark-kind = 'N' OR is_mark-kind = 'D' OR is_mark-kind = 'S' ).
@@ -67,7 +67,7 @@ CLASS zcl_dh_markup IMPLEMENTATION.
       fail( `GEOM` ).
     ENDIF.
     SELECT COUNT(*) FROM zdh_markup
-      WHERE doc_id = @is_mark-doc_id AND ver_no = @is_mark-ver_no AND page = @is_mark-page
+      WHERE doc_id = @is_mark-doc_id AND ver_no = @is_mark-ver_no AND page_no = @is_mark-page_no
         AND mark_id <> @is_mark-mark_id
       INTO @DATA(lv_count).
     IF lv_count >= gc_max_per_page.

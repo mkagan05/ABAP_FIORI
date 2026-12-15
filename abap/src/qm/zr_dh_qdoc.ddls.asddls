@@ -17,7 +17,7 @@ define root view entity ZR_DH_QDoc
       code          as Code,
       doc_id        as DocId,
       cat           as Cat,
-      proc          as Proc,
+      proc_code     as ProcCode,
       org_id        as OrgId,
       rev           as Rev,
       status        as Status,

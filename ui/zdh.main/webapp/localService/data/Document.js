@@ -97,7 +97,7 @@ module.exports = {
 			if (!row.CheckedOutBy) { fail(this, "099", "Belge teslim alınmamış"); }
 			patch = { CheckedOutBy: "", CheckedOutByName: "", CheckedOutByMe: false, CheckedOutAt: null };
 		} else if (action.name === "editOnline") {
-			const mode = data.Mode || "T";
+			const mode = data.EditMode || "T";
 			if (["T", "S", "V"].indexOf(mode) < 0) { fail(this, "122", "Geçersiz kip: " + mode); }
 			if (mode !== "V" && row.FinalLock) { fail(this, "129", "Nihai sürüm kilitli; değişiklik için yeni akış (zeyilname) gerekir"); }
 			const cur = await curVersion(this.base, row);

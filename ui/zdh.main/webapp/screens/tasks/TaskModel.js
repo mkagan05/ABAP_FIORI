@@ -88,7 +88,7 @@ sap.ui.define(["zdh/lib/flowTimeline"], function (flowTimeline) {
 		/**
 		 * Akış geçmişi: günlükteki olaylar (done; red/ret bad), bekleyen adım (current), grafikte
 		 * kalan adımlar iade olmayan ilk kenar izlenerek (todo).
-		 * @param {object[]} aLog WfLog satırları (LogNo, Event, StepId, UserName, Detail, At)
+		 * @param {object[]} aLog WfLog satırları (LogNo, Event, StepId, UserName, Detail, LoggedAt)
 		 * @param {object} [oGraph] { steps:[{id,kind,name,sub}], edges:[{src,tgt,ret}] }
 		 * @param {string} sCurrent bekleyen adım; boşsa örnek bitmiş
 		 * @param {object} oFmt biçimlendirme

@@ -20,7 +20,7 @@ authorization master ( global, instance )
       MarkId           = mark_id;
       DocId            = doc_id;
       VerNo            = ver_no;
-      Page             = page;
+      PageNo           = page_no;
       Kind             = kind;
       Geom             = geom;
       Color            = color;

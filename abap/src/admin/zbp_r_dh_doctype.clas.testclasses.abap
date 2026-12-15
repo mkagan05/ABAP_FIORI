@@ -7,7 +7,7 @@ CLASS ltcl_doctype DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLE
     METHODS teardown.
     "! INVOICE2 türünü bir indeks alanıyla oluşturur ve kaydeder; mesaj numaralarını döner.
     METHODS create_type
-      IMPORTING iv_vlist  TYPE zdh_vlist
+      IMPORTING iv_vlist  TYPE zdh_vlist_id
       EXPORTING ev_ok     TYPE abap_bool
                 et_msgnos TYPE string_table.
     METHODS doctype_field_vlist_must_exist FOR TESTING.

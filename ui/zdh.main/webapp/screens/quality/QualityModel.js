@@ -148,7 +148,7 @@ sap.ui.define([
 					default: return true;
 				}
 			}).map(function (d) {
-				return { id: d.QdocId, code: d.Code, title: d.DocTitle, proc: d.Proc || "", cat: fnText("qdCat" + d.Cat),
+				return { id: d.QdocId, code: d.Code, title: d.DocTitle, proc: d.ProcCode || "", cat: fnText("qdCat" + d.Cat),
 					rev: fnText("qdRev", [d.Rev]), status: d.Status, statusText: fnText("qdSt" + d.Status),
 					state: QualityModel.statusState(d.Status), eff: date(d.EffDate), next: date(d.NextReview),
 					late: !!d.ReviewLate };

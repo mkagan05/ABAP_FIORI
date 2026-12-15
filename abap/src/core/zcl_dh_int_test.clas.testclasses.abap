@@ -88,9 +88,9 @@ CLASS ltcl_int IMPLEMENTATION.
     DATA(ls) = zcl_dh_int_test=>run( 'MAIL' ).
     cl_abap_unit_assert=>assert_equals( act = ls-result exp = 'E' ).
     cl_abap_unit_assert=>assert_equals( act = ls-message exp = `MAIL_SENDER` ).
-    SELECT SINGLE code, result FROM zdh_int_log INTO @DATA(ls_log).
+    SELECT SINGLE code, log_result FROM zdh_int_log INTO @DATA(ls_log).
     cl_abap_unit_assert=>assert_equals( act = ls_log-code exp = 'MAIL' ).
-    cl_abap_unit_assert=>assert_equals( act = ls_log-result exp = 'E' ).
+    cl_abap_unit_assert=>assert_equals( act = ls_log-log_result exp = 'E' ).
   ENDMETHOD.
 
   METHOD int_test_config_only_ok.

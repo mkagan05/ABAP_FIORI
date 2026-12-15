@@ -1,0 +1,33 @@
+// Tablo alanı ve CDS öğe adları SAP'nin ayrılmış kelime listesinde (TRESE) olmamalı.
+// SAP etkinleştirmesi "X is a reserved word (choose another field name)" der; CDS'te
+// COUNT gibi anahtar sözcükler ayrıştırma hatası verir. Liste: SAP'nin bu kurulumda
+// işaretledikleri + yaygın SQL ayrılmış sözcükleri.
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
+const RESERVED = new Set(`
+ASSIGN AT COUNT DAY EXTERNAL HOUR LABEL LAST LEVEL MODE MONTH NO OPEN PAGE PROC RESULT RULE YEAR
+ADD ALL ALTER AND ANY AS ASC AVG BETWEEN BY CASE CAST CHECK COLUMN CONSTRAINT CREATE CROSS CURRENT
+DATE DEFAULT DELETE DESC DISTINCT DROP ELSE END ESCAPE EXISTS FOR FOREIGN FROM FULL GRANT GROUP
+HAVING IN INDEX INNER INSERT INTO IS JOIN KEY LEFT LIKE LIMIT MAX MIN MINUTE NOT NULL OF OFFSET ON
+OR ORDER OUTER PRIMARY REFERENCES REVOKE RIGHT ROW ROWS SECOND SELECT SESSION SET SUM TABLE THEN
+TIME TIMESTAMP TO TOP UNION UPDATE USER USING VALUES VIEW WHEN WHERE WITH ZONE`.trim().split(/\s+/));
+let errors = 0;
+const bad = (p, n) => { console.error(`${p}: '${n}' ayrılmış kelime; başka ad seçin`); errors++; };
+const walk = (d) => readdirSync(d).forEach((f) => {
+  const p = join(d, f);
+  if (statSync(p).isDirectory()) return walk(p);
+  const src = readFileSync(p, "utf8");
+  if (p.endsWith(".tabl.xml")) {
+    for (const m of src.matchAll(/<FIELDNAME>([A-Z0-9_]+)<\/FIELDNAME>/g)) if (RESERVED.has(m[1])) bad(p, m[1]);
+  } else if (p.endsWith(".ddls.asddls")) {
+    const code = src.replace(/\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "");
+    for (const raw of code.split("\n")) {
+      const l = raw.replace(/@[\w.]+\s*(:\s*(\[[^\]]*\]|\{[^}]*\}|'[^']*'|[^\s,;]+))?/g, "").trim();
+      if (/\b(select|join|define)\b/i.test(l)) continue;
+      const m = /^(?:key\s+)?([A-Za-z_]\w*)\s*:\s*[A-Za-z_]/i.exec(l) || /\bas\s+([A-Za-z_]\w*)\s*,?\s*$/i.exec(l);
+      if (m && RESERVED.has(m[1].toUpperCase())) bad(p, m[1]);
+    }
+  }
+});
+walk("abap/src");
+process.exit(errors ? 1 : 0);

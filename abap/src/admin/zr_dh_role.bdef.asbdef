@@ -127,6 +127,6 @@ etag dependent by _Role
       RoleId           = role_id;
       Doctype          = doctype;
       Fieldname        = fieldname;
-      Rule             = rule;
+      RuleCode         = fld_rule;
     }
 }

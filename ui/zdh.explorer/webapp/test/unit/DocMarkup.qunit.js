@@ -10,10 +10,10 @@ sap.ui.define([
 	QUnit.module("DocMarkup");
 
 	QUnit.test("işaret → OData yükü (belge, sürüm; boş metin/damga)", function (assert) {
-		assert.deepEqual(DocMarkup.payload({ Page: 2, Kind: "H", Geom: "{\"x\":0.1}", Color: "#FFD400" }, D1, 2), {
-			DocId: D1, VerNo: 2, Page: 2, Kind: "H", Geom: "{\"x\":0.1}", Color: "#FFD400", Text: "", Stamp: ""
+		assert.deepEqual(DocMarkup.payload({ PageNo: 2, Kind: "H", Geom: "{\"x\":0.1}", Color: "#FFD400" }, D1, 2), {
+			DocId: D1, VerNo: 2, PageNo: 2, Kind: "H", Geom: "{\"x\":0.1}", Color: "#FFD400", Text: "", Stamp: ""
 		});
-		assert.deepEqual(DocMarkup.payload({ Page: 1, Kind: "S", Geom: "{}", Color: "#00A3A3", Stamp: "SEEN" }, D1, 1).Stamp, "SEEN");
+		assert.deepEqual(DocMarkup.payload({ PageNo: 1, Kind: "S", Geom: "{}", Color: "#00A3A3", Stamp: "SEEN" }, D1, 1).Stamp, "SEEN");
 	});
 
 	QUnit.test("sahip olmayan işarette silme kapalı", function (assert) {

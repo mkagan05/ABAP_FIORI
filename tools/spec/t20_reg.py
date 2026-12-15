@@ -50,8 +50,8 @@ OBJECTS = [
         ("TS", "TIMESTAMPL", False), ("EVENT", "ZDH_REG_EVENT", False), ("UNAME", "SYUNAME", False),
         ("ORG_ID", "ZDH_UUID", False), ("RESP", "SYUNAME", False), ("NOTE", "CHAR(255)", False)])),
     (R, tabl("ZDH_NUM", "DocHub number counter", [
-        ("CLIENT", "MANDT", True), ("OBJECT", "CHAR(10)", True), ("YEAR", "NUMC(4)", True),
-        ("LAST", "INT4", False)])),
+        ("CLIENT", "MANDT", True), ("OBJECT", "CHAR(10)", True), ("NUM_YEAR", "NUMC(4)", True),
+        ("LAST_NO", "INT4", False)])),
     # ---------------------------------------------------------------- Kurallar (Task 2)
     (R, intf_xml("ZIF_DH_CALENDAR", "DocHub working-day calendar")),
     (R, clas_xml("ZCL_DH_CALENDAR", "DocHub working-day calendar")),

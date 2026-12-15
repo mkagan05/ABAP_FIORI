@@ -205,7 +205,7 @@ CLASS zcl_dh_oo IMPLEMENTATION.
     " güncel sürümü ilerletse de anahtar aynı kalır. Görüntüleme (V) kendi anahtarıyla açılır ve
     " anahtar vermez. Teslim alanın düzenleme oturumu yoksa başkası düzenleyemez (098).
     SELECT SINGLE doc_key FROM zdh_oo_sess
-      WHERE doc_id = @iv_doc AND status = 'O' AND ( mode = 'T' OR mode = 'S' ) AND expires_at > @iv_now
+      WHERE doc_id = @iv_doc AND status = 'O' AND ( edit_mode = 'T' OR edit_mode = 'S' ) AND expires_at > @iv_now
       INTO @DATA(lv_doc_key).
     IF lv_edit = abap_false.
       CLEAR lv_doc_key.
@@ -232,7 +232,7 @@ CLASS zcl_dh_oo IMPLEMENTATION.
                           ver_no     = ls_doc-cur_ver
                           doc_key    = lv_doc_key
                           uname      = iv_user
-                          mode       = iv_mode
+                          edit_mode  = iv_mode
                           token_hash = token_hash( rs-file_token )
                           token_used = abap_false
                           expires_at = cl_abap_tstmp=>add( tstmp = iv_now secs = lv_hours * 3600 )
@@ -270,14 +270,14 @@ CLASS zcl_dh_oo IMPLEMENTATION.
     IF iv_separate = abap_true AND gv_inline = abap_true.
       INSERT zdh_oo_sess FROM @is_open-session.
       zcl_dh_audit=>log( iv_obj_type = 'DOC' iv_obj_id = is_open-session-doc_id iv_action = 'OO_OPEN'
-                         iv_detail = |{ is_open-session-mode } { is_open-session-ver_no }| ).
+                         iv_detail = |{ is_open-session-edit_mode } { is_open-session-ver_no }| ).
       RETURN.
     ENDIF.
     IF iv_separate = abap_true.
       INSERT zdh_oo_sess CONNECTION (gc_connection) FROM @is_open-session.
       COMMIT CONNECTION (gc_connection).
       zcl_dh_audit=>log_committed( iv_obj_type = 'DOC' iv_obj_id = is_open-session-doc_id iv_action = 'OO_OPEN'
-                                   iv_detail = |{ is_open-session-mode } { is_open-session-ver_no }| ).
+                                   iv_detail = |{ is_open-session-edit_mode } { is_open-session-ver_no }| ).
       RETURN.
     ENDIF.
     INSERT zdh_oo_sess FROM @is_open-session.
@@ -286,7 +286,7 @@ CLASS zcl_dh_oo IMPLEMENTATION.
         WHERE doc_id = @is_open-session-doc_id AND co_by = @space.
     ENDIF.
     zcl_dh_audit=>log( iv_obj_type = 'DOC' iv_obj_id = is_open-session-doc_id iv_action = 'OO_OPEN'
-                       iv_detail = |{ is_open-session-mode } { is_open-session-ver_no }| ).
+                       iv_detail = |{ is_open-session-edit_mode } { is_open-session-ver_no }| ).
   ENDMETHOD.
 
   METHOD file.
@@ -327,7 +327,7 @@ CLASS zcl_dh_oo IMPLEMENTATION.
         RETURN.
     ENDTRY.
     " Dönüştürme oturumlarının (C) geri çağırması yoktur; onların anahtarı burada bilinmez sayılır.
-    SELECT * FROM zdh_oo_sess WHERE doc_key = @ls_cb-key AND mode <> 'C' INTO TABLE @DATA(lt_sess).
+    SELECT * FROM zdh_oo_sess WHERE doc_key = @ls_cb-key AND edit_mode <> 'C' INTO TABLE @DATA(lt_sess).
     IF lt_sess IS INITIAL.
       rv = reject( iv_detail = |key { ls_cb-key }| ).
       RETURN.
@@ -336,7 +336,7 @@ CLASS zcl_dh_oo IMPLEMENTATION.
     " Yalnız düzenleme oturumları (T/S) kaydeder ve teslim almayı bırakır; görüntüleme anahtarı bırakmaz.
     DATA lt_users TYPE string_table.
     DATA(lv_live) = abap_false.
-    LOOP AT lt_sess INTO DATA(ls_s) WHERE mode <> 'V'.
+    LOOP AT lt_sess INTO DATA(ls_s) WHERE edit_mode <> 'V'.
       INSERT CONV string( ls_s-uname ) INTO TABLE lt_users.
       " Açık (O) düzenleme oturumu süresi geçse de kaydeder: sekmesi uzun süre açık kalan kullanıcının
       " değişiklikleri kaybolmasın, belge teslim alınmış kalmasın. Süre yalnız dosya jetonunu sınırlar;
@@ -428,7 +428,7 @@ CLASS zcl_dh_oo IMPLEMENTATION.
 
   METHOD force_save.
     SELECT SINGLE doc_key FROM zdh_oo_sess
-      WHERE doc_id = @iv_doc AND status = 'O' AND ( mode = 'T' OR mode = 'S' ) AND expires_at > @iv_now
+      WHERE doc_id = @iv_doc AND status = 'O' AND ( edit_mode = 'T' OR edit_mode = 'S' ) AND expires_at > @iv_now
       INTO @DATA(lv_doc_key).
     IF sy-subrc <> 0.
       RAISE EXCEPTION zcx_dh=>create( iv_msgno = '133' iv_v1 = `session` ).
@@ -463,7 +463,7 @@ CLASS zcl_dh_oo IMPLEMENTATION.
                          ver_no     = iv_ver
                          doc_key    = |{ iv_doc }-{ iv_ver }-pdf-{ to_lower( CONV string( new_hex( 5 ) ) ) }|
                          uname      = sy-uname
-                         mode       = 'C'
+                         edit_mode  = 'C'
                          token_hash = token_hash( lv_token )
                          token_used = abap_false
                          expires_at = cl_abap_tstmp=>add( tstmp = iv_now secs = gc_convert_secs )

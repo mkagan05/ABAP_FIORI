@@ -4,6 +4,6 @@
 module.exports = {
 	getInitialDataSet: () => require("./Org.json"),
 	async executeAction(action) {
-		return action.name === "syncFromOm" ? { Count: 0 } : undefined;
+		return action.name === "syncFromOm" ? { ItemCount: 0 } : undefined;
 	}
 };

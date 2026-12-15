@@ -118,8 +118,8 @@ CLASS zcl_dh_q_auth IMPLEMENTATION.
       APPEND VALUE #( uname    = iv_uname
                       doctype  = lv_doctype
                       action   = iv_action
-                      no       = ls_step-no
-                      result   = ls_step-result
+                      stepno   = ls_step-no
+                      outcome  = ls_step-result
                       detail   = ls_step-detail
                       verdict  = lv_verdict
                       docno    = iv_docno

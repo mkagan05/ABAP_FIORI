@@ -14,7 +14,7 @@ define view entity ZC_DH_WfLog
   key Log.log_no       as LogNo,
       Inst.doc_id      as DocId,
       Inst.flow_id     as FlowId,
-      Log.at           as At,
+      Log.logged_at    as LoggedAt,
       Log.step_id      as StepId,
       Step.name        as StepName,
       Log.event        as Event,

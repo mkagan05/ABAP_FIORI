@@ -20,7 +20,7 @@ module.exports = {
 			}
 			await this.base.updateEntry(keys, { Locked: true, LockReason: reason });
 		} else if (action.name === "syncFromSap") {
-			return { Count: 0 };
+			return { ItemCount: 0 };
 		} else if (action.name === "unlock") {
 			const [old] = await oLock.fetchEntries(k);
 			if (old) { await oLock.removeEntry(k); }

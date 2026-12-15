@@ -17,7 +17,7 @@ sap.ui.define([
 	}
 	function appKey(r) { return r.Area + "|" + r.Code; }
 	function permKey(r) { return r.Doctype + "|" + r.Action; }
-	function ruleKey(r) { return r.Doctype + "|" + r.Fieldname + "|" + r.Rule; }
+	function ruleKey(r) { return r.Doctype + "|" + r.Fieldname + "|" + r.RuleCode; }
 
 	/**
 	 * Roller ve izinler (prototip "roles"): rol listesi, 9 eylemli belge izin matrisi, kabinet/evrak, paylaşım,
@@ -139,7 +139,7 @@ sap.ui.define([
 			}));
 			this._oState.setProperty("/app", flagMap(APP_FLAGS, AuthModel.appFlags(aApp, "APP")));
 			this._oState.setProperty("/rules", (oFull._FieldRule || []).map(function (r) {
-				return that._ruleRow(r.Doctype, r.Fieldname, r.Rule);
+				return that._ruleRow(r.Doctype, r.Fieldname, r.RuleCode);
 			}));
 			this._oState.setProperty("/users", oCore.assigns.filter(function (r) { return r.RoleId === sRoleId; }).map(function (r) {
 				var u = oCore.users.filter(function (x) { return x.Uname === r.Uname; })[0] || { Uname: r.Uname };
@@ -154,7 +154,7 @@ sap.ui.define([
 		},
 
 		_ruleRow: function (sDoctype, sField, sRule) {
-			return { Doctype: sDoctype, Fieldname: sField, Rule: sRule, docText: this._mType[sDoctype] || sDoctype,
+			return { Doctype: sDoctype, Fieldname: sField, RuleCode: sRule, docText: this._mType[sDoctype] || sDoctype,
 				fieldText: this._mField[sDoctype + "|" + sField] || sField };
 		},
 
@@ -189,7 +189,7 @@ sap.ui.define([
 			return {
 				perms: AuthModel.permRows(s.getProperty("/matrix")),
 				app: AuthModel.keepArea((this._mFull[this._sSel] || {})._RoleApp, ["REG", "SHARE"], aApp),
-				rules: s.getProperty("/rules").map(function (r) { return { Doctype: r.Doctype, Fieldname: r.Fieldname, Rule: r.Rule }; })
+				rules: s.getProperty("/rules").map(function (r) { return { Doctype: r.Doctype, Fieldname: r.Fieldname, RuleCode: r.RuleCode }; })
 			};
 		},
 
@@ -227,7 +227,7 @@ sap.ui.define([
 				});
 				dRule.add.forEach(function (r) {
 					aOps.push(function () {
-						return oHttp.post(sDraft + "/_FieldRule", { Doctype: r.Doctype, Fieldname: r.Fieldname, Rule: r.Rule });
+						return oHttp.post(sDraft + "/_FieldRule", { Doctype: r.Doctype, Fieldname: r.Fieldname, RuleCode: r.RuleCode });
 					});
 				});
 				return aOps.reduce(function (p, fn) { return p.then(fn); }, Promise.resolve());

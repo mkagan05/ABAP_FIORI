@@ -142,7 +142,7 @@ CLASS ltcl_share_http IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD opens.
-    SELECT COUNT(*) FROM zdh_share_open WHERE result = @iv_result INTO @rv.
+    SELECT COUNT(*) FROM zdh_share_open WHERE open_result = @iv_result INTO @rv.
   ENDMETHOD.
 
   METHOD header.
@@ -166,7 +166,7 @@ CLASS ltcl_share_http IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = ls-code exp = 410 ).
     cl_abap_unit_assert=>assert_equals( act = ls-page exp = zcl_dh_share_http=>gc_page-blocked ).
     cl_abap_unit_assert=>assert_equals( act = ls-reason exp = 'EXPIRED' ).
-    SELECT SINGLE reason FROM zdh_share_open WHERE result = 'B' INTO @DATA(lv_reason).
+    SELECT SINGLE reason FROM zdh_share_open WHERE open_result = 'B' INTO @DATA(lv_reason).
     cl_abap_unit_assert=>assert_equals( act = lv_reason exp = 'EXPIRED' ).
     cl_abap_unit_assert=>assert_char_cp( act = ls-body exp = '*expired*' ).
   ENDMETHOD.
@@ -244,7 +244,7 @@ CLASS ltcl_share_http IMPLEMENTATION.
     DATA(lv_pass) = call( |/{ lv_token }| )-set_pass.
     DATA(ls) = call( iv_path = |/{ lv_token }/download| iv_pass = lv_pass ).
     cl_abap_unit_assert=>assert_equals( act = ls-code exp = 403 ).
-    SELECT SINGLE reason FROM zdh_share_open WHERE result = 'B' INTO @DATA(lv_reason).
+    SELECT SINGLE reason FROM zdh_share_open WHERE open_result = 'B' INTO @DATA(lv_reason).
     cl_abap_unit_assert=>assert_equals( act = lv_reason exp = 'NODOWN' ).
   ENDMETHOD.
 

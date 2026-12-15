@@ -50,7 +50,7 @@ sap.ui.define(["sap/ui/model/odata/v4/ODataModel", "zdh/lib/ODataHttp"], functio
 		return rows(model("911"), "/AuthStep", "Uname eq 'SALIYEV' and Doctype eq 'ZFI_INV' and Action eq 'RD'")
 			.then(function (a) {
 				assert.equal(a.length, 7);
-				assert.equal(a[0].Result, "F");
+				assert.equal(a[0].Outcome, "F");
 				assert.equal(a[0].Detail, "LOCKED");
 				assert.equal(a[0].Verdict, "F");
 			});
@@ -62,7 +62,7 @@ sap.ui.define(["sap/ui/model/odata/v4/ODataModel", "zdh/lib/ODataHttp"], functio
 		var sBase = "Uname eq 'EPETROVA' and Doctype eq 'INVOICE' and Action eq 'RD'";
 		return rows(oModel, "/AuthStep", sBase + " and DocNo eq 'fatura 2026-001'").then(function (a) {
 			assert.equal(a.length, 7);
-			assert.equal(a[3].Result, "F");
+			assert.equal(a[3].Outcome, "F");
 			assert.equal(a[3].Detail, "SCOPE");
 			return rows(oModel, "/AuthStep", sBase + " and DocNo eq 'YOK-1'");
 		}).then(function (a) {

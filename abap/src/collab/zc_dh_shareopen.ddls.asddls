@@ -7,9 +7,9 @@ define view entity ZC_DH_ShareOpen
 {
   key share_id as ShareId,
   key open_no  as OpenNo,
-      at       as At,
+      opened_at as OpenedAt,
       ip       as Ip,
-      result   as Result,
+      open_result as Outcome,
       reason   as Reason,
       _Share
 }

@@ -42,7 +42,7 @@ CLASS ltcl_markup IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD mark.
-    rs = VALUE #( mark_id = '000000000000000000000000000000E1' doc_id = c_doc ver_no = 1 page = iv_page
+    rs = VALUE #( mark_id = '000000000000000000000000000000E1' doc_id = c_doc ver_no = 1 page_no = iv_page
                   kind = iv_kind geom = iv_geom color = iv_color stamp = iv_stamp created_by = 'ALICE' ).
   ENDMETHOD.
 
@@ -109,7 +109,7 @@ CLASS ltcl_markup IMPLEMENTATION.
     DATA lt_mark TYPE STANDARD TABLE OF zdh_markup WITH EMPTY KEY.
     DO zcl_dh_markup=>gc_max_per_page TIMES.
       APPEND VALUE #( mark_id = CONV zdh_uuid( |{ sy-index WIDTH = 32 ALIGN = RIGHT PAD = '0' }| )
-                      doc_id = c_doc ver_no = 1 page = 1 kind = 'H' ) TO lt_mark.
+                      doc_id = c_doc ver_no = 1 page_no = 1 kind = 'H' ) TO lt_mark.
     ENDDO.
     go_env->insert_test_data( lt_mark ).
     TRY.

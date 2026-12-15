@@ -1,4 +1,5 @@
 @AccessControl.authorizationCheck: #NOT_REQUIRED
+@Metadata.ignorePropagatedAnnotations: true
 @EndUserText.label: 'DocHub distribution target text'
 // Dağıtım hedefinin adı: WHO rol ve birimde kimliğin büyük harf onaltılık yazımı (32), kişide kullanıcı adı.
 define view entity ZI_DH_QWho

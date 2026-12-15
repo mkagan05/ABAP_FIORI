@@ -36,7 +36,7 @@ sap.ui.define([
 			var o = oKpi || {}, b = !!oKpi;
 			return [
 				{ key: "ACTIVE", label: fnText("shKpiActive"), value: b ? int(num(o.Active)) : "",
-					note: b ? fnText("shExternal", [int(num(o.External))]) : "", tone: "None" },
+					note: b ? fnText("shExternal", [int(num(o.ExternalCount))]) : "", tone: "None" },
 				// Uzatma isteği M3'te yok.
 				{ key: "EXPIRING", label: fnText("shKpiExpiring"), value: b ? int(num(o.Expiring)) : "",
 					note: b ? fnText("shExtendReq", ["—"]) : "", tone: "Warning" },
@@ -82,10 +82,10 @@ sap.ui.define([
 
 		/** Son 14 gün açılışları: iç / dış alıcı yığılmış çubuk. fnDay gün etiketini verir. */
 		openChart: function (aDaily, fnText, fnDay) {
-			var a = (aDaily || []).slice().sort(function (x, y) { return x.Day < y.Day ? -1 : 1; });
-			return chartOptions.stackedBar(a.map(function (r) { return fnDay(r.Day); }), [
+			var a = (aDaily || []).slice().sort(function (x, y) { return x.StatDate < y.StatDate ? -1 : 1; });
+			return chartOptions.stackedBar(a.map(function (r) { return fnDay(r.StatDate); }), [
 				{ name: fnText("shInternal"), data: a.map(function (r) { return num(r.Internal); }) },
-				{ name: fnText("shExternal2"), data: a.map(function (r) { return num(r.External); }), color: VIOLET }
+				{ name: fnText("shExternal2"), data: a.map(function (r) { return num(r.ExternalCount); }), color: VIOLET }
 			]);
 		},
 

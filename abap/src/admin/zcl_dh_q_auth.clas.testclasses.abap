@@ -79,7 +79,7 @@ CLASS ltcl_query IMPLEMENTATION.
                                           iv_docno = 'fatura 450004712' ).
     cl_abap_unit_assert=>assert_equals( act = lines( lt ) exp = 7 ).
     cl_abap_unit_assert=>assert_equals( act = lt[ 1 ]-verdict exp = 'P' ).
-    cl_abap_unit_assert=>assert_equals( act = lt[ 4 ]-result exp = 'P' ).
+    cl_abap_unit_assert=>assert_equals( act = lt[ 4 ]-outcome exp = 'P' ).
     cl_abap_unit_assert=>assert_equals( act = lt[ 1 ]-docid exp = c_doc ).
     cl_abap_unit_assert=>assert_equals( act = lt[ 1 ]-orgid exp = c_u1 ).
   ENDMETHOD.

@@ -750,7 +750,7 @@ CLASS ltcl_explain IMPLEMENTATION.
     DATA lt_rule TYPE STANDARD TABLE OF zdh_fld_rule WITH EMPTY KEY.
     DATA lt_ur TYPE STANDARD TABLE OF zdh_user_role WITH EMPTY KEY.
     lt_ur = VALUE #( ( uname = c_user role_id = c_r1 scope = 'A' ) ( uname = c_user role_id = c_r2 scope = 'A' ) ).
-    lt_rule = VALUE #( ( role_id = c_r1 doctype = 'ZFI_INV' fieldname = 'IBAN' rule = 'M' ) ).
+    lt_rule = VALUE #( ( role_id = c_r1 doctype = 'ZFI_INV' fieldname = 'IBAN' fld_rule = 'M' ) ).
     go_env->insert_test_data( lt_ur ).
     go_env->insert_test_data( lt_rule ).
     cl_abap_unit_assert=>assert_initial( zcl_dh_auth=>get( c_user )->field_rule( iv_doctype = 'ZFI_INV' iv_field = 'IBAN' ) ).
@@ -760,8 +760,8 @@ CLASS ltcl_explain IMPLEMENTATION.
     DATA lt_rule TYPE STANDARD TABLE OF zdh_fld_rule WITH EMPTY KEY.
     DATA lt_ur TYPE STANDARD TABLE OF zdh_user_role WITH EMPTY KEY.
     lt_ur = VALUE #( ( uname = c_user role_id = c_r1 scope = 'A' ) ( uname = c_user role_id = c_r2 scope = 'A' ) ).
-    lt_rule = VALUE #( ( role_id = c_r1 doctype = 'ZFI_INV' fieldname = 'IBAN' rule = 'H' )
-                       ( role_id = c_r2 doctype = 'ZFI_INV' fieldname = 'IBAN' rule = 'M' ) ).
+    lt_rule = VALUE #( ( role_id = c_r1 doctype = 'ZFI_INV' fieldname = 'IBAN' fld_rule = 'H' )
+                       ( role_id = c_r2 doctype = 'ZFI_INV' fieldname = 'IBAN' fld_rule = 'M' ) ).
     go_env->insert_test_data( lt_ur ).
     go_env->insert_test_data( lt_rule ).
     DATA(lo) = zcl_dh_auth=>get( c_user ).
@@ -817,7 +817,7 @@ CLASS ltcl_mask IMPLEMENTATION.
     IF iv_roles > 1.
       APPEND VALUE #( uname = sy-uname role_id = c_r2 ) TO lt_ur.
     ENDIF.
-    lt_rule = VALUE #( ( role_id = c_r1 doctype = 'ZFI_INV' fieldname = 'IBAN' rule = 'M' ) ).
+    lt_rule = VALUE #( ( role_id = c_r1 doctype = 'ZFI_INV' fieldname = 'IBAN' fld_rule = 'M' ) ).
     go_env->insert_test_data( lt_idx ).
     go_env->insert_test_data( lt_doc ).
     go_env->insert_test_data( lt_dt ).

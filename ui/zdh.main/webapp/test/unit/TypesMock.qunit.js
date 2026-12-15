@@ -73,7 +73,7 @@ sap.ui.define(["zdh/lib/ODataHttp"], function (ODataHttp) {
 				return oHttp.post(sPath + "/" + NS + "validate", {});
 			}).then(function (o) {
 				assert.equal(o.value.length, 1);
-				assert.equal(o.value[0].Level, 1);
+				assert.equal(o.value[0].IssueLevel, 1);
 				return oHttp.post(sPath + "/" + NS + "publish", {}).then(function () {
 					assert.ok(false, "hata bekleniyordu");
 				}, function (oError) {

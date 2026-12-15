@@ -3,7 +3,7 @@
 // Saklama süresi dolacak belgeler, beş yıl. Süzgeçler yalnız eq; sorgu sınıfı ZCL_DH_REPORT'u çağırır.
 define custom entity ZC_DH_RptRetention
 {
-  key Year      : abap.numc(4);
+  key CalYear   : abap.numc(4);
   key Doctype   : zdh_doctype;
       Destroy   : abap.int4;
       Review    : abap.int4;

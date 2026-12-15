@@ -57,7 +57,7 @@ sap.ui.define([], function () {
 	/**
 	 * Depolama büyümesi: sunucu başına 12 ay gerçek (GB, ay sonu toplamı) + 6 ay tahmin (son 12 ayın ortalama
 	 * aylık büyüme oranıyla). Ay sonu toplamı bugünkü toplamdan sonraki ayların yüklemeleri düşülerek bulunur.
-	 * @param {object[]} aMonths RepoMonth satırları { ServerId, Month, Bytes }
+	 * @param {object[]} aMonths RepoMonth satırları { ServerId, YearMonth, Bytes }
 	 * @param {object[]} aServers { ServerId, Bytes } (bugünkü toplam)
 	 * @param {string} sThisMonth "YYYYMM"
 	 */
@@ -66,7 +66,7 @@ sap.ui.define([], function () {
 		for (var i = -11; i <= 6; i++) { months.push(addMonths(sThisMonth, i)); }
 		var series = (aServers || []).map(function (oSrv) {
 			var add = months.slice(0, 12).map(function (sM) {
-				return (aMonths || []).filter(function (r) { return r.ServerId === oSrv.ServerId && r.Month === sM; })
+				return (aMonths || []).filter(function (r) { return r.ServerId === oSrv.ServerId && r.YearMonth === sM; })
 					.reduce(function (s, r) { return s + Number(r.Bytes || 0); }, 0);
 			});
 			var cum = [];
@@ -97,7 +97,7 @@ sap.ui.define([], function () {
 			write.push(0);
 		}
 		(aLog || []).forEach(function (r) {
-			if (r.Code !== "CS" || r.Result !== "E") { return; }
+			if (r.Code !== "CS" || r.Outcome !== "E") { return; }
 			var n = idx[ymd(new Date(r.Ts))];
 			if (n === undefined) { return; }
 			var sOp = String(r.Op || "");

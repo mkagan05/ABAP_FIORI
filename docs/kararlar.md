@@ -969,3 +969,25 @@ Projenin tamamı alan alan bağımsız inceleyicilerle okundu; her bulgu güncel
 - İndeks süzgeci ve klasör süzgeci gerçek hacimde (on binlerce belge) döküm veriyor mu.
 - `MAIL_SENDER` ile gönderim SOST'ta başarılı mı.
 - Bu gözden geçirmede eklenen ABAP birim testleri hiç çalıştırılmadı: `duplicate_step_ids_dropped`, `check_format_*`, `callback_after_expiry_saves`, `status_ranges`, `no_match_is_empty`, `long_number_no_dump`, `move_missing_target_fails`, `delete_used_repo_177`, `delete_unused_repo_ok`.
+
+## İlk SAP etkinleştirmesi (15.12.2026)
+
+İlk abapGit çekiminde S/4HANA 2022 etkinleştirmesi şunları reddetti; hepsi düzeltildi.
+
+- Ayrılmış kelimeler (TRESE): tablo alanları ve CDS öğeleri `AT`, `RESULT`, `MODE`, `DAY`, `MONTH`, `YEAR`, `HOUR`, `LAST`,
+  `OPEN`, `EXTERNAL`, `LEVEL`, `LABEL`, `RULE`, `ASSIGN`, `PROC`, `PAGE`, `NO`, `COUNT` olamaz. Yeni adlar:
+  - Tablolar: `ZDH_OO_SESS.EDIT_MODE`, `ZDH_SHARE_OPEN.OPENED_AT/OPEN_RESULT`, `ZDH_INT_LOG.LOG_RESULT`, `ZDH_WF_LOG.LOGGED_AT`,
+    `ZDH_NUM.NUM_YEAR/LAST_NO`, `ZDH_RPT_SUB.SEND_HOUR`, `ZDH_FLD_RULE.FLD_RULE`, `ZDH_WF_STEP.ASSIGN_KIND/ASSIGN_RULE`,
+    `ZDH_MARKUP.PAGE_NO`, `ZDH_WF_EDGE.EDGE_LABEL`, `ZDH_QDOC.PROC_CODE`.
+  - OData öğeleri: `ItemCount` (ZA_DH_Count, ZA_DH_QCount), `EditMode`, `Outcome` (TestResult, AuthStep, IntLog, ShareOpen),
+    `IssueLevel`, `StepNo`, `YearMonth` (RepoMonth, RptVolume, RptSecurity), `CalYear`, `HourOfDay`, `SendHour`, `StatDate`
+    (ShareOpenDaily, RptServerMs, FlowDaily), `EventAt`, `OpenedAt`, `LoggedAt`, `ExternalCount`, `OpenCount`, `PageNo`,
+    `RuleCode`, `ProcCode`, `ValueStr` (eski `ValueS`).
+  - `scripts/check-reserved-names.mjs` (lint:abap içinde) bu listeyi ve yaygın SQL ayrılmış kelimelerini yakalar.
+- Veri öğesi `ZDH_VLIST`, tablo `ZDH_VLIST` ile aynı ad alanında: veri öğesi `ZDH_VLIST_ID` oldu.
+- CDS'te RAW alanda `is initial` yok: `= hextobin( '000…0' )` ile karşılaştırılır (ZI_DH_CabTplFolders, ZI_DH_RoleCover).
+- UNION içeren görünüm varlıklarında `@Metadata.ignorePropagatedAnnotations: true` zorunlu.
+- `$session.system_language` basit CASE'te kullanılamaz: arama CASE'ine çevrildi (ZI_DH_UserLang).
+- `count( * )` zaten INT4: aynı türe CAST uyarısı kaldırıldı.
+- Ruling: AccessControl uyarıları (ZC `#CHECK`, ZR `#NOT_REQUIRED`) bilerek bırakıldı: yetki ZC katmanında — yanlışsa maliyet: yalnız uyarı.
+- Ruling: OData adları yeniden adlandırıldı; arayüz, mock üreticileri ve testler aynı adlara taşındı — yanlışsa maliyet: kaçan bir bağlama boş alan gösterir (mock sözleşme denetimi 0 fark).

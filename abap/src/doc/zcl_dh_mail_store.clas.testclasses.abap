@@ -62,7 +62,7 @@ CLASS ltcl_mail_store IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD log_count.
-    SELECT COUNT(*) FROM zdh_int_log WHERE code = 'MAILIN' AND result = @iv_result INTO @rv.
+    SELECT COUNT(*) FROM zdh_int_log WHERE code = 'MAILIN' AND log_result = @iv_result INTO @rv.
   ENDMETHOD.
 
   METHOD msgno.

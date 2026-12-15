@@ -5,7 +5,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 38,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-01"
  },
@@ -15,7 +15,7 @@
   "Code": "ALINK",
   "Op": "ARCHIV_CONNECTION_INSERT",
   "Ms": 112,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": ""
  },
@@ -25,7 +25,7 @@
   "Code": "MAIL",
   "Op": "Görev atandı · MAYDIN",
   "Ms": 210,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": ""
  },
@@ -35,7 +35,7 @@
   "Code": "CS",
   "Op": "create · Z4",
   "Ms": 5012,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-02"
  },
@@ -45,7 +45,7 @@
   "Code": "API",
   "Op": "POST /documents",
   "Ms": 640,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": ""
  },
@@ -55,7 +55,7 @@
   "Code": "HR",
   "Op": "Gece eşitleme · 2 değişiklik",
   "Ms": 18200,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": ""
  },
@@ -65,7 +65,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-01",
   "Ms": 34,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-01"
  },
@@ -75,7 +75,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-02",
   "Ms": 73,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-02"
  },
@@ -85,7 +85,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-DR-01",
   "Ms": 124,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-DR-01"
  },
@@ -95,7 +95,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -105,7 +105,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -115,7 +115,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-01",
   "Ms": 38,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-01"
  },
@@ -125,7 +125,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-02",
   "Ms": 68,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-02"
  },
@@ -135,7 +135,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-DR-01",
   "Ms": 140,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-DR-01"
  },
@@ -145,7 +145,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -155,7 +155,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -165,7 +165,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -175,7 +175,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -185,7 +185,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-01",
   "Ms": 41,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-01"
  },
@@ -195,7 +195,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-02",
   "Ms": 68,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-02"
  },
@@ -205,7 +205,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-DR-01",
   "Ms": 154,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-DR-01"
  },
@@ -215,7 +215,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -225,7 +225,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-01",
   "Ms": 45,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-01"
  },
@@ -235,7 +235,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-02",
   "Ms": 66,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-02"
  },
@@ -245,7 +245,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-DR-01",
   "Ms": 146,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-DR-01"
  },
@@ -255,7 +255,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -265,7 +265,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -275,7 +275,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -285,7 +285,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-01",
   "Ms": 51,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-01"
  },
@@ -295,7 +295,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-02",
   "Ms": 53,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-02"
  },
@@ -305,7 +305,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-DR-01",
   "Ms": 129,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-DR-01"
  },
@@ -315,7 +315,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-01",
   "Ms": 48,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-01"
  },
@@ -325,7 +325,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-02",
   "Ms": 67,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-02"
  },
@@ -335,7 +335,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-DR-01",
   "Ms": 108,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-DR-01"
  },
@@ -345,7 +345,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -355,7 +355,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -365,7 +365,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-01",
   "Ms": 48,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-01"
  },
@@ -375,7 +375,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-02",
   "Ms": 60,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-02"
  },
@@ -385,7 +385,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-DR-01",
   "Ms": 165,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-DR-01"
  },
@@ -395,7 +395,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -405,7 +405,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -415,7 +415,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -425,7 +425,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -435,7 +435,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-01",
   "Ms": 51,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-01"
  },
@@ -445,7 +445,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-02",
   "Ms": 50,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-02"
  },
@@ -455,7 +455,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-DR-01",
   "Ms": 138,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-DR-01"
  },
@@ -465,7 +465,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -475,7 +475,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -485,7 +485,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -495,7 +495,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -505,7 +505,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -515,7 +515,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -525,7 +525,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -535,7 +535,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -545,7 +545,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -555,7 +555,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -565,7 +565,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -575,7 +575,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -585,7 +585,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -595,7 +595,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -605,7 +605,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -615,7 +615,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-01",
   "Ms": 53,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-01"
  },
@@ -625,7 +625,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-02",
   "Ms": 66,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-02"
  },
@@ -635,7 +635,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-DR-01",
   "Ms": 147,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-DR-01"
  },
@@ -645,7 +645,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -655,7 +655,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -665,7 +665,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -675,7 +675,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-01",
   "Ms": 46,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-01"
  },
@@ -685,7 +685,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-02",
   "Ms": 73,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-02"
  },
@@ -695,7 +695,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-DR-01",
   "Ms": 164,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-DR-01"
  },
@@ -705,7 +705,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-01",
   "Ms": 41,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-01"
  },
@@ -715,7 +715,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-02",
   "Ms": 56,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-02"
  },
@@ -725,7 +725,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-DR-01",
   "Ms": 160,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-DR-01"
  },
@@ -735,7 +735,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -745,7 +745,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -755,7 +755,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-01",
   "Ms": 41,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-01"
  },
@@ -765,7 +765,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-02",
   "Ms": 51,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-02"
  },
@@ -775,7 +775,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-DR-01",
   "Ms": 124,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-DR-01"
  },
@@ -785,7 +785,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -795,7 +795,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -805,7 +805,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -815,7 +815,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -825,7 +825,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-01",
   "Ms": 43,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-01"
  },
@@ -835,7 +835,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-02",
   "Ms": 55,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-02"
  },
@@ -845,7 +845,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-DR-01",
   "Ms": 166,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-DR-01"
  },
@@ -855,7 +855,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -865,7 +865,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-01",
   "Ms": 45,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-01"
  },
@@ -875,7 +875,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-02",
   "Ms": 68,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-02"
  },
@@ -885,7 +885,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-DR-01",
   "Ms": 162,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-DR-01"
  },
@@ -895,7 +895,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -905,7 +905,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -915,7 +915,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -925,7 +925,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-01",
   "Ms": 35,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-01"
  },
@@ -935,7 +935,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-02",
   "Ms": 54,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-02"
  },
@@ -945,7 +945,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-DR-01",
   "Ms": 142,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-DR-01"
  },
@@ -955,7 +955,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-01",
   "Ms": 44,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-01"
  },
@@ -965,7 +965,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-02",
   "Ms": 59,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-02"
  },
@@ -975,7 +975,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-DR-01",
   "Ms": 117,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-DR-01"
  },
@@ -985,7 +985,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -995,7 +995,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -1005,7 +1005,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-01",
   "Ms": 53,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-01"
  },
@@ -1015,7 +1015,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-02",
   "Ms": 48,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-02"
  },
@@ -1025,7 +1025,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-DR-01",
   "Ms": 129,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-DR-01"
  },
@@ -1035,7 +1035,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -1045,7 +1045,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -1055,7 +1055,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -1065,7 +1065,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -1075,7 +1075,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-01",
   "Ms": 41,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-01"
  },
@@ -1085,7 +1085,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-02",
   "Ms": 66,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-02"
  },
@@ -1095,7 +1095,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-DR-01",
   "Ms": 165,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-DR-01"
  },
@@ -1105,7 +1105,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -1115,7 +1115,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-01",
   "Ms": 44,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-01"
  },
@@ -1125,7 +1125,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-02",
   "Ms": 51,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-02"
  },
@@ -1135,7 +1135,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-DR-01",
   "Ms": 131,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-DR-01"
  },
@@ -1145,7 +1145,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -1155,7 +1155,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -1165,7 +1165,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -1175,7 +1175,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-01",
   "Ms": 40,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-01"
  },
@@ -1185,7 +1185,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-02",
   "Ms": 57,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-02"
  },
@@ -1195,7 +1195,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-DR-01",
   "Ms": 133,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-DR-01"
  },
@@ -1205,7 +1205,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-01",
   "Ms": 41,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-01"
  },
@@ -1215,7 +1215,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-02",
   "Ms": 62,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-02"
  },
@@ -1225,7 +1225,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-DR-01",
   "Ms": 145,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-DR-01"
  },
@@ -1235,7 +1235,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -1245,7 +1245,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -1255,7 +1255,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-01",
   "Ms": 38,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-01"
  },
@@ -1265,7 +1265,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-02",
   "Ms": 73,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-02"
  },
@@ -1275,7 +1275,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-DR-01",
   "Ms": 135,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-DR-01"
  },
@@ -1285,7 +1285,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -1295,7 +1295,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -1305,7 +1305,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -1315,7 +1315,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -1325,7 +1325,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-01",
   "Ms": 52,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-01"
  },
@@ -1335,7 +1335,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-02",
   "Ms": 65,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-02"
  },
@@ -1345,7 +1345,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-DR-01",
   "Ms": 146,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-DR-01"
  },
@@ -1355,7 +1355,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -1365,7 +1365,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-01",
   "Ms": 44,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-01"
  },
@@ -1375,7 +1375,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-02",
   "Ms": 61,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-02"
  },
@@ -1385,7 +1385,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-DR-01",
   "Ms": 150,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-DR-01"
  },
@@ -1395,7 +1395,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -1405,7 +1405,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -1415,7 +1415,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -1425,7 +1425,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-01",
   "Ms": 53,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-01"
  },
@@ -1435,7 +1435,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-02",
   "Ms": 58,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-02"
  },
@@ -1445,7 +1445,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-DR-01",
   "Ms": 151,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-DR-01"
  },
@@ -1455,7 +1455,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-01",
   "Ms": 39,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-01"
  },
@@ -1465,7 +1465,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-02",
   "Ms": 63,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-02"
  },
@@ -1475,7 +1475,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-DR-01",
   "Ms": 128,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-DR-01"
  },
@@ -1485,7 +1485,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -1495,7 +1495,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -1505,7 +1505,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-01",
   "Ms": 41,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-01"
  },
@@ -1515,7 +1515,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-02",
   "Ms": 58,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-02"
  },
@@ -1525,7 +1525,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-DR-01",
   "Ms": 157,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-DR-01"
  },
@@ -1535,7 +1535,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -1545,7 +1545,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -1555,7 +1555,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -1565,7 +1565,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -1575,7 +1575,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-01",
   "Ms": 52,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-01"
  },
@@ -1585,7 +1585,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-02",
   "Ms": 50,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-02"
  },
@@ -1595,7 +1595,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-DR-01",
   "Ms": 158,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-DR-01"
  },
@@ -1605,7 +1605,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -1615,7 +1615,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-01",
   "Ms": 35,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-01"
  },
@@ -1625,7 +1625,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-PRD-02",
   "Ms": 58,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-PRD-02"
  },
@@ -1635,7 +1635,7 @@
   "Code": "CS",
   "Op": "serverInfo · CS-DR-01",
   "Ms": 115,
-  "Result": "S",
+  "Outcome": "S",
   "Msg": "",
   "ServerId": "CS-DR-01"
  },
@@ -1645,7 +1645,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -1655,7 +1655,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  },
@@ -1665,7 +1665,7 @@
   "Code": "CS",
   "Op": "get · Z1",
   "Ms": 5000,
-  "Result": "E",
+  "Outcome": "E",
   "Msg": "HTTP_COMMUNICATION_FAILURE",
   "ServerId": "CS-PRD-01"
  }

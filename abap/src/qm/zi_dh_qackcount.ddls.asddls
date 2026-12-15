@@ -8,7 +8,7 @@ define view entity ZI_DH_QAckCount
 {
   key Ack.qdoc_id as QdocId,
       cast( sum( case when Ack.status = 'D' then 1 else 0 end ) as abap.int4 ) as AckDone,
-      cast( count( * ) as abap.int4 )                                          as AckTotal,
+      count( * )                                          as AckTotal,
       cast( sum( case when Ack.status = 'P' and Ack.due_date < $session.system_date
                       then 1 else 0 end ) as abap.int4 )                       as AckLate
 }

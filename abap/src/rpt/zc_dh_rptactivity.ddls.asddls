@@ -4,7 +4,7 @@
 define custom entity ZC_DH_RptActivity
 {
   key Weekday   : abap.int1;
-  key Hour      : abap.int1;
+  key HourOfDay : abap.int1;
       Views     : abap.int4;
       Downloads : abap.int4;
       @Consumption.filter: { selectionType: #SINGLE, multipleSelections: false }

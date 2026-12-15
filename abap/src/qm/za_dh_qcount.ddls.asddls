@@ -2,5 +2,5 @@
 // release ve remind sonucu: onay istenen kişi sayısı.
 define abstract entity ZA_DH_QCount
 {
-  Count : abap.int4;
+  ItemCount : abap.int4;
 }

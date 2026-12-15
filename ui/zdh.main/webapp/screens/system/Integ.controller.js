@@ -59,8 +59,8 @@ sap.ui.define([
 				return Object.assign({}, o, {
 					time: new Date(o.Ts).toDateString() === sToday ? that._time(o.Ts) : that._dateTime(o.Ts),
 					name: that._name(o.Code), ms: that._text("sysMs", [that._int(o.Ms)]),
-					resultText: that._text(o.Result === "E" ? "intResult_E" : "intResult_S"),
-					resultState: o.Result === "E" ? "Error" : "Success"
+					resultText: that._text(o.Outcome === "E" ? "intResult_E" : "intResult_S"),
+					resultState: o.Outcome === "E" ? "Error" : "Success"
 				});
 			}));
 		},
@@ -75,8 +75,8 @@ sap.ui.define([
 		/** Sonuç iletisi: P → sağlayıcı bekleniyor, S → başarılı, E → hata koduna göre metin. */
 		_resultText: function (o, sDest) {
 			var sMsg = String(o.Message || "");
-			if (o.Result === "P") { return this._text("intProvider"); }
-			if (o.Result !== "E") { return this._text("intTestOk"); }
+			if (o.Outcome === "P") { return this._text("intProvider"); }
+			if (o.Outcome !== "E") { return this._text("intTestOk"); }
 			var sKey = "intErr_" + sMsg, s = this._text(sKey, [sDest || ""]);
 			return s === sKey ? this._text("intErr", [sMsg]) : s;
 		},
@@ -86,7 +86,7 @@ sap.ui.define([
 			this._oState.setProperty(oCtx.getPath() + "/testing", true);
 			return this._http().post(this._entity("IntCfg", { Code: o.Code }) + "/" + this.NS + "test", {}).then(function (r) {
 				that._oState.setProperty(oCtx.getPath() + "/testing", false);
-				if (r.Result === "E") {
+				if (r.Outcome === "E") {
 					MessageBox.error(that._resultText(r, o.Dest));
 				} else {
 					MessageToast.show(that._resultText(r, o.Dest));

@@ -124,7 +124,7 @@ sap.ui.define([
 		var iPage = this.getPage();
 		var that = this;
 		(this.getMarks() || []).forEach(function (oMark) {
-			if (Number(oMark.Page || 1) === iPage) {
+			if (Number(oMark.PageNo || 1) === iPage) {
 				that._drawMark(oMark, oSurf, oSvg);
 			}
 		});
@@ -266,7 +266,7 @@ sap.ui.define([
 	};
 
 	MarkupLayer.prototype._base = function (sKind, oGeom) {
-		return { Page: this.getPage(), Kind: sKind, Color: this.getColor(), Geom: JSON.stringify(oGeom) };
+		return { PageNo: this.getPage(), Kind: sKind, Color: this.getColor(), Geom: JSON.stringify(oGeom) };
 	};
 
 	MarkupLayer.prototype._onPointer = function (oEvt) {

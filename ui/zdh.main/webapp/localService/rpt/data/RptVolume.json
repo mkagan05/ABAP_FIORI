@@ -1,504 +1,504 @@
 [
  {
-  "Month": "202601",
+  "YearMonth": "202601",
   "RepoId": "Z1",
   "Doctype": "ZFI_INV",
   "DocCount": 10922
  },
  {
-  "Month": "202601",
+  "YearMonth": "202601",
   "RepoId": "Z1",
   "Doctype": "ZFI_PAY",
   "DocCount": 2178
  },
  {
-  "Month": "202602",
+  "YearMonth": "202602",
   "RepoId": "Z1",
   "Doctype": "ZFI_INV",
   "DocCount": 11339
  },
  {
-  "Month": "202602",
+  "YearMonth": "202602",
   "RepoId": "Z1",
   "Doctype": "ZFI_PAY",
   "DocCount": 2261
  },
  {
-  "Month": "202603",
+  "YearMonth": "202603",
   "RepoId": "Z1",
   "Doctype": "ZFI_INV",
   "DocCount": 11839
  },
  {
-  "Month": "202603",
+  "YearMonth": "202603",
   "RepoId": "Z1",
   "Doctype": "ZFI_PAY",
   "DocCount": 2361
  },
  {
-  "Month": "202604",
+  "YearMonth": "202604",
   "RepoId": "Z1",
   "Doctype": "ZFI_INV",
   "DocCount": 11172
  },
  {
-  "Month": "202604",
+  "YearMonth": "202604",
   "RepoId": "Z1",
   "Doctype": "ZFI_PAY",
   "DocCount": 2228
  },
  {
-  "Month": "202605",
+  "YearMonth": "202605",
   "RepoId": "Z1",
   "Doctype": "ZFI_INV",
   "DocCount": 12339
  },
  {
-  "Month": "202605",
+  "YearMonth": "202605",
   "RepoId": "Z1",
   "Doctype": "ZFI_PAY",
   "DocCount": 2461
  },
  {
-  "Month": "202606",
+  "YearMonth": "202606",
   "RepoId": "Z1",
   "Doctype": "ZFI_INV",
   "DocCount": 12672
  },
  {
-  "Month": "202606",
+  "YearMonth": "202606",
   "RepoId": "Z1",
   "Doctype": "ZFI_PAY",
   "DocCount": 2528
  },
  {
-  "Month": "202607",
+  "YearMonth": "202607",
   "RepoId": "Z1",
   "Doctype": "ZFI_INV",
   "DocCount": 11755
  },
  {
-  "Month": "202607",
+  "YearMonth": "202607",
   "RepoId": "Z1",
   "Doctype": "ZFI_PAY",
   "DocCount": 2345
  },
  {
-  "Month": "202608",
+  "YearMonth": "202608",
   "RepoId": "Z1",
   "Doctype": "ZFI_INV",
   "DocCount": 12422
  },
  {
-  "Month": "202608",
+  "YearMonth": "202608",
   "RepoId": "Z1",
   "Doctype": "ZFI_PAY",
   "DocCount": 2478
  },
  {
-  "Month": "202609",
+  "YearMonth": "202609",
   "RepoId": "Z1",
   "Doctype": "ZFI_INV",
   "DocCount": 13006
  },
  {
-  "Month": "202609",
+  "YearMonth": "202609",
   "RepoId": "Z1",
   "Doctype": "ZFI_PAY",
   "DocCount": 2594
  },
  {
-  "Month": "202610",
+  "YearMonth": "202610",
   "RepoId": "Z1",
   "Doctype": "ZFI_INV",
   "DocCount": 12756
  },
  {
-  "Month": "202610",
+  "YearMonth": "202610",
   "RepoId": "Z1",
   "Doctype": "ZFI_PAY",
   "DocCount": 2544
  },
  {
-  "Month": "202611",
+  "YearMonth": "202611",
   "RepoId": "Z1",
   "Doctype": "ZFI_INV",
   "DocCount": 13256
  },
  {
-  "Month": "202611",
+  "YearMonth": "202611",
   "RepoId": "Z1",
   "Doctype": "ZFI_PAY",
   "DocCount": 2644
  },
  {
-  "Month": "202612",
+  "YearMonth": "202612",
   "RepoId": "Z1",
   "Doctype": "ZFI_INV",
   "DocCount": 13673
  },
  {
-  "Month": "202612",
+  "YearMonth": "202612",
   "RepoId": "Z1",
   "Doctype": "ZFI_PAY",
   "DocCount": 2727
  },
  {
-  "Month": "202601",
+  "YearMonth": "202601",
   "RepoId": "Z2",
   "Doctype": "ZSD_CTR",
   "DocCount": 3100
  },
  {
-  "Month": "202602",
+  "YearMonth": "202602",
   "RepoId": "Z2",
   "Doctype": "ZSD_CTR",
   "DocCount": 3300
  },
  {
-  "Month": "202603",
+  "YearMonth": "202603",
   "RepoId": "Z2",
   "Doctype": "ZSD_CTR",
   "DocCount": 3500
  },
  {
-  "Month": "202604",
+  "YearMonth": "202604",
   "RepoId": "Z2",
   "Doctype": "ZSD_CTR",
   "DocCount": 3200
  },
  {
-  "Month": "202605",
+  "YearMonth": "202605",
   "RepoId": "Z2",
   "Doctype": "ZSD_CTR",
   "DocCount": 3600
  },
  {
-  "Month": "202606",
+  "YearMonth": "202606",
   "RepoId": "Z2",
   "Doctype": "ZSD_CTR",
   "DocCount": 3900
  },
  {
-  "Month": "202607",
+  "YearMonth": "202607",
   "RepoId": "Z2",
   "Doctype": "ZSD_CTR",
   "DocCount": 3400
  },
  {
-  "Month": "202608",
+  "YearMonth": "202608",
   "RepoId": "Z2",
   "Doctype": "ZSD_CTR",
   "DocCount": 3700
  },
  {
-  "Month": "202609",
+  "YearMonth": "202609",
   "RepoId": "Z2",
   "Doctype": "ZSD_CTR",
   "DocCount": 3900
  },
  {
-  "Month": "202610",
+  "YearMonth": "202610",
   "RepoId": "Z2",
   "Doctype": "ZSD_CTR",
   "DocCount": 3800
  },
  {
-  "Month": "202611",
+  "YearMonth": "202611",
   "RepoId": "Z2",
   "Doctype": "ZSD_CTR",
   "DocCount": 4000
  },
  {
-  "Month": "202612",
+  "YearMonth": "202612",
   "RepoId": "Z2",
   "Doctype": "ZSD_CTR",
   "DocCount": 4200
  },
  {
-  "Month": "202601",
+  "YearMonth": "202601",
   "RepoId": "Z3",
   "Doctype": "ZMM_PO",
   "DocCount": 5400
  },
  {
-  "Month": "202602",
+  "YearMonth": "202602",
   "RepoId": "Z3",
   "Doctype": "ZMM_PO",
   "DocCount": 5600
  },
  {
-  "Month": "202603",
+  "YearMonth": "202603",
   "RepoId": "Z3",
   "Doctype": "ZMM_PO",
   "DocCount": 6000
  },
  {
-  "Month": "202604",
+  "YearMonth": "202604",
   "RepoId": "Z3",
   "Doctype": "ZMM_PO",
   "DocCount": 5500
  },
  {
-  "Month": "202605",
+  "YearMonth": "202605",
   "RepoId": "Z3",
   "Doctype": "ZMM_PO",
   "DocCount": 6100
  },
  {
-  "Month": "202606",
+  "YearMonth": "202606",
   "RepoId": "Z3",
   "Doctype": "ZMM_PO",
   "DocCount": 6300
  },
  {
-  "Month": "202607",
+  "YearMonth": "202607",
   "RepoId": "Z3",
   "Doctype": "ZMM_PO",
   "DocCount": 5900
  },
  {
-  "Month": "202608",
+  "YearMonth": "202608",
   "RepoId": "Z3",
   "Doctype": "ZMM_PO",
   "DocCount": 6200
  },
  {
-  "Month": "202609",
+  "YearMonth": "202609",
   "RepoId": "Z3",
   "Doctype": "ZMM_PO",
   "DocCount": 6500
  },
  {
-  "Month": "202610",
+  "YearMonth": "202610",
   "RepoId": "Z3",
   "Doctype": "ZMM_PO",
   "DocCount": 6400
  },
  {
-  "Month": "202611",
+  "YearMonth": "202611",
   "RepoId": "Z3",
   "Doctype": "ZMM_PO",
   "DocCount": 6600
  },
  {
-  "Month": "202612",
+  "YearMonth": "202612",
   "RepoId": "Z3",
   "Doctype": "ZMM_PO",
   "DocCount": 6900
  },
  {
-  "Month": "202601",
+  "YearMonth": "202601",
   "RepoId": "Z4",
   "Doctype": "ZHR_PER",
   "DocCount": 1600
  },
  {
-  "Month": "202602",
+  "YearMonth": "202602",
   "RepoId": "Z4",
   "Doctype": "ZHR_PER",
   "DocCount": 1700
  },
  {
-  "Month": "202603",
+  "YearMonth": "202603",
   "RepoId": "Z4",
   "Doctype": "ZHR_PER",
   "DocCount": 2400
  },
  {
-  "Month": "202604",
+  "YearMonth": "202604",
   "RepoId": "Z4",
   "Doctype": "ZHR_PER",
   "DocCount": 1800
  },
  {
-  "Month": "202605",
+  "YearMonth": "202605",
   "RepoId": "Z4",
   "Doctype": "ZHR_PER",
   "DocCount": 1900
  },
  {
-  "Month": "202606",
+  "YearMonth": "202606",
   "RepoId": "Z4",
   "Doctype": "ZHR_PER",
   "DocCount": 2000
  },
  {
-  "Month": "202607",
+  "YearMonth": "202607",
   "RepoId": "Z4",
   "Doctype": "ZHR_PER",
   "DocCount": 1700
  },
  {
-  "Month": "202608",
+  "YearMonth": "202608",
   "RepoId": "Z4",
   "Doctype": "ZHR_PER",
   "DocCount": 2600
  },
  {
-  "Month": "202609",
+  "YearMonth": "202609",
   "RepoId": "Z4",
   "Doctype": "ZHR_PER",
   "DocCount": 2100
  },
  {
-  "Month": "202610",
+  "YearMonth": "202610",
   "RepoId": "Z4",
   "Doctype": "ZHR_PER",
   "DocCount": 1900
  },
  {
-  "Month": "202611",
+  "YearMonth": "202611",
   "RepoId": "Z4",
   "Doctype": "ZHR_PER",
   "DocCount": 2000
  },
  {
-  "Month": "202612",
+  "YearMonth": "202612",
   "RepoId": "Z4",
   "Doctype": "ZHR_PER",
   "DocCount": 2100
  },
  {
-  "Month": "202601",
+  "YearMonth": "202601",
   "RepoId": "Z5",
   "Doctype": "ZLG_CTR",
   "DocCount": 400
  },
  {
-  "Month": "202602",
+  "YearMonth": "202602",
   "RepoId": "Z5",
   "Doctype": "ZLG_CTR",
   "DocCount": 500
  },
  {
-  "Month": "202603",
+  "YearMonth": "202603",
   "RepoId": "Z5",
   "Doctype": "ZLG_CTR",
   "DocCount": 500
  },
  {
-  "Month": "202604",
+  "YearMonth": "202604",
   "RepoId": "Z5",
   "Doctype": "ZLG_CTR",
   "DocCount": 400
  },
  {
-  "Month": "202605",
+  "YearMonth": "202605",
   "RepoId": "Z5",
   "Doctype": "ZLG_CTR",
   "DocCount": 600
  },
  {
-  "Month": "202606",
+  "YearMonth": "202606",
   "RepoId": "Z5",
   "Doctype": "ZLG_CTR",
   "DocCount": 600
  },
  {
-  "Month": "202607",
+  "YearMonth": "202607",
   "RepoId": "Z5",
   "Doctype": "ZLG_CTR",
   "DocCount": 500
  },
  {
-  "Month": "202608",
+  "YearMonth": "202608",
   "RepoId": "Z5",
   "Doctype": "ZLG_CTR",
   "DocCount": 600
  },
  {
-  "Month": "202609",
+  "YearMonth": "202609",
   "RepoId": "Z5",
   "Doctype": "ZLG_CTR",
   "DocCount": 600
  },
  {
-  "Month": "202610",
+  "YearMonth": "202610",
   "RepoId": "Z5",
   "Doctype": "ZLG_CTR",
   "DocCount": 700
  },
  {
-  "Month": "202611",
+  "YearMonth": "202611",
   "RepoId": "Z5",
   "Doctype": "ZLG_CTR",
   "DocCount": 600
  },
  {
-  "Month": "202612",
+  "YearMonth": "202612",
   "RepoId": "Z5",
   "Doctype": "ZLG_CTR",
   "DocCount": 700
  },
  {
-  "Month": "202601",
+  "YearMonth": "202601",
   "RepoId": "DM",
   "Doctype": "ZDM_DRW",
   "DocCount": 6900
  },
  {
-  "Month": "202602",
+  "YearMonth": "202602",
   "RepoId": "DM",
   "Doctype": "ZDM_DRW",
   "DocCount": 7100
  },
  {
-  "Month": "202603",
+  "YearMonth": "202603",
   "RepoId": "DM",
   "Doctype": "ZDM_DRW",
   "DocCount": 7400
  },
  {
-  "Month": "202604",
+  "YearMonth": "202604",
   "RepoId": "DM",
   "Doctype": "ZDM_DRW",
   "DocCount": 7000
  },
  {
-  "Month": "202605",
+  "YearMonth": "202605",
   "RepoId": "DM",
   "Doctype": "ZDM_DRW",
   "DocCount": 7600
  },
  {
-  "Month": "202606",
+  "YearMonth": "202606",
   "RepoId": "DM",
   "Doctype": "ZDM_DRW",
   "DocCount": 7900
  },
  {
-  "Month": "202607",
+  "YearMonth": "202607",
   "RepoId": "DM",
   "Doctype": "ZDM_DRW",
   "DocCount": 7300
  },
  {
-  "Month": "202608",
+  "YearMonth": "202608",
   "RepoId": "DM",
   "Doctype": "ZDM_DRW",
   "DocCount": 7800
  },
  {
-  "Month": "202609",
+  "YearMonth": "202609",
   "RepoId": "DM",
   "Doctype": "ZDM_DRW",
   "DocCount": 8100
  },
  {
-  "Month": "202610",
+  "YearMonth": "202610",
   "RepoId": "DM",
   "Doctype": "ZDM_DRW",
   "DocCount": 7900
  },
  {
-  "Month": "202611",
+  "YearMonth": "202611",
   "RepoId": "DM",
   "Doctype": "ZDM_DRW",
   "DocCount": 8300
  },
  {
-  "Month": "202612",
+  "YearMonth": "202612",
   "RepoId": "DM",
   "Doctype": "ZDM_DRW",
   "DocCount": 8600

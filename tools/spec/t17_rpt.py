@@ -45,7 +45,7 @@ def _filters(body):
 
 
 RPT = [
-    ("RptVolume", "DocHub report: monthly intake", "Ay × depo × tür belge girişi.", """  key Month     : abap.numc(6);
+    ("RptVolume", "DocHub report: monthly intake", "Ay × depo × tür belge girişi.", """  key YearMonth : abap.numc(6);
   key RepoId    : zdh_repo_id;
   key Doctype   : zdh_doctype;
       DocCount  : abap.int4;"""),
@@ -64,7 +64,7 @@ RPT = [
       DocCount   : abap.int4;
       MonthCount : abap.int4;"""),
     ("RptActivity", "DocHub report: access heatmap", "Gün (1 = Pazartesi) × saat erişim. Yalnız yönetici.", """  key Weekday   : abap.int1;
-  key Hour      : abap.int1;
+  key HourOfDay : abap.int1;
       Views     : abap.int4;
       Downloads : abap.int4;"""),
     ("RptActivityUser", "DocHub report: access by user", "Kişi başına erişim ve yükleme. Yalnız yönetici.", """  key Uname     : syuname;
@@ -76,11 +76,11 @@ RPT = [
       DocCount  : abap.int4;
       Missing   : abap.int4;
       Ratio     : abap.dec(7,2);"""),
-    ("RptRetention", "DocHub report: retention due", "Saklama süresi dolacak belgeler, beş yıl.", """  key Year      : abap.numc(4);
+    ("RptRetention", "DocHub report: retention due", "Saklama süresi dolacak belgeler, beş yıl.", """  key CalYear   : abap.numc(4);
   key Doctype   : zdh_doctype;
       Destroy   : abap.int4;
       Review    : abap.int4;"""),
-    ("RptSecurity", "DocHub report: access denials", "Ay başına erişim reddi. Yalnız yönetici.", """  key Month     : abap.numc(6);
+    ("RptSecurity", "DocHub report: access denials", "Ay başına erişim reddi. Yalnız yönetici.", """  key YearMonth : abap.numc(6);
       Denied    : abap.int4;"""),
     ("RptSla", "DocHub report: workflow SLA", "Dönemde biten görevler adım başına: ortalama, SLA, gecikme oranı.", """  key StepName  : zdh_text;
       AvgHours  : abap.dec(11,1);
@@ -161,7 +161,7 @@ OBJECTS += [
     (R, _tabl("ZDH_RPT_SUB", "DocHub report subscription", [
         ("CLIENT", "MANDT", True), ("SUB_ID", "ZDH_UUID", True), ("UNAME", "SYUNAME", False),
         ("REPORT", "ZDH_RPT_CODE", False), ("FILTER", "STRING", False), ("WEEKDAY", "INT1", False),
-        ("HOUR", "INT1", False), ("ACTIVE", "ABAP_BOOLEAN", False)])),
+        ("SEND_HOUR", "INT1", False), ("ACTIVE", "ABAP_BOOLEAN", False)])),
 ]
 
 
@@ -227,7 +227,7 @@ REPORTSUB = Bo(
     dcl="Uname = aspect user",
     root=Ent("ReportSub", "ReportSub", "zdh_rpt_sub",
              [("sub_id", "SubId"), ("uname", "Uname"), ("report", "Report"), ("filter", "Filter"),
-              ("weekday", "Weekday"), ("hour", "Hour"), ("active", "Active")],
+              ("weekday", "Weekday"), ("send_hour", "SendHour"), ("active", "Active")],
              ["sub_id"], "Report subscription", uuid_key="sub_id", title="Report", readonly=["Uname"],
              extra_bdef="  determination setOwner on modify { create; }\n"
                         "  validation validateOwner on save { create; update; }"),
@@ -243,7 +243,7 @@ OBJECTS += [
 // Gün × içerik sunucusu: ortalama yanıt süresi (ms) ve çağrı sayısı. Yönetici olmayana boş.
 define custom entity ZC_DH_RptServerMs
 {
-  key Day      : abap.dats;
+  key StatDate : abap.dats;
   key ServerId : abap.char(20);
       AvgMs    : abap.int4;
       Calls    : abap.int4;

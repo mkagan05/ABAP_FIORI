@@ -10,6 +10,6 @@ define root view entity ZC_DH_ReportSub
       Report,
       Filter,
       Weekday,
-      Hour,
+      SendHour,
       Active
 }

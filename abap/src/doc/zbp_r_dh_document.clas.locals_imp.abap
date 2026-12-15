@@ -491,8 +491,8 @@ CLASS lhc_document IMPLEMENTATION.
     LOOP AT keys INTO DATA(ls_key).
       TRY.
           DATA(ls_open) = zcl_dh_oo=>open( iv_doc  = ls_key-DocId
-                                           iv_mode = COND #( WHEN ls_key-%param-Mode IS INITIAL THEN 'T'
-                                                             ELSE ls_key-%param-Mode )
+                                           iv_mode = COND #( WHEN ls_key-%param-EditMode IS INITIAL THEN 'T'
+                                                             ELSE ls_key-%param-EditMode )
                                            iv_user = sy-uname
                                            iv_now  = lv_now ).
         CATCH zcx_dh INTO DATA(lx).
@@ -1027,7 +1027,7 @@ CLASS lhc_index IMPLEMENTATION.
       lv_text = condense( ls_index-ValueC ).
       APPEND INITIAL LINE TO lt_update ASSIGNING FIELD-SYMBOL(<ls_update>).
       <ls_update>-%tky   = ls_index-%tky.
-      <ls_update>-ValueS = zcl_dh_index_validator=>normalize_for_search( lv_text ).
+      <ls_update>-ValueStr = zcl_dh_index_validator=>normalize_for_search( lv_text ).
       " Tipli kopyalar: sıralama ve aralık araması için (doğrulama ayrı yapılır).
       CASE lv_ftype.
         WHEN 'N'.
@@ -1046,7 +1046,7 @@ CLASS lhc_index IMPLEMENTATION.
     ENDLOOP.
 
     MODIFY ENTITIES OF zr_dh_document IN LOCAL MODE
-      ENTITY IndexValue UPDATE FIELDS ( ValueS ValueN ValueD ) WITH lt_update.
+      ENTITY IndexValue UPDATE FIELDS ( ValueStr ValueN ValueD ) WITH lt_update.
   ENDMETHOD.
 
   METHOD validate_index_rule.

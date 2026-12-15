@@ -32,13 +32,13 @@ CLASS zcl_dh_q_sys IMPLEMENTATION.
       WHEN 'ZC_DH_REPOMONTH'.
         IF lv_admin = abap_true.
           lt_month = VALUE #( FOR m IN zcl_dh_sys_stat=>repo_months( )
-                              ( serverid = m-server_id month = m-month bytes = m-bytes ) ).
+                              ( serverid = m-server_id yearmonth = m-month bytes = m-bytes ) ).
         ENDIF.
         respond( EXPORTING io_request = io_request io_response = io_response CHANGING ct_rows = lt_month ).
       WHEN 'ZC_DH_RPTSERVERMS'.
         IF lv_admin = abap_true.
           lt_ms = VALUE #( FOR s IN zcl_dh_sys_stat=>server_ms( )
-                           ( day = s-day serverid = s-server_id avgms = s-avg_ms calls = s-calls ) ).
+                           ( statdate = s-day serverid = s-server_id avgms = s-avg_ms calls = s-calls ) ).
         ENDIF.
         respond( EXPORTING io_request = io_request io_response = io_response CHANGING ct_rows = lt_ms ).
       WHEN 'ZC_DH_TRASH'.

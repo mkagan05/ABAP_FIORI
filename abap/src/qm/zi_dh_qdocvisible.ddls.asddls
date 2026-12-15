@@ -1,4 +1,5 @@
 @AccessControl.authorizationCheck: #NOT_REQUIRED
+@Metadata.ignorePropagatedAnnotations: true
 @EndUserText.label: 'DocHub quality documents visible to a user'
 // Kontrollü doküman × kullanıcı (plan M6 Ruling 4): bağlı belge görünürse; yürürlükten kalkmış (W)
 // doküman yalnız belgede CH yetkisi olana. DCL'ler bu görünüme _Visible ilişkisiyle bağlanır.

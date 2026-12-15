@@ -7,6 +7,6 @@ define view entity ZC_DH_FieldRule
   key RoleId,
   key Doctype,
   key Fieldname,
-      Rule,
+      RuleCode,
       _Role : redirected to parent ZC_DH_Role
 }

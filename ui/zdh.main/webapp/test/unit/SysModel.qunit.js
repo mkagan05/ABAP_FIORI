@@ -26,7 +26,7 @@ sap.ui.define(["zdh/main/screens/system/SysModel"], function (SysModel) {
 		// Sunucunun bugünkü toplamı 120 GB; son 12 ayda her ay 1 GB yüklenmiş.
 		var aMonths = [];
 		for (var m = 1; m <= 12; m++) {
-			aMonths.push({ ServerId: "S1", Month: "2026" + (m < 10 ? "0" : "") + m, Bytes: GB });
+			aMonths.push({ ServerId: "S1", YearMonth: "2026" + (m < 10 ? "0" : "") + m, Bytes: GB });
 		}
 		var o = SysModel.growthSeries(aMonths, [{ ServerId: "S1", Bytes: 120 * GB }], "202612");
 		assert.equal(o.months.length, 18);
@@ -45,13 +45,13 @@ sap.ui.define(["zdh/main/screens/system/SysModel"], function (SysModel) {
 	QUnit.test("errorSeries: son 30 gün okuma / yazma hatası", function (assert) {
 		var dToday = new Date(2026, 11, 11);
 		var aLog = [
-			{ Ts: "2026-12-11T08:00:00Z", Code: "CS", Op: "get · Z1", Result: "E" },
-			{ Ts: "2026-12-11T09:00:00Z", Code: "CS", Op: "get · Z1", Result: "E" },
-			{ Ts: "2026-12-10T09:00:00Z", Code: "CS", Op: "create · Z4", Result: "E" },
-			{ Ts: "2026-12-10T09:00:00Z", Code: "CS", Op: "delete · Z4", Result: "E" },
-			{ Ts: "2026-12-10T10:00:00Z", Code: "CS", Op: "get · Z1", Result: "S" },
-			{ Ts: "2026-12-10T10:00:00Z", Code: "MAIL", Op: "Görev", Result: "E" },
-			{ Ts: "2026-10-01T10:00:00Z", Code: "CS", Op: "get · Z1", Result: "E" }
+			{ Ts: "2026-12-11T08:00:00Z", Code: "CS", Op: "get · Z1", Outcome: "E" },
+			{ Ts: "2026-12-11T09:00:00Z", Code: "CS", Op: "get · Z1", Outcome: "E" },
+			{ Ts: "2026-12-10T09:00:00Z", Code: "CS", Op: "create · Z4", Outcome: "E" },
+			{ Ts: "2026-12-10T09:00:00Z", Code: "CS", Op: "delete · Z4", Outcome: "E" },
+			{ Ts: "2026-12-10T10:00:00Z", Code: "CS", Op: "get · Z1", Outcome: "S" },
+			{ Ts: "2026-12-10T10:00:00Z", Code: "MAIL", Op: "Görev", Outcome: "E" },
+			{ Ts: "2026-10-01T10:00:00Z", Code: "CS", Op: "get · Z1", Outcome: "E" }
 		];
 		var o = SysModel.errorSeries(aLog, dToday);
 		assert.equal(o.days.length, 30);

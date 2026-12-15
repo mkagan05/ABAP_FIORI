@@ -3,7 +3,7 @@
 // Ay başına erişim reddi. Yalnız yönetici. Süzgeçler yalnız eq; sorgu sınıfı ZCL_DH_REPORT'u çağırır.
 define custom entity ZC_DH_RptSecurity
 {
-  key Month     : abap.numc(6);
+  key YearMonth : abap.numc(6);
       Denied    : abap.int4;
       @Consumption.filter: { selectionType: #SINGLE, multipleSelections: false }
       FromMonth   : abap.numc(6);

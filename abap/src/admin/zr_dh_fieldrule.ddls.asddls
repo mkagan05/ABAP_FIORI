@@ -7,6 +7,6 @@ define view entity ZR_DH_FieldRule
   key role_id            as RoleId,
   key doctype            as Doctype,
   key fieldname          as Fieldname,
-      rule               as Rule,
+      fld_rule           as RuleCode,
       _Role
 }

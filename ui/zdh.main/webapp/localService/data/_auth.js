@@ -49,7 +49,7 @@ function fieldRules(d, roles, doctype) {
 		.map((r) => r.Fieldname))].sort();
 	return fields.map((f) => {
 		const own = roles.map((role) => d.rules.filter((r) => r.RoleId === role && r.Fieldname === f &&
-			(r.Doctype === doctype || r.Doctype === "*")).map((r) => r.Rule));
+			(r.Doctype === doctype || r.Doctype === "*")).map((r) => r.RuleCode));
 		if (own.some((x) => !x.length)) { return ""; }
 		const flat = own.flat();
 		const rule = ["R", "M", "H"].find((x) => flat.includes(x));
@@ -70,7 +70,7 @@ function findDoc(d, no) {
 }
 function explain(d, uname, doctype, action, doc) {
 	const steps = [];
-	const step = (no, result, detail) => steps.push({ No: no, Result: result, Detail: detail || "" });
+	const step = (no, result, detail) => steps.push({ StepNo: no, Outcome: result, Detail: detail || "" });
 	const locked = d.locks.some((l) => l.Uname === uname);
 	const user = d.users.find((u) => u.Uname === uname) || {};
 	const mine = d.assigns.filter((a) => a.Uname === uname && valid(a));
@@ -100,7 +100,7 @@ function explain(d, uname, doctype, action, doc) {
 	return steps;
 }
 function decide(steps) {
-	const r = (n) => steps[n - 1].Result;
+	const r = (n) => steps[n - 1].Outcome;
 	if (r(1) === "F" || r(2) === "F") { return false; }
 	if (r(6) === "P") { return true; }
 	return ![3, 4, 5].some((n) => r(n) === "F");

@@ -4,6 +4,6 @@
 define custom entity ZC_DH_RepoMonth
 {
   key ServerId : abap.char(20);
-  key Month    : abap.char(6);
+  key YearMonth : abap.char(6);
       Bytes    : abap.int8;
 }

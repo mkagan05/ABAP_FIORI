@@ -80,9 +80,9 @@ CLASS ltcl_stat IMPLEMENTATION.
 
   METHOD server_ms_avg.
     DATA lt_log TYPE STANDARD TABLE OF zdh_int_log WITH EMPTY KEY.
-    lt_log = VALUE #( ( log_id = c_d1 ts = ts( '20261210' ) code = 'CS' server_id = 'CS-PRD-01' ms = 40 result = 'S' )
+    lt_log = VALUE #( ( log_id = c_d1 ts = ts( '20261210' ) code = 'CS' server_id = 'CS-PRD-01' ms = 40 log_result = 'S' )
                       ( log_id = c_d2 ts = ts( iv_date = '20261210' iv_time = '130000' ) code = 'CS'
-                        server_id = 'CS-PRD-01' ms = 60 result = 'S' )
+                        server_id = 'CS-PRD-01' ms = 60 log_result = 'S' )
                       ( log_id = '000000000000000000000000000000D3' ts = ts( '20261210' ) code = 'MAIL' ms = 900 )
                       ( log_id = '000000000000000000000000000000D4' ts = ts( '20261020' ) code = 'CS'
                         server_id = 'CS-PRD-01' ms = 5000 ) ).

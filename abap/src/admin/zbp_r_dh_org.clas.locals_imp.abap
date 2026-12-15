@@ -51,7 +51,7 @@ CLASS lhc_org IMPLEMENTATION.
           APPEND VALUE #( %cid = ls_key-%cid %msg = zcx_dh=>create( iv_msgno = '155' ) ) TO reported-org.
           CONTINUE.
       ENDTRY.
-      APPEND VALUE #( %cid = ls_key-%cid %param-Count = lv_count ) TO result.
+      APPEND VALUE #( %cid = ls_key-%cid %param-ItemCount = lv_count ) TO result.
     ENDLOOP.
   ENDMETHOD.
 

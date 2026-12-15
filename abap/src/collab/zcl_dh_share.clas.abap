@@ -450,7 +450,7 @@ CLASS zcl_dh_share IMPLEMENTATION.
   METHOD pw_throttled.
     DATA(lv_from) = cl_abap_tstmp=>subtractsecs( tstmp = iv_now secs = gc_pw_window ).
     SELECT COUNT(*) FROM zdh_share_open
-      WHERE share_id = @iv_share AND result = 'B' AND reason = 'PASSWORD' AND at >= @lv_from AND at <= @iv_now
+      WHERE share_id = @iv_share AND open_result = 'B' AND reason = 'PASSWORD' AND opened_at >= @lv_from AND opened_at <= @iv_now
       INTO @DATA(lv_count).
     rv = xsdbool( lv_count >= gc_pw_tries ).
   ENDMETHOD.
@@ -560,9 +560,9 @@ CLASS zcl_dh_share IMPLEMENTATION.
       lv_no = lv_no + 1.
       INSERT zdh_share_open FROM @( VALUE zdh_share_open( share_id = iv_share
                                              open_no  = lv_no
-                                             at       = iv_now
+                                             opened_at = iv_now
                                              ip       = iv_ip
-                                             result   = iv_result
+                                             open_result = iv_result
                                              reason   = iv_reason ) ).
       IF sy-subrc = 0.
         EXIT.
@@ -703,13 +703,13 @@ CLASS zcl_dh_share IMPLEMENTATION.
         rs-expiring += 1.
       ENDIF.
     ENDLOOP.
-    SELECT share_id, result FROM zdh_share_open
+    SELECT share_id, open_result FROM zdh_share_open
       FOR ALL ENTRIES IN @lt_share
-      WHERE share_id = @lt_share-share_id AND at >= @lv_week_ago AND at <= @iv_now
+      WHERE share_id = @lt_share-share_id AND opened_at >= @lv_week_ago AND opened_at <= @iv_now
       INTO TABLE @DATA(lt_open).
     DATA lt_opened TYPE SORTED TABLE OF zdh_uuid WITH UNIQUE KEY table_line.
     LOOP AT lt_open INTO DATA(ls_open).
-      IF ls_open-result = 'O'.
+      IF ls_open-open_result = 'O'.
         rs-opens_week += 1.
         INSERT ls_open-share_id INTO TABLE lt_opened.
       ELSE.
@@ -732,12 +732,12 @@ CLASS zcl_dh_share IMPLEMENTATION.
       RETURN.
     ENDIF.
     CONVERT DATE rt[ 1 ]-day TIME '000000' INTO TIME STAMP lv_from TIME ZONE 'UTC'.
-    SELECT share_id, at FROM zdh_share_open
+    SELECT share_id, opened_at FROM zdh_share_open
       FOR ALL ENTRIES IN @lt_share
-      WHERE share_id = @lt_share-share_id AND result = 'O' AND at >= @lv_from AND at <= @iv_now
+      WHERE share_id = @lt_share-share_id AND open_result = 'O' AND opened_at >= @lv_from AND opened_at <= @iv_now
       INTO TABLE @DATA(lt_open).
     LOOP AT lt_open INTO DATA(ls_open).
-      CONVERT TIME STAMP ls_open-at TIME ZONE 'UTC' INTO DATE lv_date.
+      CONVERT TIME STAMP ls_open-opened_at TIME ZONE 'UTC' INTO DATE lv_date.
       READ TABLE rt ASSIGNING FIELD-SYMBOL(<ls_day>) WITH KEY day = lv_date.
       IF sy-subrc = 0.
         <ls_day>-external += 1.

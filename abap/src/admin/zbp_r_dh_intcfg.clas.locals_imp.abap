@@ -32,7 +32,7 @@ CLASS lhc_intcfg IMPLEMENTATION.
     LOOP AT keys INTO DATA(ls_key).
       DATA(ls_res) = zcl_dh_int_test=>run( ls_key-Code ).
       APPEND VALUE #( %tky   = ls_key-%tky
-                      %param = VALUE #( Result = ls_res-result Ms = ls_res-ms Message = ls_res-message ) ) TO result.
+                      %param = VALUE #( Outcome = ls_res-result Ms = ls_res-ms Message = ls_res-message ) ) TO result.
     ENDLOOP.
   ENDMETHOD.
 

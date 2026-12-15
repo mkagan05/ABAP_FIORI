@@ -261,7 +261,7 @@ sap.ui.define([
 			var that = this;
 			this._oState.setProperty("/busy", true);
 			return this._http().post("User/" + this._http()._ns() + "syncFromSap", {}).then(function (o) {
-				return that._reload(that._text("usSynced", [String((o && o.Count) || 0)]));
+				return that._reload(that._text("usSynced", [String((o && o.ItemCount) || 0)]));
 			}).catch(this._fail.bind(this));
 		},
 

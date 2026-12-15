@@ -8,6 +8,6 @@ define root view entity ZR_DH_ReportSub
       report             as Report,
       filter             as Filter,
       weekday            as Weekday,
-      hour               as Hour,
+      send_hour          as SendHour,
       active             as Active
 }

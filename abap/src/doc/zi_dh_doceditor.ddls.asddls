@@ -1,4 +1,5 @@
 @AccessControl.authorizationCheck: #NOT_REQUIRED
+@Metadata.ignorePropagatedAnnotations: true
 @EndUserText.label: 'DocHub documents a user may change'
 // Belge × kullanıcı: belgenin birimi ve türü için CH izni ve yeterli gizlilik seviyesi; ya da
 // süresi dolmamış "Düzenleyebilir" (E) belgeye özel izin (zcl_dh_auth=>can_doc 'CH'; gizlilik seviyesi

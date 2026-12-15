@@ -226,7 +226,7 @@ CLASS ltcl_oo IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = ls_open-api_url exp = `https://oo.example.com/web-apps/apps/api/documents/api.js` ).
     cl_abap_unit_assert=>assert_char_cp( act = ls_open-session-doc_key exp = |{ c_docx }-1-*| ).
     cl_abap_unit_assert=>assert_equals( act = strlen( ls_open-session-doc_key ) exp = 45 ).
-    cl_abap_unit_assert=>assert_equals( act = ls_open-session-mode exp = 'T' ).
+    cl_abap_unit_assert=>assert_equals( act = ls_open-session-edit_mode exp = 'T' ).
     cl_abap_unit_assert=>assert_equals( act = ls_open-session-status exp = 'O' ).
     cl_abap_unit_assert=>assert_equals( act = ls_open-session-expires_at exp = '20261209180000' ).
     cl_abap_unit_assert=>assert_true( ls_open-check_out ).
@@ -277,7 +277,7 @@ CLASS ltcl_oo IMPLEMENTATION.
   METHOD second_editor_shares_key.
     DATA lt_sess TYPE STANDARD TABLE OF zdh_oo_sess WITH EMPTY KEY.
     lt_sess = VALUE #( ( sess_id = '000000000000000000000000000000B1' doc_id = c_docx ver_no = 1
-                         doc_key = |{ c_docx }-1-a1b2c3d4e5| uname = 'MURAT' mode = 'T' status = 'O'
+                         doc_key = |{ c_docx }-1-a1b2c3d4e5| uname = 'MURAT' edit_mode = 'T' status = 'O'
                          expires_at = '20261209170000' ) ).
     go_env->insert_test_data( lt_sess ).
     UPDATE zdh_doc SET co_by = 'MURAT' WHERE doc_id = @c_docx.
@@ -361,7 +361,7 @@ CLASS ltcl_oo IMPLEMENTATION.
     " Nihai sürüm dönüştürmesinin oturumu (C) geri çağırmayla sürüm yazdıramaz.
     DATA lt_sess TYPE STANDARD TABLE OF zdh_oo_sess WITH EMPTY KEY.
     lt_sess = VALUE #( ( sess_id = '000000000000000000000000000000E9' doc_id = c_docx ver_no = 1 doc_key = 'conv-key'
-                         uname = sy-uname mode = 'C' status = 'O' expires_at = '20261209100000' ) ).
+                         uname = sy-uname edit_mode = 'C' status = 'O' expires_at = '20261209100000' ) ).
     go_env->insert_test_data( lt_sess ).
     cl_abap_unit_assert=>assert_equals( act = callback( iv_key = `conv-key` iv_status = 2 ) exp = `{"error":1}` ).
     cl_abap_unit_assert=>assert_equals( act = versions( ) exp = 1 ).
@@ -451,7 +451,7 @@ CLASS ltcl_oo IMPLEMENTATION.
     DATA lt_sess TYPE STANDARD TABLE OF zdh_oo_sess WITH EMPTY KEY.
     DATA lt_ver TYPE STANDARD TABLE OF zdh_doc_ver WITH EMPTY KEY.
     lt_sess = VALUE #( ( sess_id = '000000000000000000000000000000B2' doc_id = c_docx ver_no = 1
-                         doc_key = |{ c_docx }-1-f0f0f0f0f0| uname = 'MURAT' mode = 'T' status = 'O'
+                         doc_key = |{ c_docx }-1-f0f0f0f0f0| uname = 'MURAT' edit_mode = 'T' status = 'O'
                          expires_at = '20261209170000' ) ).
     lt_ver = VALUE #( ( doc_id = c_docx ver_no = 2 repo_id = 'CS' storage_id = 'S1' ver_label = 'v1.1'
                         file_name = 'sozlesme.docx' ) ).
@@ -467,7 +467,7 @@ CLASS ltcl_oo IMPLEMENTATION.
     " Yalnız görüntüleme oturumu düzenleme sayılmaz: 128'i tetiklemez, teslim alınmış belgeye anahtar vermez.
     DATA lt_sess TYPE STANDARD TABLE OF zdh_oo_sess WITH EMPTY KEY.
     lt_sess = VALUE #( ( sess_id = '000000000000000000000000000000B3' doc_id = c_docx ver_no = 1
-                         doc_key = |{ c_docx }-1-0a0a0a0a0a| uname = 'OTHER' mode = 'V' status = 'O'
+                         doc_key = |{ c_docx }-1-0a0a0a0a0a| uname = 'OTHER' edit_mode = 'V' status = 'O'
                          expires_at = '20261209170000' ) ).
     go_env->insert_test_data( lt_sess ).
     cl_abap_unit_assert=>assert_false( zcl_dh_version=>is_editing( iv_doc = c_docx iv_now = c_now ) ).
@@ -479,7 +479,7 @@ CLASS ltcl_oo IMPLEMENTATION.
     " Görüntüleme oturumunun kapanması (durum 4) masaüstü teslim almasını bırakmaz; kendi anahtarıyla açılır.
     DATA lt_sess TYPE STANDARD TABLE OF zdh_oo_sess WITH EMPTY KEY.
     lt_sess = VALUE #( ( sess_id = '000000000000000000000000000000B4' doc_id = c_docx ver_no = 1
-                         doc_key = |{ c_docx }-1-0b0b0b0b0b| uname = 'MURAT' mode = 'T' status = 'O'
+                         doc_key = |{ c_docx }-1-0b0b0b0b0b| uname = 'MURAT' edit_mode = 'T' status = 'O'
                          expires_at = '20261209170000' ) ).
     go_env->insert_test_data( lt_sess ).
     DATA(ls_open) = zcl_dh_oo=>open( iv_doc = c_docx iv_mode = 'V' iv_user = sy-uname iv_now = c_now ).

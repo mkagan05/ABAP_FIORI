@@ -62,7 +62,7 @@ const repoTypes = (id) => read("DocType").filter((t) => t.RepoId === id && t.IsA
 	for (const [srv, total, rate] of [["CS-PRD-01", 1324, 2.7], ["CS-PRD-02", 1148, 2.4]]) {
 		months.forEach((mon, i) => {
 			const end = total * Math.pow(1 - rate / 100, 11 - i);
-			rows.push({ ServerId: srv, Month: mon, Bytes: Math.round(end * (rate / 100) / (1 + rate / 100) * GB) });
+			rows.push({ ServerId: srv, YearMonth: mon, Bytes: Math.round(end * (rate / 100) / (1 + rate / 100) * GB) });
 		});
 	}
 	write("RepoMonth", rows);
@@ -91,7 +91,7 @@ write("IntCfg", INTS.map(([code, st, dest], i) => ({ Code: code, Status: st, Des
 		for (let k = 0; k < writes; k++) { log.push([d, "12:" + String(10 + k).padStart(2, "0") + ":00", "CS", "create · Z4", 5012, "E", "HTTP_COMMUNICATION_FAILURE", "CS-PRD-02"]); }
 	}
 	write("IntLog", log.map(([d, hms, code, op, ms, res, msg, srv], i) => ({ LogId: gid("0c", i + 1),
-		Ts: `${dayOf(d)}T${hms}.0000000Z`, Code: code, Op: op, Ms: ms, Result: res, Msg: msg, ServerId: srv })));
+		Ts: `${dayOf(d)}T${hms}.0000000Z`, Code: code, Op: op, Ms: ms, Outcome: res, Msg: msg, ServerId: srv })));
 }
 
 // ---------------------------------------------------------------- denetim olayları (D.audit, 26 satır; tek "!" satırı 4.)
@@ -190,11 +190,11 @@ module.exports = {
 	async executeAction(action, data, keys) {
 		if (action.name !== "test") { return undefined; }
 		const [row] = await this.base.fetchEntries(keys);
-		if (row.Status === "P") { return { Result: "P", Ms: 0, Message: "PROVIDER" }; }
-		const res = { Result: "S", Ms: MS[row.Code] || 50, Message: row.Code === "CS" ? "CS:2/1/0" : "CONFIG" };
+		if (row.Status === "P") { return { Outcome: "P", Ms: 0, Message: "PROVIDER" }; }
+		const res = { Outcome: "S", Ms: MS[row.Code] || 50, Message: row.Code === "CS" ? "CS:2/1/0" : "CONFIG" };
 		const oLog = await this.base.getEntityInterface("IntLog");
 		await oLog.addEntry({ LogId: "00000000-0000-0000-000c-" + (Date.now() % 1e8).toString(16).padStart(8, "0") + (++seq).toString(16).padStart(4, "0"),
-			Ts: new Date().toISOString().replace("Z", "0000Z"), Code: row.Code, Op: "test", Ms: res.Ms, Result: "S", Msg: res.Message, ServerId: "" });
+			Ts: new Date().toISOString().replace("Z", "0000Z"), Code: row.Code, Op: "test", Ms: res.Ms, Outcome: "S", Msg: res.Message, ServerId: "" });
 		return res;
 	}
 };

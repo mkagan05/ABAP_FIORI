@@ -104,7 +104,7 @@ sap.ui.define([
 		onRemind: function (oEvent) {
 			var that = this, sId = oEvent.getSource().getBindingContext("qp").getProperty("id");
 			this._http().post("QDoc(" + sId + ")/" + this.NS + "remind", {}, "*").then(function (o) {
-				MessageToast.show(that._text("qdReminded", [o.Count]));
+				MessageToast.show(that._text("qdReminded", [o.ItemCount]));
 			}).catch(this._fail.bind(this));
 		}
 	});

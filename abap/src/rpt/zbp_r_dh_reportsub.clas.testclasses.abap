@@ -24,7 +24,7 @@ CLASS ltcl_reportsub IMPLEMENTATION.
   METHOD setup.
     DATA lt_sub TYPE STANDARD TABLE OF zdh_rpt_sub WITH EMPTY KEY.
     go_env->clear_doubles( ).
-    lt_sub = VALUE #( ( sub_id = c_other_sub uname = 'SOMEONE_ELSE' report = 'VOLUME' weekday = 1 hour = 8
+    lt_sub = VALUE #( ( sub_id = c_other_sub uname = 'SOMEONE_ELSE' report = 'VOLUME' weekday = 1 send_hour = 8
                         active = abap_true ) ).
     go_env->insert_test_data( lt_sub ).
   ENDMETHOD.
@@ -44,8 +44,8 @@ CLASS ltcl_reportsub IMPLEMENTATION.
   METHOD owner_set_on_create.
     " Uname istemciden alınmaz; oluşturan kullanıcı yazılır.
     MODIFY ENTITIES OF zr_dh_reportsub ENTITY ReportSub
-      CREATE FIELDS ( Report Weekday Hour Active )
-      WITH VALUE #( ( %cid = 'S' Report = 'REPO' Weekday = 1 Hour = 8 Active = abap_true ) )
+      CREATE FIELDS ( Report Weekday SendHour Active )
+      WITH VALUE #( ( %cid = 'S' Report = 'REPO' Weekday = 1 SendHour = 8 Active = abap_true ) )
       FAILED DATA(ls_failed).
     cl_abap_unit_assert=>assert_initial( ls_failed ).
     cl_abap_unit_assert=>assert_true( commit_ok( ) ).
@@ -65,11 +65,11 @@ CLASS ltcl_reportsub IMPLEMENTATION.
 
   METHOD other_users_sub_not_updated.
     MODIFY ENTITIES OF zr_dh_reportsub ENTITY ReportSub
-      UPDATE FIELDS ( Hour ) WITH VALUE #( ( SubId = c_other_sub Hour = 9 ) )
+      UPDATE FIELDS ( SendHour ) WITH VALUE #( ( SubId = c_other_sub SendHour = 9 ) )
       FAILED DATA(ls_failed).
     cl_abap_unit_assert=>assert_not_initial( ls_failed-reportsub ).
     ROLLBACK ENTITIES.                                 "#EC CI_ROLLBACK
-    SELECT SINGLE hour FROM zdh_rpt_sub WHERE sub_id = @c_other_sub INTO @DATA(lv_hour).
+    SELECT SINGLE send_hour FROM zdh_rpt_sub WHERE sub_id = @c_other_sub INTO @DATA(lv_hour).
     cl_abap_unit_assert=>assert_equals( act = lv_hour exp = 8 ).
   ENDMETHOD.
 ENDCLASS.

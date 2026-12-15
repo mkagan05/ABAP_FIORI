@@ -43,7 +43,7 @@ sap.ui.define([
 			var o = oKpi || {}, bData = !!oKpi;
 			var nSla = num(o.SlaPct), nLate = num(o.LateSteps);
 			return [
-				{ key: "OPEN", label: fnText("flKpiOpen"), value: bData ? int(num(o.Open)) : "",
+				{ key: "OPEN", label: fnText("flKpiOpen"), value: bData ? int(num(o.OpenCount)) : "",
 					note: bData ? fnText("flStartedToday", [int(num(o.StartedToday))]) : "", tone: "None" },
 				{ key: "AVG", label: fnText("flKpiAvg"), value: bData ? FlowsModel.hoursText(o.AvgHours, fnText) : "",
 					note: bData ? fnText("flLast30") : "", tone: "None" },
@@ -69,8 +69,8 @@ sap.ui.define([
 
 		/** Son 30 gün: başlatılan (alanlı) ve tamamlanan. fnDay gün etiketini verir. */
 		dailyOption: function (aRows, fnText, fnDay) {
-			var a = (aRows || []).slice().sort(function (x, y) { return x.Day < y.Day ? -1 : 1; });
-			return chartOptions.line(a.map(function (r) { return fnDay(r.Day); }), [
+			var a = (aRows || []).slice().sort(function (x, y) { return x.StatDate < y.StatDate ? -1 : 1; });
+			return chartOptions.line(a.map(function (r) { return fnDay(r.StatDate); }), [
 				{ name: fnText("flStarted"), data: a.map(function (r) { return num(r.Started); }), area: true },
 				{ name: fnText("flCompleted"), data: a.map(function (r) { return num(r.Completed); }) }
 			]);

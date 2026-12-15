@@ -44,7 +44,7 @@ CLASS ltcl_markup_bo IMPLEMENTATION.
     lt_doc = VALUE #( doctype = 'ZFI_INV' status = 'A' cur_ver = 1
                       ( doc_id = c_doc title = 'Fatura 4711' ) ( doc_id = c_hide title = 'Gizli' ) ).
     lt_vis = VALUE #( docid = c_doc ( uname = sy-uname ) ( uname = 'BOB' ) ).
-    lt_mark = VALUE #( ( mark_id = c_bobs doc_id = c_doc ver_no = 1 page = 1 kind = 'N' geom = `{"x":0.5,"y":0.5}`
+    lt_mark = VALUE #( ( mark_id = c_bobs doc_id = c_doc ver_no = 1 page_no = 1 kind = 'N' geom = `{"x":0.5,"y":0.5}`
                          color = '#FFD400' text = `Bob'un notu` created_by = 'BOB' ) ).
     go_env->insert_test_data( lt_doc ).
     go_env->insert_test_data( lt_vis ).
@@ -59,8 +59,8 @@ CLASS ltcl_markup_bo IMPLEMENTATION.
 
   METHOD create.
     MODIFY ENTITIES OF zr_dh_markup ENTITY Markup
-      CREATE FIELDS ( DocId VerNo Page Kind Geom Color )
-      WITH VALUE #( ( %cid = 'M1' DocId = iv_doc VerNo = 1 Page = 1 Kind = 'H' Geom = iv_geom Color = '#FFD400' ) ).
+      CREATE FIELDS ( DocId VerNo PageNo Kind Geom Color )
+      WITH VALUE #( ( %cid = 'M1' DocId = iv_doc VerNo = 1 PageNo = 1 Kind = 'H' Geom = iv_geom Color = '#FFD400' ) ).
     COMMIT ENTITIES RESPONSE OF zr_dh_markup FAILED DATA(ls_failed) REPORTED rs.
     IF ls_failed IS NOT INITIAL.
       ROLLBACK ENTITIES.                               "#EC CI_ROLLBACK

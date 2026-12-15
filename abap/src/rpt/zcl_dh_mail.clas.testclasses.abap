@@ -76,10 +76,10 @@ CLASS ltcl_mail IMPLEMENTATION.
 
   METHOD due_subs_match_weekday_hour.
     DATA lt_sub TYPE STANDARD TABLE OF zdh_rpt_sub WITH EMPTY KEY.
-    lt_sub = VALUE #( ( sub_id = '000000000000000000000000000000A1' uname = 'U1' report = 'VOLUME' weekday = 1 hour = 9 active = abap_true )
-                      ( sub_id = '000000000000000000000000000000A2' uname = 'U2' report = 'VOLUME' weekday = 1 hour = 9 active = abap_false )
-                      ( sub_id = '000000000000000000000000000000A3' uname = 'U3' report = 'VOLUME' weekday = 2 hour = 9 active = abap_true )
-                      ( sub_id = '000000000000000000000000000000A4' uname = 'U4' report = 'VOLUME' weekday = 1 hour = 10 active = abap_true ) ).
+    lt_sub = VALUE #( ( sub_id = '000000000000000000000000000000A1' uname = 'U1' report = 'VOLUME' weekday = 1 send_hour = 9 active = abap_true )
+                      ( sub_id = '000000000000000000000000000000A2' uname = 'U2' report = 'VOLUME' weekday = 1 send_hour = 9 active = abap_false )
+                      ( sub_id = '000000000000000000000000000000A3' uname = 'U3' report = 'VOLUME' weekday = 2 send_hour = 9 active = abap_true )
+                      ( sub_id = '000000000000000000000000000000A4' uname = 'U4' report = 'VOLUME' weekday = 1 send_hour = 10 active = abap_true ) ).
     go_env->insert_test_data( lt_sub ).
     DATA(lt_due) = zcl_dh_mail=>due( iv_weekday = 1 iv_hour = 9 ).
     cl_abap_unit_assert=>assert_equals( act = lines( lt_due ) exp = 1 ).

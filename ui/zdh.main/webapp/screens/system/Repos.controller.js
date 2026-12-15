@@ -35,8 +35,8 @@ sap.ui.define([
 				this._all("DocType?$select=Doctype,RepoId&$top=5000&$filter=" + encodeURIComponent("IsActiveEntity eq true"))
 					.catch(function () { return []; }),
 				this._all("RepoMonth?$top=5000").catch(function () { return []; }),
-				this._all("IntLog?$top=20000&$select=Ts,Code,Op,Result&$filter=" + encodeURIComponent(
-					"Code eq 'CS' and Result eq 'E' and Ts ge " + sFrom)).catch(function () { return []; })
+				this._all("IntLog?$top=20000&$select=Ts,Code,Op,Outcome&$filter=" + encodeURIComponent(
+					"Code eq 'CS' and Outcome eq 'E' and Ts ge " + sFrom)).catch(function () { return []; })
 			]).then(function (a) {
 				that._oState.setProperty("/servers", a[0].map(that._serverRow.bind(that, dToday)));
 				that._oState.setProperty("/repos", that._repoRows(a[1], a[2]));

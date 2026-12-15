@@ -62,7 +62,7 @@ ENDCLASS.
 CLASS zcl_dh_mail IMPLEMENTATION.
   METHOD due.
     SELECT * FROM zdh_rpt_sub
-      WHERE active = @abap_true AND weekday = @iv_weekday AND hour = @iv_hour
+      WHERE active = @abap_true AND weekday = @iv_weekday AND send_hour = @iv_hour
       ORDER BY uname, report
       INTO TABLE @rt.
   ENDMETHOD.

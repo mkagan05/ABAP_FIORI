@@ -14,9 +14,8 @@ define view entity ZI_DH_UserLang
   key $session.user as Uname,
   cast( coalesce( Pref.lang,
                   coalesce( cast( substring( Cfg.conf_value, 1, 2 ) as zdh_lang ),
-                            case $session.system_language
-                              when 'T' then 'tr'
-                              when 'R' then 'ru'
-                              else 'en'
+                            case when $session.system_language = 'T' then 'tr'
+                                 when $session.system_language = 'R' then 'ru'
+                                 else 'en'
                             end ) ) as zdh_lang ) as Lang
 }

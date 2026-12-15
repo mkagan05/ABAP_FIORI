@@ -209,13 +209,13 @@ sap.ui.define([
 					Report: oModel.getProperty("/code"),
 					Filter: "SECTOR=" + oUi.sector + ";REPO=" + oUi.repo + ";TYPE=" + oUi.doctype,
 					Weekday: Number(oSub.day),
-					Hour: Number(oSub.hour),
+					SendHour: Number(oSub.hour),
 					Active: true
 				},
 				that = this;
 			this.byId("subDialog").close();
 			return oRpt.bindList("/ReportSub", null, null, [new Filter("Report", FilterOperator.EQ, oData.Report),
-				new Filter("Weekday", FilterOperator.EQ, oData.Weekday), new Filter("Hour", FilterOperator.EQ, oData.Hour)])
+				new Filter("Weekday", FilterOperator.EQ, oData.Weekday), new Filter("SendHour", FilterOperator.EQ, oData.SendHour)])
 				.requestContexts(0, 1).then(function (aCtx) {
 					if (aCtx.length) {
 						return Promise.all([aCtx[0].setProperty("Filter", oData.Filter), aCtx[0].setProperty("Active", true)]);

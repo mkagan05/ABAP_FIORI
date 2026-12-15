@@ -41,7 +41,7 @@ sap.ui.define([
 		 * @returns {object} Markup oluşturma yükü
 		 */
 		payload: function (oMark, sDocId, iVer) {
-			return { DocId: sDocId, VerNo: iVer, Page: oMark.Page, Kind: oMark.Kind, Geom: oMark.Geom, Color: oMark.Color,
+			return { DocId: sDocId, VerNo: iVer, PageNo: oMark.PageNo, Kind: oMark.Kind, Geom: oMark.Geom, Color: oMark.Color,
 				Text: oMark.Text || "", Stamp: oMark.Stamp || "" };
 		},
 

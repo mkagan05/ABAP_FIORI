@@ -431,7 +431,7 @@ CABINET = Bo(
   METHOD validate.
     LOOP AT keys INTO DATA(ls_key).
       LOOP AT zcl_dh_cab_tpl=>check( levels( VALUE #( %tky = ls_key-%tky ) ) ) INTO DATA(ls_issue).
-        APPEND VALUE #( %tky = ls_key-%tky %param = VALUE #( Level = ls_issue-level
+        APPEND VALUE #( %tky = ls_key-%tky %param = VALUE #( IssueLevel = ls_issue-level
                                                              Message = zcl_dh_cab_tpl=>text( ls_issue ) ) ) TO result.
       ENDLOOP.
     ENDLOOP.
@@ -546,7 +546,7 @@ ORG = Bo(
           APPEND VALUE #( %cid = ls_key-%cid %msg = zcx_dh=>create( iv_msgno = '155' ) ) TO reported-org.
           CONTINUE.
       ENDTRY.
-      APPEND VALUE #( %cid = ls_key-%cid %param-Count = lv_count ) TO result.
+      APPEND VALUE #( %cid = ls_key-%cid %param-ItemCount = lv_count ) TO result.
     ENDLOOP.
   ENDMETHOD.
 
@@ -601,7 +601,7 @@ ROLE = Bo(
             ["role_id", "area", "code"], "Role application permission"),
         # Alan kısıtları (Ruling 6): H gizle, M maskele, R salt okunur.
         Ent("FieldRule", "FieldRule", "zdh_fld_rule",
-            [("role_id", "RoleId"), ("doctype", "Doctype"), ("fieldname", "Fieldname"), ("rule", "Rule")],
+            [("role_id", "RoleId"), ("doctype", "Doctype"), ("fieldname", "Fieldname"), ("fld_rule", "RuleCode")],
             ["role_id", "doctype", "fieldname"], "Field restriction",
             value_helps={"Doctype": ("ZC_DH_DocType", "Doctype")}),
     ],
@@ -637,11 +637,11 @@ ROLE = Bo(
         ENTITY Role CREATE BY \\_RoleApp FIELDS ( Area Code Value ) WITH VALUE #( ( %cid_ref = ls_key-%cid %is_draft = lv_draft
             %target = VALUE #( FOR a IN lt_app INDEX INTO k
                                ( %cid = |A{ k }| %is_draft = lv_draft Area = a-Area Code = a-Code Value = a-Value ) ) ) )
-        ENTITY Role CREATE BY \\_FieldRule FIELDS ( Doctype Fieldname Rule ) WITH VALUE #( ( %cid_ref = ls_key-%cid
+        ENTITY Role CREATE BY \\_FieldRule FIELDS ( Doctype Fieldname RuleCode ) WITH VALUE #( ( %cid_ref = ls_key-%cid
             %is_draft = lv_draft
             %target = VALUE #( FOR r IN lt_rule INDEX INTO m
                                ( %cid = |F{ m }| %is_draft = lv_draft Doctype = r-Doctype Fieldname = r-Fieldname
-                                 Rule = r-Rule ) ) ) )
+                                 RuleCode = r-RuleCode ) ) ) )
         MAPPED DATA(ls_mapped)
         FAILED DATA(ls_failed)
         REPORTED DATA(ls_reported).
@@ -761,7 +761,7 @@ USER = Bo(
         FAILED DATA(ls_failed).
     ENDIF.
     LOOP AT keys INTO DATA(ls_key).
-      APPEND VALUE #( %cid = ls_key-%cid %param-Count = lines( lt_new ) - lines( ls_failed-user ) ) TO result.
+      APPEND VALUE #( %cid = ls_key-%cid %param-ItemCount = lines( lt_new ) - lines( ls_failed-user ) ) TO result.
     ENDLOOP.
   ENDMETHOD.
 """)
@@ -973,7 +973,7 @@ INTCFG = Bo(
     LOOP AT keys INTO DATA(ls_key).
       DATA(ls_res) = zcl_dh_int_test=>run( ls_key-Code ).
       APPEND VALUE #( %tky   = ls_key-%tky
-                      %param = VALUE #( Result = ls_res-result Ms = ls_res-ms Message = ls_res-message ) ) TO result.
+                      %param = VALUE #( Outcome = ls_res-result Ms = ls_res-ms Message = ls_res-message ) ) TO result.
     ENDLOOP.
   ENDMETHOD.
 """)
@@ -1013,7 +1013,7 @@ OBJECTS += [
     (A, raw("za_dh_tplissue.ddls.asddls",
             "@EndUserText.label: 'DocHub cabinet template issue'\n"
             "// Şablon doğrulama sorunu: düzey sırası (0 = şablon) ve oturum dilinde ileti (M7c Ruling 6).\n"
-            "define abstract entity ZA_DH_TplIssue\n{\n  Level   : abap.int4;\n  Message : abap.char(255);\n}\n")),
+            "define abstract entity ZA_DH_TplIssue\n{\n  IssueLevel : abap.int4;\n  Message : abap.char(255);\n}\n")),
     (A, ddls_xml("ZI_DH_CabTplFolders", "DocHub folders per cabinet template")),
     (A, raw("zi_dh_cabtplfolders.ddls.asddls", """@AccessControl.authorizationCheck: #NOT_REQUIRED
 @EndUserText.label: 'DocHub folders per cabinet template'
@@ -1024,7 +1024,7 @@ define view entity ZI_DH_CabTplFolders
   key tpl_id   as TplId,
       count(*) as FolderCount
 }
-where tpl_id is not initial
+where tpl_id <> hextobin( '00000000000000000000000000000000' )
 group by tpl_id
 """)),
 ]
@@ -1034,7 +1034,7 @@ OBJECTS += [
     (A, ddls_xml("ZA_DH_Count", "DocHub action count", "A")),
     (A, raw("za_dh_count.ddls.asddls",
             "@EndUserText.label: 'DocHub action count'\n// Eşitleme eylemlerinin sonucu: eklenen kayıt sayısı.\n"
-            "define abstract entity ZA_DH_Count\n{\n  Count : abap.int4;\n}\n")),
+            "define abstract entity ZA_DH_Count\n{\n  ItemCount : abap.int4;\n}\n")),
     (A, ddls_xml("ZA_DH_TestSum", "DocHub connection test summary", "A")),
     (A, raw("za_dh_testsum.ddls.asddls",
             "@EndUserText.label: 'DocHub connection test summary'\n"
@@ -1044,7 +1044,7 @@ OBJECTS += [
     (A, raw("za_dh_testresult.ddls.asddls",
             "@EndUserText.label: 'DocHub integration test result'\n"
             "// Sonuç S başarılı, E hata, P planlı; ileti kodu istemcide çevrilir (M7b Ruling 6).\n"
-            "define abstract entity ZA_DH_TestResult\n{\n  Result  : abap.char(1);\n  Ms      : abap.int4;\n"
+            "define abstract entity ZA_DH_TestResult\n{\n  Outcome : abap.char(1);\n  Ms      : abap.int4;\n"
             "  Message : abap.char(255);\n}\n")),
     (A, ddls_xml("ZA_DH_LockReason", "DocHub lock reason", "A")),
     (A, raw("za_dh_lockreason.ddls.asddls",
@@ -1075,6 +1075,7 @@ define view entity ZI_DH_UserInfo
 OBJECTS += [
     (A, ddls_xml("ZC_DH_AuditEvent", "DocHub audit event")),
     (A, raw("zc_dh_auditevent.ddls.asddls", """@AccessControl.authorizationCheck: #MANDATORY
+@Metadata.ignorePropagatedAnnotations: true
 @EndUserText.label: 'DocHub audit event'
 @UI.presentationVariant: [{ sortOrder: [{ by: 'Ts', direction: #DESC }] }]
 // Kod: V görüntüledi, D indirdi, U yükledi, E indeks değiştirdi, F onayladı/karar verdi, P yazdırdı,
@@ -1165,7 +1166,7 @@ define custom entity ZC_DH_RepoStat
 define custom entity ZC_DH_RepoMonth
 {
   key ServerId : abap.char(20);
-  key Month    : abap.char(6);
+  key YearMonth : abap.char(6);
       Bytes    : abap.int8;
 }
 """)),
@@ -1213,7 +1214,7 @@ for name, table, label, fields in [
       ("action", "Action"), ("channel", "Channel"), ("ip", "Ip")]),
     # M7b: entegrasyon çağrı günlüğü (Entegrasyonlar ekranı "Son çağrılar", Depolar hata grafiği).
     ("IntLog", "zdh_int_log", "DocHub integration call log",
-     [("log_id", "LogId"), ("ts", "Ts"), ("code", "Code"), ("op", "Op"), ("ms", "Ms"), ("result", "Result"),
+     [("log_id", "LogId"), ("ts", "Ts"), ("code", "Code"), ("op", "Op"), ("ms", "Ms"), ("log_result", "Outcome"),
       ("msg", "Msg"), ("server_id", "ServerId")]),
 ]:
     cname = f"ZC_DH_{name}"

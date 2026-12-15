@@ -31,7 +31,7 @@ sap.ui.define(["sap/ui/model/odata/v4/ODataModel"], function (ODataModel) {
 	QUnit.test("D1 PDF'inde üç işaret; editOnline PDF'te 125", function (assert) {
 		return rows("/Markup", "DocId eq " + D1).then(function (a) {
 			assert.deepEqual(a.map(function (m) { return m.Kind; }).sort(), ["H", "N", "S"]);
-			return act(model(MAIN), D1, "editOnline", { Mode: "T" });
+			return act(model(MAIN), D1, "editOnline", { EditMode: "T" });
 		}).then(function () {
 			assert.ok(false, "125 bekleniyordu");
 		}, function (oError) {
@@ -53,7 +53,7 @@ sap.ui.define(["sap/ui/model/odata/v4/ODataModel"], function (ODataModel) {
 		}).then(function (a) {
 			assert.equal(a[0].VerLabel, "v0.5");
 			assert.equal(a[0].Note, "2 değişiklik kabul edildi");
-			return act(oMain, D5, "editOnline", { Mode: "T" });
+			return act(oMain, D5, "editOnline", { EditMode: "T" });
 		}).then(function (oCfg) {
 			assert.equal(oCfg.ApiUrl, "test/fakeOnlyOffice/api.js");
 			assert.equal(JSON.parse(oCfg.Config).documentType, "word");

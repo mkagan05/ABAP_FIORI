@@ -339,7 +339,7 @@ sap.ui.define([
 		/** Tarayıcıda düzenle: editOnline (kip T) + tam ekran OnlyOffice. */
 		onEditOnline: function () {
 			var that = this;
-			this._docAction("editOnline", { Mode: "T" }).then(function (r) {
+			this._docAction("editOnline", { EditMode: "T" }).then(function (r) {
 				that._rv().setProperty("/editing", true);
 				that._openEditor({ apiUrl: r.ApiUrl, config: JSON.parse(r.Config) });
 			}, function (oError) {

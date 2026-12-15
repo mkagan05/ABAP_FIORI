@@ -37,7 +37,7 @@ etag master ChangedAt
       Code         = code;
       DocId        = doc_id;
       Cat          = cat;
-      Proc         = proc;
+      ProcCode     = proc_code;
       OrgId        = org_id;
       Rev          = rev;
       Status       = status;

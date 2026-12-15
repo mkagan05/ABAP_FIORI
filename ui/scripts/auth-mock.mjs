@@ -111,7 +111,7 @@ rows.RoleApp = ROLES.flatMap(([id, , , , f]) => {
 	return out;
 });
 rows.FieldRule = ["R04", "R06"].flatMap((id) => FIELD_RULES.map(([dt, fld, rule]) => ({ RoleId: ROLE_ID[id], Doctype: dt,
-	Fieldname: fld, Rule: rule, ...ACTIVE })));
+	Fieldname: fld, RuleCode: rule, ...ACTIVE })));
 const CONF = { R01: 3, R02: 3, R07: 3, R08: 3 };
 rows.UserRole = [
 	// Eski sahte atama (gezgin ve yönetim yolculuğunun kullanıcısı) korunur.
@@ -189,7 +189,7 @@ function fieldRules(d, roles, doctype) {
 		.map((r) => r.Fieldname))].sort();
 	return fields.map((f) => {
 		const own = roles.map((role) => d.rules.filter((r) => r.RoleId === role && r.Fieldname === f &&
-			(r.Doctype === doctype || r.Doctype === "*")).map((r) => r.Rule));
+			(r.Doctype === doctype || r.Doctype === "*")).map((r) => r.RuleCode));
 		if (own.some((x) => !x.length)) { return ""; }
 		const flat = own.flat();
 		const rule = ["R", "M", "H"].find((x) => flat.includes(x));
@@ -210,7 +210,7 @@ function findDoc(d, no) {
 }
 function explain(d, uname, doctype, action, doc) {
 	const steps = [];
-	const step = (no, result, detail) => steps.push({ No: no, Result: result, Detail: detail || "" });
+	const step = (no, result, detail) => steps.push({ StepNo: no, Outcome: result, Detail: detail || "" });
 	const locked = d.locks.some((l) => l.Uname === uname);
 	const user = d.users.find((u) => u.Uname === uname) || {};
 	const mine = d.assigns.filter((a) => a.Uname === uname && valid(a));
@@ -240,7 +240,7 @@ function explain(d, uname, doctype, action, doc) {
 	return steps;
 }
 function decide(steps) {
-	const r = (n) => steps[n - 1].Result;
+	const r = (n) => steps[n - 1].Outcome;
 	if (r(1) === "F" || r(2) === "F") { return false; }
 	if (r(6) === "P") { return true; }
 	return ![3, 4, 5].some((n) => r(n) === "F");
@@ -302,7 +302,7 @@ module.exports = {
 			}
 			await this.base.updateEntry(keys, { Locked: true, LockReason: reason });
 		} else if (action.name === "syncFromSap") {
-			return { Count: 0 };
+			return { ItemCount: 0 };
 		} else if (action.name === "unlock") {
 			const [old] = await oLock.fetchEntries(k);
 			if (old) { await oLock.removeEntry(k); }
@@ -321,7 +321,7 @@ writeFileSync(join(OUT, "Org.js"), `// Üretildi: ui/scripts/auth-mock.mjs. Yaln
 module.exports = {
 	getInitialDataSet: () => require("./Org.json"),
 	async executeAction(action) {
-		return action.name === "syncFromOm" ? { Count: 0 } : undefined;
+		return action.name === "syncFromOm" ? { ItemCount: 0 } : undefined;
 	}
 };
 `);

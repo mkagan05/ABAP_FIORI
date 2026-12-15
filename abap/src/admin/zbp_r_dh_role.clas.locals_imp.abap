@@ -59,11 +59,11 @@ CLASS lhc_role IMPLEMENTATION.
         ENTITY Role CREATE BY \_RoleApp FIELDS ( Area Code Value ) WITH VALUE #( ( %cid_ref = ls_key-%cid %is_draft = lv_draft
             %target = VALUE #( FOR a IN lt_app INDEX INTO k
                                ( %cid = |A{ k }| %is_draft = lv_draft Area = a-Area Code = a-Code Value = a-Value ) ) ) )
-        ENTITY Role CREATE BY \_FieldRule FIELDS ( Doctype Fieldname Rule ) WITH VALUE #( ( %cid_ref = ls_key-%cid
+        ENTITY Role CREATE BY \_FieldRule FIELDS ( Doctype Fieldname RuleCode ) WITH VALUE #( ( %cid_ref = ls_key-%cid
             %is_draft = lv_draft
             %target = VALUE #( FOR r IN lt_rule INDEX INTO m
                                ( %cid = |F{ m }| %is_draft = lv_draft Doctype = r-Doctype Fieldname = r-Fieldname
-                                 Rule = r-Rule ) ) ) )
+                                 RuleCode = r-RuleCode ) ) ) )
         MAPPED DATA(ls_mapped)
         FAILED DATA(ls_failed)
         REPORTED DATA(ls_reported).
@@ -216,8 +216,8 @@ CLASS lsc_role IMPLEMENTATION.
     ENDLOOP.
     LOOP AT update-fieldrule INTO DATA(ls_upd).
       CLEAR lv_fields.
-      IF ls_upd-%control-Rule = if_abap_behv=>mk-on.
-        lv_fields = lv_fields && ` Rule`.
+      IF ls_upd-%control-RuleCode = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` RuleCode`.
       ENDIF.
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_upd-RoleId
                          iv_action   = 'UPDATE' iv_detail = |FieldRule { ls_upd-RoleId }/{ ls_upd-Doctype }/{ ls_upd-Fieldname }:{ lv_fields }| ).

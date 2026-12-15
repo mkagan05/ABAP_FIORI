@@ -10,7 +10,7 @@ sap.ui.define(["zdh/main/screens/shares/SharesModel"], function (SharesModel) {
 	QUnit.module("SharesModel");
 
 	QUnit.test("kpiTiles", function (assert) {
-		var a = SharesModel.kpiTiles({ Active: 37, External: 21, Expiring: 4, OpensWeek: 268, RecipientsWeek: 44, BlockedWeek: 3 }, T);
+		var a = SharesModel.kpiTiles({ Active: 37, ExternalCount: 21, Expiring: 4, OpensWeek: 268, RecipientsWeek: 44, BlockedWeek: 3 }, T);
 		assert.deepEqual(a.map(function (k) { return k.value; }), ["37", "4", "268", "3"]);
 		assert.deepEqual(a.map(function (k) { return k.note; }), ["shExternal(21)", "shExtendReq(—)", "shRecipients(44)", "shBlockedNote"]);
 		assert.deepEqual(a.map(function (k) { return k.tone; }), ["None", "Warning", "None", "Error"]);
@@ -49,7 +49,7 @@ sap.ui.define(["zdh/main/screens/shares/SharesModel"], function (SharesModel) {
 	});
 
 	QUnit.test("openChart option stacked", function (assert) {
-		var o = SharesModel.openChart([{ Day: "2026-12-02", Internal: 3, External: 1 }, { Day: "2026-12-01", Internal: 5, External: 2 }],
+		var o = SharesModel.openChart([{ StatDate: "2026-12-02", Internal: 3, ExternalCount: 1 }, { StatDate: "2026-12-01", Internal: 5, ExternalCount: 2 }],
 			T, function (s) { return s.slice(8); });
 		assert.deepEqual(o.xAxis.data, ["01", "02"], "günler sıralı");
 		assert.deepEqual(o.series.map(function (s) { return s.name; }), ["shInternal", "shExternal2"]);

@@ -164,7 +164,7 @@
 										<ColumnListItem id="rlRuRow">
 											<ObjectIdentifier id="rlRuType" title="{au>docText}" text="{au>Doctype}"/>
 											<ObjectIdentifier id="rlRuField" title="{au>fieldText}" text="{au>Fieldname}"/>
-											<Select id="rlRuRule" selectedKey="{au>Rule}" change=".onDirty" width="100%">
+											<Select id="rlRuRule" selectedKey="{au>RuleCode}" change=".onDirty" width="100%">
 												<core:Item id="rlRuRuleH" key="H" text="{i18n>authRule_H}"/>
 												<core:Item id="rlRuRuleM" key="M" text="{i18n>authRule_M}"/>
 												<core:Item id="rlRuRuleR" key="R" text="{i18n>authRule_R}"/>

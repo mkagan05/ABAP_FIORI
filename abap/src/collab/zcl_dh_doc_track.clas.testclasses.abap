@@ -52,9 +52,9 @@ CLASS ltcl_track IMPLEMENTATION.
                           detail = `Title=x` ) ).
     lt_inst = VALUE #( ( inst_id = c_inst flow_id = 'WF01' ver = 1 doc_id = c_doc status = 'R' ) ).
     lt_log = VALUE #( inst_id = c_inst
-                      ( log_no = 1 at = '20261209091000' event = 'START' uname = 'ALICE' )
-                      ( log_no = 2 at = '20261209092000' event = 'DECIDE' uname = 'MGR' detail = `A ok` step_id = 'n1' )
-                      ( log_no = 3 at = '20261209092001' event = 'ASSIGN' uname = 'CHECKER' step_id = 'n2' ) ).
+                      ( log_no = 1 logged_at = '20261209091000' event = 'START' uname = 'ALICE' )
+                      ( log_no = 2 logged_at = '20261209092000' event = 'DECIDE' uname = 'MGR' detail = `A ok` step_id = 'n1' )
+                      ( log_no = 3 logged_at = '20261209092001' event = 'ASSIGN' uname = 'CHECKER' step_id = 'n2' ) ).
     lt_task = VALUE #( ( task_id = '0000000000000000000000000000BB01' inst_id = c_inst step_id = 'n2' assignee = 'CHECKER'
                          status = 'O' opened_at = '20261209080000' ) ).
     lt_step = VALUE #( ( flow_id = 'WF01' ver = 1 step_id = 'n2' kind = 'task' name = 'Index check' sla_h = 8 ) ).
@@ -62,10 +62,10 @@ CLASS ltcl_track IMPLEMENTATION.
                         ( share_id = c_share kind = 'E' recipient = 'legal@navoimetall.uz' created_at = '20261209103000' )
                         ( share_id = c_link kind = 'L' created_at = '20261209104000' ) ).
     lt_open = VALUE #( share_id = c_share ip = '1.1.1.1'
-                       ( open_no = 1 at = '20261209120000' result = 'O' )
-                       ( open_no = 2 at = '20261209120100' result = 'B' reason = 'PASSWORD' )
-                       ( open_no = 3 at = '20261209120500' result = 'O' )
-                       ( open_no = 4 at = '20261209121000' result = 'O' ) ).
+                       ( open_no = 1 opened_at = '20261209120000' open_result = 'O' )
+                       ( open_no = 2 opened_at = '20261209120100' open_result = 'B' reason = 'PASSWORD' )
+                       ( open_no = 3 opened_at = '20261209120500' open_result = 'O' )
+                       ( open_no = 4 opened_at = '20261209121000' open_result = 'O' ) ).
     lt_comment = VALUE #( ( comment_id = '0000000000000000000000000000CC01' doc_id = c_doc uname = 'BOB'
                             created_at = '20261209105000' text = `Tutar kontrol edildi` ) ).
     go_env->insert_test_data( lt_doc ).

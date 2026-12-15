@@ -1,4 +1,5 @@
 @AccessControl.authorizationCheck: #NOT_REQUIRED
+@Metadata.ignorePropagatedAnnotations: true
 @EndUserText.label: 'DocHub documents visible to a user'
 // Belge × kullanıcı: belgenin birimi ve türü için RD izni, gizlilik seviyesi yeterli ve
 // (belge hiçbir klasörde değil ya da engellenmemiş en az bir klasörde); ya da kişiye verilmiş,

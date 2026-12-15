@@ -28,13 +28,13 @@ const SETS = [
 		["Doctype", S(20)], ["Status", S(1)], ["StepId", S(10)], ["StepName", S(80)], ["Assignee", S(12)], ["AssigneeName", S(80)],
 		["OpenTasks", I], ["StartedBy", S(12)], ["StartedAt", T], ["EndedAt", T], ["Round", I], ["AgeHours", D(11, 1)],
 		["SlaState", S(1)]]],
-	["WfLog", [["InstId", G, 1], ["LogNo", I, 1], ["DocId", G], ["FlowId", S(10)], ["At", T], ["StepId", S(10)], ["StepName", S(80)],
+	["WfLog", [["InstId", G, 1], ["LogNo", I, 1], ["DocId", G], ["FlowId", S(10)], ["LoggedAt", T], ["StepId", S(10)], ["StepName", S(80)],
 		["Event", S(10)], ["Uname", S(12)], ["UserName", S(80)], ["Detail", STR]]],
 	["Subst", [["Uname", S(12), 1], ["DateFrom", DT, 1], ["Subst", S(12)], ["DateTo", DT]]],
-	["FlowKpi", [["Id", S(1), 1], ["Open", I], ["StartedToday", I], ["AvgHours", D(11, 1)], ["SlaPct", D(7, 1)], ["LateSteps", I],
+	["FlowKpi", [["Id", S(1), 1], ["OpenCount", I], ["StartedToday", I], ["AvgHours", D(11, 1)], ["SlaPct", D(7, 1)], ["LateSteps", I],
 		["TopLateStep", S(80)]]],
 	["FlowBottleneck", [["StepName", S(80), 1], ["OnTime", I], ["Risk", I], ["Late", I]]],
-	["FlowDaily", [["Day", DT, 1], ["Started", I], ["Completed", I]]],
+	["FlowDaily", [["StatDate", DT, 1], ["Started", I], ["Completed", I]]],
 	["DocTypeName", [["Doctype", S(20), 1], ["Text", S(80)]]],
 	["RoleName", [["RoleId", G, 1], ["Text", S(80)]]],
 	["UserName", [["Uname", S(12), 1], ["Name", S(80)]]]
@@ -224,7 +224,7 @@ function pathTo(g, target) {
 	return ids.map((id) => g.steps.find((s) => s.id === id));
 }
 const log = (inst, no, min, sid, ev, user, detail, flow, doc) => WfLog.push({
-	InstId: inst, LogNo: no, DocId: doc, FlowId: flow, At: at(min), StepId: sid, StepName: sid ? stepOf(flow, sid).name : "",
+	InstId: inst, LogNo: no, DocId: doc, FlowId: flow, LoggedAt: at(min), StepId: sid, StepName: sid ? stepOf(flow, sid).name : "",
 	Event: ev, Uname: user, UserName: USERS[user] || user, Detail: detail
 });
 for (let k = 0; k < 18; k++) {
@@ -276,13 +276,13 @@ for (let k = 0; k < 18; k++) {
 		log(inst, no++, opened, sid, "ASSIGN", who, who, flow, doc);
 	}
 }
-const FlowKpi = [{ Id: "1", Open: 137, StartedToday: 41, AvgHours: 19.6, SlaPct: 92.4, LateSteps: 23, TopLateStep: "Hukuk incelemesi" }];
+const FlowKpi = [{ Id: "1", OpenCount: 137, StartedToday: 41, AvgHours: 19.6, SlaPct: 92.4, LateSteps: 23, TopLateStep: "Hukuk incelemesi" }];
 const BOTTLE = [["İK doğrulaması", 18, 2, 0], ["Hukuk incelemesi", 9, 4, 9], ["Müdür + finans direktörü", 21, 6, 7],
 	["Birim müdürü onayı", 38, 5, 6], ["İndeks kontrolü", 22, 1, 1]];
 const FlowBottleneck = BOTTLE.map(([n, o, r, l]) => ({ StepName: n, OnTime: o, Risk: r, Late: l }));
 const FlowDaily = [];
 for (let i = 0; i < 30; i++) {
-	FlowDaily.push({ Day: new Date(B - (29 - i) * 86400000).toISOString().slice(0, 10),
+	FlowDaily.push({ StatDate: new Date(B - (29 - i) * 86400000).toISOString().slice(0, 10),
 		Started: i % 7 > 4 ? 6 + i % 3 : 38 + (i * 7) % 15, Completed: i % 7 > 4 ? 4 + i % 2 : 35 + (i * 5) % 14 });
 }
 const DocTypeName = TYPES.map(([d, t]) => ({ Doctype: d, Text: t }));
@@ -324,7 +324,7 @@ async function addLog(base, row, stepId, event, user, detail) {
 	const oLog = await base.base.getEntityInterface("WfLog");
 	const all = await oLog.getAllEntries();
 	const no = all.filter((l) => l.InstId === row.InstId).reduce((m, l) => Math.max(m, l.LogNo), 0) + 1;
-	await oLog.addEntry({ InstId: row.InstId, LogNo: no, DocId: row.DocId, FlowId: row.FlowId, At: iso(Date.now()),
+	await oLog.addEntry({ InstId: row.InstId, LogNo: no, DocId: row.DocId, FlowId: row.FlowId, LoggedAt: iso(Date.now()),
 		StepId: stepId, StepName: row.StepName || "", Event: event, Uname: user, UserName: USERS[user] || user, Detail: detail });
 }
 module.exports = { shiftRows, fail, addLog, iso, USERS, ME };
@@ -400,11 +400,11 @@ module.exports = {
 `,
 	"WfLog.js": `const { shiftRows } = require("./_common");
 const rows = require("./WfLog.json");
-module.exports = { getInitialDataSet: () => shiftRows(rows, ["At"]) };
+module.exports = { getInitialDataSet: () => shiftRows(rows, ["LoggedAt"]) };
 `,
 	"FlowDaily.js": `const { shiftRows } = require("./_common");
 const rows = require("./FlowDaily.json");
-module.exports = { getInitialDataSet: () => shiftRows(rows, ["Day"], true) };
+module.exports = { getInitialDataSet: () => shiftRows(rows, ["StatDate"], true) };
 `,
 	// Doğrulama: arka uç ZCL_DH_WF_VALIDATE kurallarının özeti (079–086).
 	"Flow.js": `const { fail, iso, ME } = require("./_common");

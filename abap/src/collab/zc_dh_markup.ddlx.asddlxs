@@ -15,7 +15,7 @@ annotate entity ZC_DH_Markup with
   VerNo;
 
   @UI: { lineItem: [{ position: 30 }], identification: [{ position: 30 }] }
-  Page;
+  PageNo;
 
   @UI: { lineItem: [{ position: 40 }], identification: [{ position: 40 }] }
   Kind;

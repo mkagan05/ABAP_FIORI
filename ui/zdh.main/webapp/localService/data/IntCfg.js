@@ -8,11 +8,11 @@ module.exports = {
 	async executeAction(action, data, keys) {
 		if (action.name !== "test") { return undefined; }
 		const [row] = await this.base.fetchEntries(keys);
-		if (row.Status === "P") { return { Result: "P", Ms: 0, Message: "PROVIDER" }; }
-		const res = { Result: "S", Ms: MS[row.Code] || 50, Message: row.Code === "CS" ? "CS:2/1/0" : "CONFIG" };
+		if (row.Status === "P") { return { Outcome: "P", Ms: 0, Message: "PROVIDER" }; }
+		const res = { Outcome: "S", Ms: MS[row.Code] || 50, Message: row.Code === "CS" ? "CS:2/1/0" : "CONFIG" };
 		const oLog = await this.base.getEntityInterface("IntLog");
 		await oLog.addEntry({ LogId: "00000000-0000-0000-000c-" + (Date.now() % 1e8).toString(16).padStart(8, "0") + (++seq).toString(16).padStart(4, "0"),
-			Ts: new Date().toISOString().replace("Z", "0000Z"), Code: row.Code, Op: "test", Ms: res.Ms, Result: "S", Msg: res.Message, ServerId: "" });
+			Ts: new Date().toISOString().replace("Z", "0000Z"), Code: row.Code, Op: "test", Ms: res.Ms, Outcome: "S", Msg: res.Message, ServerId: "" });
 		return res;
 	}
 };

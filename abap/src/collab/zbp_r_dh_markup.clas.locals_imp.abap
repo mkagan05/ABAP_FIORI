@@ -47,7 +47,7 @@ CLASS lhc_markup IMPLEMENTATION.
       ENDIF.
       TRY.
           zcl_dh_markup=>validate( VALUE #( mark_id = ls_row-MarkId doc_id = ls_row-DocId ver_no = ls_row-VerNo
-                                            page = ls_row-Page kind = ls_row-Kind geom = ls_row-Geom
+                                            page_no = ls_row-PageNo kind = ls_row-Kind geom = ls_row-Geom
                                             color = ls_row-Color text = ls_row-Text stamp = ls_row-Stamp ) ).
         CATCH zcx_dh INTO DATA(lx).
           APPEND VALUE #( %tky = ls_row-%tky ) TO failed-markup.

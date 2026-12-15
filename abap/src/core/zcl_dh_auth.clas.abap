@@ -368,7 +368,7 @@ CLASS zcl_dh_auth IMPLEMENTATION.
     ENDIF.
     DATA lv_field TYPE c LENGTH 30.
     lv_field = iv_field.
-    SELECT role_id, rule FROM zdh_fld_rule
+    SELECT role_id, fld_rule FROM zdh_fld_rule
       FOR ALL ENTRIES IN @lt_roles
       WHERE role_id = @lt_roles-table_line AND fieldname = @lv_field
         AND ( doctype = @iv_doctype OR doctype = '*' )
@@ -379,9 +379,9 @@ CLASS zcl_dh_auth IMPLEMENTATION.
         RETURN.
       ENDIF.
     ENDLOOP.
-    rv = COND #( WHEN line_exists( lt_rules[ rule = 'R' ] ) THEN 'R'
-                 WHEN line_exists( lt_rules[ rule = 'M' ] ) THEN 'M'
-                 WHEN line_exists( lt_rules[ rule = 'H' ] ) THEN 'H' ).
+    rv = COND #( WHEN line_exists( lt_rules[ fld_rule = 'R' ] ) THEN 'R'
+                 WHEN line_exists( lt_rules[ fld_rule = 'M' ] ) THEN 'M'
+                 WHEN line_exists( lt_rules[ fld_rule = 'H' ] ) THEN 'H' ).
   ENDMETHOD.
 
   METHOD has_area.

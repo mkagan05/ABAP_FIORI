@@ -1,5 +1,5 @@
 @Metadata.layer: #CORE
-@UI.headerInfo: { typeName: 'Field restriction', typeNamePlural: 'Field restriction', title: { value: 'Rule' } }
+@UI.headerInfo: { typeName: 'Field restriction', typeNamePlural: 'Field restriction', title: { value: 'RuleCode' } }
 annotate entity ZC_DH_FieldRule with
 {
   @UI.facet: [
@@ -16,6 +16,6 @@ annotate entity ZC_DH_FieldRule with
   Fieldname;
 
   @UI: { lineItem: [{ position: 30 }], identification: [{ position: 30 }] }
-  Rule;
+  RuleCode;
 
 }

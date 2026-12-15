@@ -56,7 +56,7 @@ CLASS zcl_dh_q_collab IMPLEMENTATION.
           LOOP AT zcl_dh_doc_track=>events( lv_doc ) INTO DATA(ls_event).
             APPEND VALUE #( docid     = lv_doc
                             eventno   = sy-tabix
-                            at        = ls_event-at
+                            eventat   = ls_event-at
                             kind      = ls_event-kind
                             uname     = ls_event-uname
                             username  = user_name( ls_event-uname )
@@ -201,7 +201,7 @@ CLASS zcl_dh_q_collab IMPLEMENTATION.
         DATA(ls_kpi) = zcl_dh_share=>kpi( iv_now = lv_now ).
         lt_kpi = VALUE #( ( id             = 'X'
                             active         = ls_kpi-active
-                            external       = ls_kpi-external
+                            externalcount  = ls_kpi-external
                             expiring       = ls_kpi-expiring
                             opensweek      = ls_kpi-opens_week
                             recipientsweek = ls_kpi-recipients_week
@@ -211,7 +211,7 @@ CLASS zcl_dh_q_collab IMPLEMENTATION.
       WHEN 'ZC_DH_SHAREOPENDAILY'.
         GET TIME STAMP FIELD lv_now.
         lt_daily = VALUE #( FOR d IN zcl_dh_share=>daily( iv_now = lv_now )
-                            ( day = d-day internal = d-internal external = d-external ) ).
+                            ( statdate = d-day internal = d-internal externalcount = d-external ) ).
         respond( EXPORTING io_request = io_request io_response = io_response CHANGING ct_rows = lt_daily ).
 
       WHEN 'ZC_DH_SHARERULES'.

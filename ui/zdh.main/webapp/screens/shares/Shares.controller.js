@@ -54,7 +54,7 @@ sap.ui.define([
 				soft(read(oCollab, "/ShareKpi", null, 1)),
 				soft(read(oCollab, "/Share", [new Sorter("CreatedAt", true)], 500)),
 				soft(read(oCollab, "/ShareRules", null, 1)),
-				soft(read(oCollab, "/ShareOpenDaily", [new Sorter("Day")], 14)),
+				soft(read(oCollab, "/ShareOpenDaily", [new Sorter("StatDate")], 14)),
 				soft(read(oCollab, "/UserName", null, 1000)),
 				oComponent.adminChecked || Promise.resolve(false)
 			]).then(function (a) {

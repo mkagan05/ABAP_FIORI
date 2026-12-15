@@ -25,7 +25,7 @@ CLASS zcl_dh_q_wf IMPLEMENTATION.
         IF lv_admin = abap_true.
           DATA(ls_kpi) = lo_stat->kpi( ).
           lt_kpi = VALUE #( ( id           = 'X'
-                              open         = ls_kpi-open
+                              opencount    = ls_kpi-open
                               startedtoday = ls_kpi-started_today
                               avghours     = ls_kpi-avg_hours
                               slapct       = ls_kpi-sla_pct
@@ -42,7 +42,7 @@ CLASS zcl_dh_q_wf IMPLEMENTATION.
       WHEN 'ZC_DH_FLOWDAILY'.
         IF lv_admin = abap_true.
           lt_daily = VALUE #( FOR d IN lo_stat->daily( )
-                              ( day = d-day started = d-started completed = d-completed ) ).
+                              ( statdate = d-day started = d-started completed = d-completed ) ).
         ENDIF.
         respond( EXPORTING io_request = io_request io_response = io_response CHANGING ct_rows = lt_daily ).
     ENDCASE.

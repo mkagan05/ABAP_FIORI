@@ -3,7 +3,7 @@
 // Son 14 gün: iç = o gün verilen kişiye özel paylaşım, dış = başarılı dış açılış.
 define custom entity ZC_DH_ShareOpenDaily
 {
-  key Day      : abap.dats;
+  key StatDate : abap.dats;
       Internal : abap.int4;
-      External : abap.int4;
+      ExternalCount : abap.int4;
 }

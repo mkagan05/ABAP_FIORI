@@ -10,7 +10,7 @@ define root view entity ZC_DH_QDoc
       DocId,
       _Doc.title          as DocTitle,
       Cat,
-      Proc,
+      ProcCode,
       OrgId,
       _Org.Text           as OrgPath,
       Rev,

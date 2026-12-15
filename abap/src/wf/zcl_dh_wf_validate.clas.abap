@@ -50,9 +50,9 @@ CLASS zcl_dh_wf_validate IMPLEMENTATION.
             APPEND VALUE #( severity = 'E' msgno = '083' step_id = ls_step-step_id ) TO rt.
           ENDIF.
         WHEN 'task' OR 'parallel' OR 'review'.
-          IF ls_step-assign IS INITIAL
-             OR ( ls_step-assign = 'role' AND ls_step-role_id IS INITIAL )
-             OR ( ls_step-assign = 'user' AND ls_step-uname IS INITIAL ).
+          IF ls_step-assign_kind IS INITIAL
+             OR ( ls_step-assign_kind = 'role' AND ls_step-role_id IS INITIAL )
+             OR ( ls_step-assign_kind = 'user' AND ls_step-uname IS INITIAL ).
             APPEND VALUE #( severity = 'E' msgno = '084' step_id = ls_step-step_id ) TO rt.
           ENDIF.
         WHEN 'esign'.

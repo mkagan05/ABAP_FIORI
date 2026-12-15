@@ -219,7 +219,7 @@ CLASS ltcl_final IMPLEMENTATION.
   METHOD editing_waits_next_run.
     DATA lt_sess TYPE STANDARD TABLE OF zdh_oo_sess WITH EMPTY KEY.
     lt_sess = VALUE #( ( sess_id = '000000000000000000000000000000E1' doc_id = c_doc ver_no = 3 uname = 'U08'
-                         mode = 'T' status = 'O' expires_at = '20261209100000' ) ).
+                         edit_mode = 'T' status = 'O' expires_at = '20261209100000' ) ).
     go_env->insert_test_data( lt_sess ).
     DATA(lt_res) = zcl_dh_final=>run( c_now ).
     cl_abap_unit_assert=>assert_equals( act = lt_res[ 1 ]-status exp = 'W' ).

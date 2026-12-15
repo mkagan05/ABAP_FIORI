@@ -84,7 +84,7 @@ sap.ui.define([], function () {
 	/** Ayrıntı kodu (LOCKED, NOPERM, GRANT:V, FIELDS:a=M,…) → metin. */
 	function stepText(oStep, fnText) {
 		var sDetail = oStep.Detail || "";
-		if (!sDetail) { return fnText(oStep.Result === "N" ? "authStepNa" : "authStepOk"); }
+		if (!sDetail) { return fnText(oStep.Outcome === "N" ? "authStepNa" : "authStepOk"); }
 		var i = sDetail.indexOf(":");
 		var sCode = i < 0 ? sDetail : sDetail.slice(0, i);
 		var sArg = i < 0 ? "" : sDetail.slice(i + 1);

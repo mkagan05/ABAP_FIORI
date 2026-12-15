@@ -134,11 +134,11 @@ sap.ui.define([
 			var sUser = this._oState.getProperty("/user");
 			return this._http().get("AuthStep?$filter=" + encodeURIComponent("Uname eq " + lit(sUser) + " and " + sFilter))
 				.then(function (o) {
-					var aSteps = (o.value || []).slice().sort(function (x, y) { return x.No - y.No; });
+					var aSteps = (o.value || []).slice().sort(function (x, y) { return x.StepNo - y.StepNo; });
 					if (aSteps.length) {
 						that._oState.setProperty("/steps", aSteps.map(function (s) {
-							var a = STEP_ICON[s.Result] || STEP_ICON.N;
-							return { title: s.No + ". " + AuthModel.stepTitle(s.No, fnText), detail: AuthModel.stepText(s, fnText),
+							var a = STEP_ICON[s.Outcome] || STEP_ICON.N;
+							return { title: s.StepNo + ". " + AuthModel.stepTitle(s.StepNo, fnText), detail: AuthModel.stepText(s, fnText),
 								icon: a[0], color: a[1] };
 						}));
 					}

@@ -46,7 +46,7 @@ sap.ui.define([
 		/** Başlık eylemi (this = ExtensionAPI, ilk bağımsız değişken sayfa bağlamı). */
 		onEditOnline: function (oContext) {
 			var oBundle = this.getModel("i18n").getResourceBundle();
-			return Promise.all([action(oContext, "editOnline", { Mode: "T" }), oContext.requestProperty("Title")]).then(function (a) {
+			return Promise.all([action(oContext, "editOnline", { EditMode: "T" }), oContext.requestProperty("Title")]).then(function (a) {
 				DocOffice.open(oContext, DocOffice.editorSettings(a[0]), a[1], oBundle);
 			}).catch(showError);
 		},

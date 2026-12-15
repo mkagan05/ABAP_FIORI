@@ -174,7 +174,7 @@ sap.ui.define([
 		onRemind: function () {
 			var that = this;
 			this._act("remind").then(function (o) {
-				MessageToast.show(that._text("qdReminded", [o.Count]));
+				MessageToast.show(that._text("qdReminded", [o.ItemCount]));
 			}).catch(this._fail.bind(this));
 		},
 
@@ -197,7 +197,7 @@ sap.ui.define([
 			}
 			oDialog.close();
 			this._act("release", { EffDate: o.EffDate, Summary: sSummary }).then(function (oResult) {
-				var nCount = Number(oResult && oResult.Count) || 0, sRev = that._sel().Rev;
+				var nCount = Number(oResult && oResult.ItemCount) || 0, sRev = that._sel().Rev;
 				MessageToast.show(nCount ? that._text("qdReleased", [sRev, nCount]) : that._text("qdReleasedNoAck", [sRev]));
 				that.getOwnerComponent().getEventBus().publish("zdh", "ackChanged");
 			}).catch(this._fail.bind(this));
@@ -228,7 +228,7 @@ sap.ui.define([
 			oState.getProperty("/docs").forEach(function (d) { mLinked[d.DocId] = true; });
 			var aPicks = (oState.getProperty("/allPicks") || []).filter(function (p) { return !mLinked[p.DocId]; });
 			oState.setProperty("/picks", aPicks);
-			oState.setProperty("/nw", { DocId: aPicks[0] ? aPicks[0].DocId : "", Code: "", Cat: "PR", Proc: "", ReviewMonths: 12,
+			oState.setProperty("/nw", { DocId: aPicks[0] ? aPicks[0].DocId : "", Code: "", Cat: "PR", ProcCode: "", ReviewMonths: 12,
 				AckReq: true, hint: QualityModel.codeHint("PR") });
 			oState.setProperty("/err", {});
 			this._dialog("NewDoc").then(function (o) { o.open(); });
@@ -246,7 +246,7 @@ sap.ui.define([
 				return;
 			}
 			oState.setProperty("/saving", true);
-			this._http().post("QDoc", { Code: sCode, DocId: o.DocId, Cat: o.Cat, Proc: o.Proc || "",
+			this._http().post("QDoc", { Code: sCode, DocId: o.DocId, Cat: o.Cat, ProcCode: o.ProcCode || "",
 				ReviewMonths: Number(o.ReviewMonths) || 12, AckReq: !!o.AckReq }).then(function (oNew) {
 				oState.setProperty("/saving", false);
 				oDialog.close();

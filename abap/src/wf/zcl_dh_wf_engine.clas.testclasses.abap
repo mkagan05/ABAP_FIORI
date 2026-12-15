@@ -691,7 +691,7 @@ CLASS ltcl_engine IMPLEMENTATION.
     put_docx( 0 ).
     DATA(lv_inst) = zcl_dh_wf_engine=>start( iv_doc = c_d2 iv_flow = 'WF02' iv_user = 'UPLOADER' ).
     lt_sess = VALUE #( ( sess_id = '000000000000000000000000000000E1' doc_id = c_d2 ver_no = 1 uname = 'CHECKER'
-                         mode = 'T' status = 'O' expires_at = '20261209100000' ) ).
+                         edit_mode = 'T' status = 'O' expires_at = '20261209100000' ) ).
     go_env->insert_test_data( lt_sess ).
     DATA(lv_task) = only_task( lv_inst )-task_id.
     TRY.

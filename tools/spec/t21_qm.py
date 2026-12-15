@@ -34,7 +34,7 @@ OBJECTS = [
     # ---------------------------------------------------------------- Tablolar (Ruling 1)
     (Q, tabl("ZDH_QDOC", "DocHub controlled document", [
         ("CLIENT", "MANDT", True), ("QDOC_ID", "ZDH_UUID", True), ("CODE", "CHAR(20)", False),
-        ("DOC_ID", "ZDH_UUID", False), ("CAT", "ZDH_QDOC_CAT", False), ("PROC", "CHAR(60)", False),
+        ("DOC_ID", "ZDH_UUID", False), ("CAT", "ZDH_QDOC_CAT", False), ("PROC_CODE", "CHAR(60)", False),
         ("ORG_ID", "ZDH_UUID", False), ("REV", "INT2", False), ("STATUS", "ZDH_QDOC_STATUS", False),
         ("EFF_DATE", "DATS", False), ("REVIEW_MONTHS", "INT2", False), ("NEXT_REVIEW", "DATS", False),
         ("ACK_REQ", "ABAP_BOOLEAN", False), ("CR_ID", "ZDH_UUID", False), ("WD_REASON", "CHAR(255)", False),

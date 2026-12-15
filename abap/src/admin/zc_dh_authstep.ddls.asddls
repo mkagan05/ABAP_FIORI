@@ -6,8 +6,8 @@ define custom entity ZC_DH_AuthStep
   key Uname    : syuname;
   key Doctype  : zdh_doctype;
   key Action   : zdh_action;
-  key No       : abap.int4;
-      Result   : abap.char(1);
+  key StepNo   : abap.int4;
+      Outcome  : abap.char(1);
       Detail   : abap.char(255);
       Verdict  : abap.char(1);
       DocNo    : abap.char(120);

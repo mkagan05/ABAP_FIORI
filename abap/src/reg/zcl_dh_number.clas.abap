@@ -59,21 +59,21 @@ CLASS zcl_dh_number IMPLEMENTATION.
     FIND PCRE `\{(N+)\}` IN lv_fmt SUBMATCHES DATA(lv_ns).
     DATA(lv_year) = CONV numc4( iv_date(4) ).
     DATA lv_last TYPE i.
-    SELECT SINGLE FOR UPDATE last FROM zdh_num WHERE object = @iv_object AND year = @lv_year
+    SELECT SINGLE FOR UPDATE last_no FROM zdh_num WHERE object = @iv_object AND num_year = @lv_year
       INTO @lv_last.
     IF sy-subrc = 0.
       lv_last = lv_last + 1.
-      UPDATE zdh_num SET last = @lv_last WHERE object = @iv_object AND year = @lv_year.
+      UPDATE zdh_num SET last_no = @lv_last WHERE object = @iv_object AND num_year = @lv_year.
     ELSE.
       lv_last = 1.
-      INSERT zdh_num FROM @( VALUE #( object = iv_object year = lv_year last = lv_last ) ).
+      INSERT zdh_num FROM @( VALUE #( object = iv_object num_year = lv_year last_no = lv_last ) ).
       IF sy-subrc <> 0.
         " Yılın ilk numarasını eşzamanlı başka bir oturum aldı: satır artık var, kilitleyip sürdür.
-        SELECT SINGLE FOR UPDATE last FROM zdh_num WHERE object = @iv_object AND year = @lv_year
+        SELECT SINGLE FOR UPDATE last_no FROM zdh_num WHERE object = @iv_object AND num_year = @lv_year
           INTO @lv_last.
         IF sy-subrc = 0.
           lv_last = lv_last + 1.
-          UPDATE zdh_num SET last = @lv_last WHERE object = @iv_object AND year = @lv_year.
+          UPDATE zdh_num SET last_no = @lv_last WHERE object = @iv_object AND num_year = @lv_year.
         ENDIF.
       ENDIF.
     ENDIF.

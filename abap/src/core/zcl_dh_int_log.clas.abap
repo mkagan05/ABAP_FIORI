@@ -34,7 +34,7 @@ CLASS zcl_dh_int_log IMPLEMENTATION.
     ls_row-code      = iv_code.
     ls_row-op        = iv_op.
     ls_row-ms        = iv_ms.
-    ls_row-result    = iv_result.
+    ls_row-log_result = iv_result.
     ls_row-msg       = iv_msg.
     ls_row-server_id = iv_server.
     IF gv_inline = abap_true.

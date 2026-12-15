@@ -96,9 +96,9 @@ sap.ui.define(["zdh/main/screens/dash/DashModel"], function (DashModel) {
 	QUnit.test("monthly stacks repos", function (assert) {
 		var aMonths = DashModel.months("2026-12-09");
 		var o = DashModel.monthly([
-			{ Month: "202612", RepoId: "Z1", Doctype: "A", DocCount: 1200 },
-			{ Month: "202612", RepoId: "Z1", Doctype: "B", DocCount: 300 },
-			{ Month: "202611", RepoId: "Z2", Doctype: "C", DocCount: 100 }
+			{ YearMonth: "202612", RepoId: "Z1", Doctype: "A", DocCount: 1200 },
+			{ YearMonth: "202612", RepoId: "Z1", Doctype: "B", DocCount: 300 },
+			{ YearMonth: "202611", RepoId: "Z2", Doctype: "C", DocCount: 100 }
 		], aMonths);
 		assert.equal(o.categories.length, 12);
 		assert.deepEqual(o.series.map(function (s) { return s.name; }), ["Z1", "Z2"], "toplama göre azalan");
@@ -150,9 +150,9 @@ sap.ui.define(["zdh/main/screens/dash/DashModel"], function (DashModel) {
 
 	QUnit.test("serverMs: gün × sunucu ortalama yanıt süresi çizgisi; veri yoksa null", function (assert) {
 		var o = DashModel.serverMs([
-			{ Day: "2026-12-08", ServerId: "CS-A", AvgMs: 42, Calls: 5 },
-			{ Day: "2026-12-07", ServerId: "CS-B", AvgMs: 58, Calls: 3 },
-			{ Day: "2026-12-07", ServerId: "CS-A", AvgMs: 40, Calls: 9 }
+			{ StatDate: "2026-12-08", ServerId: "CS-A", AvgMs: 42, Calls: 5 },
+			{ StatDate: "2026-12-07", ServerId: "CS-B", AvgMs: 58, Calls: 3 },
+			{ StatDate: "2026-12-07", ServerId: "CS-A", AvgMs: 40, Calls: 9 }
 		]);
 		assert.deepEqual(o.xAxis.data, ["07.12", "08.12"], "günler sıralı");
 		assert.deepEqual(o.series.map(function (s) { return s.name; }), ["CS-A", "CS-B"]);

@@ -19,7 +19,7 @@ define view entity ZC_DH_IntLog
       ms         as Ms,
       @UI.lineItem: [{ position: 50 }]
       @UI.selectionField: [{ position: 50 }]
-      result     as Result,
+      log_result as Outcome,
       @UI.lineItem: [{ position: 60 }]
       @UI.selectionField: [{ position: 60 }]
       msg        as Msg,

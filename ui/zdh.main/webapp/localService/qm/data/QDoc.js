@@ -14,7 +14,7 @@ module.exports = {
 		const doc = (await oPick.getAllEntries()).find((x) => x.DocId === entry.DocId) || {};
 		const unit = c.UNITS.find((u) => u.OrgId === doc.OrgId) || {};
 		const now = c.iso(Date.now());
-		return this.base.addEntry(Object.assign({ Proc: "", ReviewMonths: 12, AckReq: true }, entry, {
+		return this.base.addEntry(Object.assign({ ProcCode: "", ReviewMonths: 12, AckReq: true }, entry, {
 			DocTitle: doc.Title || "", OrgId: doc.OrgId || null, OrgPath: unit.Text || "", Rev: 1, Status: "T", EffDate: null,
 			NextReview: null, ReviewLate: false, ReviewSoon: false, CrId: null, CrNo: "", WdReason: "", Owner: c.ME,
 			OwnerName: c.USERS[c.ME], AckDone: 0, AckTotal: 0, AckLate: 0, CanEdit: true, CreatedAt: now, ChangedAt: now }));
@@ -59,7 +59,7 @@ module.exports = {
 				const count = row.AckReq ? 36 : 0;
 				await save({ Rev: rev, Status: "E", EffDate: data.EffDate, NextReview: c.addMonths(data.EffDate, row.ReviewMonths || 12),
 					ReviewLate: false, ReviewSoon: false, CrId: null, CrNo: "", AckDone: 0, AckTotal: count, AckLate: 0 });
-				return { Count: count };
+				return { ItemCount: count };
 			}
 			case "startRevision":
 				return save({ Status: "R" });
@@ -73,7 +73,7 @@ module.exports = {
 					DecByName: c.USERS[c.ME], DecAt: now, DecNote: data.Note });
 				return save({ Status: "W", WdReason: data.Note, ReviewLate: false, ReviewSoon: false, AckDone: 0, AckTotal: 0, AckLate: 0 });
 			case "remind":
-				return { Count: row.AckTotal - row.AckDone };
+				return { ItemCount: row.AckTotal - row.AckDone };
 			default:
 				return row;
 		}

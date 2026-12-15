@@ -87,7 +87,7 @@ CLASS ltcl_assign IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD resolve.
-    rt = zcl_dh_wf_assign=>resolve( is_step       = VALUE #( assign = iv_assign role_id = iv_role uname = iv_uname )
+    rt = zcl_dh_wf_assign=>resolve( is_step       = VALUE #( assign_kind = iv_assign role_id = iv_role uname = iv_uname )
                                     iv_org        = iv_org
                                     iv_prev_actor = iv_prev
                                     iv_owner      = 'OWNER' ).

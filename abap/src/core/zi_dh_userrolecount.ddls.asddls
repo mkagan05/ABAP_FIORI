@@ -5,7 +5,7 @@ define view entity ZI_DH_UserRoleCount
   as select from zdh_user_role as UserRole
 {
   key UserRole.uname                                           as Uname,
-      cast( count( distinct UserRole.role_id ) as abap.int4 ) as Roles
+      count( distinct UserRole.role_id ) as Roles
 }
 where ( UserRole.valid_from <= $session.system_date or UserRole.valid_from = '00000000' )
   and ( UserRole.valid_to   >= $session.system_date or UserRole.valid_to   = '00000000' )

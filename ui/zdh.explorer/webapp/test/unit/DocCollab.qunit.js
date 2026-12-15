@@ -33,10 +33,10 @@ sap.ui.define(["zdh/explorer/ext/controller/DocCollab"], function (DocCollab) {
 
 	QUnit.test("track rows (grouped opens)", function (assert) {
 		var a = DocCollab.trackRows([
-			{ EventNo: 2, At: "2026-12-02T07:11:00Z", Kind: "OPEN", Uname: "", UserName: "", Detail: "legal@navoimetall.uz", OpenCount: 2 },
-			{ EventNo: 1, At: "2026-11-28T04:14:00Z", Kind: "UPLOAD", Uname: "ARAKHIMOVA", UserName: "Aziza Rakhimova", Detail: "v1 · Fiori", OpenCount: 0 },
-			{ EventNo: 3, At: "2026-12-02T09:00:00Z", Kind: "OPEN", Uname: "MAYDIN", UserName: "Murat Aydın", Detail: "", OpenCount: 1 },
-			{ EventNo: 4, At: "2026-12-02T10:00:00Z", Kind: "DECIDE", Uname: "MAYDIN", UserName: "Murat Aydın", Detail: "R · Birim müdürü onayı", OpenCount: 0 }
+			{ EventNo: 2, EventAt: "2026-12-02T07:11:00Z", Kind: "OPEN", Uname: "", UserName: "", Detail: "legal@navoimetall.uz", OpenCount: 2 },
+			{ EventNo: 1, EventAt: "2026-11-28T04:14:00Z", Kind: "UPLOAD", Uname: "ARAKHIMOVA", UserName: "Aziza Rakhimova", Detail: "v1 · Fiori", OpenCount: 0 },
+			{ EventNo: 3, EventAt: "2026-12-02T09:00:00Z", Kind: "OPEN", Uname: "MAYDIN", UserName: "Murat Aydın", Detail: "", OpenCount: 1 },
+			{ EventNo: 4, EventAt: "2026-12-02T10:00:00Z", Kind: "DECIDE", Uname: "MAYDIN", UserName: "Murat Aydın", Detail: "R · Birim müdürü onayı", OpenCount: 0 }
 		], FMT);
 		assert.deepEqual(a.map(function (r) { return r.title; }), ["trUPLOAD", "trOPENEXT", "trOPEN", "trDECIDE_R"]);
 		assert.equal(a[1].text, "legal@navoimetall.uz · trTimes(2)");

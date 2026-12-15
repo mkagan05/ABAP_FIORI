@@ -37,7 +37,7 @@ sap.ui.define(["zdh/lib/MarkupLayer", "sap/ui/core/Core"], function (MarkupLayer
 		pointer(oSurf, "pointerup", 40, 20);
 		return p.then(function (m) {
 			assert.strictEqual(m.Kind, "H");
-			assert.strictEqual(m.Page, 2);
+			assert.strictEqual(m.PageNo, 2);
 			assert.strictEqual(m.Color, "#FFD400");
 			var g = JSON.parse(m.Geom);
 			assert.deepEqual([g.x, g.y, g.w, g.h].map(function (n) { return Math.round(n * 100) / 100; }), [0.1, 0.1, 0.4, 0.4]);
@@ -89,9 +89,9 @@ sap.ui.define(["zdh/lib/MarkupLayer", "sap/ui/core/Core"], function (MarkupLayer
 
 	QUnit.test("işaretler çizilir; seçim ve silme olayları; editable=false iken araç çubuğu yok", function (assert) {
 		var aMarks = [
-			{ MarkId: "m1", Page: 1, Kind: "H", Geom: "{\"x\":0.1,\"y\":0.1,\"w\":0.2,\"h\":0.1}", Color: "#FFD400" },
-			{ MarkId: "m2", Page: 1, Kind: "N", Geom: "{\"x\":0.5,\"y\":0.5}", Color: "#E9730C", Text: "not" },
-			{ MarkId: "m3", Page: 2, Kind: "S", Geom: "{\"x\":0.5,\"y\":0.5}", Stamp: "SEEN", Color: "#00A3A3" }
+			{ MarkId: "m1", PageNo: 1, Kind: "H", Geom: "{\"x\":0.1,\"y\":0.1,\"w\":0.2,\"h\":0.1}", Color: "#FFD400" },
+			{ MarkId: "m2", PageNo: 1, Kind: "N", Geom: "{\"x\":0.5,\"y\":0.5}", Color: "#E9730C", Text: "not" },
+			{ MarkId: "m3", PageNo: 2, Kind: "S", Geom: "{\"x\":0.5,\"y\":0.5}", Stamp: "SEEN", Color: "#00A3A3" }
 		];
 		this.oLayer = new MarkupLayer({ marks: aMarks, page: 1, editable: true, tool: "select" });
 		place(this.oLayer);

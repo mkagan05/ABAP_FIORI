@@ -3,7 +3,7 @@
 const { shiftRows, fail, iso, newId, USERS, ME } = require("./_common");
 const KINDS = { H: ["x", "y", "w", "h"], N: ["x", "y"], S: ["x", "y"], D: ["pts"] };
 function check(base, m) {
-	if (!(m.Page >= 1)) { fail(base, "130", "İşaret geçersiz: PAGE"); }
+	if (!(m.PageNo >= 1)) { fail(base, "130", "İşaret geçersiz: PAGE"); }
 	if (!KINDS[m.Kind]) { fail(base, "130", "İşaret geçersiz: KIND"); }
 	let g;
 	try { g = JSON.parse(m.Geom || ""); } catch (e) { fail(base, "130", "İşaret geçersiz: GEOM"); }

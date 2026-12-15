@@ -36,7 +36,7 @@ CLASS ltcl_log IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = lt[ 1 ]-code exp = 'CS' ).
     cl_abap_unit_assert=>assert_equals( act = lt[ 1 ]-op exp = 'get · Z1' ).
     cl_abap_unit_assert=>assert_equals( act = lt[ 1 ]-ms exp = 38 ).
-    cl_abap_unit_assert=>assert_equals( act = lt[ 1 ]-result exp = 'S' ).
+    cl_abap_unit_assert=>assert_equals( act = lt[ 1 ]-log_result exp = 'S' ).
     cl_abap_unit_assert=>assert_equals( act = lt[ 1 ]-server_id exp = 'CS-PRD-01' ).
     cl_abap_unit_assert=>assert_not_initial( lt[ 1 ]-ts ).
   ENDMETHOD.
@@ -44,8 +44,8 @@ CLASS ltcl_log IMPLEMENTATION.
   METHOD int_log_error_kept.
     DATA(lv_long) = repeat( val = `x` occ = 400 ).
     zcl_dh_int_log=>add( iv_code = 'CS' iv_op = `create · Z4` iv_ms = 5012 iv_result = 'E' iv_msg = lv_long ).
-    SELECT SINGLE result, msg FROM zdh_int_log INTO @DATA(ls).
-    cl_abap_unit_assert=>assert_equals( act = ls-result exp = 'E' ).
+    SELECT SINGLE log_result, msg FROM zdh_int_log INTO @DATA(ls).
+    cl_abap_unit_assert=>assert_equals( act = ls-log_result exp = 'E' ).
     cl_abap_unit_assert=>assert_equals( act = strlen( ls-msg ) exp = 255 ).
   ENDMETHOD.
 

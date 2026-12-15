@@ -16,7 +16,7 @@ CUSTOM = [
     ("ZC_DH_AuthStep", "DocHub authorization explanation",
      "Yedi adımlı yetki açıklaması: Uname, Doctype, Action süzgeçleri; DocNo (belge kimliği ya da başlığı) isteğe bağlı.",
      [("Uname", "syuname", True), ("Doctype", "zdh_doctype", True), ("Action", "zdh_action", True),
-      ("No", "abap.int4", True), ("Result", "abap.char(1)", False), ("Detail", "abap.char(255)", False),
+      ("StepNo", "abap.int4", True), ("Outcome", "abap.char(1)", False), ("Detail", "abap.char(255)", False),
       ("Verdict", "abap.char(1)", False), ("DocNo", "abap.char(120)", False), ("DocId", "sysuuid_x16", False),
       ("DocTitle", "abap.char(120)", False), ("OrgId", "sysuuid_x16", False)]),
 ]

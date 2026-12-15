@@ -8,7 +8,7 @@ define root view entity ZC_DH_Markup
   key MarkId,
       DocId,
       VerNo,
-      Page,
+      PageNo,
       Kind,
       Geom,
       Color,

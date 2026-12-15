@@ -1,4 +1,4 @@
 // Üretildi: ui/scripts/collab-mock.mjs. Yalnız yerel test.
 "use strict";
 const { shiftRows } = require("./_common");
-module.exports = { getInitialDataSet: () => shiftRows(require("./DocTrack.json"), ["At"]) };
+module.exports = { getInitialDataSet: () => shiftRows(require("./DocTrack.json"), ["EventAt"]) };

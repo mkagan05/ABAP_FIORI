@@ -77,9 +77,9 @@ CLASS ltcl_server IMPLEMENTATION.
     SELECT SINGLE status, last_ms, version FROM zdh_server WHERE server_id = 'CS-PRD-01' INTO @DATA(ls_row).
     cl_abap_unit_assert=>assert_equals( act = ls_row-status exp = 'O' ).
     cl_abap_unit_assert=>assert_equals( act = ls_row-last_ms exp = 40 ).
-    SELECT SINGLE code, result, server_id FROM zdh_int_log INTO @DATA(ls_log).
+    SELECT SINGLE code, log_result, server_id FROM zdh_int_log INTO @DATA(ls_log).
     cl_abap_unit_assert=>assert_equals( act = ls_log-code exp = 'CS' ).
-    cl_abap_unit_assert=>assert_equals( act = ls_log-result exp = 'S' ).
+    cl_abap_unit_assert=>assert_equals( act = ls_log-log_result exp = 'S' ).
     cl_abap_unit_assert=>assert_equals( act = ls_log-server_id exp = 'CS-PRD-01' ).
   ENDMETHOD.
 
@@ -101,8 +101,8 @@ CLASS ltcl_server IMPLEMENTATION.
     given_servers( ).
     answer( iv_ms = 5012 iv_err = `HTTP_COMMUNICATION_FAILURE` ).
     cl_abap_unit_assert=>assert_equals( act = zcl_dh_server=>test( 'CS-PRD-01' )-status exp = 'F' ).
-    SELECT SINGLE result, msg FROM zdh_int_log INTO @DATA(ls_log).
-    cl_abap_unit_assert=>assert_equals( act = ls_log-result exp = 'E' ).
+    SELECT SINGLE log_result, msg FROM zdh_int_log INTO @DATA(ls_log).
+    cl_abap_unit_assert=>assert_equals( act = ls_log-log_result exp = 'E' ).
     cl_abap_unit_assert=>assert_equals( act = ls_log-msg exp = 'HTTP_COMMUNICATION_FAILURE' ).
   ENDMETHOD.
 

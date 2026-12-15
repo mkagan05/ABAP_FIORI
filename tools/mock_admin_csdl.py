@@ -22,33 +22,33 @@ BOOL = {"Active", "Kvkk", "Required", "Searchable", "Facet", "InclSub", "Inherit
         "HoldAllowed", "MuteAssign", "MuteSla", "NotifRet90", "DynAuth", "SapMatch"}
 # ConfLevel/ConfDefault burada yok: conf_level NUMC(1) olduğundan OData'da Edm.String'dir (NUM1 dışında).
 NUM1 = {"ConfLevel", "ConfDefault"}
-INT = {"Flen", "Seq", "RetentionMonths", "VerNo", "Value", "No", "Count",
+INT = {"Flen", "Seq", "RetentionMonths", "VerNo", "Value", "StepNo", "ItemCount",
        # M7b sistem ekranları
        "Ms", "LastMs", "DiskPct", "Sort", "Docs", "Doctypes", "DaysLeft", "Ok", "Warn", "Fail",
        # M7c
-       "MaxMb", "MaxVersions", "FolderCount", "Level"}
+       "MaxMb", "MaxVersions", "FolderCount", "IssueLevel"}
 INT64 = {"Bytes"}
 DEC = {"Growth"}
 TS = {"Ts", "LocalLastChanged", "LastChanged", "LockedAt", "LastTestAt", "TrashedAt", "PublishedAt"}
 DATE = {"ValidFrom", "ValidTo", "LastLogon", "CertTo"}
 # Eylem parametreleri ve sonuçları (abstract entity → alanlar)
-ABSTRACT = {"ZA_DH_LockReason": ["Reason"], "ZA_DH_Count": ["Count"],
-            "ZA_DH_TestSum": ["Ok", "Warn", "Fail"], "ZA_DH_TestResult": ["Result", "Ms", "Message"],
+ABSTRACT = {"ZA_DH_LockReason": ["Reason"], "ZA_DH_Count": ["ItemCount"],
+            "ZA_DH_TestSum": ["Ok", "Warn", "Fail"], "ZA_DH_TestResult": ["Outcome", "Ms", "Message"],
             # M7c
             "ZA_DH_SapObj": ["SapObj", "Doctype"], "ZA_DH_FieldSug": ["Fieldname", "Ftype", "Flen", "SapSrc"],
-            "ZA_DH_TplIssue": ["Level", "Message"]}
+            "ZA_DH_TplIssue": ["IssueLevel", "Message"]}
 
 # Yalnız okunur günlükler (t16_admin.py'deki döngüyle aynı alanlar)
 LOGS = [
     ("Audit", ["LogId", "Ts", "Uname", "ObjType", "ObjId", "Action", "Detail"]),
     ("AccessLog", ["LogId", "Ts", "Uname", "DocId", "VerNo", "Action", "Channel", "Ip"]),
-    ("IntLog", ["LogId", "Ts", "Code", "Op", "Ms", "Result", "Msg", "ServerId"]),
+    ("IntLog", ["LogId", "Ts", "Code", "Op", "Ms", "Outcome", "Msg", "ServerId"]),
     ("AuditEvent", ["LogId", "Ts", "Uname", "Code", "Action", "ObjType", "ObjId", "Target", "Channel", "Ip"]),
 ]
 # Salt okunur özel varlıklar (ZCL_DH_Q_SYS): ad, anahtarlar, alanlar
 QUERIES = [
     ("RepoStat", ["RepoId"], ["RepoId", "Descr", "ServerId", "SecMode", "ServerStatus", "Docs", "Bytes", "Growth", "Doctypes"]),
-    ("RepoMonth", ["ServerId", "Month"], ["ServerId", "Month", "Bytes"]),
+    ("RepoMonth", ["ServerId", "YearMonth"], ["ServerId", "YearMonth", "Bytes"]),
     ("Trash", ["DocId"], ["DocId", "Title", "Doctype", "TrashedBy", "TrashedAt", "DaysLeft"]),
 ]
 

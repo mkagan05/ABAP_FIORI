@@ -93,10 +93,10 @@ CLASS zcl_dh_wf_graph IMPLEMENTATION.
                       sub       = ls_s-sub
                       x         = ls_s-x
                       y         = ls_s-y
-                      assign    = to_lower( ls_s-assign )
+                      assign_kind = to_lower( ls_s-assign )
                       role_id   = zcl_dh_wf_cond=>norm_guid( ls_s-role )
                       uname     = to_upper( ls_s-user )
-                      rule      = ls_s-rule
+                      assign_rule = ls_s-rule
                       sla_h     = ls_s-sla
                       sla_act   = ls_s-sla_act
                       decisions = ls_s-decisions
@@ -108,7 +108,7 @@ CLASS zcl_dh_wf_graph IMPLEMENTATION.
                       seq       = sy-tabix
                       src       = ls_e-src
                       tgt       = ls_e-tgt
-                      label     = ls_e-label
+                      edge_label = ls_e-label
                       is_return = ls_e-ret
                       c_field   = to_upper( ls_e-cond-field )
                       c_op      = to_upper( ls_e-cond-op )
@@ -126,10 +126,10 @@ CLASS zcl_dh_wf_graph IMPLEMENTATION.
                       sub       = condense( CONV string( ls_s-sub ) )
                       x         = ls_s-x
                       y         = ls_s-y
-                      assign    = condense( CONV string( ls_s-assign ) )
+                      assign    = condense( CONV string( ls_s-assign_kind ) )
                       role      = guid_text( ls_s-role_id )
                       user      = condense( CONV string( ls_s-uname ) )
-                      rule      = condense( CONV string( ls_s-rule ) )
+                      rule      = condense( CONV string( ls_s-assign_rule ) )
                       sla       = ls_s-sla_h
                       sla_act   = condense( CONV string( ls_s-sla_act ) )
                       decisions = condense( CONV string( ls_s-decisions ) )
@@ -141,7 +141,7 @@ CLASS zcl_dh_wf_graph IMPLEMENTATION.
     LOOP AT lt_edges INTO DATA(ls_e).
       APPEND VALUE #( src   = condense( CONV string( ls_e-src ) )
                       tgt   = condense( CONV string( ls_e-tgt ) )
-                      label = condense( CONV string( ls_e-label ) )
+                      label = condense( CONV string( ls_e-edge_label ) )
                       ret   = ls_e-is_return
                       cond  = VALUE #( field = condense( CONV string( ls_e-c_field ) )
                                        op    = condense( CONV string( ls_e-c_op ) )

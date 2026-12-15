@@ -92,7 +92,7 @@ CLASS lhc_user IMPLEMENTATION.
         FAILED DATA(ls_failed).
     ENDIF.
     LOOP AT keys INTO DATA(ls_key).
-      APPEND VALUE #( %cid = ls_key-%cid %param-Count = lines( lt_new ) - lines( ls_failed-user ) ) TO result.
+      APPEND VALUE #( %cid = ls_key-%cid %param-ItemCount = lines( lt_new ) - lines( ls_failed-user ) ) TO result.
     ENDLOOP.
   ENDMETHOD.
 

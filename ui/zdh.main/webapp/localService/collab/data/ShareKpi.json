@@ -2,7 +2,7 @@
  {
   "Id": "1",
   "Active": 37,
-  "External": 21,
+  "ExternalCount": 21,
   "Expiring": 4,
   "OpensWeek": 268,
   "RecipientsWeek": 44,

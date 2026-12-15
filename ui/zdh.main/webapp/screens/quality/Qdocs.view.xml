@@ -77,7 +77,7 @@
 										<Label id="qdDetCatL" text="{i18n>qdCatL}"/>
 										<Text id="qdDetCat" text="{qd>/selRow/cat}"/>
 										<Label id="qdDetProcL" text="{i18n>qdProcL}"/>
-										<Text id="qdDetProc" text="{qd>/sel/Proc}"/>
+										<Text id="qdDetProc" text="{qd>/sel/ProcCode}"/>
 										<Label id="qdDetOrgL" text="{i18n>qdOrgL}"/>
 										<Text id="qdDetOrg" text="{qd>/sel/OrgPath}"/>
 										<Label id="qdDetRevL" text="{i18n>qdRevL}"/>

@@ -15,7 +15,7 @@ OBJECTS = [
         ("CODE", "CHAR(40)", True), ("VALUE", "INT4", False)])),
     (C, tabl("ZDH_FLD_RULE", "DocHub field restriction", [
         ("CLIENT", "MANDT", True), ("ROLE_ID", "ZDH_UUID", True), ("DOCTYPE", "ZDH_DOCTYPE", True),
-        ("FIELDNAME", "CHAR(30)", True), ("RULE", "CHAR(1)", False)])),
+        ("FIELDNAME", "CHAR(30)", True), ("FLD_RULE", "CHAR(1)", False)])),
     (C, suso("ZDH_APP", "DocHub application access", ["ACTVT"], ["02", "16"])),
     (C, ddls_xml("ZI_DH_OrgAll", "DocHub all org units (scope A)")),
     (C, ddls_xml("ZI_DH_RoleCover", "DocHub org units covered by a role assignment")),

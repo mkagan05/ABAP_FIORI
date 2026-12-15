@@ -3,7 +3,7 @@
 // Gün × içerik sunucusu: ortalama yanıt süresi (ms) ve çağrı sayısı. Yönetici olmayana boş.
 define custom entity ZC_DH_RptServerMs
 {
-  key Day      : abap.dats;
+  key StatDate : abap.dats;
   key ServerId : abap.char(20);
       AvgMs    : abap.int4;
       Calls    : abap.int4;

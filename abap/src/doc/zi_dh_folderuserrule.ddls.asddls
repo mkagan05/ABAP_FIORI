@@ -1,4 +1,5 @@
 @AccessControl.authorizationCheck: #NOT_REQUIRED
+@Metadata.ignorePropagatedAnnotations: true
 @EndUserText.label: 'DocHub folder rules per user'
 // ZDH_FOLDER_EFF satırlarını kullanıcıya indirger: kullanıcı satırları doğrudan,
 // rol satırları rolü geçerli ve kilitsiz taşıyan her kullanıcıya (ZI_DH_RoleCover). M7d Ruling 8: klasörün

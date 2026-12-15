@@ -62,7 +62,7 @@ sap.ui.define(["sap/ui/model/odata/v4/ODataModel"], function (ODataModel) {
 			oAction.setParameter("EffDate", "2026-12-05").setParameter("Summary", "Kalıp temizliği adımı eklendi");
 			return run(oAction).then(function () { return oAction.getBoundContext().requestObject(); });
 		}).then(function (oResult) {
-			assert.equal(oResult.Count, 36);
+			assert.equal(oResult.ItemCount, 36);
 			return byCode(model(), "TL-URT-014");
 		}).then(function (oFresh) {
 			oDoc = oFresh;

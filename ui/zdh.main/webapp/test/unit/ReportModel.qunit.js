@@ -11,16 +11,16 @@ sap.ui.define(["zdh/main/screens/reports/ReportModel"], function (ReportModel) {
 	}
 	var CTX = { today: "2026-12-09", typeNames: { INV: "Gelen fatura" }, repoNames: { Z1: "Finans belgeleri" }, capGb: 3500 };
 	var DATA = {
-		RptVolume: [{ Month: "202612", RepoId: "Z1", Doctype: "INV", DocCount: 1500 }],
+		RptVolume: [{ YearMonth: "202612", RepoId: "Z1", Doctype: "INV", DocCount: 1500 }],
 		RptRepo: [{ RepoId: "Z1", DocCount: 482300, Bytes: 812 * GB, GrowthPct: 3.1 }],
 		KpiSnap: [{ SnapDate: "2026-11-30", Kpi: "BYTES", Value: 2000 * GB }, { SnapDate: "2026-12-08", Kpi: "BYTES", Value: 2100 * GB },
 			{ SnapDate: "2026-12-08", Kpi: "DOCS", Value: 5 }],
 		RptUnit: [{ SectorId: "s1", OrgId: "u1", SectorText: "Enerji", OrgText: "Muhasebe", DocCount: 42000, MonthCount: 900 }],
-		RptActivity: [{ Weekday: 1, Hour: 10, Views: 300, Downloads: 20 }],
+		RptActivity: [{ Weekday: 1, HourOfDay: 10, Views: 300, Downloads: 20 }],
 		RptActivityUser: [{ Uname: "U1", Name: "Murat Aydın", Views: 120, Downloads: 20, Uploads: 3 }],
 		RptQuality: [{ Doctype: "INV", DocCount: 402100, Missing: 512, Ratio: 0.13 }],
-		RptRetention: [{ Year: "2028", Doctype: "INV", Destroy: 10, Review: 0 }, { Year: "2027", Doctype: "INV", Destroy: 5, Review: 2 }],
-		RptSecurity: [{ Month: "202611", Denied: 35 }],
+		RptRetention: [{ CalYear: "2028", Doctype: "INV", Destroy: 10, Review: 0 }, { CalYear: "2027", Doctype: "INV", Destroy: 5, Review: 2 }],
+		RptSecurity: [{ YearMonth: "202611", Denied: 35 }],
 		RptSla: [{ StepName: "İndeks kontrolü", AvgHours: 3.2, SlaHours: 8, LatePct: 4, Done: 50 },
 			{ StepName: "Hukuk incelemesi", AvgHours: 29.6, SlaHours: 24, LatePct: 38, Done: 12 }]
 	};

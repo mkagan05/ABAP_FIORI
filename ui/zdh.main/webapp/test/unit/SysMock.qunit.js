@@ -46,11 +46,11 @@ sap.ui.define(["sap/ui/model/odata/v4/ODataModel", "zdh/lib/ODataHttp"], functio
 	QUnit.test("entegrasyon testi: planlı P, bağlı S", function (assert) {
 		var oHttp = new ODataHttp(MAIN, tenantFetch("923"));
 		return oHttp.post("IntCfg(Code='ESIGN')/" + NS + "test", {}).then(function (o) {
-			assert.equal(o.Result, "P");
+			assert.equal(o.Outcome, "P");
 			assert.equal(o.Message, "PROVIDER");
 			return oHttp.post("IntCfg(Code='CS')/" + NS + "test", {});
 		}).then(function (o) {
-			assert.equal(o.Result, "S");
+			assert.equal(o.Outcome, "S");
 		});
 	});
 

@@ -125,7 +125,7 @@ sap.ui.define([
 			var that = this;
 			this._oState.setProperty("/busy", true);
 			return this._http().post("Org/" + this._http()._ns() + "syncFromOm", {}).then(function (o) {
-				MessageToast.show(that._text("orgSynced", [String((o && o.Count) || 0)]));
+				MessageToast.show(that._text("orgSynced", [String((o && o.ItemCount) || 0)]));
 				return that._load();
 			}).catch(this._fail.bind(this));
 		},

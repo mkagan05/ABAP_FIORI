@@ -7,5 +7,5 @@ define view entity ZI_DH_CabTplFolders
   key tpl_id   as TplId,
       count(*) as FolderCount
 }
-where tpl_id is not initial
+where tpl_id <> hextobin( '00000000000000000000000000000000' )
 group by tpl_id

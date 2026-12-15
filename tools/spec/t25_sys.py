@@ -12,7 +12,7 @@ OBJECTS = [
     (C, tabl("ZDH_INT_LOG", "DocHub integration call log", [
         ("CLIENT", "MANDT", True), ("LOG_ID", "ZDH_UUID", True), ("TS", "TIMESTAMPL", False),
         ("CODE", "CHAR(10)", False), ("OP", "CHAR(80)", False), ("MS", "INT4", False),
-        ("RESULT", "CHAR(1)", False), ("MSG", "CHAR(255)", False), ("SERVER_ID", "CHAR(20)", False)],
+        ("LOG_RESULT", "CHAR(1)", False), ("MSG", "CHAR(255)", False), ("SERVER_ID", "CHAR(20)", False)],
         indexes=[("TS", ["CLIENT", "TS"])])),
     (C, tabl("ZDH_SERVER", "DocHub content servers", [
         ("CLIENT", "MANDT", True), ("SERVER_ID", "CHAR(20)", True), ("HOST", "CHAR(100)", False),

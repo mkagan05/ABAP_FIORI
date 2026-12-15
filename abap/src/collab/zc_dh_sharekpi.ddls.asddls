@@ -5,7 +5,7 @@ define custom entity ZC_DH_ShareKpi
 {
   key Id             : abap.char(1);
       Active         : abap.int4;
-      External       : abap.int4;
+      ExternalCount  : abap.int4;
       Expiring       : abap.int4;
       OpensWeek      : abap.int4;
       RecipientsWeek : abap.int4;

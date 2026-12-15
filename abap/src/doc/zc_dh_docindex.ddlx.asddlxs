@@ -9,7 +9,7 @@ annotate entity ZC_DH_DocIndex with
   @UI.lineItem: [{ position: 20 }]
   ValueC;
   @UI.hidden: true
-  ValueS;
+  ValueStr;
   @UI.hidden: true
   ValueN;
   @UI.hidden: true

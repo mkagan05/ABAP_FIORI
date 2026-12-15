@@ -805,7 +805,7 @@ CLASS ltcl_document IMPLEMENTATION.
     DATA(ls_res) = create_doc( iv_file = `sozlesme.docx` iv_content = tracked_docx( )
                                iv_mime = `application/vnd.openxmlformats-officedocument.wordprocessingml.document` ).
     lt_sess = VALUE #( ( sess_id = '000000000000000000000000000000B1' doc_id = ls_res-doc_id ver_no = 1
-                         uname = 'OTHER' mode = 'T' status = 'O' expires_at = '99991231235959' ) ).
+                         uname = 'OTHER' edit_mode = 'T' status = 'O' expires_at = '99991231235959' ) ).
     go_env->insert_test_data( lt_sess ).
     DATA(ls_act) = decide( ls_res-doc_id ).
     cl_abap_unit_assert=>assert_false( ls_act-ok ).
@@ -864,7 +864,7 @@ CLASS ltcl_document IMPLEMENTATION.
   METHOD edit_online.
     DATA ls_reported TYPE RESPONSE FOR REPORTED EARLY zr_dh_document.
     MODIFY ENTITIES OF zr_dh_document ENTITY Document
-      EXECUTE editOnline FROM VALUE #( ( DocId = iv_doc_id %param-Mode = iv_mode ) )
+      EXECUTE editOnline FROM VALUE #( ( DocId = iv_doc_id %param-EditMode = iv_mode ) )
       RESULT DATA(lt_result)
       FAILED DATA(ls_failed) REPORTED ls_reported.
     LOOP AT ls_reported-document INTO DATA(ls_rd) WHERE %msg IS BOUND.
@@ -891,8 +891,8 @@ CLASS ltcl_document IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = ls_config-apiurl exp = `https://oo.example.com/web-apps/apps/api/documents/api.js` ).
     SELECT SINGLE co_by FROM zdh_doc WHERE doc_id = @ls_res-doc_id INTO @DATA(lv_holder).
     cl_abap_unit_assert=>assert_equals( act = lv_holder exp = sy-uname ).
-    SELECT SINGLE mode, status FROM zdh_oo_sess WHERE sess_id = @ls_config-sessionid INTO @DATA(ls_sess).
-    cl_abap_unit_assert=>assert_equals( act = ls_sess-mode exp = 'T' ).
+    SELECT SINGLE edit_mode, status FROM zdh_oo_sess WHERE sess_id = @ls_config-sessionid INTO @DATA(ls_sess).
+    cl_abap_unit_assert=>assert_equals( act = ls_sess-edit_mode exp = 'T' ).
     cl_abap_unit_assert=>assert_equals( act = ls_sess-status exp = 'O' ).
   ENDMETHOD.
 
@@ -1123,8 +1123,8 @@ CLASS ltcl_document IMPLEMENTATION.
     DATA lt_rule TYPE STANDARD TABLE OF zdh_fld_rule WITH EMPTY KEY.
     DATA lt_fld TYPE STANDARD TABLE OF zdh_dtfld WITH EMPTY KEY.
     lt_ur = VALUE #( ( uname = sy-uname role_id = '000000000000000000000000000000E1' valid_to = '99991231' ) ).
-    lt_rule = VALUE #( ( role_id = '000000000000000000000000000000E1' doctype = 'INVOICE' fieldname = 'VENDOR' rule = iv_rule )
-                       ( role_id = '000000000000000000000000000000E1' doctype = 'INVOICE' fieldname = 'IBAN' rule = iv_rule ) ).
+    lt_rule = VALUE #( ( role_id = '000000000000000000000000000000E1' doctype = 'INVOICE' fieldname = 'VENDOR' fld_rule = iv_rule )
+                       ( role_id = '000000000000000000000000000000E1' doctype = 'INVOICE' fieldname = 'IBAN' fld_rule = iv_rule ) ).
     lt_fld = VALUE #( ( doctype = 'INVOICE' fieldname = 'IBAN' ftype = 'C' flen = 34 seq = 2 ) ).
     go_env->insert_test_data( lt_ur ).
     go_env->insert_test_data( lt_rule ).

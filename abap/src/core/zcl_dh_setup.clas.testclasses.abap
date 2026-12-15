@@ -107,7 +107,7 @@ CLASS ltcl_setup IMPLEMENTATION.
     SELECT SINGLE status FROM zdh_wf WHERE flow_id = 'WF05' AND ver = 1 INTO @DATA(lv_wf05).
     cl_abap_unit_assert=>assert_equals( act = lv_wf05 exp = 'D' ).
     SELECT SINGLE * FROM zdh_wf_step WHERE flow_id = 'WF06' AND ver = 1 AND kind = 'task' INTO @DATA(ls_task).
-    cl_abap_unit_assert=>assert_equals( act = ls_task-assign exp = 'unitmgr' ).
+    cl_abap_unit_assert=>assert_equals( act = ls_task-assign_kind exp = 'unitmgr' ).
     cl_abap_unit_assert=>assert_equals( act = ls_task-sla_h exp = 24 ).
     SELECT COUNT(*) FROM zdh_wf_edge WHERE flow_id = 'WF05' AND ver = 1 INTO @DATA(lv_edges).
     cl_abap_unit_assert=>assert_equals( act = lv_edges exp = 2 ).

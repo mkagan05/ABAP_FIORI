@@ -5,7 +5,7 @@ define custom entity ZC_DH_DocTrack
 {
   key DocId    : sysuuid_x16;
   key EventNo  : abap.int4;
-      At       : timestampl;
+      EventAt  : timestampl;
       // UPLOAD INDEX VERSION CO CI FLOW DECIDE MAIL LINK OPEN COMMENT
       Kind     : abap.char(10);
       Uname    : syuname;

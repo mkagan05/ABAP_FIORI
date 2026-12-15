@@ -46,7 +46,7 @@ CLASS zcl_dh_wf_assign IMPLEMENTATION.
   METHOD resolve.
     DATA lt_users TYPE STANDARD TABLE OF syuname WITH EMPTY KEY.
     DATA lv_note TYPE string.
-    CASE is_step-assign.
+    CASE is_step-assign_kind.
       WHEN 'unitmgr'.
         APPEND manager_of( iv_org ) TO lt_users.
       WHEN 'role'.

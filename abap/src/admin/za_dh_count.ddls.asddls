@@ -2,5 +2,5 @@
 // Eşitleme eylemlerinin sonucu: eklenen kayıt sayısı.
 define abstract entity ZA_DH_Count
 {
-  Count : abap.int4;
+  ItemCount : abap.int4;
 }

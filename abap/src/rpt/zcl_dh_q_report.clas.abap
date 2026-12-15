@@ -39,7 +39,7 @@ CLASS zcl_dh_q_report IMPLEMENTATION.
     CASE io_request->get_entity_id( ).
       WHEN 'ZC_DH_RPTVOLUME'.
         lt_volume = VALUE #( FOR v IN lo_report->volume( ls_filter )
-                             ( month = v-month repoid = v-repo_id doctype = v-doctype doccount = v-doc_count ) ).
+                             ( yearmonth = v-month repoid = v-repo_id doctype = v-doctype doccount = v-doc_count ) ).
         respond( EXPORTING io_request = io_request io_response = io_response CHANGING ct_rows = lt_volume ).
       WHEN 'ZC_DH_RPTREPO'.
         lt_repo = VALUE #( FOR r IN lo_report->repo_usage( ls_filter )
@@ -63,7 +63,7 @@ CLASS zcl_dh_q_report IMPLEMENTATION.
         respond( EXPORTING io_request = io_request io_response = io_response CHANGING ct_rows = lt_unit ).
       WHEN 'ZC_DH_RPTACTIVITY'.
         lt_activity = VALUE #( FOR a IN lo_report->activity( ls_filter )
-                               ( weekday = a-weekday hour = a-hour views = a-views downloads = a-downloads ) ).
+                               ( weekday = a-weekday hourofday = a-hour views = a-views downloads = a-downloads ) ).
         respond( EXPORTING io_request = io_request io_response = io_response CHANGING ct_rows = lt_activity ).
       WHEN 'ZC_DH_RPTACTIVITYUSER'.
         DATA(lt_users) = lo_report->activity_users( ls_filter ).
@@ -87,10 +87,10 @@ CLASS zcl_dh_q_report IMPLEMENTATION.
         respond( EXPORTING io_request = io_request io_response = io_response CHANGING ct_rows = lt_quality ).
       WHEN 'ZC_DH_RPTRETENTION'.
         lt_retention = VALUE #( FOR t IN lo_report->retention( ls_filter )
-                                ( year = t-year doctype = t-doctype destroy = t-destroy review = t-review ) ).
+                                ( calyear = t-year doctype = t-doctype destroy = t-destroy review = t-review ) ).
         respond( EXPORTING io_request = io_request io_response = io_response CHANGING ct_rows = lt_retention ).
       WHEN 'ZC_DH_RPTSECURITY'.
-        lt_security = VALUE #( FOR d IN lo_report->security( ls_filter ) ( month = d-month denied = d-denied ) ).
+        lt_security = VALUE #( FOR d IN lo_report->security( ls_filter ) ( yearmonth = d-month denied = d-denied ) ).
         respond( EXPORTING io_request = io_request io_response = io_response CHANGING ct_rows = lt_security ).
       WHEN 'ZC_DH_RPTSLA'.
         lt_sla = VALUE #( FOR l IN lo_report->sla( ls_filter )

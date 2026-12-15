@@ -1,1009 +1,1009 @@
 [
  {
   "Weekday": 1,
-  "Hour": 0,
+  "HourOfDay": 0,
   "Views": 10,
   "Downloads": 2
  },
  {
   "Weekday": 1,
-  "Hour": 1,
+  "HourOfDay": 1,
   "Views": 10,
   "Downloads": 3
  },
  {
   "Weekday": 1,
-  "Hour": 2,
+  "HourOfDay": 2,
   "Views": 11,
   "Downloads": 3
  },
  {
   "Weekday": 1,
-  "Hour": 3,
+  "HourOfDay": 3,
   "Views": 12,
   "Downloads": 3
  },
  {
   "Weekday": 1,
-  "Hour": 4,
+  "HourOfDay": 4,
   "Views": 13,
   "Downloads": 3
  },
  {
   "Weekday": 1,
-  "Hour": 5,
+  "HourOfDay": 5,
   "Views": 14,
   "Downloads": 3
  },
  {
   "Weekday": 1,
-  "Hour": 6,
+  "HourOfDay": 6,
   "Views": 14,
   "Downloads": 4
  },
  {
   "Weekday": 1,
-  "Hour": 7,
+  "HourOfDay": 7,
   "Views": 15,
   "Downloads": 4
  },
  {
   "Weekday": 1,
-  "Hour": 8,
+  "HourOfDay": 8,
   "Views": 94,
   "Downloads": 24
  },
  {
   "Weekday": 1,
-  "Hour": 9,
+  "HourOfDay": 9,
   "Views": 176,
   "Downloads": 44
  },
  {
   "Weekday": 1,
-  "Hour": 10,
+  "HourOfDay": 10,
   "Views": 245,
   "Downloads": 61
  },
  {
   "Weekday": 1,
-  "Hour": 11,
+  "HourOfDay": 11,
   "Views": 295,
   "Downloads": 74
  },
  {
   "Weekday": 1,
-  "Hour": 12,
+  "HourOfDay": 12,
   "Views": 324,
   "Downloads": 81
  },
  {
   "Weekday": 1,
-  "Hour": 13,
+  "HourOfDay": 13,
   "Views": 318,
   "Downloads": 80
  },
  {
   "Weekday": 1,
-  "Hour": 14,
+  "HourOfDay": 14,
   "Views": 298,
   "Downloads": 75
  },
  {
   "Weekday": 1,
-  "Hour": 15,
+  "HourOfDay": 15,
   "Views": 256,
   "Downloads": 64
  },
  {
   "Weekday": 1,
-  "Hour": 16,
+  "HourOfDay": 16,
   "Views": 194,
   "Downloads": 48
  },
  {
   "Weekday": 1,
-  "Hour": 17,
+  "HourOfDay": 17,
   "Views": 117,
   "Downloads": 29
  },
  {
   "Weekday": 1,
-  "Hour": 18,
+  "HourOfDay": 18,
   "Views": 31,
   "Downloads": 8
  },
  {
   "Weekday": 1,
-  "Hour": 19,
+  "HourOfDay": 19,
   "Views": 14,
   "Downloads": 4
  },
  {
   "Weekday": 1,
-  "Hour": 20,
+  "HourOfDay": 20,
   "Views": 15,
   "Downloads": 4
  },
  {
   "Weekday": 1,
-  "Hour": 21,
+  "HourOfDay": 21,
   "Views": 16,
   "Downloads": 4
  },
  {
   "Weekday": 1,
-  "Hour": 22,
+  "HourOfDay": 22,
   "Views": 17,
   "Downloads": 4
  },
  {
   "Weekday": 1,
-  "Hour": 23,
+  "HourOfDay": 23,
   "Views": 18,
   "Downloads": 4
  },
  {
   "Weekday": 2,
-  "Hour": 0,
+  "HourOfDay": 0,
   "Views": 10,
   "Downloads": 2
  },
  {
   "Weekday": 2,
-  "Hour": 1,
+  "HourOfDay": 1,
   "Views": 11,
   "Downloads": 3
  },
  {
   "Weekday": 2,
-  "Hour": 2,
+  "HourOfDay": 2,
   "Views": 13,
   "Downloads": 3
  },
  {
   "Weekday": 2,
-  "Hour": 3,
+  "HourOfDay": 3,
   "Views": 14,
   "Downloads": 4
  },
  {
   "Weekday": 2,
-  "Hour": 4,
+  "HourOfDay": 4,
   "Views": 16,
   "Downloads": 4
  },
  {
   "Weekday": 2,
-  "Hour": 5,
+  "HourOfDay": 5,
   "Views": 18,
   "Downloads": 4
  },
  {
   "Weekday": 2,
-  "Hour": 6,
+  "HourOfDay": 6,
   "Views": 19,
   "Downloads": 5
  },
  {
   "Weekday": 2,
-  "Hour": 7,
+  "HourOfDay": 7,
   "Views": 10,
   "Downloads": 3
  },
  {
   "Weekday": 2,
-  "Hour": 8,
+  "HourOfDay": 8,
   "Views": 90,
   "Downloads": 23
  },
  {
   "Weekday": 2,
-  "Hour": 9,
+  "HourOfDay": 9,
   "Views": 173,
   "Downloads": 43
  },
  {
   "Weekday": 2,
-  "Hour": 10,
+  "HourOfDay": 10,
   "Views": 242,
   "Downloads": 61
  },
  {
   "Weekday": 2,
-  "Hour": 11,
+  "HourOfDay": 11,
   "Views": 294,
   "Downloads": 73
  },
  {
   "Weekday": 2,
-  "Hour": 12,
+  "HourOfDay": 12,
   "Views": 323,
   "Downloads": 81
  },
  {
   "Weekday": 2,
-  "Hour": 13,
+  "HourOfDay": 13,
   "Views": 318,
   "Downloads": 80
  },
  {
   "Weekday": 2,
-  "Hour": 14,
+  "HourOfDay": 14,
   "Views": 299,
   "Downloads": 75
  },
  {
   "Weekday": 2,
-  "Hour": 15,
+  "HourOfDay": 15,
   "Views": 258,
   "Downloads": 64
  },
  {
   "Weekday": 2,
-  "Hour": 16,
+  "HourOfDay": 16,
   "Views": 196,
   "Downloads": 49
  },
  {
   "Weekday": 2,
-  "Hour": 17,
+  "HourOfDay": 17,
   "Views": 120,
   "Downloads": 30
  },
  {
   "Weekday": 2,
-  "Hour": 18,
+  "HourOfDay": 18,
   "Views": 35,
   "Downloads": 9
  },
  {
   "Weekday": 2,
-  "Hour": 19,
+  "HourOfDay": 19,
   "Views": 19,
   "Downloads": 5
  },
  {
   "Weekday": 2,
-  "Hour": 20,
+  "HourOfDay": 20,
   "Views": 10,
   "Downloads": 3
  },
  {
   "Weekday": 2,
-  "Hour": 21,
+  "HourOfDay": 21,
   "Views": 12,
   "Downloads": 3
  },
  {
   "Weekday": 2,
-  "Hour": 22,
+  "HourOfDay": 22,
   "Views": 14,
   "Downloads": 3
  },
  {
   "Weekday": 2,
-  "Hour": 23,
+  "HourOfDay": 23,
   "Views": 15,
   "Downloads": 4
  },
  {
   "Weekday": 3,
-  "Hour": 0,
+  "HourOfDay": 0,
   "Views": 10,
   "Downloads": 2
  },
  {
   "Weekday": 3,
-  "Hour": 1,
+  "HourOfDay": 1,
   "Views": 12,
   "Downloads": 3
  },
  {
   "Weekday": 3,
-  "Hour": 2,
+  "HourOfDay": 2,
   "Views": 14,
   "Downloads": 4
  },
  {
   "Weekday": 3,
-  "Hour": 3,
+  "HourOfDay": 3,
   "Views": 17,
   "Downloads": 4
  },
  {
   "Weekday": 3,
-  "Hour": 4,
+  "HourOfDay": 4,
   "Views": 19,
   "Downloads": 5
  },
  {
   "Weekday": 3,
-  "Hour": 5,
+  "HourOfDay": 5,
   "Views": 11,
   "Downloads": 3
  },
  {
   "Weekday": 3,
-  "Hour": 6,
+  "HourOfDay": 6,
   "Views": 14,
   "Downloads": 3
  },
  {
   "Weekday": 3,
-  "Hour": 7,
+  "HourOfDay": 7,
   "Views": 16,
   "Downloads": 4
  },
  {
   "Weekday": 3,
-  "Hour": 8,
+  "HourOfDay": 8,
   "Views": 97,
   "Downloads": 24
  },
  {
   "Weekday": 3,
-  "Hour": 9,
+  "HourOfDay": 9,
   "Views": 170,
   "Downloads": 42
  },
  {
   "Weekday": 3,
-  "Hour": 10,
+  "HourOfDay": 10,
   "Views": 240,
   "Downloads": 60
  },
  {
   "Weekday": 3,
-  "Hour": 11,
+  "HourOfDay": 11,
   "Views": 292,
   "Downloads": 73
  },
  {
   "Weekday": 3,
-  "Hour": 12,
+  "HourOfDay": 12,
   "Views": 322,
   "Downloads": 81
  },
  {
   "Weekday": 3,
-  "Hour": 13,
+  "HourOfDay": 13,
   "Views": 318,
   "Downloads": 80
  },
  {
   "Weekday": 3,
-  "Hour": 14,
+  "HourOfDay": 14,
   "Views": 300,
   "Downloads": 75
  },
  {
   "Weekday": 3,
-  "Hour": 15,
+  "HourOfDay": 15,
   "Views": 259,
   "Downloads": 65
  },
  {
   "Weekday": 3,
-  "Hour": 16,
+  "HourOfDay": 16,
   "Views": 198,
   "Downloads": 50
  },
  {
   "Weekday": 3,
-  "Hour": 17,
+  "HourOfDay": 17,
   "Views": 123,
   "Downloads": 31
  },
  {
   "Weekday": 3,
-  "Hour": 18,
+  "HourOfDay": 18,
   "Views": 29,
   "Downloads": 7
  },
  {
   "Weekday": 3,
-  "Hour": 19,
+  "HourOfDay": 19,
   "Views": 14,
   "Downloads": 3
  },
  {
   "Weekday": 3,
-  "Hour": 20,
+  "HourOfDay": 20,
   "Views": 16,
   "Downloads": 4
  },
  {
   "Weekday": 3,
-  "Hour": 21,
+  "HourOfDay": 21,
   "Views": 18,
   "Downloads": 5
  },
  {
   "Weekday": 3,
-  "Hour": 22,
+  "HourOfDay": 22,
   "Views": 10,
   "Downloads": 3
  },
  {
   "Weekday": 3,
-  "Hour": 23,
+  "HourOfDay": 23,
   "Views": 13,
   "Downloads": 3
  },
  {
   "Weekday": 4,
-  "Hour": 0,
+  "HourOfDay": 0,
   "Views": 10,
   "Downloads": 2
  },
  {
   "Weekday": 4,
-  "Hour": 1,
+  "HourOfDay": 1,
   "Views": 13,
   "Downloads": 3
  },
  {
   "Weekday": 4,
-  "Hour": 2,
+  "HourOfDay": 2,
   "Views": 16,
   "Downloads": 4
  },
  {
   "Weekday": 4,
-  "Hour": 3,
+  "HourOfDay": 3,
   "Views": 19,
   "Downloads": 5
  },
  {
   "Weekday": 4,
-  "Hour": 4,
+  "HourOfDay": 4,
   "Views": 12,
   "Downloads": 3
  },
  {
   "Weekday": 4,
-  "Hour": 5,
+  "HourOfDay": 5,
   "Views": 15,
   "Downloads": 4
  },
  {
   "Weekday": 4,
-  "Hour": 6,
+  "HourOfDay": 6,
   "Views": 18,
   "Downloads": 5
  },
  {
   "Weekday": 4,
-  "Hour": 7,
+  "HourOfDay": 7,
   "Views": 11,
   "Downloads": 3
  },
  {
   "Weekday": 4,
-  "Hour": 8,
+  "HourOfDay": 8,
   "Views": 93,
   "Downloads": 23
  },
  {
   "Weekday": 4,
-  "Hour": 9,
+  "HourOfDay": 9,
   "Views": 177,
   "Downloads": 44
  },
  {
   "Weekday": 4,
-  "Hour": 10,
+  "HourOfDay": 10,
   "Views": 238,
   "Downloads": 59
  },
  {
   "Weekday": 4,
-  "Hour": 11,
+  "HourOfDay": 11,
   "Views": 290,
   "Downloads": 73
  },
  {
   "Weekday": 4,
-  "Hour": 12,
+  "HourOfDay": 12,
   "Views": 322,
   "Downloads": 80
  },
  {
   "Weekday": 4,
-  "Hour": 13,
+  "HourOfDay": 13,
   "Views": 318,
   "Downloads": 80
  },
  {
   "Weekday": 4,
-  "Hour": 14,
+  "HourOfDay": 14,
   "Views": 301,
   "Downloads": 75
  },
  {
   "Weekday": 4,
-  "Hour": 15,
+  "HourOfDay": 15,
   "Views": 261,
   "Downloads": 65
  },
  {
   "Weekday": 4,
-  "Hour": 16,
+  "HourOfDay": 16,
   "Views": 201,
   "Downloads": 50
  },
  {
   "Weekday": 4,
-  "Hour": 17,
+  "HourOfDay": 17,
   "Views": 116,
   "Downloads": 29
  },
  {
   "Weekday": 4,
-  "Hour": 18,
+  "HourOfDay": 18,
   "Views": 33,
   "Downloads": 8
  },
  {
   "Weekday": 4,
-  "Hour": 19,
+  "HourOfDay": 19,
   "Views": 18,
   "Downloads": 5
  },
  {
   "Weekday": 4,
-  "Hour": 20,
+  "HourOfDay": 20,
   "Views": 11,
   "Downloads": 3
  },
  {
   "Weekday": 4,
-  "Hour": 21,
+  "HourOfDay": 21,
   "Views": 14,
   "Downloads": 4
  },
  {
   "Weekday": 4,
-  "Hour": 22,
+  "HourOfDay": 22,
   "Views": 18,
   "Downloads": 4
  },
  {
   "Weekday": 4,
-  "Hour": 23,
+  "HourOfDay": 23,
   "Views": 10,
   "Downloads": 3
  },
  {
   "Weekday": 5,
-  "Hour": 0,
+  "HourOfDay": 0,
   "Views": 10,
   "Downloads": 2
  },
  {
   "Weekday": 5,
-  "Hour": 1,
+  "HourOfDay": 1,
   "Views": 14,
   "Downloads": 3
  },
  {
   "Weekday": 5,
-  "Hour": 2,
+  "HourOfDay": 2,
   "Views": 18,
   "Downloads": 4
  },
  {
   "Weekday": 5,
-  "Hour": 3,
+  "HourOfDay": 3,
   "Views": 11,
   "Downloads": 3
  },
  {
   "Weekday": 5,
-  "Hour": 4,
+  "HourOfDay": 4,
   "Views": 15,
   "Downloads": 4
  },
  {
   "Weekday": 5,
-  "Hour": 5,
+  "HourOfDay": 5,
   "Views": 19,
   "Downloads": 5
  },
  {
   "Weekday": 5,
-  "Hour": 6,
+  "HourOfDay": 6,
   "Views": 13,
   "Downloads": 3
  },
  {
   "Weekday": 5,
-  "Hour": 7,
+  "HourOfDay": 7,
   "Views": 17,
   "Downloads": 4
  },
  {
   "Weekday": 5,
-  "Hour": 8,
+  "HourOfDay": 8,
   "Views": 89,
   "Downloads": 22
  },
  {
   "Weekday": 5,
-  "Hour": 9,
+  "HourOfDay": 9,
   "Views": 174,
   "Downloads": 43
  },
  {
   "Weekday": 5,
-  "Hour": 10,
+  "HourOfDay": 10,
   "Views": 246,
   "Downloads": 61
  },
  {
   "Weekday": 5,
-  "Hour": 11,
+  "HourOfDay": 11,
   "Views": 289,
   "Downloads": 72
  },
  {
   "Weekday": 5,
-  "Hour": 12,
+  "HourOfDay": 12,
   "Views": 321,
   "Downloads": 80
  },
  {
   "Weekday": 5,
-  "Hour": 13,
+  "HourOfDay": 13,
   "Views": 318,
   "Downloads": 80
  },
  {
   "Weekday": 5,
-  "Hour": 14,
+  "HourOfDay": 14,
   "Views": 302,
   "Downloads": 75
  },
  {
   "Weekday": 5,
-  "Hour": 15,
+  "HourOfDay": 15,
   "Views": 262,
   "Downloads": 66
  },
  {
   "Weekday": 5,
-  "Hour": 16,
+  "HourOfDay": 16,
   "Views": 193,
   "Downloads": 48
  },
  {
   "Weekday": 5,
-  "Hour": 17,
+  "HourOfDay": 17,
   "Views": 119,
   "Downloads": 30
  },
  {
   "Weekday": 5,
-  "Hour": 18,
+  "HourOfDay": 18,
   "Views": 37,
   "Downloads": 9
  },
  {
   "Weekday": 5,
-  "Hour": 19,
+  "HourOfDay": 19,
   "Views": 13,
   "Downloads": 3
  },
  {
   "Weekday": 5,
-  "Hour": 20,
+  "HourOfDay": 20,
   "Views": 17,
   "Downloads": 4
  },
  {
   "Weekday": 5,
-  "Hour": 21,
+  "HourOfDay": 21,
   "Views": 10,
   "Downloads": 3
  },
  {
   "Weekday": 5,
-  "Hour": 22,
+  "HourOfDay": 22,
   "Views": 14,
   "Downloads": 4
  },
  {
   "Weekday": 5,
-  "Hour": 23,
+  "HourOfDay": 23,
   "Views": 18,
   "Downloads": 5
  },
  {
   "Weekday": 6,
-  "Hour": 0,
+  "HourOfDay": 0,
   "Views": 2,
   "Downloads": 0
  },
  {
   "Weekday": 6,
-  "Hour": 1,
+  "HourOfDay": 1,
   "Views": 6,
   "Downloads": 2
  },
  {
   "Weekday": 6,
-  "Hour": 2,
+  "HourOfDay": 2,
   "Views": 11,
   "Downloads": 3
  },
  {
   "Weekday": 6,
-  "Hour": 3,
+  "HourOfDay": 3,
   "Views": 6,
   "Downloads": 1
  },
  {
   "Weekday": 6,
-  "Hour": 4,
+  "HourOfDay": 4,
   "Views": 10,
   "Downloads": 3
  },
  {
   "Weekday": 6,
-  "Hour": 5,
+  "HourOfDay": 5,
   "Views": 5,
   "Downloads": 1
  },
  {
   "Weekday": 6,
-  "Hour": 6,
+  "HourOfDay": 6,
   "Views": 10,
   "Downloads": 2
  },
  {
   "Weekday": 6,
-  "Hour": 7,
+  "HourOfDay": 7,
   "Views": 4,
   "Downloads": 1
  },
  {
   "Weekday": 6,
-  "Hour": 8,
+  "HourOfDay": 8,
   "Views": 20,
   "Downloads": 5
  },
  {
   "Weekday": 6,
-  "Hour": 9,
+  "HourOfDay": 9,
   "Views": 27,
   "Downloads": 7
  },
  {
   "Weekday": 6,
-  "Hour": 10,
+  "HourOfDay": 10,
   "Views": 42,
   "Downloads": 10
  },
  {
   "Weekday": 6,
-  "Hour": 11,
+  "HourOfDay": 11,
   "Views": 44,
   "Downloads": 11
  },
  {
   "Weekday": 6,
-  "Hour": 12,
+  "HourOfDay": 12,
   "Views": 53,
   "Downloads": 13
  },
  {
   "Weekday": 6,
-  "Hour": 13,
+  "HourOfDay": 13,
   "Views": 48,
   "Downloads": 12
  },
  {
   "Weekday": 6,
-  "Hour": 14,
+  "HourOfDay": 14,
   "Views": 50,
   "Downloads": 12
  },
  {
   "Weekday": 6,
-  "Hour": 15,
+  "HourOfDay": 15,
   "Views": 48,
   "Downloads": 12
  },
  {
   "Weekday": 6,
-  "Hour": 16,
+  "HourOfDay": 16,
   "Views": 33,
   "Downloads": 8
  },
  {
   "Weekday": 6,
-  "Hour": 17,
+  "HourOfDay": 17,
   "Views": 26,
   "Downloads": 6
  },
  {
   "Weekday": 6,
-  "Hour": 18,
+  "HourOfDay": 18,
   "Views": 7,
   "Downloads": 2
  },
  {
   "Weekday": 6,
-  "Hour": 19,
+  "HourOfDay": 19,
   "Views": 10,
   "Downloads": 2
  },
  {
   "Weekday": 6,
-  "Hour": 20,
+  "HourOfDay": 20,
   "Views": 4,
   "Downloads": 1
  },
  {
   "Weekday": 6,
-  "Hour": 21,
+  "HourOfDay": 21,
   "Views": 9,
   "Downloads": 2
  },
  {
   "Weekday": 6,
-  "Hour": 22,
+  "HourOfDay": 22,
   "Views": 3,
   "Downloads": 1
  },
  {
   "Weekday": 6,
-  "Hour": 23,
+  "HourOfDay": 23,
   "Views": 8,
   "Downloads": 2
  },
  {
   "Weekday": 7,
-  "Hour": 0,
+  "HourOfDay": 0,
   "Views": 2,
   "Downloads": 0
  },
  {
   "Weekday": 7,
-  "Hour": 1,
+  "HourOfDay": 1,
   "Views": 7,
   "Downloads": 2
  },
  {
   "Weekday": 7,
-  "Hour": 2,
+  "HourOfDay": 2,
   "Views": 2,
   "Downloads": 1
  },
  {
   "Weekday": 7,
-  "Hour": 3,
+  "HourOfDay": 3,
   "Views": 8,
   "Downloads": 2
  },
  {
   "Weekday": 7,
-  "Hour": 4,
+  "HourOfDay": 4,
   "Views": 3,
   "Downloads": 1
  },
  {
   "Weekday": 7,
-  "Hour": 5,
+  "HourOfDay": 5,
   "Views": 9,
   "Downloads": 2
  },
  {
   "Weekday": 7,
-  "Hour": 6,
+  "HourOfDay": 6,
   "Views": 4,
   "Downloads": 1
  },
  {
   "Weekday": 7,
-  "Hour": 7,
+  "HourOfDay": 7,
   "Views": 10,
   "Downloads": 2
  },
  {
   "Weekday": 7,
-  "Hour": 8,
+  "HourOfDay": 8,
   "Views": 16,
   "Downloads": 4
  },
  {
   "Weekday": 7,
-  "Hour": 9,
+  "HourOfDay": 9,
   "Views": 34,
   "Downloads": 9
  },
  {
   "Weekday": 7,
-  "Hour": 10,
+  "HourOfDay": 10,
   "Views": 39,
   "Downloads": 10
  },
  {
   "Weekday": 7,
-  "Hour": 11,
+  "HourOfDay": 11,
   "Views": 53,
   "Downloads": 13
  },
  {
   "Weekday": 7,
-  "Hour": 12,
+  "HourOfDay": 12,
   "Views": 52,
   "Downloads": 13
  },
  {
   "Weekday": 7,
-  "Hour": 13,
+  "HourOfDay": 13,
   "Views": 48,
   "Downloads": 12
  },
  {
   "Weekday": 7,
-  "Hour": 14,
+  "HourOfDay": 14,
   "Views": 50,
   "Downloads": 13
  },
  {
   "Weekday": 7,
-  "Hour": 15,
+  "HourOfDay": 15,
   "Views": 39,
   "Downloads": 10
  },
  {
   "Weekday": 7,
-  "Hour": 16,
+  "HourOfDay": 16,
   "Views": 35,
   "Downloads": 9
  },
  {
   "Weekday": 7,
-  "Hour": 17,
+  "HourOfDay": 17,
   "Views": 18,
   "Downloads": 5
  },
  {
   "Weekday": 7,
-  "Hour": 18,
+  "HourOfDay": 18,
   "Views": 11,
   "Downloads": 3
  },
  {
   "Weekday": 7,
-  "Hour": 19,
+  "HourOfDay": 19,
   "Views": 4,
   "Downloads": 1
  },
  {
   "Weekday": 7,
-  "Hour": 20,
+  "HourOfDay": 20,
   "Views": 10,
   "Downloads": 2
  },
  {
   "Weekday": 7,
-  "Hour": 21,
+  "HourOfDay": 21,
   "Views": 5,
   "Downloads": 1
  },
  {
   "Weekday": 7,
-  "Hour": 22,
+  "HourOfDay": 22,
   "Views": 10,
   "Downloads": 3
  },
  {
   "Weekday": 7,
-  "Hour": 23,
+  "HourOfDay": 23,
   "Views": 6,
   "Downloads": 1
  }

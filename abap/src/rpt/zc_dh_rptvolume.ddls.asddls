@@ -3,7 +3,7 @@
 // Ay × depo × tür belge girişi. Süzgeçler yalnız eq; sorgu sınıfı ZCL_DH_REPORT'u çağırır.
 define custom entity ZC_DH_RptVolume
 {
-  key Month     : abap.numc(6);
+  key YearMonth : abap.numc(6);
   key RepoId    : zdh_repo_id;
   key Doctype   : zdh_doctype;
       DocCount  : abap.int4;

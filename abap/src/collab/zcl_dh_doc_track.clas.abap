@@ -80,13 +80,13 @@ CLASS zcl_dh_doc_track IMPLEMENTATION.
       ENDIF.
     ENDLOOP.
 
-    SELECT l~at, l~event, l~uname, l~detail
+    SELECT l~logged_at, l~event, l~uname, l~detail
       FROM zdh_wf_log AS l
       INNER JOIN zdh_wf_inst AS i ON i~inst_id = l~inst_id
       WHERE i~doc_id = @iv_doc AND ( l~event = 'START' OR l~event = 'DECIDE' )
       INTO TABLE @DATA(lt_log).
     LOOP AT lt_log INTO DATA(ls_log).
-      APPEND VALUE #( at     = ls_log-at
+      APPEND VALUE #( at     = ls_log-logged_at
                       kind   = COND #( WHEN ls_log-event = 'START' THEN 'FLOW' ELSE 'DECIDE' )
                       uname  = ls_log-uname
                       detail = ls_log-detail
@@ -103,8 +103,8 @@ CLASS zcl_dh_doc_track IMPLEMENTATION.
                       detail = ls_share-recipient
                       count  = 1 ) TO rt.
       " Aynı paylaşımın başarılı açılışları tek satır: ilk açılış zamanı, kaç kez.
-      SELECT MIN( at ) AS first_at, COUNT(*) AS opens FROM zdh_share_open
-        WHERE share_id = @ls_share-share_id AND result = 'O'
+      SELECT MIN( opened_at ) AS first_at, COUNT(*) AS opens FROM zdh_share_open
+        WHERE share_id = @ls_share-share_id AND open_result = 'O'
         INTO @DATA(ls_opens).
       IF ls_opens-opens > 0.
         APPEND VALUE #( at = ls_opens-first_at kind = 'OPEN' detail = ls_share-recipient count = ls_opens-opens ) TO rt.

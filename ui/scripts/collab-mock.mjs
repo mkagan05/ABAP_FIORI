@@ -33,16 +33,16 @@ const SETS = [
 		["NotifyRead", BOOL], ["Status", S(1)], ["EffStatus", S(1)], ["Subject", S(120)], ["Message", STR],
 		["CreatedBy", S(12)], ["CreatedByName", S(80)], ["CreatedAt", T], ["DecidedBy", S(12)], ["DecidedAt", T],
 		["DocTitle", S(120)], ["DocType", S(20)]]],
-	["ShareOpen", [["ShareId", G, 1], ["OpenNo", I, 1], ["At", T], ["Ip", S(45)], ["Result", S(1)], ["Reason", S(10)]]],
-	["ShareKpi", [["Id", S(1), 1], ["Active", I], ["External", I], ["Expiring", I], ["OpensWeek", I], ["RecipientsWeek", I],
+	["ShareOpen", [["ShareId", G, 1], ["OpenNo", I, 1], ["OpenedAt", T], ["Ip", S(45)], ["Outcome", S(1)], ["Reason", S(10)]]],
+	["ShareKpi", [["Id", S(1), 1], ["Active", I], ["ExternalCount", I], ["Expiring", I], ["OpensWeek", I], ["RecipientsWeek", I],
 		["BlockedWeek", I]]],
-	["ShareOpenDaily", [["Day", DT, 1], ["Internal", I], ["External", I]]],
+	["ShareOpenDaily", [["StatDate", DT, 1], ["Internal", I], ["ExternalCount", I]]],
 	["ShareRules", [["Id", S(1), 1], ["MaxDays", I], ["Domains", S(255)], ["ExtMaxConf", I], ["NoPwMaxConf", I],
 		["ApproveConf", I], ["LinksActive", BOOL], ["DefaultDays", I]]],
 	["Notification", [["NotifId", G, 1], ["Uname", S(12)], ["Kind", S(10)], ["Params", STR], ["Link", S(255)], ["CreatedAt", T],
 		["IsRead", BOOL]]],
 	["NotifCount", [["Uname", S(12), 1], ["Unread", I]]],
-	["DocTrack", [["DocId", G, 1], ["EventNo", I, 1], ["At", T], ["Kind", S(10)], ["Uname", S(12)], ["UserName", S(80)],
+	["DocTrack", [["DocId", G, 1], ["EventNo", I, 1], ["EventAt", T], ["Kind", S(10)], ["Uname", S(12)], ["UserName", S(80)],
 		["Detail", S(255)], ["OpenCount", I]]],
 	["DocTrackSummary", [["DocId", G, 1], ["Holder", S(12)], ["HolderName", S(80)], ["StepName", S(80)], ["HoursInStep", I],
 		["SlaHours", I], ["CurVer", I], ["CheckedOutBy", S(12)], ["CheckedOutByName", S(80)]]],
@@ -52,7 +52,7 @@ const SETS = [
 		["Action", S(10)]]],
 	["UserName", [["Uname", S(12), 1], ["Name", S(80)]]],
 	// M4: işaretler, izlenen değişiklikler, paragraf metni, inceleme sürümleri, belge çalışma durumu
-	["Markup", [["MarkId", G, 1], ["DocId", G], ["VerNo", I], ["Page", I], ["Kind", S(1)], ["Geom", STR], ["Color", S(7)],
+	["Markup", [["MarkId", G, 1], ["DocId", G], ["VerNo", I], ["PageNo", I], ["Kind", S(1)], ["Geom", STR], ["Color", S(7)],
 		["Text", STR], ["Stamp", S(10)], ["CreatedBy", S(12)], ["CreatedAt", T], ["CreatedByName", S(80)],
 		["IsMine", BOOL]]],
 	["DocChange", [["DocId", G, 1], ["VerNo", I, 1], ["ChangeId", S(20), 1], ["Kind", S(1)], ["Author", S(80)], ["ChangedAt", T],
@@ -150,19 +150,19 @@ const Share = SHARES.map(([target, to, kind, perm, days, pw, views, st], i) => (
 const ShareOpen = [];
 Share.forEach((s, i) => {
 	for (let n = 1; n <= s.Views; n++) {
-		ShareOpen.push({ ShareId: s.ShareId, OpenNo: n, At: at(-n * 97 - i * 13), Ip: `203.0.113.${10 + i * 7 + n}`, Result: "O", Reason: "" });
+		ShareOpen.push({ ShareId: s.ShareId, OpenNo: n, OpenedAt: at(-n * 97 - i * 13), Ip: `203.0.113.${10 + i * 7 + n}`, Outcome: "O", Reason: "" });
 	}
 	if (i === 0 || i === 1 || i === 4) {
-		ShareOpen.push({ ShareId: s.ShareId, OpenNo: s.Views + 1, At: at(-30 - i), Ip: "198.51.100.23", Result: "B",
+		ShareOpen.push({ ShareId: s.ShareId, OpenNo: s.Views + 1, OpenedAt: at(-30 - i), Ip: "198.51.100.23", Outcome: "B",
 			Reason: i === 4 ? "EXPIRED" : "PASSWORD" });
 	}
 });
 const DocGrant = [{ DocId: D2, Uname: "SIVANOV", UserName: USERS.SIVANOV, Perm: "V", ValidTo: day(28), GrantedBy: "MAYDIN",
 	GrantedByName: USERS.MAYDIN, GrantedAt: at(-7 * 1440), ShareId: Share[2].ShareId }];
-const ShareKpi = [{ Id: "1", Active: 37, External: 21, Expiring: 4, OpensWeek: 268, RecipientsWeek: 44, BlockedWeek: 3 }];
+const ShareKpi = [{ Id: "1", Active: 37, ExternalCount: 21, Expiring: 4, OpensWeek: 268, RecipientsWeek: 44, BlockedWeek: 3 }];
 const ShareOpenDaily = [];
 for (let i = 0; i < 14; i++) {
-	ShareOpenDaily.push({ Day: day(i - 13), Internal: 12 + (i * 7) % 11, External: 4 + (i * 5) % 9 });
+	ShareOpenDaily.push({ StatDate: day(i - 13), Internal: 12 + (i * 7) % 11, ExternalCount: 4 + (i * 5) % 9 });
 }
 const ShareRules = [{ Id: "1", MaxDays: 30, Domains: "*.uz,*.gov.uz", ExtMaxConf: 1, NoPwMaxConf: 0, ApproveConf: 1,
 	LinksActive: true, DefaultDays: 7 }];
@@ -190,7 +190,7 @@ const TRACK = [
 	["2026-12-02T09:31:00Z", "COMMENT", "MAYDIN", "", 0],
 	["2026-12-03T03:12:00Z", "COMMENT", "SIVANOV", "", 0]
 ];
-const DocTrack = TRACK.map(([ts, kind, u, detail, count], i) => ({ DocId: D1, EventNo: i + 1, At: ts.replace("Z", ".0000000Z"),
+const DocTrack = TRACK.map(([ts, kind, u, detail, count], i) => ({ DocId: D1, EventNo: i + 1, EventAt: ts.replace("Z", ".0000000Z"),
 	Kind: kind, Uname: u, UserName: USERS[u] || "", Detail: detail, OpenCount: count }));
 const DocTrackSummary = [D1, D2, D3].map((d, i) => ({ DocId: d, Holder: i ? "" : "SIVANOV", HolderName: i ? "" : USERS.SIVANOV,
 	StepName: i ? "" : "Müdür + finans direktörü", HoursInStep: i ? 0 : 22, SlaHours: i ? 0 : 24, CurVer: i === 0 ? 2 : 1,
@@ -217,7 +217,7 @@ const Markup = [
 	["H", { x: 0.12, y: 0.41, w: 0.46, h: 0.035 }, "#FFD400", "", "", "ARAKHIMOVA", -300],
 	["N", { x: 0.71, y: 0.43 }, "#E9730C", "KDV tutarı kontrol edilsin", "", "MAYDIN", -200],
 	["S", { x: 0.64, y: 0.08 }, "#00A3A3", "", "SEEN", "SIVANOV", -60]
-].map(([kind, geom, color, text, stamp, u, min], i) => ({ MarkId: guid(0xb10 + i), DocId: D1, VerNo: 2, Page: 1, Kind: kind,
+].map(([kind, geom, color, text, stamp, u, min], i) => ({ MarkId: guid(0xb10 + i), DocId: D1, VerNo: 2, PageNo: 1, Kind: kind,
 	Geom: JSON.stringify(geom), Color: color, Text: text, Stamp: stamp, CreatedBy: u, CreatedAt: at(min), CreatedByName: USERS[u] }));
 // SZL-2026-0219 (D5): prototip "Belge inceleme". v0.4 Hukuk turu 2 çalışma kopyası; c1–c6 kabul bekler.
 const EXT = "Buxoro Invest (dış)";
@@ -385,10 +385,10 @@ module.exports = {
 module.exports = { getInitialDataSet: () => shiftRows(shiftRows(require("./DocGrant.json"), ["GrantedAt"]), ["ValidTo"], true) };
 `,
 	"ShareOpen.js": `const { shiftRows } = require("./_common");
-module.exports = { getInitialDataSet: () => shiftRows(require("./ShareOpen.json"), ["At"]) };
+module.exports = { getInitialDataSet: () => shiftRows(require("./ShareOpen.json"), ["OpenedAt"]) };
 `,
 	"ShareOpenDaily.js": `const { shiftRows } = require("./_common");
-module.exports = { getInitialDataSet: () => shiftRows(require("./ShareOpenDaily.json"), ["Day"], true) };
+module.exports = { getInitialDataSet: () => shiftRows(require("./ShareOpenDaily.json"), ["StatDate"], true) };
 `,
 	"DocAccessLog.js": `const { shiftRows } = require("./_common");
 module.exports = { getInitialDataSet: () => shiftRows(require("./DocAccessLog.json"), ["Ts"]) };
@@ -397,7 +397,7 @@ module.exports = { getInitialDataSet: () => shiftRows(require("./DocAccessLog.js
 	"Markup.js": `const { shiftRows, fail, iso, newId, USERS, ME } = require("./_common");
 const KINDS = { H: ["x", "y", "w", "h"], N: ["x", "y"], S: ["x", "y"], D: ["pts"] };
 function check(base, m) {
-	if (!(m.Page >= 1)) { fail(base, "130", "İşaret geçersiz: PAGE"); }
+	if (!(m.PageNo >= 1)) { fail(base, "130", "İşaret geçersiz: PAGE"); }
 	if (!KINDS[m.Kind]) { fail(base, "130", "İşaret geçersiz: KIND"); }
 	let g;
 	try { g = JSON.parse(m.Geom || ""); } catch (e) { fail(base, "130", "İşaret geçersiz: GEOM"); }
@@ -449,7 +449,7 @@ module.exports = { getInitialDataSet: () => shiftRows(require("./DocChange.json"
 module.exports = { getInitialDataSet: () => shiftRows(require("./CollabVersion.json"), ["UploadedAt"]) };
 `,
 	"DocTrack.js": `const { shiftRows } = require("./_common");
-module.exports = { getInitialDataSet: () => shiftRows(require("./DocTrack.json"), ["At"]) };
+module.exports = { getInitialDataSet: () => shiftRows(require("./DocTrack.json"), ["EventAt"]) };
 `,
 	"Notification.js": `const { shiftRows, fail, ME } = require("./_common");
 module.exports = {
@@ -651,7 +651,7 @@ module.exports = {
 			if (!row.CheckedOutBy) { fail(this, "099", "Belge teslim alınmamış"); }
 			patch = { CheckedOutBy: "", CheckedOutByName: "", CheckedOutByMe: false, CheckedOutAt: null };
 		} else if (action.name === "editOnline") {
-			const mode = data.Mode || "T";
+			const mode = data.EditMode || "T";
 			if (["T", "S", "V"].indexOf(mode) < 0) { fail(this, "122", "Geçersiz kip: " + mode); }
 			if (mode !== "V" && row.FinalLock) { fail(this, "129", "Nihai sürüm kilitli; değişiklik için yeni akış (zeyilname) gerekir"); }
 			const cur = await curVersion(this.base, row);

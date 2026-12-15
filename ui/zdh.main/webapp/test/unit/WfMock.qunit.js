@@ -63,7 +63,7 @@ sap.ui.define(["sap/ui/model/odata/v4/ODataModel"], function (ODataModel) {
 			oModel.bindList("/FlowDaily").requestContexts(0, 50),
 			oModel.bindList("/FlowInstance").requestContexts(0, 50)
 		]).then(function (r) {
-			assert.equal(r[0][0].getProperty("Open"), 137);
+			assert.equal(r[0][0].getProperty("OpenCount"), 137);
 			assert.equal(r[1].length, 5);
 			assert.equal(r[2].length, 30);
 			assert.equal(r[3].length, 18);

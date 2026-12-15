@@ -21,7 +21,7 @@ annotate entity ZC_DH_ReportSub with
   Weekday;
 
   @UI: { lineItem: [{ position: 50 }], identification: [{ position: 50 }] }
-  Hour;
+  SendHour;
 
   @UI: { lineItem: [{ position: 60 }], identification: [{ position: 60 }] }
   Active;

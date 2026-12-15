@@ -53,7 +53,7 @@ CLASS lhc_cabinettpl IMPLEMENTATION.
   METHOD validate.
     LOOP AT keys INTO DATA(ls_key).
       LOOP AT zcl_dh_cab_tpl=>check( levels( VALUE #( %tky = ls_key-%tky ) ) ) INTO DATA(ls_issue).
-        APPEND VALUE #( %tky = ls_key-%tky %param = VALUE #( Level = ls_issue-level
+        APPEND VALUE #( %tky = ls_key-%tky %param = VALUE #( IssueLevel = ls_issue-level
                                                              Message = zcl_dh_cab_tpl=>text( ls_issue ) ) ) TO result.
       ENDLOOP.
     ENDLOOP.

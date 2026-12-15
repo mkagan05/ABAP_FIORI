@@ -16,7 +16,7 @@ const ME = "TESTUSER";
 
 // ---------------------------------------------------------------- $metadata (ZC_DH_QDoc ve yanları)
 const SETS = [
-	["QDoc", [["QdocId", G, 1], ["Code", S(20)], ["DocId", G], ["DocTitle", S(120)], ["Cat", S(2)], ["Proc", S(60)],
+	["QDoc", [["QdocId", G, 1], ["Code", S(20)], ["DocId", G], ["DocTitle", S(120)], ["Cat", S(2)], ["ProcCode", S(60)],
 		["OrgId", G], ["OrgPath", S(80)], ["Rev", I2], ["Status", S(1)], ["EffDate", DT], ["ReviewMonths", I2],
 		["NextReview", DT], ["ReviewLate", B], ["ReviewSoon", B], ["AckReq", B], ["CrId", G], ["CrNo", S(20)],
 		["WdReason", S(255)], ["Owner", S(12)], ["OwnerName", S(80)], ["AckDone", I], ["AckTotal", I], ["AckLate", I],
@@ -41,7 +41,7 @@ const NAV = {
 	QDist: `<NavigationProperty Name="_QDoc" Type="${NS}.QDocType" Nullable="false" Partner="_Dist">` +
 		'<ReferentialConstraint Property="QdocId" ReferencedProperty="QdocId"/></NavigationProperty>'
 };
-const COMPLEX = { QCount: [["Count", I]] };
+const COMPLEX = { QCount: [["ItemCount", I]] };
 const P = (name, type) => `<Parameter Name="${name}" Type="${type}"/>`;
 const act = (ent, name, params, ret) => {
 	const self = `<ReturnType Type="${NS}.${ent}Type" Nullable="false"/>`;
@@ -140,7 +140,7 @@ const crGuid = (no) => guid(0x8d00 + Number(no.slice(-4)));
 const QDoc = QDOCS.map(([Code, title, cat, Proc, unit, Rev, st, eff, next, ReviewMonths, owner, doc, ack, late, cr], k) => {
 	const Status = STATUS[st];
 	const NextReview = d(next);
-	return { QdocId: guid(0x8c00 + k), Code, DocId: guid(doc), DocTitle: title, Cat: CATS[cat], Proc, OrgId: unitBy(unit).OrgId,
+	return { QdocId: guid(0x8c00 + k), Code, DocId: guid(doc), DocTitle: title, Cat: CATS[cat], ProcCode: Proc, OrgId: unitBy(unit).OrgId,
 		OrgPath: unitBy(unit).Text, Rev, Status, EffDate: d(eff), ReviewMonths, NextReview,
 		ReviewLate: Status === "E" && !!NextReview && NextReview < TODAY,
 		ReviewSoon: Status === "E" && !!NextReview && NextReview >= TODAY && (Date.parse(NextReview) - Date.parse(TODAY)) / 864e5 <= 30,
@@ -258,7 +258,7 @@ async function dropAcks(self, qdocId, fnWhich) {
 	}
 }
 // Kullanıcının düzenlediği alanlar: yalnız T/R iken (RAP özelliği update). Durum ve sayılar eylemlerle değişir.
-const EDITABLE = ["Code", "Cat", "Proc", "ReviewMonths", "AckReq", "Owner"];
+const EDITABLE = ["Code", "Cat", "ProcCode", "ReviewMonths", "AckReq", "Owner"];
 module.exports = { USERS, UNITS, ME, iso, today, nextCr, fail, addMonths, check, merge, closeCrs, dropAcks, EDITABLE };
 `;
 writeFileSync(join(OUT, "data", "_common.js"), COMMON);
@@ -278,7 +278,7 @@ module.exports = {
 		const doc = (await oPick.getAllEntries()).find((x) => x.DocId === entry.DocId) || {};
 		const unit = c.UNITS.find((u) => u.OrgId === doc.OrgId) || {};
 		const now = c.iso(Date.now());
-		return this.base.addEntry(Object.assign({ Proc: "", ReviewMonths: 12, AckReq: true }, entry, {
+		return this.base.addEntry(Object.assign({ ProcCode: "", ReviewMonths: 12, AckReq: true }, entry, {
 			DocTitle: doc.Title || "", OrgId: doc.OrgId || null, OrgPath: unit.Text || "", Rev: 1, Status: "T", EffDate: null,
 			NextReview: null, ReviewLate: false, ReviewSoon: false, CrId: null, CrNo: "", WdReason: "", Owner: c.ME,
 			OwnerName: c.USERS[c.ME], AckDone: 0, AckTotal: 0, AckLate: 0, CanEdit: true, CreatedAt: now, ChangedAt: now }));
@@ -323,7 +323,7 @@ module.exports = {
 				const count = row.AckReq ? 36 : 0;
 				await save({ Rev: rev, Status: "E", EffDate: data.EffDate, NextReview: c.addMonths(data.EffDate, row.ReviewMonths || 12),
 					ReviewLate: false, ReviewSoon: false, CrId: null, CrNo: "", AckDone: 0, AckTotal: count, AckLate: 0 });
-				return { Count: count };
+				return { ItemCount: count };
 			}
 			case "startRevision":
 				return save({ Status: "R" });
@@ -337,7 +337,7 @@ module.exports = {
 					DecByName: c.USERS[c.ME], DecAt: now, DecNote: data.Note });
 				return save({ Status: "W", WdReason: data.Note, ReviewLate: false, ReviewSoon: false, AckDone: 0, AckTotal: 0, AckLate: 0 });
 			case "remind":
-				return { Count: row.AckTotal - row.AckDone };
+				return { ItemCount: row.AckTotal - row.AckDone };
 			default:
 				return row;
 		}

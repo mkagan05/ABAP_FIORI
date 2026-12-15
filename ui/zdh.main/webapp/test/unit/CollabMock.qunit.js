@@ -68,10 +68,10 @@ sap.ui.define(["sap/ui/model/odata/v4/ODataModel"], function (ODataModel) {
 			assert.equal(r[1].length, 6, "paylaşım");
 			assert.deepEqual(r[1].map(function (c) { return c.getProperty("EffStatus"); }), ["A", "A", "A", "A", "E", "X"]);
 			var k = r[2][0].getObject();
-			assert.deepEqual([k.Active, k.External, k.Expiring, k.OpensWeek, k.RecipientsWeek, k.BlockedWeek], [37, 21, 4, 268, 44, 3]);
+			assert.deepEqual([k.Active, k.ExternalCount, k.Expiring, k.OpensWeek, k.RecipientsWeek, k.BlockedWeek], [37, 21, 4, 268, 44, 3]);
 			assert.equal(r[3].length, 14);
-			assert.deepEqual([r[3][0].getProperty("Internal"), r[3][0].getProperty("External")], [12, 4]);
-			assert.deepEqual([r[3][1].getProperty("Internal"), r[3][1].getProperty("External")], [19, 9]);
+			assert.deepEqual([r[3][0].getProperty("Internal"), r[3][0].getProperty("ExternalCount")], [12, 4]);
+			assert.deepEqual([r[3][1].getProperty("Internal"), r[3][1].getProperty("ExternalCount")], [19, 9]);
 			var rules = r[4][0].getObject();
 			assert.deepEqual([rules.MaxDays, rules.Domains, rules.ExtMaxConf, rules.NoPwMaxConf, rules.ApproveConf],
 				[30, "*.uz,*.gov.uz", 1, 0, 1]);

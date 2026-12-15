@@ -159,7 +159,7 @@ sap.ui.define([
 
 		/**
 		 * İçerik sunucusu yanıt süresi: gün (DD.MM) × sunucu ortalama ms; ölçüm olmayan gün boşluk.
-		 * @param {object[]} aRows ZC_DH_RptServerMs {Day, ServerId, AvgMs}
+		 * @param {object[]} aRows ZC_DH_RptServerMs {StatDate, ServerId, AvgMs}
 		 * @returns {object|null} chartOptions.line seçeneği; satır yoksa null (kart gizlenir)
 		 */
 		serverMs: function (aRows) {
@@ -168,7 +168,7 @@ sap.ui.define([
 			}
 			var mCell = {}, aDays = [], aServers = [];
 			aRows.forEach(function (o) {
-				var sDay = String(o.Day).slice(0, 10);
+				var sDay = String(o.StatDate).slice(0, 10);
 				if (aDays.indexOf(sDay) < 0) { aDays.push(sDay); }
 				if (aServers.indexOf(o.ServerId) < 0) { aServers.push(o.ServerId); }
 				mCell[o.ServerId + "|" + sDay] = Number(o.AvgMs);
@@ -205,7 +205,7 @@ sap.ui.define([
 		 * @returns {{categories: string[], series: object[]}} chartOptions.stackedBar girdisi
 		 */
 		monthly: function (aRows, aMonths) {
-			var mCell = sumBy(aRows, function (o) { return o.RepoId + "|" + o.Month; }, "DocCount"),
+			var mCell = sumBy(aRows, function (o) { return o.RepoId + "|" + o.YearMonth; }, "DocCount"),
 				mTotal = sumBy(aRows, function (o) { return o.RepoId; }, "DocCount");
 			return {
 				categories: aMonths.map(function (m) { return m.label; }),

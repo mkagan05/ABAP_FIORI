@@ -144,7 +144,7 @@ CLASS lhc_qdoc IMPLEMENTATION.
           APPEND VALUE #( qdoc_id = ls_key-QdocId action = `release` eff = ls_key-%param-EffDate
                           note = ls_key-%param-Summary ) TO lcl_buffer=>gt_ops.
           " Kişi sayısı etkileşimde hesaplanır; satırlar kayıtta aynı dağıtım listesinden yazılır.
-          APPEND VALUE #( %tky = ls_key-%tky %param = VALUE #( Count = zcl_dh_qdm=>release_count( ls_key-QdocId ) ) )
+          APPEND VALUE #( %tky = ls_key-%tky %param = VALUE #( ItemCount = zcl_dh_qdm=>release_count( ls_key-QdocId ) ) )
                  TO result.
         CATCH zcx_dh INTO DATA(lx_rule).
           APPEND VALUE #( %tky = ls_key-%tky ) TO failed-qdoc.
@@ -217,7 +217,7 @@ CLASS lhc_qdoc IMPLEMENTATION.
       TRY.
           zcl_dh_qdm=>check_doc_action( iv_qdoc = ls_key-QdocId iv_action = `remind` ).
           APPEND VALUE #( qdoc_id = ls_key-QdocId action = `remind` ) TO lcl_buffer=>gt_ops.
-          APPEND VALUE #( %tky = ls_key-%tky %param = VALUE #( Count = zcl_dh_qdm=>pending_count( ls_key-QdocId ) ) )
+          APPEND VALUE #( %tky = ls_key-%tky %param = VALUE #( ItemCount = zcl_dh_qdm=>pending_count( ls_key-QdocId ) ) )
                  TO result.
         CATCH zcx_dh INTO DATA(lx_rule).
           APPEND VALUE #( %tky = ls_key-%tky ) TO failed-qdoc.

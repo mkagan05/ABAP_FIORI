@@ -99,7 +99,7 @@ sap.ui.define([
 		 */
 		trackRows: function (aEvents, oFmt) {
 			return (aEvents || []).slice().sort(function (a, b) {
-				return Date.parse(a.At) - Date.parse(b.At) || a.EventNo - b.EventNo;
+				return Date.parse(a.EventAt) - Date.parse(b.EventAt) || a.EventNo - b.EventNo;
 			}).map(function (e) {
 				var aDef = TRACK[e.Kind] || ["tr" + e.Kind, "sap-icon://activity-items", "done"];
 				var sTitle = aDef[0], sText, sState = aDef[2];
@@ -117,7 +117,7 @@ sap.ui.define([
 					}
 					sText = [e.UserName || e.Uname, sDetail].filter(Boolean).join(" · ");
 				}
-				return { title: oFmt.text(sTitle), text: sText, time: oFmt.dateTime(new Date(e.At)), icon: aDef[1], state: sState };
+				return { title: oFmt.text(sTitle), text: sText, time: oFmt.dateTime(new Date(e.EventAt)), icon: aDef[1], state: sState };
 			});
 		},
 

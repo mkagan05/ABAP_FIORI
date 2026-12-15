@@ -14,21 +14,21 @@ const SETS = [
 	["KpiSnap", [["SnapDate", "Edm.Date", 1], ["Kpi", S(10), 1], ["Value", D(31, 4)]]],
 	["RecentActivity", [["LogId", G, 1], ["Uname", S(12), 1], ["Ts", T], ["Actor", S(12)], ["ActorName", S(80)],
 		["Action", S(10)], ["DocId", G], ["Title", S(120)], ["Doctype", S(20)]]],
-	["RptVolume", [["Month", S(6), 1], ["RepoId", S(2), 1], ["Doctype", S(20), 1], ["DocCount", I]], true],
+	["RptVolume", [["YearMonth", S(6), 1], ["RepoId", S(2), 1], ["Doctype", S(20), 1], ["DocCount", I]], true],
 	["RptRepo", [["RepoId", S(2), 1], ["DocCount", I], ["Bytes", L], ["GrowthPct", D(9, 1)]], true],
 	["RptSector", [["SectorId", G, 1], ["Doctype", S(20), 1], ["SectorText", S(80)], ["DocCount", I]], true],
 	["RptUnit", [["SectorId", G, 1], ["OrgId", G, 1], ["SectorText", S(80)], ["OrgText", S(80)], ["DocCount", I],
 		["MonthCount", I]], true],
-	["RptActivity", [["Weekday", "Edm.Byte", 1], ["Hour", "Edm.Byte", 1], ["Views", I], ["Downloads", I]], true],
+	["RptActivity", [["Weekday", "Edm.Byte", 1], ["HourOfDay", "Edm.Byte", 1], ["Views", I], ["Downloads", I]], true],
 	["RptActivityUser", [["Uname", S(12), 1], ["Name", S(80)], ["Views", I], ["Downloads", I], ["Uploads", I]], true],
 	["RptQuality", [["Doctype", S(20), 1], ["DocCount", I], ["Missing", I], ["Ratio", D(7, 2)]], true],
-	["RptRetention", [["Year", S(4), 1], ["Doctype", S(20), 1], ["Destroy", I], ["Review", I]], true],
-	["RptSecurity", [["Month", S(6), 1], ["Denied", I]], true],
+	["RptRetention", [["CalYear", S(4), 1], ["Doctype", S(20), 1], ["Destroy", I], ["Review", I]], true],
+	["RptSecurity", [["YearMonth", S(6), 1], ["Denied", I]], true],
 	["RptSla", [["StepName", S(80), 1], ["AvgHours", D(11, 1)], ["SlaHours", I], ["LatePct", D(7, 1)], ["Done", I]], true],
-	["RptServerMs", [["Day", "Edm.Date", 1], ["ServerId", S(20), 1], ["AvgMs", I], ["Calls", I]]],
+	["RptServerMs", [["StatDate", "Edm.Date", 1], ["ServerId", S(20), 1], ["AvgMs", I], ["Calls", I]]],
 	["Dash", [["Uname", S(12), 1], ["Hidden", "Edm.String"]]],
 	["ReportSub", [["SubId", G, 1], ["Uname", S(12)], ["Report", S(10)], ["Filter", "Edm.String"], ["Weekday", "Edm.Byte"],
-		["Hour", "Edm.Byte"], ["Active", B]]],
+		["SendHour", "Edm.Byte"], ["Active", B]]],
 	["OrgName", [["OrgId", G, 1], ["Text", S(80)]]],
 	["DocTypeName", [["Doctype", S(20), 1], ["Text", S(80)]]],
 	// Repo taslaklı BO'nun (ZC_DH_Repo) izdüşümüdür: gerçek serviste anahtar (RepoId, IsActiveEntity); okurken etkin kayıt süzülür.
@@ -101,7 +101,7 @@ for (const [repo, series] of Object.entries(INFLOW)) {
 	const types = TYPES.filter((t) => t[2] === repo);
 	const total = sum(types.map((t) => t[3]));
 	MONTHS.forEach((m, i) => types.forEach((t) => RptVolume.push({
-		Month: m, RepoId: repo, Doctype: t[0], DocCount: Math.round(series[i] * 1000 * t[3] / total)
+		YearMonth: m, RepoId: repo, Doctype: t[0], DocCount: Math.round(series[i] * 1000 * t[3] / total)
 	})));
 }
 const RptRepo = REPOS.map(([id, , gb, docs, growth]) => ({ RepoId: id, DocCount: docs, Bytes: gb * GB, GrowthPct: growth }));
@@ -119,7 +119,7 @@ for (let d = 1; d <= 7; d++) {
 	const w = d <= 5 ? 1 : 0.15;
 	for (let h = 0; h < 24; h++) {
 		const v = Math.round(w * 400 * Math.max(0.03, Math.sin((h - 7) / 3.6)) + (h * d) % 13);
-		RptActivity.push({ Weekday: d, Hour: h, Views: Math.round(v * 0.8), Downloads: v - Math.round(v * 0.8) });
+		RptActivity.push({ Weekday: d, HourOfDay: h, Views: Math.round(v * 0.8), Downloads: v - Math.round(v * 0.8) });
 	}
 }
 const USERS = [["DKARIMOV", "Dilshod Karimov"], ["ARAKHIMOVA", "Aziza Rakhimova"], ["MAYDIN", "Murat Aydın"],
@@ -134,15 +134,15 @@ const RptRetention = [];
 const share = (kind) => { const ts = TYPES.filter((t) => (kind === "R") === (t[5] === "R")); const tot = sum(ts.map((t) => t[3])); return ts.map((t) => [t[0], t[3] / tot]); };
 [2027, 2028, 2029, 2030, 2031].forEach((y, i) => {
 	const rows = {};
-	for (const [id, f] of share("R")) { rows[id] = { Year: String(y), Doctype: id, Destroy: Math.round(DESTROY[i] * f), Review: 0 }; }
-	for (const [id, f] of share("K")) { rows[id] = { Year: String(y), Doctype: id, Destroy: 0, Review: Math.round(REVIEW[i] * f) }; }
+	for (const [id, f] of share("R")) { rows[id] = { CalYear: String(y), Doctype: id, Destroy: Math.round(DESTROY[i] * f), Review: 0 }; }
+	for (const [id, f] of share("K")) { rows[id] = { CalYear: String(y), Doctype: id, Destroy: 0, Review: Math.round(REVIEW[i] * f) }; }
 	RptRetention.push(...Object.values(rows));
 });
 // Prototip reports "sla": adım, ortalama (sa), SLA (sa), gecikme oranı.
 const RptSla = [["İndeks kontrolü", 3.2, 8, 4, 412], ["Birim müdürü onayı", 11.8, 16, 9, 233], ["Müdür + finans direktörü", 21.4, 24, 17, 96],
 	["Hukuk incelemesi", 29.6, 24, 38, 58], ["İK doğrulaması", 6.1, 8, 3, 141]]
 	.map(([n, a, h, l, d]) => ({ StepName: n, AvgHours: a, SlaHours: h, LatePct: l, Done: d }));
-const RptSecurity = [41, 38, 52, 47, 33, 29, 36, 61, 44, 39, 35, 28].map((v, i) => ({ Month: MONTHS[i], Denied: v }));
+const RptSecurity = [41, 38, 52, 47, 33, 29, 36, 61, 44, 39, 35, 28].map((v, i) => ({ YearMonth: MONTHS[i], Denied: v }));
 const ACT = [["MAYDIN", "Murat Aydın", "UPDATE", "Fatura 2026/11-0815", "ZFI_INV", "09:42"],
 	["ARAKHIMOVA", "Aziza Rakhimova", "CREATE", "Ödeme emri 4471", "ZFI_PAY", "09:31"],
 	["ZKOC", "Zeynep Koç", "NEWVER", "Kira sözleşmesi Tashkent City", "ZLG_CTR", "09:05"],
@@ -161,7 +161,7 @@ const RptServerMs = [];
 for (let d = 29; d >= 0; d--) {
 	const day = new Date(Date.UTC(2026, 11, 8) - d * 86400000).toISOString().slice(0, 10);
 	[["CS-PRD-01", 42], ["CS-PRD-02", 58], ["CS-DR-01", 131]].forEach(([id, ms], k) => RptServerMs.push({
-		Day: day, ServerId: id, AvgMs: Math.round(ms * (0.85 + ((d * 7 + k * 3) % 11) / 30)), Calls: 900 - k * 300 + (d * 13) % 120 }));
+		StatDate: day, ServerId: id, AvgMs: Math.round(ms * (0.85 + ((d * 7 + k * 3) % 11) / 30)), Calls: 900 - k * 300 + (d * 13) % 120 }));
 }
 
 const DATA = { KpiSnap, RecentActivity, RptVolume, RptRepo, RptSector, RptUnit, RptActivity, RptActivityUser, RptQuality,

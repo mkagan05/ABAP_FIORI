@@ -44,5 +44,5 @@ async function dropAcks(self, qdocId, fnWhich) {
 	}
 }
 // Kullanıcının düzenlediği alanlar: yalnız T/R iken (RAP özelliği update). Durum ve sayılar eylemlerle değişir.
-const EDITABLE = ["Code", "Cat", "Proc", "ReviewMonths", "AckReq", "Owner"];
+const EDITABLE = ["Code", "Cat", "ProcCode", "ReviewMonths", "AckReq", "Owner"];
 module.exports = { USERS, UNITS, ME, iso, today, nextCr, fail, addMonths, check, merge, closeCrs, dropAcks, EDITABLE };

@@ -16,7 +16,7 @@ sap.ui.define(["zdh/main/screens/flows/FlowsModel"], function (FlowsModel) {
 	});
 
 	QUnit.test("kpiTiles: dört kutucuk, SLA hedef altı uyarı, gecikme kırmızı", function (assert) {
-		var a = FlowsModel.kpiTiles({ Open: 137, StartedToday: 41, AvgHours: "19.6", SlaPct: "92.4", LateSteps: 23,
+		var a = FlowsModel.kpiTiles({ OpenCount: 137, StartedToday: 41, AvgHours: "19.6", SlaPct: "92.4", LateSteps: 23,
 			TopLateStep: "Hukuk incelemesi" }, text);
 		assert.deepEqual(a.map(function (o) { return o.key; }), ["OPEN", "AVG", "SLA", "LATE"]);
 		assert.equal(a[0].value, "137");
@@ -26,7 +26,7 @@ sap.ui.define(["zdh/main/screens/flows/FlowsModel"], function (FlowsModel) {
 		assert.equal(a[2].tone, "Warning");
 		assert.equal(a[3].tone, "Error");
 		assert.equal(a[3].note, "flTopLate(Hukuk incelemesi)");
-		var b = FlowsModel.kpiTiles({ Open: 0, StartedToday: 0, AvgHours: 0, SlaPct: 97, LateSteps: 0, TopLateStep: "" }, text);
+		var b = FlowsModel.kpiTiles({ OpenCount: 0, StartedToday: 0, AvgHours: 0, SlaPct: 97, LateSteps: 0, TopLateStep: "" }, text);
 		assert.equal(b[2].tone, "Good");
 		assert.equal(b[3].tone, "None");
 		assert.equal(b[3].note, "");
@@ -45,7 +45,7 @@ sap.ui.define(["zdh/main/screens/flows/FlowsModel"], function (FlowsModel) {
 	});
 
 	QUnit.test("dailyOption: gün sırası, başlatılan alanlı", function (assert) {
-		var o = FlowsModel.dailyOption([{ Day: "2026-12-02", Started: 5, Completed: 4 }, { Day: "2026-12-01", Started: 38, Completed: 35 }],
+		var o = FlowsModel.dailyOption([{ StatDate: "2026-12-02", Started: 5, Completed: 4 }, { StatDate: "2026-12-01", Started: 38, Completed: 35 }],
 			text, function (s) { return s.slice(8); });
 		assert.deepEqual(o.xAxis.data, ["01", "02"]);
 		assert.deepEqual(o.series[0].data, [38, 5]);

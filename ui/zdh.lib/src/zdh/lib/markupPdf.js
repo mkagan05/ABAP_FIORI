@@ -182,7 +182,7 @@ sap.ui.define(["./markupGeom"], function (markupGeom) {
 	}
 
 	function marksOf(aMarks, iPage) {
-		return (aMarks || []).filter(function (m) { return Number(m.Page || 1) === iPage; });
+		return (aMarks || []).filter(function (m) { return Number(m.PageNo || 1) === iPage; });
 	}
 
 	function imageDoc(PDFLib, aPngs, aFirst) {

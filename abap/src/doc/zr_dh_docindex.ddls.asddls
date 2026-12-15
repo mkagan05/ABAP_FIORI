@@ -17,7 +17,7 @@ define view entity ZR_DH_DocIndex
       Idx.value_c   as ValueC,
       Idx.value_n   as ValueN,
       Idx.value_d   as ValueD,
-      Idx.value_s   as ValueS,
+      Idx.value_s   as ValueStr,
       _Document,
       _FieldText,
       _Rule

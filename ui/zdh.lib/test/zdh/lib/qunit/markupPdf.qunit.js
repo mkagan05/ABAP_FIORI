@@ -37,7 +37,7 @@ sap.ui.define(["zdh/lib/markupPdf"], function (markupPdf) {
 			});
 		});
 	}
-	var HL = { MarkId: "m1", Page: 1, Kind: "H", Geom: "{\"x\":0.1,\"y\":0.1,\"w\":0.5,\"h\":0.4}", Color: "#FFD400" };
+	var HL = { MarkId: "m1", PageNo: 1, Kind: "H", Geom: "{\"x\":0.1,\"y\":0.1,\"w\":0.5,\"h\":0.4}", Color: "#FFD400" };
 
 	QUnit.module("markupPdf");
 
@@ -88,8 +88,8 @@ sap.ui.define(["zdh/lib/markupPdf"], function (markupPdf) {
 			return oBlob.arrayBuffer();
 		}).then(function (oBuf) {
 			return markupPdf.build({ bytes: new Uint8Array(oBuf), kind: "image", fnText: function (s) { return s; }, marks: [HL,
-				{ MarkId: "m2", Page: 1, Kind: "N", Geom: "{\"x\":0.7,\"y\":0.1}", Color: "#E9730C", Text: "KDV kontrol" },
-				{ MarkId: "m3", Page: 1, Kind: "S", Geom: "{\"x\":0.6,\"y\":0.7}", Stamp: "SEEN", Color: "#00A3A3",
+				{ MarkId: "m2", PageNo: 1, Kind: "N", Geom: "{\"x\":0.7,\"y\":0.1}", Color: "#E9730C", Text: "KDV kontrol" },
+				{ MarkId: "m3", PageNo: 1, Kind: "S", Geom: "{\"x\":0.6,\"y\":0.7}", Stamp: "SEEN", Color: "#00A3A3",
 					CreatedAt: "2026-12-09T08:00:00Z", CreatedByName: "Murat Aydın" }] });
 		}).then(function (aOut) {
 			return lib().then(function () { return PDFLib.PDFDocument.load(aOut); }).then(function (oDoc) {

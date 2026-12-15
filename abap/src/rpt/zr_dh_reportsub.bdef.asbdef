@@ -22,7 +22,7 @@ authorization master ( global, instance )
       Report           = report;
       Filter           = filter;
       Weekday          = weekday;
-      Hour             = hour;
+      SendHour         = send_hour;
       Active           = active;
     }
 }

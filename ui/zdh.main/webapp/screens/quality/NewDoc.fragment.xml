@@ -22,7 +22,7 @@
 			</VBox>
 			<VBox id="qdNewProcBox">
 				<Label id="qdNewProcL" text="{i18n>qdProcL}" labelFor="qdNewProc"/>
-				<Input id="qdNewProc" value="{qd>/nw/Proc}" maxLength="60"/>
+				<Input id="qdNewProc" value="{qd>/nw/ProcCode}" maxLength="60"/>
 			</VBox>
 			<VBox id="qdNewMonthsBox">
 				<Label id="qdNewMonthsL" text="{i18n>qdMonthsL}" labelFor="qdNewMonths"/>

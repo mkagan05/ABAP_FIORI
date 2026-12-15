@@ -51,7 +51,7 @@ sap.ui.define([
 			return Promise.all([
 				soft(WfApi.read(oWf, "/FlowKpi", null, null, 1)),
 				soft(WfApi.read(oWf, "/FlowBottleneck", null, null, 50)),
-				soft(WfApi.read(oWf, "/FlowDaily", null, [new Sorter("Day")], 60)),
+				soft(WfApi.read(oWf, "/FlowDaily", null, [new Sorter("StatDate")], 60)),
 				soft(WfApi.read(oWf, "/Flow", null, null, 500)),
 				soft(WfApi.read(oWf, "/FlowInstance", [new Filter("Status", FilterOperator.EQ, "R")],
 					[new Sorter("StartedAt")], 500))

@@ -1,4 +1,5 @@
 @AccessControl.authorizationCheck: #NOT_REQUIRED
+@Metadata.ignorePropagatedAnnotations: true
 @EndUserText.label: 'DocHub change request deciders'
 // Talep kararı (plan M6 Ruling 4): sahip birimin yöneticisi ya da belgede CH.
 define view entity ZI_DH_QDecider

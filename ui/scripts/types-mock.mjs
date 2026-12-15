@@ -162,19 +162,19 @@ async function issues(base, keys) {
 		.sort((a, b) => a.Seq - b.Seq);
 	const aTypes = ((await (await base.getEntityInterface("DocType")).fetchEntries({ IsActiveEntity: true })) || [])
 		.map((t) => t.Doctype);
-	if (!aLvl.length) { return [{ Level: 0, Message: "Şablonda düzey yok" }]; }
+	if (!aLvl.length) { return [{ IssueLevel: 0, Message: "Şablonda düzey yok" }]; }
 	const out = [];
 	const meta = [];
 	for (const l of aLvl) {
-		if (!String(l.LvlName || "").trim()) { out.push({ Level: l.Seq, Message: "Düzey " + l.Seq + ": düzey adı boş" }); }
+		if (!String(l.LvlName || "").trim()) { out.push({ IssueLevel: l.Seq, Message: "Düzey " + l.Seq + ": düzey adı boş" }); }
 		String(l.Meta || "").split(";").map((x) => x.trim()).filter(Boolean).forEach((x) => meta.push(x));
-		ph(l.NamePattern).filter((x) => meta.indexOf(x) < 0).forEach((x) => out.push({ Level: l.Seq,
+		ph(l.NamePattern).filter((x) => meta.indexOf(x) < 0).forEach((x) => out.push({ IssueLevel: l.Seq,
 			Message: "Düzey " + l.Seq + ": {" + x + "} bu ya da üst düzeyin üst veri alanı değil" }));
 		const seen = [];
 		for (const s of subs(l.AutoSub)) {
-			if (seen.indexOf(s.name) >= 0) { out.push({ Level: l.Seq, Message: "Düzey " + l.Seq + ": " + s.name + " alt klasörü iki kez tanımlı" }); }
+			if (seen.indexOf(s.name) >= 0) { out.push({ IssueLevel: l.Seq, Message: "Düzey " + l.Seq + ": " + s.name + " alt klasörü iki kez tanımlı" }); }
 			seen.push(s.name);
-			(s.types || []).filter((t) => aTypes.indexOf(t) < 0).forEach((t) => out.push({ Level: l.Seq,
+			(s.types || []).filter((t) => aTypes.indexOf(t) < 0).forEach((t) => out.push({ IssueLevel: l.Seq,
 				Message: "Düzey " + l.Seq + ": alt klasörde bilinmeyen belge türü " + t }));
 		}
 	}

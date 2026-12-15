@@ -1,4 +1,5 @@
 @AccessControl.authorizationCheck: #NOT_REQUIRED
+@Metadata.ignorePropagatedAnnotations: true
 @EndUserText.label: 'DocHub tasks visible to a user'
 // Görev × kullanıcı: atanan kişi ve bugün geçerli vekili (spec: vekâlet; Review Focus 1).
 // ZC_DH_Task'ın DCL'i bu görünüme _Visible ilişkisiyle bağlanır.
