@@ -174,6 +174,22 @@ Hub'daki `IWSG` menü öğesinin V4 grubu için adı sürüme göre değişebili
 
 **Tamam sayılır:** Rollerin kullanıcı karşılaştırması yeşil (PFCG → **User Comparison**).
 
+### Yerel canlı önizleme (dağıtımdan önce)
+
+Arayüz bilgisayarınızda çalışır, veri ön uç hub'daki gerçek servislerden gelir (`ui/zdh.main/ui5-live.yaml`, `test/middleware/liveProxy.js`).
+
+```powershell
+cd ui; npm ci
+cd zdh.main
+$env:DOCHUB_ABAP_URL = "https://<ön-uç>:<port>"   # tarayıcıda Fiori'yi açtığınız adres
+$env:DOCHUB_ABAP_CLIENT = "100"
+npm run start:live
+```
+
+- Tarayıcı SAP giriş penceresini açar; kullanıcı adı ve parola yalnız SAP'ye gider, hiçbir dosyaya yazılmaz.
+- Kurum içi sertifika hatasında: `$env:NODE_EXTRA_CA_CERTS = "C:\yol\kok-sertifika.crt"` (TLS doğrulaması kapatılmaz).
+- Sahte verilerle çalışmak için eski komut: `npm start`.
+
 ## 6. UI dağıtımı (ön uç)
 
 Ön uca beş UI5 projesi dağıtılır. Kütüphane önce gelir. Kullanıcılar yalnız **DocHub ana uygulamasını** (`zdh.main`) açar: sol menüdeki her ekran (belge gezgini, kabinetler, yükleme, yapılandırma, yetkilendirme, çöp kutusu, ayarlar) bu uygulamanın içinde açılır; diğer dört proje ona iç içe bileşen olarak yüklenir.
