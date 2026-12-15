@@ -262,7 +262,9 @@ CLASS lsc_folder IMPLEMENTATION.
     DATA lv_fields TYPE string.
 
     LOOP AT create-folder INTO DATA(ls_new_folder).
-      INSERT zdh_folder FROM @( VALUE zdh_folder( folder_id = ls_new_folder-FolderId parent_id = ls_new_folder-ParentId tpl_id = ls_new_folder-TplId org_id = ls_new_folder-OrgId code = ls_new_folder-Code lvl_seq = ls_new_folder-LvlSeq meta = ls_new_folder-Meta no_inherit = ls_new_folder-NoInherit ) ).
+      INSERT zdh_folder FROM @( VALUE zdh_folder( folder_id = ls_new_folder-FolderId parent_id = ls_new_folder-ParentId tpl_id = ls_new_folder-TplId
+        org_id = ls_new_folder-OrgId code = ls_new_folder-Code lvl_seq = ls_new_folder-LvlSeq meta = ls_new_folder-Meta no_inherit =
+        ls_new_folder-NoInherit ) ).
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_new_folder-FolderId
                          iv_action   = 'CREATE' iv_detail = |Folder { ls_new_folder-FolderId }| ).
     ENDLOOP.

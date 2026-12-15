@@ -132,7 +132,10 @@ CLASS lhc_registry IMPLEMENTATION.
     READ ENTITIES OF zr_dh_registry IN LOCAL MODE ENTITY Registry ALL FIELDS WITH CORRESPONDING #( keys )
       RESULT DATA(lt_rows).
     LOOP AT lt_rows INTO DATA(ls_row).
-      DATA(ls_reg) = VALUE zdh_reg( reg_id = ls_row-RegId reg_no = ls_row-RegNo dir = ls_row-Dir reg_date = ls_row-RegDate party = ls_row-Party ext_no = ls_row-ExtNo subject = ls_row-Subject rtype = ls_row-Rtype channel = ls_row-Channel org_id = ls_row-OrgId resp = ls_row-Resp due_rule = ls_row-DueRule due_date = ls_row-DueDate status = ls_row-Status conf_level = ls_row-ConfLevel ref_id = ls_row-RefId folder_id = ls_row-FolderId created_by = ls_row-CreatedBy created_at = ls_row-CreatedAt changed_by = ls_row-ChangedBy changed_at = ls_row-ChangedAt ).
+      DATA(ls_reg) = VALUE zdh_reg( reg_id = ls_row-RegId reg_no = ls_row-RegNo dir = ls_row-Dir reg_date = ls_row-RegDate party = ls_row-Party ext_no
+        = ls_row-ExtNo subject = ls_row-Subject rtype = ls_row-Rtype channel = ls_row-Channel org_id = ls_row-OrgId resp = ls_row-Resp due_rule =
+        ls_row-DueRule due_date = ls_row-DueDate status = ls_row-Status conf_level = ls_row-ConfLevel ref_id = ls_row-RefId folder_id =
+        ls_row-FolderId created_by = ls_row-CreatedBy created_at = ls_row-CreatedAt changed_by = ls_row-ChangedBy changed_at = ls_row-ChangedAt ).
       TRY.
           zcl_dh_reg=>check_create( ls_reg ).
         CATCH zcx_dh INTO DATA(lx_rule).

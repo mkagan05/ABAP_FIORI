@@ -128,7 +128,9 @@ CLASS lsc_org IMPLEMENTATION.
     DATA lv_fields TYPE string.
 
     LOOP AT create-org INTO DATA(ls_new_org).
-      INSERT zdh_org FROM @( VALUE zdh_org( org_id = ls_new_org-OrgId parent_id = ls_new_org-ParentId code = ls_new_org-Code kind = ls_new_org-Kind manager = ls_new_org-Manager cost_center = ls_new_org-CostCenter comp_code = ls_new_org-CompCode local_last_changed = ls_new_org-LocalLastChanged last_changed = ls_new_org-LastChanged ) ).
+      INSERT zdh_org FROM @( VALUE zdh_org( org_id = ls_new_org-OrgId parent_id = ls_new_org-ParentId code = ls_new_org-Code kind = ls_new_org-Kind
+        manager = ls_new_org-Manager cost_center = ls_new_org-CostCenter comp_code = ls_new_org-CompCode local_last_changed =
+        ls_new_org-LocalLastChanged last_changed = ls_new_org-LastChanged ) ).
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_new_org-OrgId
                          iv_action   = 'CREATE' iv_detail = |Org { ls_new_org-OrgId }| ).
     ENDLOOP.

@@ -18,6 +18,8 @@ CLASS zcl_dh_secret DEFINITION PUBLIC FINAL CREATE PUBLIC.
                 ev_format  TYPE ssfform
                 ev_profile TYPE ssfpab
                 ev_id      TYPE ssfid
+                ev_pab     TYPE ssfpab
+                ev_pab_pw  TYPE ssfpabpw
       RAISING   zcx_dh.
     METHODS to_bin
       IMPORTING iv        TYPE xstring
@@ -67,8 +69,10 @@ CLASS zcl_dh_secret IMPLEMENTATION.
     IF iv_value IS INITIAL.
       RAISE EXCEPTION zcx_dh=>create( iv_msgno = '127' ).
     ENDIF.
+    " 7.57: SSF_KRN_ENVELOPE adres defterini (PAB) zorunlu ister; SSF_GET_PARAMETER'dan (SSFA) gelir.
     params( IMPORTING ev_toolkit = DATA(lv_toolkit) ev_format = DATA(lv_format)
-                      ev_profile = DATA(lv_profile) ev_id = DATA(lv_id) ).
+                      ev_profile = DATA(lv_profile) ev_id = DATA(lv_id)
+                      ev_pab = DATA(lv_pab) ev_pab_pw = DATA(lv_pab_pw) ).
     lt_recip = VALUE #( ( id = lv_id profile = lv_profile ) ).
     DATA(lt_in) = to_bin( iv_value ).
     CALL FUNCTION 'SSF_KRN_ENVELOPE'
@@ -76,6 +80,8 @@ CLASS zcl_dh_secret IMPLEMENTATION.
         ssftoolkit            = lv_toolkit
         str_format            = lv_format
         ostr_input_data_l     = xstrlen( iv_value )
+        str_pab               = lv_pab
+        str_pab_password      = lv_pab_pw
       IMPORTING
         ostr_enveloped_data_l = lv_len
       TABLES
@@ -98,10 +104,12 @@ CLASS zcl_dh_secret IMPLEMENTATION.
       EXPORTING
         application   = gc_ssf_app
       IMPORTING
-        str_toolkit   = ev_toolkit
-        str_format    = ev_format
-        str_profile   = ev_profile
-        str_profileid = ev_id
+        ssftoolkit       = ev_toolkit
+        str_format       = ev_format
+        str_profile      = ev_profile
+        str_profileid    = ev_id
+        str_pab          = ev_pab
+        str_pab_password = ev_pab_pw
       EXCEPTIONS
         OTHERS        = 1.
     IF sy-subrc <> 0 OR ev_profile IS INITIAL.

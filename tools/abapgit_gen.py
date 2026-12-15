@@ -259,6 +259,9 @@ def raw(fname, content):
     return fname, content
 
 
+from abap_wrap import wrap_text  # noqa: E402  (aynı klasör)
+
+
 def main():
     for spec in sorted((ROOT / "tools" / "spec").glob("*.py")):
         mod_spec = importlib.util.spec_from_file_location(spec.stem, spec)
@@ -267,6 +270,8 @@ def main():
         for folder, (fname, content) in mod.OBJECTS:
             out = SRC / folder / fname
             out.parent.mkdir(parents=True, exist_ok=True)
+            if fname.endswith(".abap"):
+                content = wrap_text(content)
             out.write_text(content, encoding="utf-8")
             print(out.relative_to(ROOT))
 

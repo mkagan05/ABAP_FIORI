@@ -122,7 +122,10 @@ CLASS lhc_qdoc IMPLEMENTATION.
       RESULT DATA(lt_rows).
     LOOP AT lt_rows INTO DATA(ls_row).
       TRY.
-          zcl_dh_qdm=>check_create( VALUE zdh_qdoc( qdoc_id = ls_row-QdocId code = ls_row-Code doc_id = ls_row-DocId cat = ls_row-Cat proc_code = ls_row-ProcCode org_id = ls_row-OrgId rev = ls_row-Rev status = ls_row-Status eff_date = ls_row-EffDate review_months = ls_row-ReviewMonths next_review = ls_row-NextReview ack_req = ls_row-AckReq cr_id = ls_row-CrId wd_reason = ls_row-WdReason owner = ls_row-Owner created_by = ls_row-CreatedBy created_at = ls_row-CreatedAt changed_by = ls_row-ChangedBy changed_at = ls_row-ChangedAt ) ).
+          zcl_dh_qdm=>check_create( VALUE zdh_qdoc( qdoc_id = ls_row-QdocId code = ls_row-Code doc_id = ls_row-DocId cat = ls_row-Cat proc_code =
+            ls_row-ProcCode org_id = ls_row-OrgId rev = ls_row-Rev status = ls_row-Status eff_date = ls_row-EffDate review_months =
+            ls_row-ReviewMonths next_review = ls_row-NextReview ack_req = ls_row-AckReq cr_id = ls_row-CrId wd_reason = ls_row-WdReason owner =
+            ls_row-Owner created_by = ls_row-CreatedBy created_at = ls_row-CreatedAt changed_by = ls_row-ChangedBy changed_at = ls_row-ChangedAt ) ).
         CATCH zcx_dh INTO DATA(lx_rule).
           APPEND VALUE #( %tky = ls_row-%tky ) TO failed-qdoc.
           APPEND VALUE #( %tky = ls_row-%tky %msg = lx_rule ) TO reported-qdoc.

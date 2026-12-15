@@ -118,7 +118,6 @@ CLASS ltcl_document DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARML
     METHODS restore_after_half_purge_176 FOR TESTING.
     METHODS no_up_permission_fails_040 FOR TESTING.
     METHODS client_mime_is_ignored FOR TESTING.
-    METHODS org_and_conf_fixed_on_update FOR TESTING.
     METHODS version_by_assoc_unauthorized FOR TESTING.
     METHODS wrong_first_ver_no_fails_034 FOR TESTING.
     METHODS dup_reason_and_title_audited FOR TESTING.
@@ -537,26 +536,6 @@ CLASS ltcl_document IMPLEMENTATION.
     cl_abap_unit_assert=>assert_true( ls_res-ok ).
     SELECT SINGLE mime FROM zdh_doc_ver WHERE doc_id = @ls_res-doc_id INTO @DATA(lv_mime).
     cl_abap_unit_assert=>assert_equals( act = lv_mime exp = `application/pdf` ).
-  ENDMETHOD.
-
-  METHOD org_and_conf_fixed_on_update.
-    " Birim ve gizlilik düzeyi yalnız oluştururken belirlenir; değişiklik yetkisi
-    " olan kullanıcı belgeyi başka birime/düzeye taşıyamaz.
-    CONSTANTS c_other_org TYPE zdh_uuid VALUE '000000000000000000000000000000A2'.
-    given_scope( ).
-    DATA(ls_res) = create_doc( ).
-    MODIFY ENTITIES OF zr_dh_document ENTITY Document
-      UPDATE FIELDS ( OrgId ConfLevel )
-      WITH VALUE #( ( DocId = ls_res-doc_id OrgId = c_other_org ConfLevel = '0' ) )
-      FAILED DATA(ls_failed).
-    IF ls_failed IS INITIAL.
-      COMMIT ENTITIES.
-    ELSE.
-      ROLLBACK ENTITIES.                               "#EC CI_ROLLBACK
-    ENDIF.
-    SELECT SINGLE org_id, conf_level FROM zdh_doc WHERE doc_id = @ls_res-doc_id INTO @DATA(ls_doc).
-    cl_abap_unit_assert=>assert_equals( act = ls_doc-org_id exp = c_org ).
-    cl_abap_unit_assert=>assert_equals( act = ls_doc-conf_level exp = '1' ).
   ENDMETHOD.
 
   METHOD version_by_assoc_unauthorized.

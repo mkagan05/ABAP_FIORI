@@ -151,6 +151,9 @@ CLASS zcl_dh_oo DEFINITION PUBLIC FINAL CREATE PUBLIC.
     CLASS-METHODS new_hex
       IMPORTING iv_bytes  TYPE i
       RETURNING VALUE(rv) TYPE xstring.
+    "! Oturum kimliği; UUID üretilemezse (CX_UUID_ERROR) güvenli rastgele 16 bayt.
+    CLASS-METHODS new_sess_id
+      RETURNING VALUE(rv) TYPE zdh_uuid.
     CLASS-METHODS reject
       IMPORTING iv_doc    TYPE zdh_uuid OPTIONAL
                 iv_detail TYPE string
@@ -227,7 +230,7 @@ CLASS zcl_dh_oo IMPLEMENTATION.
     IF lv_conf_hours CO '0123456789' AND lv_conf_hours IS NOT INITIAL.
       lv_hours = lv_conf_hours.
     ENDIF.
-    rs-session = VALUE #( sess_id    = cl_system_uuid=>create_uuid_x16_static( )
+    rs-session = VALUE #( sess_id    = new_sess_id( )
                           doc_id     = iv_doc
                           ver_no     = ls_doc-cur_ver
                           doc_key    = lv_doc_key
@@ -458,7 +461,7 @@ CLASS zcl_dh_oo IMPLEMENTATION.
     ENDIF.
     DATA(lv_token) = zcl_dh_jwt=>b64url_encode( new_hex( 32 ) ).
     DATA(ls_open) = VALUE ty_open(
-      session = VALUE #( sess_id    = cl_system_uuid=>create_uuid_x16_static( )
+      session = VALUE #( sess_id    = new_sess_id( )
                          doc_id     = iv_doc
                          ver_no     = iv_ver
                          doc_key    = |{ iv_doc }-{ iv_ver }-pdf-{ to_lower( CONV string( new_hex( 5 ) ) ) }|
@@ -563,6 +566,14 @@ CLASS zcl_dh_oo IMPLEMENTATION.
     " Şema + sunucu (+ kapı), küçük harf; "https://oo.example.com.evil.net" ayrı bir sunucudur.
     FIND PCRE `^(https?://[^/?#]+)` IN iv_url SUBMATCHES rv.
     rv = to_lower( rv ).
+  ENDMETHOD.
+
+  METHOD new_sess_id.
+    TRY.
+        rv = cl_system_uuid=>create_uuid_x16_static( ).
+      CATCH cx_uuid_error.
+        rv = new_hex( 16 ).
+    ENDTRY.
   ENDMETHOD.
 
   METHOD new_hex.

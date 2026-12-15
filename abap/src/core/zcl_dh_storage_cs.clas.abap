@@ -61,7 +61,8 @@ CLASS zcl_dh_storage_cs IMPLEMENTATION.
 
     lv_mime = iv_mime.
     DATA(lv_start) = zcl_dh_int_log=>start( ).
-    CALL FUNCTION 'SCMS_HTTP_CREATE_TABLE'
+    " Tek bileşen: SCMS_HTTP_CREATE (CREATE_TABLE çok bileşenli, COMPS ister; 7.57 ATC tur 3).
+    CALL FUNCTION 'SCMS_HTTP_CREATE'
       EXPORTING  mandt    = sy-mandt
                  crep_id  = mv_repo_id
                  doc_id   = lv_doc_id
