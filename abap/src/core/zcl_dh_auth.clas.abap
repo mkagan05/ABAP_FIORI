@@ -4,6 +4,8 @@ CLASS zcl_dh_auth DEFINITION PUBLIC FINAL CREATE PRIVATE.
   PUBLIC SECTION.
     INTERFACES zif_dh_visibility.
     ALIASES can_read FOR zif_dh_visibility~can_read.
+    "! Uygulama yetki alanı: SHARE, REG, APP, CAB.
+    TYPES ty_area TYPE c LENGTH 5.
 
     CLASS-METHODS get
       IMPORTING iv_uname  TYPE syuname DEFAULT sy-uname
@@ -72,16 +74,16 @@ CLASS zcl_dh_auth DEFINITION PUBLIC FINAL CREATE PRIVATE.
       RETURNING VALUE(rv) TYPE abap_bool.
     "! Kişinin geçerli rollerinden birinde bu alan (SHARE, REG, APP, CAB) için satır var mı.
     METHODS has_area
-      IMPORTING iv_area   TYPE char5
+      IMPORTING iv_area   TYPE ty_area
       RETURNING VALUE(rv) TYPE abap_bool.
     "! Rollerin birleşimi; alanda hiç satır yoksa abap_undefined (eski davranış, Ruling 5).
     METHODS app_allowed
-      IMPORTING iv_area   TYPE char5
+      IMPORTING iv_area   TYPE ty_area
                 iv_code   TYPE csequence
       RETURNING VALUE(rv) TYPE abap_bool.
     "! Rollerdeki en büyük değer (MAXDAYS, MAXCONF); satır yoksa 0.
     METHODS app_value
-      IMPORTING iv_area   TYPE char5
+      IMPORTING iv_area   TYPE ty_area
                 iv_code   TYPE csequence
       RETURNING VALUE(rv) TYPE i.
     "! En serbest alan kuralı (Ruling 6): kuralsız bir rol varsa boş; yoksa R, M, H sırasıyla ilk bulunan.

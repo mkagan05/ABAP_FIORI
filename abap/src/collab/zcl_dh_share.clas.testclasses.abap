@@ -347,7 +347,7 @@ CLASS ltcl_share IMPLEMENTATION.
   METHOD otp_five_tries.
     DATA(lv_id) = first( req( iv_otp = abap_true ) )-share-share_id.
     DATA(lv_code) = zcl_dh_share=>issue_otp( iv_share = lv_id iv_email = `audit@kpmg.uz` iv_now = c_now ).
-    DATA(lv_wrong) = CONV n6( COND i( WHEN lv_code = '000000' THEN 1 ELSE 0 ) ).
+    DATA(lv_wrong) = CONV zcl_dh_share=>ty_otp_code( COND i( WHEN lv_code = '000000' THEN 1 ELSE 0 ) ).
     DO 5 TIMES.
       cl_abap_unit_assert=>assert_false( zcl_dh_share=>verify_otp( iv_share = lv_id iv_code = lv_wrong iv_now = c_now ) ).
     ENDDO.
@@ -539,7 +539,7 @@ CLASS ltcl_share IMPLEMENTATION.
     " Yeni kod istemek deneme sayacını sıfırlamaz (saatlik pencere).
     DATA(lv_id) = first( req( iv_otp = abap_true ) )-share-share_id.
     DATA(lv_code) = zcl_dh_share=>issue_otp( iv_share = lv_id iv_email = `audit@kpmg.uz` iv_now = c_now ).
-    DATA(lv_wrong) = CONV n6( COND i( WHEN lv_code = '000000' THEN 1 ELSE 0 ) ).
+    DATA(lv_wrong) = CONV zcl_dh_share=>ty_otp_code( COND i( WHEN lv_code = '000000' THEN 1 ELSE 0 ) ).
     DO 5 TIMES.
       zcl_dh_share=>verify_otp( iv_share = lv_id iv_code = lv_wrong iv_now = c_now ).
     ENDDO.

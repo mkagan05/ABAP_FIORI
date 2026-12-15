@@ -41,7 +41,7 @@ CLASS zcl_dh_share_http DEFINITION PUBLIC FINAL CREATE PUBLIC.
              "! Gönderilecek tek kullanımlık kod e-postası (kabuk gönderir).
              mail_to  TYPE string,
              mail     TYPE zcl_dh_mail=>ty_mail,
-             otp_code TYPE n6,
+             otp_code TYPE zcl_dh_share=>ty_otp_code,
              share    TYPE zdh_share,
            END OF ty_response.
     TYPES: BEGIN OF ty_file,
@@ -280,7 +280,7 @@ CLASS zcl_dh_share_http IMPLEMENTATION.
           RETURN.
         ENDIF.
         IF strlen( lv_code_text ) = 6 AND lv_code_text CO '0123456789'.
-          lv_ok = zcl_dh_share=>verify_otp( iv_share = ls_share-share_id iv_code = CONV n6( lv_code_text )
+          lv_ok = zcl_dh_share=>verify_otp( iv_share = ls_share-share_id iv_code = CONV zcl_dh_share=>ty_otp_code( lv_code_text )
                                             iv_now = is_state-now ).
         ENDIF.
         IF lv_ok = abap_true.

@@ -32,6 +32,13 @@ const walk = (d) => readdirSync(d).forEach((f) => {
     if (isProj && !/inheriting\s+conditions\s+from\s+entity\s+\w+/i.test(src)) {
       console.error(`${p}: projeksiyon rolü koşul içeremez; koşulu temel görünümün rolüne taşıyın`); errors++;
     }
+  } else if (p.endsWith(".abap")) {
+    // Her sistemde bulunmayan genel DDIC tipleri (N6, CHAR5, NUMC4 …): "Type X is unknown".
+    // Yerel TYPES (TYPE c/n LENGTH n) kullanın; CHAR1 ve CHAR10 standarttır.
+    const code = src.replace(/^\*.*$/gm, "").replace(/".*$/gm, "");
+    for (const m of code.matchAll(/\b(?:TYPE|LIKE|CONV)\s+(n\d+|char\d+|numc\d+)\b/gi)) {
+      if (!/^char(1|10)$/i.test(m[1])) { console.error(`${p}: '${m[1]}' her sistemde yok; yerel TYPES kullanın`); errors++; }
+    }
   } else if (p.endsWith(".bdef.asbdef")) {
     // 7.57 BDEF: "Activate optimized" ve işlev seçenekleri yok; taslak eylem adları ayrılmış.
     const code = src.replace(/\/\/.*$/gm, "");

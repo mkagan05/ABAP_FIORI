@@ -5,6 +5,8 @@
 "! COMMIT çağıranındır.
 CLASS zcl_dh_share DEFINITION PUBLIC FINAL CREATE PUBLIC.
   PUBLIC SECTION.
+    "! 6 haneli tek kullanımlık kod (OTP).
+    TYPES ty_otp_code TYPE n LENGTH 6.
     TYPES: BEGIN OF ty_req,
              doc_id      TYPE zdh_uuid,
              kind        TYPE zdh_share_kind,
@@ -115,11 +117,11 @@ CLASS zcl_dh_share DEFINITION PUBLIC FINAL CREATE PUBLIC.
       IMPORTING iv_share       TYPE zdh_uuid
                 iv_email       TYPE string
                 iv_now         TYPE timestampl
-      RETURNING VALUE(rv_code) TYPE n6
+      RETURNING VALUE(rv_code) TYPE ty_otp_code
       RAISING   zcx_dh.
     CLASS-METHODS verify_otp
       IMPORTING iv_share  TYPE zdh_uuid
-                iv_code   TYPE n6
+                iv_code   TYPE ty_otp_code
                 iv_now    TYPE timestampl
       RETURNING VALUE(rv) TYPE abap_bool.
     "! Parola ve kod geçildikten sonra 30 dakikalık geçiş (çerez değeri).
@@ -172,7 +174,7 @@ CLASS zcl_dh_share DEFINITION PUBLIC FINAL CREATE PUBLIC.
                 iv_langu  TYPE sylangu DEFAULT sy-langu
       RETURNING VALUE(rs) TYPE zcl_dh_mail=>ty_mail.
     CLASS-METHODS otp_mail
-      IMPORTING iv_code   TYPE n6
+      IMPORTING iv_code   TYPE ty_otp_code
                 iv_langu  TYPE sylangu
       RETURNING VALUE(rs) TYPE zcl_dh_mail=>ty_mail.
     "! Paylaşımlar ekranı göstergeleri: kişinin paylaşımları (yönetici hepsi); hafta = son 7 gün.
@@ -215,7 +217,7 @@ CLASS zcl_dh_share DEFINITION PUBLIC FINAL CREATE PUBLIC.
       RETURNING VALUE(rt) TYPE tt_share.
     CLASS-METHODS otp_hash
       IMPORTING iv_share  TYPE zdh_uuid
-                iv_code   TYPE n6
+                iv_code   TYPE ty_otp_code
       RETURNING VALUE(rv) TYPE zdh_share-token_hash.
 ENDCLASS.
 
@@ -509,7 +511,7 @@ CLASS zcl_dh_share IMPLEMENTATION.
       RAISE EXCEPTION zcx_dh=>create( iv_msgno = '124' ).
     ENDIF.
     DATA(lv_int) = CONV i( lv_rnd ).
-    rv_code = CONV n6( abs( lv_int MOD 1000000 ) ).
+    rv_code = CONV ty_otp_code( abs( lv_int MOD 1000000 ) ).
     ls_otp-code_hash = otp_hash( iv_share = iv_share iv_code = rv_code ).
     ls_otp-expires_at = cl_abap_tstmp=>add( tstmp = iv_now secs = gc_otp_seconds ).
     ls_otp-issues = ls_otp-issues + 1.

@@ -1,6 +1,7 @@
 "! İşaret kuralları (plan M4 Ruling 1, Review Focus 3).
 CLASS ltcl_markup DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
   PRIVATE SECTION.
+    TYPES ty_color TYPE c LENGTH 7.
     CONSTANTS c_doc TYPE zdh_uuid VALUE '000000000000000000000000000000D1'.
     CLASS-DATA go_env TYPE REF TO if_osql_test_environment.
     CLASS-METHODS class_setup.
@@ -10,7 +11,7 @@ CLASS ltcl_markup DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLES
       IMPORTING iv_kind   TYPE char1 DEFAULT 'H'
                 iv_geom   TYPE string DEFAULT `{"x":0.1,"y":0.2,"w":0.3,"h":0.05}`
                 iv_page   TYPE i DEFAULT 1
-                iv_color  TYPE char7 DEFAULT '#FFD400'
+                iv_color  TYPE ty_color DEFAULT '#FFD400'
                 iv_stamp  TYPE char10 OPTIONAL
       RETURNING VALUE(rs) TYPE zdh_markup.
     METHODS expect_130

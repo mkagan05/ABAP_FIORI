@@ -3,6 +3,8 @@
 "! sürüm v<en büyük ana+1>.0. Etiketsiz eski sürüm n, vn.0 sayılır.
 CLASS zcl_dh_version DEFINITION PUBLIC FINAL CREATE PUBLIC.
   PUBLIC SECTION.
+    "! Dosya türü: DOCX XLSX PPTX PDF IMAGE OTHER.
+    TYPES ty_file_kind TYPE c LENGTH 5.
     TYPES: BEGIN OF ty_label,
              label   TYPE zdh_doc_ver-ver_label,
              interim TYPE abap_bool,
@@ -46,7 +48,7 @@ CLASS zcl_dh_version DEFINITION PUBLIC FINAL CREATE PUBLIC.
     "! DOCX XLSX PPTX PDF IMAGE OTHER (uzantıdan; inceleme ekranı ve OnlyOffice kipi için).
     CLASS-METHODS file_kind
       IMPORTING iv_file_name TYPE csequence
-      RETURNING VALUE(rv)    TYPE char5.
+      RETURNING VALUE(rv)    TYPE ty_file_kind.
     "! Etiketsiz eski sürüm v<n> görünür.
     CLASS-METHODS display_label
       IMPORTING iv_label    TYPE zdh_doc_ver-ver_label

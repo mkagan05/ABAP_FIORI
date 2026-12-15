@@ -6,14 +6,15 @@
 "! Desteklenmeyen dosyada (xref akışı / nesne akışı, şifreli, bozuk) damgalamaz: reason doludur, pdf boştur.
 CLASS zcl_dh_pdf_stamp DEFINITION PUBLIC FINAL CREATE PRIVATE.
   PUBLIC SECTION.
+    TYPES ty_reason TYPE c LENGTH 12.
     CONSTANTS:
       BEGIN OF gc_reason,
-        not_pdf     TYPE char12 VALUE 'NOT_PDF',
-        no_xref     TYPE char12 VALUE 'NO_XREF',
-        xref_stream TYPE char12 VALUE 'XREF_STREAM',
-        encrypted   TYPE char12 VALUE 'ENCRYPTED',
-        no_pages    TYPE char12 VALUE 'NO_PAGES',
-        bad_object  TYPE char12 VALUE 'BAD_OBJECT',
+        not_pdf     TYPE ty_reason VALUE 'NOT_PDF',
+        no_xref     TYPE ty_reason VALUE 'NO_XREF',
+        xref_stream TYPE ty_reason VALUE 'XREF_STREAM',
+        encrypted   TYPE ty_reason VALUE 'ENCRYPTED',
+        no_pages    TYPE ty_reason VALUE 'NO_PAGES',
+        bad_object  TYPE ty_reason VALUE 'BAD_OBJECT',
       END OF gc_reason.
     "! Filigran metninde en çok bu kadar karakter kullanılır.
     CONSTANTS gc_max_text TYPE i VALUE 120.
@@ -23,7 +24,7 @@ CLASS zcl_dh_pdf_stamp DEFINITION PUBLIC FINAL CREATE PRIVATE.
              pdf    TYPE xstring,
              pages  TYPE i,
              "! Boşsa damgalandı; değilse GC_REASON değerlerinden biri.
-             reason TYPE char12,
+             reason TYPE ty_reason,
            END OF ty_result.
 
     CLASS-METHODS stamp

@@ -4,7 +4,7 @@ CLASS ltcl_number DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLES
     CLASS-METHODS class_setup.
     CLASS-METHODS class_teardown.
     METHODS setup.
-    METHODS counter IMPORTING iv_year TYPE numc4 iv_last TYPE i.
+    METHODS counter IMPORTING iv_year TYPE zdh_num-num_year iv_last TYPE i.
     METHODS number_first_of_year FOR TESTING RAISING zcx_dh.
     METHODS number_sequential_per_year FOR TESTING RAISING zcx_dh.
     METHODS number_new_year_restarts FOR TESTING RAISING zcx_dh.

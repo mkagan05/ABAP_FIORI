@@ -57,7 +57,7 @@ CLASS zcl_dh_number IMPLEMENTATION.
     check_format( iv_object ).
     DATA(lv_fmt) = format( iv_object ).
     FIND PCRE `\{(N+)\}` IN lv_fmt SUBMATCHES DATA(lv_ns).
-    DATA(lv_year) = CONV numc4( iv_date(4) ).
+    DATA(lv_year) = CONV zdh_num-num_year( iv_date(4) ).
     DATA lv_last TYPE i.
     SELECT SINGLE FOR UPDATE last_no FROM zdh_num WHERE object = @iv_object AND num_year = @lv_year
       INTO @lv_last.

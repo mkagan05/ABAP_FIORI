@@ -5,6 +5,7 @@
 CLASS zcl_dh_report DEFINITION PUBLIC FINAL CREATE PUBLIC.
   PUBLIC SECTION.
     TYPES ty_month TYPE c LENGTH 6.
+    TYPES ty_year TYPE n LENGTH 4.
     TYPES: BEGIN OF ty_filter,
              from_month TYPE ty_month,
              to_month   TYPE ty_month,
@@ -108,7 +109,7 @@ CLASS zcl_dh_report DEFINITION PUBLIC FINAL CREATE PUBLIC.
     "! Saklama süresi dolacak belgeler: iv_year_from'dan beş yıl, imha (R) / gözden geçirme (K, M).
     METHODS retention
       IMPORTING is_filter    TYPE ty_filter
-                iv_year_from TYPE numc4 OPTIONAL
+                iv_year_from TYPE ty_year OPTIONAL
       RETURNING VALUE(rt)    TYPE tt_retention.
     "! Ay başına erişim reddi (ZDH_AUDIT DENY). Yalnız yönetici.
     METHODS security IMPORTING is_filter TYPE ty_filter RETURNING VALUE(rt) TYPE tt_security.
@@ -476,7 +477,7 @@ CLASS zcl_dh_report IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD retention.
-    DATA lv_year_from TYPE numc4.
+    DATA lv_year_from TYPE ty_year.
     DATA lv_year TYPE i.
     lv_year_from = iv_year_from.
     IF lv_year_from IS INITIAL.
