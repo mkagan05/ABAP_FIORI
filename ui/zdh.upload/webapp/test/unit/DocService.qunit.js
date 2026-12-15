@@ -168,7 +168,7 @@ sap.ui.define(["zdh/upload/model/DocService"], function (DocService) {
 			{ status: 200, body: { MailId: "M1", Status: "X" } }
 		]);
 		return new DocService(URL, fnFetch).discardMail("M1").then(function () {
-			assert.strictEqual(fnFetch.calls[1].url, URL + "MailInbox(M1)/" + NS + ".discard");
+			assert.strictEqual(fnFetch.calls[1].url, URL + "MailInbox(M1)/" + NS + ".dismiss");
 			assert.deepEqual(JSON.parse(fnFetch.calls[1].init.body), {});
 		});
 	});

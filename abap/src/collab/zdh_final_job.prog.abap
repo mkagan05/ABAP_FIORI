@@ -14,7 +14,8 @@ START-OF-SELECTION.
   IF sy-subrc <> 0.
     MESSAGE e040(zdh).
   ENDIF.
-  GET TIME STAMP FIELD DATA(gv_now).
+  DATA gv_now TYPE timestampl.
+  GET TIME STAMP FIELD gv_now.
   DATA(gt_res) = zcl_dh_final=>run( iv_now = gv_now iv_test = p_test iv_commit = xsdbool( p_test = abap_false ) ).
   IF gt_res IS INITIAL.
     WRITE / 'No pending final version requests.'.

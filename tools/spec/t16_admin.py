@@ -287,7 +287,7 @@ DOCTYPE = Bo(
              value_helps={"RepoId": ("ZC_DH_Repo", "RepoId")},
              extra_bdef="  validation validateRepo on save { create; update; field RepoId; }\n"
                         "  static function suggestFields parameter ZA_DH_SapObj result [0..*] ZA_DH_FieldSug;\n"
-                        "  static function ( authorization : none ) fillFromSap parameter ZA_DH_SapFill result [0..*] ZA_DH_IndexValue;"),
+                        "  static function fillFromSap parameter ZA_DH_SapFill result [0..*] ZA_DH_IndexValue;"),
     children=[
         Ent("DocTypeField", "DocTypeField", "zdh_dtfld",
             [("doctype", "Doctype"), ("fieldname", "Fieldname"), ("ftype", "Ftype"), ("flen", "Flen"),

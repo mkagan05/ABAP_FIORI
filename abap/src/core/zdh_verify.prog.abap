@@ -345,7 +345,7 @@ CLASS lcl_verify IMPLEMENTATION.
       RETURN.
     ENDIF.
     ASSIGN lr_to->* TO <lv_to>.
-    DATA(lv_digits) = replace( val = CONV string( <lv_to> ) regex = `[^0-9]` with = `` occ = 0 ).
+    DATA(lv_digits) = replace( val = CONV string( <lv_to> ) pcre = `[^0-9]` with = `` occ = 0 ).
     IF strlen( lv_digits ) >= 8.
       rv_date = lv_digits(8).
     ENDIF.

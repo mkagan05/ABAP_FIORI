@@ -195,7 +195,7 @@ def _bdef(bo: Bo) -> str:
         out.append(r.extra_bdef.rstrip())
     if bo.draft:
         out.append("")
-        out += ["  draft action Edit;", "  draft action Activate optimized;", "  draft action Discard;",
+        out += ["  draft action Edit;", "  draft action Activate;", "  draft action Discard;",
                 "  draft action Resume;"]
         vals = _validations(r) + [f"{c.alias}~{v}" for c in bo.children for v in _validations(c)]
         out.append("  draft determine action Prepare" + (" { " + " ".join(f"validation {v};" for v in vals) + " }" if vals else ";"))

@@ -110,7 +110,7 @@ sap.ui.define(["sap/ui/base/Object", "zdh/lib/ODataHttp", "zdh/upload/model/Mail
 
 		/** @returns {Promise} postayı yok sayar (kuyruktan düşer) */
 		discardMail: function (sMailId) {
-			return this._oHttp.post("MailInbox(" + sMailId + ")/" + NS + ".discard", {});
+			return this._oHttp.post("MailInbox(" + sMailId + ")/" + NS + ".dismiss", {});
 		}
 	});
 

@@ -12,7 +12,7 @@ authorization master ( instance )
   field ( readonly ) MailId, RuleId, FromAddr, Subject, ReceivedAt, Status, DoneBy, DoneAt, DocIds;
 
   action markImported parameter ZA_DH_MailDocs result [1] $self;
-  action discard result [1] $self;
+  action dismiss result [1] $self;
 
   mapping for zdh_mail_in
     {

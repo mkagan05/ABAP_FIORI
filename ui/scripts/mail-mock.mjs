@@ -32,7 +32,7 @@ writeFileSync(join(OUT, "MailInbox.json"), JSON.stringify(inbox, null, 1) + "\n"
 writeFileSync(join(OUT, "MailAttachment.json"), JSON.stringify(att, null, 1) + "\n");
 writeFileSync(join(OUT, "MailInbox.js"), `// Üretildi: ui/scripts/mail-mock.mjs. Yalnız yerel test.
 "use strict";
-// markImported / discard: ZCL_DH_MAIL_STORE gibi; yalnız yeni (N) posta işlenir, aksi 175.
+// markImported / dismiss: ZCL_DH_MAIL_STORE gibi; yalnız yeni (N) posta işlenir, aksi 175.
 function fail(base, code, message) {
 	base.throwError(message, 400, { error: { code: "ZDH_MSG/" + code, message: message } });
 }
@@ -45,7 +45,7 @@ module.exports = {
 		const patch = { DoneBy: "TESTUSER", DoneAt: new Date().toISOString().replace("Z", "0000Z") };
 		if (action.name === "markImported") {
 			Object.assign(patch, { Status: "I", DocIds: String(data.DocIds || "") });
-		} else if (action.name === "discard") {
+		} else if (action.name === "dismiss") {
 			patch.Status = "X";
 		} else {
 			return undefined;

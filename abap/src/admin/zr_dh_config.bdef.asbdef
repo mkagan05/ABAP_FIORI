@@ -18,7 +18,7 @@ etag master LocalLastChanged
   field ( mandatory : create, readonly : update ) ConfKey;
 
   draft action Edit;
-  draft action Activate optimized;
+  draft action Activate;
   draft action Discard;
   draft action Resume;
   draft determine action Prepare;

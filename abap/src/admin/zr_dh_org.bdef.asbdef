@@ -20,7 +20,7 @@ etag master LocalLastChanged
   static action syncFromOm result [1] ZA_DH_Count;
 
   draft action Edit;
-  draft action Activate optimized;
+  draft action Activate;
   draft action Discard;
   draft action Resume;
   draft determine action Prepare { validation validateParent; }

@@ -19,6 +19,14 @@ const walk = (d) => readdirSync(d).forEach((f) => {
   const src = readFileSync(p, "utf8");
   if (p.endsWith(".tabl.xml")) {
     for (const m of src.matchAll(/<FIELDNAME>([A-Z0-9_]+)<\/FIELDNAME>/g)) if (RESERVED.has(m[1])) bad(p, m[1]);
+  } else if (p.endsWith(".bdef.asbdef")) {
+    // 7.57 BDEF: "Activate optimized" ve işlev seçenekleri yok; taslak eylem adları ayrılmış.
+    const code = src.replace(/\/\/.*$/gm, "");
+    if (/\boptimized\b/i.test(code)) { console.error(`${p}: 'optimized' 7.57'de yok`); errors++; }
+    if (/\bfunction\s*\(/i.test(code)) { console.error(`${p}: işlevde seçenek listesi 7.57'de yok`); errors++; }
+    for (const m of code.matchAll(/^\s*(?:static\s+)?(?:internal\s+)?action\s+(?:\([^)]*\)\s*)?(\w+)/gim)) {
+      if (/^(discard|edit|activate|prepare|resume)$/i.test(m[1])) { console.error(`${p}: eylem adı '${m[1]}' taslak için ayrılmış`); errors++; }
+    }
   } else if (p.endsWith(".ddls.asddls") || p.endsWith(".ddlx.asddlxs")) {
     // SAP: @EndUserText.label/quickInfo en çok 40 karakter.
     for (const m of src.matchAll(/@EndUserText\.(?:label|quickInfo)\s*:\s*'([^']*)'/g)) {

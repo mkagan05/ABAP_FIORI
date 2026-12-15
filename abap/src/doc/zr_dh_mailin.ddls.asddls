@@ -1,6 +1,6 @@
 @AccessControl.authorizationCheck: #NOT_REQUIRED
 @EndUserText.label: 'DocHub e-mail intake queue'
-// Plan M8 Task 6: kuyruk satırı yalnız eylemlerle değişir (markImported, discard); satırı SO50 çıkışı yazar.
+// Plan M8 Task 6: kuyruk satırı yalnız eylemlerle değişir (markImported, dismiss); satırı SO50 çıkışı yazar.
 define root view entity ZR_DH_MailIn
   as select from zdh_mail_in
   association [0..1] to zdh_mail_rule      as _Rule     on $projection.RuleId = _Rule.rule_id

@@ -19,7 +19,7 @@ etag master LocalLastChanged
   validation validateRule on save { create; update; field Address, Doctype; }
 
   draft action Edit;
-  draft action Activate optimized;
+  draft action Activate;
   draft action Discard;
   draft action Resume;
   draft determine action Prepare { validation validateRule; }

@@ -4,8 +4,8 @@ CLASS lhc_mailin DEFINITION INHERITING FROM cl_abap_behavior_handler.
       IMPORTING keys REQUEST requested_authorizations FOR MailIn RESULT result.
     METHODS mark_imported FOR MODIFY
       IMPORTING keys FOR ACTION MailIn~markImported RESULT result.
-    METHODS discard FOR MODIFY
-      IMPORTING keys FOR ACTION MailIn~discard RESULT result.
+    METHODS dismiss FOR MODIFY
+      IMPORTING keys FOR ACTION MailIn~dismiss RESULT result.
 ENDCLASS.
 
 CLASS lhc_mailin IMPLEMENTATION.
@@ -20,9 +20,9 @@ CLASS lhc_mailin IMPLEMENTATION.
       ENDIF.
       DATA(lv_auth) = COND #( WHEN lv_ok = abap_true THEN if_abap_behv=>auth-allowed
                               ELSE if_abap_behv=>auth-unauthorized ).
-      APPEND VALUE #( %tky = ls_key-%tky %action-markImported = lv_auth %action-discard = lv_auth ) TO result.
+      APPEND VALUE #( %tky = ls_key-%tky %action-markImported = lv_auth %action-dismiss = lv_auth ) TO result.
       IF lv_ok = abap_false AND ( requested_authorizations-%action-markImported = if_abap_behv=>mk-on
-                                  OR requested_authorizations-%action-discard = if_abap_behv=>mk-on ).
+                                  OR requested_authorizations-%action-dismiss = if_abap_behv=>mk-on ).
         APPEND VALUE #( %tky = ls_key-%tky %msg = zcx_dh=>create( iv_msgno = '040' ) ) TO reported-mailin.
       ENDIF.
     ENDLOOP.
@@ -47,7 +47,7 @@ CLASS lhc_mailin IMPLEMENTATION.
     result = VALUE #( FOR r IN lt_res ( %tky = r-%tky %param = r ) ).
   ENDMETHOD.
 
-  METHOD discard.
+  METHOD dismiss.
     DATA lt_update TYPE TABLE FOR UPDATE zr_dh_mailin\\MailIn.
     LOOP AT keys INTO DATA(ls_key).
       TRY.

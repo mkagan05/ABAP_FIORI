@@ -1006,3 +1006,10 @@ Projenin tamamı alan alan bağımsız inceleyicilerle okundu; her bulgu güncel
 ### Üçüncü SAP etkinleştirmesi (15.12.2026)
 
 - 7.57 projeksiyon görünümlerinde `coalesce` ve yol üzerinde `IS NULL` desteklenmiyor. Hesaplar alt görünümlere taşındı: `ZI_DH_QAckCount` ve `ZI_DH_RegDocCount` artık her kayıt için satır döndürür (0 dahil); yeni `ZI_DH_QDocCanEdit` ve `ZI_DH_QCrCanDecide` oturum kullanıcısının bayrağını hesaplar. Projeksiyonlar (`ZC_DH_QDoc`, `ZC_DH_QCr`, `ZC_DH_Registry`) yalnız yol okur; OData alan adları değişmedi.
+
+### Dördüncü SAP etkinleştirmesi (15.12.2026)
+
+- 7.57 BDEF: `draft action Activate optimized` → `draft action Activate` (11 BO); `static function ( authorization : none )` → `static function` (seçenek listesi işlevlerde yok; işlevler yetki denetimine girmez).
+- `ZR_DH_MailIn`: `discard` eylem adı taslak için ayrılmış → `dismiss` (OData eylem adı değişti; yükleme uygulaması, mock ve testler güncellendi). `ZCL_DH_MAIL_STORE=>discard` sınıf yöntemi adı aynı kaldı.
+- `ZDH_FINAL_JOB`: zaman damgası `timestampl` olarak tanımlandı. `ZDH_VERIFY`: POSIX `regex` → `pcre`.
+- `numbering:managed` uyarıları (MailIn, QAck) bilerek bırakıldı: anahtarlar kodla verilir.

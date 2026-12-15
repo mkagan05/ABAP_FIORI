@@ -58,7 +58,7 @@ for (const [name, props] of Object.entries(EXTRA)) {
 	types += `<EntityType Name="${name}Type"><Key>${keys}</Key>${body}</EntityType>\n`;
 	sets += `<EntitySet Name="${name}" EntityType="SAP__self.${name}Type"/>\n`;
 }
-// M8: E-posta kutusu (ZC_DH_MailInbox + _Attachments, markImported / discard eylemleri); Belge yükle ekranı okur.
+// M8: E-posta kutusu (ZC_DH_MailInbox + _Attachments, markImported / dismiss eylemleri); Belge yükle ekranı okur.
 if (!sets.includes('EntitySet Name="MailInbox"')) {
 	const NS = "com.sap.gateway.srvd.zui_dh_main.v0001";
 	types += '<EntityType Name="MailInboxType"><Key><PropertyRef Name="MailId"/></Key>' +
@@ -75,7 +75,7 @@ if (!sets.includes('EntitySet Name="MailInbox"')) {
 		'<Property Name="FileSize" Type="Edm.Int64"/><Property Name="Content" Type="Edm.Binary"/></EntityType>\n' +
 		`<Action Name="markImported" IsBound="true"><Parameter Name="_it" Type="${NS}.MailInboxType" Nullable="false"/>` +
 		`<Parameter Name="DocIds" Type="Edm.String"/><ReturnType Type="${NS}.MailInboxType" Nullable="false"/></Action>\n` +
-		`<Action Name="discard" IsBound="true"><Parameter Name="_it" Type="${NS}.MailInboxType" Nullable="false"/>` +
+		`<Action Name="dismiss" IsBound="true"><Parameter Name="_it" Type="${NS}.MailInboxType" Nullable="false"/>` +
 		`<ReturnType Type="${NS}.MailInboxType" Nullable="false"/></Action>\n`;
 	sets += '<EntitySet Name="MailInbox" EntityType="SAP__self.MailInboxType">' +
 		'<NavigationPropertyBinding Path="_Attachments" Target="MailAttachment"/></EntitySet>\n' +
