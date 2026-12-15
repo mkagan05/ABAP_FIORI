@@ -219,7 +219,12 @@ def bdef_xml(name, text):
 
 def ddlx_xml(name, text):
     """Metadata uzantısı; kaynak <name>.ddlx.asddlxs."""
-    return f"{name.lower()}.ddlx.xml", _wrap("LCL_OBJECT_DDLX", _aff_meta("DDLX", name, "DDLX/EX", text))
+    # abapGit DDLX okuyucusu CL_DDLX_WB_OBJECT_DATA=>TY_OBJECT_DATA bekler: üst bilgi METADATA alt düğümünde
+    # (düz yazılınca "The description is missing").
+    meta = ("   <DDLX>\n    <METADATA>\n" + _el("NAME", name.upper(), 5) + _el("TYPE", "DDLX/EX", 5)
+            + _el("DESCRIPTION", text, 5) + _el("DESCRIPTION_TEXT_LIMIT", "60", 5)
+            + _el("LANGUAGE", "EN", 5) + "    </METADATA>\n   </DDLX>\n")
+    return f"{name.lower()}.ddlx.xml", _wrap("LCL_OBJECT_DDLX", meta)
 
 
 def suso(name, text, fields, actvts, oclss="AAAB"):

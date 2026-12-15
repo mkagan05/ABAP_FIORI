@@ -3,11 +3,13 @@
  <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
   <asx:values>
    <DDLX>
-    <NAME>ZC_DH_FAVORITE</NAME>
-    <TYPE>DDLX/EX</TYPE>
-    <DESCRIPTION>Favorite UI</DESCRIPTION>
-    <DESCRIPTION_TEXT_LIMIT>60</DESCRIPTION_TEXT_LIMIT>
-    <LANGUAGE>EN</LANGUAGE>
+    <METADATA>
+     <NAME>ZC_DH_FAVORITE</NAME>
+     <TYPE>DDLX/EX</TYPE>
+     <DESCRIPTION>Favorite UI</DESCRIPTION>
+     <DESCRIPTION_TEXT_LIMIT>60</DESCRIPTION_TEXT_LIMIT>
+     <LANGUAGE>EN</LANGUAGE>
+    </METADATA>
    </DDLX>
   </asx:values>
  </asx:abap>
