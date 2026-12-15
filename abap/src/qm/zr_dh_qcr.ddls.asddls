@@ -4,8 +4,7 @@
 define root view entity ZR_DH_QCr
   as select from zdh_qcr
   association [0..*] to ZI_DH_QDocVisible as _Visible  on  $projection.QdocId = _Visible.QdocId
-  association [0..1] to ZI_DH_QDecider    as _MyDec    on  $projection.QdocId = _MyDec.QdocId
-                                                       and _MyDec.Uname       = $session.user
+  association [1..1] to ZI_DH_QCrCanDecide as _MyDec   on  $projection.CrId = _MyDec.CrId
   association [0..1] to ZR_DH_QDoc        as _QDoc     on  $projection.QdocId = _QDoc.QdocId
   association [0..1] to ZI_DH_WfUserVH    as _CrUser   on  $projection.CreatedBy = _CrUser.Uname
   association [0..1] to ZI_DH_WfUserVH    as _DecUser  on  $projection.DecBy = _DecUser.Uname

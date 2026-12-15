@@ -26,6 +26,13 @@ const walk = (d) => readdirSync(d).forEach((f) => {
     }
     // Oturum değişkeni karşılaştırmanın sol yanında olamaz ("Unexpected word $SESSION...").
     for (const m of src.matchAll(/\$session\.\w+\s*(?:=|<>|<|>)/gi)) { console.error(`${p}: '${m[0]}' sol yanda oturum değişkeni`); errors++; }
+    // Projeksiyonda (7.57) coalesce ve yol üzerinde IS NULL desteklenmez: hesabı alt görünüme taşıyın.
+    if (/as\s+projection\s+on/i.test(src)) {
+      const body = src.replace(/\/\/.*$/gm, "");
+      for (const m of body.matchAll(/\bcoalesce\s*\(|\b_\w+\.\w+\s+is\s+(?:not\s+)?null/gi)) {
+        console.error(`${p}: projeksiyonda desteklenmeyen ifade '${m[0]}'`); errors++;
+      }
+    }
     if (!p.endsWith(".ddls.asddls")) return;
     const code = src.replace(/\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "");
     for (const raw of code.split("\n")) {

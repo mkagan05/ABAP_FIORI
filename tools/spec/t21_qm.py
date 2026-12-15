@@ -66,6 +66,8 @@ OBJECTS = [
     (Q, ddls_xml("ZI_DH_QDocCh", "DocHub quality docs a user maintains")),
     (Q, ddls_xml("ZI_DH_QDocVisible", "DocHub quality docs visible to a user")),
     (Q, ddls_xml("ZI_DH_QAckCount", "DocHub read acknowledgement counts")),
+    (Q, ddls_xml("ZI_DH_QDocCanEdit", "DocHub quality doc edit flag for user")),
+    (Q, ddls_xml("ZI_DH_QCrCanDecide", "DocHub change request decide flag")),
     (Q, ddls_xml("ZI_DH_QDecider", "DocHub change request deciders")),
     (Q, ddls_xml("ZI_DH_QWho", "DocHub distribution target text")),
     (Q, ddls_xml("ZR_DH_QDoc", "DocHub controlled document")),

@@ -1002,3 +1002,7 @@ Projenin tamamı alan alan bağımsız inceleyicilerle okundu; her bulgu güncel
 - `ZI_DH_UserLang`: 7.57'de oturum değişkeni karşılaştırmanın sol yanında olamaz ("Unexpected word $SESSION.SYSTEM_LANGUAGE"). Oturum dili artık `T002` birleşimiyle (`spras = $session.system_language`, ON koşulunda) okunur, `LAISO` üzerinden `tr/ru/en` seçilir. Bu görünüm düşünce tüm *Text görünümleri ve onlara bağlı ~40 nesne zincirleme düşüyordu.
 - `@EndUserText.label` en çok 40 karakter: dört görünümün etiketi kısaltıldı.
 - `scripts/check-reserved-names.mjs` bu iki kuralı da denetler.
+
+### Üçüncü SAP etkinleştirmesi (15.12.2026)
+
+- 7.57 projeksiyon görünümlerinde `coalesce` ve yol üzerinde `IS NULL` desteklenmiyor. Hesaplar alt görünümlere taşındı: `ZI_DH_QAckCount` ve `ZI_DH_RegDocCount` artık her kayıt için satır döndürür (0 dahil); yeni `ZI_DH_QDocCanEdit` ve `ZI_DH_QCrCanDecide` oturum kullanıcısının bayrağını hesaplar. Projeksiyonlar (`ZC_DH_QDoc`, `ZC_DH_QCr`, `ZC_DH_Registry`) yalnız yol okur; OData alan adları değişmedi.

@@ -5,9 +5,8 @@ define root view entity ZR_DH_QDoc
   as select from zdh_qdoc
   composition [0..*] of ZR_DH_QDist         as _Dist
   association [0..*] to ZI_DH_QDocVisible   as _Visible   on  $projection.QdocId = _Visible.QdocId
-  association [0..1] to ZI_DH_QDocCh        as _MyCh      on  $projection.QdocId = _MyCh.QdocId
-                                                          and _MyCh.Uname        = $session.user
-  association [0..1] to ZI_DH_QAckCount     as _Count     on  $projection.QdocId = _Count.QdocId
+  association [1..1] to ZI_DH_QDocCanEdit   as _MyCh      on  $projection.QdocId = _MyCh.QdocId
+  association [1..1] to ZI_DH_QAckCount     as _Count     on  $projection.QdocId = _Count.QdocId
   association [0..1] to zdh_doc             as _Doc       on  $projection.DocId = _Doc.doc_id
   association [0..1] to ZI_DH_OrgText       as _Org       on  $projection.OrgId = _Org.OrgId
   association [0..1] to zdh_qcr             as _Cr        on  $projection.CrId = _Cr.cr_id

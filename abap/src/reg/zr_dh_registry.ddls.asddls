@@ -5,7 +5,7 @@ define root view entity ZR_DH_Registry
   as select from zdh_reg
   association [0..*] to ZI_DH_RegVisible  as _Visible       on $projection.RegId = _Visible.RegId
   association [0..1] to ZI_DH_RegPath     as _Path          on $projection.RegId = _Path.RegId
-  association [0..1] to ZI_DH_RegDocCount as _Count         on $projection.RegId = _Count.RegId
+  association [1..1] to ZI_DH_RegDocCount as _Count         on $projection.RegId = _Count.RegId
   association [0..1] to zdh_reg_doc       as _Main          on  $projection.RegId = _Main.reg_id
                                                             and _Main.is_main      = 'X'
   association [0..1] to zdh_reg           as _Ref           on $projection.RefId = _Ref.reg_id

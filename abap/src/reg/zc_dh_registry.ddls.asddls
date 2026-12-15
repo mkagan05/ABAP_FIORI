@@ -30,7 +30,7 @@ define root view entity ZC_DH_Registry
       FolderId,
       _Path.FolderPath    as FolderPath,
       _Main.doc_id        as MainDocId,
-      cast( coalesce( _Count.AttCount, 0 ) as abap.int4 ) as AttCount,
+      _Count.AttCount as AttCount,
       CreatedBy,
       _CreatedByUser.Name as CreatedByName,
       CreatedAt,

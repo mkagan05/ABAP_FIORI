@@ -21,7 +21,7 @@ define root view entity ZC_DH_QCr
       _DecUser.Name         as DecByName,
       DecAt,
       DecNote,
-      cast( case when Status = 'N' and _MyDec.Uname is not null then 'X' else ' ' end as abap_boolean ) as CanDecide,
+      _MyDec.CanDecide      as CanDecide,
       /* Associations */
       _Visible
 }
