@@ -1016,6 +1016,6 @@ Projenin tamamı alan alan bağımsız inceleyicilerle okundu; her bulgu güncel
 
 ### Beşinci SAP etkinleştirmesi (15.12.2026)
 
-- 7.57'de işlemsel projeksiyonun (ZC_, BO projeksiyonu) erişim rolü koşul içeremez ("Unsupported statement in context of transactional projection view"). 35 rolün koşulu temel görünümün yeni rolüne (`ZR_DH_*`, `@AccessControl.authorizationCheck: #CHECK`) taşındı; ZC rolü `where inheriting conditions from super`. Koşullar değişmedi.
+- 7.57'de işlemsel projeksiyonun (ZC_, BO projeksiyonu) erişim rolü koşul içeremez ("Unsupported statement in context of transactional projection view"). 35 rolün koşulu temel görünümün yeni rolüne (`ZR_DH_*`, `@AccessControl.authorizationCheck: #CHECK`) taşındı; ZC rolü `where inheriting conditions from entity ZR_DH_*` ("from super" yalnız redefinition rolünde geçerli; altıncı etkinleştirmede düzeltildi). Koşullar değişmedi.
 - `ZR_DH_DocIndex`'e salt okunur `RuleRank` alanı eklendi (rol koşulu temel görünümde alan ister).
 - Temel görünümlere ABAP SQL ile doğrudan okuma yok (denetlendi); RAP EML okumaları DCL'den etkilenmez, iç görünümler (CDS→CDS) de etkilenmez.

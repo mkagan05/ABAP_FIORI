@@ -462,7 +462,7 @@ def build(bo: Bo, tests: bool = False):
         objs.append((f, raw(f"{e.name('C').lower()}.dcls.asdcls",
                             f"@EndUserText.label: '{e.label} access'\n@MappingRole: true\n"
                             f"define role {e.name('C').upper()} {{\n  grant select on {e.name('C')}\n"
-                            f"    where inheriting conditions from super;\n}}\n")))
+                            f"    where inheriting conditions from entity {e.name('R')};\n}}\n")))
     pool = bo.pool.lower()
     objs.append((f, clas_xml(bo.pool.upper(), r.label + " behavior", tests=tests)))
     objs.append((f, raw(f"{pool}.clas.abap",

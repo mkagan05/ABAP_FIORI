@@ -2,5 +2,5 @@
 @MappingRole: true
 define role ZC_DH_USERPREF {
   grant select on ZC_DH_UserPref
-    where inheriting conditions from super;
+    where inheriting conditions from entity ZR_DH_UserPref;
 }
