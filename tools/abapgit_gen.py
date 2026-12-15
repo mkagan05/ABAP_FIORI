@@ -207,7 +207,9 @@ def _aff_meta(tag, name, objtype, text):
     """BDEF/DDLX/SRVD gibi ADT nesnelerinin ortak başlığı."""
     return (f"   <{tag}>\n" + _el("NAME", name.upper(), 4) + _el("TYPE", objtype, 4)
             + _el("DESCRIPTION", text, 4) + _el("DESCRIPTION_TEXT_LIMIT", "60", 4)
-            + _el("LANGUAGE", "EN", 4) + f"   </{tag}>\n")
+            + _el("LANGUAGE", "EN", 4)
+            # abapGit SRVD okuyucusu MASTER_LANGUAGE ister (yoksa "XML must contain MASTER_LANGUAGE").
+            + (_el("MASTER_LANGUAGE", "EN", 4) if tag == "SRVD" else "") + f"   </{tag}>\n")
 
 
 def bdef_xml(name, text):
