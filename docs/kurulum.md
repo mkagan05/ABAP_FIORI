@@ -160,10 +160,10 @@ Menüdeki öğe `S_SERVICE` yetkisini kendisi üretir.
 
 | Rol | Menü | Ek |
 | --- | --- | --- |
-| `ZDH_USER` | Katalog `ZDH_CATALOG_USER` ve grup `ZDH_GROUP_USER` | Hub'da V4 servis grubu için `S_SERVICE` (menüde **SAP Gateway: Service Groups Metadata**, `IWSG`, 5.1'deki altı grup) |
+| `ZDH_USER` | Katalog `ZDH_CATALOG_USER` ve grup `ZDH_GROUP_USER` | V4 başlatma yetkisi elle: **Authorizations** → `S_START` (`R3TR` / `G4BA` / `ZUI_DH_*`). Menüdeki `IWSG` yalnız V2 servislerini listeler; V4 grupları orada çıkmaz. |
 | `ZDH_ADMIN` | Ek olarak katalog `ZDH_CATALOG_ADMIN` ve grup `ZDH_GROUP_ADMIN` | Aynı |
 
-Hub'daki `IWSG` menü öğesinin V4 grubu için adı sürüme göre değişebilir. PFCG listede gruplar görünmüyorsa SU53 çıktısını bana iletin.
+V4'te başlatma denetimi `S_SERVICE` değil `S_START`'tır (SAP Help: OData V4 yetkilendirme). 403 alınırsa o kullanıcıyla SU53 çıktısını iletin.
 
 **Test kullanıcıları:**
 
