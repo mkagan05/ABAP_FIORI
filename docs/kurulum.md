@@ -88,13 +88,13 @@ Raporu çalıştırmak için `ZDH_APP` ACTVT `02` yetkisi gerekir.
 
 ### 4.1 Arka uç: servis bağlaması
 
-ADT (Eclipse) ile yapın:
+Bağlamalar abapGit ile gelir (`abap/src/*/zui_dh_*_o4.srvb.xml`). Pull'dan sonra etkin olduklarını denetleyin. abapGit oluşturamazsa ADT (Eclipse) ile elle yapın:
 
 1. `ZUI_DH_MAIN` servis tanımında sağ tık → **New Service Binding**.
 2. Alanları doldurun:
    - Ad: `ZUI_DH_MAIN_O4`
    - Tür: **OData V4 - UI**
-   - Paket: `ZDOCHUB`
+   - Paket: `ZDOCHUB_DOC` (servis tanımıyla aynı)
 3. Bağlamayı etkinleştirin.
 4. Hub mimarisinde servis ön uçta yayınlanır (4.2). Arka uçta **Publish** yalnız yerel denemeyi açar.
 

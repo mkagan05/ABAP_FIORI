@@ -254,6 +254,52 @@ def prog_xml(name, text, selection_texts=None):
     return f"{name.lower()}.prog.xml", _wrap("LCL_OBJECT_PROG", body)
 
 
+def srvb_xml(name, srvd, text):
+    """Servis bağlaması: OData V4 - UI (BIND_TYPE_CATEGORY yazılmaz = 0, UI). Yayınlanmamış gelir."""
+    return f"{name.lower()}.srvb.xml", _wrap("LCL_OBJECT_SRVB", (
+        "   <SRVB>\n"
+        "    <METADATA>\n"
+        f"     <NAME>{name}</NAME>\n"
+        "     <TYPE>SRVB/SVB</TYPE>\n"
+        f"     <DESCRIPTION>{escape(text)}</DESCRIPTION>\n"
+        "     <LANGUAGE>EN</LANGUAGE>\n"
+        "     <MASTER_LANGUAGE>EN</MASTER_LANGUAGE>\n"
+        "    </METADATA>\n"
+        "    <CONTENT>\n"
+        "     <BIND_TYPE_IMPL>\n"
+        f"      <NAME>{name}</NAME>\n"
+        "     </BIND_TYPE_IMPL>\n"
+        "     <BIND_TYPE>ODATA</BIND_TYPE>\n"
+        "     <BIND_TYPE_VERSION>V4</BIND_TYPE_VERSION>\n"
+        "     <SERVICES>\n"
+        "      <item>\n"
+        f"       <SERVICE_NAME>{srvd}</SERVICE_NAME>\n"
+        "       <SERVICE_CONTENT>\n"
+        "        <item>\n"
+        "         <SERVICE_VERSION>0001</SERVICE_VERSION>\n"
+        "         <RELEASE_STATE>NOT_RELEASED</RELEASE_STATE>\n"
+        "         <SRVD_REF>\n"
+        f"          <URI>/sap/bc/adt/ddic/srvd/sources/{srvd.lower()}</URI>\n"
+        "          <TYPE>SRVD/SRV</TYPE>\n"
+        f"          <NAME>{srvd}</NAME>\n"
+        "         </SRVD_REF>\n"
+        "         <BIND_TYPE_DATA>\n"
+        "          <CONTENT>\n"
+        "           <ENCODING>base64</ENCODING>\n"
+        "          </CONTENT>\n"
+        "         </BIND_TYPE_DATA>\n"
+        "        </item>\n"
+        "       </SERVICE_CONTENT>\n"
+        "      </item>\n"
+        "     </SERVICES>\n"
+        "    </CONTENT>\n"
+        "    <CONTRACT>C1</CONTRACT>\n"
+        "    <RELEASE_SUPPORTED>true</RELEASE_SUPPORTED>\n"
+        "    <PUBLISHED>false</PUBLISHED>\n"
+        "    <BINDING_CREATED>true</BINDING_CREATED>\n"
+        "   </SRVB>\n"))
+
+
 def raw(fname, content):
     """Elle yazılmış kaynak (ör. .ddls.asddls) — generator yalnız taşır."""
     return fname, content

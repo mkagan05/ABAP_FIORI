@@ -149,13 +149,13 @@ Aşağıdaki anahtarlar UI kurulduktan sonra **DocHub Yapılandırma → Ayarlar
 
 ## 3. Servis bağlamaları ve ön uç yayını
 
-Her satır için arka uçta ADT → servis tanımında sağ tık → **New Service Binding** → tür **OData V4 - UI** → etkinleştirin (kurulum §4.1). Ön uçta `/IWFND/V4_ADMIN` → **Publish Service Groups** ile aynı sistem takma adıyla yayınlayın (kurulum §4.2).
+Altı bağlama abapGit ile gelir (`*.srvb.xml`, her biri servis tanımıyla aynı pakette, yayınlanmamış). Pull'dan sonra etkin değilse ADT'de toplu etkinleştirin; abapGit oluşturamazsa elle: servis tanımında sağ tık → **New Service Binding** → tür **OData V4 - UI** (kurulum §4.1). Ön uçta `/IWFND/V4_ADMIN` → **Publish Service Groups** ile aynı sistem takma adıyla yayınlayın (kurulum §4.2).
 
 - [ ] Ön uç: `/IWFND/V4_ADMIN` → **Routing Configuration** → arka uca sistem takma adı (ör. `S4_DOCHUB`; varsa onu kullanın). (kurulum §4.2)
 
 | Servis tanımı | Bağlama | Paket | Uygulamanın beklediği adres | kurulum |
 | --- | --- | --- | --- | --- |
-| `ZUI_DH_MAIN` | `ZUI_DH_MAIN_O4` | `ZDOCHUB` | `/sap/opu/odata4/sap/zui_dh_main_o4/srvd/sap/zui_dh_main/0001/` | §4 |
+| `ZUI_DH_MAIN` | `ZUI_DH_MAIN_O4` | `ZDOCHUB_DOC` | `/sap/opu/odata4/sap/zui_dh_main_o4/srvd/sap/zui_dh_main/0001/` | §4 |
 | `ZUI_DH_RPT` | `ZUI_DH_RPT_O4` | `ZDOCHUB_RPT` | `/sap/opu/odata4/sap/zui_dh_rpt_o4/srvd/sap/zui_dh_rpt/0001/` | §10.2 |
 | `ZUI_DH_WF` | `ZUI_DH_WF_O4` | `ZDOCHUB_WF` | `/sap/opu/odata4/sap/zui_dh_wf_o4/srvd/sap/zui_dh_wf/0001/` | §11.2 |
 | `ZUI_DH_COLLAB` | `ZUI_DH_COLLAB_O4` | `ZDOCHUB_COLLAB` | `/sap/opu/odata4/sap/zui_dh_collab_o4/srvd/sap/zui_dh_collab/0001/` | §12.2 |
