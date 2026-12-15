@@ -149,7 +149,7 @@ CLASS ltcl_document DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARML
                 iv_ids    TYPE string DEFAULT ``
                 iv_ver    TYPE i DEFAULT 0
       RETURNING VALUE(rs) TYPE ty_result.
-    METHODS decide_writes_interim_version FOR TESTING.
+    METHODS decide_writes_interim_version FOR TESTING RAISING zcx_dh.
     METHODS decide_stale_version_133 FOR TESTING.
     METHODS decide_while_editing_128 FOR TESTING.
     METHODS decide_xlsx_134 FOR TESTING.
