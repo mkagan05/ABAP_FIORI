@@ -23,7 +23,17 @@ Rapor: https://claude.ai/artifact/9Jg5ucM1ndenoaYJ8xio8D
 | Bileşen | Sürüm | SP | Destek paketi |
 | --- | --- | --- | --- |
 | SAP_BASIS | 757 | 0001 | SAPK-75701INSAPBASIS |
-| SAP_ABA | 75H | 0001 | (kısmi paylaşıldı) |
+| SAP_ABA | 75H | 0001 | SAPK-75H01INSAPABA |
+| SAP_GWFND | 757 | 0001 | SAPK-75701INSAPGWFND |
+| SAP_UI | 757 | 0002 | SAPK-75702INSAPUI |
+| UIBAS001 | 757 | 0001 | SAPK-75701INUIBAS001 |
+| S4FND / S4CORE | 107 | 0001 | SAPK-10701INS4CORE |
+| S4HCM | 100 | 0001 | SAPK-10001INS4HCM |
+| MDG_FND / MDG_APPL | 807 | 0001 | SAPK-80701INMDGFND |
+| GRCFND_A | V8100 | 0031 | SAPK-V8131INGRCFNDA |
+| OTEXBAS (OpenText) | 2240_700 | 0000 | — |
+
+Tam liste kullanıcıdan 15.12.2026'da alındı (S4CORE 107 = S/4HANA 2022 FPS00). Geliştirme bu sürüme göre yapılır: abaplint `v757`; etkinleştirmede bulunan 7.57 kısıtları `docs/kararlar.md` "SAP etkinleştirmesi" bölümlerinde ve `scripts/check-reserved-names.mjs` denetiminde.
 
 ## Geliştirmeye etkisi
 
