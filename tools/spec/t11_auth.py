@@ -18,7 +18,7 @@ OBJECTS = [
         ("FIELDNAME", "CHAR(30)", True), ("FLD_RULE", "CHAR(1)", False)])),
     (C, suso("ZDH_APP", "DocHub application access", ["ACTVT"], ["02", "16"])),
     (C, ddls_xml("ZI_DH_OrgAll", "DocHub all org units (scope A)")),
-    (C, ddls_xml("ZI_DH_RoleCover", "DocHub org units covered by a role assignment")),
+    (C, ddls_xml("ZI_DH_RoleCover", "DocHub org units covered by a role")),
     (C, ddls_xml("ZI_DH_UserScope", "DocHub user authorization scope")),
     (C, ddls_xml("ZI_DH_UserRoleCount", "DocHub valid role count per user")),
     (C, ddls_xml("ZI_DH_UserFieldRule", "DocHub effective field rule per user")),

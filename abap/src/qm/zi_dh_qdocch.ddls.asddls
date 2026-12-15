@@ -1,6 +1,6 @@
 @AccessControl.authorizationCheck: #NOT_REQUIRED
 @Metadata.ignorePropagatedAnnotations: true
-@EndUserText.label: 'DocHub quality documents a user maintains'
+@EndUserText.label: 'DocHub quality docs a user maintains'
 // Kontrollü doküman × kullanıcı (plan M6 Ruling 4): bağlı belgenin birimi ve türü için CH ve yeterli
 // gizlilik seviyesi; ya da belgeye özel düzenleme izni (E). Yürürlükten kalkmış doküman yalnız bunlara görünür.
 define view entity ZI_DH_QDocCh

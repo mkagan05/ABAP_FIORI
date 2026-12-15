@@ -1,6 +1,6 @@
 @AccessControl.authorizationCheck: #NOT_REQUIRED
 @Metadata.ignorePropagatedAnnotations: true
-@EndUserText.label: 'DocHub org units covered by a role assignment'
+@EndUserText.label: 'DocHub org units covered by a role'
 // M7a Ruling 3: rol atamasının kapsadığı birimler. Dört dal: B (birim + INCL_SUB; boş kapsam eski kayıt),
 // O (ana birim ve altı), S (ana birimin üst düzeyi ve altı), A (tüm birimler). Yalnız geçerlilik içindeki
 // atamalar; DocHub'da kilitli kişi hiç satır almaz. Ana birimi olmayan kişide O ve S satır vermez.

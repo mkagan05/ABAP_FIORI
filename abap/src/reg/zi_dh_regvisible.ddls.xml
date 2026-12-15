@@ -5,7 +5,7 @@
    <DDLS>
     <DDLNAME>ZI_DH_REGVISIBLE</DDLNAME>
     <DDLANGUAGE>E</DDLANGUAGE>
-    <DDTEXT>DocHub registry entries visible to a user</DDTEXT>
+    <DDTEXT>DocHub registry entries visible to user</DDTEXT>
     <SOURCE_TYPE>W</SOURCE_TYPE>
    </DDLS>
   </asx:values>

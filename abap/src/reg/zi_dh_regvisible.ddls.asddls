@@ -1,6 +1,6 @@
 @AccessControl.authorizationCheck: #NOT_REQUIRED
 @Metadata.ignorePropagatedAnnotations: true
-@EndUserText.label: 'DocHub registry entries visible to a user'
+@EndUserText.label: 'DocHub registry entries visible to user'
 // Evrak × kullanıcı (plan M5 Ruling 6): havale biriminde evrak türü için RD ve yeterli gizlilik seviyesi;
 // ayrıca sorumlu kişi ve kaydeden. ZC_DH_Registry'nin DCL'i bu görünüme _Visible ilişkisiyle bağlanır.
 // C3 (M7a Ruling 5): rollerinde evrak (REG) izni satırı olan kişide (ZI_DH_UserRegApp) gizli (2+) evrak için

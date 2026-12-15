@@ -19,7 +19,14 @@ const walk = (d) => readdirSync(d).forEach((f) => {
   const src = readFileSync(p, "utf8");
   if (p.endsWith(".tabl.xml")) {
     for (const m of src.matchAll(/<FIELDNAME>([A-Z0-9_]+)<\/FIELDNAME>/g)) if (RESERVED.has(m[1])) bad(p, m[1]);
-  } else if (p.endsWith(".ddls.asddls")) {
+  } else if (p.endsWith(".ddls.asddls") || p.endsWith(".ddlx.asddlxs")) {
+    // SAP: @EndUserText.label/quickInfo en çok 40 karakter.
+    for (const m of src.matchAll(/@EndUserText\.(?:label|quickInfo)\s*:\s*'([^']*)'/g)) {
+      if (m[1].length > 40) { console.error(`${p}: etiket ${m[1].length} karakter (en çok 40): '${m[1]}'`); errors++; }
+    }
+    // Oturum değişkeni karşılaştırmanın sol yanında olamaz ("Unexpected word $SESSION...").
+    for (const m of src.matchAll(/\$session\.\w+\s*(?:=|<>|<|>)/gi)) { console.error(`${p}: '${m[0]}' sol yanda oturum değişkeni`); errors++; }
+    if (!p.endsWith(".ddls.asddls")) return;
     const code = src.replace(/\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "");
     for (const raw of code.split("\n")) {
       const l = raw.replace(/@[\w.]+\s*(:\s*(\[[^\]]*\]|\{[^}]*\}|'[^']*'|[^\s,;]+))?/g, "").trim();

@@ -63,8 +63,8 @@ OBJECTS = [
     # ---------------------------------------------------------------- Kurallar (Task 2)
     (Q, clas_xml("ZCL_DH_QDM", "DocHub quality document rules", tests=True)),
     # ---------------------------------------------------------------- İş nesneleri (Task 3)
-    (Q, ddls_xml("ZI_DH_QDocCh", "DocHub quality documents a user maintains")),
-    (Q, ddls_xml("ZI_DH_QDocVisible", "DocHub quality documents visible to a user")),
+    (Q, ddls_xml("ZI_DH_QDocCh", "DocHub quality docs a user maintains")),
+    (Q, ddls_xml("ZI_DH_QDocVisible", "DocHub quality docs visible to a user")),
     (Q, ddls_xml("ZI_DH_QAckCount", "DocHub read acknowledgement counts")),
     (Q, ddls_xml("ZI_DH_QDecider", "DocHub change request deciders")),
     (Q, ddls_xml("ZI_DH_QWho", "DocHub distribution target text")),
