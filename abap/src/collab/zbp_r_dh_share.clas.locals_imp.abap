@@ -175,7 +175,6 @@ ENDCLASS.
 CLASS lsc_share DEFINITION INHERITING FROM cl_abap_behavior_saver.
   PROTECTED SECTION.
     METHODS save_modified REDEFINITION.
-    METHODS cleanup REDEFINITION.
     METHODS cleanup_finalize REDEFINITION.
   PRIVATE SECTION.
     METHODS mail
@@ -223,6 +222,8 @@ CLASS lsc_share IMPLEMENTATION.
                              iv_detail = lx_error->get_text( ) ).
       ENDTRY.
     ENDLOOP.
+    " 7.57: with additional save'de CLEANUP yok; tampon kayıttan sonra burada boşalır.
+    CLEAR lcl_buffer=>gt_prepared.
   ENDMETHOD.
 
   METHOD mail.
@@ -236,10 +237,6 @@ CLASS lsc_share IMPLEMENTATION.
         zcl_dh_audit=>log( iv_obj_type = 'SHARE' iv_obj_id = is_share-share_id iv_action = 'MAIL_ERR'
                            iv_detail = |{ is_share-recipient }: { lx_mail->get_text( ) }| ).
     ENDTRY.
-  ENDMETHOD.
-
-  METHOD cleanup.
-    CLEAR lcl_buffer=>gt_prepared.
   ENDMETHOD.
 
   METHOD cleanup_finalize.

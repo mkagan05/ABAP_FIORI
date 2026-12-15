@@ -124,212 +124,167 @@ ENDCLASS.
 CLASS lsc_doctype DEFINITION INHERITING FROM cl_abap_behavior_saver.
   PROTECTED SECTION.
     METHODS save_modified REDEFINITION.
-  PRIVATE SECTION.
-    METHODS audit_doctype
-      IMPORTING create TYPE REQUEST FOR CHANGE ZR_DH_DocType
-                update TYPE REQUEST FOR CHANGE ZR_DH_DocType
-                delete TYPE REQUEST FOR DELETE ZR_DH_DocType.
-    METHODS audit_doctypefield
-      IMPORTING create TYPE REQUEST FOR CHANGE ZR_DH_DocType
-                update TYPE REQUEST FOR CHANGE ZR_DH_DocType
-                delete TYPE REQUEST FOR DELETE ZR_DH_DocType.
-    METHODS audit_doctypedupkey
-      IMPORTING create TYPE REQUEST FOR CHANGE ZR_DH_DocType
-                update TYPE REQUEST FOR CHANGE ZR_DH_DocType
-                delete TYPE REQUEST FOR DELETE ZR_DH_DocType.
-    METHODS audit_doctypetx
-      IMPORTING create TYPE REQUEST FOR CHANGE ZR_DH_DocType
-                update TYPE REQUEST FOR CHANGE ZR_DH_DocType
-                delete TYPE REQUEST FOR DELETE ZR_DH_DocType.
-    METHODS audit_doctypefieldtx
-      IMPORTING create TYPE REQUEST FOR CHANGE ZR_DH_DocType
-                update TYPE REQUEST FOR CHANGE ZR_DH_DocType
-                delete TYPE REQUEST FOR DELETE ZR_DH_DocType.
 ENDCLASS.
 
 CLASS lsc_doctype IMPLEMENTATION.
 
   METHOD save_modified.
     " Yönetim değişiklikleri denetim günlüğüne (spec: değişiklik izi).
-    audit_doctype( create = create update = update delete = delete ).
-    audit_doctypefield( create = create update = update delete = delete ).
-    audit_doctypedupkey( create = create update = update delete = delete ).
-    audit_doctypetx( create = create update = update delete = delete ).
-    audit_doctypefieldtx( create = create update = update delete = delete ).
-  ENDMETHOD.
-
-  METHOD audit_doctype.
     DATA lv_fields TYPE string.
-    LOOP AT create-doctype INTO DATA(ls_new).
+    LOOP AT create-doctype INTO DATA(ls_new_doctype).
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
-                         iv_action   = 'CREATE' iv_detail = |DocType { ls_new-Doctype }| ).
+                         iv_action   = 'CREATE' iv_detail = |DocType { ls_new_doctype-Doctype }| ).
     ENDLOOP.
-    LOOP AT update-doctype INTO DATA(ls_upd).
+    LOOP AT update-doctype INTO DATA(ls_upd_doctype).
       CLEAR lv_fields.
-      IF ls_upd-%control-RepoId = if_abap_behv=>mk-on.
+      IF ls_upd_doctype-%control-RepoId = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` RepoId`.
       ENDIF.
-      IF ls_upd-%control-RetentionMonths = if_abap_behv=>mk-on.
+      IF ls_upd_doctype-%control-RetentionMonths = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` RetentionMonths`.
       ENDIF.
-      IF ls_upd-%control-Kvkk = if_abap_behv=>mk-on.
+      IF ls_upd_doctype-%control-Kvkk = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` Kvkk`.
       ENDIF.
-      IF ls_upd-%control-ConfDefault = if_abap_behv=>mk-on.
+      IF ls_upd_doctype-%control-ConfDefault = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` ConfDefault`.
       ENDIF.
-      IF ls_upd-%control-VersionMode = if_abap_behv=>mk-on.
+      IF ls_upd_doctype-%control-VersionMode = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` VersionMode`.
       ENDIF.
-      IF ls_upd-%control-Active = if_abap_behv=>mk-on.
+      IF ls_upd_doctype-%control-Active = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` Active`.
       ENDIF.
-      IF ls_upd-%control-RetAction = if_abap_behv=>mk-on.
+      IF ls_upd_doctype-%control-RetAction = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` RetAction`.
       ENDIF.
-      IF ls_upd-%control-WfId = if_abap_behv=>mk-on.
+      IF ls_upd_doctype-%control-WfId = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` WfId`.
       ENDIF.
-      IF ls_upd-%control-WfStart = if_abap_behv=>mk-on.
+      IF ls_upd_doctype-%control-WfStart = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` WfStart`.
       ENDIF.
-      IF ls_upd-%control-SapObj = if_abap_behv=>mk-on.
+      IF ls_upd_doctype-%control-SapObj = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` SapObj`.
       ENDIF.
-      IF ls_upd-%control-SapObjText = if_abap_behv=>mk-on.
+      IF ls_upd_doctype-%control-SapObjText = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` SapObjText`.
       ENDIF.
-      IF ls_upd-%control-RetStart = if_abap_behv=>mk-on.
+      IF ls_upd_doctype-%control-RetStart = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` RetStart`.
       ENDIF.
-      IF ls_upd-%control-LegalBasis = if_abap_behv=>mk-on.
+      IF ls_upd_doctype-%control-LegalBasis = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` LegalBasis`.
       ENDIF.
-      IF ls_upd-%control-HoldAllowed = if_abap_behv=>mk-on.
+      IF ls_upd_doctype-%control-HoldAllowed = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` HoldAllowed`.
       ENDIF.
-      IF ls_upd-%control-Formats = if_abap_behv=>mk-on.
+      IF ls_upd_doctype-%control-Formats = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` Formats`.
       ENDIF.
-      IF ls_upd-%control-MaxMb = if_abap_behv=>mk-on.
+      IF ls_upd_doctype-%control-MaxMb = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` MaxMb`.
       ENDIF.
-      IF ls_upd-%control-MaxVersions = if_abap_behv=>mk-on.
+      IF ls_upd_doctype-%control-MaxVersions = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` MaxVersions`.
       ENDIF.
-      IF ls_upd-%control-MuteAssign = if_abap_behv=>mk-on.
+      IF ls_upd_doctype-%control-MuteAssign = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` MuteAssign`.
       ENDIF.
-      IF ls_upd-%control-MuteSla = if_abap_behv=>mk-on.
+      IF ls_upd_doctype-%control-MuteSla = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` MuteSla`.
       ENDIF.
-      IF ls_upd-%control-NotifRet90 = if_abap_behv=>mk-on.
+      IF ls_upd_doctype-%control-NotifRet90 = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` NotifRet90`.
       ENDIF.
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
-                         iv_action   = 'UPDATE' iv_detail = |DocType { ls_upd-Doctype }:{ lv_fields }| ).
+                         iv_action   = 'UPDATE' iv_detail = |DocType { ls_upd_doctype-Doctype }:{ lv_fields }| ).
     ENDLOOP.
-    LOOP AT delete-doctype INTO DATA(ls_del).
+    LOOP AT delete-doctype INTO DATA(ls_del_doctype).
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
-                         iv_action   = 'DELETE' iv_detail = |DocType { ls_del-Doctype }| ).
+                         iv_action   = 'DELETE' iv_detail = |DocType { ls_del_doctype-Doctype }| ).
     ENDLOOP.
-  ENDMETHOD.
-
-  METHOD audit_doctypefield.
-    DATA lv_fields TYPE string.
-    LOOP AT create-doctypefield INTO DATA(ls_new).
+    LOOP AT create-doctypefield INTO DATA(ls_new_doctypefield).
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
-                         iv_action   = 'CREATE' iv_detail = |DocTypeField { ls_new-Doctype }/{ ls_new-Fieldname }| ).
+                         iv_action   = 'CREATE' iv_detail = |DocTypeField { ls_new_doctypefield-Doctype }/{ ls_new_doctypefield-Fieldname }| ).
     ENDLOOP.
-    LOOP AT update-doctypefield INTO DATA(ls_upd).
+    LOOP AT update-doctypefield INTO DATA(ls_upd_doctypefield).
       CLEAR lv_fields.
-      IF ls_upd-%control-Ftype = if_abap_behv=>mk-on.
+      IF ls_upd_doctypefield-%control-Ftype = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` Ftype`.
       ENDIF.
-      IF ls_upd-%control-Flen = if_abap_behv=>mk-on.
+      IF ls_upd_doctypefield-%control-Flen = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` Flen`.
       ENDIF.
-      IF ls_upd-%control-Required = if_abap_behv=>mk-on.
+      IF ls_upd_doctypefield-%control-Required = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` Required`.
       ENDIF.
-      IF ls_upd-%control-Searchable = if_abap_behv=>mk-on.
+      IF ls_upd_doctypefield-%control-Searchable = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` Searchable`.
       ENDIF.
-      IF ls_upd-%control-Facet = if_abap_behv=>mk-on.
+      IF ls_upd_doctypefield-%control-Facet = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` Facet`.
       ENDIF.
-      IF ls_upd-%control-Vlist = if_abap_behv=>mk-on.
+      IF ls_upd_doctypefield-%control-Vlist = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` Vlist`.
       ENDIF.
-      IF ls_upd-%control-Seq = if_abap_behv=>mk-on.
+      IF ls_upd_doctypefield-%control-Seq = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` Seq`.
       ENDIF.
-      IF ls_upd-%control-SapSrc = if_abap_behv=>mk-on.
+      IF ls_upd_doctypefield-%control-SapSrc = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` SapSrc`.
       ENDIF.
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
-                         iv_action   = 'UPDATE' iv_detail = |DocTypeField { ls_upd-Doctype }/{ ls_upd-Fieldname }:{ lv_fields }| ).
+                         iv_action   = 'UPDATE' iv_detail = |DocTypeField { ls_upd_doctypefield-Doctype }/{ ls_upd_doctypefield-Fieldname }:{ lv_fields }| ).
     ENDLOOP.
-    LOOP AT delete-doctypefield INTO DATA(ls_del).
+    LOOP AT delete-doctypefield INTO DATA(ls_del_doctypefield).
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
-                         iv_action   = 'DELETE' iv_detail = |DocTypeField { ls_del-Doctype }/{ ls_del-Fieldname }| ).
+                         iv_action   = 'DELETE' iv_detail = |DocTypeField { ls_del_doctypefield-Doctype }/{ ls_del_doctypefield-Fieldname }| ).
     ENDLOOP.
-  ENDMETHOD.
-
-  METHOD audit_doctypedupkey.
-    DATA lv_fields TYPE string.
-    LOOP AT create-doctypedupkey INTO DATA(ls_new).
+    LOOP AT create-doctypedupkey INTO DATA(ls_new_doctypedupkey).
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
-                         iv_action   = 'CREATE' iv_detail = |DocTypeDupKey { ls_new-Doctype }/{ ls_new-Fieldname }| ).
+                         iv_action   = 'CREATE' iv_detail = |DocTypeDupKey { ls_new_doctypedupkey-Doctype }/{ ls_new_doctypedupkey-Fieldname }| ).
     ENDLOOP.
-    LOOP AT update-doctypedupkey INTO DATA(ls_upd).
+    LOOP AT update-doctypedupkey INTO DATA(ls_upd_doctypedupkey).
       CLEAR lv_fields.
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
-                         iv_action   = 'UPDATE' iv_detail = |DocTypeDupKey { ls_upd-Doctype }/{ ls_upd-Fieldname }:{ lv_fields }| ).
+                         iv_action   = 'UPDATE' iv_detail = |DocTypeDupKey { ls_upd_doctypedupkey-Doctype }/{ ls_upd_doctypedupkey-Fieldname }:{ lv_fields }| ).
     ENDLOOP.
-    LOOP AT delete-doctypedupkey INTO DATA(ls_del).
+    LOOP AT delete-doctypedupkey INTO DATA(ls_del_doctypedupkey).
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
-                         iv_action   = 'DELETE' iv_detail = |DocTypeDupKey { ls_del-Doctype }/{ ls_del-Fieldname }| ).
+                         iv_action   = 'DELETE' iv_detail = |DocTypeDupKey { ls_del_doctypedupkey-Doctype }/{ ls_del_doctypedupkey-Fieldname }| ).
     ENDLOOP.
-  ENDMETHOD.
-
-  METHOD audit_doctypetx.
-    DATA lv_fields TYPE string.
-    LOOP AT create-doctypetx INTO DATA(ls_new).
+    LOOP AT create-doctypetx INTO DATA(ls_new_doctypetx).
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
-                         iv_action   = 'CREATE' iv_detail = |DocTypeTx { ls_new-Doctype }/{ ls_new-Lang }| ).
+                         iv_action   = 'CREATE' iv_detail = |DocTypeTx { ls_new_doctypetx-Doctype }/{ ls_new_doctypetx-Lang }| ).
     ENDLOOP.
-    LOOP AT update-doctypetx INTO DATA(ls_upd).
+    LOOP AT update-doctypetx INTO DATA(ls_upd_doctypetx).
       CLEAR lv_fields.
-      IF ls_upd-%control-Text = if_abap_behv=>mk-on.
+      IF ls_upd_doctypetx-%control-Text = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` Text`.
       ENDIF.
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
-                         iv_action   = 'UPDATE' iv_detail = |DocTypeTx { ls_upd-Doctype }/{ ls_upd-Lang }:{ lv_fields }| ).
+                         iv_action   = 'UPDATE' iv_detail = |DocTypeTx { ls_upd_doctypetx-Doctype }/{ ls_upd_doctypetx-Lang }:{ lv_fields }| ).
     ENDLOOP.
-    LOOP AT delete-doctypetx INTO DATA(ls_del).
+    LOOP AT delete-doctypetx INTO DATA(ls_del_doctypetx).
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
-                         iv_action   = 'DELETE' iv_detail = |DocTypeTx { ls_del-Doctype }/{ ls_del-Lang }| ).
+                         iv_action   = 'DELETE' iv_detail = |DocTypeTx { ls_del_doctypetx-Doctype }/{ ls_del_doctypetx-Lang }| ).
     ENDLOOP.
-  ENDMETHOD.
-
-  METHOD audit_doctypefieldtx.
-    DATA lv_fields TYPE string.
-    LOOP AT create-doctypefieldtx INTO DATA(ls_new).
+    LOOP AT create-doctypefieldtx INTO DATA(ls_new_doctypefieldtx).
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
-                         iv_action   = 'CREATE' iv_detail = |DocTypeFieldTx { ls_new-Doctype }/{ ls_new-Fieldname }/{ ls_new-Lang }| ).
+                         iv_action   = 'CREATE' iv_detail = |DocTypeFieldTx { ls_new_doctypefieldtx-Doctype }/{ ls_new_doctypefieldtx-Fieldname }/{ ls_new_doctypefieldtx-Lang }| ).
     ENDLOOP.
-    LOOP AT update-doctypefieldtx INTO DATA(ls_upd).
+    LOOP AT update-doctypefieldtx INTO DATA(ls_upd_doctypefieldtx).
       CLEAR lv_fields.
-      IF ls_upd-%control-Text = if_abap_behv=>mk-on.
+      IF ls_upd_doctypefieldtx-%control-Text = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` Text`.
       ENDIF.
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
-                         iv_action   = 'UPDATE' iv_detail = |DocTypeFieldTx { ls_upd-Doctype }/{ ls_upd-Fieldname }/{ ls_upd-Lang }:{ lv_fields }| ).
+                         iv_action   = 'UPDATE' iv_detail = |DocTypeFieldTx { ls_upd_doctypefieldtx-Doctype }/{ ls_upd_doctypefieldtx-Fieldname }/{ ls_upd_doctypefieldtx-Lang }:{ lv_fields }| ).
     ENDLOOP.
-    LOOP AT delete-doctypefieldtx INTO DATA(ls_del).
+    LOOP AT delete-doctypefieldtx INTO DATA(ls_del_doctypefieldtx).
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
-                         iv_action   = 'DELETE' iv_detail = |DocTypeFieldTx { ls_del-Doctype }/{ ls_del-Fieldname }/{ ls_del-Lang }| ).
+                         iv_action   = 'DELETE' iv_detail = |DocTypeFieldTx { ls_del_doctypefieldtx-Doctype }/{ ls_del_doctypefieldtx-Fieldname }/{ ls_del_doctypefieldtx-Lang }| ).
     ENDLOOP.
   ENDMETHOD.
 

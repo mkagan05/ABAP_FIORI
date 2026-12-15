@@ -81,61 +81,52 @@ ENDCLASS.
 CLASS lsc_server DEFINITION INHERITING FROM cl_abap_behavior_saver.
   PROTECTED SECTION.
     METHODS save_modified REDEFINITION.
-  PRIVATE SECTION.
-    METHODS audit_server
-      IMPORTING create TYPE REQUEST FOR CHANGE ZR_DH_Server
-                update TYPE REQUEST FOR CHANGE ZR_DH_Server
-                delete TYPE REQUEST FOR DELETE ZR_DH_Server.
 ENDCLASS.
 
 CLASS lsc_server IMPLEMENTATION.
 
   METHOD save_modified.
     " Yönetim değişiklikleri denetim günlüğüne (spec: değişiklik izi).
-    audit_server( create = create update = update delete = delete ).
-  ENDMETHOD.
-
-  METHOD audit_server.
     DATA lv_fields TYPE string.
-    LOOP AT create-server INTO DATA(ls_new).
+    LOOP AT create-server INTO DATA(ls_new_server).
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
-                         iv_action   = 'CREATE' iv_detail = |Server { ls_new-ServerId }| ).
+                         iv_action   = 'CREATE' iv_detail = |Server { ls_new_server-ServerId }| ).
     ENDLOOP.
-    LOOP AT update-server INTO DATA(ls_upd).
+    LOOP AT update-server INTO DATA(ls_upd_server).
       CLEAR lv_fields.
-      IF ls_upd-%control-Host = if_abap_behv=>mk-on.
+      IF ls_upd_server-%control-Host = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` Host`.
       ENDIF.
-      IF ls_upd-%control-Dest = if_abap_behv=>mk-on.
+      IF ls_upd_server-%control-Dest = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` Dest`.
       ENDIF.
-      IF ls_upd-%control-Descr = if_abap_behv=>mk-on.
+      IF ls_upd_server-%control-Descr = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` Descr`.
       ENDIF.
-      IF ls_upd-%control-Version = if_abap_behv=>mk-on.
+      IF ls_upd_server-%control-Version = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` Version`.
       ENDIF.
-      IF ls_upd-%control-CertTo = if_abap_behv=>mk-on.
+      IF ls_upd_server-%control-CertTo = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` CertTo`.
       ENDIF.
-      IF ls_upd-%control-DiskPct = if_abap_behv=>mk-on.
+      IF ls_upd_server-%control-DiskPct = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` DiskPct`.
       ENDIF.
-      IF ls_upd-%control-Status = if_abap_behv=>mk-on.
+      IF ls_upd_server-%control-Status = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` Status`.
       ENDIF.
-      IF ls_upd-%control-LastTestAt = if_abap_behv=>mk-on.
+      IF ls_upd_server-%control-LastTestAt = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` LastTestAt`.
       ENDIF.
-      IF ls_upd-%control-LastMs = if_abap_behv=>mk-on.
+      IF ls_upd_server-%control-LastMs = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` LastMs`.
       ENDIF.
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
-                         iv_action   = 'UPDATE' iv_detail = |Server { ls_upd-ServerId }:{ lv_fields }| ).
+                         iv_action   = 'UPDATE' iv_detail = |Server { ls_upd_server-ServerId }:{ lv_fields }| ).
     ENDLOOP.
-    LOOP AT delete-server INTO DATA(ls_del).
+    LOOP AT delete-server INTO DATA(ls_del_server).
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
-                         iv_action   = 'DELETE' iv_detail = |Server { ls_del-ServerId }| ).
+                         iv_action   = 'DELETE' iv_detail = |Server { ls_del_server-ServerId }| ).
     ENDLOOP.
   ENDMETHOD.
 

@@ -72,49 +72,40 @@ ENDCLASS.
 CLASS lsc_repo DEFINITION INHERITING FROM cl_abap_behavior_saver.
   PROTECTED SECTION.
     METHODS save_modified REDEFINITION.
-  PRIVATE SECTION.
-    METHODS audit_repo
-      IMPORTING create TYPE REQUEST FOR CHANGE ZR_DH_Repo
-                update TYPE REQUEST FOR CHANGE ZR_DH_Repo
-                delete TYPE REQUEST FOR DELETE ZR_DH_Repo.
 ENDCLASS.
 
 CLASS lsc_repo IMPLEMENTATION.
 
   METHOD save_modified.
     " Yönetim değişiklikleri denetim günlüğüne (spec: değişiklik izi).
-    audit_repo( create = create update = update delete = delete ).
-  ENDMETHOD.
-
-  METHOD audit_repo.
     DATA lv_fields TYPE string.
-    LOOP AT create-repo INTO DATA(ls_new).
+    LOOP AT create-repo INTO DATA(ls_new_repo).
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
-                         iv_action   = 'CREATE' iv_detail = |Repo { ls_new-RepoId }| ).
+                         iv_action   = 'CREATE' iv_detail = |Repo { ls_new_repo-RepoId }| ).
     ENDLOOP.
-    LOOP AT update-repo INTO DATA(ls_upd).
+    LOOP AT update-repo INTO DATA(ls_upd_repo).
       CLEAR lv_fields.
-      IF ls_upd-%control-Descr = if_abap_behv=>mk-on.
+      IF ls_upd_repo-%control-Descr = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` Descr`.
       ENDIF.
-      IF ls_upd-%control-StorageKind = if_abap_behv=>mk-on.
+      IF ls_upd_repo-%control-StorageKind = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` StorageKind`.
       ENDIF.
-      IF ls_upd-%control-Active = if_abap_behv=>mk-on.
+      IF ls_upd_repo-%control-Active = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` Active`.
       ENDIF.
-      IF ls_upd-%control-ServerId = if_abap_behv=>mk-on.
+      IF ls_upd_repo-%control-ServerId = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` ServerId`.
       ENDIF.
-      IF ls_upd-%control-SecMode = if_abap_behv=>mk-on.
+      IF ls_upd_repo-%control-SecMode = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` SecMode`.
       ENDIF.
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
-                         iv_action   = 'UPDATE' iv_detail = |Repo { ls_upd-RepoId }:{ lv_fields }| ).
+                         iv_action   = 'UPDATE' iv_detail = |Repo { ls_upd_repo-RepoId }:{ lv_fields }| ).
     ENDLOOP.
-    LOOP AT delete-repo INTO DATA(ls_del).
+    LOOP AT delete-repo INTO DATA(ls_del_repo).
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
-                         iv_action   = 'DELETE' iv_detail = |Repo { ls_del-RepoId }| ).
+                         iv_action   = 'DELETE' iv_detail = |Repo { ls_del_repo-RepoId }| ).
     ENDLOOP.
   ENDMETHOD.
 

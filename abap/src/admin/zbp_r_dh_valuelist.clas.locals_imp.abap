@@ -51,84 +51,57 @@ ENDCLASS.
 CLASS lsc_valuelist DEFINITION INHERITING FROM cl_abap_behavior_saver.
   PROTECTED SECTION.
     METHODS save_modified REDEFINITION.
-  PRIVATE SECTION.
-    METHODS audit_valuelist
-      IMPORTING create TYPE REQUEST FOR CHANGE ZR_DH_ValueList
-                update TYPE REQUEST FOR CHANGE ZR_DH_ValueList
-                delete TYPE REQUEST FOR DELETE ZR_DH_ValueList.
-    METHODS audit_valuelistvalue
-      IMPORTING create TYPE REQUEST FOR CHANGE ZR_DH_ValueList
-                update TYPE REQUEST FOR CHANGE ZR_DH_ValueList
-                delete TYPE REQUEST FOR DELETE ZR_DH_ValueList.
-    METHODS audit_valuelisttx
-      IMPORTING create TYPE REQUEST FOR CHANGE ZR_DH_ValueList
-                update TYPE REQUEST FOR CHANGE ZR_DH_ValueList
-                delete TYPE REQUEST FOR DELETE ZR_DH_ValueList.
 ENDCLASS.
 
 CLASS lsc_valuelist IMPLEMENTATION.
 
   METHOD save_modified.
     " Yönetim değişiklikleri denetim günlüğüne (spec: değişiklik izi).
-    audit_valuelist( create = create update = update delete = delete ).
-    audit_valuelistvalue( create = create update = update delete = delete ).
-    audit_valuelisttx( create = create update = update delete = delete ).
-  ENDMETHOD.
-
-  METHOD audit_valuelist.
     DATA lv_fields TYPE string.
-    LOOP AT create-valuelist INTO DATA(ls_new).
+    LOOP AT create-valuelist INTO DATA(ls_new_valuelist).
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
-                         iv_action   = 'CREATE' iv_detail = |ValueList { ls_new-Vlist }| ).
+                         iv_action   = 'CREATE' iv_detail = |ValueList { ls_new_valuelist-Vlist }| ).
     ENDLOOP.
-    LOOP AT update-valuelist INTO DATA(ls_upd).
+    LOOP AT update-valuelist INTO DATA(ls_upd_valuelist).
       CLEAR lv_fields.
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
-                         iv_action   = 'UPDATE' iv_detail = |ValueList { ls_upd-Vlist }:{ lv_fields }| ).
+                         iv_action   = 'UPDATE' iv_detail = |ValueList { ls_upd_valuelist-Vlist }:{ lv_fields }| ).
     ENDLOOP.
-    LOOP AT delete-valuelist INTO DATA(ls_del).
+    LOOP AT delete-valuelist INTO DATA(ls_del_valuelist).
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
-                         iv_action   = 'DELETE' iv_detail = |ValueList { ls_del-Vlist }| ).
+                         iv_action   = 'DELETE' iv_detail = |ValueList { ls_del_valuelist-Vlist }| ).
     ENDLOOP.
-  ENDMETHOD.
-
-  METHOD audit_valuelistvalue.
-    DATA lv_fields TYPE string.
-    LOOP AT create-valuelistvalue INTO DATA(ls_new).
+    LOOP AT create-valuelistvalue INTO DATA(ls_new_valuelistvalue).
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
-                         iv_action   = 'CREATE' iv_detail = |ValueListValue { ls_new-Vlist }/{ ls_new-ValCode }| ).
+                         iv_action   = 'CREATE' iv_detail = |ValueListValue { ls_new_valuelistvalue-Vlist }/{ ls_new_valuelistvalue-ValCode }| ).
     ENDLOOP.
-    LOOP AT update-valuelistvalue INTO DATA(ls_upd).
+    LOOP AT update-valuelistvalue INTO DATA(ls_upd_valuelistvalue).
       CLEAR lv_fields.
-      IF ls_upd-%control-Seq = if_abap_behv=>mk-on.
+      IF ls_upd_valuelistvalue-%control-Seq = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` Seq`.
       ENDIF.
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
-                         iv_action   = 'UPDATE' iv_detail = |ValueListValue { ls_upd-Vlist }/{ ls_upd-ValCode }:{ lv_fields }| ).
+                         iv_action   = 'UPDATE' iv_detail = |ValueListValue { ls_upd_valuelistvalue-Vlist }/{ ls_upd_valuelistvalue-ValCode }:{ lv_fields }| ).
     ENDLOOP.
-    LOOP AT delete-valuelistvalue INTO DATA(ls_del).
+    LOOP AT delete-valuelistvalue INTO DATA(ls_del_valuelistvalue).
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
-                         iv_action   = 'DELETE' iv_detail = |ValueListValue { ls_del-Vlist }/{ ls_del-ValCode }| ).
+                         iv_action   = 'DELETE' iv_detail = |ValueListValue { ls_del_valuelistvalue-Vlist }/{ ls_del_valuelistvalue-ValCode }| ).
     ENDLOOP.
-  ENDMETHOD.
-
-  METHOD audit_valuelisttx.
-    DATA lv_fields TYPE string.
-    LOOP AT create-valuelisttx INTO DATA(ls_new).
+    LOOP AT create-valuelisttx INTO DATA(ls_new_valuelisttx).
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
-                         iv_action   = 'CREATE' iv_detail = |ValueListTx { ls_new-Vlist }/{ ls_new-ValCode }/{ ls_new-Lang }| ).
+                         iv_action   = 'CREATE' iv_detail = |ValueListTx { ls_new_valuelisttx-Vlist }/{ ls_new_valuelisttx-ValCode }/{ ls_new_valuelisttx-Lang }| ).
     ENDLOOP.
-    LOOP AT update-valuelisttx INTO DATA(ls_upd).
+    LOOP AT update-valuelisttx INTO DATA(ls_upd_valuelisttx).
       CLEAR lv_fields.
-      IF ls_upd-%control-Text = if_abap_behv=>mk-on.
+      IF ls_upd_valuelisttx-%control-Text = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` Text`.
       ENDIF.
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
-                         iv_action   = 'UPDATE' iv_detail = |ValueListTx { ls_upd-Vlist }/{ ls_upd-ValCode }/{ ls_upd-Lang }:{ lv_fields }| ).
+                         iv_action   = 'UPDATE' iv_detail = |ValueListTx { ls_upd_valuelisttx-Vlist }/{ ls_upd_valuelisttx-ValCode }/{ ls_upd_valuelisttx-Lang }:{ lv_fields }| ).
     ENDLOOP.
-    LOOP AT delete-valuelisttx INTO DATA(ls_del).
+    LOOP AT delete-valuelisttx INTO DATA(ls_del_valuelisttx).
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
-                         iv_action   = 'DELETE' iv_detail = |ValueListTx { ls_del-Vlist }/{ ls_del-ValCode }/{ ls_del-Lang }| ).
+                         iv_action   = 'DELETE' iv_detail = |ValueListTx { ls_del_valuelisttx-Vlist }/{ ls_del_valuelisttx-ValCode }/{ ls_del_valuelisttx-Lang }| ).
     ENDLOOP.
   ENDMETHOD.
 

@@ -2,6 +2,8 @@
 "! sahibi ya da yönetici siler.
 CLASS ltcl_markup_bo DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
   PRIVATE SECTION.
+    " 7.57: yöntem parametresi RESPONSE FOR … ile doğrudan tiplenemez.
+    TYPES ty_reported TYPE RESPONSE FOR REPORTED LATE zr_dh_markup.
     CONSTANTS: c_doc   TYPE zdh_uuid VALUE '000000000000000000000000000000D1',
                c_hide  TYPE zdh_uuid VALUE '000000000000000000000000000000D2',
                c_bobs  TYPE zdh_uuid VALUE '000000000000000000000000000000E9'.
@@ -13,9 +15,9 @@ CLASS ltcl_markup_bo DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARM
     METHODS create
       IMPORTING iv_doc      TYPE zdh_uuid DEFAULT c_doc
                 iv_geom     TYPE string DEFAULT `{"x":0.1,"y":0.1,"w":0.2,"h":0.05}`
-      RETURNING VALUE(rs)   TYPE RESPONSE FOR REPORTED LATE zr_dh_markup.
+      RETURNING VALUE(rs)   TYPE ty_reported.
     METHODS msgno
-      IMPORTING is_reported TYPE RESPONSE FOR REPORTED LATE zr_dh_markup
+      IMPORTING is_reported TYPE ty_reported
       RETURNING VALUE(rv)   TYPE symsgno.
     METHODS create_sets_author FOR TESTING.
     METHODS invisible_doc_create_040 FOR TESTING.

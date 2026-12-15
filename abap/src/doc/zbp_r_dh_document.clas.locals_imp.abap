@@ -1121,7 +1121,6 @@ ENDCLASS.
 CLASS lsc_document DEFINITION INHERITING FROM cl_abap_behavior_saver.
   PROTECTED SECTION.
     METHODS save_modified REDEFINITION.
-    METHODS cleanup REDEFINITION.
     METHODS cleanup_finalize REDEFINITION.
   PRIVATE SECTION.
     "! Kalıcı silme: içerik depodan (silinen sürümün STORAGE_ID'si boşaltılır), sonra belge ve bağlı
@@ -1292,6 +1291,8 @@ CLASS lsc_document IMPLEMENTATION.
       zcl_dh_audit=>log( iv_obj_type = 'DOC' iv_obj_id = ls_fld_d-DocId
                          iv_action   = 'FOLDER_DEL' iv_detail = |{ ls_fld_d-FolderId }| ).
     ENDLOOP.
+    " 7.57: with additional save'de CLEANUP yok; tampon kayıttan sonra burada boşalır.
+    CLEAR: lcl_buffer=>gt_forced, lcl_buffer=>gt_archived.
   ENDMETHOD.
 
   METHOD purge_doc.
@@ -1330,10 +1331,6 @@ CLASS lsc_document IMPLEMENTATION.
     " Denetim satırları kalır (iz); başlık ayrıntıda.
     zcl_dh_audit=>log( iv_obj_type = 'DOC' iv_obj_id = iv_doc_id
                        iv_action   = 'PURGE' iv_detail = |{ ls_doc-doctype } { ls_doc-title }| ).
-  ENDMETHOD.
-
-  METHOD cleanup.
-    CLEAR: lcl_buffer=>gt_forced, lcl_buffer=>gt_archived.
   ENDMETHOD.
 
   METHOD cleanup_finalize.

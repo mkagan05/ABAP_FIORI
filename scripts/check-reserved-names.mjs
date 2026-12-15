@@ -39,6 +39,14 @@ const walk = (d) => readdirSync(d).forEach((f) => {
     for (const m of code.matchAll(/\b(?:TYPE|LIKE|CONV)\s+(n\d+|char\d+|numc\d+)\b/gi)) {
       if (!/^char(1|10)$/i.test(m[1])) { console.error(`${p}: '${m[1]}' her sistemde yok; yerel TYPES kullanın`); errors++; }
     }
+    // 7.57'de olmayan RAP sözdizimi (SAP ATC, aktivasyon turları).
+    for (const [re, msg] of [
+      [/\bREQUEST\s+FOR\s+CHANGE\b/i, "REQUEST FOR CHANGE yok; save_modified içinde doğrudan create-/update- kullanın"],
+      [/\bMAPPING\s+FROM\s+ENTITY\b/i, "MAPPING FROM ENTITY yok; alanları açıkça eşleyin"],
+      [/\bMETHODS\s+cleanup\s+REDEFINITION\b/i, "with additional/unmanaged save'de CLEANUP yeniden tanımlanamaz"],
+      [/\babp_behv_(auth|op_ctrl)\b/i, "ABP_BEHV_* tipi yok; zif_dh_types=>ty_behv_* kullanın"],
+      [/\bMETHODS\s+lock\s+FOR\s+MODIFY\b/i, "LOCK yöntem adı kilit işleyicisine ayrılmış"],
+    ]) if (re.test(code)) { console.error(`${p}: ${msg}`); errors++; }
   } else if (p.endsWith(".bdef.asbdef")) {
     // 7.57 BDEF: "Activate optimized" ve işlev seçenekleri yok; taslak eylem adları ayrılmış.
     const code = src.replace(/\/\/.*$/gm, "");

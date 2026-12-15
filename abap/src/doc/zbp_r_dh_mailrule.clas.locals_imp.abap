@@ -49,49 +49,40 @@ ENDCLASS.
 CLASS lsc_mailrule DEFINITION INHERITING FROM cl_abap_behavior_saver.
   PROTECTED SECTION.
     METHODS save_modified REDEFINITION.
-  PRIVATE SECTION.
-    METHODS audit_mailrule
-      IMPORTING create TYPE REQUEST FOR CHANGE ZR_DH_MailRule
-                update TYPE REQUEST FOR CHANGE ZR_DH_MailRule
-                delete TYPE REQUEST FOR DELETE ZR_DH_MailRule.
 ENDCLASS.
 
 CLASS lsc_mailrule IMPLEMENTATION.
 
   METHOD save_modified.
     " Yönetim değişiklikleri denetim günlüğüne (spec: değişiklik izi).
-    audit_mailrule( create = create update = update delete = delete ).
-  ENDMETHOD.
-
-  METHOD audit_mailrule.
     DATA lv_fields TYPE string.
-    LOOP AT create-mailrule INTO DATA(ls_new).
-      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_new-RuleId
-                         iv_action   = 'CREATE' iv_detail = |MailRule { ls_new-RuleId }| ).
+    LOOP AT create-mailrule INTO DATA(ls_new_mailrule).
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_new_mailrule-RuleId
+                         iv_action   = 'CREATE' iv_detail = |MailRule { ls_new_mailrule-RuleId }| ).
     ENDLOOP.
-    LOOP AT update-mailrule INTO DATA(ls_upd).
+    LOOP AT update-mailrule INTO DATA(ls_upd_mailrule).
       CLEAR lv_fields.
-      IF ls_upd-%control-Address = if_abap_behv=>mk-on.
+      IF ls_upd_mailrule-%control-Address = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` Address`.
       ENDIF.
-      IF ls_upd-%control-Doctype = if_abap_behv=>mk-on.
+      IF ls_upd_mailrule-%control-Doctype = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` Doctype`.
       ENDIF.
-      IF ls_upd-%control-OrgId = if_abap_behv=>mk-on.
+      IF ls_upd_mailrule-%control-OrgId = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` OrgId`.
       ENDIF.
-      IF ls_upd-%control-FolderId = if_abap_behv=>mk-on.
+      IF ls_upd_mailrule-%control-FolderId = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` FolderId`.
       ENDIF.
-      IF ls_upd-%control-Active = if_abap_behv=>mk-on.
+      IF ls_upd_mailrule-%control-Active = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` Active`.
       ENDIF.
-      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_upd-RuleId
-                         iv_action   = 'UPDATE' iv_detail = |MailRule { ls_upd-RuleId }:{ lv_fields }| ).
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_upd_mailrule-RuleId
+                         iv_action   = 'UPDATE' iv_detail = |MailRule { ls_upd_mailrule-RuleId }:{ lv_fields }| ).
     ENDLOOP.
-    LOOP AT delete-mailrule INTO DATA(ls_del).
-      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_del-RuleId
-                         iv_action   = 'DELETE' iv_detail = |MailRule { ls_del-RuleId }| ).
+    LOOP AT delete-mailrule INTO DATA(ls_del_mailrule).
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_del_mailrule-RuleId
+                         iv_action   = 'DELETE' iv_detail = |MailRule { ls_del_mailrule-RuleId }| ).
     ENDLOOP.
   ENDMETHOD.
 

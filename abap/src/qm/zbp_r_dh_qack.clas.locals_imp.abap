@@ -61,7 +61,6 @@ ENDCLASS.
 CLASS lsc_qack DEFINITION INHERITING FROM cl_abap_behavior_saver.
   PROTECTED SECTION.
     METHODS save_modified REDEFINITION.
-    METHODS cleanup REDEFINITION.
     METHODS cleanup_finalize REDEFINITION.
 ENDCLASS.
 
@@ -72,9 +71,7 @@ CLASS lsc_qack IMPLEMENTATION.
     LOOP AT lcl_buffer=>gt_ops INTO DATA(ls_op).
       zcl_dh_qdm=>apply_ack( iv_qdoc = ls_op-qdoc_id iv_rev = ls_op-rev iv_uname = ls_op-uname iv_now = lv_now ).
     ENDLOOP.
-  ENDMETHOD.
-
-  METHOD cleanup.
+    " 7.57: with additional save'de CLEANUP yok; tampon kayıttan sonra burada boşalır.
     CLEAR lcl_buffer=>gt_ops.
   ENDMETHOD.
 

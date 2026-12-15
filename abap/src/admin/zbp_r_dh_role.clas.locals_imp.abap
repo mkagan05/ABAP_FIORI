@@ -94,137 +94,92 @@ ENDCLASS.
 CLASS lsc_role DEFINITION INHERITING FROM cl_abap_behavior_saver.
   PROTECTED SECTION.
     METHODS save_modified REDEFINITION.
-  PRIVATE SECTION.
-    METHODS audit_role
-      IMPORTING create TYPE REQUEST FOR CHANGE ZR_DH_Role
-                update TYPE REQUEST FOR CHANGE ZR_DH_Role
-                delete TYPE REQUEST FOR DELETE ZR_DH_Role.
-    METHODS audit_roleperm
-      IMPORTING create TYPE REQUEST FOR CHANGE ZR_DH_Role
-                update TYPE REQUEST FOR CHANGE ZR_DH_Role
-                delete TYPE REQUEST FOR DELETE ZR_DH_Role.
-    METHODS audit_roletx
-      IMPORTING create TYPE REQUEST FOR CHANGE ZR_DH_Role
-                update TYPE REQUEST FOR CHANGE ZR_DH_Role
-                delete TYPE REQUEST FOR DELETE ZR_DH_Role.
-    METHODS audit_roleapp
-      IMPORTING create TYPE REQUEST FOR CHANGE ZR_DH_Role
-                update TYPE REQUEST FOR CHANGE ZR_DH_Role
-                delete TYPE REQUEST FOR DELETE ZR_DH_Role.
-    METHODS audit_fieldrule
-      IMPORTING create TYPE REQUEST FOR CHANGE ZR_DH_Role
-                update TYPE REQUEST FOR CHANGE ZR_DH_Role
-                delete TYPE REQUEST FOR DELETE ZR_DH_Role.
 ENDCLASS.
 
 CLASS lsc_role IMPLEMENTATION.
 
   METHOD save_modified.
     " Yönetim değişiklikleri denetim günlüğüne (spec: değişiklik izi).
-    audit_role( create = create update = update delete = delete ).
-    audit_roleperm( create = create update = update delete = delete ).
-    audit_roletx( create = create update = update delete = delete ).
-    audit_roleapp( create = create update = update delete = delete ).
-    audit_fieldrule( create = create update = update delete = delete ).
-  ENDMETHOD.
-
-  METHOD audit_role.
     DATA lv_fields TYPE string.
-    LOOP AT create-role INTO DATA(ls_new).
-      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_new-RoleId
-                         iv_action   = 'CREATE' iv_detail = |Role { ls_new-RoleId }| ).
+    LOOP AT create-role INTO DATA(ls_new_role).
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_new_role-RoleId
+                         iv_action   = 'CREATE' iv_detail = |Role { ls_new_role-RoleId }| ).
     ENDLOOP.
-    LOOP AT update-role INTO DATA(ls_upd).
+    LOOP AT update-role INTO DATA(ls_upd_role).
       CLEAR lv_fields.
-      IF ls_upd-%control-Code = if_abap_behv=>mk-on.
+      IF ls_upd_role-%control-Code = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` Code`.
       ENDIF.
-      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_upd-RoleId
-                         iv_action   = 'UPDATE' iv_detail = |Role { ls_upd-RoleId }:{ lv_fields }| ).
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_upd_role-RoleId
+                         iv_action   = 'UPDATE' iv_detail = |Role { ls_upd_role-RoleId }:{ lv_fields }| ).
     ENDLOOP.
-    LOOP AT delete-role INTO DATA(ls_del).
-      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_del-RoleId
-                         iv_action   = 'DELETE' iv_detail = |Role { ls_del-RoleId }| ).
+    LOOP AT delete-role INTO DATA(ls_del_role).
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_del_role-RoleId
+                         iv_action   = 'DELETE' iv_detail = |Role { ls_del_role-RoleId }| ).
     ENDLOOP.
-  ENDMETHOD.
-
-  METHOD audit_roleperm.
-    DATA lv_fields TYPE string.
-    LOOP AT create-roleperm INTO DATA(ls_new).
-      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_new-RoleId
-                         iv_action   = 'CREATE' iv_detail = |RolePerm { ls_new-RoleId }/{ ls_new-Doctype }/{ ls_new-Action }| ).
+    LOOP AT create-roleperm INTO DATA(ls_new_roleperm).
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_new_roleperm-RoleId
+                         iv_action   = 'CREATE' iv_detail = |RolePerm { ls_new_roleperm-RoleId }/{ ls_new_roleperm-Doctype }/{ ls_new_roleperm-Action }| ).
     ENDLOOP.
-    LOOP AT update-roleperm INTO DATA(ls_upd).
+    LOOP AT update-roleperm INTO DATA(ls_upd_roleperm).
       CLEAR lv_fields.
-      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_upd-RoleId
-                         iv_action   = 'UPDATE' iv_detail = |RolePerm { ls_upd-RoleId }/{ ls_upd-Doctype }/{ ls_upd-Action }:{ lv_fields }| ).
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_upd_roleperm-RoleId
+                         iv_action   = 'UPDATE' iv_detail = |RolePerm { ls_upd_roleperm-RoleId }/{ ls_upd_roleperm-Doctype }/{ ls_upd_roleperm-Action }:{ lv_fields }| ).
     ENDLOOP.
-    LOOP AT delete-roleperm INTO DATA(ls_del).
-      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_del-RoleId
-                         iv_action   = 'DELETE' iv_detail = |RolePerm { ls_del-RoleId }/{ ls_del-Doctype }/{ ls_del-Action }| ).
+    LOOP AT delete-roleperm INTO DATA(ls_del_roleperm).
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_del_roleperm-RoleId
+                         iv_action   = 'DELETE' iv_detail = |RolePerm { ls_del_roleperm-RoleId }/{ ls_del_roleperm-Doctype }/{ ls_del_roleperm-Action }| ).
     ENDLOOP.
-  ENDMETHOD.
-
-  METHOD audit_roletx.
-    DATA lv_fields TYPE string.
-    LOOP AT create-roletx INTO DATA(ls_new).
-      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_new-RoleId
-                         iv_action   = 'CREATE' iv_detail = |RoleTx { ls_new-RoleId }/{ ls_new-Lang }| ).
+    LOOP AT create-roletx INTO DATA(ls_new_roletx).
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_new_roletx-RoleId
+                         iv_action   = 'CREATE' iv_detail = |RoleTx { ls_new_roletx-RoleId }/{ ls_new_roletx-Lang }| ).
     ENDLOOP.
-    LOOP AT update-roletx INTO DATA(ls_upd).
+    LOOP AT update-roletx INTO DATA(ls_upd_roletx).
       CLEAR lv_fields.
-      IF ls_upd-%control-Text = if_abap_behv=>mk-on.
+      IF ls_upd_roletx-%control-Text = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` Text`.
       ENDIF.
-      IF ls_upd-%control-Descr = if_abap_behv=>mk-on.
+      IF ls_upd_roletx-%control-Descr = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` Descr`.
       ENDIF.
-      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_upd-RoleId
-                         iv_action   = 'UPDATE' iv_detail = |RoleTx { ls_upd-RoleId }/{ ls_upd-Lang }:{ lv_fields }| ).
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_upd_roletx-RoleId
+                         iv_action   = 'UPDATE' iv_detail = |RoleTx { ls_upd_roletx-RoleId }/{ ls_upd_roletx-Lang }:{ lv_fields }| ).
     ENDLOOP.
-    LOOP AT delete-roletx INTO DATA(ls_del).
-      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_del-RoleId
-                         iv_action   = 'DELETE' iv_detail = |RoleTx { ls_del-RoleId }/{ ls_del-Lang }| ).
+    LOOP AT delete-roletx INTO DATA(ls_del_roletx).
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_del_roletx-RoleId
+                         iv_action   = 'DELETE' iv_detail = |RoleTx { ls_del_roletx-RoleId }/{ ls_del_roletx-Lang }| ).
     ENDLOOP.
-  ENDMETHOD.
-
-  METHOD audit_roleapp.
-    DATA lv_fields TYPE string.
-    LOOP AT create-roleapp INTO DATA(ls_new).
-      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_new-RoleId
-                         iv_action   = 'CREATE' iv_detail = |RoleApp { ls_new-RoleId }/{ ls_new-Area }/{ ls_new-Code }| ).
+    LOOP AT create-roleapp INTO DATA(ls_new_roleapp).
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_new_roleapp-RoleId
+                         iv_action   = 'CREATE' iv_detail = |RoleApp { ls_new_roleapp-RoleId }/{ ls_new_roleapp-Area }/{ ls_new_roleapp-Code }| ).
     ENDLOOP.
-    LOOP AT update-roleapp INTO DATA(ls_upd).
+    LOOP AT update-roleapp INTO DATA(ls_upd_roleapp).
       CLEAR lv_fields.
-      IF ls_upd-%control-Value = if_abap_behv=>mk-on.
+      IF ls_upd_roleapp-%control-Value = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` Value`.
       ENDIF.
-      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_upd-RoleId
-                         iv_action   = 'UPDATE' iv_detail = |RoleApp { ls_upd-RoleId }/{ ls_upd-Area }/{ ls_upd-Code }:{ lv_fields }| ).
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_upd_roleapp-RoleId
+                         iv_action   = 'UPDATE' iv_detail = |RoleApp { ls_upd_roleapp-RoleId }/{ ls_upd_roleapp-Area }/{ ls_upd_roleapp-Code }:{ lv_fields }| ).
     ENDLOOP.
-    LOOP AT delete-roleapp INTO DATA(ls_del).
-      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_del-RoleId
-                         iv_action   = 'DELETE' iv_detail = |RoleApp { ls_del-RoleId }/{ ls_del-Area }/{ ls_del-Code }| ).
+    LOOP AT delete-roleapp INTO DATA(ls_del_roleapp).
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_del_roleapp-RoleId
+                         iv_action   = 'DELETE' iv_detail = |RoleApp { ls_del_roleapp-RoleId }/{ ls_del_roleapp-Area }/{ ls_del_roleapp-Code }| ).
     ENDLOOP.
-  ENDMETHOD.
-
-  METHOD audit_fieldrule.
-    DATA lv_fields TYPE string.
-    LOOP AT create-fieldrule INTO DATA(ls_new).
-      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_new-RoleId
-                         iv_action   = 'CREATE' iv_detail = |FieldRule { ls_new-RoleId }/{ ls_new-Doctype }/{ ls_new-Fieldname }| ).
+    LOOP AT create-fieldrule INTO DATA(ls_new_fieldrule).
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_new_fieldrule-RoleId
+                         iv_action   = 'CREATE' iv_detail = |FieldRule { ls_new_fieldrule-RoleId }/{ ls_new_fieldrule-Doctype }/{ ls_new_fieldrule-Fieldname }| ).
     ENDLOOP.
-    LOOP AT update-fieldrule INTO DATA(ls_upd).
+    LOOP AT update-fieldrule INTO DATA(ls_upd_fieldrule).
       CLEAR lv_fields.
-      IF ls_upd-%control-RuleCode = if_abap_behv=>mk-on.
+      IF ls_upd_fieldrule-%control-RuleCode = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` RuleCode`.
       ENDIF.
-      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_upd-RoleId
-                         iv_action   = 'UPDATE' iv_detail = |FieldRule { ls_upd-RoleId }/{ ls_upd-Doctype }/{ ls_upd-Fieldname }:{ lv_fields }| ).
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_upd_fieldrule-RoleId
+                         iv_action   = 'UPDATE' iv_detail = |FieldRule { ls_upd_fieldrule-RoleId }/{ ls_upd_fieldrule-Doctype }/{ ls_upd_fieldrule-Fieldname }:{ lv_fields }| ).
     ENDLOOP.
-    LOOP AT delete-fieldrule INTO DATA(ls_del).
-      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_del-RoleId
-                         iv_action   = 'DELETE' iv_detail = |FieldRule { ls_del-RoleId }/{ ls_del-Doctype }/{ ls_del-Fieldname }| ).
+    LOOP AT delete-fieldrule INTO DATA(ls_del_fieldrule).
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_del_fieldrule-RoleId
+                         iv_action   = 'DELETE' iv_detail = |FieldRule { ls_del_fieldrule-RoleId }/{ ls_del_fieldrule-Doctype }/{ ls_del_fieldrule-Fieldname }| ).
     ENDLOOP.
   ENDMETHOD.
 

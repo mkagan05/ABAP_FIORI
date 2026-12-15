@@ -68,7 +68,7 @@ CLASS lhc_qcr IMPLEMENTATION.
       RESULT DATA(lt_rows).
     LOOP AT lt_rows INTO DATA(ls_row).
       TRY.
-          zcl_dh_qdm=>check_cr_create( CORRESPONDING zdh_qcr( ls_row MAPPING FROM ENTITY ) ).
+          zcl_dh_qdm=>check_cr_create( VALUE zdh_qcr( cr_id = ls_row-CrId cr_no = ls_row-CrNo qdoc_id = ls_row-QdocId reason = ls_row-Reason prio = ls_row-Prio status = ls_row-Status text = ls_row-Text created_by = ls_row-CreatedBy created_at = ls_row-CreatedAt dec_by = ls_row-DecBy dec_at = ls_row-DecAt dec_note = ls_row-DecNote changed_at = ls_row-ChangedAt ) ).
         CATCH zcx_dh INTO DATA(lx_rule).
           APPEND VALUE #( %tky = ls_row-%tky ) TO failed-qcr.
           APPEND VALUE #( %tky = ls_row-%tky %msg = lx_rule ) TO reported-qcr.
@@ -118,7 +118,6 @@ ENDCLASS.
 CLASS lsc_qcr DEFINITION INHERITING FROM cl_abap_behavior_saver.
   PROTECTED SECTION.
     METHODS save_modified REDEFINITION.
-    METHODS cleanup REDEFINITION.
     METHODS cleanup_finalize REDEFINITION.
 ENDCLASS.
 
@@ -129,7 +128,7 @@ CLASS lsc_qcr IMPLEMENTATION.
     TRY.
         " Kayıt kendi yazılır: satır, sonra numara ve sahip birim yöneticisine bildirim (aynı LUW).
         LOOP AT create-qcr INTO DATA(ls_new).
-          INSERT zdh_qcr FROM @( CORRESPONDING #( ls_new MAPPING FROM ENTITY ) ).
+          INSERT zdh_qcr FROM @( VALUE zdh_qcr( cr_id = ls_new-CrId cr_no = ls_new-CrNo qdoc_id = ls_new-QdocId reason = ls_new-Reason prio = ls_new-Prio status = ls_new-Status text = ls_new-Text created_by = ls_new-CreatedBy created_at = ls_new-CreatedAt dec_by = ls_new-DecBy dec_at = ls_new-DecAt dec_note = ls_new-DecNote changed_at = ls_new-ChangedAt ) ).
           zcl_dh_qdm=>apply_cr_create( iv_cr = ls_new-CrId iv_today = sy-datlo iv_now = lv_now ).
         ENDLOOP.
         LOOP AT lcl_buffer=>gt_ops INTO DATA(ls_op).
@@ -144,9 +143,7 @@ CLASS lsc_qcr IMPLEMENTATION.
         " Numara verilemezse LUW başarı sayılmamalı: kısa döküm tüm değişikliği geri alır, ayrıntı ST22'de.
         RAISE SHORTDUMP lx_error.
     ENDTRY.
-  ENDMETHOD.
-
-  METHOD cleanup.
+    " Ek/yönetilmeyen kayıtta CLEANUP yeniden tanımlanamaz (7.57): tampon burada boşaltılır.
     CLEAR lcl_buffer=>gt_ops.
   ENDMETHOD.
 

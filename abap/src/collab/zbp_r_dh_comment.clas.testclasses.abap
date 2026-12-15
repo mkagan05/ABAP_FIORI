@@ -1,6 +1,8 @@
 "! Yorum (plan M3 Ruling 15): yazan oturum kullanıcısı; boş yorum 109; bahsedilene bildirim.
 CLASS ltcl_comment DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
   PRIVATE SECTION.
+    " 7.57: yöntem parametresi RESPONSE FOR … ile doğrudan tiplenemez.
+    TYPES ty_reported TYPE RESPONSE FOR REPORTED LATE zr_dh_comment.
     CONSTANTS c_doc TYPE zdh_uuid VALUE '000000000000000000000000000000D1'.
     CLASS-DATA go_env TYPE REF TO if_osql_test_environment.
     CLASS-METHODS class_setup.
@@ -10,7 +12,7 @@ CLASS ltcl_comment DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLE
     METHODS create
       IMPORTING iv_text     TYPE string
                 iv_mentions TYPE string OPTIONAL
-      RETURNING VALUE(rs)   TYPE RESPONSE FOR REPORTED LATE zr_dh_comment.
+      RETURNING VALUE(rs)   TYPE ty_reported.
     METHODS comment_notifies_mention FOR TESTING.
     METHODS comment_empty_109 FOR TESTING.
 ENDCLASS.

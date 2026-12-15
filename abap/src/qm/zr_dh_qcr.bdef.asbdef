@@ -9,6 +9,8 @@ lock master
 authorization master ( global )
 {
   create;
+  // setDefaults durumu ve önceliği yazar (7.57: güncelleme en az internal açık olmalı).
+  internal update;
 
   field ( numbering : managed, readonly ) CrId;
   field ( readonly ) CrNo, Status, CreatedBy, CreatedAt, DecBy, DecAt, DecNote, ChangedAt;

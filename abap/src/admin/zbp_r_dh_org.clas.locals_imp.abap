@@ -119,120 +119,104 @@ ENDCLASS.
 CLASS lsc_org DEFINITION INHERITING FROM cl_abap_behavior_saver.
   PROTECTED SECTION.
     METHODS save_modified REDEFINITION.
-  PRIVATE SECTION.
-    METHODS save_org
-      IMPORTING create TYPE REQUEST FOR CHANGE ZR_DH_Org
-                update TYPE REQUEST FOR CHANGE ZR_DH_Org
-                delete TYPE REQUEST FOR DELETE ZR_DH_Org.
-    METHODS save_orgtx
-      IMPORTING create TYPE REQUEST FOR CHANGE ZR_DH_Org
-                update TYPE REQUEST FOR CHANGE ZR_DH_Org
-                delete TYPE REQUEST FOR DELETE ZR_DH_Org.
 ENDCLASS.
 
 CLASS lsc_org IMPLEMENTATION.
 
   METHOD save_modified.
     " Unmanaged save: tablolar burada yazılır, ardından türetilmiş tablolar yeniden hesaplanır.
-    save_org( create = create update = update delete = delete ).
-    save_orgtx( create = create update = update delete = delete ).
+    DATA lv_fields TYPE string.
+
+    LOOP AT create-org INTO DATA(ls_new_org).
+      INSERT zdh_org FROM @( VALUE zdh_org( org_id = ls_new_org-OrgId parent_id = ls_new_org-ParentId code = ls_new_org-Code kind = ls_new_org-Kind manager = ls_new_org-Manager cost_center = ls_new_org-CostCenter comp_code = ls_new_org-CompCode local_last_changed = ls_new_org-LocalLastChanged last_changed = ls_new_org-LastChanged ) ).
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_new_org-OrgId
+                         iv_action   = 'CREATE' iv_detail = |Org { ls_new_org-OrgId }| ).
+    ENDLOOP.
+    LOOP AT update-org INTO DATA(ls_upd_org).
+      SELECT SINGLE * FROM zdh_org WHERE org_id = @ls_upd_org-OrgId INTO @DATA(ls_row_org).
+      IF ls_upd_org-%control-ParentId = if_abap_behv=>mk-on.
+        ls_row_org-parent_id = ls_upd_org-ParentId.
+      ENDIF.
+      IF ls_upd_org-%control-Code = if_abap_behv=>mk-on.
+        ls_row_org-code = ls_upd_org-Code.
+      ENDIF.
+      IF ls_upd_org-%control-Kind = if_abap_behv=>mk-on.
+        ls_row_org-kind = ls_upd_org-Kind.
+      ENDIF.
+      IF ls_upd_org-%control-Manager = if_abap_behv=>mk-on.
+        ls_row_org-manager = ls_upd_org-Manager.
+      ENDIF.
+      IF ls_upd_org-%control-CostCenter = if_abap_behv=>mk-on.
+        ls_row_org-cost_center = ls_upd_org-CostCenter.
+      ENDIF.
+      IF ls_upd_org-%control-CompCode = if_abap_behv=>mk-on.
+        ls_row_org-comp_code = ls_upd_org-CompCode.
+      ENDIF.
+      IF ls_upd_org-%control-LocalLastChanged = if_abap_behv=>mk-on.
+        ls_row_org-local_last_changed = ls_upd_org-LocalLastChanged.
+      ENDIF.
+      IF ls_upd_org-%control-LastChanged = if_abap_behv=>mk-on.
+        ls_row_org-last_changed = ls_upd_org-LastChanged.
+      ENDIF.
+      UPDATE zdh_org FROM @ls_row_org.
+      CLEAR lv_fields.
+      IF ls_upd_org-%control-ParentId = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` ParentId`.
+      ENDIF.
+      IF ls_upd_org-%control-Code = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` Code`.
+      ENDIF.
+      IF ls_upd_org-%control-Kind = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` Kind`.
+      ENDIF.
+      IF ls_upd_org-%control-Manager = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` Manager`.
+      ENDIF.
+      IF ls_upd_org-%control-CostCenter = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` CostCenter`.
+      ENDIF.
+      IF ls_upd_org-%control-CompCode = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` CompCode`.
+      ENDIF.
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_upd_org-OrgId
+                         iv_action   = 'UPDATE' iv_detail = |Org { ls_upd_org-OrgId }:{ lv_fields }| ).
+    ENDLOOP.
+    LOOP AT delete-org INTO DATA(ls_del_org).
+      DELETE FROM zdh_org WHERE org_id = @ls_del_org-OrgId.
+      DELETE FROM zdh_orgt WHERE org_id = @ls_del_org-OrgId.
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_del_org-OrgId
+                         iv_action   = 'DELETE' iv_detail = |Org { ls_del_org-OrgId }| ).
+    ENDLOOP.
+
+    LOOP AT create-orgtx INTO DATA(ls_new_orgtx).
+      INSERT zdh_orgt FROM @( VALUE zdh_orgt( org_id = ls_new_orgtx-OrgId lang = ls_new_orgtx-Lang text = ls_new_orgtx-Text ) ).
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_new_orgtx-OrgId
+                         iv_action   = 'CREATE' iv_detail = |OrgTx { ls_new_orgtx-OrgId }/{ ls_new_orgtx-Lang }| ).
+    ENDLOOP.
+    LOOP AT update-orgtx INTO DATA(ls_upd_orgtx).
+      SELECT SINGLE * FROM zdh_orgt WHERE org_id = @ls_upd_orgtx-OrgId AND lang = @ls_upd_orgtx-Lang INTO @DATA(ls_row_orgtx).
+      IF ls_upd_orgtx-%control-Text = if_abap_behv=>mk-on.
+        ls_row_orgtx-text = ls_upd_orgtx-Text.
+      ENDIF.
+      UPDATE zdh_orgt FROM @ls_row_orgtx.
+      CLEAR lv_fields.
+      IF ls_upd_orgtx-%control-Text = if_abap_behv=>mk-on.
+        lv_fields = lv_fields && ` Text`.
+      ENDIF.
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_upd_orgtx-OrgId
+                         iv_action   = 'UPDATE' iv_detail = |OrgTx { ls_upd_orgtx-OrgId }/{ ls_upd_orgtx-Lang }:{ lv_fields }| ).
+    ENDLOOP.
+    LOOP AT delete-orgtx INTO DATA(ls_del_orgtx).
+      DELETE FROM zdh_orgt WHERE org_id = @ls_del_orgtx-OrgId AND lang = @ls_del_orgtx-Lang.
+      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_del_orgtx-OrgId
+                         iv_action   = 'DELETE' iv_detail = |OrgTx { ls_del_orgtx-OrgId }/{ ls_del_orgtx-Lang }| ).
+    ENDLOOP.
     TRY.
         zcl_dh_org_flatten=>rebuild( ).
       CATCH zcx_dh.
         " Döngü kaydetmeden önce validateParent ile engellenir; buraya gelinmez.
         RETURN.
     ENDTRY.
-  ENDMETHOD.
-
-  METHOD save_org.
-    DATA lv_fields TYPE string.
-    LOOP AT create-org INTO DATA(ls_new).
-      INSERT zdh_org FROM @( VALUE zdh_org( org_id = ls_new-OrgId parent_id = ls_new-ParentId code = ls_new-Code kind = ls_new-Kind manager = ls_new-Manager cost_center = ls_new-CostCenter comp_code = ls_new-CompCode local_last_changed = ls_new-LocalLastChanged last_changed = ls_new-LastChanged ) ).
-      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_new-OrgId
-                         iv_action   = 'CREATE' iv_detail = |Org { ls_new-OrgId }| ).
-    ENDLOOP.
-    LOOP AT update-org INTO DATA(ls_upd).
-      SELECT SINGLE * FROM zdh_org WHERE org_id = @ls_upd-OrgId INTO @DATA(ls_row).
-      IF ls_upd-%control-ParentId = if_abap_behv=>mk-on.
-        ls_row-parent_id = ls_upd-ParentId.
-      ENDIF.
-      IF ls_upd-%control-Code = if_abap_behv=>mk-on.
-        ls_row-code = ls_upd-Code.
-      ENDIF.
-      IF ls_upd-%control-Kind = if_abap_behv=>mk-on.
-        ls_row-kind = ls_upd-Kind.
-      ENDIF.
-      IF ls_upd-%control-Manager = if_abap_behv=>mk-on.
-        ls_row-manager = ls_upd-Manager.
-      ENDIF.
-      IF ls_upd-%control-CostCenter = if_abap_behv=>mk-on.
-        ls_row-cost_center = ls_upd-CostCenter.
-      ENDIF.
-      IF ls_upd-%control-CompCode = if_abap_behv=>mk-on.
-        ls_row-comp_code = ls_upd-CompCode.
-      ENDIF.
-      IF ls_upd-%control-LocalLastChanged = if_abap_behv=>mk-on.
-        ls_row-local_last_changed = ls_upd-LocalLastChanged.
-      ENDIF.
-      IF ls_upd-%control-LastChanged = if_abap_behv=>mk-on.
-        ls_row-last_changed = ls_upd-LastChanged.
-      ENDIF.
-      UPDATE zdh_org FROM @ls_row.
-      CLEAR lv_fields.
-      IF ls_upd-%control-ParentId = if_abap_behv=>mk-on.
-        lv_fields = lv_fields && ` ParentId`.
-      ENDIF.
-      IF ls_upd-%control-Code = if_abap_behv=>mk-on.
-        lv_fields = lv_fields && ` Code`.
-      ENDIF.
-      IF ls_upd-%control-Kind = if_abap_behv=>mk-on.
-        lv_fields = lv_fields && ` Kind`.
-      ENDIF.
-      IF ls_upd-%control-Manager = if_abap_behv=>mk-on.
-        lv_fields = lv_fields && ` Manager`.
-      ENDIF.
-      IF ls_upd-%control-CostCenter = if_abap_behv=>mk-on.
-        lv_fields = lv_fields && ` CostCenter`.
-      ENDIF.
-      IF ls_upd-%control-CompCode = if_abap_behv=>mk-on.
-        lv_fields = lv_fields && ` CompCode`.
-      ENDIF.
-      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_upd-OrgId
-                         iv_action   = 'UPDATE' iv_detail = |Org { ls_upd-OrgId }:{ lv_fields }| ).
-    ENDLOOP.
-    LOOP AT delete-org INTO DATA(ls_del).
-      DELETE FROM zdh_org WHERE org_id = @ls_del-OrgId.
-      DELETE FROM zdh_orgt WHERE org_id = @ls_del-OrgId.
-      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_del-OrgId
-                         iv_action   = 'DELETE' iv_detail = |Org { ls_del-OrgId }| ).
-    ENDLOOP.
-  ENDMETHOD.
-
-  METHOD save_orgtx.
-    DATA lv_fields TYPE string.
-    LOOP AT create-orgtx INTO DATA(ls_new).
-      INSERT zdh_orgt FROM @( VALUE zdh_orgt( org_id = ls_new-OrgId lang = ls_new-Lang text = ls_new-Text ) ).
-      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_new-OrgId
-                         iv_action   = 'CREATE' iv_detail = |OrgTx { ls_new-OrgId }/{ ls_new-Lang }| ).
-    ENDLOOP.
-    LOOP AT update-orgtx INTO DATA(ls_upd).
-      SELECT SINGLE * FROM zdh_orgt WHERE org_id = @ls_upd-OrgId AND lang = @ls_upd-Lang INTO @DATA(ls_row).
-      IF ls_upd-%control-Text = if_abap_behv=>mk-on.
-        ls_row-text = ls_upd-Text.
-      ENDIF.
-      UPDATE zdh_orgt FROM @ls_row.
-      CLEAR lv_fields.
-      IF ls_upd-%control-Text = if_abap_behv=>mk-on.
-        lv_fields = lv_fields && ` Text`.
-      ENDIF.
-      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_upd-OrgId
-                         iv_action   = 'UPDATE' iv_detail = |OrgTx { ls_upd-OrgId }/{ ls_upd-Lang }:{ lv_fields }| ).
-    ENDLOOP.
-    LOOP AT delete-orgtx INTO DATA(ls_del).
-      DELETE FROM zdh_orgt WHERE org_id = @ls_del-OrgId AND lang = @ls_del-Lang.
-      zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = ls_del-OrgId
-                         iv_action   = 'DELETE' iv_detail = |OrgTx { ls_del-OrgId }/{ ls_del-Lang }| ).
-    ENDLOOP.
   ENDMETHOD.
 
 ENDCLASS.

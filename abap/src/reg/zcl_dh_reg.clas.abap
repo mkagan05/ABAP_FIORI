@@ -484,7 +484,7 @@ CLASS zcl_dh_reg IMPLEMENTATION.
   METHOD put_docs.
     SELECT doc_id FROM zdh_reg_doc WHERE reg_id = @iv_reg INTO TABLE @DATA(lt_docs).
     LOOP AT lt_docs INTO DATA(ls_doc).
-      MODIFY zdh_folder_doc FROM @( VALUE #( folder_id = iv_folder doc_id = ls_doc-doc_id ) ).
+      INSERT zdh_folder_doc FROM @( VALUE #( folder_id = iv_folder doc_id = ls_doc-doc_id ) ). " Yalnız anahtar alanlı tablo: MODIFY yok; varsa sy-subrc = 4.
     ENDLOOP.
   ENDMETHOD.
 

@@ -102,71 +102,53 @@ ENDCLASS.
 CLASS lsc_user DEFINITION INHERITING FROM cl_abap_behavior_saver.
   PROTECTED SECTION.
     METHODS save_modified REDEFINITION.
-  PRIVATE SECTION.
-    METHODS audit_user
-      IMPORTING create TYPE REQUEST FOR CHANGE ZR_DH_User
-                update TYPE REQUEST FOR CHANGE ZR_DH_User
-                delete TYPE REQUEST FOR DELETE ZR_DH_User.
-    METHODS audit_userlock
-      IMPORTING create TYPE REQUEST FOR CHANGE ZR_DH_User
-                update TYPE REQUEST FOR CHANGE ZR_DH_User
-                delete TYPE REQUEST FOR DELETE ZR_DH_User.
 ENDCLASS.
 
 CLASS lsc_user IMPLEMENTATION.
 
   METHOD save_modified.
     " Yönetim değişiklikleri denetim günlüğüne (spec: değişiklik izi).
-    audit_user( create = create update = update delete = delete ).
-    audit_userlock( create = create update = update delete = delete ).
-  ENDMETHOD.
-
-  METHOD audit_user.
     DATA lv_fields TYPE string.
-    LOOP AT create-user INTO DATA(ls_new).
+    LOOP AT create-user INTO DATA(ls_new_user).
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
-                         iv_action   = 'CREATE' iv_detail = |User { ls_new-Uname }| ).
+                         iv_action   = 'CREATE' iv_detail = |User { ls_new_user-Uname }| ).
     ENDLOOP.
-    LOOP AT update-user INTO DATA(ls_upd).
+    LOOP AT update-user INTO DATA(ls_upd_user).
       CLEAR lv_fields.
-      IF ls_upd-%control-OrgId = if_abap_behv=>mk-on.
+      IF ls_upd_user-%control-OrgId = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` OrgId`.
       ENDIF.
-      IF ls_upd-%control-Title = if_abap_behv=>mk-on.
+      IF ls_upd_user-%control-Title = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` Title`.
       ENDIF.
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
-                         iv_action   = 'UPDATE' iv_detail = |User { ls_upd-Uname }:{ lv_fields }| ).
+                         iv_action   = 'UPDATE' iv_detail = |User { ls_upd_user-Uname }:{ lv_fields }| ).
     ENDLOOP.
-    LOOP AT delete-user INTO DATA(ls_del).
+    LOOP AT delete-user INTO DATA(ls_del_user).
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
-                         iv_action   = 'DELETE' iv_detail = |User { ls_del-Uname }| ).
+                         iv_action   = 'DELETE' iv_detail = |User { ls_del_user-Uname }| ).
     ENDLOOP.
-  ENDMETHOD.
-
-  METHOD audit_userlock.
-    DATA lv_fields TYPE string.
-    LOOP AT create-userlock INTO DATA(ls_new).
+    LOOP AT create-userlock INTO DATA(ls_new_userlock).
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
-                         iv_action   = 'CREATE' iv_detail = |UserLock { ls_new-Uname }| ).
+                         iv_action   = 'CREATE' iv_detail = |UserLock { ls_new_userlock-Uname }| ).
     ENDLOOP.
-    LOOP AT update-userlock INTO DATA(ls_upd).
+    LOOP AT update-userlock INTO DATA(ls_upd_userlock).
       CLEAR lv_fields.
-      IF ls_upd-%control-LockedBy = if_abap_behv=>mk-on.
+      IF ls_upd_userlock-%control-LockedBy = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` LockedBy`.
       ENDIF.
-      IF ls_upd-%control-LockedAt = if_abap_behv=>mk-on.
+      IF ls_upd_userlock-%control-LockedAt = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` LockedAt`.
       ENDIF.
-      IF ls_upd-%control-Reason = if_abap_behv=>mk-on.
+      IF ls_upd_userlock-%control-Reason = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` Reason`.
       ENDIF.
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
-                         iv_action   = 'UPDATE' iv_detail = |UserLock { ls_upd-Uname }:{ lv_fields }| ).
+                         iv_action   = 'UPDATE' iv_detail = |UserLock { ls_upd_userlock-Uname }:{ lv_fields }| ).
     ENDLOOP.
-    LOOP AT delete-userlock INTO DATA(ls_del).
+    LOOP AT delete-userlock INTO DATA(ls_del_userlock).
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
-                         iv_action   = 'DELETE' iv_detail = |UserLock { ls_del-Uname }| ).
+                         iv_action   = 'DELETE' iv_detail = |UserLock { ls_del_userlock-Uname }| ).
     ENDLOOP.
   ENDMETHOD.
 

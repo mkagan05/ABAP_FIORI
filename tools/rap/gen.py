@@ -338,37 +338,33 @@ def _audit_call(e: Ent, root: Ent, var: str, action: str, fields: bool = False, 
             f"                         iv_action   = '{action}' iv_detail = {detail} ).\n")
 
 
+def _suffix_vars(block: str, a: str) -> str:
+    """7.57: REQUEST FOR CHANGE yalnız save_modified imzasında; yardımcı yöntem yok, değişkenler varlığa göre adlanır."""
+    return re.sub(r"\b(ls_new|ls_upd|ls_del|ls_row)\b", lambda m: f"{m.group(1)}_{a}", block)
+
+
 def _audit_saver(bo: Bo) -> str:
-    """Yönetilen (managed) BO için ek kaydetme: yalnız denetim kaydı."""
+    """Yönetilen (managed) BO için ek kaydetme: yalnız denetim kaydı (save_modified içinde, varlık başına blok)."""
     ents = [bo.root] + bo.children
-    rq = bo.root.name("R")
-    defs = "\n".join(f"    METHODS audit_{e.alias.lower()}\n      IMPORTING create TYPE REQUEST FOR CHANGE {rq}\n"
-                     f"                update TYPE REQUEST FOR CHANGE {rq}\n"
-                     f"                delete TYPE REQUEST FOR DELETE {rq}." for e in ents)
-    calls = "\n".join(f"    audit_{e.alias.lower()}( create = create update = update delete = delete )." for e in ents)
-    impls = ""
+    body = ""
     for e in ents:
         a = e.alias.lower()
-        impls += (f"  METHOD audit_{a}.\n    DATA lv_fields TYPE string.\n"
+        body += _suffix_vars(
                   f"    LOOP AT create-{a} INTO DATA(ls_new).\n{_audit_call(e, bo.root, 'ls_new', 'CREATE', otype=bo.audit_type)}    ENDLOOP.\n"
                   f"    LOOP AT update-{a} INTO DATA(ls_upd).\n{_audit_call(e, bo.root, 'ls_upd', 'UPDATE', True, otype=bo.audit_type)}    ENDLOOP.\n"
-                  f"    LOOP AT delete-{a} INTO DATA(ls_del).\n{_audit_call(e, bo.root, 'ls_del', 'DELETE', otype=bo.audit_type)}    ENDLOOP.\n"
-                  f"  ENDMETHOD.\n\n")
+                  f"    LOOP AT delete-{a} INTO DATA(ls_del).\n{_audit_call(e, bo.root, 'ls_del', 'DELETE', otype=bo.audit_type)}    ENDLOOP.\n", a)
     return f"""CLASS lsc_{bo.root.alias.lower()} DEFINITION INHERITING FROM cl_abap_behavior_saver.
   PROTECTED SECTION.
     METHODS save_modified REDEFINITION.
-  PRIVATE SECTION.
-{defs}
 ENDCLASS.
 
 CLASS lsc_{bo.root.alias.lower()} IMPLEMENTATION.
 
   METHOD save_modified.
     " Yönetim değişiklikleri denetim günlüğüne (spec: değişiklik izi).
-{calls}
+    DATA lv_fields TYPE string.
+{body.rstrip()}
   ENDMETHOD.
-
-{impls.rstrip()}
 
 ENDCLASS.
 """
@@ -404,31 +400,24 @@ def _save_entity(e: Ent, alias: str, cascade: List[Ent], root: Optional[Ent] = N
 
 
 def _saver(bo: Bo) -> str:
-    # Her varlık kendi bloğunda; DATA(...) adları çakışmasın diye yöntem başına bir varlık.
+    # 7.57: tek save_modified; varlık blokları değişken adlarıyla ayrılır.
     ents = [(bo.root, bo.children)] + [(c, []) for c in bo.children]
-    defs = "\n".join(f"    METHODS save_{e.alias.lower()}\n      IMPORTING create TYPE REQUEST FOR CHANGE {bo.root.name('R')}\n"
-                     f"                update TYPE REQUEST FOR CHANGE {bo.root.name('R')}\n"
-                     f"                delete TYPE REQUEST FOR DELETE {bo.root.name('R')}."
-                     for e, _ in ents)
-    calls = "\n".join(f"    save_{e.alias.lower()}( create = create update = update delete = delete )." for e, _ in ents)
-    impls = "\n".join(f"  METHOD save_{e.alias.lower()}.{_save_entity(e, e.alias, casc, bo.root, bo.audit)}  ENDMETHOD.\n"
-                      for e, casc in ents)
+    body = "".join(_suffix_vars(_save_entity(e, e.alias, casc, bo.root, bo.audit).replace("\n    DATA lv_fields TYPE string.", ""),
+                                e.alias.lower()) for e, casc in ents)
+    decl = "\n    DATA lv_fields TYPE string." if bo.audit else ""
     return f"""CLASS lsc_{bo.root.alias.lower()} DEFINITION INHERITING FROM cl_abap_behavior_saver.
   PROTECTED SECTION.
     METHODS save_modified REDEFINITION.
-  PRIVATE SECTION.
-{defs}
 ENDCLASS.
 
 CLASS lsc_{bo.root.alias.lower()} IMPLEMENTATION.
 
   METHOD save_modified.
-    " Unmanaged save: tablolar burada yazılır, ardından türetilmiş tablolar yeniden hesaplanır.
-{calls}
+    " Unmanaged save: tablolar burada yazılır, ardından türetilmiş tablolar yeniden hesaplanır.{decl}
+{body.rstrip()}
 {bo.after_save.rstrip()}
   ENDMETHOD.
 
-{impls}
 ENDCLASS.
 """
 

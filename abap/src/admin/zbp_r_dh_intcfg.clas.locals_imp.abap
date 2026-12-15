@@ -41,46 +41,37 @@ ENDCLASS.
 CLASS lsc_intcfg DEFINITION INHERITING FROM cl_abap_behavior_saver.
   PROTECTED SECTION.
     METHODS save_modified REDEFINITION.
-  PRIVATE SECTION.
-    METHODS audit_intcfg
-      IMPORTING create TYPE REQUEST FOR CHANGE ZR_DH_IntCfg
-                update TYPE REQUEST FOR CHANGE ZR_DH_IntCfg
-                delete TYPE REQUEST FOR DELETE ZR_DH_IntCfg.
 ENDCLASS.
 
 CLASS lsc_intcfg IMPLEMENTATION.
 
   METHOD save_modified.
     " Yönetim değişiklikleri denetim günlüğüne (spec: değişiklik izi).
-    audit_intcfg( create = create update = update delete = delete ).
-  ENDMETHOD.
-
-  METHOD audit_intcfg.
     DATA lv_fields TYPE string.
-    LOOP AT create-intcfg INTO DATA(ls_new).
+    LOOP AT create-intcfg INTO DATA(ls_new_intcfg).
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
-                         iv_action   = 'CREATE' iv_detail = |IntCfg { ls_new-Code }| ).
+                         iv_action   = 'CREATE' iv_detail = |IntCfg { ls_new_intcfg-Code }| ).
     ENDLOOP.
-    LOOP AT update-intcfg INTO DATA(ls_upd).
+    LOOP AT update-intcfg INTO DATA(ls_upd_intcfg).
       CLEAR lv_fields.
-      IF ls_upd-%control-Status = if_abap_behv=>mk-on.
+      IF ls_upd_intcfg-%control-Status = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` Status`.
       ENDIF.
-      IF ls_upd-%control-Dest = if_abap_behv=>mk-on.
+      IF ls_upd_intcfg-%control-Dest = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` Dest`.
       ENDIF.
-      IF ls_upd-%control-Settings = if_abap_behv=>mk-on.
+      IF ls_upd_intcfg-%control-Settings = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` Settings`.
       ENDIF.
-      IF ls_upd-%control-Sort = if_abap_behv=>mk-on.
+      IF ls_upd_intcfg-%control-Sort = if_abap_behv=>mk-on.
         lv_fields = lv_fields && ` Sort`.
       ENDIF.
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
-                         iv_action   = 'UPDATE' iv_detail = |IntCfg { ls_upd-Code }:{ lv_fields }| ).
+                         iv_action   = 'UPDATE' iv_detail = |IntCfg { ls_upd_intcfg-Code }:{ lv_fields }| ).
     ENDLOOP.
-    LOOP AT delete-intcfg INTO DATA(ls_del).
+    LOOP AT delete-intcfg INTO DATA(ls_del_intcfg).
       zcl_dh_audit=>log( iv_obj_type = 'CFG' iv_obj_id = VALUE #( )
-                         iv_action   = 'DELETE' iv_detail = |IntCfg { ls_del-Code }| ).
+                         iv_action   = 'DELETE' iv_detail = |IntCfg { ls_del_intcfg-Code }| ).
     ENDLOOP.
   ENDMETHOD.
 
