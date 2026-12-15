@@ -1,0 +1,6 @@
+@EndUserText.label: 'User role assignment base access'
+@MappingRole: true
+define role ZR_DH_USERROLE {
+  grant select on ZR_DH_UserRole
+    where Uname = aspect user or ( ) = aspect pfcg_auth( ZDH_APP, ACTVT = '02' );
+}

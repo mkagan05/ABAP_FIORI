@@ -1,4 +1,4 @@
-@AccessControl.authorizationCheck: #NOT_REQUIRED
+@AccessControl.authorizationCheck: #CHECK
 @EndUserText.label: 'DocHub controlled document'
 // Kontrollü doküman (plan M6 Ruling 1–4). Gözden geçirme gecikti/yaklaşıyor hesaplanır (yalnız E).
 define root view entity ZR_DH_QDoc

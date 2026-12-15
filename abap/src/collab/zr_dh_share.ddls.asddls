@@ -1,4 +1,4 @@
-@AccessControl.authorizationCheck: #NOT_REQUIRED
+@AccessControl.authorizationCheck: #CHECK
 @EndUserText.label: 'DocHub share'
 // Paylaşım (plan M3 Ruling 1–6). Jeton, parola ve kodun özetleri görünümde yoktur.
 // EffStatus: A ve bitişi geçmiş → E (süresi doldu).

@@ -1,0 +1,6 @@
+@EndUserText.label: 'Follow base access'
+@MappingRole: true
+define role ZR_DH_FOLLOW {
+  grant select on ZR_DH_Follow
+    where Uname = aspect user;
+}

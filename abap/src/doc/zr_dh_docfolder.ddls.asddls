@@ -1,4 +1,4 @@
-@AccessControl.authorizationCheck: #NOT_REQUIRED
+@AccessControl.authorizationCheck: #CHECK
 @EndUserText.label: 'DocHub document folder link'
 define view entity ZR_DH_DocFolder
   as select from zdh_folder_doc

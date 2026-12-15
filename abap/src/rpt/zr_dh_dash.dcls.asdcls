@@ -1,0 +1,6 @@
+@EndUserText.label: 'Dashboard layout base access'
+@MappingRole: true
+define role ZR_DH_DASH {
+  grant select on ZR_DH_Dash
+    where Uname = aspect user;
+}

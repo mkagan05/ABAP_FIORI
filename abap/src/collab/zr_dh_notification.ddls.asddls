@@ -1,4 +1,4 @@
-@AccessControl.authorizationCheck: #NOT_REQUIRED
+@AccessControl.authorizationCheck: #CHECK
 @EndUserText.label: 'DocHub notification'
 // Uygulama içi bildirim (plan M3 Ruling 8): tür + parametreler (JSON dizi), metin istemcide kullanıcının dilinde.
 define root view entity ZR_DH_Notification

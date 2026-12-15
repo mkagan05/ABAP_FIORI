@@ -3,5 +3,5 @@
 // Plan M5 Ruling 6: birimde evrak türü için RD ve gizlilik seviyesi; sorumlu ve kaydeden her zaman.
 define role ZC_DH_REGISTRY {
   grant select on ZC_DH_Registry
-    where _Visible.Uname = aspect user;
+    where inheriting conditions from super;
 }

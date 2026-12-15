@@ -1,4 +1,4 @@
-@AccessControl.authorizationCheck: #NOT_REQUIRED
+@AccessControl.authorizationCheck: #CHECK
 @EndUserText.label: 'DocHub correspondence'
 // Gelen-giden evrak (plan M5 Ruling 1–2). Süresi geçti hesaplanır: H/W, cevap tarihi bugünden önce.
 define root view entity ZR_DH_Registry

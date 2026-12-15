@@ -95,7 +95,9 @@ def _validations(e: Ent) -> List[str]:
 
 def _r_view(bo: Bo, e: Ent, is_root: bool) -> str:
     rname = e.name("R")
-    lines = ["@AccessControl.authorizationCheck: #NOT_REQUIRED", f"@EndUserText.label: '{e.label}'"]
+    # 7.57: işlemsel projeksiyonun rolü yalnız devralır; koşul temel (R) görünümün rolündedir.
+    check = "#CHECK" if bo.dcl and (is_root or bo.child_dcl) else "#NOT_REQUIRED"
+    lines = [f"@AccessControl.authorizationCheck: {check}", f"@EndUserText.label: '{e.label}'"]
     if is_root:
         lines.append(f"define root view entity {rname}")
         lines.append(f"  as select from {e.table}")
@@ -451,11 +453,16 @@ def build(bo: Bo, tests: bool = False):
     objs.append((f, bdef_xml(r.name("C"), r.label + " projection")))
     objs.append((f, raw(f"{r.name('C').lower()}.bdef.asbdef", _proj_bdef(bo))))
     for e in ([r] + (bo.children if bo.child_dcl else [])) if bo.dcl else []:
+        objs.append((f, dcls_xml(e.name("R"), e.label + " base access")))
+        objs.append((f, raw(f"{e.name('R').lower()}.dcls.asdcls",
+                            f"@EndUserText.label: '{e.label} base access'\n@MappingRole: true\n"
+                            f"define role {e.name('R').upper()} {{\n  grant select on {e.name('R')}\n"
+                            f"    where {bo.dcl};\n}}\n")))
         objs.append((f, dcls_xml(e.name("C"), e.label + " access")))
         objs.append((f, raw(f"{e.name('C').lower()}.dcls.asdcls",
                             f"@EndUserText.label: '{e.label} access'\n@MappingRole: true\n"
                             f"define role {e.name('C').upper()} {{\n  grant select on {e.name('C')}\n"
-                            f"    where {bo.dcl};\n}}\n")))
+                            f"    where inheriting conditions from super;\n}}\n")))
     pool = bo.pool.lower()
     objs.append((f, clas_xml(bo.pool.upper(), r.label + " behavior", tests=tests)))
     objs.append((f, raw(f"{pool}.clas.abap",

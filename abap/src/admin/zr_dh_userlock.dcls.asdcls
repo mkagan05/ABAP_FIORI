@@ -1,0 +1,6 @@
+@EndUserText.label: 'User lock base access'
+@MappingRole: true
+define role ZR_DH_USERLOCK {
+  grant select on ZR_DH_UserLock
+    where ( ) = aspect pfcg_auth( ZDH_APP, ACTVT = '02' );
+}

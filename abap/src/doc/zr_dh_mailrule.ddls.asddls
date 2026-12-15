@@ -1,4 +1,4 @@
-@AccessControl.authorizationCheck: #NOT_REQUIRED
+@AccessControl.authorizationCheck: #CHECK
 @EndUserText.label: 'E-mail intake rule'
 define root view entity ZR_DH_MailRule
   as select from zdh_mail_rule

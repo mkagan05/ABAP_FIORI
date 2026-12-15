@@ -1,4 +1,4 @@
-@AccessControl.authorizationCheck: #NOT_REQUIRED
+@AccessControl.authorizationCheck: #CHECK
 @EndUserText.label: 'DocHub controlled document distribution'
 // Dağıtım satırı: R rol, U birim (alt birimlerle), K kişi. WHO rol/birimde kimliğin onaltılık yazımı.
 define view entity ZR_DH_QDist

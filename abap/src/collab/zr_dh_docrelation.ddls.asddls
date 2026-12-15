@@ -1,4 +1,4 @@
-@AccessControl.authorizationCheck: #NOT_REQUIRED
+@AccessControl.authorizationCheck: #CHECK
 @EndUserText.label: 'Document relation'
 define root view entity ZR_DH_DocRelation
   as select from zdh_doc_rel

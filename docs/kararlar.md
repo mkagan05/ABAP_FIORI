@@ -1013,3 +1013,9 @@ Projenin tamamı alan alan bağımsız inceleyicilerle okundu; her bulgu güncel
 - `ZR_DH_MailIn`: `discard` eylem adı taslak için ayrılmış → `dismiss` (OData eylem adı değişti; yükleme uygulaması, mock ve testler güncellendi). `ZCL_DH_MAIL_STORE=>discard` sınıf yöntemi adı aynı kaldı.
 - `ZDH_FINAL_JOB`: zaman damgası `timestampl` olarak tanımlandı. `ZDH_VERIFY`: POSIX `regex` → `pcre`.
 - `numbering:managed` uyarıları (MailIn, QAck) bilerek bırakıldı: anahtarlar kodla verilir.
+
+### Beşinci SAP etkinleştirmesi (15.12.2026)
+
+- 7.57'de işlemsel projeksiyonun (ZC_, BO projeksiyonu) erişim rolü koşul içeremez ("Unsupported statement in context of transactional projection view"). 35 rolün koşulu temel görünümün yeni rolüne (`ZR_DH_*`, `@AccessControl.authorizationCheck: #CHECK`) taşındı; ZC rolü `where inheriting conditions from super`. Koşullar değişmedi.
+- `ZR_DH_DocIndex`'e salt okunur `RuleRank` alanı eklendi (rol koşulu temel görünümde alan ister).
+- Temel görünümlere ABAP SQL ile doğrudan okuma yok (denetlendi); RAP EML okumaları DCL'den etkilenmez, iç görünümler (CDS→CDS) de etkilenmez.

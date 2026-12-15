@@ -19,6 +19,15 @@ const walk = (d) => readdirSync(d).forEach((f) => {
   const src = readFileSync(p, "utf8");
   if (p.endsWith(".tabl.xml")) {
     for (const m of src.matchAll(/<FIELDNAME>([A-Z0-9_]+)<\/FIELDNAME>/g)) if (RESERVED.has(m[1])) bad(p, m[1]);
+  } else if (p.endsWith(".dcls.asdcls")) {
+    // 7.57: projeksiyon görünümünün rolü yalnız "inheriting conditions from super" olabilir.
+    const ent = (/grant\s+select\s+on\s+(\w+)/i.exec(src) || [])[1];
+    const ddls = ent && join(d, ent.toLowerCase() + ".ddls.asddls");
+    let isProj = false;
+    try { isProj = /as\s+projection\s+on/i.test(readFileSync(ddls, "utf8")); } catch (e) { /* başka klasörde */ }
+    if (isProj && !/inheriting\s+conditions\s+from\s+super/i.test(src)) {
+      console.error(`${p}: projeksiyon rolü koşul içeremez; koşulu temel görünümün rolüne taşıyın`); errors++;
+    }
   } else if (p.endsWith(".bdef.asbdef")) {
     // 7.57 BDEF: "Activate optimized" ve işlev seçenekleri yok; taslak eylem adları ayrılmış.
     const code = src.replace(/\/\/.*$/gm, "");

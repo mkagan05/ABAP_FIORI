@@ -1,4 +1,4 @@
-@AccessControl.authorizationCheck: #NOT_REQUIRED
+@AccessControl.authorizationCheck: #CHECK
 @EndUserText.label: 'User preference'
 define root view entity ZR_DH_UserPref
   as select from zdh_user_pref

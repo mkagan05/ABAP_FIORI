@@ -1,4 +1,4 @@
-@AccessControl.authorizationCheck: #NOT_REQUIRED
+@AccessControl.authorizationCheck: #CHECK
 @EndUserText.label: 'User lock'
 define view entity ZR_DH_UserLock
   as select from zdh_user_lock

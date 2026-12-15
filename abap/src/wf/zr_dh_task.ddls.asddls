@@ -1,4 +1,4 @@
-@AccessControl.authorizationCheck: #NOT_REQUIRED
+@AccessControl.authorizationCheck: #CHECK
 @EndUserText.label: 'DocHub flow task'
 // Görev + adım, akış, belge ve gönderen. Kararlar motorla (unmanaged save, Ruling 3).
 define root view entity ZR_DH_Task

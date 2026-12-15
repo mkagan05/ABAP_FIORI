@@ -2,5 +2,5 @@
 @MappingRole: true
 define role ZC_DH_DOCUMENT {
   grant select on ZC_DH_Document
-    where _Visible.Uname = aspect user;
+    where inheriting conditions from super;
 }

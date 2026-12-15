@@ -1,4 +1,4 @@
-@AccessControl.authorizationCheck: #NOT_REQUIRED
+@AccessControl.authorizationCheck: #CHECK
 @EndUserText.label: 'Integration'
 define root view entity ZR_DH_IntCfg
   as select from zdh_int_cfg

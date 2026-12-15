@@ -1,4 +1,4 @@
-@AccessControl.authorizationCheck: #NOT_REQUIRED
+@AccessControl.authorizationCheck: #CHECK
 @EndUserText.label: 'DocHub document index value'
 // Doctype yalnız okunur: alan metni (ZI_DH_FieldText) için belgeden alınır.
 define view entity ZR_DH_DocIndex
@@ -18,6 +18,7 @@ define view entity ZR_DH_DocIndex
       Idx.value_n   as ValueN,
       Idx.value_d   as ValueD,
       Idx.value_s   as ValueStr,
+      _Rule.Rnk     as RuleRank,
       _Document,
       _FieldText,
       _Rule

@@ -121,7 +121,7 @@ etag dependent by _Document
   // M7a: alan kuralı olan değer silinip yeniden yaratılarak değiştirilemez (silme özelliği, yaratma doğrulaması).
   delete ( features : instance );
 
-  field ( readonly ) DocId, Doctype, ValueStr, ValueN, ValueD;
+  field ( readonly ) DocId, Doctype, ValueStr, ValueN, ValueD, RuleRank;
   field ( mandatory : create, readonly : update ) Fieldname;
   // M7a Ruling 6: kişinin rollerinde alan kuralı (R salt okunur; M, H zaten görünmez) varsa değer değiştirilemez.
   field ( features : instance ) ValueC;

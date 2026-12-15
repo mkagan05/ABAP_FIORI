@@ -1,4 +1,4 @@
-@AccessControl.authorizationCheck: #NOT_REQUIRED
+@AccessControl.authorizationCheck: #CHECK
 @EndUserText.label: 'User role assignment'
 define root view entity ZR_DH_UserRole
   as select from zdh_user_role

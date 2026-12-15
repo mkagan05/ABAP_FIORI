@@ -1,0 +1,6 @@
+@EndUserText.label: 'Report subscription base access'
+@MappingRole: true
+define role ZR_DH_REPORTSUB {
+  grant select on ZR_DH_ReportSub
+    where Uname = aspect user;
+}

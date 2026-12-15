@@ -1,4 +1,4 @@
-@AccessControl.authorizationCheck: #NOT_REQUIRED
+@AccessControl.authorizationCheck: #CHECK
 @EndUserText.label: 'Folder access rule'
 define view entity ZR_DH_FolderAcl
   as select from zdh_folder_acl

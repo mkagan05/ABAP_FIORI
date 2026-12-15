@@ -3,5 +3,5 @@
 // Talebi dokümanı gören herkes görür (Ruling 4: talep açma da öyle).
 define role ZC_DH_QCR {
   grant select on ZC_DH_QCr
-    where _Visible.Uname = aspect user;
+    where inheriting conditions from super;
 }

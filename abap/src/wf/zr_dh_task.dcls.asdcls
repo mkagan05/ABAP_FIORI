@@ -1,0 +1,6 @@
+@EndUserText.label: 'DocHub flow task base access'
+@MappingRole: true
+define role ZR_DH_TASK {
+  grant select on ZR_DH_Task
+    where _Visible.Uname = aspect user;
+}

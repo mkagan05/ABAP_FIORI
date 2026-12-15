@@ -1,4 +1,4 @@
-@AccessControl.authorizationCheck: #NOT_REQUIRED
+@AccessControl.authorizationCheck: #CHECK
 @EndUserText.label: 'Folder text'
 define view entity ZR_DH_FolderTx
   as select from zdh_foldert

@@ -1,0 +1,6 @@
+@EndUserText.label: 'User preference base access'
+@MappingRole: true
+define role ZR_DH_USERPREF {
+  grant select on ZR_DH_UserPref
+    where Uname = aspect user;
+}

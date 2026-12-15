@@ -1,4 +1,4 @@
-@AccessControl.authorizationCheck: #NOT_REQUIRED
+@AccessControl.authorizationCheck: #CHECK
 @EndUserText.label: 'Saved search'
 define root view entity ZR_DH_SavedSearch
   as select from zdh_saved_srch

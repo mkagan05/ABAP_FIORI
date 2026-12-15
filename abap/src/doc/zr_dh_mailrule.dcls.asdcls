@@ -1,0 +1,6 @@
+@EndUserText.label: 'E-mail intake rule base access'
+@MappingRole: true
+define role ZR_DH_MAILRULE {
+  grant select on ZR_DH_MailRule
+    where ( ) = aspect pfcg_auth( ZDH_APP, ACTVT = '02' );
+}

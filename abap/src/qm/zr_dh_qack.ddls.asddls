@@ -1,4 +1,4 @@
-@AccessControl.authorizationCheck: #NOT_REQUIRED
+@AccessControl.authorizationCheck: #CHECK
 @EndUserText.label: 'DocHub read acknowledgement'
 // Okuma onayı (plan M6 Ruling 2, 4). Gecikti saklanmaz: bekliyor ve son tarih geçmişse StatusShown = L.
 define root view entity ZR_DH_QAck

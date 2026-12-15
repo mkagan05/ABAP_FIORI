@@ -1,0 +1,8 @@
+@EndUserText.label: 'DocHub share base access'
+@MappingRole: true
+define role ZR_DH_SHARE {
+  grant select on ZR_DH_Share
+    where CreatedBy = aspect user
+       or ( ) = aspect pfcg_auth( ZDH_APP, ACTVT = '02' )
+       or ( Status = 'P' and _DocManager.Manager = aspect user );
+}

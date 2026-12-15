@@ -1,4 +1,4 @@
-@AccessControl.authorizationCheck: #NOT_REQUIRED
+@AccessControl.authorizationCheck: #CHECK
 @EndUserText.label: 'DocHub e-mail intake queue'
 // Plan M8 Task 6: kuyruk satırı yalnız eylemlerle değişir (markImported, dismiss); satırı SO50 çıkışı yazar.
 define root view entity ZR_DH_MailIn

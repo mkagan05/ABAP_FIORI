@@ -1,0 +1,7 @@
+@EndUserText.label: 'DocHub change request base access'
+@MappingRole: true
+// Talebi dokümanı gören herkes görür (Ruling 4: talep açma da öyle).
+define role ZR_DH_QCR {
+  grant select on ZR_DH_QCr
+    where _Visible.Uname = aspect user;
+}

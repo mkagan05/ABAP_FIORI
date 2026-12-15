@@ -1,4 +1,4 @@
-@AccessControl.authorizationCheck: #NOT_REQUIRED
+@AccessControl.authorizationCheck: #CHECK
 @EndUserText.label: 'DocHub document business object link'
 // GOS bağlantısı: iş nesnesi türü (ör. BUS2081) ve anahtarı.
 define view entity ZR_DH_DocObject

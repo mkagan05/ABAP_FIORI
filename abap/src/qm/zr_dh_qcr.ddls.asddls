@@ -1,4 +1,4 @@
-@AccessControl.authorizationCheck: #NOT_REQUIRED
+@AccessControl.authorizationCheck: #CHECK
 @EndUserText.label: 'DocHub change request'
 // Doküman değişiklik talebi (plan M6 Ruling 5). Numara kayıtta verilir.
 define root view entity ZR_DH_QCr

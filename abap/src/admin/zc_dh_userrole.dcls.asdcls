@@ -2,5 +2,5 @@
 @MappingRole: true
 define role ZC_DH_USERROLE {
   grant select on ZC_DH_UserRole
-    where Uname = aspect user or ( ) = aspect pfcg_auth( ZDH_APP, ACTVT = '02' );
+    where inheriting conditions from super;
 }

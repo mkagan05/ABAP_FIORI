@@ -1,4 +1,4 @@
-@AccessControl.authorizationCheck: #NOT_REQUIRED
+@AccessControl.authorizationCheck: #CHECK
 @EndUserText.label: 'Report subscription'
 define root view entity ZR_DH_ReportSub
   as select from zdh_rpt_sub

@@ -1,4 +1,4 @@
-@AccessControl.authorizationCheck: #NOT_REQUIRED
+@AccessControl.authorizationCheck: #CHECK
 @EndUserText.label: 'DocHub document version'
 // Content yalnız yükleme aktarımı içindir: kaydetmede saklama yerine yazılır ve boşaltılır
 // (saklama hatasında geçici olarak tabloda kalır, StorageId boş).

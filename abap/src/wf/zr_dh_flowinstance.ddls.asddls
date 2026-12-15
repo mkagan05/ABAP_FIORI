@@ -1,4 +1,4 @@
-@AccessControl.authorizationCheck: #NOT_REQUIRED
+@AccessControl.authorizationCheck: #CHECK
 @EndUserText.label: 'DocHub flow instance'
 // Örnek + akış adı, belge, açık adım ve atanan (paralelde ilk). Eylemler motorla (unmanaged save).
 define root view entity ZR_DH_FlowInstance
