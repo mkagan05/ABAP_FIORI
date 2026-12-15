@@ -68,13 +68,13 @@ CLASS lhc_registry IMPLEMENTATION.
     SELECT * FROM zdh_reg FOR ALL ENTRIES IN @keys WHERE reg_id = @keys-RegId INTO TABLE @DATA(lt_rows).
     LOOP AT keys INTO DATA(ls_key).
       DATA(ls_row) = VALUE #( lt_rows[ reg_id = ls_key-RegId ] OPTIONAL ).
-      DATA(lv_edit) = COND abp_behv_auth(
+      DATA(lv_edit) = COND zif_dh_types=>ty_behv_auth(
         WHEN ls_row IS NOT INITIAL
              AND ( ls_row-created_by = sy-uname
                    OR zcl_dh_reg=>can_act( iv_action = 'CH' is_reg = ls_row ) = abap_true )
         THEN if_abap_behv=>auth-allowed ELSE if_abap_behv=>auth-unauthorized ).
       " Taslağı iptal etmek evrak izni X ister (M7a kararı).
-      DATA(lv_delete) = COND abp_behv_auth(
+      DATA(lv_delete) = COND zif_dh_types=>ty_behv_auth(
         WHEN ls_row IS NOT INITIAL
              AND zcl_dh_reg=>reg_code_ok( `X` ) = abap_true
              AND ( ls_row-created_by = sy-uname
@@ -95,9 +95,9 @@ CLASS lhc_registry IMPLEMENTATION.
     READ ENTITIES OF zr_dh_registry IN LOCAL MODE ENTITY Registry FIELDS ( Dir Status ) WITH CORRESPONDING #( keys )
       RESULT DATA(lt_rows).
     result = VALUE #( FOR r IN lt_rows
-      LET draft = COND abp_behv_op_ctrl( WHEN r-Status = 'D' THEN if_abap_behv=>fc-o-enabled
+      LET draft = COND zif_dh_types=>ty_behv_fc( WHEN r-Status = 'D' THEN if_abap_behv=>fc-o-enabled
                                          ELSE if_abap_behv=>fc-o-disabled )
-          open  = COND abp_behv_op_ctrl( WHEN r-Dir = 'I' AND ( r-Status = 'H' OR r-Status = 'W' )
+          open  = COND zif_dh_types=>ty_behv_fc( WHEN r-Dir = 'I' AND ( r-Status = 'H' OR r-Status = 'W' )
                                          THEN if_abap_behv=>fc-o-enabled ELSE if_abap_behv=>fc-o-disabled ) IN
       ( %tky             = r-%tky
         %update          = draft

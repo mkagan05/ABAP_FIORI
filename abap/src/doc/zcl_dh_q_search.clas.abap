@@ -13,11 +13,11 @@ CLASS zcl_dh_q_search IMPLEMENTATION.
     DATA(lo_paging) = io_request->get_paging( ).
 
     IF io_request->is_data_requested( ) = abap_true.
-      DATA(lv_top) = lo_paging->get_page_size( ).
+      DATA(lv_top) = CONV i( lo_paging->get_page_size( ) ).
       IF lv_top = if_rap_query_paging=>page_size_unlimited.
         lv_top = 0.
       ENDIF.
-      LOOP AT lo_search->find( iv_top = lv_top iv_skip = lo_paging->get_offset( ) ) INTO DATA(ls_hit).
+      LOOP AT lo_search->find( iv_top = lv_top iv_skip = CONV i( lo_paging->get_offset( ) ) ) INTO DATA(ls_hit).
         APPEND VALUE #( docid       = ls_hit-doc_id
                         doctype     = ls_hit-doctype
                         doctypetext = ls_hit-doctype_text

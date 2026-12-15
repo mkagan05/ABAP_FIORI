@@ -58,14 +58,12 @@ CLASS lhc_qdoc IMPLEMENTATION.
     DATA(lo_auth) = zcl_dh_auth=>get( ).
     LOOP AT keys INTO DATA(ls_key).
       DATA(ls_row) = VALUE #( lt_rows[ qdoc_id = ls_key-QdocId ] OPTIONAL ).
-      DATA(lv_auth) = COND abp_behv_auth(
+      DATA(lv_auth) = COND zif_dh_types=>ty_behv_auth(
         WHEN ls_row IS NOT INITIAL AND lo_auth->can_doc( iv_doc_id = ls_row-doc_id iv_action = 'CH' ) = abap_true
         THEN if_abap_behv=>auth-allowed ELSE if_abap_behv=>auth-unauthorized ).
       APPEND VALUE #( %tky        = ls_key-%tky
                       %update     = COND #( WHEN requested_authorizations-%update = if_abap_behv=>mk-on THEN lv_auth )
-                      %delete     = COND #( WHEN requested_authorizations-%delete = if_abap_behv=>mk-on THEN lv_auth )
-                      %assoc-_Dist = COND #( WHEN requested_authorizations-%assoc-_Dist = if_abap_behv=>mk-on
-                                             THEN lv_auth ) )
+                      %delete     = COND #( WHEN requested_authorizations-%delete = if_abap_behv=>mk-on THEN lv_auth ) )
              TO result.
       IF lv_auth <> if_abap_behv=>auth-allowed.
         APPEND VALUE #( %tky = ls_key-%tky %msg = zcx_dh=>create( iv_msgno = '040' iv_v1 = 'CH' ) ) TO reported-qdoc.
@@ -77,9 +75,9 @@ CLASS lhc_qdoc IMPLEMENTATION.
     READ ENTITIES OF zr_dh_qdoc IN LOCAL MODE ENTITY QDoc FIELDS ( Status ) WITH CORRESPONDING #( keys )
       RESULT DATA(lt_rows).
     result = VALUE #( FOR r IN lt_rows
-      LET open = COND abp_behv_op_ctrl( WHEN r-Status = 'T' OR r-Status = 'R' THEN if_abap_behv=>fc-o-enabled
+      LET open = COND zif_dh_types=>ty_behv_fc( WHEN r-Status = 'T' OR r-Status = 'R' THEN if_abap_behv=>fc-o-enabled
                                         ELSE if_abap_behv=>fc-o-disabled )
-          eff  = COND abp_behv_op_ctrl( WHEN r-Status = 'E' THEN if_abap_behv=>fc-o-enabled
+          eff  = COND zif_dh_types=>ty_behv_fc( WHEN r-Status = 'E' THEN if_abap_behv=>fc-o-enabled
                                         ELSE if_abap_behv=>fc-o-disabled ) IN
       ( %tky                  = r-%tky
         %update               = open

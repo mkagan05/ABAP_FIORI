@@ -53,7 +53,7 @@ CLASS ltcl_reg IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD due_skips_holiday.
-    mo_cal->mt_holiday = VALUE #( ( '20261207' ) ).
+    mo_cal->mt_holiday = VALUE #( ( CONV d( '20261207' ) ) ).
     cl_abap_unit_assert=>assert_equals( act = zcl_dh_reg=>due_date( iv_from = '20261204' iv_rule = 'W3' )
                                         exp = '20261210' ).
   ENDMETHOD.

@@ -260,7 +260,7 @@ CLASS ltcl_engine IMPLEMENTATION.
     zcl_dh_wf_engine=>decide( iv_task = only_task( lv_inst )-task_id iv_decision = 'A' iv_user = 'CHECKER' ).
     DATA(lt_open) = open_tasks( lv_inst ).
     zcl_dh_wf_engine=>decide( iv_task = lt_open[ 2 ]-task_id iv_decision = 'A' iv_user = 'MGR2' ).
-    SELECT SINGLE status FROM zdh_wf_task WHERE task_id = @lt_open[ 1 ]-task_id INTO @DATA(lv_status).
+    SELECT SINGLE status FROM zdh_wf_task WHERE task_id = @( lt_open[ 1 ]-task_id ) INTO @DATA(lv_status).
     cl_abap_unit_assert=>assert_equals( act = lv_status exp = 'C' ).
     cl_abap_unit_assert=>assert_equals( act = inst( lv_inst )-status exp = 'C' ).
   ENDMETHOD.

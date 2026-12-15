@@ -204,7 +204,7 @@ _i += """
       ENTITY ReportSub FIELDS ( Uname ) WITH CORRESPONDING #( keys )
       RESULT DATA(lt_rows) FAILED failed.
     LOOP AT lt_rows INTO DATA(ls_row).
-      DATA(lv_auth) = COND abp_behv_auth( WHEN ls_row-Uname = sy-uname THEN if_abap_behv=>auth-allowed
+      DATA(lv_auth) = COND zif_dh_types=>ty_behv_auth( WHEN ls_row-Uname = sy-uname THEN if_abap_behv=>auth-allowed
                                           ELSE if_abap_behv=>auth-unauthorized ).
       APPEND VALUE #( %tky    = ls_row-%tky
                       %update = COND #( WHEN requested_authorizations-%update = if_abap_behv=>mk-on THEN lv_auth )

@@ -156,9 +156,9 @@ def _inst_auth(alias, cond, ops=("delete",), msgno="040", admin_delete=False):
       RESULT DATA(lt_rows) FAILED failed.
     DATA(lv_admin) = zcl_dh_auth=>get( )->is_admin( ).
     LOOP AT lt_rows INTO DATA(ls_row).
-      DATA(lv_auth) = COND abp_behv_auth( WHEN {cond} THEN if_abap_behv=>auth-allowed
+      DATA(lv_auth) = COND zif_dh_types=>ty_behv_auth( WHEN {cond} THEN if_abap_behv=>auth-allowed
                                           ELSE if_abap_behv=>auth-unauthorized ).
-      DATA(lv_del) = COND abp_behv_auth( WHEN lv_admin = abap_true THEN if_abap_behv=>auth-allowed ELSE lv_auth ).
+      DATA(lv_del) = COND zif_dh_types=>ty_behv_auth( WHEN lv_admin = abap_true THEN if_abap_behv=>auth-allowed ELSE lv_auth ).
       APPEND VALUE #( %tky    = ls_row-%tky
 {sets} )
              TO result.
@@ -176,7 +176,7 @@ def _inst_auth(alias, cond, ops=("delete",), msgno="040", admin_delete=False):
       RESULT DATA(lt_rows) FAILED failed.
 {"    DATA(lo_auth) = zcl_dh_auth=>get( )." if "lo_auth" in cond else ""}
     LOOP AT lt_rows INTO DATA(ls_row).
-      DATA(lv_auth) = COND abp_behv_auth( WHEN {cond} THEN if_abap_behv=>auth-allowed
+      DATA(lv_auth) = COND zif_dh_types=>ty_behv_auth( WHEN {cond} THEN if_abap_behv=>auth-allowed
                                           ELSE if_abap_behv=>auth-unauthorized ).
       APPEND VALUE #( %tky    = ls_row-%tky
 {sets} )

@@ -698,14 +698,15 @@ USER = Bo(
                   ["uname"], "User lock", ops="internal update;\n  delete;")],
     auth_actions=["lock", "unlock", "syncFromSap"],
     proj_extra="  use action lock;\n  use action unlock;\n  use action syncFromSap;",
-    handler_defs="""    METHODS lock FOR MODIFY
+    handler_defs="""    "! LOCK yöntem adı kilit işleyicisine ayrılmış (FOR LOCK): lock_user.
+    METHODS lock_user FOR MODIFY
       IMPORTING keys FOR ACTION User~lock RESULT result.
     METHODS unlock FOR MODIFY
       IMPORTING keys FOR ACTION User~unlock RESULT result.
     METHODS sync_from_sap FOR MODIFY
       IMPORTING keys FOR ACTION User~syncFromSap RESULT result.""",
     handler_impls="""
-  METHOD lock.
+  METHOD lock_user.
     DATA lv_now TYPE timestampl.
     GET TIME STAMP FIELD lv_now.
     READ ENTITIES OF zr_dh_user IN LOCAL MODE
@@ -869,7 +870,7 @@ USERPREF = Bo(
   METHOD get_instance_authorizations.
     " Başkasının tercih satırında taslak açılamaz (taslak kilidi sahibinin dil değişikliğini engellerdi).
     LOOP AT keys INTO DATA(ls_key).
-      DATA(lv_auth) = COND abp_behv_auth( WHEN ls_key-Uname = sy-uname THEN if_abap_behv=>auth-allowed
+      DATA(lv_auth) = COND zif_dh_types=>ty_behv_auth( WHEN ls_key-Uname = sy-uname THEN if_abap_behv=>auth-allowed
                                           ELSE if_abap_behv=>auth-unauthorized ).
       APPEND VALUE #( %tky         = ls_key-%tky
                       %update      = COND #( WHEN requested_authorizations-%update = if_abap_behv=>mk-on THEN lv_auth )

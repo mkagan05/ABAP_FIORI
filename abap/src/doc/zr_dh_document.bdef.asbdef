@@ -21,7 +21,7 @@ etag master LocalLastChanged
   // M7d Ruling 2: oluştururken A (boş) ya da D (taslak); sonra yalnız eylemlerle.
   field ( readonly : update ) Status;
 
-  association _Versions { create; }
+  association _Versions { create ( features : instance ); }
   association _Index { create; }
   association _Folders { create; }
   association _Objects { create; }

@@ -56,7 +56,7 @@ CLASS zcl_dh_mail_inbound IMPLEMENTATION.
               lv_body = text_of( it_text = ls_cont-cont_text iv_html = xsdbool( lv_type = `HTM` ) ).
             ELSEIF ls_cont-cont_hex IS NOT INITIAL.
               lv_body = cl_abap_conv_codepage=>create_in( )->convert(
-                cl_bcs_convert=>solix_to_xstring( it_solix = ls_cont-cont_hex iv_size = CONV i( ls_attr-doc_size ) ) ).
+                cl_bcs_convert=>solix_to_xstring( it_solix = ls_cont-cont_hex iv_size = CONV i( ls_attr-docsize ) ) ).
             ENDIF.
             CONTINUE.
           ENDIF.
@@ -66,7 +66,7 @@ CLASS zcl_dh_mail_inbound IMPLEMENTATION.
           ENDIF.
           DATA(lv_content) = COND xstring(
             WHEN ls_cont-cont_hex IS NOT INITIAL
-            THEN cl_bcs_convert=>solix_to_xstring( it_solix = ls_cont-cont_hex iv_size = CONV i( ls_attr-doc_size ) )
+            THEN cl_bcs_convert=>solix_to_xstring( it_solix = ls_cont-cont_hex iv_size = CONV i( ls_attr-docsize ) )
             ELSE cl_abap_conv_codepage=>create_out( )->convert(
                    text_of( it_text = ls_cont-cont_text iv_html = xsdbool( lv_type = `HTM` ) ) ) ).
           APPEND VALUE #( file_name = lv_name mime = zcl_dh_file_rules=>mime_for( lv_name ) content = lv_content )

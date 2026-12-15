@@ -53,7 +53,7 @@ CLASS lhc_flowinstance IMPLEMENTATION.
       RESULT DATA(lt_rows) FAILED failed.
     LOOP AT lt_rows INTO DATA(ls_row).
       SELECT SINGLE owner FROM zdh_wf WHERE flow_id = @ls_row-FlowId AND ver = @ls_row-Ver INTO @DATA(lv_owner).
-      DATA(lv_auth) = COND abp_behv_auth( WHEN lv_admin = abap_true OR lv_owner = sy-uname
+      DATA(lv_auth) = COND zif_dh_types=>ty_behv_auth( WHEN lv_admin = abap_true OR lv_owner = sy-uname
                                           THEN if_abap_behv=>auth-allowed
                                           ELSE if_abap_behv=>auth-unauthorized ).
       APPEND VALUE #( %tky             = ls_row-%tky

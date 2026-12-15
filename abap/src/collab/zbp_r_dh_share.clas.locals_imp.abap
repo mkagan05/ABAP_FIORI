@@ -39,10 +39,10 @@ CLASS lhc_share IMPLEMENTATION.
     SELECT * FROM zdh_share FOR ALL ENTRIES IN @keys WHERE share_id = @keys-ShareId INTO TABLE @DATA(lt_rows).
     LOOP AT keys INTO DATA(ls_key).
       DATA(ls_share) = VALUE #( lt_rows[ share_id = ls_key-ShareId ] OPTIONAL ).
-      DATA(lv_revoke) = COND abp_behv_auth( WHEN ls_share IS NOT INITIAL
+      DATA(lv_revoke) = COND zif_dh_types=>ty_behv_auth( WHEN ls_share IS NOT INITIAL
                                                  AND zcl_dh_share=>can_revoke( ls_share ) = abap_true
                                             THEN if_abap_behv=>auth-allowed ELSE if_abap_behv=>auth-unauthorized ).
-      DATA(lv_decide) = COND abp_behv_auth( WHEN ls_share IS NOT INITIAL
+      DATA(lv_decide) = COND zif_dh_types=>ty_behv_auth( WHEN ls_share IS NOT INITIAL
                                                  AND zcl_dh_share=>can_decide( ls_share ) = abap_true
                                             THEN if_abap_behv=>auth-allowed ELSE if_abap_behv=>auth-unauthorized ).
       APPEND VALUE #( %tky            = ls_key-%tky

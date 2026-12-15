@@ -41,7 +41,7 @@ CLASS lhc_qack IMPLEMENTATION.
   METHOD acknowledge.
     LOOP AT keys INTO DATA(ls_key).
       TRY.
-          zcl_dh_qdm=>check_ack( iv_qdoc = ls_key-QdocId iv_rev = ls_key-Rev iv_uname = ls_key-Uname ).
+          zcl_dh_qdm=>check_ack( iv_qdoc = ls_key-QdocId iv_rev = CONV #( ls_key-Rev ) iv_uname = ls_key-Uname ).
           APPEND VALUE #( qdoc_id = ls_key-QdocId rev = ls_key-Rev uname = ls_key-Uname ) TO lcl_buffer=>gt_ops.
         CATCH zcx_dh INTO DATA(lx_rule).
           APPEND VALUE #( %tky = ls_key-%tky ) TO failed-qack.

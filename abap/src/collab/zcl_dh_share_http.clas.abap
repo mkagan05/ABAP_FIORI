@@ -390,8 +390,9 @@ CLASS zcl_dh_share_http IMPLEMENTATION.
   METHOD mark_text.
     DATA lv_until TYPE timestamp.
     lv_until = is_share-expires_at.
+    CONVERT TIME STAMP lv_until TIME ZONE 'UTC' INTO DATE DATA(lv_until_date).
     rv = |{ COND string( WHEN is_share-recipient IS NOT INITIAL THEN is_share-recipient
-                         ELSE `DocHub` ) } · { is_share-share_id(4) } · { lv_until DATE = ISO }|.
+                         ELSE `DocHub` ) } · { is_share-share_id(4) } · { lv_until_date DATE = ISO }|.
   ENDMETHOD.
 
   METHOD if_http_extension~handle_request.

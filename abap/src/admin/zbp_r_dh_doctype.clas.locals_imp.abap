@@ -18,7 +18,7 @@ CLASS lhc_doctype IMPLEMENTATION.
 
   METHOD get_global_authorizations.
     " Yönetim nesneleri: ZDH_APP ACTVT 02 (ZCL_DH_AUTH=>is_admin).
-    DATA lv_auth TYPE abp_behv_auth.
+    DATA lv_auth TYPE zif_dh_types=>ty_behv_auth.
     IF requested_authorizations IS INITIAL.
       RETURN.
     ENDIF.

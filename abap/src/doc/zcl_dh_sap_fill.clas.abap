@@ -94,7 +94,8 @@ CLASS zcl_dh_sap_fill IMPLEMENTATION.
         CONTINUE.
       ENDIF.
       CLEAR lv_known.
-      AUTHORITY-CHECK OBJECT 'S_TABU_NAM' ID 'ACTVT' FIELD '03' ID 'TABLE' FIELD lv_tab.
+      DATA(lv_tabname) = CONV tabname( lv_tab ).
+      AUTHORITY-CHECK OBJECT 'S_TABU_NAM' ID 'ACTVT' FIELD '03' ID 'TABLE' FIELD lv_tabname.
       IF sy-subrc <> 0.
         CONTINUE.
       ENDIF.

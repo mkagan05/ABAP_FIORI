@@ -4,7 +4,8 @@ CLASS lhc_user DEFINITION INHERITING FROM cl_abap_behavior_handler.
   PRIVATE SECTION.
     METHODS get_global_authorizations FOR GLOBAL AUTHORIZATION
       IMPORTING REQUEST requested_authorizations FOR User RESULT result.
-    METHODS lock FOR MODIFY
+    "! LOCK yöntem adı kilit işleyicisine ayrılmış (FOR LOCK): lock_user.
+    METHODS lock_user FOR MODIFY
       IMPORTING keys FOR ACTION User~lock RESULT result.
     METHODS unlock FOR MODIFY
       IMPORTING keys FOR ACTION User~unlock RESULT result.
@@ -16,7 +17,7 @@ CLASS lhc_user IMPLEMENTATION.
 
   METHOD get_global_authorizations.
     " Yönetim nesneleri: ZDH_APP ACTVT 02 (ZCL_DH_AUTH=>is_admin).
-    DATA lv_auth TYPE abp_behv_auth.
+    DATA lv_auth TYPE zif_dh_types=>ty_behv_auth.
     IF requested_authorizations IS INITIAL.
       RETURN.
     ENDIF.
@@ -36,7 +37,7 @@ CLASS lhc_user IMPLEMENTATION.
     result-%action-Edit = lv_auth.
   ENDMETHOD.
 
-  METHOD lock.
+  METHOD lock_user.
     DATA lv_now TYPE timestampl.
     GET TIME STAMP FIELD lv_now.
     READ ENTITIES OF zr_dh_user IN LOCAL MODE

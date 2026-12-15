@@ -41,7 +41,7 @@ CLASS lhc_qcr IMPLEMENTATION.
     READ ENTITIES OF zr_dh_qcr IN LOCAL MODE ENTITY QCr FIELDS ( Status ) WITH CORRESPONDING #( keys )
       RESULT DATA(lt_rows).
     result = VALUE #( FOR r IN lt_rows
-      LET open = COND abp_behv_op_ctrl( WHEN r-Status = 'N' THEN if_abap_behv=>fc-o-enabled
+      LET open = COND zif_dh_types=>ty_behv_fc( WHEN r-Status = 'N' THEN if_abap_behv=>fc-o-enabled
                                         ELSE if_abap_behv=>fc-o-disabled ) IN
       ( %tky = r-%tky %action-accept = open %action-reject = open ) ).
   ENDMETHOD.

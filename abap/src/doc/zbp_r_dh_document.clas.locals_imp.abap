@@ -111,9 +111,6 @@ CLASS lhc_document IMPLEMENTATION.
     " İzinli kalan eylemde (OnlyOffice, kilit koyma, nihai kilitli belgeyi çöpe atma) hata iletisi dönmez.
     DATA(lv_asks_change) = xsdbool(
          requested_authorizations-%update = if_abap_behv=>mk-on
-      OR requested_authorizations-%assoc-_Index = if_abap_behv=>mk-on
-      OR requested_authorizations-%assoc-_Folders = if_abap_behv=>mk-on
-      OR requested_authorizations-%assoc-_Objects = if_abap_behv=>mk-on
       OR requested_authorizations-%action-uploadNewVersion = if_abap_behv=>mk-on
       OR requested_authorizations-%action-checkOut = if_abap_behv=>mk-on
       OR requested_authorizations-%action-archive = if_abap_behv=>mk-on
@@ -163,14 +160,8 @@ CLASS lhc_document IMPLEMENTATION.
         %tky                     = ls_doc-%tky
         %update                  = COND #( WHEN lv_change = abap_true THEN if_abap_behv=>auth-allowed
                                            ELSE if_abap_behv=>auth-unauthorized )
-        %assoc-_Index            = COND #( WHEN lv_change = abap_true THEN if_abap_behv=>auth-allowed
-                                           ELSE if_abap_behv=>auth-unauthorized )
-        %assoc-_Folders          = COND #( WHEN lv_change = abap_true THEN if_abap_behv=>auth-allowed
-                                           ELSE if_abap_behv=>auth-unauthorized )
-        %assoc-_Objects          = COND #( WHEN lv_change = abap_true THEN if_abap_behv=>auth-allowed
-                                           ELSE if_abap_behv=>auth-unauthorized )
-        " Var olan belgeye sürüm yalnız uploadNewVersion ile (CurVer ile birlikte) eklenir.
-        %assoc-_Versions         = if_abap_behv=>auth-unauthorized
+        " strict(2): ilişki üzerinden oluşturma yetkisi %update'tir (%assoc yetki yapısında yok).
+        " Var olan belgeye sürüm yalnız uploadNewVersion ile: özellik denetiminde kapalı.
         %action-uploadNewVersion = COND #( WHEN lv_upload = abap_true THEN if_abap_behv=>auth-allowed
                                            ELSE if_abap_behv=>auth-unauthorized )
         %action-moveToTrash      = COND #( WHEN lv_delete = abap_true THEN if_abap_behv=>auth-allowed
@@ -693,7 +684,8 @@ CLASS lhc_document IMPLEMENTATION.
                         %action-placeHold   = COND #( WHEN ls_doc-Hold = abap_false THEN if_abap_behv=>fc-o-enabled
                                                       ELSE if_abap_behv=>fc-o-disabled )
                         %action-releaseHold = COND #( WHEN ls_doc-Hold = abap_true THEN if_abap_behv=>fc-o-enabled
-                                                      ELSE if_abap_behv=>fc-o-disabled ) ) ).
+                                                      ELSE if_abap_behv=>fc-o-disabled )
+                        %assoc-_Versions    = if_abap_behv=>fc-o-disabled ) ).
   ENDMETHOD.
 
   METHOD place_hold.
