@@ -124,8 +124,9 @@ CLASS zcl_dh_q_collab IMPLEMENTATION.
       WHEN 'ZC_DH_DOCTEXT'.
         IF lv_visible = abap_true.
           lv_ver = ver_filter( io_request = io_request iv_doc = lv_doc ).
-          LOOP AT zcl_dh_docx=>paragraphs( docx_content( iv_doc = lv_doc iv_ver = lv_ver ) ) INTO DATA(lv_para).
-            APPEND VALUE #( docid = lv_doc verno = lv_ver parano = sy-tabix text = lv_para ) TO lt_text.
+          " Paragraf numarası DocChange-Para ile aynı (boş paragraflar sayılır, satır olarak gelmez).
+          LOOP AT zcl_dh_docx=>numbered( docx_content( iv_doc = lv_doc iv_ver = lv_ver ) ) INTO DATA(ls_para).
+            APPEND VALUE #( docid = lv_doc verno = lv_ver parano = ls_para-no text = ls_para-text ) TO lt_text.
           ENDLOOP.
         ENDIF.
         respond( EXPORTING io_request = io_request io_response = io_response CHANGING ct_rows = lt_text ).

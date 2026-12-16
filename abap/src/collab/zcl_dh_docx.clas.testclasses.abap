@@ -21,6 +21,7 @@ CLASS ltcl_docx DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
     METHODS no_revisions_zero FOR TESTING.
     METHODS paragraphs_accepted_view FOR TESTING.
     METHODS entities_unescaped FOR TESTING.
+    METHODS numbered_matches_revision_para FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_docx IMPLEMENTATION.
@@ -174,5 +175,17 @@ CLASS ltcl_docx IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = lt_rev[ 1 ]-author exp = `A & B` ).
     cl_abap_unit_assert=>assert_equals( act = lt_rev[ 1 ]-text exp = `x < y & "z"` ).
     cl_abap_unit_assert=>assert_initial( lt_rev[ 1 ]-date ).
+  ENDMETHOD.
+  METHOD numbered_matches_revision_para.
+    " Boş paragraf atlanır ama numara sayılır: değişikliğin paragrafı (para) metin satırıyla eşleşir.
+    DATA(lv_file) = docx( `<w:p><w:r><w:t>A</w:t></w:r></w:p><w:p><w:pPr/></w:p>` &&
+                          `<w:p><w:ins w:id="1" w:author="E"><w:r><w:t>B</w:t></w:r></w:ins></w:p>` ).
+    DATA(lt_para) = zcl_dh_docx=>numbered( lv_file ).
+    cl_abap_unit_assert=>assert_equals( act = lines( lt_para ) exp = 2 ).
+    cl_abap_unit_assert=>assert_equals( act = lt_para[ 2 ]-no exp = 3 ).
+    cl_abap_unit_assert=>assert_equals( act = lt_para[ 2 ]-text exp = `B` ).
+    DATA(lt_rev) = zcl_dh_docx=>revisions( lv_file ).
+    cl_abap_unit_assert=>assert_equals( act = lt_rev[ 1 ]-para exp = 3 ).
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_docx=>paragraphs( lv_file ) exp = VALUE string_table( ( `A` ) ( `B` ) ) ).
   ENDMETHOD.
 ENDCLASS.

@@ -11,7 +11,12 @@ CLASS zcl_dh_docx DEFINITION PUBLIC FINAL CREATE PUBLIC.
              text   TYPE string,
              para   TYPE i,
            END OF ty_rev,
-           tt_rev TYPE STANDARD TABLE OF ty_rev WITH EMPTY KEY.
+           tt_rev TYPE STANDARD TABLE OF ty_rev WITH EMPTY KEY,
+           BEGIN OF ty_para,
+             no   TYPE i,
+             text TYPE string,
+           END OF ty_para,
+           tt_para TYPE STANDARD TABLE OF ty_para WITH EMPTY KEY.
     "! Bekleyen değişiklikler belge sırasıyla; ZIP/DOCX değilse boş.
     CLASS-METHODS revisions
       IMPORTING iv_file   TYPE xstring
@@ -27,6 +32,11 @@ CLASS zcl_dh_docx DEFINITION PUBLIC FINAL CREATE PUBLIC.
     CLASS-METHODS paragraphs
       IMPORTING iv_file   TYPE xstring
       RETURNING VALUE(rt) TYPE string_table.
+    "! paragraphs gibi, ama her satır belgedeki paragraf sırasını (boşlar dahil sayılır) taşır:
+    "! revisions'daki para ile aynı numaralama.
+    CLASS-METHODS numbered
+      IMPORTING iv_file   TYPE xstring
+      RETURNING VALUE(rt) TYPE tt_para.
     CLASS-METHODS count
       IMPORTING iv_file   TYPE xstring
       RETURNING VALUE(rv) TYPE i.
@@ -75,6 +85,10 @@ CLASS zcl_dh_docx IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD paragraphs.
+    rt = VALUE #( FOR ls_p IN numbered( iv_file ) ( ls_p-text ) ).
+  ENDMETHOD.
+
+  METHOD numbered.
     DATA(lv_xml) = read_xml( iv_file ).
     IF lv_xml IS INITIAL.
       RETURN.
@@ -86,9 +100,10 @@ CLASS zcl_dh_docx IMPLEMENTATION.
     ENDTRY.
     FIND ALL OCCURRENCES OF PCRE c_para IN lv_xml RESULTS DATA(lt_para).
     LOOP AT lt_para INTO DATA(ls_para).
+      DATA(lv_no) = sy-tabix.                          " text_of sy-tabix'i değiştirir
       DATA(lv_text) = text_of( sub( iv_text = lv_xml is_sub = ls_para-submatches[ 1 ] ) ).
       IF lv_text IS NOT INITIAL.
-        APPEND lv_text TO rt.
+        APPEND VALUE #( no = lv_no text = lv_text ) TO rt.
       ENDIF.
     ENDLOOP.
   ENDMETHOD.
