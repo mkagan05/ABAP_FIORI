@@ -159,14 +159,12 @@
 										<core:Item id="dtFlowStartM" key="M" text="{i18n>dtFlowStart_M}"/>
 									</Select>
 									<Label id="dtNotifLbl" text="{i18n>dtNotif}"/>
-									<HBox id="dtNotifBox" wrap="Wrap">
-										<ToggleButton id="dtNotifAssign" text="{i18n>dtNotifAssign}" pressed="{dt>/cur/notifAssign}" press=".onDirty"
-											class="sapUiTinyMarginEnd sapUiTinyMarginBottom"/>
-										<ToggleButton id="dtNotifSla" text="{i18n>dtNotifSla}" pressed="{dt>/cur/notifSla}" press=".onDirty"
-											class="sapUiTinyMarginEnd sapUiTinyMarginBottom"/>
-										<ToggleButton id="dtNotifRet" text="{i18n>dtNotifRet}" pressed="{dt>/cur/NotifRet90}" press=".onDirty"
-											class="sapUiTinyMarginBottom"/>
-									</HBox>
+									<ToggleButton id="dtNotifAssign" text="{i18n>dtNotifAssign}" pressed="{dt>/cur/notifAssign}" press=".onDirty"
+										class="sapUiTinyMarginEnd sapUiTinyMarginBottom"/>
+									<ToggleButton id="dtNotifSla" text="{i18n>dtNotifSla}" pressed="{dt>/cur/notifSla}" press=".onDirty"
+										class="sapUiTinyMarginEnd sapUiTinyMarginBottom"/>
+									<ToggleButton id="dtNotifRet" text="{i18n>dtNotifRet}" pressed="{dt>/cur/NotifRet90}" press=".onDirty"
+										class="sapUiTinyMarginBottom"/>
 								</form:SimpleForm>
 							</IconTabFilter>
 						</items>
