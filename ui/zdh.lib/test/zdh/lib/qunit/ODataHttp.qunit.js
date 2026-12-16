@@ -189,8 +189,8 @@ sap.ui.define(["zdh/lib/ODataHttp"], function (ODataHttp) {
 		}, function (oError) {
 			var c = fnFetch.calls;
 			assert.strictEqual(oError.code, "ZDH/154", "asıl hata korunur");
-			assert.strictEqual(c[3].init.method, "DELETE");
-			assert.strictEqual(c[3].url, MAIN + DRAFT);
+			assert.strictEqual(c[3].init.method, "POST", "taslak kökü silinmez, Discard eylemiyle atılır");
+			assert.strictEqual(c[3].url, MAIN + DRAFT + "/" + NS + "Discard");
 		});
 	});
 	QUnit.test("kalmış taslak: Edit reddedilirse eski taslak atılır ve Edit bir kez daha denenir", function (assert) {
@@ -207,8 +207,8 @@ sap.ui.define(["zdh/lib/ODataHttp"], function (ODataHttp) {
 			var c = fnFetch.calls;
 			assert.strictEqual(c[2].url, MAIN + DRAFT, "taslak var mı okunur");
 			assert.strictEqual(c[2].init.method, "GET", "okuma");
-			assert.strictEqual(c[3].init.method, "DELETE");
-			assert.strictEqual(c[3].url, MAIN + DRAFT);
+			assert.strictEqual(c[3].init.method, "POST", "taslak kökü silinmez, Discard eylemiyle atılır");
+			assert.strictEqual(c[3].url, MAIN + DRAFT + "/" + NS + "Discard");
 			assert.strictEqual(c[4].url, MAIN + ROLE + "/" + NS + "Edit", "Edit yeniden");
 			assert.strictEqual(c[5].url, MAIN + DRAFT + "/" + NS + "Activate");
 		});

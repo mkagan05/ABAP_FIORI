@@ -84,9 +84,13 @@ sap.ui.define(["sap/ui/base/Object"], function (BaseObject) {
 			return this.post(sDraftPath + "/" + this._ns() + "Activate", {});
 		},
 
-		/** @returns {Promise<object>} taslak silinir */
+		/**
+		 * Taslağı atar. RAP taslak kökünde DELETE'i reddeder ("Taslak kök birimi silme geçerli değil"):
+		 * bağlı Discard eylemi kullanılır.
+		 * @returns {Promise<object>} taslak atılır
+		 */
 		draftDiscard: function (sDraftPath) {
-			return this.del(sDraftPath);
+			return this.post(sDraftPath + "/" + this._ns() + "Discard", {});
 		},
 
 		/**
