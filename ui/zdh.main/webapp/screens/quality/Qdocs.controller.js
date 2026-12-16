@@ -309,20 +309,21 @@ sap.ui.define([
 				return;
 			}
 			oState.setProperty("/saving", true);
-			this._http().post("QDoc(" + sId + ")/_Dist", { Kind: o.Kind, Who: o.Who, AckReq: !!o.AckReq }).then(function () {
+			// Dağıtım satırı ebeveynin ETag'ini değiştirir: doküman yeniden okunmazsa sonraki eylem 412 alır.
+			return this._http().post("QDoc(" + sId + ")/_Dist", { Kind: o.Kind, Who: o.Who, AckReq: !!o.AckReq }).then(function () {
 				oState.setProperty("/saving", false);
 				oDialog.close();
 				MessageToast.show(that._text("qdDistAdded"));
 				oState.setProperty("/subTab", "dist");
-				return that._select(sId);
+				return that._refresh(sId);
 			}).catch(this._fail.bind(this));
 		},
 
 		onDistDel: function (oEvent) {
 			var that = this, r = oEvent.getSource().getBindingContext("qd").getObject();
-			this._http().del("QDist(QdocId=" + r.QdocId + ",DistId=" + r.DistId + ")").then(function () {
+			return this._http().del("QDist(QdocId=" + r.QdocId + ",DistId=" + r.DistId + ")").then(function () {
 				MessageToast.show(that._text("qdDistDeleted"));
-				return that._select(r.QdocId);
+				return that._refresh(r.QdocId);
 			}).catch(this._fail.bind(this));
 		}
 	});
