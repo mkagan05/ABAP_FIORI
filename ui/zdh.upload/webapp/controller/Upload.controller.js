@@ -400,6 +400,9 @@ sap.ui.define([
 					MessageToast.show(aMsg.join(" · "));
 					if (aOk.length === aResults.length) {
 						that.byId("uploader").reset();
+						var mClear = UploadFlow.cleared();
+						Object.keys(mClear).forEach(function (k) { that._oForm.setProperty("/" + k, mClear[k]); });
+						that._updateSteps();
 					}
 					return that._finishMail(aResults);
 				});

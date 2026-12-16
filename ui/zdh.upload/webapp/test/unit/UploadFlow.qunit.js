@@ -134,4 +134,9 @@ sap.ui.define(["zdh/upload/model/UploadFlow"], function (UploadFlow) {
 				assert.strictEqual(d.created[1].BoKey, "");
 			});
 	});
+	QUnit.test("cleared: başarılı yüklemeden sonra belgeye özgü alanlar boşalır, tür ve yer kalır", function (assert) {
+		var o = UploadFlow.cleared({ docType: "ZEV_IN", orgId: "O1", folderId: "F1", conf: "2", title: "SOZLESME23",
+			values: { EVRAKNO: "974" }, objKey: "4711", files: 1, results: [{ status: "ok" }] });
+		assert.deepEqual(o, { title: "", values: {}, objKey: "", files: 0 }, "yalnız belgeye özgü alanlar");
+	});
 });

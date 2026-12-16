@@ -11,6 +11,15 @@ sap.ui.define(["zdh/upload/model/DocService"], function (DocService) {
 	 */
 	return {
 		/**
+		 * Başarılı yüklemeden sonra formda boşaltılacak, belgeye özgü alanlar. Tür, birim, klasör ve gizlilik
+		 * sonraki belge için kalır.
+		 * @returns {{title: string, values: object, objKey: string, files: number}} forma yazılacak değerler
+		 */
+		cleared: function () {
+			return { title: "", values: {}, objKey: "", files: 0 };
+		},
+
+		/**
 		 * @param {{name: string, type: string, file: Blob}} oFile Uploader'dan gelen dosya
 		 * @param {{docType: string, title: string, orgId: string, folderId: string, index: object[], dupJson: string,
 		 *   confLevel?: number, draft?: boolean, sapObj?: string, objKey?: string}} oForm form
