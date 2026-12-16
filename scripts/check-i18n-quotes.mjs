@@ -14,6 +14,12 @@ const decode = (s) => s.replace(/\\u([0-9a-fA-F]{4})/g, (m, h) => String.fromCha
 let errors = 0;
 for (const p of files) {
   readFileSync(p, "utf8").split("\n").forEach((line, i) => {
+    // UI5 .properties dosyalarını ISO-8859-1 okur: ASCII dışı harf \uXXXX yazılmazsa bozuk görünür ("Ã–nizleme").
+    if (/[^\x00-\x7F]/.test(line)) {
+      console.error(`${p}:${i + 1}: ASCII dışı karakter (\\uXXXX ile yazın)`);
+      errors++;
+      return;
+    }
     const eq = line.indexOf("=");
     if (eq < 0 || /^\s*[#!]/.test(line)) { return; }
     const value = decode(line.slice(eq + 1));
@@ -24,7 +30,7 @@ for (const p of files) {
   });
 }
 if (errors) {
-  console.error(`${errors} metin: kesme işareti yüzünden yer tutucu doldurulmaz`);
+  console.error(`${errors} i18n satırı hatalı (ASCII dışı karakter ya da yer tutuculu metinde tek kesme işareti)`);
   process.exit(1);
 }
 console.log("i18n kesme işareti denetimi: tamam");
