@@ -11,6 +11,18 @@ sap.ui.define(["zdh/upload/model/DocService"], function (DocService) {
 	 */
 	return {
 		/**
+		 * Yüklemeden sonra elle başlatılacak akış (WF_START = 'M'); 'A' türünde sunucu kendisi başlatır, taslakta hiç başlamaz.
+		 * @param {{WfId?: string, WfStart?: string}} oType belge türünün güncel satırı
+		 * @param {boolean} bStart "akışı başlat" kutusu
+		 * @param {boolean} bDraft taslak kaydı
+		 * @returns {string} akış kimliği ya da boş
+		 */
+		flowToStart: function (oType, bStart, bDraft) {
+			var o = oType || {};
+			return !bDraft && bStart && o.WfId && o.WfStart !== "A" ? o.WfId : "";
+		},
+
+		/**
 		 * Başarılı yüklemeden sonra formda boşaltılacak, belgeye özgü alanlar. Tür, birim, klasör ve gizlilik
 		 * sonraki belge için kalır.
 		 * @returns {{title: string, values: object, objKey: string, files: number}} forma yazılacak değerler

@@ -174,6 +174,14 @@ sap.ui.define([
 			this._oForm.setProperty("/values", {});
 			this._oForm.setProperty("/fields", []);
 			this._applyType(sType);
+			if (sType) {
+				// Tür ekran açıkken başka akışa bağlandıysa satır güncellenir.
+				this._freshType(sType).then(function (oType) {
+					if (that._oForm.getProperty("/docType") === sType) {
+						that._applyFlow(oType);
+					}
+				});
+			}
 			if (!sType) {
 				this._renderIndexForm();
 				this._updateSteps();
@@ -221,13 +229,19 @@ sap.ui.define([
 		_applyType: function (sType) {
 			var oType = (this._mTypes || {})[sType] || {};
 			var oI18n = this._bundle("i18n");
-			var sFlow = oType.WfId ? (this._mFlow || {})[oType.WfId] || oType.WfId : "";
 			this._oForm.setProperty("/repoText", oType.RepoId ? oType.RepoId + ((this._mRepo || {})[oType.RepoId] ?
 				" · " + this._mRepo[oType.RepoId] : "") : "");
 			this._oForm.setProperty("/sapObj", oType.SapObj || "");
 			this._oForm.setProperty("/sapObjLabel", oI18n.getText("sapObj", [oType.SapObjText || oType.SapObj || ""]));
 			this._oForm.setProperty("/objKey", "");
 			this._oForm.setProperty("/conf", String(oType.ConfDefault || 2));
+			this._applyFlow(oType);
+		},
+
+		/** Akış satırı ("Yükledikten sonra akışı başlat: …") türün akış ayarından. */
+		_applyFlow: function (oType) {
+			var oI18n = this._bundle("i18n");
+			var sFlow = oType.WfId ? (this._mFlow || {})[oType.WfId] || oType.WfId : "";
 			this._oForm.setProperty("/flowText", sFlow ? oI18n.getText("startFlow", [sFlow]) : "");
 			this._oForm.setProperty("/flowAuto", oType.WfStart === "A");
 			this._oForm.setProperty("/startFlow", !!sFlow);
@@ -341,12 +355,35 @@ sap.ui.define([
 			return this._upload(aFiles);
 		},
 
+		/**
+		 * Türün akış ayarı sunucudan yeniden okunur: ekran açıkken türün akışı değiştirildiyse eski akış başlatılmaz.
+		 * @param {string} sType belge türü
+		 * @returns {Promise<object>} güncel tür satırı (okunamazsa bellekteki)
+		 */
+		_freshType: function (sType) {
+			var that = this;
+			return rows(this._odata(), "/DocType", [new Filter("Doctype", FilterOperator.EQ, sType), ACTIVE_ONLY]).then(function (a) {
+				if (a[0]) {
+					that._mTypes[sType] = a[0];
+				}
+				return (that._mTypes || {})[sType] || {};
+			}, function () {
+				return (that._mTypes || {})[sType] || {};
+			});
+		},
+
 		_upload: function (aFiles) {
+			var oData = this._oForm.getData();
+			return this._freshType(oData.docType).then(function (oType) {
+				return this._uploadWith(aFiles, oType);
+			}.bind(this));
+		},
+
+		_uploadWith: function (aFiles, oType) {
 			var oI18n = this._bundle("i18n");
 			var oDh = this._bundle("dh");
 			var oData = this._oForm.getData();
 			var bDraft = !!this._bDraft;
-			var oType = (this._mTypes || {})[oData.docType] || {};
 			var oForm = {
 				docType: oData.docType,
 				title: aFiles.length === 1 ? oData.title.trim() : "",
@@ -359,8 +396,7 @@ sap.ui.define([
 				sapObj: oData.sapObj,
 				objKey: oData.objKey
 			};
-			// Elle başlatılan akış (WF_START = 'M'); 'A' türünde sunucu kendisi başlatır, taslakta hiç başlamaz.
-			var sStartFlow = !bDraft && oData.startFlow && oType.WfId && oType.WfStart !== "A" ? oType.WfId : "";
+			var sStartFlow = UploadFlow.flowToStart(oType, oData.startFlow, bDraft);
 			var oDeps = {
 				service: this._oService,
 				askDuplicate: function (aHits, sName) {

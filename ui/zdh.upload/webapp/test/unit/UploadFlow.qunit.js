@@ -139,4 +139,11 @@ sap.ui.define(["zdh/upload/model/UploadFlow"], function (UploadFlow) {
 			values: { EVRAKNO: "974" }, objKey: "4711", files: 1, results: [{ status: "ok" }] });
 		assert.deepEqual(o, { title: "", values: {}, objKey: "", files: 0 }, "yalnız belgeye özgü alanlar");
 	});
+	QUnit.test("flowToStart: türün güncel akışı; otomatik başlatmada, taslakta ya da kutu kapalıyken boş", function (assert) {
+		assert.equal(UploadFlow.flowToStart({ WfId: "TEST02", WfStart: "M" }, true, false), "TEST02");
+		assert.equal(UploadFlow.flowToStart({ WfId: "TEST02", WfStart: "A" }, true, false), "", "sunucu kendisi başlatır");
+		assert.equal(UploadFlow.flowToStart({ WfId: "TEST02", WfStart: "M" }, true, true), "", "taslak");
+		assert.equal(UploadFlow.flowToStart({ WfId: "TEST02", WfStart: "M" }, false, false), "", "kutu kapalı");
+		assert.equal(UploadFlow.flowToStart({}, true, false), "", "akış yok");
+	});
 });
