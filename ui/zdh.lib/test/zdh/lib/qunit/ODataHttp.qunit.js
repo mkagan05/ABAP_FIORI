@@ -193,4 +193,39 @@ sap.ui.define(["zdh/lib/ODataHttp"], function (ODataHttp) {
 			assert.strictEqual(c[3].url, MAIN + DRAFT);
 		});
 	});
+	QUnit.test("kalmış taslak: Edit reddedilirse eski taslak atılır ve Edit bir kez daha denenir", function (assert) {
+		var fnFetch = fakeFetch([
+			{ status: 200, headers: { "x-csrf-token": "T1" }, body: {} },
+			{ status: 409, body: { error: { code: "SAP/DRAFT", message: "Taslak zaten mevcut" } } },
+			{ status: 200, body: { RoleId: 1, IsActiveEntity: false } },
+			{ status: 204 },
+			{ status: 200, body: { RoleId: 1, IsActiveEntity: false } },
+			{ status: 200, body: { RoleId: 1, IsActiveEntity: true } }
+		]);
+		var oHttp = new ODataHttp(MAIN, fnFetch);
+		return oHttp.draftSave(ROLE, function () { return null; }).then(function () {
+			var c = fnFetch.calls;
+			assert.strictEqual(c[2].url, MAIN + DRAFT, "taslak var mı okunur");
+			assert.strictEqual(c[2].init.method, "GET", "okuma");
+			assert.strictEqual(c[3].init.method, "DELETE");
+			assert.strictEqual(c[3].url, MAIN + DRAFT);
+			assert.strictEqual(c[4].url, MAIN + ROLE + "/" + NS + "Edit", "Edit yeniden");
+			assert.strictEqual(c[5].url, MAIN + DRAFT + "/" + NS + "Activate");
+		});
+	});
+
+	QUnit.test("Edit reddedilir ve taslak yoksa asıl hata kalır", function (assert) {
+		var fnFetch = fakeFetch([
+			{ status: 200, headers: { "x-csrf-token": "T1" }, body: {} },
+			{ status: 403, body: { error: { code: "ZDH/040", message: "Yetkiniz yok" } } },
+			{ status: 404, body: { error: { code: "NF", message: "yok" } } }
+		]);
+		var oHttp = new ODataHttp(MAIN, fnFetch);
+		return oHttp.draftSave(ROLE, function () { return null; }).then(function () {
+			assert.ok(false, "reddedilmeli");
+		}, function (oError) {
+			assert.strictEqual(oError.code, "ZDH/040");
+			assert.strictEqual(fnFetch.calls.length, 3, "silme ya da yeniden deneme yok");
+		});
+	});
 });

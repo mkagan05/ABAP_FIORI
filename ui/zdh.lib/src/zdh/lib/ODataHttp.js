@@ -61,8 +61,21 @@ sap.ui.define(["sap/ui/base/Object"], function (BaseObject) {
 		 * @returns {Promise<string>} taslak yolu (…IsActiveEntity=false)
 		 */
 		draftEdit: function (sEntityPath) {
-			return this.post(sEntityPath + "/" + this._ns() + "Edit", { PreserveChanges: true }).then(function () {
-				return ODataHttp.draftPath(sEntityPath);
+			var that = this, sDraft = ODataHttp.draftPath(sEntityPath);
+			function edit() {
+				return that.post(sEntityPath + "/" + that._ns() + "Edit", { PreserveChanges: true });
+			}
+			// Yarıda kalmış bir oturumdan kullanıcının kendi taslağı kalmışsa Edit "Taslak zaten mevcut" der.
+			// Bu ekranlar taslağı açık bırakmaz (draftSave etkinleştirir ya da atar): kalan taslak artıktır,
+			// atılır ve Edit bir kez daha denenir. Taslak okunamıyorsa (yok ya da başkasının) asıl hata kalır.
+			return edit().catch(function (oError) {
+				return that.get(sDraft).then(function () {
+					return that.draftDiscard(sDraft).then(edit);
+				}, function () {
+					throw oError;
+				});
+			}).then(function () {
+				return sDraft;
 			});
 		},
 
