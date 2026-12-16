@@ -114,7 +114,7 @@
 										<core:Item id="dsRoleItem" key="{ds>RoleId}" text="{ds>Text}"/>
 									</Select>
 									<Label id="dsUserLabel" text="{i18n>dsUser}" labelFor="dsUser" visible="{= ${ds>/p/assign} === 'user' }"/>
-									<ComboBox id="dsUser" selectedKey="{ds>/p/user}" items="{path: 'ds>/users', templateShareable: false}" width="100%"
+									<ComboBox id="dsUser" selectedKey="{ds>/p/user}" items="{path: 'ds>/users', templateShareable: false}" width="100%" filterSecondaryValues="true"
 										visible="{= ${ds>/p/assign} === 'user' }">
 										<core:ListItem id="dsUserItem" key="{ds>Uname}" text="{ds>Name}" additionalText="{ds>Uname}"/>
 									</ComboBox>

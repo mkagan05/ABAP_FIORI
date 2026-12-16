@@ -122,6 +122,31 @@ sap.ui.define([], function () {
 		 * @param {object} o adım
 		 * @param {object} p panel (name, sub, hasSla, sla, assign, role, user, rule, slaAct, form, decisions[], set)
 		 */
+		/**
+		 * Kullanıcı kutusunun anahtarı: seçili anahtar yoksa yazılan değer (kod ya da ad) listeden çözülür.
+		 * Listede yoksa yazılan değer SAP kullanıcı kodu sayılır (büyük harf). Kutu adları gösterdiği için
+		 * "31200" yazınca anahtar boş kalıyordu ve adım atamasız kaydediliyordu.
+		 * @param {Array<{Uname: string, Name: string}>} aUsers kullanıcılar
+		 * @param {string} sKey seçili anahtar
+		 * @param {string} sTyped kutuya yazılan değer
+		 * @returns {string} kullanıcı kodu; boşsa ""
+		 */
+		userKey: function (aUsers, sKey, sTyped) {
+			if (sKey) {
+				return sKey;
+			}
+			var s = String(sTyped || "").trim();
+			if (!s) {
+				return "";
+			}
+			var sUp = s.toLocaleUpperCase("tr"), sLow = s.toLocaleLowerCase("tr");
+			var oHit = (aUsers || []).filter(function (u) {
+				return String(u.Uname || "").toUpperCase() === s.toUpperCase() ||
+					String(u.Name || "").toLocaleLowerCase("tr") === sLow;
+			})[0];
+			return oHit ? oHit.Uname : sUp;
+		},
+
 		applyPanel: function (o, p) {
 			var aDec = p.decisions || [];
 			o.name = p.name;

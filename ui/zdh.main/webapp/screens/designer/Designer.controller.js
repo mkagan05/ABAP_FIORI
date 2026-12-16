@@ -185,7 +185,16 @@ sap.ui.define([
 		},
 
 		/** Panelde yazılıp "Uygula"ya basılmamış adım değerleri kaydetmeden önce adıma alınır. */
+		/** Kullanıcı kutusuna yazılan değeri (kod ya da ad) panelin anahtarına çevirir. */
+		_syncUser: function () {
+			var oDs = this._ds(), p = oDs.getProperty("/p") || {}, oBox = this.byId("dsUser");
+			if (p.assign === "user" && oBox) {
+				oDs.setProperty("/p/user", FlowGraph.userKey(oDs.getProperty("/users"), p.user, oBox.getValue()));
+			}
+		},
+
 		_takePanel: function () {
+			this._syncUser();
 			var p = this._ds().getProperty("/p") || {}, o = p.mode === "step" && FlowGraph.step(this._g, p.id);
 			if (o && JSON.stringify(p) !== this._sPanel0) {
 				FlowGraph.applyPanel(o, p);
@@ -371,6 +380,7 @@ sap.ui.define([
 
 		/** Paneldeki değerler adıma yazılır (yalnız istemcide; Kaydet ile arka uca). */
 		onApply: function () {
+			this._syncUser();
 			var p = this._ds().getProperty("/p"), o = FlowGraph.step(this._g, p.id);
 			if (!o) {
 				return;

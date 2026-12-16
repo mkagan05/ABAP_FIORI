@@ -175,4 +175,14 @@ sap.ui.define(["zdh/main/screens/designer/FlowGraph"], function (FlowGraph) {
 		assert.equal(FlowGraph.pickFlow("", "SILINDI", ["WF01"]), "WF01");
 		assert.equal(FlowGraph.pickFlow("", "", []), "");
 	});
+
+	QUnit.test("userKey: seçili anahtar yoksa yazılan değer kullanıcı koduna ya da adına göre çözülür", function (assert) {
+		var aUsers = [{ Uname: "31200", Name: "EL\u0130F BEKTA\u015eO\u011eLU" }, { Uname: "DH_TEST_A", Name: "Test A" }];
+		assert.strictEqual(FlowGraph.userKey(aUsers, "DH_TEST_A", "31200"), "DH_TEST_A", "seçili anahtar önce gelir");
+		assert.strictEqual(FlowGraph.userKey(aUsers, "", " 31200 "), "31200", "kodla yazılan");
+		assert.strictEqual(FlowGraph.userKey(aUsers, "", "test a"), "DH_TEST_A", "adla yazılan (büyük-küçük harf fark etmez)");
+		assert.strictEqual(FlowGraph.userKey(aUsers, "", "x_user"), "X_USER", "listede yoksa SAP kullanıcı kodu olarak büyük harf");
+		assert.strictEqual(FlowGraph.userKey(aUsers, "", "  "), "", "boş");
+		assert.strictEqual(FlowGraph.userKey(null, "", "31200"), "31200", "liste yüklenmemişse");
+	});
 });
