@@ -39,6 +39,24 @@ sap.ui.define([
 	 */
 	var DocCollab = {
 		/**
+		 * Metin işlevi: anahtar sırayla kaynaklarda aranır (uygulama i18n, ortak i18n, kütüphane iletileri);
+		 * son kaynak anahtarın kendisini döndürebilir.
+		 * @param {object[]} aBundles ResourceBundle benzerleri (getText)
+		 * @returns {function(string, any[]=): string} metin işlevi
+		 */
+		textFrom: function (aBundles) {
+			return function (sKey, aArgs) {
+				for (var i = 0; i < aBundles.length - 1; i++) {
+					var s = aBundles[i].getText(sKey, aArgs, true);
+					if (s !== undefined) {
+						return s;
+					}
+				}
+				return aBundles.length ? aBundles[aBundles.length - 1].getText(sKey, aArgs) : sKey;
+			};
+		},
+
+		/**
 		 * Kabinet yolu "Kök / … / Klasör". Klasör ağacı okunamıyorsa yalnız klasörün adı.
 		 * @param {object[]} aFolders {FolderId, ParentId}
 		 * @param {object} mNames FolderId → ad

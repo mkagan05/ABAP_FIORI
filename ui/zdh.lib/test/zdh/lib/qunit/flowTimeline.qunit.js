@@ -35,4 +35,10 @@ sap.ui.define(["zdh/lib/flowTimeline"], function (flowTimeline) {
 		assert.deepEqual(a.map(function (r) { return r.state; }), ["done", "done", "done"]);
 		assert.equal(a[1].text, "tkFinalDone");
 	});
+	QUnit.test("başlangıç adımının adı yoksa başlık 'Akış başladı' (tkStarted)", function (assert) {
+		var a = flowTimeline.build([{ LogNo: 1, Event: "START", StepId: "", StepName: "", UserName: "Elif", LoggedAt: "2026-12-16T11:11:13Z" }],
+			null, "", FMT);
+		assert.equal(a[0].title, "tkStarted");
+		assert.equal(a[0].text, "Elif · D T");
+	});
 });

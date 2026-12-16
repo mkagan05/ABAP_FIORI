@@ -35,7 +35,7 @@ sap.ui.define([], function () {
 				var oAt = new Date(ms(l.LoggedAt));
 				switch (l.Event) {
 					case "START":
-						aOut.push({ title: name(l.StepId), text: l.UserName + " · " + oFmt.date(oAt) + " " + oFmt.time(oAt), state: "done" });
+						aOut.push({ title: name(l.StepId) || oFmt.text("tkStarted"), text: l.UserName + " · " + oFmt.date(oAt) + " " + oFmt.time(oAt), state: "done" });
 						break;
 					case "DECIDE":
 						// Arka uç ayrıntısı "<karar> <not>" (SLA otomatik onayında "A SLA").

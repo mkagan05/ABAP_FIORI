@@ -16,6 +16,19 @@ sap.ui.define(["zdh/explorer/ext/controller/DocCollab"], function (DocCollab) {
 
 	QUnit.module("DocCollab");
 
+	QUnit.test("textFrom: anahtar ilk bulunduğu metin kaynağından gelir, hiçbirinde yoksa anahtarın kendisi", function (assert) {
+		function bundle(m) {
+			return { getText: function (k, a, bIgnore) { return m[k] !== undefined ? m[k] + (a ? a.join("") : "") : (bIgnore ? undefined : k); } };
+		}
+		var fn = DocCollab.textFrom([bundle({ secFlow: "Akış geçmişi" }), bundle({}), { getText: function (k) {
+			return { tkDecA: "onayladı", tkEnded_C: "Tamamlandı" }[k] || k;
+		} }]);
+		assert.equal(fn("secFlow"), "Akış geçmişi", "uygulama metni");
+		assert.equal(fn("tkDecA"), "onayladı", "kütüphane iletisi (zdh.lib messagebundle)");
+		assert.equal(fn("tkEnded_C"), "Tamamlandı");
+		assert.equal(fn("yok"), "yok", "hiçbir kaynakta yoksa anahtar");
+	});
+
 	QUnit.test("DocChips cabinet path", function (assert) {
 		assert.equal(DocCollab.cabinetPath(FOLDERS, NAMES, "F4"), "Sözleşmeler / Namuna Enerji (2000) / SZL-2026-0141 / Faturalar");
 		// Üst klasörleri okuma yetkisi yoksa yalnız klasörün adı.

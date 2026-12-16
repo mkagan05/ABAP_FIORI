@@ -4,8 +4,9 @@ sap.ui.define([
 	"sap/ui/core/format/DateFormat",
 	"zdh/explorer/ext/fragment/Preview",
 	"zdh/explorer/ext/controller/DocCollab",
-	"zdh/explorer/ext/controller/DocMarkup"
-], function (ControllerExtension, JSONModel, DateFormat, Preview, DocCollab, DocMarkup) {
+	"zdh/explorer/ext/controller/DocMarkup",
+	"zdh/lib/i18n"
+], function (ControllerExtension, JSONModel, DateFormat, Preview, DocCollab, DocMarkup, libI18n) {
 	"use strict";
 
 	/**
@@ -63,10 +64,8 @@ sap.ui.define([
 			var oDT = DateFormat.getDateTimeInstance({ style: "medium" }), oD = DateFormat.getDateInstance({ style: "medium" }),
 				oT = DateFormat.getTimeInstance({ style: "short" });
 			var oFmt = {
-				text: function (sKey, aArgs) {
-					var s = oI18n.getText(sKey, aArgs, true);
-					return s === undefined ? oLib.getText(sKey, aArgs) : s;
-				},
+				// tk* (akış geçmişi) anahtarları zdh.lib iletilerindedir (messagebundle), ortak i18n'de değil.
+				text: DocCollab.textFrom([oI18n, oLib, libI18n]),
 				dateTime: function (o) { return oDT.format(o); },
 				date: function (o) { return oD.format(o); },
 				time: function (o) { return oT.format(o); }
