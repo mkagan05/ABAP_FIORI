@@ -6,6 +6,6 @@
   "scripts": {
     "lint": "ui5lint",
     "test": "karma start karma.conf.js --single-run",
-    "deploy": "ui5 build --config ui5-deploy.yaml --clean-dest"
+    "deploy": "ui5 build --clean-dest && ui5 build --config ui5-deploy.yaml"
   }
 }
