@@ -77,7 +77,7 @@ sap.ui.define([
 				that._oState.setProperty("/flows", [{ key: "", text: that._text("dtFlowNone") }].concat(that._flowOpts(a[5])));
 				var aTypes = a[0].map(function (t) {
 					var q = that._mQual[t.Doctype] || {};
-					return { Doctype: t.Doctype, Text: that._pickText(t._DocTypeTx) || t.Doctype, sub: t.Doctype + " · " + (t.RepoId || ""),
+					return { Doctype: t.Doctype, Active: t.Active === true, Text: that._pickText(t._DocTypeTx) || t.Doctype, sub: t.Doctype + " · " + (t.RepoId || ""),
 						count: q.DocCount || 0, countText: INT.format(q.DocCount || 0) };
 				}).sort(function (x, y) { return y.count - x.count || String(x.Doctype).localeCompare(String(y.Doctype)); });
 				that._oState.setProperty("/types", aTypes);
@@ -372,7 +372,7 @@ sap.ui.define([
 				return undefined;
 			}
 			this._oState.setProperty("/saving", true);
-			return this._createActive("DocType", { Doctype: sCode, RepoId: o.repo }, function () { return { Doctype: sCode }; },
+			return this._createActive("DocType", { Doctype: sCode, RepoId: o.repo, Active: true }, function () { return { Doctype: sCode }; },
 				{ _DocTypeTx: [{ Lang: this._lang(), Text: sName }] }).then(function () {
 					that._oState.setProperty("/saving", false);
 					oDialog.close();

@@ -92,6 +92,7 @@ sap.ui.define([
 		Then.onTheDashboard.iSeeToast("Document type created: Quality record");
 		Then.onTheTypes.iSeeItems("dtList", 12);
 		Then.onTheTypes.iSeeSelected("dtList", "Doctype", "ZQA_TEST");
+		Then.onTheTypes.iSeeSelected("dtList", "Active", true);
 	});
 
 	opaTest("seçim listeleri FE yönetim sayfasını açar, menü belge türlerinde kalır", function (Given, When, Then) {
