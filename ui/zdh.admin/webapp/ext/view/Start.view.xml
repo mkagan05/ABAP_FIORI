@@ -1,5 +1,5 @@
 <mvc:View controllerName="zdh.admin.ext.controller.Start"
-	xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" displayBlock="true">
+	xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" displayBlock="true" height="100%">
 	<Page id="startPage" title="{dh>common.navAdmin}">
 		<content>
 			<MessageStrip text="{i18n>startHint}" showIcon="true" class="sapUiSmallMargin"/>
