@@ -1,0 +1,93 @@
+<mvc:View controllerName="zdh.main.screens.quality.Qcr" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:f="sap.f"
+	xmlns:grid="sap.ui.layout.cssgrid" xmlns:form="sap.ui.layout.form" xmlns:zdh="zdh.lib" displayBlock="true" height="100%">
+	<Page id="qcPage" showHeader="false" class="zdhScreen">
+		<VBox id="qcBox" class="zdhScreenBody">
+			<HBox id="qcHead" justifyContent="SpaceBetween" alignItems="Start" wrap="Wrap" class="zdhScreenHead">
+				<VBox id="qcHeadText">
+					<Title id="qcTitle" text="{i18n>navQCr}" level="H2" titleStyle="H3"/>
+					<Text id="qcLead" text="{i18n>lead_qcr}" class="zdhLead"/>
+				</VBox>
+				<Button id="qcNew" text="{i18n>qcNew}" icon="sap-icon://add" type="Emphasized" press=".onNew"/>
+			</HBox>
+
+			<grid:CSSGrid id="qcKpis" gridTemplateColumns="repeat(auto-fit, minmax(13rem, 1fr))" gridGap="1rem" class="zdhGridRow"
+				items="{qc>/kpis}">
+				<zdh:KpiTile id="qcKpi" label="{qc>label}" value="{qc>value}" note="{qc>note}" tone="{qc>tone}"/>
+			</grid:CSSGrid>
+
+			<grid:CSSGrid id="qcMain" gridTemplateColumns="2fr 1fr" gridGap="1rem" class="zdhGridRow zdhGridStack">
+				<f:Card id="qcTableCard">
+					<f:content>
+						<Table id="qcTable" items="{qc>/rows}" width="100%" mode="SingleSelectMaster" contextualWidth="Auto"
+							popinLayout="GridSmall" busy="{qc>/busy}" busyIndicatorDelay="0" selectionChange=".onSelect">
+							<columns>
+								<Column id="qcColNo" width="8.5rem"><Text id="qcColNoT" text="{i18n>qcColNo}"/></Column>
+								<Column id="qcColDoc" width="7rem"><Text id="qcColDocT" text="{i18n>qcColDoc}"/></Column>
+								<Column id="qcColReason" minScreenWidth="36rem" demandPopin="true">
+									<Text id="qcColReasonT" text="{i18n>qcColReason}"/>
+								</Column>
+								<Column id="qcColPrio" width="5rem" minScreenWidth="36rem" demandPopin="true">
+									<Text id="qcColPrioT" text="{i18n>qcColPrio}"/>
+								</Column>
+								<Column id="qcColStatus" width="7rem"><Text id="qcColStatusT" text="{i18n>qcColStatus}"/></Column>
+								<Column id="qcColBy" minScreenWidth="40rem" demandPopin="true"><Text id="qcColByT" text="{i18n>qcColBy}"/></Column>
+							</columns>
+							<ColumnListItem id="qcItem" type="Active" selected="{= ${qc>CrId} === ${qc>/selId} }">
+								<VBox id="qcRowNoBox">
+									<Text id="qcRowNo" text="{qc>CrNo}" class="zdhMono"/>
+									<Text id="qcRowAt" text="{qc>at}" class="zdhSub"/>
+								</VBox>
+								<Text id="qcRowDoc" text="{qc>QdocCode}" class="zdhMono"/>
+								<Text id="qcRowReason" text="{qc>reasonText}"/>
+								<ObjectStatus id="qcRowPrio" text="{qc>prioText}" state="{= ${qc>Prio} === 'H' ? 'Warning' : 'None' }"/>
+								<ObjectStatus id="qcRowStatus" text="{qc>statusText}" state="{qc>valueState}" inverted="true"/>
+								<Text id="qcRowBy" text="{qc>CreatedByName}"/>
+							</ColumnListItem>
+						</Table>
+					</f:content>
+				</f:Card>
+
+				<f:Card id="qcDetCard">
+					<f:content>
+						<VBox id="qcDetail" class="sapUiSmallMargin" width="100%">
+							<Text id="qcNoSel" text="{i18n>qcNoSel}" visible="{= !${qc>/sel/CrId} }"/>
+							<VBox id="qcDetBody" visible="{= !!${qc>/sel/CrId} }">
+								<HBox id="qcDetHead" alignItems="Center" justifyContent="SpaceBetween">
+									<Title id="qcDetNo" text="{qc>/sel/CrNo}" level="H3" class="zdhMono"/>
+									<ObjectStatus id="qcDetStatus" text="{qc>/sel/statusText}" state="{qc>/sel/valueState}" inverted="true"/>
+								</HBox>
+								<form:SimpleForm id="qcDetForm" editable="false" layout="ResponsiveGridLayout" breakpointM="320"
+									labelSpanXL="4" labelSpanL="4" labelSpanM="4" labelSpanS="12" adjustLabelSpan="false"
+									columnsXL="1" columnsL="1" columnsM="1" emptySpanXL="0" emptySpanL="0" emptySpanM="0">
+									<Label id="qcDetDocL" text="{i18n>qcDocL}"/>
+									<Link id="qcDetDoc" text="{qc>/sel/QdocCode} · {qc>/sel/QdocTitle}" press=".onOpenQdoc" wrapping="true"/>
+									<Label id="qcDetReasonL" text="{i18n>qcReasonL}"/>
+									<Text id="qcDetReason" text="{qc>/sel/reasonText}"/>
+									<Label id="qcDetPrioL" text="{i18n>qcPrioL}"/>
+									<Text id="qcDetPrio" text="{qc>/sel/prioText}"/>
+									<Label id="qcDetByL" text="{i18n>qcByL}"/>
+									<Text id="qcDetBy" text="{qc>/sel/CreatedByName} · {qc>/sel/at}"/>
+									<Label id="qcDetTextL" text="{i18n>qcTextL}"/>
+									<Text id="qcDetText" text="{qc>/sel/Text}"/>
+									<Label id="qcDetDecL" text="{i18n>qcDecL}" visible="{= !!${qc>/sel/decText} }"/>
+									<Text id="qcDetDec" text="{qc>/sel/decText}" visible="{= !!${qc>/sel/decText} }"/>
+								</form:SimpleForm>
+								<VBox id="qcDecBox" visible="{= ${qc>/sel/Status} === 'N' &amp;&amp; !!${qc>/sel/CanDecide} }">
+									<Label id="qcNoteL" text="{i18n>qcNoteL}" labelFor="qcNote" class="sapUiSmallMarginTop"/>
+									<TextArea id="qcNote" value="{qc>/note}" rows="3" width="100%" maxLength="255" placeholder="{i18n>qcNotePh}"
+										valueState="{qc>/err/Note}" valueStateText="{i18n>qcNeedNote}" liveChange=".onFieldChange"/>
+									<HBox id="qcDecActs" class="sapUiTinyMarginTop">
+										<Button id="qcAccept" text="{i18n>qcAccept}" icon="sap-icon://accept" type="Emphasized" press=".onAccept"
+											enabled="{= !${qc>/saving} }" class="sapUiTinyMarginEnd"/>
+										<Button id="qcReject" text="{i18n>qcReject}" icon="sap-icon://decline" type="Reject" press=".onReject"
+											enabled="{= !${qc>/saving} }"/>
+									</HBox>
+								</VBox>
+							</VBox>
+						</VBox>
+					</f:content>
+				</f:Card>
+			</grid:CSSGrid>
+		</VBox>
+	</Page>
+</mvc:View>

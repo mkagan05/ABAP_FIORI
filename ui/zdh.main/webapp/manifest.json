@@ -1,0 +1,591 @@
+{
+	"_version": "1.49.0",
+	"sap.app": {
+		"id": "zdh.main",
+		"type": "application",
+		"i18n": {
+			"bundleUrl": "i18n/i18n.properties",
+			"supportedLocales": [
+				"",
+				"en",
+				"tr",
+				"ru",
+				"uz"
+			],
+			"fallbackLocale": "en"
+		},
+		"applicationVersion": {
+			"version": "1.0.0"
+		},
+		"title": "{{appTitle}}",
+		"description": "{{appDescription}}",
+		"dataSources": {
+			"mainService": {
+				"uri": "/sap/opu/odata4/sap/zui_dh_main_o4/srvd/sap/zui_dh_main/0001/",
+				"type": "OData",
+				"settings": {
+					"odataVersion": "4.0"
+				}
+			},
+			"rptService": {
+				"uri": "/sap/opu/odata4/sap/zui_dh_rpt_o4/srvd/sap/zui_dh_rpt/0001/",
+				"type": "OData",
+				"settings": {
+					"odataVersion": "4.0"
+				}
+			},
+			"wfService": {
+				"uri": "/sap/opu/odata4/sap/zui_dh_wf_o4/srvd/sap/zui_dh_wf/0001/",
+				"type": "OData",
+				"settings": {
+					"odataVersion": "4.0"
+				}
+			},
+			"collabService": {
+				"uri": "/sap/opu/odata4/sap/zui_dh_collab_o4/srvd/sap/zui_dh_collab/0001/",
+				"type": "OData",
+				"settings": {
+					"odataVersion": "4.0"
+				}
+			},
+			"regService": {
+				"uri": "/sap/opu/odata4/sap/zui_dh_reg_o4/srvd/sap/zui_dh_reg/0001/",
+				"type": "OData",
+				"settings": {
+					"odataVersion": "4.0"
+				}
+			},
+			"qmService": {
+				"uri": "/sap/opu/odata4/sap/zui_dh_qm_o4/srvd/sap/zui_dh_qm/0001/",
+				"type": "OData",
+				"settings": {
+					"odataVersion": "4.0"
+				}
+			}
+		},
+		"crossNavigation": {
+			"inbounds": {
+				"main": {
+					"semanticObject": "DocHub",
+					"action": "manage",
+					"title": "{{appTitle}}",
+					"signature": {
+						"parameters": {},
+						"additionalParameters": "allowed"
+					}
+				}
+			}
+		}
+	},
+	"sap.ui": {
+		"technology": "UI5",
+		"deviceTypes": {
+			"desktop": true,
+			"tablet": true,
+			"phone": true
+		}
+	},
+	"sap.ui5": {
+		"flexEnabled": false,
+		"dependencies": {
+			"minUI5Version": "1.108.0",
+			"libs": {
+				"sap.m": {},
+				"sap.ui.core": {},
+				"sap.tnt": {},
+				"sap.f": {},
+				"sap.ui.layout": {},
+				"sap.fe.templates": {
+					"lazy": true
+				},
+				"sap.ui.export": {
+					"lazy": true
+				},
+				"zdh.lib": {}
+			},
+			"components": {
+				"zdh.explorer": {
+					"lazy": true
+				},
+				"zdh.upload": {
+					"lazy": true
+				},
+				"zdh.admin": {
+					"lazy": true
+				}
+			}
+		},
+		"contentDensities": {
+			"compact": true,
+			"cozy": true
+		},
+		"models": {
+			"i18n": {
+				"type": "sap.ui.model.resource.ResourceModel",
+				"settings": {
+					"bundleName": "zdh.main.i18n.i18n",
+					"supportedLocales": [
+						"",
+						"en",
+						"tr",
+						"ru",
+						"uz"
+					],
+					"fallbackLocale": "en"
+				}
+			},
+			"": {
+				"dataSource": "mainService",
+				"preload": true,
+				"settings": {
+					"synchronizationMode": "None",
+					"operationMode": "Server",
+					"autoExpandSelect": true,
+					"earlyRequests": true
+				}
+			},
+			"rpt": {
+				"dataSource": "rptService",
+				"preload": false,
+				"settings": {
+					"synchronizationMode": "None",
+					"operationMode": "Server",
+					"autoExpandSelect": true
+				}
+			},
+			"wf": {
+				"dataSource": "wfService",
+				"preload": false,
+				"settings": {
+					"synchronizationMode": "None",
+					"operationMode": "Server",
+					"autoExpandSelect": true
+				}
+			},
+			"collab": {
+				"dataSource": "collabService",
+				"preload": false,
+				"settings": {
+					"synchronizationMode": "None",
+					"operationMode": "Server",
+					"autoExpandSelect": true
+				}
+			},
+			"reg": {
+				"dataSource": "regService",
+				"preload": false,
+				"settings": {
+					"synchronizationMode": "None",
+					"operationMode": "Server",
+					"autoExpandSelect": true
+				}
+			},
+			"qm": {
+				"dataSource": "qmService",
+				"preload": false,
+				"settings": {
+					"synchronizationMode": "None",
+					"operationMode": "Server",
+					"autoExpandSelect": true
+				}
+			},
+			"menu": {
+				"type": "sap.ui.model.json.JSONModel"
+			},
+			"view": {
+				"type": "sap.ui.model.json.JSONModel"
+			}
+		},
+		"rootView": {
+			"viewName": "zdh.main.view.Shell",
+			"type": "XML",
+			"id": "shell",
+			"async": true
+		},
+		"componentUsages": {
+			"explorer": {
+				"name": "zdh.explorer",
+				"lazy": true
+			},
+			"upload": {
+				"name": "zdh.upload",
+				"lazy": true
+			},
+			"admin": {
+				"name": "zdh.admin",
+				"lazy": true
+			}
+		},
+		"routing": {
+			"config": {
+				"routerClass": "sap.m.routing.Router",
+				"controlId": "toolPage",
+				"controlAggregation": "mainContents",
+				"async": true,
+				"clearControlAggregation": true
+			},
+			"routes": [
+				{
+					"name": "home",
+					"pattern": "",
+					"target": "dash"
+				},
+				{
+					"name": "dash",
+					"pattern": "dash",
+					"target": "dash"
+				},
+				{
+					"name": "reports",
+					"pattern": "reports:?query:",
+					"target": "reports"
+				},
+				{
+					"name": "tasks",
+					"pattern": "tasks:?query:",
+					"target": "tasks"
+				},
+				{
+					"name": "review",
+					"pattern": "review:?query:",
+					"target": "review"
+				},
+				{
+					"name": "flows",
+					"pattern": "flows",
+					"target": "flows"
+				},
+				{
+					"name": "flowfuncs",
+					"pattern": "flowfuncs",
+					"target": "flowfuncs"
+				},
+				{
+					"name": "shares",
+					"pattern": "shares",
+					"target": "shares"
+				},
+				{
+					"name": "registry",
+					"pattern": "registry:?query:",
+					"target": "registry"
+				},
+				{
+					"name": "designer",
+					"pattern": "designer:?query:",
+					"target": "designer"
+				},
+				{
+					"name": "docs",
+					"pattern": "docs",
+					"target": {
+						"name": "explorer",
+						"prefix": "d"
+					}
+				},
+
+				{
+					"name": "upload",
+					"pattern": "upload:?query:",
+					"target": {
+						"name": "upload",
+						"prefix": "u"
+					}
+				},
+				{
+					"name": "admin",
+					"pattern": "admin",
+					"target": {
+						"name": "admin",
+						"prefix": "a"
+					}
+				},
+				{
+					"name": "qpanel",
+					"pattern": "qpanel",
+					"target": "qpanel"
+				},
+				{
+					"name": "qdocs",
+					"pattern": "qdocs:?query:",
+					"target": "qdocs"
+				},
+				{
+					"name": "qcr",
+					"pattern": "qcr:?query:",
+					"target": "qcr"
+				},
+				{
+					"name": "qack",
+					"pattern": "qack",
+					"target": "qack"
+				},
+				{
+					"name": "org",
+					"pattern": "org",
+					"target": "org"
+				},
+				{
+					"name": "users",
+					"pattern": "users:?query:",
+					"target": "users"
+				},
+				{
+					"name": "roles",
+					"pattern": "roles:?query:",
+					"target": "roles"
+				},
+				{
+					"name": "doctypes",
+					"pattern": "doctypes:?query:",
+					"target": "doctypes"
+				},
+				{
+					"name": "explorer",
+					"pattern": "explorer:?query:",
+					"target": "docExplorer"
+				},
+				{
+					"name": "cabinets",
+					"pattern": "cabinets:?query:",
+					"target": "cabinets"
+				},
+				{
+					"name": "cabtpl",
+					"pattern": "cabtpl:?query:",
+					"target": "cabtpl"
+				},
+				{
+					"name": "effective",
+					"pattern": "effective:?query:",
+					"target": "effective"
+				},
+				{
+					"name": "integ",
+					"pattern": "integ",
+					"target": "integ"
+				},
+				{
+					"name": "repos",
+					"pattern": "repos",
+					"target": "repos"
+				},
+				{
+					"name": "audit",
+					"pattern": "audit:?query:",
+					"target": "audit"
+				},
+				{
+					"name": "trash",
+					"pattern": "trash",
+					"target": "trash"
+				},
+				{
+					"name": "config",
+					"pattern": "config",
+					"target": "config"
+				},
+				{
+					"name": "soon",
+					"pattern": "soon/{key}",
+					"target": "soon"
+				}
+			],
+			"targets": {
+				"explorer": {
+					"type": "Component",
+					"usage": "explorer",
+					"id": "explorer",
+					"options": {
+						"manifest": true
+					}
+				},
+				"upload": {
+					"type": "Component",
+					"usage": "upload",
+					"id": "upload",
+					"options": {
+						"manifest": true
+					}
+				},
+				"admin": {
+					"type": "Component",
+					"usage": "admin",
+					"id": "admin",
+					"options": {
+						"manifest": true
+					}
+				},
+				"dash": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.dash.Dash",
+					"id": "dash"
+				},
+				"reports": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.reports.Reports",
+					"id": "reports"
+				},
+				"tasks": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.tasks.Tasks",
+					"id": "tasks"
+				},
+				"review": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.review.Review",
+					"id": "review"
+				},
+				"flows": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.flows.Flows",
+					"id": "flows"
+				},
+				"flowfuncs": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.flows.FlowFuncs",
+					"id": "flowfuncs"
+				},
+				"designer": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.designer.Designer",
+					"id": "designer"
+				},
+				"soon": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.view.Soon",
+					"id": "soon"
+				},
+				"shares": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.shares.Shares",
+					"id": "shares"
+				},
+				"registry": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.registry.Registry",
+					"id": "registry"
+				},
+				"qpanel": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.quality.QualityPanel",
+					"id": "qpanel"
+				},
+				"qdocs": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.quality.Qdocs",
+					"id": "qdocs"
+				},
+				"qcr": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.quality.Qcr",
+					"id": "qcr"
+				},
+				"qack": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.quality.Qack",
+					"id": "qack"
+				},
+				"org": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.auth.Org",
+					"id": "org"
+				},
+				"users": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.auth.Users",
+					"id": "users"
+				},
+				"roles": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.auth.Roles",
+					"id": "roles"
+				},
+				"docExplorer": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.content.Explorer",
+					"id": "docExplorer"
+				},
+				"cabinets": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.content.Cabinets",
+					"id": "cabinets"
+				},
+				"doctypes": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.types.DocTypes",
+					"id": "doctypes"
+				},
+				"cabtpl": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.types.CabTpl",
+					"id": "cabtpl"
+				},
+				"effective": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.auth.Effective",
+					"id": "effective"
+				},
+				"integ": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.system.Integ",
+					"id": "integ"
+				},
+				"repos": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.system.Repos",
+					"id": "repos"
+				},
+				"audit": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.system.Audit",
+					"id": "audit"
+				},
+				"trash": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.system.Trash",
+					"id": "trash"
+				},
+				"config": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.system.Config",
+					"id": "config"
+				}
+			}
+		},
+		"resources": {
+			"css": [
+				{
+					"uri": "css/style.css"
+				}
+			]
+		}
+	}
+}

@@ -1,0 +1,5 @@
+CLASS zbp_r_dh_lettertpl DEFINITION PUBLIC ABSTRACT FINAL FOR BEHAVIOR OF zr_dh_lettertpl.
+ENDCLASS.
+
+CLASS zbp_r_dh_lettertpl IMPLEMENTATION.
+ENDCLASS.

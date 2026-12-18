@@ -1,0 +1,48 @@
+projection;
+strict ( 2 );
+use draft;
+
+define behavior for ZC_DH_DocType alias DocType
+{
+  use create;
+  use update;
+  use delete;
+  use action Edit;
+  use action Activate;
+  use action Discard;
+  use action Resume;
+  use action Prepare;
+  use function suggestFields;
+  use function fillFromSap;
+  use association _DocTypeField { create; with draft; }
+  use association _DocTypeDupKey { create; with draft; }
+  use association _DocTypeTx { create; with draft; }
+  use association _DocTypeFieldTx { create; with draft; }
+}
+
+define behavior for ZC_DH_DocTypeField alias DocTypeField
+{
+  use update;
+  use delete;
+  use association _DocType { with draft; }
+}
+
+define behavior for ZC_DH_DocTypeDupKey alias DocTypeDupKey
+{
+  use delete;
+  use association _DocType { with draft; }
+}
+
+define behavior for ZC_DH_DocTypeTx alias DocTypeTx
+{
+  use update;
+  use delete;
+  use association _DocType { with draft; }
+}
+
+define behavior for ZC_DH_DocTypeFieldTx alias DocTypeFieldTx
+{
+  use update;
+  use delete;
+  use association _DocType { with draft; }
+}

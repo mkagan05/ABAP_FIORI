@@ -1,0 +1,82 @@
+@Metadata.layer: #CORE
+@UI.headerInfo: { typeName: 'Document type', typeNamePlural: 'Document type', title: { value: 'Doctype' } }
+annotate entity ZC_DH_DocType with
+{
+  @UI.facet: [
+    { id: 'General', purpose: #STANDARD, type: #IDENTIFICATION_REFERENCE, label: 'General', position: 10 },
+    { id: 'DocTypeField', purpose: #STANDARD, type: #LINEITEM_REFERENCE, label: 'Index field', position: 20, targetElement: '_DocTypeField' },
+    { id: 'DocTypeDupKey', purpose: #STANDARD, type: #LINEITEM_REFERENCE, label: 'Duplicate key field', position: 30, targetElement: '_DocTypeDupKey' },
+    { id: 'DocTypeTx', purpose: #STANDARD, type: #LINEITEM_REFERENCE, label: 'Document type text', position: 40, targetElement: '_DocTypeTx' },
+    { id: 'DocTypeFieldTx', purpose: #STANDARD, type: #LINEITEM_REFERENCE, label: 'Index field text', position: 50, targetElement: '_DocTypeFieldTx' }
+  ]
+  @UI: { lineItem: [{ position: 10 }], identification: [{ position: 10 }], selectionField: [{ position: 10 }] }
+  Doctype;
+
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZC_DH_Repo', element: 'RepoId' } }]
+  @UI: { lineItem: [{ position: 20 }], identification: [{ position: 20 }] }
+  RepoId;
+
+  @UI: { lineItem: [{ position: 30 }], identification: [{ position: 30 }] }
+  RetentionMonths;
+
+  @UI: { lineItem: [{ position: 40 }], identification: [{ position: 40 }] }
+  Kvkk;
+
+  @UI: { lineItem: [{ position: 50 }], identification: [{ position: 50 }] }
+  ConfDefault;
+
+  @UI: { lineItem: [{ position: 60 }], identification: [{ position: 60 }] }
+  VersionMode;
+
+  @UI: { lineItem: [{ position: 70 }], identification: [{ position: 70 }] }
+  Active;
+
+  @UI: { lineItem: [{ position: 80 }], identification: [{ position: 80 }] }
+  RetAction;
+
+  @UI: { lineItem: [{ position: 90 }], identification: [{ position: 90 }] }
+  WfId;
+
+  @UI: { lineItem: [{ position: 100 }], identification: [{ position: 100 }] }
+  WfStart;
+
+  @UI: { lineItem: [{ position: 110 }], identification: [{ position: 110 }] }
+  SapObj;
+
+  @UI: { lineItem: [{ position: 120 }], identification: [{ position: 120 }] }
+  SapObjText;
+
+  @UI: { lineItem: [{ position: 130 }], identification: [{ position: 130 }] }
+  RetStart;
+
+  @UI: { lineItem: [{ position: 140 }], identification: [{ position: 140 }] }
+  LegalBasis;
+
+  @UI: { lineItem: [{ position: 150 }], identification: [{ position: 150 }] }
+  HoldAllowed;
+
+  @UI: { lineItem: [{ position: 160 }], identification: [{ position: 160 }] }
+  Formats;
+
+  @UI: { lineItem: [{ position: 170 }], identification: [{ position: 170 }] }
+  MaxMb;
+
+  @UI: { lineItem: [{ position: 180 }], identification: [{ position: 180 }] }
+  MaxVersions;
+
+  @UI: { lineItem: [{ position: 190 }], identification: [{ position: 190 }] }
+  MuteAssign;
+
+  @UI: { lineItem: [{ position: 200 }], identification: [{ position: 200 }] }
+  MuteSla;
+
+  @UI: { lineItem: [{ position: 210 }], identification: [{ position: 210 }] }
+  NotifRet90;
+
+  @UI.hidden: true
+  LocalLastChanged;
+
+  @UI.hidden: true
+  LastChanged;
+
+}

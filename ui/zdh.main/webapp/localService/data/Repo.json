@@ -1,0 +1,90 @@
+[
+ {
+  "RepoId": "CS",
+  "Descr": "Content Server",
+  "StorageKind": "CS",
+  "Active": true,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false,
+  "ServerId": "CS-PRD-01",
+  "SecMode": "S"
+ },
+ {
+  "RepoId": "DBTEST",
+  "Descr": "Database (test only)",
+  "StorageKind": "DB",
+  "Active": true,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false,
+  "ServerId": "",
+  "SecMode": ""
+ },
+ {
+  "RepoId": "Z1",
+  "Descr": "Finans belgeleri",
+  "StorageKind": "CS",
+  "Active": true,
+  "ServerId": "CS-PRD-01",
+  "SecMode": "S",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RepoId": "Z2",
+  "Descr": "Satış belgeleri",
+  "StorageKind": "CS",
+  "Active": true,
+  "ServerId": "CS-PRD-01",
+  "SecMode": "S",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RepoId": "Z3",
+  "Descr": "Satınalma belgeleri",
+  "StorageKind": "CS",
+  "Active": true,
+  "ServerId": "CS-PRD-01",
+  "SecMode": "S",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RepoId": "Z4",
+  "Descr": "Personel özlük",
+  "StorageKind": "CS",
+  "Active": true,
+  "ServerId": "CS-PRD-02",
+  "SecMode": "E",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RepoId": "Z5",
+  "Descr": "Hukuk ve sözleşmeler",
+  "StorageKind": "CS",
+  "Active": true,
+  "ServerId": "CS-PRD-02",
+  "SecMode": "E",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RepoId": "DM",
+  "Descr": "Teknik çizimler (DMS)",
+  "StorageKind": "CS",
+  "Active": true,
+  "ServerId": "CS-PRD-02",
+  "SecMode": "S",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ }
+]

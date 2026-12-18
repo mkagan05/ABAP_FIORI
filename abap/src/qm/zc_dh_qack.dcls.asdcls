@@ -1,0 +1,7 @@
+@EndUserText.label: 'DocHub read acknowledgement access'
+@MappingRole: true
+// Ruling 4: kendi satırları; belgede CH olana dokümanın tüm satırları.
+define role ZC_DH_QACK {
+  grant select on ZC_DH_QAck
+    where inheriting conditions from entity ZR_DH_QAck;
+}

@@ -1,0 +1,26 @@
+[
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d1",
+  "RelDocId": "00000000-0000-0000-0000-0000000000d2",
+  "Source": "S",
+  "RelKind": "Satınalma siparişi eki",
+  "Title": "Fatura 2026-002",
+  "Doctype": "INVOICE"
+ },
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d1",
+  "RelDocId": "00000000-0000-0000-0000-0000000000d3",
+  "Source": "C",
+  "RelKind": "Bağlı sözleşme",
+  "Title": "Sözleşme S-17",
+  "Doctype": "CONTRACT"
+ },
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d1",
+  "RelDocId": "00000000-0000-0000-0000-0000000000d4",
+  "Source": "M",
+  "RelKind": "Önceki fatura",
+  "Title": "Ödeme talimatı · KPT01",
+  "Doctype": "ZFI_PAY"
+ }
+]

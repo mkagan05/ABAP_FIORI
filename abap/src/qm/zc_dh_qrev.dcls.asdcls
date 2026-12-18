@@ -1,0 +1,6 @@
+@EndUserText.label: 'DocHub revision access'
+@MappingRole: true
+define role ZC_DH_QREV {
+  grant select on ZC_DH_QRev
+    where _Visible.Uname = aspect user;
+}

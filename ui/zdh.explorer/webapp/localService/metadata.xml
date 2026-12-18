@@ -1,0 +1,417 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sahte sunucu için ZUI_DH_MAIN (OData V4) metaverisinin belge gezgininin kullandığı kısmı.
+     Kaynak: abap/src (CDS projeksiyonları, DDLX, özel varlıklar). Sistemdeki gerçek $metadata ile kontrol noktası C'de karşılaştırılır. -->
+<edmx:Edmx xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx" Version="4.0">
+	<edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Common.xml">
+		<edmx:Include Namespace="com.sap.vocabularies.Common.v1" Alias="Common"/>
+	</edmx:Reference>
+	<edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/UI.xml">
+		<edmx:Include Namespace="com.sap.vocabularies.UI.v1" Alias="UI"/>
+	</edmx:Reference>
+	<edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Core.V1.xml">
+		<edmx:Include Namespace="Org.OData.Core.V1" Alias="Core"/>
+	</edmx:Reference>
+	<edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Capabilities.V1.xml">
+		<edmx:Include Namespace="Org.OData.Capabilities.V1" Alias="Capabilities"/>
+	</edmx:Reference>
+	<edmx:DataServices>
+		<Schema xmlns="http://docs.oasis-open.org/odata/ns/edm" Namespace="com.sap.gateway.srvd.zui_dh_main.v0001" Alias="SAP__self">
+			<EntityType Name="SearchResultType">
+				<Key><PropertyRef Name="DocId"/></Key>
+				<Property Name="DocId" Type="Edm.Guid" Nullable="false"/>
+				<Property Name="DocType" Type="Edm.String" MaxLength="20"/>
+				<Property Name="DocTypeText" Type="Edm.String" MaxLength="80"/>
+				<Property Name="Title" Type="Edm.String" MaxLength="120"/>
+				<Property Name="OrgId" Type="Edm.Guid"/>
+				<Property Name="OrgText" Type="Edm.String" MaxLength="80"/>
+				<Property Name="FolderId" Type="Edm.Guid"/>
+				<Property Name="CurVer" Type="Edm.Int32"/>
+				<Property Name="ChangedAt" Type="Edm.DateTimeOffset" Precision="7"/>
+				<Property Name="Status" Type="Edm.String" MaxLength="1"/>
+				<Property Name="IndexFilter" Type="Edm.String" MaxLength="1333"/>
+				<Property Name="Hold" Type="Edm.Boolean"/>
+			</EntityType>
+			<EntityType Name="FacetCountType">
+				<Key><PropertyRef Name="Field"/><PropertyRef Name="Value"/></Key>
+				<Property Name="Field" Type="Edm.String" Nullable="false" MaxLength="30"/>
+				<Property Name="Value" Type="Edm.String" Nullable="false" MaxLength="255"/>
+				<Property Name="ValueText" Type="Edm.String" MaxLength="80"/>
+				<Property Name="Cnt" Type="Edm.Int32"/>
+				<Property Name="DocType" Type="Edm.String" MaxLength="20"/>
+				<Property Name="FolderId" Type="Edm.Guid"/>
+				<Property Name="Status" Type="Edm.String" MaxLength="1"/>
+				<Property Name="IndexFilter" Type="Edm.String" MaxLength="1333"/>
+			</EntityType>
+			<EntityType Name="DocumentType">
+				<Key><PropertyRef Name="DocId"/></Key>
+				<Property Name="DocId" Type="Edm.Guid" Nullable="false"/>
+				<Property Name="Doctype" Type="Edm.String" MaxLength="20"/>
+				<Property Name="DocTypeText" Type="Edm.String" MaxLength="80"/>
+				<Property Name="WfId" Type="Edm.String" MaxLength="10"/>
+				<Property Name="Title" Type="Edm.String" MaxLength="120"/>
+				<Property Name="OrgId" Type="Edm.Guid"/>
+				<Property Name="OrgText" Type="Edm.String" MaxLength="80"/>
+				<Property Name="ConfLevel" Type="Edm.String" MaxLength="1"/>
+				<Property Name="Status" Type="Edm.String" MaxLength="1"/>
+				<Property Name="CurVer" Type="Edm.Int32"/>
+				<Property Name="TrashedAt" Type="Edm.DateTimeOffset" Precision="7"/>
+				<Property Name="CheckedOutBy" Type="Edm.String" MaxLength="12"/>
+				<Property Name="CheckedOutByName" Type="Edm.String" MaxLength="80"/>
+				<Property Name="CheckedOutAt" Type="Edm.DateTimeOffset" Precision="7"/>
+				<Property Name="CheckedOutByMe" Type="Edm.Boolean"/>
+				<Property Name="FinalLock" Type="Edm.Boolean"/>
+				<Property Name="Hold" Type="Edm.Boolean"/>
+				<Property Name="HoldReason" Type="Edm.String" MaxLength="120"/>
+				<Property Name="HoldBy" Type="Edm.String" MaxLength="12"/>
+				<Property Name="HoldByName" Type="Edm.String" MaxLength="80"/>
+				<Property Name="HoldAt" Type="Edm.DateTimeOffset" Precision="7"/>
+				<Property Name="CreatedBy" Type="Edm.String" MaxLength="12"/>
+				<Property Name="CreatedAt" Type="Edm.DateTimeOffset" Precision="7"/>
+				<Property Name="ChangedBy" Type="Edm.String" MaxLength="12"/>
+				<Property Name="ChangedAt" Type="Edm.DateTimeOffset" Precision="7"/>
+				<Property Name="LocalLastChanged" Type="Edm.DateTimeOffset" Precision="7"/>
+				<NavigationProperty Name="_Versions" Type="Collection(com.sap.gateway.srvd.zui_dh_main.v0001.DocVersionType)" Partner="_Document"/>
+				<NavigationProperty Name="_Index" Type="Collection(com.sap.gateway.srvd.zui_dh_main.v0001.DocIndexType)" Partner="_Document"/>
+			</EntityType>
+			<EntityType Name="DocVersionType">
+				<Key><PropertyRef Name="DocId"/><PropertyRef Name="VerNo"/></Key>
+				<Property Name="DocId" Type="Edm.Guid" Nullable="false"/>
+				<Property Name="VerNo" Type="Edm.Int32" Nullable="false"/>
+				<Property Name="FileName" Type="Edm.String" MaxLength="255"/>
+				<Property Name="Mime" Type="Edm.String" MaxLength="128"/>
+				<Property Name="FileSize" Type="Edm.Int64"/>
+				<Property Name="Sha256" Type="Edm.String" MaxLength="64"/>
+				<Property Name="RepoId" Type="Edm.String" MaxLength="10"/>
+				<Property Name="DupReason" Type="Edm.String"/>
+				<Property Name="UploadedBy" Type="Edm.String" MaxLength="12"/>
+				<Property Name="UploadedAt" Type="Edm.DateTimeOffset" Precision="7"/>
+				<Property Name="VerLabel" Type="Edm.String" MaxLength="10"/>
+				<Property Name="IsInterim" Type="Edm.Boolean"/>
+				<Property Name="IsLocked" Type="Edm.Boolean"/>
+				<Property Name="Note" Type="Edm.String" MaxLength="255"/>
+				<NavigationProperty Name="_Document" Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false" Partner="_Versions">
+					<ReferentialConstraint Property="DocId" ReferencedProperty="DocId"/>
+				</NavigationProperty>
+			</EntityType>
+			<EntityType Name="DocIndexType">
+				<Key><PropertyRef Name="DocId"/><PropertyRef Name="Fieldname"/></Key>
+				<Property Name="DocId" Type="Edm.Guid" Nullable="false"/>
+				<Property Name="Fieldname" Type="Edm.String" Nullable="false" MaxLength="30"/>
+				<Property Name="FieldText" Type="Edm.String" MaxLength="80"/>
+				<Property Name="Doctype" Type="Edm.String" MaxLength="20"/>
+				<Property Name="ValueC" Type="Edm.String" MaxLength="255"/>
+				<NavigationProperty Name="_Document" Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false" Partner="_Index">
+					<ReferentialConstraint Property="DocId" ReferencedProperty="DocId"/>
+				</NavigationProperty>
+			</EntityType>
+			<EntityType Name="DocFolderType">
+				<Key><PropertyRef Name="DocId"/><PropertyRef Name="FolderId"/></Key>
+				<Property Name="DocId" Type="Edm.Guid" Nullable="false"/>
+				<Property Name="FolderId" Type="Edm.Guid" Nullable="false"/>
+				<Property Name="FolderText" Type="Edm.String" MaxLength="80"/>
+			</EntityType>
+			<EntityType Name="FolderType">
+				<Key><PropertyRef Name="FolderId"/></Key>
+				<Property Name="FolderId" Type="Edm.Guid" Nullable="false"/>
+				<Property Name="ParentId" Type="Edm.Guid"/>
+				<Property Name="Code" Type="Edm.String" MaxLength="20"/>
+			</EntityType>
+			<EntityType Name="FolderNameType">
+				<Key><PropertyRef Name="FolderId"/></Key>
+				<Property Name="FolderId" Type="Edm.Guid" Nullable="false"/>
+				<Property Name="Text" Type="Edm.String" MaxLength="80"/>
+			</EntityType>
+			<EntityType Name="UserLangType">
+				<Key><PropertyRef Name="Uname"/></Key>
+				<Property Name="Uname" Type="Edm.String" MaxLength="12" Nullable="false"/>
+				<Property Name="Lang" Type="Edm.String" MaxLength="2"/>
+			</EntityType>
+			<EntityType Name="DocViewType">
+				<Key><PropertyRef Name="DocId"/></Key>
+				<Property Name="DocId" Type="Edm.Guid" Nullable="false"/>
+				<Property Name="Logged" Type="Edm.Boolean"/>
+			</EntityType>
+			<EntityType Name="VersionContentType">
+				<Key><PropertyRef Name="DocId"/><PropertyRef Name="VerNo"/><PropertyRef Name="Download"/></Key>
+				<Property Name="DocId" Type="Edm.Guid" Nullable="false"/>
+				<Property Name="VerNo" Type="Edm.Int32" Nullable="false"/>
+				<Property Name="Download" Type="Edm.Boolean" Nullable="false"/>
+				<Property Name="FileName" Type="Edm.String" MaxLength="255"/>
+				<Property Name="Mime" Type="Edm.String" MaxLength="128"/>
+				<Property Name="Content" Type="Edm.Stream"/>
+			</EntityType>
+			<Action Name="checkOut" IsBound="true">
+				<Parameter Name="_it" Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+				<ReturnType Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+			</Action>
+			<Action Name="checkIn" IsBound="true">
+				<Parameter Name="_it" Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+				<ReturnType Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+			</Action>
+			<Action Name="moveToTrash" IsBound="true">
+				<Parameter Name="_it" Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+				<ReturnType Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+			</Action>
+			<Action Name="createWithFile" IsBound="true">
+				<Parameter Name="_it" Type="Collection(com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType)" Nullable="false"/>
+				<Parameter Name="Doctype" Type="Edm.String" MaxLength="10"/>
+				<Parameter Name="Title" Type="Edm.String" MaxLength="120"/>
+				<Parameter Name="OrgId" Type="Edm.Guid"/>
+				<Parameter Name="ConfLevel" Type="Edm.String" MaxLength="1"/>
+				<Parameter Name="Status" Type="Edm.String" MaxLength="1"/>
+				<Parameter Name="FileName" Type="Edm.String" MaxLength="255"/>
+				<Parameter Name="Mime" Type="Edm.String" MaxLength="128"/>
+				<Parameter Name="Content" Type="Edm.Binary"/>
+				<Parameter Name="DupReason" Type="Edm.String"/>
+				<Parameter Name="FolderId" Type="Edm.Guid"/>
+				<Parameter Name="IndexJson" Type="Edm.String"/>
+				<Parameter Name="BoType" Type="Edm.String" MaxLength="10"/>
+				<Parameter Name="BoKey" Type="Edm.String" MaxLength="70"/>
+				<ReturnType Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+			</Action>
+			<Action Name="uploadNewVersion" IsBound="true">
+				<Parameter Name="_it" Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+				<Parameter Name="FileName" Type="Edm.String" MaxLength="255"/>
+				<Parameter Name="Mime" Type="Edm.String" MaxLength="128"/>
+				<Parameter Name="Content" Type="Edm.Binary"/>
+				<Parameter Name="DupReason" Type="Edm.String" MaxLength="255"/>
+				<ReturnType Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+			</Action>
+			<Action Name="archive" IsBound="true">
+				<Parameter Name="_it" Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+				<ReturnType Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+			</Action>
+			<Action Name="placeHold" IsBound="true">
+				<Parameter Name="_it" Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+				<Parameter Name="Reason" Type="Edm.String" MaxLength="120"/>
+				<ReturnType Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+			</Action>
+			<Action Name="releaseHold" IsBound="true">
+				<Parameter Name="_it" Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+				<Parameter Name="Reason" Type="Edm.String" MaxLength="120"/>
+				<ReturnType Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+			</Action>
+			<Action Name="restore" IsBound="true">
+				<Parameter Name="_it" Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+				<ReturnType Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+			</Action>
+			<Action Name="purge" IsBound="true">
+				<Parameter Name="_it" Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+			</Action>
+			<Action Name="requestPurge" IsBound="true">
+				<Parameter Name="_it" Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+			</Action>
+			<ComplexType Name="ZA_DH_OoConfig">
+				<Property Name="Config" Type="Edm.String"/>
+				<Property Name="ApiUrl" Type="Edm.String" MaxLength="1024"/>
+				<Property Name="SessionId" Type="Edm.Guid"/>
+			</ComplexType>
+			<Action Name="editOnline" IsBound="true">
+				<Parameter Name="_it" Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+				<Parameter Name="EditMode" Type="Edm.String" MaxLength="1"/>
+				<ReturnType Type="com.sap.gateway.srvd.zui_dh_main.v0001.ZA_DH_OoConfig" Nullable="false"/>
+			</Action>
+			<Action Name="forceSave" IsBound="true">
+				<Parameter Name="_it" Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+				<ReturnType Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+			</Action>
+			<Action Name="decideChanges" IsBound="true">
+				<Parameter Name="_it" Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+				<Parameter Name="Ids" Type="Edm.String"/>
+				<Parameter Name="Accept" Type="Edm.Boolean"/>
+				<Parameter Name="Note" Type="Edm.String" MaxLength="200"/>
+				<Parameter Name="VerNo" Type="Edm.Int32"/>
+				<ReturnType Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+			</Action>
+			<Action Name="logMarkedPdf" IsBound="true">
+				<Parameter Name="_it" Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+				<Parameter Name="VerNo" Type="Edm.Int32"/>
+				<ReturnType Type="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType" Nullable="false"/>
+			</Action>
+			<EntityContainer Name="Container">
+				<EntitySet Name="SearchResult" EntityType="com.sap.gateway.srvd.zui_dh_main.v0001.SearchResultType"/>
+				<EntitySet Name="FacetCount" EntityType="com.sap.gateway.srvd.zui_dh_main.v0001.FacetCountType"/>
+				<EntitySet Name="Document" EntityType="com.sap.gateway.srvd.zui_dh_main.v0001.DocumentType">
+					<NavigationPropertyBinding Path="_Versions" Target="DocVersion"/>
+					<NavigationPropertyBinding Path="_Index" Target="DocIndex"/>
+				</EntitySet>
+				<EntitySet Name="DocVersion" EntityType="com.sap.gateway.srvd.zui_dh_main.v0001.DocVersionType">
+					<NavigationPropertyBinding Path="_Document" Target="Document"/>
+				</EntitySet>
+				<EntitySet Name="DocIndex" EntityType="com.sap.gateway.srvd.zui_dh_main.v0001.DocIndexType">
+					<NavigationPropertyBinding Path="_Document" Target="Document"/>
+				</EntitySet>
+				<EntitySet Name="DocFolder" EntityType="com.sap.gateway.srvd.zui_dh_main.v0001.DocFolderType"/>
+				<EntitySet Name="Folder" EntityType="com.sap.gateway.srvd.zui_dh_main.v0001.FolderType"/>
+				<EntitySet Name="FolderName" EntityType="com.sap.gateway.srvd.zui_dh_main.v0001.FolderNameType"/>
+				<EntitySet Name="UserLang" EntityType="com.sap.gateway.srvd.zui_dh_main.v0001.UserLangType"/>
+				<EntitySet Name="DocView" EntityType="com.sap.gateway.srvd.zui_dh_main.v0001.DocViewType"/>
+				<EntitySet Name="VersionContent" EntityType="com.sap.gateway.srvd.zui_dh_main.v0001.VersionContentType"/>
+			</EntityContainer>
+
+			<Annotations Target="SAP__self.SearchResultType">
+				<Annotation Term="UI.HeaderInfo">
+					<Record>
+						<PropertyValue Property="TypeName" String="Document"/>
+						<PropertyValue Property="TypeNamePlural" String="Documents"/>
+						<PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="Title"/></Record></PropertyValue>
+					</Record>
+				</Annotation>
+				<Annotation Term="UI.LineItem">
+					<Collection>
+						<Record Type="UI.DataField"><PropertyValue Property="Value" Path="Title"/></Record>
+						<Record Type="UI.DataField"><PropertyValue Property="Value" Path="DocType"/></Record>
+						<Record Type="UI.DataField"><PropertyValue Property="Value" Path="OrgId"/></Record>
+						<Record Type="UI.DataField"><PropertyValue Property="Value" Path="Status"/></Record>
+						<Record Type="UI.DataField"><PropertyValue Property="Value" Path="CurVer"/></Record>
+						<Record Type="UI.DataField"><PropertyValue Property="Value" Path="ChangedAt"/></Record>
+					</Collection>
+				</Annotation>
+				<Annotation Term="UI.SelectionFields">
+					<Collection>
+						<PropertyPath>DocType</PropertyPath>
+						<PropertyPath>FolderId</PropertyPath>
+						<PropertyPath>Status</PropertyPath>
+					</Collection>
+				</Annotation>
+				<Annotation Term="UI.PresentationVariant">
+					<Record>
+						<PropertyValue Property="SortOrder">
+							<Collection><Record><PropertyValue Property="Property" PropertyPath="ChangedAt"/><PropertyValue Property="Descending" Bool="true"/></Record></Collection>
+						</PropertyValue>
+						<PropertyValue Property="Visualizations"><Collection><AnnotationPath>@UI.LineItem</AnnotationPath></Collection></PropertyValue>
+					</Record>
+				</Annotation>
+			</Annotations>
+			<Annotations Target="SAP__self.SearchResultType/DocId"><Annotation Term="UI.Hidden"/></Annotations>
+			<Annotations Target="SAP__self.SearchResultType/DocType">
+				<Annotation Term="Common.Label" String="Document Type"/>
+				<Annotation Term="Common.Text" Path="DocTypeText"/>
+			</Annotations>
+			<Annotations Target="SAP__self.SearchResultType/DocTypeText"><Annotation Term="UI.Hidden"/></Annotations>
+			<Annotations Target="SAP__self.SearchResultType/Title"><Annotation Term="Common.Label" String="Title"/></Annotations>
+			<Annotations Target="SAP__self.SearchResultType/OrgId">
+				<Annotation Term="Common.Label" String="Organization"/>
+				<Annotation Term="Common.Text" Path="OrgText"/>
+			</Annotations>
+			<Annotations Target="SAP__self.SearchResultType/OrgText"><Annotation Term="UI.Hidden"/></Annotations>
+			<Annotations Target="SAP__self.SearchResultType/FolderId"><Annotation Term="Common.Label" String="Folder"/></Annotations>
+			<Annotations Target="SAP__self.SearchResultType/CurVer"><Annotation Term="Common.Label" String="Version"/></Annotations>
+			<Annotations Target="SAP__self.SearchResultType/ChangedAt"><Annotation Term="Common.Label" String="Changed At"/></Annotations>
+			<Annotations Target="SAP__self.SearchResultType/Status">
+				<Annotation Term="Common.Label" String="Status"/>
+				<Annotation Term="Common.FilterDefaultValue" String="A"/>
+			</Annotations>
+			<Annotations Target="SAP__self.SearchResultType/IndexFilter"><Annotation Term="Common.Label" String="Index Conditions"/></Annotations>
+			<Annotations Target="SAP__self.Container/SearchResult">
+				<Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+				<Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="false"/></Record></Annotation>
+				<Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="false"/></Record></Annotation>
+				<Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="false"/></Record></Annotation>
+			</Annotations>
+
+			<Annotations Target="SAP__self.DocumentType">
+				<Annotation Term="UI.HeaderInfo">
+					<Record>
+						<PropertyValue Property="TypeName" String="Document"/>
+						<PropertyValue Property="TypeNamePlural" String="Documents"/>
+						<PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="Title"/></Record></PropertyValue>
+						<PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="DocTypeText"/></Record></PropertyValue>
+					</Record>
+				</Annotation>
+				<Annotation Term="UI.Identification">
+					<Collection>
+						<Record Type="UI.DataField"><PropertyValue Property="Value" Path="Title"/></Record>
+						<Record Type="UI.DataField"><PropertyValue Property="Value" Path="Doctype"/></Record>
+						<Record Type="UI.DataField"><PropertyValue Property="Value" Path="OrgId"/></Record>
+						<Record Type="UI.DataField"><PropertyValue Property="Value" Path="ConfLevel"/></Record>
+						<Record Type="UI.DataField"><PropertyValue Property="Value" Path="Status"/></Record>
+						<Record Type="UI.DataField"><PropertyValue Property="Value" Path="CurVer"/></Record>
+						<Record Type="UI.DataFieldForAction">
+							<PropertyValue Property="Action" String="com.sap.gateway.srvd.zui_dh_main.v0001.moveToTrash"/>
+							<PropertyValue Property="Label" String="Move to Recycle Bin"/>
+						</Record>
+						<Record Type="UI.DataFieldForAction">
+							<PropertyValue Property="Action" String="com.sap.gateway.srvd.zui_dh_main.v0001.restore"/>
+							<PropertyValue Property="Label" String="Restore"/>
+						</Record>
+					</Collection>
+				</Annotation>
+				<Annotation Term="UI.Facets">
+					<Collection>
+						<Record Type="UI.ReferenceFacet">
+							<PropertyValue Property="ID" String="General"/>
+							<PropertyValue Property="Label" String="General"/>
+							<PropertyValue Property="Target" AnnotationPath="@UI.Identification"/>
+						</Record>
+						<Record Type="UI.ReferenceFacet">
+							<PropertyValue Property="ID" String="Index"/>
+							<PropertyValue Property="Label" String="Index"/>
+							<PropertyValue Property="Target" AnnotationPath="_Index/@UI.LineItem"/>
+						</Record>
+						<Record Type="UI.ReferenceFacet">
+							<PropertyValue Property="ID" String="Versions"/>
+							<PropertyValue Property="Label" String="Versions"/>
+							<PropertyValue Property="Target" AnnotationPath="_Versions/@UI.LineItem"/>
+						</Record>
+					</Collection>
+				</Annotation>
+			</Annotations>
+			<Annotations Target="SAP__self.DocumentType/DocId"><Annotation Term="UI.Hidden"/></Annotations>
+			<Annotations Target="SAP__self.DocumentType/LocalLastChanged"><Annotation Term="UI.Hidden"/></Annotations>
+			<Annotations Target="SAP__self.DocumentType/Doctype">
+				<Annotation Term="Common.Label" String="Document Type"/>
+				<Annotation Term="Common.Text" Path="DocTypeText"/>
+			</Annotations>
+			<Annotations Target="SAP__self.DocumentType/OrgId">
+				<Annotation Term="Common.Label" String="Organization"/>
+				<Annotation Term="Common.Text" Path="OrgText"/>
+			</Annotations>
+			<Annotations Target="SAP__self.DocumentType/Title"><Annotation Term="Common.Label" String="Title"/></Annotations>
+			<Annotations Target="SAP__self.DocumentType/ConfLevel"><Annotation Term="Common.Label" String="Confidentiality"/></Annotations>
+			<Annotations Target="SAP__self.DocumentType/Status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+			<Annotations Target="SAP__self.DocumentType/CurVer"><Annotation Term="Common.Label" String="Version"/></Annotations>
+			<Annotations Target="SAP__self.Container/Document">
+				<Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="false"/></Record></Annotation>
+				<Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="false"/></Record></Annotation>
+				<Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="false"/></Record></Annotation>
+			</Annotations>
+
+			<Annotations Target="SAP__self.DocVersionType">
+				<Annotation Term="UI.LineItem">
+					<Collection>
+						<Record Type="UI.DataField"><PropertyValue Property="Value" Path="VerNo"/></Record>
+						<Record Type="UI.DataField"><PropertyValue Property="Value" Path="VerLabel"/></Record>
+						<Record Type="UI.DataField"><PropertyValue Property="Value" Path="FileName"/></Record>
+						<Record Type="UI.DataField"><PropertyValue Property="Value" Path="FileSize"/></Record>
+						<Record Type="UI.DataField"><PropertyValue Property="Value" Path="UploadedBy"/></Record>
+						<Record Type="UI.DataField"><PropertyValue Property="Value" Path="UploadedAt"/></Record>
+						<Record Type="UI.DataField"><PropertyValue Property="Value" Path="DupReason"/></Record>
+						<Record Type="UI.DataField"><PropertyValue Property="Value" Path="Note"/></Record>
+					</Collection>
+				</Annotation>
+			</Annotations>
+			<Annotations Target="SAP__self.DocVersionType/VerNo"><Annotation Term="Common.Label" String="Version"/></Annotations>
+			<Annotations Target="SAP__self.DocVersionType/VerLabel"><Annotation Term="Common.Label" String="Label"/></Annotations>
+			<Annotations Target="SAP__self.DocVersionType/Note"><Annotation Term="Common.Label" String="Note"/></Annotations>
+			<Annotations Target="SAP__self.DocVersionType/FileName"><Annotation Term="Common.Label" String="File Name"/></Annotations>
+			<Annotations Target="SAP__self.DocVersionType/FileSize"><Annotation Term="Common.Label" String="Size"/></Annotations>
+			<Annotations Target="SAP__self.DocVersionType/UploadedBy"><Annotation Term="Common.Label" String="Uploaded By"/></Annotations>
+			<Annotations Target="SAP__self.DocVersionType/UploadedAt"><Annotation Term="Common.Label" String="Uploaded At"/></Annotations>
+			<Annotations Target="SAP__self.DocVersionType/DupReason"><Annotation Term="Common.Label" String="Duplicate Reason"/></Annotations>
+			<Annotations Target="SAP__self.DocIndexType">
+				<Annotation Term="UI.LineItem">
+					<Collection>
+						<Record Type="UI.DataField"><PropertyValue Property="Value" Path="Fieldname"/></Record>
+						<Record Type="UI.DataField"><PropertyValue Property="Value" Path="ValueC"/></Record>
+					</Collection>
+				</Annotation>
+			</Annotations>
+			<Annotations Target="SAP__self.DocIndexType/Fieldname">
+				<Annotation Term="Common.Label" String="Field"/>
+				<Annotation Term="Common.Text" Path="FieldText"/>
+			</Annotations>
+			<Annotations Target="SAP__self.DocIndexType/ValueC"><Annotation Term="Common.Label" String="Value"/></Annotations>
+		</Schema>
+	</edmx:DataServices>
+</edmx:Edmx>

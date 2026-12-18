@@ -1,0 +1,32 @@
+[
+ {
+  "QueueId": "00000000-0000-0000-0000-000000009a01",
+  "InstId": "00000000-0000-0000-0000-000000001a00",
+  "DocId": "00000000-0000-0000-0000-0000000000d1",
+  "StepId": "c1",
+  "StepName": "Tutarı hesapla",
+  "Kind": "code",
+  "Round": 1,
+  "Status": "D",
+  "Attempts": 1,
+  "NextAt": null,
+  "LastError": "",
+  "CreatedAt": "2026-12-08T08:30:00.0000000Z",
+  "FinishedAt": "2026-12-08T08:31:00.0000000Z"
+ },
+ {
+  "QueueId": "00000000-0000-0000-0000-000000009a02",
+  "InstId": "00000000-0000-0000-0000-000000001a00",
+  "DocId": "00000000-0000-0000-0000-0000000000d1",
+  "StepId": "s1",
+  "StepName": "Muhasebe kaydı",
+  "Kind": "sap",
+  "Round": 1,
+  "Status": "E",
+  "Attempts": 3,
+  "NextAt": null,
+  "LastError": "BAPI_ACC_DOCUMENT_POST: RW 609 Belge dengesiz",
+  "CreatedAt": "2026-12-08T09:00:00.0000000Z",
+  "FinishedAt": "2026-12-08T09:40:00.0000000Z"
+ }
+]

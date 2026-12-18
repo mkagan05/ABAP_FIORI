@@ -1,0 +1,18 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+	<Dialog id="cbDlgNew" title="{i18n>cbNewCabTitle}" contentWidth="28rem" busy="{cb>/saving}" busyIndicatorDelay="0">
+		<form:SimpleForm id="cbDlgNewForm" editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+			<Label id="cbDlgNewTplLabel" text="{i18n>cbTemplate}" required="true"/>
+			<Select id="cbDlgNewTpl" selectedKey="{cb>/newCab/tpl}" items="{cb>/tplOpts}" width="100%">
+				<core:Item id="cbDlgNewTplItem" key="{cb>key}" text="{cb>text}"/>
+			</Select>
+			<Label id="cbDlgNewNameLabel" text="{i18n>cbName}" required="true"/>
+			<Input id="cbDlgNewName" value="{cb>/newCab/name}" maxLength="80" submit=".onNewCabinetOk"/>
+		</form:SimpleForm>
+		<beginButton>
+			<Button id="cbDlgNewOk" text="{i18n>cbCreate}" type="Emphasized" press=".onNewCabinetOk"/>
+		</beginButton>
+		<endButton>
+			<Button id="cbDlgNewCancel" text="{i18n>cbCancel}" press=".onDialogCancel"/>
+		</endButton>
+	</Dialog>
+</core:FragmentDefinition>

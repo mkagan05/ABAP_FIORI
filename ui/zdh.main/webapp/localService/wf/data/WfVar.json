@@ -1,0 +1,20 @@
+[
+ {
+  "InstId": "00000000-0000-0000-0000-000000001a00",
+  "Name": "ONAY",
+  "Value": "TRUE",
+  "FlowOwner": "ARAKHIMOVA"
+ },
+ {
+  "InstId": "00000000-0000-0000-0000-000000001a00",
+  "Name": "TUTAR",
+  "Value": "1250.5",
+  "FlowOwner": "ARAKHIMOVA"
+ },
+ {
+  "InstId": "00000000-0000-0000-0000-000000001a00",
+  "Name": "VADE",
+  "Value": "20261231",
+  "FlowOwner": "ARAKHIMOVA"
+ }
+]

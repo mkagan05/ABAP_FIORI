@@ -1,0 +1,33 @@
+managed implementation in class zbp_r_dh_userpref unique;
+strict ( 2 );
+with draft;
+
+define behavior for ZR_DH_UserPref alias UserPref
+persistent table zdh_user_pref
+draft table zdh_user_pref_d
+lock master total etag LastChanged
+authorization master ( global, instance )
+etag master LocalLastChanged
+{
+  create;
+  update;
+
+  field ( readonly ) LocalLastChanged, LastChanged;
+  field ( mandatory : create, readonly : update ) Uname;
+  validation validateOwner on save { create; update; }
+
+  draft action Edit;
+  draft action Activate;
+  draft action Discard;
+  draft action Resume;
+  draft determine action Prepare { validation validateOwner; }
+
+  mapping for zdh_user_pref
+    {
+      Uname            = uname;
+      Lang             = lang;
+      DefaultFolder    = default_folder;
+      LocalLastChanged = local_last_changed;
+      LastChanged      = last_changed;
+    }
+}

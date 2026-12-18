@@ -1,0 +1,6 @@
+@EndUserText.label: 'Comment base access'
+@MappingRole: true
+define role ZR_DH_COMMENT {
+  grant select on ZR_DH_Comment
+    where _Visible.Uname = aspect user;
+}

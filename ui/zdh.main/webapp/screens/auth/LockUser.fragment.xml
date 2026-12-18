@@ -1,0 +1,15 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+	<Dialog id="usLkDialog" title="{i18n>usLkTitle}" contentWidth="26rem" busy="{au>/saving}" busyIndicatorDelay="0">
+		<VBox id="usLkBox" class="sapUiSmallMargin">
+			<Label id="usLkReasonLabel" text="{i18n>usLkReason}" labelFor="usLkReason" required="true"/>
+			<TextArea id="usLkReason" value="{au>/lock/reason}" rows="3" width="100%" maxLength="255" valueLiveUpdate="true"
+				valueState="{au>/lock/state}" valueStateText="{i18n>usLkReasonReq}"/>
+		</VBox>
+		<beginButton>
+			<Button id="usLkSave" text="{i18n>usLock}" type="Reject" press=".onLockSave"/>
+		</beginButton>
+		<endButton>
+			<Button id="usLkCancel" text="{i18n>auCancel}" press=".onDialogCancel"/>
+		</endButton>
+	</Dialog>
+</core:FragmentDefinition>

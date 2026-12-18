@@ -1,0 +1,101 @@
+<mvc:View controllerName="zdh.main.screens.auth.Org" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:f="sap.f"
+	xmlns:card="sap.f.cards" xmlns:grid="sap.ui.layout.cssgrid" xmlns:core="sap.ui.core" displayBlock="true" height="100%">
+	<Page id="orgPage" showHeader="false" class="zdhScreen">
+		<VBox id="orgBox" class="zdhScreenBody">
+			<HBox id="orgHead" class="zdhScreenHead" justifyContent="SpaceBetween" alignItems="Start">
+				<VBox id="orgHeadText">
+					<Title id="orgTitle" text="{i18n>navOrg}" level="H2" titleStyle="H3"/>
+					<Text id="orgLead" text="{i18n>lead_org}" class="zdhLead"/>
+				</VBox>
+				<HBox id="orgActions" class="sapUiTinyMarginTop">
+					<layoutData><FlexItemData id="orgActionsFlex" shrinkFactor="0"/></layoutData>
+					<Button id="orgSync" text="{i18n>orgSyncOm}" icon="sap-icon://synchronize" press=".onSync" class="sapUiTinyMarginEnd"
+						enabled="{= !${au>/busy} }"/>
+					<Button id="orgAdd" text="{i18n>orgAdd}" icon="sap-icon://add" type="Emphasized" press=".onAdd"
+						enabled="{= !${au>/busy} }"/>
+				</HBox>
+			</HBox>
+			<MessageStrip id="orgAssumption" text="{i18n>orgAssumption}" type="Information" showIcon="true" class="sapUiSmallMarginBottom"/>
+
+			<grid:CSSGrid id="orgMain" gridTemplateColumns="20rem minmax(0, 1fr)" gridGap="1rem" class="zdhGridRow zdhGridStack">
+				<f:Card id="orgTreeCard">
+					<f:content>
+						<Tree id="orgTree" items="{path: 'au>/tree', parameters: {arrayNames: ['children']}}" mode="SingleSelectMaster"
+							selectionChange=".onNodeSelect" busy="{au>/busy}" busyIndicatorDelay="0" width="100%">
+							<StandardTreeItem id="orgNode" title="{au>text}" counter="{au>count}"
+								icon="{= ${au>kind} === 'C' ? 'sap-icon://building' : ${au>kind} === 'S' ? 'sap-icon://org-chart' : 'sap-icon://group' }"/>
+						</Tree>
+					</f:content>
+				</f:Card>
+
+				<VBox id="orgRight">
+					<f:Card id="orgDetailCard" class="sapUiSmallMarginBottom">
+						<f:header>
+							<card:Header id="orgDetailHead" title="{au>/sel/title}"/>
+						</f:header>
+						<f:content>
+							<VBox id="orgDetailBody" class="sapUiSmallMargin" width="100%">
+								<HBox id="orgDetailBar" justifyContent="End">
+									<Button id="orgEdit" text="{i18n>orgEdit}" icon="sap-icon://edit" press=".onEdit"
+										enabled="{= ${au>/sel/kind} !== 'C' }"/>
+								</HBox>
+								<VBox id="orgFacts" items="{au>/facts}">
+									<HBox id="orgFact" class="zdhKv">
+										<Text id="orgFactLabel" text="{au>label}" width="12rem" class="zdhKvLabel"/>
+										<Text id="orgFactValue" text="{au>value}"/>
+									</HBox>
+								</VBox>
+							</VBox>
+						</f:content>
+					</f:Card>
+
+					<f:Card id="orgUsersCard" class="sapUiSmallMarginBottom">
+						<f:header>
+							<card:Header id="orgUsersHead" title="{i18n>orgUsersTitle}"/>
+						</f:header>
+						<f:content>
+							<VBox id="orgUsersBody" width="100%">
+								<HBox id="orgUsersBar" justifyContent="End" class="sapUiTinyMargin">
+									<Button id="orgAddUser" text="{i18n>orgAddUser}" icon="sap-icon://add-employee" press=".onAddUser"/>
+								</HBox>
+								<Table id="orgUsers" items="{au>/users}" width="100%" contextualWidth="Auto" popinLayout="GridSmall"
+									busy="{au>/busy}" busyIndicatorDelay="0" mode="None">
+									<columns>
+										<Column id="orgColUser"><Text id="orgColUserText" text="{i18n>auColUser}"/></Column>
+										<Column id="orgColTitle" minScreenWidth="48rem" demandPopin="true">
+											<Text id="orgColTitleText" text="{i18n>auColTitle}"/>
+										</Column>
+										<Column id="orgColUnit"><Text id="orgColUnitText" text="{i18n>auColUnit}"/></Column>
+										<Column id="orgColRoles" minScreenWidth="48rem" demandPopin="true">
+											<Text id="orgColRolesText" text="{i18n>auColRoles}"/>
+										</Column>
+										<Column id="orgColStatus" width="7rem"><Text id="orgColStatusText" text="{i18n>auColStatus}"/></Column>
+									</columns>
+									<ColumnListItem id="orgUserItem" type="Navigation" press=".onUserPress">
+										<ObjectIdentifier id="orgUserName" title="{au>Name}" text="{au>Uname}"/>
+										<Text id="orgUserTitle" text="{au>Title}"/>
+										<Text id="orgUserUnit" text="{au>path}"/>
+										<Text id="orgUserRoles" text="{au>roles}"/>
+										<ObjectStatus id="orgUserStatus" text="{au>statusText}" state="{au>state}"/>
+									</ColumnListItem>
+								</Table>
+							</VBox>
+						</f:content>
+					</f:Card>
+
+					<f:Card id="orgRulesCard">
+						<f:header>
+							<card:Header id="orgRulesHead" title="{i18n>orgRulesTitle}"/>
+						</f:header>
+						<f:content>
+							<VBox id="orgRulesBody" class="sapUiSmallMargin">
+								<Text id="orgRulesHint" text="{i18n>orgRulesHint}" class="zdhLead"/>
+								<Text id="orgRulesNone" text="{i18n>orgRulesNone}" class="sapUiTinyMarginTop"/>
+							</VBox>
+						</f:content>
+					</f:Card>
+				</VBox>
+			</grid:CSSGrid>
+		</VBox>
+	</Page>
+</mvc:View>

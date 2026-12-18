@@ -1,0 +1,47 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:u="sap.ui.unified">
+	<Dialog id="csvDialog" title="{i18n>csvTitle}" contentWidth="56rem" resizable="true" draggable="true">
+		<VBox id="csvBox" class="sapUiSmallMargin">
+			<Text id="csvLead" text="{i18n>csvLead}" class="sapUiSmallMarginBottom"/>
+			<Label id="csvFileL" text="{i18n>csvFile}" required="true" labelFor="csvFile"/>
+			<u:FileUploader id="csvFile" width="100%" fileType="csv,txt" change=".onCsvFile" sameFilenameAllowed="true"/>
+			<Label id="csvDocsL" text="{i18n>csvDocs}" required="true" labelFor="csvDocs" class="sapUiTinyMarginTop"/>
+			<u:FileUploader id="csvDocs" width="100%" multiple="true" change=".onCsvDocs" sameFilenameAllowed="true"/>
+			<Text id="csvDocsN" text="{csv>/docsText}" visible="{= !!${csv>/docsText} }"/>
+			<HBox id="csvBar" justifyContent="SpaceBetween" alignItems="Center" wrap="Wrap" class="sapUiTinyMarginTop">
+				<CheckBox id="csvDraft" text="{i18n>csvDraft}" selected="{csv>/draft}"/>
+				<Button id="csvAnalyze" text="{i18n>csvAnalyze}" icon="sap-icon://inspection" press=".onCsvAnalyze"
+					enabled="{= !${csv>/busy} }"/>
+			</HBox>
+			<MessageStrip id="csvSummary" text="{csv>/summary}" type="{csv>/summaryType}" showIcon="true"
+				visible="{= !!${csv>/summary} }" class="sapUiTinyMarginTop"/>
+			<Table id="csvTable" items="{csv>/rows}" noDataText="{i18n>csvNone}" contextualWidth="Auto" popinLayout="GridSmall"
+				busy="{csv>/busy}" busyIndicatorDelay="0" growing="true" growingThreshold="50" class="sapUiTinyMarginTop">
+				<columns>
+					<Column id="csvColLine" width="4rem"><Text id="csvColLineT" text="{i18n>csvColLine}"/></Column>
+					<Column id="csvColFile"><Text id="csvColFileT" text="{i18n>csvColFile}"/></Column>
+					<Column id="csvColType" width="7rem" minScreenWidth="34rem" demandPopin="true">
+						<Text id="csvColTypeT" text="{i18n>csvColType}"/>
+					</Column>
+					<Column id="csvColTitle" minScreenWidth="40rem" demandPopin="true">
+						<Text id="csvColTitleT" text="{i18n>csvColTitle}"/>
+					</Column>
+					<Column id="csvColStatus"><Text id="csvColStatusT" text="{i18n>csvColStatus}"/></Column>
+				</columns>
+				<ColumnListItem id="csvRow">
+					<Text id="csvRowLine" text="{csv>line}"/>
+					<Text id="csvRowFile" text="{csv>fileName}"/>
+					<Text id="csvRowType" text="{csv>docType}"/>
+					<Text id="csvRowTitle" text="{csv>title}"/>
+					<ObjectStatus id="csvRowStatus" text="{csv>statusText}" state="{csv>state}"/>
+				</ColumnListItem>
+			</Table>
+		</VBox>
+		<beginButton>
+			<Button id="csvImport" text="{i18n>csvImport}" type="Emphasized" press=".onCsvImport"
+				enabled="{= ${csv>/ready} > 0 &amp;&amp; !${csv>/busy} &amp;&amp; !${csv>/done} }"/>
+		</beginButton>
+		<endButton>
+			<Button id="csvClose" text="{i18n>csvClose}" press=".onCsvClose" enabled="{= !${csv>/busy} }"/>
+		</endButton>
+	</Dialog>
+</core:FragmentDefinition>

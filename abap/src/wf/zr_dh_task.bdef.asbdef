@@ -1,0 +1,12 @@
+managed implementation in class zbp_r_dh_task unique;
+strict ( 2 );
+
+// Görev: yalnız karar ve devir; motor kayıt aşamasında yazar (Ruling 3).
+define behavior for ZR_DH_Task alias Task
+with unmanaged save
+lock master unmanaged
+authorization master ( global )
+{
+  action decide parameter ZA_DH_WfDecide result [1] $self;
+  action forward parameter ZA_DH_WfUser result [1] $self;
+}

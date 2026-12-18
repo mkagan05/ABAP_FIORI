@@ -1,0 +1,11 @@
+[
+ {
+  "LogId": "00000000-0000-0000-0000-0000000000c1",
+  "Ts": "2026-12-01T09:00:00.0000000Z",
+  "Uname": "KAGAN",
+  "ObjType": "DOCTYPE",
+  "ObjId": "INVOICE",
+  "Action": "UPDATE",
+  "Detail": "RetentionMonths 60 -> 120"
+ }
+]

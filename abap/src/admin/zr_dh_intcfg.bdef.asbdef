@@ -1,0 +1,23 @@
+managed implementation in class zbp_r_dh_intcfg unique;
+strict ( 2 );
+
+define behavior for ZR_DH_IntCfg alias IntCfg
+persistent table zdh_int_cfg
+with additional save
+lock master
+authorization master ( global )
+{
+  update;
+
+  field ( mandatory : create, readonly : update ) Code;
+  action test result [1] ZA_DH_TestResult;
+
+  mapping for zdh_int_cfg
+    {
+      Code             = code;
+      Status           = status;
+      Dest             = dest;
+      Settings         = settings;
+      Sort             = sort;
+    }
+}

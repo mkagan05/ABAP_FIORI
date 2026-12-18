@@ -1,0 +1,18 @@
+projection;
+strict ( 2 );
+
+define behavior for ZC_DH_Registry alias Registry
+use etag
+{
+  use create;
+  use update;
+  use delete;
+
+  use action register;
+  use action route;
+  use action reply;
+  use action send;
+  use action close;
+  use action fileToCabinet;
+  use action attach;
+}

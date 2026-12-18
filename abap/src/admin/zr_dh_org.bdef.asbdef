@@ -1,0 +1,62 @@
+managed implementation in class zbp_r_dh_org unique;
+strict ( 2 );
+with draft;
+
+define behavior for ZR_DH_Org alias Org
+with unmanaged save
+draft table zdh_org_d
+lock master total etag LastChanged
+authorization master ( global )
+etag master LocalLastChanged
+{
+  create;
+  update;
+  delete ( precheck );
+
+  field ( numbering : managed, readonly ) OrgId;
+  field ( readonly ) LocalLastChanged, LastChanged;
+  association _OrgTx { create; with draft; }
+  validation validateParent on save { create; update; field ParentId; }
+  static action syncFromOm result [1] ZA_DH_Count;
+
+  draft action Edit;
+  draft action Activate;
+  draft action Discard;
+  draft action Resume;
+  draft determine action Prepare { validation validateParent; }
+
+  mapping for zdh_org
+    {
+      OrgId            = org_id;
+      ParentId         = parent_id;
+      Code             = code;
+      Kind             = kind;
+      Manager          = manager;
+      CostCenter       = cost_center;
+      CompCode         = comp_code;
+      LocalLastChanged = local_last_changed;
+      LastChanged      = last_changed;
+    }
+}
+
+define behavior for ZR_DH_OrgTx alias OrgTx
+with unmanaged save
+draft table zdh_orgt_d
+lock dependent by _Org
+authorization dependent by _Org
+etag dependent by _Org
+{
+  update;
+  delete;
+
+  field ( readonly ) OrgId;
+  field ( mandatory : create, readonly : update ) Lang;
+  association _Org { with draft; }
+
+  mapping for zdh_orgt
+    {
+      OrgId            = org_id;
+      Lang             = lang;
+      Text             = text;
+    }
+}

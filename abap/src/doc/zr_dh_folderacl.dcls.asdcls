@@ -1,0 +1,6 @@
+@EndUserText.label: 'Folder access rule base access'
+@MappingRole: true
+define role ZR_DH_FOLDERACL {
+  grant select on ZR_DH_FolderAcl
+    where ( ) = aspect pfcg_auth( ZDH_APP, ACTVT = '02' );
+}

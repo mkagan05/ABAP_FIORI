@@ -1,0 +1,13 @@
+projection;
+strict ( 2 );
+
+define behavior for ZC_DH_Flow alias Flow
+{
+  use create;
+  use update;
+  use action saveGraph;
+  use action publish;
+  use action copy;
+  use function validate;
+  use function getGraph;
+}

@@ -1,0 +1,26 @@
+managed implementation in class zbp_r_dh_docrelation unique;
+strict ( 2 );
+
+define behavior for ZR_DH_DocRelation alias DocRelation
+persistent table zdh_doc_rel
+lock master
+authorization master ( global, instance )
+{
+  create;
+  internal update;
+  delete;
+
+  field ( readonly ) CreatedBy, CreatedAt;
+  field ( mandatory : create, readonly : update ) DocId, RelDocId;
+  determination setCreated on modify { create; }
+  validation validateRelation on save { create; }
+
+  mapping for zdh_doc_rel
+    {
+      DocId            = doc_id;
+      RelDocId         = rel_doc_id;
+      RelKind          = rel_kind;
+      CreatedBy        = created_by;
+      CreatedAt        = created_at;
+    }
+}

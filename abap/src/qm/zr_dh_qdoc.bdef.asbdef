@@ -1,0 +1,82 @@
+managed implementation in class zbp_r_dh_qdoc unique;
+strict ( 2 );
+
+// Kontrollü doküman (plan M6). Alanlar yalnız T/R iken yazılır; durum geçişleri eylemlerle.
+// Eylemler kuralları ZCL_DH_QDM=>check_* ile etkileşimde denetler; yazma ek kayıtta apply_* ile.
+define behavior for ZR_DH_QDoc alias QDoc
+persistent table zdh_qdoc
+with additional save
+lock master
+authorization master ( global, instance )
+// C10: iyimser kilit; eylemler If-Match ile okunan sürümü ister (yoksa "*"). Dağıtım satırı ebeveynin ETag'ini taşır.
+etag master ChangedAt
+{
+  create;
+  update ( features : instance );
+  delete ( features : instance );
+  association _Dist { create ( features : instance ); }
+
+  field ( numbering : managed, readonly ) QdocId;
+  field ( readonly ) OrgId, Rev, Status, EffDate, NextReview, ReviewLate, ReviewSoon, CrId, WdReason,
+                     CreatedBy, CreatedAt, ChangedBy, ChangedAt;
+  field ( mandatory : create, readonly : update ) DocId;
+  field ( mandatory : create ) Code, Cat;
+
+  determination setDefaults on modify { create; }
+  validation validateQdoc on save { create; update; }
+
+  action ( features : instance ) release parameter ZA_DH_QRelease result [1] ZA_DH_QCount;
+  action ( features : instance ) startRevision result [1] $self;
+  action ( features : instance ) reviewed result [1] $self;
+  action ( features : instance ) withdraw parameter ZA_DH_QNote result [1] $self;
+  action ( features : instance ) remind result [1] ZA_DH_QCount;
+
+  mapping for zdh_qdoc
+    {
+      QdocId       = qdoc_id;
+      Code         = code;
+      DocId        = doc_id;
+      Cat          = cat;
+      ProcCode     = proc_code;
+      OrgId        = org_id;
+      Rev          = rev;
+      Status       = status;
+      EffDate      = eff_date;
+      ReviewMonths = review_months;
+      NextReview   = next_review;
+      AckReq       = ack_req;
+      CrId         = cr_id;
+      WdReason     = wd_reason;
+      Owner        = owner;
+      CreatedBy    = created_by;
+      CreatedAt    = created_at;
+      ChangedBy    = changed_by;
+      ChangedAt    = changed_at;
+    }
+}
+
+define behavior for ZR_DH_QDist alias QDist
+persistent table zdh_qdist
+lock dependent by _QDoc
+authorization dependent by _QDoc
+etag dependent by _QDoc
+{
+  update;
+  delete;
+
+  field ( numbering : managed, readonly ) DistId;
+  field ( readonly ) QdocId;
+  field ( mandatory : create ) Kind, Who;
+  association _QDoc;
+
+  validation validateDist on save { create; update; }
+
+  mapping for zdh_qdist
+    {
+      QdocId = qdoc_id;
+      DistId = dist_id;
+      Kind   = kind;
+      Who    = who;
+      AckReq = ack_req;
+    }
+}

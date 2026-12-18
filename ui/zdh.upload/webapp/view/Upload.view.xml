@@ -1,0 +1,129 @@
+<mvc:View controllerName="zdh.upload.controller.Upload"
+	xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:f="sap.ui.layout.form"
+	xmlns:l="sap.ui.layout" xmlns:lib="zdh.lib" displayBlock="true">
+	<App id="app">
+	<Page id="page" showHeader="false" busy="{form>/busy}" busyIndicatorDelay="0">
+		<content>
+			<VBox id="body" class="sapUiSmallMargin">
+				<Title id="upTitle" text="{i18n>appTitle}" level="H2" titleStyle="H3"/>
+				<Text id="upLead" text="{i18n>lead}" class="sapUiTinyMarginTop sapUiSmallMarginBottom"/>
+				<HBox id="steps" items="{form>/steps}" wrap="Wrap" class="sapUiSmallMarginBottom">
+					<ObjectStatus id="step" text="{form>text}" inverted="{form>current}" icon="{= ${form>done} ? 'sap-icon://accept' : '' }"
+						state="{= ${form>done} ? 'Success' : (${form>current} ? 'Information' : 'None') }"
+						class="sapUiMediumMarginEnd"/>
+				</HBox>
+				<l:Grid id="grid" defaultSpan="XL6 L6 M12 S12">
+					<VBox id="left">
+						<Panel id="dropCard" class="sapUiSmallMarginBottom">
+							<lib:Uploader id="uploader" height="340px"
+								maxFileSizeMb="{form>/maxMb}" allowedExtensions="{form>/extensions}"
+								filesReady=".onFilesReady" fileRejected=".onFileRejected" filesChanged=".onFilesChanged"/>
+						</Panel>
+						<Panel id="barcodeCard" headerText="{i18n>barcodeTitle}">
+							<Text id="barcodeHint" text="{i18n>barcodeHint}"/>
+							<HBox id="barcodeBar" class="sapUiSmallMarginTop">
+								<Button id="barcodeQueue" text="{i18n>barcodeQueue}" icon="sap-icon://bar-code" press=".onBarcode"
+									class="sapUiTinyMarginEnd"/>
+								<Button id="scanStations" text="{i18n>scanStations}" icon="sap-icon://print" press=".onBarcode"/>
+							</HBox>
+						</Panel>
+						<Panel id="csvCard" headerText="{i18n>csvCardTitle}" class="sapUiSmallMarginTop">
+							<Text id="csvCardHint" text="{i18n>csvCardHint}"/>
+							<HBox id="csvCardBar" class="sapUiSmallMarginTop">
+								<Button id="csvOpen" text="{i18n>csvOpen}" icon="sap-icon://upload-to-cloud" press=".onCsvOpen"/>
+							</HBox>
+						</Panel>
+						<Panel id="mailCard" headerText="{i18n>mailCardTitle}" class="sapUiSmallMarginTop">
+							<Text id="mailCardHint" text="{i18n>mailCardHint}"/>
+							<MessageStrip id="mailActive" visible="{= !!${mail>/activeId} }" text="{mail>/activeText}" type="Information"
+								showCloseButton="true" close=".onMailRelease" class="sapUiTinyMarginTop"/>
+							<List id="mailList" items="{mail>/items}" noDataText="{i18n>mailEmpty}" growing="true" growingThreshold="10"
+								class="sapUiTinyMarginTop">
+								<CustomListItem id="mailItem">
+									<HBox id="mailRow" justifyContent="SpaceBetween" alignItems="Center" class="sapUiTinyMargin">
+										<VBox id="mailText">
+											<Label id="mailSubject" text="{mail>Subject}" design="Bold" wrapping="true"/>
+											<Text id="mailInfo" text="{mail>info}"/>
+										</VBox>
+										<HBox id="mailBtns">
+											<Button id="mailTake" text="{i18n>mailTake}" icon="sap-icon://download" type="Emphasized"
+												press=".onMailTake" class="sapUiTinyMarginEnd"/>
+											<Button id="mailDiscard" icon="sap-icon://decline" tooltip="{i18n>mailDiscard}" press=".onMailDiscard"/>
+										</HBox>
+									</HBox>
+								</CustomListItem>
+							</List>
+						</Panel>
+					</VBox>
+					<Panel id="formCard">
+						<f:SimpleForm id="headerForm" editable="true" layout="ResponsiveGridLayout"
+							labelSpanL="4" labelSpanM="4" columnsL="1" columnsM="1">
+							<Label id="docTypeLabel" text="{i18n>docType}" required="true"/>
+							<Select id="docType" forceSelection="false" selectedKey="{form>/docType}" change=".onDocTypeChange"
+								items="{ path: 'form>/docTypes', templateShareable: false }">
+								<core:Item id="docTypeItem" key="{form>key}" text="{form>text}"/>
+							</Select>
+							<Label id="repoLabel" text="{i18n>repo}"/>
+							<Text id="repo" text="{form>/repoText}"/>
+							<Label id="objKeyLabel" text="{= ${form>/sapObj} ? ${form>/sapObjLabel} : '' }" visible="{= !!${form>/sapObj} }"/>
+							<HBox id="objKeyBox" visible="{= !!${form>/sapObj} }">
+								<Input id="objKey" value="{form>/objKey}" placeholder="{i18n>objKeyPh}" liveChange=".onStepInput"
+									submit=".onFillFromSap" width="100%">
+									<layoutData><FlexItemData id="objKeyFlex" growFactor="1"/></layoutData>
+								</Input>
+								<Button id="fillSap" text="{i18n>fillSap}" press=".onFillFromSap" class="sapUiTinyMarginBegin"
+									enabled="{= !!${form>/objKey} }"/>
+							</HBox>
+							<Label id="titleLabel" text="{i18n>title}"/>
+							<Input id="title" value="{form>/title}" placeholder="{i18n>titleHint}" maxLength="120"/>
+						</f:SimpleForm>
+						<f:SimpleForm id="indexForm" editable="true" layout="ResponsiveGridLayout"
+							title="{i18n>indexFields}" labelSpanL="4" labelSpanM="4" columnsL="1" columnsM="1"
+							visible="{= !!${form>/docType} }"/>
+						<f:SimpleForm id="accessForm" editable="true" layout="ResponsiveGridLayout"
+							labelSpanL="4" labelSpanM="4" columnsL="1" columnsM="1">
+							<Label id="orgLabel" text="{i18n>orgPath}"/>
+							<Select id="org" forceSelection="false" selectedKey="{form>/orgId}"
+								items="{ path: 'form>/orgs', templateShareable: false }">
+								<core:Item id="orgItem" key="{form>key}" text="{form>text}"/>
+							</Select>
+							<Label id="folderLabel" text="{i18n>folder}"/>
+							<Select id="folder" forceSelection="false" selectedKey="{form>/folderId}"
+								items="{ path: 'form>/folders', templateShareable: false }">
+								<core:Item id="folderItem" key="{form>key}" text="{form>text}"/>
+							</Select>
+							<Label id="confLabel" text="{i18n>conf}"/>
+							<Select id="conf" selectedKey="{form>/conf}">
+								<core:Item id="conf1" key="1" text="{i18n>conf1}"/>
+								<core:Item id="conf2" key="2" text="{i18n>conf2}"/>
+								<core:Item id="conf3" key="3" text="{i18n>conf3}"/>
+								<core:Item id="conf4" key="4" text="{i18n>conf4}"/>
+							</Select>
+							<Label id="flowLabel" text="" visible="{= !!${form>/flowText} }"/>
+							<CheckBox id="startFlow" text="{form>/flowText}" selected="{form>/startFlow}"
+								enabled="{= !${form>/flowAuto} }" visible="{= !!${form>/flowText} }"/>
+						</f:SimpleForm>
+						<HBox id="actions" justifyContent="End" class="sapUiSmallMarginTop">
+							<Button id="draftButton" text="{i18n>draft}" press=".onDraft" class="sapUiTinyMarginEnd"/>
+							<Button id="uploadButton" text="{i18n>archive}" type="Emphasized" press=".onUpload"/>
+						</HBox>
+					</Panel>
+				</l:Grid>
+				<List id="results" headerText="{i18n>results}" visible="{= ${form>/results}.length > 0 }"
+					items="{ path: 'form>/results', templateShareable: false }" class="sapUiSmallMarginTop">
+					<CustomListItem id="resultItem">
+						<HBox id="resultRow" alignItems="Center" class="sapUiTinyMargin">
+							<ObjectStatus id="resultStatus" text="{ path: 'form>status', formatter: '.statusText' }"
+								state="{ path: 'form>status', formatter: '.statusState' }" class="sapUiSmallMarginEnd"/>
+							<Text id="resultName" text="{form>name}" class="sapUiSmallMarginEnd"/>
+							<Link id="resultOpen" text="{i18n>openDoc}" visible="{= !!${form>docId} }"
+								href="{ path: 'form>docId', formatter: '.docHref' }"/>
+							<Text id="resultMessage" text="{form>message}"/>
+						</HBox>
+					</CustomListItem>
+				</List>
+			</VBox>
+		</content>
+	</Page>
+	</App>
+</mvc:View>

@@ -1,0 +1,44 @@
+[
+ {
+  "MarkId": "00000000-0000-0000-0000-000000000b10",
+  "DocId": "00000000-0000-0000-0000-0000000000d1",
+  "VerNo": 2,
+  "PageNo": 1,
+  "Kind": "H",
+  "Geom": "{\"x\":0.12,\"y\":0.41,\"w\":0.46,\"h\":0.035}",
+  "Color": "#FFD400",
+  "Text": "",
+  "Stamp": "",
+  "CreatedBy": "ARAKHIMOVA",
+  "CreatedAt": "2026-12-03T07:00:00.0000000Z",
+  "CreatedByName": "Aziza Rakhimova"
+ },
+ {
+  "MarkId": "00000000-0000-0000-0000-000000000b11",
+  "DocId": "00000000-0000-0000-0000-0000000000d1",
+  "VerNo": 2,
+  "PageNo": 1,
+  "Kind": "N",
+  "Geom": "{\"x\":0.71,\"y\":0.43}",
+  "Color": "#E9730C",
+  "Text": "KDV tutarı kontrol edilsin",
+  "Stamp": "",
+  "CreatedBy": "MAYDIN",
+  "CreatedAt": "2026-12-03T08:40:00.0000000Z",
+  "CreatedByName": "Murat Aydın"
+ },
+ {
+  "MarkId": "00000000-0000-0000-0000-000000000b12",
+  "DocId": "00000000-0000-0000-0000-0000000000d1",
+  "VerNo": 2,
+  "PageNo": 1,
+  "Kind": "S",
+  "Geom": "{\"x\":0.64,\"y\":0.08}",
+  "Color": "#00A3A3",
+  "Text": "",
+  "Stamp": "SEEN",
+  "CreatedBy": "SIVANOV",
+  "CreatedAt": "2026-12-03T11:00:00.0000000Z",
+  "CreatedByName": "Sergey Ivanov"
+ }
+]

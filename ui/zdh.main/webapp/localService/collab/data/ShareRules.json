@@ -1,0 +1,12 @@
+[
+ {
+  "Id": "1",
+  "MaxDays": 30,
+  "Domains": "*.uz,*.gov.uz",
+  "ExtMaxConf": 1,
+  "NoPwMaxConf": 0,
+  "ApproveConf": 1,
+  "LinksActive": true,
+  "DefaultDays": 7
+ }
+]

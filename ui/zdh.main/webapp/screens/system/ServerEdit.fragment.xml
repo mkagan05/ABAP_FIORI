@@ -1,0 +1,25 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:f="sap.ui.layout.form">
+	<Dialog id="rpSvDialog" title="{i18n>rpSvTitle}" contentWidth="32rem" busy="{sys>/saving}" busyIndicatorDelay="0">
+		<f:SimpleForm id="rpSvForm" editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+			<Label id="rpSvIdLabel" text="{i18n>rpSvId}" labelFor="rpSvId" required="true"/>
+			<Input id="rpSvId" value="{sys>/sv/ServerId}" maxLength="20" editable="{sys>/sv/isNew}"
+				valueState="{sys>/sv/idState}"/>
+			<Label id="rpSvHostLabel" text="{i18n>rpSvHost}" labelFor="rpSvHost"/>
+			<Input id="rpSvHost" value="{sys>/sv/Host}" maxLength="100" placeholder="cs01.example.local:1090"/>
+			<Label id="rpSvDestLabel" text="{i18n>intCfgDest}" labelFor="rpSvDest"/>
+			<Input id="rpSvDest" value="{sys>/sv/Dest}" maxLength="32" placeholder="ZDH_…"/>
+			<Label id="rpSvDescrLabel" text="{i18n>rpSvDescr}" labelFor="rpSvDescr"/>
+			<Input id="rpSvDescr" value="{sys>/sv/Descr}" maxLength="60"/>
+			<Label id="rpSvCertLabel" text="{i18n>rpCert}" labelFor="rpSvCert"/>
+			<DatePicker id="rpSvCert" value="{sys>/sv/CertTo}" valueFormat="yyyy-MM-dd" width="12rem"/>
+			<Label id="rpSvHintLabel" text=""/>
+			<Text id="rpSvHint" text="{i18n>intCfgDestHint}" class="zdhLead"/>
+		</f:SimpleForm>
+		<beginButton>
+			<Button id="rpSvSave" text="{i18n>cfSave}" type="Emphasized" press=".onServerSave"/>
+		</beginButton>
+		<endButton>
+			<Button id="rpSvCancel" text="{i18n>auCancel}" press=".onDialogCancel"/>
+		</endButton>
+	</Dialog>
+</core:FragmentDefinition>

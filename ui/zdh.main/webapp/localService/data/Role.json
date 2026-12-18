@@ -1,0 +1,65 @@
+[
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b1",
+  "Code": "R01",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b2",
+  "Code": "R02",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Code": "R03",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Code": "R04",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b5",
+  "Code": "R05",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b6",
+  "Code": "R06",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b7",
+  "Code": "R07",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b8",
+  "Code": "R08",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b9",
+  "Code": "R09",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ }
+]

@@ -1,0 +1,12 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+	<VBox id="comments" core:require="{ DocActions: 'zdh/explorer/ext/controller/DocActions', DocChips: 'zdh/explorer/ext/fragment/DocChips' }">
+		<List id="commentList" items="{ path: 'doc>/comments', templateShareable: false }" noDataText="{i18n>commentNone}">
+			<FeedListItem id="commentItem" sender="{doc>UserName}" text="{doc>Text}" showIcon="false" senderActive="false"
+				timestamp="{ path: 'doc>CreatedAt', formatter: 'DocChips.dateTime' }"/>
+		</List>
+		<VBox id="commentBox" class="sapUiSmallMarginTop">
+			<TextArea id="commentInput" width="100%" rows="2" placeholder="{i18n>commentPh}"/>
+			<Button id="commentPost" text="{i18n>commentPost}" type="Emphasized" press="DocActions.onPostComment"/>
+		</VBox>
+	</VBox>
+</core:FragmentDefinition>

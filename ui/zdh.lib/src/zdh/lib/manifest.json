@@ -1,0 +1,36 @@
+{
+	"_version": "1.21.0",
+	"sap.app": {
+		"id": "zdh.lib",
+		"type": "library",
+		"embeds": [],
+		"applicationVersion": {
+			"version": "${version}"
+		},
+		"title": "DocHub ortak kütüphanesi",
+		"description": "ECharts kontrolü, belge önizleme, yükleme ve biçimlendiriciler",
+		"resources": "resources.json",
+		"offline": true
+	},
+	"sap.ui": {
+		"technology": "UI5",
+		"supportedThemes": ["sap_horizon", "sap_horizon_dark"]
+	},
+	"sap.ui5": {
+		"dependencies": {
+			"minUI5Version": "1.108",
+			"libs": {
+				"sap.ui.core": {},
+				"sap.m": {}
+			}
+		},
+		"library": {
+			"i18n": {
+				"bundleUrl": "messagebundle.properties",
+				"supportedLocales": ["en", "tr", "ru", "uz"],
+				"fallbackLocale": "en"
+			},
+			"css": true
+		}
+	}
+}

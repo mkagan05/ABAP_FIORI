@@ -1,0 +1,18 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+	<Table id="accessLogTable" items="{ path: 'doc>/accessLog', templateShareable: false }" noDataText="{i18n>logNone}" core:require="{ DocActions: 'zdh/explorer/ext/controller/DocActions', DocChips: 'zdh/explorer/ext/fragment/DocChips' }">
+		<columns>
+			<Column id="logColTs"><Text id="logHdrTs" text="{i18n>logTs}"/></Column>
+			<Column id="logColUser"><Text id="logHdrUser" text="{i18n>logUser}"/></Column>
+			<Column id="logColAction"><Text id="logHdrAction" text="{i18n>logAction}"/></Column>
+			<Column id="logColVer"><Text id="logHdrVer" text="{i18n>logVer}"/></Column>
+		</columns>
+		<items>
+			<ColumnListItem id="logRow">
+				<Text id="logTs" text="{ path: 'doc>Ts', formatter: 'DocChips.dateTime' }"/>
+				<Text id="logUser" text="{doc>UserName}"/>
+				<Text id="logAction" text="{doc>Action}"/>
+				<Text id="logVer" text="{doc>VerNo}"/>
+			</ColumnListItem>
+		</items>
+	</Table>
+</core:FragmentDefinition>

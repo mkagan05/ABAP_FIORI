@@ -1,0 +1,15 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+	<Dialog id="flSkipDialog" title="{fl>/skip/title}" contentWidth="26rem" class="sapUiContentPadding">
+		<VBox id="flSkipBox">
+			<Text id="flSkipHint" text="{i18n>flSkipHint}" class="zdhSub sapUiSmallMarginBottom"/>
+			<Label id="flSkipReasonLabel" text="{i18n>flSkipReason}" required="true" labelFor="flSkipReason"/>
+			<TextArea id="flSkipReason" value="{fl>/skip/reason}" maxLength="120" rows="3" width="100%" valueLiveUpdate="true"/>
+		</VBox>
+		<beginButton>
+			<Button id="flSkipOk" text="{i18n>flSkip}" type="Emphasized" press=".onSkipOk" enabled="{= !${fl>/detail/busy} }"/>
+		</beginButton>
+		<endButton>
+			<Button id="flSkipCancel" text="{i18n>flCancel}" press=".onDialogClose"/>
+		</endButton>
+	</Dialog>
+</core:FragmentDefinition>

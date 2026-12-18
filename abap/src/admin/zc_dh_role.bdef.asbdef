@@ -1,0 +1,47 @@
+projection;
+strict ( 2 );
+use draft;
+
+define behavior for ZC_DH_Role alias Role
+{
+  use create;
+  use update;
+  use delete;
+  use action Edit;
+  use action Activate;
+  use action Discard;
+  use action Resume;
+  use action Prepare;
+  use action copy;
+  use association _RolePerm { create; with draft; }
+  use association _RoleTx { create; with draft; }
+  use association _RoleApp { create; with draft; }
+  use association _FieldRule { create; with draft; }
+}
+
+define behavior for ZC_DH_RolePerm alias RolePerm
+{
+  use delete;
+  use association _Role { with draft; }
+}
+
+define behavior for ZC_DH_RoleTx alias RoleTx
+{
+  use update;
+  use delete;
+  use association _Role { with draft; }
+}
+
+define behavior for ZC_DH_RoleApp alias RoleApp
+{
+  use update;
+  use delete;
+  use association _Role { with draft; }
+}
+
+define behavior for ZC_DH_FieldRule alias FieldRule
+{
+  use update;
+  use delete;
+  use association _Role { with draft; }
+}

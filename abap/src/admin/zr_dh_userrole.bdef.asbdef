@@ -1,0 +1,40 @@
+managed implementation in class zbp_r_dh_userrole unique;
+strict ( 2 );
+with draft;
+
+define behavior for ZR_DH_UserRole alias UserRole
+persistent table zdh_user_role
+with additional save
+draft table zdh_user_role_d
+lock master total etag LastChanged
+authorization master ( global )
+etag master LocalLastChanged
+{
+  create;
+  update;
+  delete;
+
+  field ( readonly ) LocalLastChanged, LastChanged;
+  field ( mandatory : create, readonly : update ) Uname, RoleId, OrgId;
+  validation validateScope on save { create; update; field Scope; }
+
+  draft action Edit;
+  draft action Activate;
+  draft action Discard;
+  draft action Resume;
+  draft determine action Prepare { validation validateScope; }
+
+  mapping for zdh_user_role
+    {
+      Uname            = uname;
+      RoleId           = role_id;
+      OrgId            = org_id;
+      InclSub          = incl_sub;
+      ConfLevel        = conf_level;
+      Scope            = scope;
+      ValidFrom        = valid_from;
+      ValidTo          = valid_to;
+      LocalLastChanged = local_last_changed;
+      LastChanged      = last_changed;
+    }
+}

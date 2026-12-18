@@ -1,0 +1,96 @@
+managed implementation in class zbp_r_dh_cabinettpl unique;
+strict ( 2 );
+with draft;
+
+define behavior for ZR_DH_CabinetTpl alias CabinetTpl
+persistent table zdh_cab_tpl
+with additional save
+draft table zdh_cab_tpl_d
+lock master total etag LastChanged
+authorization master ( global )
+etag master LocalLastChanged
+{
+  create;
+  update;
+  delete;
+
+  field ( numbering : managed, readonly ) TplId;
+  field ( readonly ) PublishedAt, PublishedBy, LocalLastChanged, LastChanged;
+  association _CabinetLevel { create; with draft; }
+  association _CabinetTplTx { create; with draft; }
+  action validate result [0..*] ZA_DH_TplIssue;
+  action publish result [1] $self;
+  factory action copy [1];
+
+  draft action Edit;
+  draft action Activate;
+  draft action Discard;
+  draft action Resume;
+  draft determine action Prepare;
+
+  mapping for zdh_cab_tpl
+    {
+      TplId            = tpl_id;
+      Code             = code;
+      PublishedAt      = published_at;
+      PublishedBy      = published_by;
+      LocalLastChanged = local_last_changed;
+      LastChanged      = last_changed;
+    }
+}
+
+define behavior for ZR_DH_CabinetLevel alias CabinetLevel
+persistent table zdh_cab_lvl
+with additional save
+draft table zdh_cab_lvl_d
+lock dependent by _CabinetTpl
+authorization dependent by _CabinetTpl
+etag dependent by _CabinetTpl
+{
+  update;
+  delete;
+
+  field ( readonly ) TplId;
+  field ( mandatory : create, readonly : update ) Seq;
+  association _CabinetTpl { with draft; }
+
+  mapping for zdh_cab_lvl
+    {
+      TplId            = tpl_id;
+      Seq              = seq;
+      NamePattern      = name_pattern;
+      Doctypes         = doctypes;
+      LvlName          = lvl_name;
+      Meta             = meta;
+      OpenMode         = open_mode;
+      Src              = src;
+      Inherit          = inherit;
+      DynAuth          = dyn_auth;
+      SapMatch         = sap_match;
+      AutoSub          = auto_sub;
+    }
+}
+
+define behavior for ZR_DH_CabinetTplTx alias CabinetTplTx
+persistent table zdh_cab_tplt
+with additional save
+draft table zdh_cab_tplt_d
+lock dependent by _CabinetTpl
+authorization dependent by _CabinetTpl
+etag dependent by _CabinetTpl
+{
+  update;
+  delete;
+
+  field ( readonly ) TplId;
+  field ( mandatory : create, readonly : update ) Lang;
+  association _CabinetTpl { with draft; }
+
+  mapping for zdh_cab_tplt
+    {
+      TplId            = tpl_id;
+      Lang             = lang;
+      Text             = text;
+      Descr            = descr;
+    }
+}

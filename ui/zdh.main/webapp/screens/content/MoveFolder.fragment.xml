@@ -1,0 +1,15 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+	<Dialog id="cbDlgMove" title="{i18n>cbMoveTitle}" contentWidth="28rem" contentHeight="24rem" busy="{cb>/saving}"
+		busyIndicatorDelay="0">
+		<Tree id="cbDlgMoveTree" items="{path: 'cb>/moveTree', parameters: {arrayNames: ['nodes']}}" mode="SingleSelectMaster"
+			selectionChange=".onMoveSelect">
+			<StandardTreeItem id="cbDlgMoveNode" title="{cb>name}" icon="sap-icon://folder-blank"/>
+		</Tree>
+		<beginButton>
+			<Button id="cbDlgMoveOk" text="{i18n>cbMove2}" type="Emphasized" press=".onMoveOk" enabled="{= !!${cb>/moveTarget} }"/>
+		</beginButton>
+		<endButton>
+			<Button id="cbDlgMoveCancel" text="{i18n>cbCancel}" press=".onDialogCancel"/>
+		</endButton>
+	</Dialog>
+</core:FragmentDefinition>

@@ -1,0 +1,11 @@
+[
+ {
+  "TplId": "00000000-0000-0000-0000-000000000071",
+  "Seq": 1,
+  "NamePattern": "{YEAR}",
+  "Doctypes": "INVOICE",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ }
+]

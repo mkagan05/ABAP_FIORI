@@ -1,0 +1,128 @@
+[
+ {
+  "FuncName": "BAPI_ACC_DOCUMENT_POST",
+  "ClassName": "",
+  "Param": "DOCUMENTHEADER",
+  "Kind": "I",
+  "Type": "BAPIACHE09",
+  "Optional": false,
+  "Fields": "[\"OBJ_TYPE\",\"OBJ_KEY\",\"OBJ_SYS\",\"BUS_ACT\",\"USERNAME\",\"HEADER_TXT\",\"COMP_CODE\",\"DOC_DATE\",\"PSTNG_DATE\",\"FISC_YEAR\",\"FIS_PERIOD\",\"DOC_TYPE\",\"REF_DOC_NO\"]"
+ },
+ {
+  "FuncName": "BAPI_ACC_DOCUMENT_POST",
+  "ClassName": "",
+  "Param": "OBJ_TYPE",
+  "Kind": "E",
+  "Type": "BAPIACHE09-OBJ_TYPE",
+  "Optional": true,
+  "Fields": "[]"
+ },
+ {
+  "FuncName": "BAPI_ACC_DOCUMENT_POST",
+  "ClassName": "",
+  "Param": "OBJ_KEY",
+  "Kind": "E",
+  "Type": "BAPIACHE09-OBJ_KEY",
+  "Optional": true,
+  "Fields": "[]"
+ },
+ {
+  "FuncName": "BAPI_ACC_DOCUMENT_POST",
+  "ClassName": "",
+  "Param": "ACCOUNTGL",
+  "Kind": "T",
+  "Type": "BAPIACGL09",
+  "Optional": true,
+  "Fields": "[\"ITEMNO_ACC\",\"GL_ACCOUNT\",\"ITEM_TEXT\",\"COMP_CODE\",\"COSTCENTER\",\"PROFIT_CTR\",\"TAX_CODE\"]"
+ },
+ {
+  "FuncName": "BAPI_ACC_DOCUMENT_POST",
+  "ClassName": "",
+  "Param": "CURRENCYAMOUNT",
+  "Kind": "T",
+  "Type": "BAPIACCR09",
+  "Optional": false,
+  "Fields": "[\"ITEMNO_ACC\",\"CURR_TYPE\",\"CURRENCY\",\"AMT_DOCCUR\",\"EXCH_RATE\"]"
+ },
+ {
+  "FuncName": "BAPI_ACC_DOCUMENT_POST",
+  "ClassName": "",
+  "Param": "RETURN",
+  "Kind": "T",
+  "Type": "BAPIRET2",
+  "Optional": false,
+  "Fields": "[\"TYPE\",\"ID\",\"NUMBER\",\"MESSAGE\",\"LOG_NO\",\"LOG_MSG_NO\",\"MESSAGE_V1\",\"MESSAGE_V2\",\"MESSAGE_V3\",\"MESSAGE_V4\",\"PARAMETER\",\"ROW\",\"FIELD\",\"SYSTEM\"]"
+ },
+ {
+  "FuncName": "BAPI_INCOMINGINVOICE_CREATE",
+  "ClassName": "",
+  "Param": "HEADERDATA",
+  "Kind": "I",
+  "Type": "BAPI_INCINV_CREATE_HEADER",
+  "Optional": false,
+  "Fields": "[\"INVOICE_IND\",\"DOC_TYPE\",\"DOC_DATE\",\"PSTNG_DATE\",\"REF_DOC_NO\",\"COMP_CODE\",\"DIFF_INV\",\"CURRENCY\",\"GROSS_AMOUNT\"]"
+ },
+ {
+  "FuncName": "BAPI_INCOMINGINVOICE_CREATE",
+  "ClassName": "",
+  "Param": "INVOICEDOCNUMBER",
+  "Kind": "E",
+  "Type": "BAPI_INCINV_FLD-INV_DOC_NO",
+  "Optional": true,
+  "Fields": "[]"
+ },
+ {
+  "FuncName": "BAPI_INCOMINGINVOICE_CREATE",
+  "ClassName": "",
+  "Param": "FISCALYEAR",
+  "Kind": "E",
+  "Type": "BAPI_INCINV_FLD-FISC_YEAR",
+  "Optional": true,
+  "Fields": "[]"
+ },
+ {
+  "FuncName": "BAPI_INCOMINGINVOICE_CREATE",
+  "ClassName": "",
+  "Param": "ITEMDATA",
+  "Kind": "T",
+  "Type": "BAPI_INCINV_CREATE_ITEM",
+  "Optional": false,
+  "Fields": "[\"INVOICE_DOC_ITEM\",\"PO_NUMBER\",\"PO_ITEM\",\"TAX_CODE\",\"ITEM_AMOUNT\",\"QUANTITY\",\"PO_UNIT\"]"
+ },
+ {
+  "FuncName": "BAPI_INCOMINGINVOICE_CREATE",
+  "ClassName": "",
+  "Param": "RETURN",
+  "Kind": "T",
+  "Type": "BAPIRET2",
+  "Optional": false,
+  "Fields": "[\"TYPE\",\"ID\",\"NUMBER\",\"MESSAGE\",\"LOG_NO\",\"LOG_MSG_NO\",\"MESSAGE_V1\",\"MESSAGE_V2\",\"MESSAGE_V3\",\"MESSAGE_V4\",\"PARAMETER\",\"ROW\",\"FIELD\",\"SYSTEM\"]"
+ },
+ {
+  "FuncName": "",
+  "ClassName": "ZCL_DH_WF_ACT_SAMPLE",
+  "Param": "A",
+  "Kind": "I",
+  "Type": "N",
+  "Optional": false,
+  "Fields": "[]"
+ },
+ {
+  "FuncName": "",
+  "ClassName": "ZCL_DH_WF_ACT_SAMPLE",
+  "Param": "B",
+  "Kind": "I",
+  "Type": "N",
+  "Optional": false,
+  "Fields": "[]"
+ },
+ {
+  "FuncName": "",
+  "ClassName": "ZCL_DH_WF_ACT_SAMPLE",
+  "Param": "SUM",
+  "Kind": "O",
+  "Type": "N",
+  "Optional": true,
+  "Fields": "[]"
+ }
+]

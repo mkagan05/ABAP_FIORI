@@ -1,0 +1,29 @@
+[
+ {
+  "CommentId": "00000000-0000-0000-0000-0000000000c0",
+  "DocId": "00000000-0000-0000-0000-0000000000d1",
+  "Uname": "ARAKHIMOVA",
+  "CreatedAt": "2026-12-02T06:04:00.0000000Z",
+  "Text": "Masraf yerini EN110010 olarak düzelttim, irsaliye ekte.",
+  "Mentions": "",
+  "UserName": "Aziza Rakhimova"
+ },
+ {
+  "CommentId": "00000000-0000-0000-0000-0000000000c1",
+  "DocId": "00000000-0000-0000-0000-0000000000d1",
+  "Uname": "MAYDIN",
+  "CreatedAt": "2026-12-02T09:31:00.0000000Z",
+  "Text": "@Sergey Ivanov tutar sözleşme limitinin üstünde, kontrol eder misiniz?",
+  "Mentions": "SIVANOV",
+  "UserName": "Murat Aydın"
+ },
+ {
+  "CommentId": "00000000-0000-0000-0000-0000000000c2",
+  "DocId": "00000000-0000-0000-0000-0000000000d1",
+  "Uname": "SIVANOV",
+  "CreatedAt": "2026-12-03T03:12:00.0000000Z",
+  "Text": "Ek protokol var, Ekler klasöründe. Uygun.",
+  "Mentions": "",
+  "UserName": "Sergey Ivanov"
+ }
+]

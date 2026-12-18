@@ -1,0 +1,11 @@
+@EndUserText.label: 'DocHub correspondence service'
+define service ZUI_DH_REG {
+  expose ZC_DH_Registry         as Registry;
+  expose ZC_DH_RegDoc           as RegDoc;
+  expose ZC_DH_RegLog           as RegLog;
+  expose ZC_DH_RegKpi           as RegKpi;
+  expose ZI_DH_WfUserVH         as UserName;
+  expose ZI_DH_OrgText          as OrgName;
+  expose ZC_DH_FolderName       as FolderName;
+  expose ZC_DH_LetterTpl        as LetterTemplate;
+}

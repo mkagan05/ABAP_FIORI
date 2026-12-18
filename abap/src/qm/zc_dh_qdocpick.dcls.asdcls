@@ -1,0 +1,6 @@
+@EndUserText.label: 'DocHub document pick access'
+@MappingRole: true
+define role ZC_DH_QDOCPICK {
+  grant select on ZC_DH_QDocPick
+    where _Visible.Uname = aspect user;
+}

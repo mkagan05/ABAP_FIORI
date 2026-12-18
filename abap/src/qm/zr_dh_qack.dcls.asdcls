@@ -1,0 +1,8 @@
+@EndUserText.label: 'DocHub read acknowledgement base access'
+@MappingRole: true
+// Ruling 4: kendi satırları; belgede CH olana dokümanın tüm satırları.
+define role ZR_DH_QACK {
+  grant select on ZR_DH_QAck
+    where Uname = aspect user
+       or _Ch.Uname = aspect user;
+}

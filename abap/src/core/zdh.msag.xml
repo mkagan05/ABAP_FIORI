@@ -1,0 +1,2464 @@
+<?xml version="1.0" encoding="utf-8"?>
+<abapGit version="v1.0.0" serializer="LCL_OBJECT_MSAG" serializer_version="v1.0.0">
+ <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
+  <asx:values>
+   <T100A>
+    <ARBGB>ZDH</ARBGB>
+    <MASTERLANG>E</MASTERLANG>
+    <STEXT>DocHub messages</STEXT>
+   </T100A>
+   <T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>001</MSGNR>
+     <TEXT>File is empty</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>002</MSGNR>
+     <TEXT>File extension not allowed: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>003</MSGNR>
+     <TEXT>File exceeds the limit of &amp;1 MB</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>010</MSGNR>
+     <TEXT>Required index missing: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>011</MSGNR>
+     <TEXT>Invalid value for field &amp;1: &amp;2</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>012</MSGNR>
+     <TEXT>Field &amp;1 exceeds &amp;2 characters</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>013</MSGNR>
+     <TEXT>Value &amp;1 is not in the value list</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>020</MSGNR>
+     <TEXT>No repository defined for document type &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>021</MSGNR>
+     <TEXT>Storage error: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>022</MSGNR>
+     <TEXT>Database storage cannot be used in a production system</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>030</MSGNR>
+     <TEXT>Same content already exists: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>031</MSGNR>
+     <TEXT>Same index key already exists: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>032</MSGNR>
+     <TEXT>A similar document exists that you cannot access</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>033</MSGNR>
+     <TEXT>A reason is required to save a duplicate</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>034</MSGNR>
+     <TEXT>Version number must be &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>040</MSGNR>
+     <TEXT>You are not authorized for this action</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>041</MSGNR>
+     <TEXT>Folder is not empty</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>042</MSGNR>
+     <TEXT>Cycle in organization tree at &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>043</MSGNR>
+     <TEXT>A folder cannot be moved into its own subfolder</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>044</MSGNR>
+     <TEXT>Value list &amp;1 does not exist</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>050</MSGNR>
+     <TEXT>Only documents in the recycle bin can be restored</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>060</MSGNR>
+     <TEXT>DocHub report: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>061</MSGNR>
+     <TEXT>Monthly document intake</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>062</MSGNR>
+     <TEXT>Repository usage</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>063</MSGNR>
+     <TEXT>Documents by sector</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>064</MSGNR>
+     <TEXT>Documents by unit</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>065</MSGNR>
+     <TEXT>Access activity</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>066</MSGNR>
+     <TEXT>Index quality</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>067</MSGNR>
+     <TEXT>Retention due</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>068</MSGNR>
+     <TEXT>Access denials</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>069</MSGNR>
+     <TEXT>No e-mail address for user &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>070</MSGNR>
+     <TEXT>Open in DocHub</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>071</MSGNR>
+     <TEXT>First &amp;1 of &amp;2 rows</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>072</MSGNR>
+     <TEXT>Write a comment to reject or return</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>073</MSGNR>
+     <TEXT>The task is already closed</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>074</MSGNR>
+     <TEXT>This task is not assigned to you</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>075</MSGNR>
+     <TEXT>Flow &amp;1 is not published</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>076</MSGNR>
+     <TEXT>Document type &amp;1 is not linked to flow &amp;2</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>077</MSGNR>
+     <TEXT>No path found after step &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>078</MSGNR>
+     <TEXT>Loop: stopped after step &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>079</MSGNR>
+     <TEXT>The flow needs exactly one start step</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>080</MSGNR>
+     <TEXT>The flow has no end step</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>081</MSGNR>
+     <TEXT>Step &amp;1 has no outgoing connection</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>082</MSGNR>
+     <TEXT>Step &amp;1 cannot be reached from the start</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>083</MSGNR>
+     <TEXT>Condition &amp;1 has more than one unconditional branch</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>084</MSGNR>
+     <TEXT>Step &amp;1 has no assignment</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>085</MSGNR>
+     <TEXT>E-signature provider not selected (step &amp;1)</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>086</MSGNR>
+     <TEXT>Step &amp;1 cannot be executed yet and will be skipped</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>087</MSGNR>
+     <TEXT>New task: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>088</MSGNR>
+     <TEXT>Overdue task: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>089</MSGNR>
+     <TEXT>The document already has an open flow</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>090</MSGNR>
+     <TEXT>You cannot be your own substitute</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>091</MSGNR>
+     <TEXT>Task reminder: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>092</MSGNR>
+     <TEXT>Document: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>093</MSGNR>
+     <TEXT>Due: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>094</MSGNR>
+     <TEXT>Flow &amp;1 already exists</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>095</MSGNR>
+     <TEXT>Flow &amp;1 has no draft to publish</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>096</MSGNR>
+     <TEXT>Flow &amp;1 does not exist</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>097</MSGNR>
+     <TEXT>&amp;1 has checked out the document</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>098</MSGNR>
+     <TEXT>The document is already checked out</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>099</MSGNR>
+     <TEXT>The document is not checked out</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>100</MSGNR>
+     <TEXT>You are not allowed to share this document</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>101</MSGNR>
+     <TEXT>External share address is not set (SHARE_BASE_URL)</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>102</MSGNR>
+     <TEXT>Documents of this confidentiality cannot be shared externally</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>103</MSGNR>
+     <TEXT>Domain not allowed: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>104</MSGNR>
+     <TEXT>A share may last at most &amp;1 days</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>105</MSGNR>
+     <TEXT>A password is required for this confidentiality</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>106</MSGNR>
+     <TEXT>Enter a valid e-mail address: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>107</MSGNR>
+     <TEXT>The share is waiting for approval</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>108</MSGNR>
+     <TEXT>Only the unit manager can approve</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>109</MSGNR>
+     <TEXT>The comment is empty</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>110</MSGNR>
+     <TEXT>Tag limit: &amp;1 per document</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>111</MSGNR>
+     <TEXT>A document cannot be related to itself</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>112</MSGNR>
+     <TEXT>Shared link: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>113</MSGNR>
+     <TEXT>A comment may have at most &amp;1 characters</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>114</MSGNR>
+     <TEXT>&amp;1 shared a document with you</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>115</MSGNR>
+     <TEXT>The link is valid until &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>116</MSGNR>
+     <TEXT>Open the document</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>117</MSGNR>
+     <TEXT>Your access code: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>118</MSGNR>
+     <TEXT>The code is valid for 10 minutes. If you did not request it, ignore it.</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>119</MSGNR>
+     <TEXT>Document: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>120</MSGNR>
+     <TEXT>You cannot share a document with yourself</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>121</MSGNR>
+     <TEXT>Only a user who can change the document may give edit permission</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>122</MSGNR>
+     <TEXT>Invalid share type or permission</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>123</MSGNR>
+     <TEXT>User &amp;1 does not exist</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>124</MSGNR>
+     <TEXT>Too many code requests; try again later</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>125</MSGNR>
+     <TEXT>This file type cannot be edited in the browser</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>126</MSGNR>
+     <TEXT>OnlyOffice address is not set (OO_URL)</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>127</MSGNR>
+     <TEXT>OnlyOffice secret key is not set</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>128</MSGNR>
+     <TEXT>The document is being edited in the browser</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>129</MSGNR>
+     <TEXT>The final version is locked; a change needs a new flow (amendment)</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>130</MSGNR>
+     <TEXT>Invalid markup: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>131</MSGNR>
+     <TEXT>Only the author or an administrator can delete the markup</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>132</MSGNR>
+     <TEXT>Open changes remain: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>133</MSGNR>
+     <TEXT>Change not found: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>134</MSGNR>
+     <TEXT>This file has no change tracking</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>135</MSGNR>
+     <TEXT>Markup limit: &amp;1 per page</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>136</MSGNR>
+     <TEXT>OnlyOffice signature invalid: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>137</MSGNR>
+     <TEXT>Required field is empty: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>138</MSGNR>
+     <TEXT>Registry number could not be assigned: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>139</MSGNR>
+     <TEXT>Registry entry not found</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>140</MSGNR>
+     <TEXT>Not possible in this status: &amp;1 → &amp;2</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>141</MSGNR>
+     <TEXT>The approval flow of the outgoing letter is still running</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>142</MSGNR>
+     <TEXT>The approval flow of the outgoing letter was rejected</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>143</MSGNR>
+     <TEXT>Document cannot be linked to this entry: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>144</MSGNR>
+     <TEXT>Folder not found</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>145</MSGNR>
+     <TEXT>Controlled document not found</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>146</MSGNR>
+     <TEXT>Document code already in use: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>147</MSGNR>
+     <TEXT>A reason is required</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>148</MSGNR>
+     <TEXT>You can acknowledge only for yourself</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>149</MSGNR>
+     <TEXT>Change request not found</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>150</MSGNR>
+     <TEXT>Document cannot be linked to a controlled document: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>151</MSGNR>
+     <TEXT>Read acknowledgement pending: &amp;1 Rev.&amp;2</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>152</MSGNR>
+     <TEXT>New change request: &amp;1 · &amp;2</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>153</MSGNR>
+     <TEXT>Change request decision: &amp;1 · &amp;2</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>154</MSGNR>
+     <TEXT>A unit is required for the specific units scope</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>155</MSGNR>
+     <TEXT>SAP OM synchronisation is not set up</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>156</MSGNR>
+     <TEXT>A lock reason is required</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>157</MSGNR>
+     <TEXT>Only documents in the recycle bin can be deleted permanently</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>158</MSGNR>
+     <TEXT>Document is linked to a register entry, QM document or running flow</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>160</MSGNR>
+     <TEXT>The template has no levels</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>161</MSGNR>
+     <TEXT>Level &amp;2: the level name is empty</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>162</MSGNR>
+     <TEXT>Level &amp;2: {&amp;1} is not a metadata field of this or an upper level</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>163</MSGNR>
+     <TEXT>Level &amp;2: unknown document type &amp;1 in a sub-folder</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>164</MSGNR>
+     <TEXT>Level &amp;2: sub-folder &amp;1 is defined twice</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>165</MSGNR>
+     <TEXT>Template published. Existing folders stay; new ones follow the new rule.</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>166</MSGNR>
+     <TEXT>You may not add documents to folder &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>167</MSGNR>
+     <TEXT>The cabinet template is not published</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>168</MSGNR>
+     <TEXT>Field &amp;1 is empty</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>170</MSGNR>
+     <TEXT>A new document can only be active (A) or a draft (D)</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>171</MSGNR>
+     <TEXT>Only a draft document can be archived</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>172</MSGNR>
+     <TEXT>The document is under legal hold: it cannot be deleted or disposed of</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>173</MSGNR>
+     <TEXT>A legal hold cannot be placed on document type &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>174</MSGNR>
+     <TEXT>The document's hold status is already this</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>175</MSGNR>
+     <TEXT>Only a new e-mail can be processed</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>176</MSGNR>
+     <TEXT>Some version content is already deleted: only permanent deletion is left</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>177</MSGNR>
+     <TEXT>The record is still in use and cannot be deleted</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>178</MSGNR>
+     <TEXT>Expression error at position &amp;1: &amp;2</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>179</MSGNR>
+     <TEXT>Unknown variable: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>180</MSGNR>
+     <TEXT>Invalid variable name: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>181</MSGNR>
+     <TEXT>Division by zero</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>182</MSGNR>
+     <TEXT>Expression is too long or too deeply nested</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>183</MSGNR>
+     <TEXT>More than one unconditional edge leaves step &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>184</MSGNR>
+     <TEXT>Function &amp;1 is not on the allow list or is not active</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>185</MSGNR>
+     <TEXT>Class &amp;1 is not on the allow list or does not implement ZIF_DH_WF_ACTION</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>186</MSGNR>
+     <TEXT>Required parameter not mapped in step &amp;2: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>187</MSGNR>
+     <TEXT>Step &amp;1 branches on error but has no error edge</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>188</MSGNR>
+     <TEXT>Only an administrator can publish a flow that contains SAP or code steps</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>189</MSGNR>
+     <TEXT>System step failed: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>190</MSGNR>
+     <TEXT>The system step is not in an error or waiting state</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>191</MSGNR>
+     <TEXT>A reason is required to skip the step</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>192</MSGNR>
+     <TEXT>Unsuitable value for variable &amp;1: &amp;2</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>193</MSGNR>
+     <TEXT>Unknown function: &amp;1</TEXT>
+    </T100>
+   </T100>
+   <T100_TEXTS>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>001</MSGNR>
+     <TEXT>Dosya boş</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>001</MSGNR>
+     <TEXT>Файл пуст</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>002</MSGNR>
+     <TEXT>Dosya uzantısına izin verilmiyor: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>002</MSGNR>
+     <TEXT>Расширение файла не разрешено: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>003</MSGNR>
+     <TEXT>Dosya &amp;1 MB sınırını aşıyor</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>003</MSGNR>
+     <TEXT>Файл превышает лимит &amp;1 МБ</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>010</MSGNR>
+     <TEXT>Zorunlu indeks eksik: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>010</MSGNR>
+     <TEXT>Отсутствует обязательный индекс: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>011</MSGNR>
+     <TEXT>&amp;1 alanı için geçersiz değer: &amp;2</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>011</MSGNR>
+     <TEXT>Недопустимое значение поля &amp;1: &amp;2</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>012</MSGNR>
+     <TEXT>&amp;1 alanı &amp;2 karakteri aşıyor</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>012</MSGNR>
+     <TEXT>Поле &amp;1 превышает &amp;2 символов</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>013</MSGNR>
+     <TEXT>&amp;1 değeri seçim listesinde yok</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>013</MSGNR>
+     <TEXT>Значения &amp;1 нет в списке значений</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>020</MSGNR>
+     <TEXT>Belge türü &amp;1 için depo tanımlı değil</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>020</MSGNR>
+     <TEXT>Для типа документа &amp;1 не задано хранилище</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>021</MSGNR>
+     <TEXT>Saklama yeri hatası: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>021</MSGNR>
+     <TEXT>Ошибка хранилища: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>022</MSGNR>
+     <TEXT>Üretim sisteminde veritabanı saklama seçilemez</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>022</MSGNR>
+     <TEXT>Хранение в базе данных нельзя использовать в продуктивной системе</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>030</MSGNR>
+     <TEXT>Aynı içerik zaten var: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>030</MSGNR>
+     <TEXT>Такое же содержимое уже существует: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>031</MSGNR>
+     <TEXT>Aynı indeks anahtarı zaten var: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>031</MSGNR>
+     <TEXT>Такой же ключ индекса уже существует: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>032</MSGNR>
+     <TEXT>Erişiminiz olmayan benzer bir belge var</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>032</MSGNR>
+     <TEXT>Существует похожий документ, к которому у вас нет доступа</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>033</MSGNR>
+     <TEXT>Mükerrer kayıt için gerekçe zorunlu</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>033</MSGNR>
+     <TEXT>Для сохранения дубликата требуется обоснование</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>034</MSGNR>
+     <TEXT>Sürüm numarası &amp;1 olmalı</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>034</MSGNR>
+     <TEXT>Номер версии должен быть &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>040</MSGNR>
+     <TEXT>Bu işlem için yetkiniz yok</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>040</MSGNR>
+     <TEXT>У вас нет полномочий для этого действия</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>041</MSGNR>
+     <TEXT>Klasör boş değil</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>041</MSGNR>
+     <TEXT>Папка не пуста</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>042</MSGNR>
+     <TEXT>Organizasyon ağacında döngü: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>042</MSGNR>
+     <TEXT>Цикл в оргструктуре: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>043</MSGNR>
+     <TEXT>Klasör kendi alt klasörüne taşınamaz</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>043</MSGNR>
+     <TEXT>Папку нельзя переместить в её собственную подпапку</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>044</MSGNR>
+     <TEXT>&amp;1 seçim listesi tanımlı değil</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>044</MSGNR>
+     <TEXT>Список значений &amp;1 не существует</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>050</MSGNR>
+     <TEXT>Yalnız çöp kutusundaki belge geri alınabilir</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>050</MSGNR>
+     <TEXT>Восстановить можно только документы из корзины</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>060</MSGNR>
+     <TEXT>DocHub raporu: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>060</MSGNR>
+     <TEXT>Отчёт DocHub: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>061</MSGNR>
+     <TEXT>Aylık belge girişi</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>061</MSGNR>
+     <TEXT>Поступление документов по месяцам</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>062</MSGNR>
+     <TEXT>Depo kullanımı</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>062</MSGNR>
+     <TEXT>Использование хранилищ</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>063</MSGNR>
+     <TEXT>Sektöre göre belgeler</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>063</MSGNR>
+     <TEXT>Документы по секторам</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>064</MSGNR>
+     <TEXT>Birime göre belgeler</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>064</MSGNR>
+     <TEXT>Документы по подразделениям</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>065</MSGNR>
+     <TEXT>Erişim yoğunluğu</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>065</MSGNR>
+     <TEXT>Активность доступа</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>066</MSGNR>
+     <TEXT>İndeks kalitesi</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>066</MSGNR>
+     <TEXT>Качество индексации</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>067</MSGNR>
+     <TEXT>Saklama süresi dolacaklar</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>067</MSGNR>
+     <TEXT>Истечение срока хранения</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>068</MSGNR>
+     <TEXT>Erişim reddi</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>068</MSGNR>
+     <TEXT>Отказы в доступе</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>069</MSGNR>
+     <TEXT>&amp;1 kullanıcısının e-posta adresi yok</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>069</MSGNR>
+     <TEXT>У пользователя &amp;1 нет адреса эл. почты</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>070</MSGNR>
+     <TEXT>DocHub'da aç</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>070</MSGNR>
+     <TEXT>Открыть в DocHub</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>071</MSGNR>
+     <TEXT>&amp;2 satırın ilk &amp;1 tanesi</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>071</MSGNR>
+     <TEXT>Первые &amp;1 из &amp;2 строк</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>072</MSGNR>
+     <TEXT>Reddet ve iade için açıklama yazın</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>072</MSGNR>
+     <TEXT>Для отклонения или возврата укажите комментарий</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>073</MSGNR>
+     <TEXT>Görev zaten kapandı</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>073</MSGNR>
+     <TEXT>Задача уже закрыта</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>074</MSGNR>
+     <TEXT>Bu görev size atanmadı</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>074</MSGNR>
+     <TEXT>Эта задача назначена не вам</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>075</MSGNR>
+     <TEXT>Akış &amp;1 yayında değil</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>075</MSGNR>
+     <TEXT>Процесс &amp;1 не опубликован</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>076</MSGNR>
+     <TEXT>Belge türü &amp;1 akış &amp;2'ye bağlı değil</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>076</MSGNR>
+     <TEXT>Тип документа &amp;1 не связан с процессом &amp;2</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>077</MSGNR>
+     <TEXT>&amp;1 adımından sonra yol bulunamadı</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>077</MSGNR>
+     <TEXT>Не найден путь после шага &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>078</MSGNR>
+     <TEXT>Döngü: &amp;1 adımından sonra durdu</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>078</MSGNR>
+     <TEXT>Цикл: остановлено после шага &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>079</MSGNR>
+     <TEXT>Akışta tek bir başlangıç adımı olmalı</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>079</MSGNR>
+     <TEXT>В процессе должен быть ровно один начальный шаг</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>080</MSGNR>
+     <TEXT>Akışta bitiş adımı yok</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>080</MSGNR>
+     <TEXT>В процессе нет конечного шага</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>081</MSGNR>
+     <TEXT>&amp;1 adımının çıkışı yok</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>081</MSGNR>
+     <TEXT>У шага &amp;1 нет исходящей связи</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>082</MSGNR>
+     <TEXT>&amp;1 adımına başlangıçtan ulaşılamıyor</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>082</MSGNR>
+     <TEXT>Шаг &amp;1 недостижим от начала</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>083</MSGNR>
+     <TEXT>&amp;1 koşulunda birden fazla koşulsuz dal var</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>083</MSGNR>
+     <TEXT>У условия &amp;1 более одной безусловной ветви</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>084</MSGNR>
+     <TEXT>&amp;1 adımının ataması yok</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>084</MSGNR>
+     <TEXT>У шага &amp;1 нет назначения</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>085</MSGNR>
+     <TEXT>E-imza adımının sağlayıcısı seçilmedi (&amp;1)</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>085</MSGNR>
+     <TEXT>Не выбран поставщик эл. подписи (шаг &amp;1)</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>086</MSGNR>
+     <TEXT>&amp;1 adımı henüz çalıştırılamaz, atlanır</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>086</MSGNR>
+     <TEXT>Шаг &amp;1 пока не выполняется и будет пропущен</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>087</MSGNR>
+     <TEXT>Yeni görev: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>087</MSGNR>
+     <TEXT>Новая задача: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>088</MSGNR>
+     <TEXT>Gecikmiş görev: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>088</MSGNR>
+     <TEXT>Просроченная задача: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>089</MSGNR>
+     <TEXT>Belgenin açık akışı var</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>089</MSGNR>
+     <TEXT>У документа уже есть открытый процесс</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>090</MSGNR>
+     <TEXT>Vekil kendisi olamaz</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>090</MSGNR>
+     <TEXT>Нельзя назначить заместителем себя</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>091</MSGNR>
+     <TEXT>Görev hatırlatması: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>091</MSGNR>
+     <TEXT>Напоминание о задаче: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>092</MSGNR>
+     <TEXT>Belge: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>092</MSGNR>
+     <TEXT>Документ: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>093</MSGNR>
+     <TEXT>Son tarih: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>093</MSGNR>
+     <TEXT>Срок: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>094</MSGNR>
+     <TEXT>Akış &amp;1 zaten var</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>094</MSGNR>
+     <TEXT>Процесс &amp;1 уже существует</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>095</MSGNR>
+     <TEXT>Akış &amp;1 için yayınlanacak taslak yok</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>095</MSGNR>
+     <TEXT>У процесса &amp;1 нет черновика для публикации</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>096</MSGNR>
+     <TEXT>Akış &amp;1 tanımlı değil</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>096</MSGNR>
+     <TEXT>Процесс &amp;1 не существует</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>097</MSGNR>
+     <TEXT>&amp;1 belgeyi teslim aldı</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>097</MSGNR>
+     <TEXT>&amp;1 взял(а) документ на редактирование</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>098</MSGNR>
+     <TEXT>Belge zaten teslim alındı</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>098</MSGNR>
+     <TEXT>Документ уже взят на редактирование</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>099</MSGNR>
+     <TEXT>Belge teslim alınmamış</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>099</MSGNR>
+     <TEXT>Документ не взят на редактирование</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>100</MSGNR>
+     <TEXT>Belgeyi paylaşma izniniz yok</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>100</MSGNR>
+     <TEXT>У вас нет права делиться этим документом</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>101</MSGNR>
+     <TEXT>Dış paylaşım adresi tanımlı değil (SHARE_BASE_URL)</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>101</MSGNR>
+     <TEXT>Внешний адрес для ссылок не задан (SHARE_BASE_URL)</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>102</MSGNR>
+     <TEXT>Bu gizlilikteki belge dışarı paylaşılamaz</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>102</MSGNR>
+     <TEXT>Документы с этим грифом нельзя передавать вовне</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>103</MSGNR>
+     <TEXT>Alan adı izinli değil: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>103</MSGNR>
+     <TEXT>Домен не разрешён: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>104</MSGNR>
+     <TEXT>Paylaşım süresi en çok &amp;1 gün</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>104</MSGNR>
+     <TEXT>Срок доступа не более &amp;1 дн.</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>105</MSGNR>
+     <TEXT>Bu gizlilikte parola zorunlu</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>105</MSGNR>
+     <TEXT>Для этого грифа нужен пароль</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>106</MSGNR>
+     <TEXT>Geçerli bir e-posta adresi yazın: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>106</MSGNR>
+     <TEXT>Введите корректный адрес эл. почты: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>107</MSGNR>
+     <TEXT>Paylaşım onay bekliyor</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>107</MSGNR>
+     <TEXT>Доступ ожидает утверждения</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>108</MSGNR>
+     <TEXT>Yalnız birim yöneticisi onaylayabilir</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>108</MSGNR>
+     <TEXT>Утвердить может только руководитель подразделения</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>109</MSGNR>
+     <TEXT>Yorum boş olamaz</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>109</MSGNR>
+     <TEXT>Комментарий пуст</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>110</MSGNR>
+     <TEXT>Etiket sınırı: belge başına &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>110</MSGNR>
+     <TEXT>Лимит меток: &amp;1 на документ</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>111</MSGNR>
+     <TEXT>Belge kendisiyle ilişkilendirilemez</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>111</MSGNR>
+     <TEXT>Документ нельзя связать с самим собой</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>112</MSGNR>
+     <TEXT>Paylaşım bağlantısı: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>112</MSGNR>
+     <TEXT>Ссылка для доступа: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>113</MSGNR>
+     <TEXT>Yorum en çok &amp;1 karakter olabilir</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>113</MSGNR>
+     <TEXT>Комментарий не длиннее &amp;1 символов</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>114</MSGNR>
+     <TEXT>&amp;1 sizinle bir belge paylaştı</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>114</MSGNR>
+     <TEXT>&amp;1 поделился(-ась) с вами документом</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>115</MSGNR>
+     <TEXT>Bağlantı &amp;1 tarihine kadar geçerli</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>115</MSGNR>
+     <TEXT>Ссылка действует до &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>116</MSGNR>
+     <TEXT>Belgeyi aç</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>116</MSGNR>
+     <TEXT>Открыть документ</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>117</MSGNR>
+     <TEXT>Erişim kodunuz: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>117</MSGNR>
+     <TEXT>Ваш код доступа: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>118</MSGNR>
+     <TEXT>Kod 10 dakika geçerlidir. Siz istemediyseniz dikkate almayın.</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>118</MSGNR>
+     <TEXT>Код действует 10 минут. Если вы его не запрашивали, проигнорируйте.</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>119</MSGNR>
+     <TEXT>Belge: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>119</MSGNR>
+     <TEXT>Документ: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>120</MSGNR>
+     <TEXT>Belgeyi kendinizle paylaşamazsınız</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>120</MSGNR>
+     <TEXT>Нельзя поделиться документом с самим собой</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>121</MSGNR>
+     <TEXT>Düzenleme iznini yalnız belgeyi değiştirebilen kullanıcı verebilir</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>121</MSGNR>
+     <TEXT>Право редактирования может выдать только тот, кто может изменять документ</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>122</MSGNR>
+     <TEXT>Geçersiz paylaşım türü ya da izin</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>122</MSGNR>
+     <TEXT>Недопустимый тип доступа или разрешение</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>123</MSGNR>
+     <TEXT>Kullanıcı &amp;1 tanımlı değil</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>123</MSGNR>
+     <TEXT>Пользователь &amp;1 не существует</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>124</MSGNR>
+     <TEXT>Çok fazla kod istendi; daha sonra deneyin</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>124</MSGNR>
+     <TEXT>Слишком много запросов кода; повторите позже</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>125</MSGNR>
+     <TEXT>Bu dosya türü tarayıcıda düzenlenemez</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>125</MSGNR>
+     <TEXT>Этот тип файла нельзя редактировать в браузере</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>126</MSGNR>
+     <TEXT>OnlyOffice adresi tanımlı değil (OO_URL)</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>126</MSGNR>
+     <TEXT>Адрес OnlyOffice не задан (OO_URL)</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>127</MSGNR>
+     <TEXT>OnlyOffice gizli anahtarı tanımlı değil</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>127</MSGNR>
+     <TEXT>Секретный ключ OnlyOffice не задан</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>128</MSGNR>
+     <TEXT>Belge şu an tarayıcıda düzenleniyor</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>128</MSGNR>
+     <TEXT>Документ сейчас редактируется в браузере</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>129</MSGNR>
+     <TEXT>Nihai sürüm kilitli; değişiklik için yeni akış (zeyilname) gerekir</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>129</MSGNR>
+     <TEXT>Окончательная версия заблокирована; для изменения нужен новый процесс</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>130</MSGNR>
+     <TEXT>İşaret geçersiz: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>130</MSGNR>
+     <TEXT>Недопустимая пометка: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>131</MSGNR>
+     <TEXT>Yalnız işareti ekleyen ya da yönetici silebilir</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>131</MSGNR>
+     <TEXT>Удалить пометку может только автор или администратор</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>132</MSGNR>
+     <TEXT>Açık değişiklik var: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>132</MSGNR>
+     <TEXT>Остались открытые изменения: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>133</MSGNR>
+     <TEXT>Değişiklik bulunamadı: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>133</MSGNR>
+     <TEXT>Изменение не найдено: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>134</MSGNR>
+     <TEXT>Bu dosyada değişiklik izleme yok</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>134</MSGNR>
+     <TEXT>В этом файле нет отслеживания изменений</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>135</MSGNR>
+     <TEXT>İşaret sınırı: sayfa başına &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>135</MSGNR>
+     <TEXT>Лимит пометок: &amp;1 на страницу</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>136</MSGNR>
+     <TEXT>OnlyOffice imzası geçersiz: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>136</MSGNR>
+     <TEXT>Неверная подпись OnlyOffice: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>137</MSGNR>
+     <TEXT>Zorunlu alan boş: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>137</MSGNR>
+     <TEXT>Обязательное поле не заполнено: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>138</MSGNR>
+     <TEXT>Evrak numarası verilemedi: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>138</MSGNR>
+     <TEXT>Не удалось присвоить регистрационный номер: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>139</MSGNR>
+     <TEXT>Evrak bulunamadı</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>139</MSGNR>
+     <TEXT>Регистрационная запись не найдена</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>140</MSGNR>
+     <TEXT>Bu durumda yapılamaz: &amp;1 → &amp;2</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>140</MSGNR>
+     <TEXT>Невозможно в этом статусе: &amp;1 → &amp;2</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>141</MSGNR>
+     <TEXT>Giden evrakın onay akışı sürüyor</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>141</MSGNR>
+     <TEXT>Процесс согласования исходящего письма ещё идёт</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>142</MSGNR>
+     <TEXT>Giden evrakın onay akışı reddedildi</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>142</MSGNR>
+     <TEXT>Процесс согласования исходящего письма отклонён</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>143</MSGNR>
+     <TEXT>Belge bu evraka bağlanamaz: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>143</MSGNR>
+     <TEXT>Документ нельзя привязать к этой записи: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>144</MSGNR>
+     <TEXT>Klasör bulunamadı</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>144</MSGNR>
+     <TEXT>Папка не найдена</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>145</MSGNR>
+     <TEXT>Kontrollü doküman bulunamadı</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>145</MSGNR>
+     <TEXT>Контролируемый документ не найден</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>146</MSGNR>
+     <TEXT>Doküman kodu zaten kullanılıyor: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>146</MSGNR>
+     <TEXT>Код документа уже используется: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>147</MSGNR>
+     <TEXT>Açıklama zorunlu</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>147</MSGNR>
+     <TEXT>Требуется пояснение</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>148</MSGNR>
+     <TEXT>Okuma onayı yalnız kendi adınıza verilebilir</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>148</MSGNR>
+     <TEXT>Подтвердить ознакомление можно только за себя</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>149</MSGNR>
+     <TEXT>Değişiklik talebi bulunamadı</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>149</MSGNR>
+     <TEXT>Запрос на изменение не найден</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>150</MSGNR>
+     <TEXT>Belge kontrollü dokümana bağlanamaz: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>150</MSGNR>
+     <TEXT>Документ нельзя привязать к контролируемому документу: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>151</MSGNR>
+     <TEXT>Okuma onayı bekleniyor: &amp;1 Rev.&amp;2</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>151</MSGNR>
+     <TEXT>Ожидается подтверждение ознакомления: &amp;1 ред.&amp;2</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>152</MSGNR>
+     <TEXT>Yeni değişiklik talebi: &amp;1 · &amp;2</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>152</MSGNR>
+     <TEXT>Новый запрос на изменение: &amp;1 · &amp;2</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>153</MSGNR>
+     <TEXT>Değişiklik talebi kararı: &amp;1 · &amp;2</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>153</MSGNR>
+     <TEXT>Решение по запросу на изменение: &amp;1 · &amp;2</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>154</MSGNR>
+     <TEXT>Belirli birimler kapsamında birim zorunlu</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>154</MSGNR>
+     <TEXT>Для области «Отдельные подразделения» требуется подразделение</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>155</MSGNR>
+     <TEXT>SAP OM eşitlemesi kurulu değil</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>155</MSGNR>
+     <TEXT>Синхронизация с SAP OM не настроена</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>156</MSGNR>
+     <TEXT>Kilit nedeni zorunlu</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>156</MSGNR>
+     <TEXT>Требуется причина блокировки</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>157</MSGNR>
+     <TEXT>Yalnız çöp kutusundaki belgeler kalıcı silinebilir</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>157</MSGNR>
+     <TEXT>Безвозвратно удалить можно только документы из корзины</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>158</MSGNR>
+     <TEXT>Belge bir evraka, kalite dokümanına ya da süren akışa bağlı</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>158</MSGNR>
+     <TEXT>Документ связан с записью журнала, документом СМК или активным процессом</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>160</MSGNR>
+     <TEXT>Şablonda düzey yok</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>160</MSGNR>
+     <TEXT>В шаблоне нет уровней</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>161</MSGNR>
+     <TEXT>Düzey &amp;2: düzey adı boş</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>161</MSGNR>
+     <TEXT>Уровень &amp;2: название уровня пустое</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>162</MSGNR>
+     <TEXT>Düzey &amp;2: {&amp;1} bu ya da üst düzeyin üst veri alanı değil</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>162</MSGNR>
+     <TEXT>Уровень &amp;2: {&amp;1} не является полем метаданных этого или верхнего уровня</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>163</MSGNR>
+     <TEXT>Düzey &amp;2: alt klasörde bilinmeyen belge türü &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>163</MSGNR>
+     <TEXT>Уровень &amp;2: неизвестный тип документа &amp;1 в подпапке</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>164</MSGNR>
+     <TEXT>Düzey &amp;2: &amp;1 alt klasörü iki kez tanımlı</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>164</MSGNR>
+     <TEXT>Уровень &amp;2: подпапка &amp;1 определена дважды</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>165</MSGNR>
+     <TEXT>Şablon yayınlandı. Mevcut klasörler korunur, yenileri yeni kurala uyar.</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>165</MSGNR>
+     <TEXT>Шаблон опубликован. Папки сохраняются, новые создаются по новому правилу.</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>166</MSGNR>
+     <TEXT>&amp;1 klasörüne belge ekleme izniniz yok</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>166</MSGNR>
+     <TEXT>У вас нет права добавлять документы в папку &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>167</MSGNR>
+     <TEXT>Kabinet şablonu yayınlanmamış</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>167</MSGNR>
+     <TEXT>Шаблон кабинета не опубликован</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>168</MSGNR>
+     <TEXT>&amp;1 alanı boş</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>168</MSGNR>
+     <TEXT>Поле &amp;1 не заполнено</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>170</MSGNR>
+     <TEXT>Belge durumu yalnız A ya da D olabilir</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>170</MSGNR>
+     <TEXT>Новый документ может быть только активным (A) или черновиком (D)</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>171</MSGNR>
+     <TEXT>Yalnız taslak belge arşivlenebilir</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>171</MSGNR>
+     <TEXT>Архивировать можно только черновик</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>172</MSGNR>
+     <TEXT>Belge hukuki kilit altında: silinemez ve imha edilemez</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>172</MSGNR>
+     <TEXT>Документ под юридической блокировкой: его нельзя удалить или уничтожить</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>173</MSGNR>
+     <TEXT>&amp;1 belge türünde hukuki kilit konamaz</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>173</MSGNR>
+     <TEXT>Для типа документа &amp;1 юридическая блокировка не допускается</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>174</MSGNR>
+     <TEXT>Belgenin kilit durumu zaten bu</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>174</MSGNR>
+     <TEXT>Статус блокировки документа уже такой</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>175</MSGNR>
+     <TEXT>Yalnız yeni e-posta işlenebilir</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>175</MSGNR>
+     <TEXT>Обработать можно только новое письмо</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>176</MSGNR>
+     <TEXT>Bazı sürümlerin içeriği silinmiş: belge yalnız kalıcı silinebilir</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>176</MSGNR>
+     <TEXT>Содержимое части версий удалено: возможно только окончательное удаление</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>177</MSGNR>
+     <TEXT>Kayıt kullanımda olduğu için silinemez</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>177</MSGNR>
+     <TEXT>Запись используется и не может быть удалена</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>178</MSGNR>
+     <TEXT>İfade hatası, konum &amp;1: &amp;2</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>178</MSGNR>
+     <TEXT>Ошибка выражения, позиция &amp;1: &amp;2</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>179</MSGNR>
+     <TEXT>Bilinmeyen değişken: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>179</MSGNR>
+     <TEXT>Неизвестная переменная: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>180</MSGNR>
+     <TEXT>Geçersiz değişken adı: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>180</MSGNR>
+     <TEXT>Недопустимое имя переменной: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>181</MSGNR>
+     <TEXT>Sıfıra bölme</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>181</MSGNR>
+     <TEXT>Деление на ноль</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>182</MSGNR>
+     <TEXT>İfade çok uzun ya da çok derin</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>182</MSGNR>
+     <TEXT>Выражение слишком длинное или слишком вложенное</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>183</MSGNR>
+     <TEXT>&amp;1 adımından birden çok koşulsuz kenar çıkıyor</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>183</MSGNR>
+     <TEXT>Из шага &amp;1 выходит более одного безусловного ребра</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>184</MSGNR>
+     <TEXT>&amp;1 fonksiyonu izin listesinde değil ya da etkin değil</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>184</MSGNR>
+     <TEXT>Функция &amp;1 отсутствует в списке разрешённых или не активна</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>185</MSGNR>
+     <TEXT>&amp;1 sınıfı izin listesinde değil ya da ZIF_DH_WF_ACTION uygulamıyor</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>185</MSGNR>
+     <TEXT>Класс &amp;1 отсутствует в списке разрешённых или не реализует ZIF_DH_WF_ACTION</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>186</MSGNR>
+     <TEXT>&amp;2 adımında zorunlu parametre eşlenmedi: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>186</MSGNR>
+     <TEXT>В шаге &amp;2 не сопоставлен обязательный параметр: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>187</MSGNR>
+     <TEXT>&amp;1 adımı hatada dallanıyor ama hata kenarı yok</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>187</MSGNR>
+     <TEXT>Шаг &amp;1 ветвится при ошибке, но ребра ошибки нет</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>188</MSGNR>
+     <TEXT>SAP ya da kod adımı içeren akışı yalnız yönetici yayınlayabilir</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>188</MSGNR>
+     <TEXT>Поток с шагами SAP или кода может опубликовать только администратор</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>189</MSGNR>
+     <TEXT>Sistem adımı başarısız: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>189</MSGNR>
+     <TEXT>Системный шаг завершился с ошибкой: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>190</MSGNR>
+     <TEXT>Sistem adımı hata ya da bekleme durumunda değil</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>190</MSGNR>
+     <TEXT>Системный шаг не находится в состоянии ошибки или ожидания</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>191</MSGNR>
+     <TEXT>Adımı atlamak için gerekçe zorunlu</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>191</MSGNR>
+     <TEXT>Для пропуска шага требуется обоснование</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>192</MSGNR>
+     <TEXT>&amp;1 değişkenine uygun olmayan değer: &amp;2</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>192</MSGNR>
+     <TEXT>Недопустимое значение переменной &amp;1: &amp;2</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>193</MSGNR>
+     <TEXT>Bilinmeyen fonksiyon: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>193</MSGNR>
+     <TEXT>Неизвестная функция: &amp;1</TEXT>
+    </item>
+   </T100_TEXTS>
+  </asx:values>
+ </asx:abap>
+</abapGit>

@@ -1,0 +1,22 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+	<Dialog id="rgRouteDialog" title="{i18n>rgRouteTitle}" contentWidth="28rem">
+		<VBox id="rgRouteBox" class="sapUiSmallMargin">
+			<Label id="rgRouteUnitL" text="{i18n>rgRouteUnit}" required="true" labelFor="rgRouteUnit"/>
+			<Select id="rgRouteUnit" selectedKey="{rg>/route/OrgId}" width="100%" items="{rg>/units}" forceSelection="false">
+				<core:Item id="rgRouteUnitItem" key="{rg>OrgId}" text="{rg>Text}"/>
+			</Select>
+			<Label id="rgRouteUserL" text="{i18n>rgRouteUser}" labelFor="rgRouteUser" class="sapUiSmallMarginTop"/>
+			<Select id="rgRouteUser" selectedKey="{rg>/route/Resp}" width="100%" items="{rg>/users}" forceSelection="false">
+				<core:Item id="rgRouteUserItem" key="{rg>Uname}" text="{rg>Name}"/>
+			</Select>
+			<Label id="rgRouteNoteL" text="{i18n>rgRouteNote}" labelFor="rgRouteNote" class="sapUiSmallMarginTop"/>
+			<TextArea id="rgRouteNote" value="{rg>/route/Note}" maxLength="255" rows="3" width="100%"/>
+		</VBox>
+		<beginButton>
+			<Button id="rgRouteOk" text="{i18n>rgRouteOk}" type="Emphasized" press=".onRouteOk" enabled="{= !!${rg>/route/OrgId} }"/>
+		</beginButton>
+		<endButton>
+			<Button id="rgRouteCancel" text="{i18n>rgCancel}" press=".onDialogCancel"/>
+		</endButton>
+	</Dialog>
+</core:FragmentDefinition>

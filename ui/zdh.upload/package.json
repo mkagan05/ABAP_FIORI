@@ -1,0 +1,15 @@
+{
+  "name": "zdh.upload",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DocHub belge yükleme (freestyle UI5, OData V4)",
+  "scripts": {
+    "lint": "ui5lint",
+    "test": "karma start karma.conf.js --single-run",
+    "start": "ui5 serve --open index.html",
+    "deploy": "ui5 build --clean-dest && ui5 build --config ui5-deploy.yaml"
+  },
+  "dependencies": {
+    "zdh.lib": "1.0.0"
+  }
+}

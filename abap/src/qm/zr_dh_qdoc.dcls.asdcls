@@ -1,0 +1,7 @@
+@EndUserText.label: 'DocHub controlled document base access'
+@MappingRole: true
+// Plan M6 Ruling 4: bağlı belge görünürse; yürürlükten kalkmış doküman yalnız belgede CH olana.
+define role ZR_DH_QDOC {
+  grant select on ZR_DH_QDoc
+    where _Visible.Uname = aspect user;
+}

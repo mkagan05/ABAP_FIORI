@@ -1,0 +1,116 @@
+<mvc:View controllerName="zdh.main.screens.auth.Effective" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:f="sap.f"
+	xmlns:card="sap.f.cards" xmlns:grid="sap.ui.layout.cssgrid" xmlns:core="sap.ui.core" displayBlock="true" height="100%">
+	<Page id="efPage" showHeader="false" class="zdhScreen">
+		<VBox id="efBox" class="zdhScreenBody">
+			<VBox id="efHead" class="zdhScreenHead">
+				<Title id="efTitle" text="{i18n>navEffective}" level="H2" titleStyle="H3"/>
+				<Text id="efLead" text="{i18n>lead_effective}" class="zdhLead"/>
+			</VBox>
+
+			<f:Card id="efFilterCard" class="sapUiSmallMarginBottom">
+				<f:content>
+					<VBox id="efFilterBody" class="sapUiSmallMargin" width="100%">
+						<HBox id="efFilters" wrap="Wrap" alignItems="End">
+							<VBox id="efUserBox" class="sapUiSmallMarginEnd">
+								<Label id="efUserLabel" text="{i18n>efUser}" labelFor="efUser"/>
+								<Select id="efUser" selectedKey="{au>/user}" items="{au>/userOpts}" change=".onUserChange" width="18rem">
+									<core:Item id="efUserItem" key="{au>key}" text="{au>text}"/>
+								</Select>
+							</VBox>
+							<VBox id="efOrgBox" class="sapUiSmallMarginEnd">
+								<Label id="efOrgLabel" text="{i18n>efOrg}"/>
+								<Input id="efOrg" value="{au>/org}" editable="false" width="16rem"/>
+							</VBox>
+							<VBox id="efDocBox" class="sapUiSmallMarginEnd">
+								<Label id="efDocLabel" text="{i18n>efTestDoc}" labelFor="efDoc"/>
+								<Input id="efDoc" value="{au>/docNo}" placeholder="{i18n>efTestPh}" width="16rem" submit=".onTest"/>
+							</VBox>
+							<Button id="efTest" text="{i18n>efTest}" press=".onTest" enabled="{= !${au>/testing} }"/>
+						</HBox>
+						<HBox id="efResult" alignItems="Center" visible="{= !!${au>/test/shown} }" class="sapUiSmallMarginTop">
+							<ObjectStatus id="efVerdictDoc" text="{au>/test/verdict}" state="{au>/test/state}" inverted="true"
+								visible="{= !!${au>/test/verdict} }" class="sapUiSmallMarginEnd"/>
+							<Text id="efResultText" text="{au>/test/text}"/>
+						</HBox>
+					</VBox>
+				</f:content>
+			</f:Card>
+
+			<grid:CSSGrid id="efMain" gridTemplateColumns="minmax(0, 2fr) minmax(0, 1fr)" gridGap="1rem" class="zdhGridRow zdhGridStack">
+				<f:Card id="efMatrixCard">
+					<f:content>
+						<Table id="efMatrix" items="{au>/rows}" width="100%" fixedLayout="false" busy="{au>/busy}" busyIndicatorDelay="0">
+							<columns>
+								<Column id="efColType"><Text id="efColTypeText" text="{i18n>rlColType}"/></Column>
+								<Column id="efColRD" hAlign="Center"><Text id="efColRDText" text="{i18n>act_RD}" wrapping="true" wrappingType="Hyphenated"/></Column>
+								<Column id="efColDW" hAlign="Center"><Text id="efColDWText" text="{i18n>act_DW}" wrapping="true" wrappingType="Hyphenated"/></Column>
+								<Column id="efColUP" hAlign="Center"><Text id="efColUPText" text="{i18n>act_UP}" wrapping="true" wrappingType="Hyphenated"/></Column>
+								<Column id="efColCH" hAlign="Center"><Text id="efColCHText" text="{i18n>act_CH}" wrapping="true" wrappingType="Hyphenated"/></Column>
+								<Column id="efColDL" hAlign="Center"><Text id="efColDLText" text="{i18n>act_DL}" wrapping="true" wrappingType="Hyphenated"/></Column>
+								<Column id="efColPR" hAlign="Center"><Text id="efColPRText" text="{i18n>act_PR}" wrapping="true" wrappingType="Hyphenated"/></Column>
+								<Column id="efColSH" hAlign="Center"><Text id="efColSHText" text="{i18n>act_SH}" wrapping="true" wrappingType="Hyphenated"/></Column>
+								<Column id="efColWF" hAlign="Center"><Text id="efColWFText" text="{i18n>act_WF}" wrapping="true" wrappingType="Hyphenated"/></Column>
+								<Column id="efColSG" hAlign="Center"><Text id="efColSGText" text="{i18n>act_SG}" wrapping="true" wrappingType="Hyphenated"/></Column>
+								<Column id="efColScope">
+									<Text id="efColScopeText" text="{i18n>efColScope}"/>
+								</Column>
+							</columns>
+							<ColumnListItem id="efRow">
+								<ObjectIdentifier id="efType" title="{au>text}" tooltip="{au>Doctype}"/>
+								<ObjectStatus id="efRD" text="{au>RD}" active="true" press=".onCell" state="{= ${au>RD} === '✓' ? 'Success' : ${au>RD} === '✕' ? 'Error' : 'None' }"><customData><core:CustomData key="action" value="RD"/></customData></ObjectStatus>
+								<ObjectStatus id="efDW" text="{au>DW}" active="true" press=".onCell" state="{= ${au>DW} === '✓' ? 'Success' : ${au>DW} === '✕' ? 'Error' : 'None' }"><customData><core:CustomData key="action" value="DW"/></customData></ObjectStatus>
+								<ObjectStatus id="efUP" text="{au>UP}" active="true" press=".onCell" state="{= ${au>UP} === '✓' ? 'Success' : ${au>UP} === '✕' ? 'Error' : 'None' }"><customData><core:CustomData key="action" value="UP"/></customData></ObjectStatus>
+								<ObjectStatus id="efCH" text="{au>CH}" active="true" press=".onCell" state="{= ${au>CH} === '✓' ? 'Success' : ${au>CH} === '✕' ? 'Error' : 'None' }"><customData><core:CustomData key="action" value="CH"/></customData></ObjectStatus>
+								<ObjectStatus id="efDL" text="{au>DL}" active="true" press=".onCell" state="{= ${au>DL} === '✓' ? 'Success' : ${au>DL} === '✕' ? 'Error' : 'None' }"><customData><core:CustomData key="action" value="DL"/></customData></ObjectStatus>
+								<ObjectStatus id="efPR" text="{au>PR}" active="true" press=".onCell" state="{= ${au>PR} === '✓' ? 'Success' : ${au>PR} === '✕' ? 'Error' : 'None' }"><customData><core:CustomData key="action" value="PR"/></customData></ObjectStatus>
+								<ObjectStatus id="efSH" text="{au>SH}" active="true" press=".onCell" state="{= ${au>SH} === '✓' ? 'Success' : ${au>SH} === '✕' ? 'Error' : 'None' }"><customData><core:CustomData key="action" value="SH"/></customData></ObjectStatus>
+								<ObjectStatus id="efWF" text="{au>WF}" active="true" press=".onCell" state="{= ${au>WF} === '✓' ? 'Success' : ${au>WF} === '✕' ? 'Error' : 'None' }"><customData><core:CustomData key="action" value="WF"/></customData></ObjectStatus>
+								<ObjectStatus id="efSG" text="{au>SG}" active="true" press=".onCell" state="{= ${au>SG} === '✓' ? 'Success' : ${au>SG} === '✕' ? 'Error' : 'None' }"><customData><core:CustomData key="action" value="SG"/></customData></ObjectStatus>
+								<Text id="efScope" text="{au>scope}"/>
+							</ColumnListItem>
+						</Table>
+					</f:content>
+				</f:Card>
+
+				<VBox id="efRight">
+					<f:Card id="efCellCard" class="sapUiSmallMarginBottom">
+						<f:header>
+							<card:Header id="efCellHead" title="{au>/cell/title}"/>
+						</f:header>
+						<f:content>
+							<VBox id="efCellBody" class="sapUiSmallMargin" width="100%">
+								<Text id="efPick" text="{i18n>efPick}" visible="{= !${au>/cell/action} }"/>
+								<VBox id="efCellInfo" visible="{= !!${au>/cell/action} }">
+									<ObjectStatus id="efVerdict" text="{au>/cell/verdict}" state="{au>/cell/state}" inverted="true"/>
+									<Text id="efCellText" text="{au>/cell/text}" class="sapUiTinyMarginTop" visible="{= !!${au>/cell/text} }"/>
+									<List id="efSources" items="{au>/cell/sources}" showNoData="false" class="sapUiTinyMarginTop">
+										<StandardListItem id="efSource" title="{au>text}" icon="sap-icon://shield"/>
+									</List>
+								</VBox>
+							</VBox>
+						</f:content>
+					</f:Card>
+
+					<f:Card id="efOrderCard">
+						<f:header>
+							<card:Header id="efOrderHead" title="{i18n>efOrderTitle}" subtitle="{au>/cell/stepsFor}"/>
+						</f:header>
+						<f:content>
+							<List id="efSteps" items="{au>/steps}" showSeparators="Inner" width="100%">
+								<CustomListItem id="efStep">
+									<HBox id="efStepBox" alignItems="Start" class="sapUiTinyMargin">
+										<core:Icon id="efStepIcon" src="{au>icon}" color="{au>color}" class="sapUiTinyMarginEnd"/>
+										<VBox id="efStepText">
+											<Text id="efStepTitle" text="{au>title}"/>
+											<Text id="efStepDetail" text="{au>detail}" visible="{= !!${au>detail} }" class="zdhLead"/>
+										</VBox>
+									</HBox>
+								</CustomListItem>
+							</List>
+						</f:content>
+					</f:Card>
+				</VBox>
+			</grid:CSSGrid>
+		</VBox>
+	</Page>
+</mvc:View>

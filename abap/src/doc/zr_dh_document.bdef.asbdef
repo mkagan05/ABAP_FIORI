@@ -1,0 +1,188 @@
+managed implementation in class zbp_r_dh_document unique;
+strict ( 2 );
+
+define behavior for ZR_DH_Document alias Document
+persistent table zdh_doc
+with additional save
+lock master
+authorization master ( instance, global )
+etag master LocalLastChanged
+{
+  create;
+  update;
+
+  field ( numbering : managed, readonly ) DocId;
+  field ( readonly ) TitleSearch, CurVer, TrashedAt, StatusPrev, CheckedOutBy, CheckedOutAt, CheckedOutByMe, FinalLock, Hold, HoldReason, HoldBy, HoldAt, CreatedBy, CreatedAt, ChangedBy, ChangedAt,
+                     LocalLastChanged, LastChanged;
+  field ( mandatory : create, readonly : update ) Doctype;
+  field ( mandatory ) Title;
+  // Birim ve gizlilik yalnız oluştururken (setDefaults); sonradan değişirse görünürlük kayar.
+  field ( readonly : update ) OrgId, ConfLevel;
+  // M7d Ruling 2: oluştururken A (boş) ya da D (taslak); sonra yalnız eylemlerle.
+  field ( readonly : update ) Status;
+
+  association _Versions { create ( features : instance ); }
+  association _Index { create; }
+  association _Folders { create; }
+  association _Objects { create; }
+
+  // Belge + ilk sürüm + indeks + klasör + SAP nesnesi bağı tek eylemde. OData derin oluşturma (deep insert)
+  // RAP'ta ABAP Platform 2023 ile geldi; 7.57'de istemci yaratma için bu eylemi çağırır.
+  static factory action createWithFile parameter ZA_DH_NewDoc [1];
+  action uploadNewVersion parameter ZA_DH_NewVersion result [1] $self;
+  action moveToTrash result [1] $self;
+  action restore result [1] $self;
+  // Taslağı arşivle (D → A); tür akışı otomatikse kayıtta başlar.
+  action ( features : instance ) archive result [1] $self;
+  // Hukuki kilit (plan M8 Task 1): izin ve tür kuralı ZCL_DH_HOLD'da (040, 168, 173, 174).
+  action ( features : instance ) placeHold parameter ZA_DH_HoldReason result [1] $self;
+  action ( features : instance ) releaseHold parameter ZA_DH_HoldReason result [1] $self;
+  // Kalıcı silme (plan M7b Ruling 5): yalnız yönetici (040), yalnız çöpteki belge (157). Eylem durumu X
+  // yapar; içerik ve satırlar kayıtta silinir, içerik silinemezse belge çöpte kalır (PURGE_ERR).
+  action purge;
+  // Yönetici olmayanın kalıcı silme isteği: yöneticilere bildirim (PURGE_REQ).
+  action requestPurge;
+  // Teslim al / teslim et (plan M3 Task 2): teslim alan dışındakiler yazamaz (yetki 097).
+  action checkOut result [1] $self;
+  action checkIn result [1] $self;
+  // DOCX değişiklik kabul / ret (plan M4 Ruling 8): yeni (ara) sürüm yazar; 128, 129, 133, 134.
+  action decideChanges parameter ZA_DH_DecideChanges result [1] $self;
+  // OnlyOffice (plan M4 Ruling 4–6, 10): aç (imzalı yapılandırma), ara kayıt, işaretli PDF günlüğü.
+  action editOnline parameter ZA_DH_EditOnline result [1] ZA_DH_OoConfig;
+  action forceSave result [1] $self;
+  action logMarkedPdf parameter ZA_DH_MarkedPdf result [1] $self;
+  static function checkDuplicate parameter ZA_DH_DupCheck result [0..*] ZA_DH_DupHit;
+
+  determination setDefaults on modify { create; }
+  determination setTitleSearch on modify { create; field Title; }
+  validation validateRepo on save { create; }
+  validation validateAuth on save { create; }
+  validation validateIndex on save { create; }
+  validation validateStatus on save { create; }
+
+  mapping for zdh_doc
+    {
+      DocId            = doc_id;
+      Doctype          = doctype;
+      Title            = title;
+      TitleSearch      = title_s;
+      OrgId            = org_id;
+      ConfLevel        = conf_level;
+      Status           = status;
+      CurVer           = cur_ver;
+      TrashedAt        = trashed_at;
+      StatusPrev       = status_prev;
+      CheckedOutBy     = co_by;
+      CheckedOutAt     = co_at;
+      FinalLock        = final_lock;
+      Hold             = hold;
+      HoldReason       = hold_reason;
+      HoldBy           = hold_by;
+      HoldAt           = hold_at;
+      CreatedBy        = created_by;
+      CreatedAt        = created_at;
+      ChangedBy        = changed_by;
+      ChangedAt        = changed_at;
+      LocalLastChanged = local_last_changed;
+      LastChanged      = last_changed;
+    }
+}
+
+define behavior for ZR_DH_DocVersion alias Version
+with unmanaged save
+lock dependent by _Document
+authorization dependent by _Document
+etag dependent by _Document
+{
+  internal update;
+
+  field ( readonly ) DocId, Sha256, FileSize, RepoId, StorageId, UploadedBy, UploadedAt, VerLabel, IsInterim, IsLocked;
+  field ( mandatory : create, readonly : update ) VerNo;
+  field ( mandatory : create ) FileName;
+
+  association _Document;
+
+  determination setHash on modify { create; }
+  validation validateFile on save { create; }
+  validation validateVerNo on save { create; }
+  validation validateDuplicate on save { create; }
+}
+
+define behavior for ZR_DH_DocIndex alias IndexValue
+persistent table zdh_index
+// Ek kayıt varlık başına tanımlanır: olmazsa save_modified indeks satırlarını hiç görmez
+// (otomatik akışın koşul değerleri, INDEX_* denetim kayıtları).
+with additional save
+lock dependent by _Document
+authorization dependent by _Document
+etag dependent by _Document
+{
+  update;
+  // M7a: alan kuralı olan değer silinip yeniden yaratılarak değiştirilemez (silme özelliği, yaratma doğrulaması).
+  delete ( features : instance );
+
+  field ( readonly ) DocId, Doctype, ValueStr, ValueN, ValueD, RuleRank;
+  field ( mandatory : create, readonly : update ) Fieldname;
+  // M7a Ruling 6: kişinin rollerinde alan kuralı (R salt okunur; M, H zaten görünmez) varsa değer değiştirilemez.
+  field ( features : instance ) ValueC;
+
+  association _Document;
+
+  determination setSearchValue on modify { create; field ValueC; }
+  validation validateIndexValue on save { create; update; }
+  validation validateIndexRule on save { create; }
+
+  mapping for zdh_index
+    {
+      DocId     = doc_id;
+      Fieldname = fieldname;
+      ValueC    = value_c;
+      ValueN    = value_n;
+      ValueD    = value_d;
+      ValueStr    = value_s;
+    }
+}
+
+define behavior for ZR_DH_DocFolder alias DocFolder
+persistent table zdh_folder_doc
+// Ek kayıt: klasör takipçilerine bildirim ve FOLDER_* denetim kayıtları save_modified'da.
+with additional save
+lock dependent by _Document
+authorization dependent by _Document
+etag dependent by _Document
+{
+  delete;
+
+  field ( readonly ) DocId;
+  field ( mandatory : create, readonly : update ) FolderId;
+  validation validateFolder on save { create; }
+
+  association _Document;
+
+  mapping for zdh_folder_doc
+    {
+      DocId    = doc_id;
+      FolderId = folder_id;
+    }
+}
+
+define behavior for ZR_DH_DocObject alias DocObject
+persistent table zdh_doc_obj
+lock dependent by _Document
+authorization dependent by _Document
+etag dependent by _Document
+{
+  delete;
+
+  field ( readonly ) DocId;
+  field ( mandatory : create, readonly : update ) BoType, BoKey;
+
+  association _Document;
+
+  mapping for zdh_doc_obj
+    {
+      DocId  = doc_id;
+      BoType = bo_type;
+      BoKey  = bo_key;
+    }
+}

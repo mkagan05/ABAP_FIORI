@@ -1,0 +1,26 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+	<Table id="accessTable" items="{ path: 'doc>/access', templateShareable: false }" noDataText="{i18n>accNone}" core:require="{ DocActions: 'zdh/explorer/ext/controller/DocActions', DocChips: 'zdh/explorer/ext/fragment/DocChips' }">
+		<headerToolbar>
+			<OverflowToolbar id="accessBar">
+				<Text id="accessHint" text="{i18n>accHint}"/>
+				<ToolbarSpacer id="accessSpacer"/>
+				<Button id="accEffective" text="{i18n>accEffective}" icon="sap-icon://role" press="DocActions.onOpenEffective"/>
+				<Button id="grantAccess" text="{i18n>accGrant}" icon="sap-icon://add-employee" press="DocActions.onGrant"/>
+			</OverflowToolbar>
+		</headerToolbar>
+		<columns>
+			<Column id="accColUser"><Text id="accHdrUser" text="{i18n>accUser}"/></Column>
+			<Column id="accColSource"><Text id="accHdrSource" text="{i18n>accSource}"/></Column>
+			<Column id="accColActions"><Text id="accHdrActions" text="{i18n>accActions}"/></Column>
+			<Column id="accColUntil"><Text id="accHdrUntil" text="{i18n>accUntil}"/></Column>
+		</columns>
+		<items>
+			<ColumnListItem id="accRow">
+				<Text id="accUser" text="{doc>UserName}"/>
+				<Text id="accSource" text="{= ${doc>SourceKind} === 'G' ? ${i18n>accSrcG} : ${doc>SourceKind} === 'A' ? ${i18n>accSrcA} : ${doc>RoleName} }"/>
+				<Text id="accActions" text="{= ${doc>AllActions} ? ${i18n>accAll} : ${doc>Actions} }"/>
+				<Text id="accUntil" text="{ path: 'doc>ValidTo', formatter: 'DocChips.dateOnly' }"/>
+			</ColumnListItem>
+		</items>
+	</Table>
+</core:FragmentDefinition>

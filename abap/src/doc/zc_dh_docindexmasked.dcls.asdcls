@@ -1,0 +1,6 @@
+@EndUserText.label: 'DocHub masked document index access'
+@MappingRole: true
+define role ZC_DH_DOCINDEXMASKED {
+  grant select on ZC_DH_DocIndexMasked
+    where _Document._Visible.Uname = aspect user;
+}

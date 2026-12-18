@@ -1,0 +1,19 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+	<Dialog id="qdRelDialog" title="{i18n>qdRelease}" contentWidth="30rem">
+		<VBox id="qdRelBox" class="sapUiSmallMargin">
+			<Label id="qdRelDateL" text="{i18n>qdColFrom}" required="true" labelFor="qdRelDate"/>
+			<DatePicker id="qdRelDate" value="{qd>/rel/EffDate}" valueFormat="yyyy-MM-dd" width="100%"
+				valueState="{qd>/err/EffDate}" valueStateText="{i18n>qdRequired}" change=".onFieldChange"/>
+			<Label id="qdRelSummaryL" text="{i18n>qdColSummary}" labelFor="qdRelSummary" required="true" class="sapUiSmallMarginTop"/>
+			<TextArea id="qdRelSummary" value="{qd>/rel/Summary}" rows="3" width="100%" maxLength="255"
+				valueState="{qd>/err/Summary}" valueStateText="{i18n>qdRequired}" liveChange=".onFieldChange"/>
+			<Text id="qdRelHint" text="{i18n>qdRelHint}" class="zdhSub sapUiSmallMarginTop"/>
+		</VBox>
+		<beginButton>
+			<Button id="qdRelOk" text="{i18n>qdRelease}" type="Emphasized" press=".onRelOk" enabled="{= !${qd>/saving} }"/>
+		</beginButton>
+		<endButton>
+			<Button id="qdRelCancel" text="{i18n>qpCancel}" press=".onDialogCancel"/>
+		</endButton>
+	</Dialog>
+</core:FragmentDefinition>

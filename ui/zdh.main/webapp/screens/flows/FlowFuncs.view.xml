@@ -1,0 +1,103 @@
+<mvc:View controllerName="zdh.main.screens.flows.FlowFuncs" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:f="sap.f"
+	xmlns:core="sap.ui.core" displayBlock="true" height="100%">
+	<Page id="ffPage" showHeader="false" class="zdhScreen">
+		<VBox id="ffBox" class="zdhScreenBody">
+			<VBox id="ffHead" class="zdhScreenHead">
+				<Title id="ffTitle" text="{i18n>navFlowFuncs}" level="H2" titleStyle="H3"/>
+				<Text id="ffLead" text="{i18n>ffLead}" class="zdhLead"/>
+			</VBox>
+			<f:Card id="ffCard" class="zdhGridRow">
+				<f:content>
+					<IconTabBar id="ffTabs" selectedKey="{ff>/tab}" expandable="false" applyContentPadding="false" width="100%">
+						<items>
+							<IconTabFilter id="ffTabFuncs" key="funcs" text="{i18n>ffTabFuncs}" count="{= ${ff>/funcs}.length }">
+								<VBox id="ffFuncBox">
+									<HBox id="ffFuncForm" alignItems="Center" wrap="Wrap" class="sapUiSmallMargin">
+										<Input id="ffFuncName" value="{ff>/newFunc/name}" placeholder="{i18n>ffFuncPh}" width="20rem" maxLength="40"
+											valueState="{ff>/newFunc/err}" valueStateText="{i18n>ffNameReq}" liveChange=".onNameChange"
+											submit=".onAdd" class="sapUiTinyMarginEnd">
+											<customData><core:CustomData key="list" value="funcs"/></customData>
+										</Input>
+										<Input id="ffFuncDescr" value="{ff>/newFunc/descr}" placeholder="{i18n>ffDescrPh}" width="20rem" maxLength="80"
+											class="sapUiTinyMarginEnd"/>
+										<Button id="ffFuncAdd" text="{i18n>ffAdd}" icon="sap-icon://add" type="Emphasized" press=".onAdd"
+											enabled="{= !${ff>/busy} }">
+											<customData><core:CustomData key="list" value="funcs"/></customData>
+										</Button>
+									</HBox>
+									<Table id="ffFuncs" items="{ff>/funcs}" noDataText="{i18n>ffEmpty}" busy="{ff>/busy}" busyIndicatorDelay="0">
+										<columns>
+											<Column id="ffFuncColName"><Text id="ffFuncColNameT" text="{i18n>ffColFunc}"/></Column>
+											<Column id="ffFuncColDescr" minScreenWidth="Tablet" demandPopin="true">
+												<Text id="ffFuncColDescrT" text="{i18n>ffColDescr}"/>
+											</Column>
+											<Column id="ffFuncColChanged" width="14rem" minScreenWidth="Desktop" demandPopin="true">
+												<Text id="ffFuncColChangedT" text="{i18n>ffColChanged}"/>
+											</Column>
+											<Column id="ffFuncColActive" width="6rem"><Text id="ffFuncColActiveT" text="{i18n>ffColActive}"/></Column>
+											<Column id="ffFuncColActs" width="4rem" hAlign="End"/>
+										</columns>
+										<ColumnListItem id="ffFuncRow">
+											<Text id="ffFuncRowName" text="{ff>FuncName}" class="zdhMono"/>
+											<Text id="ffFuncRowDescr" text="{ff>Descr}"/>
+											<Text id="ffFuncRowChanged" text="{ff>changed}"/>
+											<Switch id="ffFuncsActive" state="{ff>Active}" change=".onActive" customTextOn=" " customTextOff=" ">
+												<customData><core:CustomData key="list" value="funcs"/></customData>
+											</Switch>
+											<Button id="ffFuncsDelete" icon="sap-icon://delete" type="Transparent" tooltip="{i18n>ffDelete}"
+												press=".onDelete">
+												<customData><core:CustomData key="list" value="funcs"/></customData>
+											</Button>
+										</ColumnListItem>
+									</Table>
+								</VBox>
+							</IconTabFilter>
+							<IconTabFilter id="ffTabActions" key="actions" text="{i18n>ffTabActions}" count="{= ${ff>/actions}.length }">
+								<VBox id="ffActionBox">
+									<HBox id="ffActionForm" alignItems="Center" wrap="Wrap" class="sapUiSmallMargin">
+										<Input id="ffActionName" value="{ff>/newAction/name}" placeholder="{i18n>ffClassPh}" width="20rem"
+											maxLength="40" valueState="{ff>/newAction/err}" valueStateText="{i18n>ffNameReq}" liveChange=".onNameChange"
+											submit=".onAdd" class="sapUiTinyMarginEnd">
+											<customData><core:CustomData key="list" value="actions"/></customData>
+										</Input>
+										<Input id="ffActionDescr" value="{ff>/newAction/descr}" placeholder="{i18n>ffDescrPh}" width="20rem"
+											maxLength="80" class="sapUiTinyMarginEnd"/>
+										<Button id="ffActionAdd" text="{i18n>ffAdd}" icon="sap-icon://add" type="Emphasized" press=".onAdd"
+											enabled="{= !${ff>/busy} }">
+											<customData><core:CustomData key="list" value="actions"/></customData>
+										</Button>
+									</HBox>
+									<Table id="ffActions" items="{ff>/actions}" noDataText="{i18n>ffEmpty}" busy="{ff>/busy}" busyIndicatorDelay="0">
+										<columns>
+											<Column id="ffActionColName"><Text id="ffActionColNameT" text="{i18n>ffColClass}"/></Column>
+											<Column id="ffActionColDescr" minScreenWidth="Tablet" demandPopin="true">
+												<Text id="ffActionColDescrT" text="{i18n>ffColDescr}"/>
+											</Column>
+											<Column id="ffActionColChanged" width="14rem" minScreenWidth="Desktop" demandPopin="true">
+												<Text id="ffActionColChangedT" text="{i18n>ffColChanged}"/>
+											</Column>
+											<Column id="ffActionColActive" width="6rem"><Text id="ffActionColActiveT" text="{i18n>ffColActive}"/></Column>
+											<Column id="ffActionColActs" width="4rem" hAlign="End"/>
+										</columns>
+										<ColumnListItem id="ffActionRow">
+											<Text id="ffActionRowName" text="{ff>ClassName}" class="zdhMono"/>
+											<Text id="ffActionRowDescr" text="{ff>Descr}"/>
+											<Text id="ffActionRowChanged" text="{ff>changed}"/>
+											<Switch id="ffActionsActive" state="{ff>Active}" change=".onActive" customTextOn=" " customTextOff=" ">
+												<customData><core:CustomData key="list" value="actions"/></customData>
+											</Switch>
+											<Button id="ffActionsDelete" icon="sap-icon://delete" type="Transparent" tooltip="{i18n>ffDelete}"
+												press=".onDelete">
+												<customData><core:CustomData key="list" value="actions"/></customData>
+											</Button>
+										</ColumnListItem>
+									</Table>
+								</VBox>
+							</IconTabFilter>
+						</items>
+					</IconTabBar>
+				</f:content>
+			</f:Card>
+		</VBox>
+	</Page>
+</mvc:View>

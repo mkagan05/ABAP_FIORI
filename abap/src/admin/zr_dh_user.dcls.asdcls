@@ -1,0 +1,6 @@
+@EndUserText.label: 'DocHub user base access'
+@MappingRole: true
+define role ZR_DH_USER {
+  grant select on ZR_DH_User
+    where ( ) = aspect pfcg_auth( ZDH_APP, ACTVT = '02' );
+}

@@ -1,0 +1,178 @@
+[
+ {
+  "Vlist": "CITIES",
+  "ValCode": "IST",
+  "Seq": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Vlist": "CITIES",
+  "ValCode": "TAS",
+  "Seq": 2,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Vlist": "ZV_ZZ_ATT",
+  "ValCode": "01",
+  "Seq": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Vlist": "ZV_ZZ_ATT",
+  "ValCode": "02",
+  "Seq": 2,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Vlist": "ZV_ZZ_ATT",
+  "ValCode": "03",
+  "Seq": 3,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Vlist": "ZV_ZZ_ATT",
+  "ValCode": "04",
+  "Seq": 4,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Vlist": "ZV_ZZ_SUB",
+  "ValCode": "01",
+  "Seq": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Vlist": "ZV_ZZ_SUB",
+  "ValCode": "02",
+  "Seq": 2,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Vlist": "ZV_ZZ_SUB",
+  "ValCode": "03",
+  "Seq": 3,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Vlist": "ZV_ZZ_SUB",
+  "ValCode": "04",
+  "Seq": 4,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Vlist": "ZV_ZZ_CTYPE",
+  "ValCode": "01",
+  "Seq": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Vlist": "ZV_ZZ_CTYPE",
+  "ValCode": "02",
+  "Seq": 2,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Vlist": "ZV_ZZ_CTYPE",
+  "ValCode": "03",
+  "Seq": 3,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Vlist": "ZV_ZZ_CTYPE",
+  "ValCode": "04",
+  "Seq": 4,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Vlist": "ZV_ZZ_DISC",
+  "ValCode": "01",
+  "Seq": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Vlist": "ZV_ZZ_DISC",
+  "ValCode": "02",
+  "Seq": 2,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Vlist": "ZV_ZZ_DISC",
+  "ValCode": "03",
+  "Seq": 3,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Vlist": "ZV_RTYPE",
+  "ValCode": "01",
+  "Seq": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Vlist": "ZV_RTYPE",
+  "ValCode": "02",
+  "Seq": 2,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Vlist": "ZV_RTYPE",
+  "ValCode": "03",
+  "Seq": 3,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Vlist": "ZV_RTYPE",
+  "ValCode": "04",
+  "Seq": 4,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Vlist": "ZV_RTYPE",
+  "ValCode": "05",
+  "Seq": 5,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ }
+]

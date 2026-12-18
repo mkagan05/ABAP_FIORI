@@ -1,0 +1,6 @@
+@EndUserText.label: 'Folder text base access'
+@MappingRole: true
+define role ZR_DH_FOLDERTX {
+  grant select on ZR_DH_FolderTx
+    where ( ) = aspect pfcg_auth( ZDH_APP, ACTVT = '02' );
+}

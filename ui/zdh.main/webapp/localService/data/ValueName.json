@@ -1,0 +1,107 @@
+[
+ {
+  "Vlist": "CITIES",
+  "ValCode": "IST",
+  "Text": "Istanbul"
+ },
+ {
+  "Vlist": "ZV_ZZ_ATT",
+  "ValCode": "01",
+  "Text": "Teklif"
+ },
+ {
+  "Vlist": "ZV_ZZ_ATT",
+  "ValCode": "02",
+  "Text": "Teknik şartname"
+ },
+ {
+  "Vlist": "ZV_ZZ_ATT",
+  "ValCode": "03",
+  "Text": "İrsaliye"
+ },
+ {
+  "Vlist": "ZV_ZZ_ATT",
+  "ValCode": "04",
+  "Text": "Kalite belgesi"
+ },
+ {
+  "Vlist": "ZV_ZZ_SUB",
+  "ValCode": "01",
+  "Text": "Kimlik"
+ },
+ {
+  "Vlist": "ZV_ZZ_SUB",
+  "ValCode": "02",
+  "Text": "Diploma"
+ },
+ {
+  "Vlist": "ZV_ZZ_SUB",
+  "ValCode": "03",
+  "Text": "Sağlık raporu"
+ },
+ {
+  "Vlist": "ZV_ZZ_SUB",
+  "ValCode": "04",
+  "Text": "İş sözleşmesi"
+ },
+ {
+  "Vlist": "ZV_ZZ_CTYPE",
+  "ValCode": "01",
+  "Text": "Kira"
+ },
+ {
+  "Vlist": "ZV_ZZ_CTYPE",
+  "ValCode": "02",
+  "Text": "Hizmet"
+ },
+ {
+  "Vlist": "ZV_ZZ_CTYPE",
+  "ValCode": "03",
+  "Text": "Gizlilik"
+ },
+ {
+  "Vlist": "ZV_ZZ_CTYPE",
+  "ValCode": "04",
+  "Text": "Tedarik"
+ },
+ {
+  "Vlist": "ZV_ZZ_DISC",
+  "ValCode": "01",
+  "Text": "İnşaat"
+ },
+ {
+  "Vlist": "ZV_ZZ_DISC",
+  "ValCode": "02",
+  "Text": "Elektrik"
+ },
+ {
+  "Vlist": "ZV_ZZ_DISC",
+  "ValCode": "03",
+  "Text": "Mekanik"
+ },
+ {
+  "Vlist": "ZV_RTYPE",
+  "ValCode": "01",
+  "Text": "Resmî yazı"
+ },
+ {
+  "Vlist": "ZV_RTYPE",
+  "ValCode": "02",
+  "Text": "Dilekçe"
+ },
+ {
+  "Vlist": "ZV_RTYPE",
+  "ValCode": "03",
+  "Text": "Tebligat"
+ },
+ {
+  "Vlist": "ZV_RTYPE",
+  "ValCode": "04",
+  "Text": "Teklif"
+ },
+ {
+  "Vlist": "ZV_RTYPE",
+  "ValCode": "05",
+  "Text": "Fatura"
+ }
+]

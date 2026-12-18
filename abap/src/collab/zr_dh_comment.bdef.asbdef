@@ -1,0 +1,28 @@
+managed implementation in class zbp_r_dh_comment unique;
+strict ( 2 );
+
+define behavior for ZR_DH_Comment alias Comment
+persistent table zdh_comment
+with additional save
+lock master
+authorization master ( global, instance )
+{
+  create;
+  internal update;
+  delete;
+
+  field ( numbering : managed, readonly ) CommentId;
+  field ( readonly ) Uname, CreatedAt;
+  determination setCreated on modify { create; }
+  validation validateComment on save { create; }
+
+  mapping for zdh_comment
+    {
+      CommentId        = comment_id;
+      DocId            = doc_id;
+      Uname            = uname;
+      CreatedAt        = created_at;
+      Text             = text;
+      Mentions         = mentions;
+    }
+}

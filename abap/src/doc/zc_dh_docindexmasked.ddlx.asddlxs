@@ -1,0 +1,13 @@
+@Metadata.layer: #CORE
+@UI.headerInfo: { typeName: 'Masked Value', typeNamePlural: 'Masked Values', title: { value: 'Fieldname' } }
+annotate entity ZC_DH_DocIndexMasked with
+{
+  @UI.hidden: true
+  DocId;
+  @UI.lineItem: [{ position: 10 }]
+  Fieldname;
+  @UI.lineItem: [{ position: 20 }]
+  ValueMasked;
+  @UI.hidden: true
+  Doctype;
+}

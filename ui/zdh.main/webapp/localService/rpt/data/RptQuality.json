@@ -1,0 +1,56 @@
+[
+ {
+  "Doctype": "ZFI_INV",
+  "DocCount": 402100,
+  "Missing": 512,
+  "Ratio": 0.13
+ },
+ {
+  "Doctype": "ZFI_PAY",
+  "DocCount": 80200,
+  "Missing": 96,
+  "Ratio": 0.12
+ },
+ {
+  "Doctype": "ZSD_CTR",
+  "DocCount": 126900,
+  "Missing": 214,
+  "Ratio": 0.17
+ },
+ {
+  "Doctype": "ZMM_PO",
+  "DocCount": 211400,
+  "Missing": 288,
+  "Ratio": 0.14
+ },
+ {
+  "Doctype": "ZHR_PER",
+  "DocCount": 98200,
+  "Missing": 77,
+  "Ratio": 0.08
+ },
+ {
+  "Doctype": "ZLG_CTR",
+  "DocCount": 18730,
+  "Missing": 16,
+  "Ratio": 0.09
+ },
+ {
+  "Doctype": "ZDM_DRW",
+  "DocCount": 347000,
+  "Missing": 0,
+  "Ratio": 0
+ },
+ {
+  "Doctype": "ZEV_IN",
+  "DocCount": 27400,
+  "Missing": 0,
+  "Ratio": 0
+ },
+ {
+  "Doctype": "ZEV_OUT",
+  "DocCount": 13800,
+  "Missing": 0,
+  "Ratio": 0
+ }
+]

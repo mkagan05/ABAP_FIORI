@@ -1,0 +1,16 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+	<ResponsivePopover id="notifPopover" title="{i18n>notifications}" placement="Bottom" contentWidth="26rem"
+		contentHeight="28rem" class="sapUiNoContentPadding">
+		<beginButton>
+			<Button id="notifAllRead" text="{i18n>ntAllRead}" press=".onAllRead" enabled="{= ${nt>/unread} > 0 }"/>
+		</beginButton>
+		<List id="notifList" items="{nt>/items}" busy="{nt>/busy}" busyIndicatorDelay="0" noDataText="{i18n>noNotifications}">
+			<StandardListItem id="notifItem" title="{nt>text}" description="{nt>time}" icon="{nt>icon}" type="Active"
+				wrapping="true" press=".onNotifPress">
+				<customData>
+					<core:CustomData key="zdh-unread" value="{= ${nt>IsRead} ? 'false' : 'true' }" writeToDom="true"/>
+				</customData>
+			</StandardListItem>
+		</List>
+	</ResponsivePopover>
+</core:FragmentDefinition>

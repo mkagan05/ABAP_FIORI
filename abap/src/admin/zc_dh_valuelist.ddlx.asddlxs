@@ -1,0 +1,19 @@
+@Metadata.layer: #CORE
+@UI.headerInfo: { typeName: 'Value list', typeNamePlural: 'Value list', title: { value: 'Vlist' } }
+annotate entity ZC_DH_ValueList with
+{
+  @UI.facet: [
+    { id: 'General', purpose: #STANDARD, type: #IDENTIFICATION_REFERENCE, label: 'General', position: 10 },
+    { id: 'ValueListValue', purpose: #STANDARD, type: #LINEITEM_REFERENCE, label: 'Value', position: 20, targetElement: '_ValueListValue' },
+    { id: 'ValueListTx', purpose: #STANDARD, type: #LINEITEM_REFERENCE, label: 'Value text', position: 30, targetElement: '_ValueListTx' }
+  ]
+  @UI: { lineItem: [{ position: 10 }], identification: [{ position: 10 }], selectionField: [{ position: 10 }] }
+  Vlist;
+
+  @UI.hidden: true
+  LocalLastChanged;
+
+  @UI.hidden: true
+  LastChanged;
+
+}

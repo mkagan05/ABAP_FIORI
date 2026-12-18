@@ -1,0 +1,19 @@
+{
+  "name": "zdh.main",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DocHub ana uygulama: sol menülü tek kabuk, diğer uygulamaları içinde açar",
+  "scripts": {
+    "lint": "ui5lint",
+    "test": "karma start karma.conf.js --single-run",
+    "start": "ui5 serve --open test/flpSandbox.html",
+    "start:live": "ui5 serve --config ui5-live.yaml --open test/flpSandbox.html",
+    "deploy": "ui5 build --clean-dest && ui5 build --config ui5-deploy.yaml"
+  },
+  "dependencies": {
+    "zdh.lib": "1.0.0"
+  },
+  "devDependencies": {
+    "@sap-ux/ui5-middleware-fe-mockserver": "^2.4.19"
+  }
+}

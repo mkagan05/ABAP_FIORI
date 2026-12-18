@@ -1,0 +1,23 @@
+@Metadata.layer: #CORE
+@UI.headerInfo: { typeName: 'Allowed SAP function', typeNamePlural: 'Allowed SAP function', title: { value: 'FuncName' } }
+annotate entity ZC_DH_WfFunc with
+{
+  @UI.facet: [
+    { id: 'General', purpose: #STANDARD, type: #IDENTIFICATION_REFERENCE, label: 'General', position: 10 }
+  ]
+  @UI: { lineItem: [{ position: 10 }], identification: [{ position: 10 }], selectionField: [{ position: 10 }] }
+  FuncName;
+
+  @UI: { lineItem: [{ position: 20 }], identification: [{ position: 20 }] }
+  Active;
+
+  @UI: { lineItem: [{ position: 30 }], identification: [{ position: 30 }] }
+  Descr;
+
+  @UI: { lineItem: [{ position: 40 }], identification: [{ position: 40 }] }
+  ChangedBy;
+
+  @UI: { lineItem: [{ position: 50 }], identification: [{ position: 50 }] }
+  ChangedAt;
+
+}

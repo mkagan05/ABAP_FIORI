@@ -1,0 +1,16 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+	<Dialog id="reassignDialog" title="{i18n>flForward}" contentWidth="24rem" class="sapUiContentPadding">
+		<VBox id="reassignBox">
+			<Label id="reassignUserLabel" text="{i18n>tkForwardUser}" required="true" labelFor="reassignUser"/>
+			<ComboBox id="reassignUser" selectedKey="{fl>/fwdUser}" items="{path: 'fl>/users', templateShareable: false}" width="100%">
+				<core:ListItem id="reassignUserItem" key="{fl>Uname}" text="{fl>Name}" additionalText="{fl>Uname}"/>
+			</ComboBox>
+		</VBox>
+		<beginButton>
+			<Button id="reassignSave" text="{i18n>flForward}" type="Emphasized" press=".onReassignSave"/>
+		</beginButton>
+		<endButton>
+			<Button id="reassignCancel" text="{i18n>tkCancel}" press=".onDialogClose"/>
+		</endButton>
+	</Dialog>
+</core:FragmentDefinition>

@@ -1,0 +1,17 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+	<Dialog id="exSsDialog" title="{i18n>exSaveSearch}" contentWidth="26rem" busy="{ex>/saving}" busyIndicatorDelay="0">
+		<form:SimpleForm id="exSsForm" editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+			<Label id="exSsNameLabel" text="{i18n>exSsName}" required="true"/>
+			<Input id="exSsName" value="{ex>/newSearch/name}" maxLength="60" valueState="{ex>/newSearch/nameState}"
+				submit=".onSaveSearchOk"/>
+			<Label id="exSsSharedLabel" text=""/>
+			<CheckBox id="exSsShared" text="{i18n>exSsShared}" selected="{ex>/newSearch/shared}"/>
+		</form:SimpleForm>
+		<beginButton>
+			<Button id="exSsOk" text="{i18n>exSsSave}" type="Emphasized" press=".onSaveSearchOk"/>
+		</beginButton>
+		<endButton>
+			<Button id="exSsCancel" text="{i18n>exCancel}" press=".onDialogCancel"/>
+		</endButton>
+	</Dialog>
+</core:FragmentDefinition>

@@ -1,0 +1,216 @@
+<mvc:View controllerName="zdh.main.screens.auth.Roles" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:f="sap.f"
+	xmlns:card="sap.f.cards" xmlns:grid="sap.ui.layout.cssgrid" xmlns:core="sap.ui.core" displayBlock="true" height="100%">
+	<Page id="rlPage" showHeader="false" class="zdhScreen">
+		<VBox id="rlBox" class="zdhScreenBody">
+			<HBox id="rlHead" class="zdhScreenHead" justifyContent="SpaceBetween" alignItems="Start">
+				<VBox id="rlHeadText">
+					<Title id="rlTitle" text="{i18n>navRoles}" level="H2" titleStyle="H3"/>
+					<Text id="rlLead" text="{i18n>lead_roles}" class="zdhLead"/>
+				</VBox>
+				<HBox id="rlActions" class="sapUiTinyMarginTop">
+					<layoutData><FlexItemData id="rlActionsFlex" shrinkFactor="0"/></layoutData>
+					<Button id="rlAnalysis" text="{i18n>rlAnalysis}" icon="sap-icon://key" press=".onAnalysis" class="sapUiTinyMarginEnd"/>
+					<Button id="rlNew" text="{i18n>rlNew}" icon="sap-icon://add" type="Emphasized" press=".onNew"/>
+				</HBox>
+			</HBox>
+
+			<grid:CSSGrid id="rlMain" gridTemplateColumns="18rem minmax(0, 1fr)" gridGap="1rem" class="zdhGridRow zdhGridStack">
+				<f:Card id="rlListCard">
+					<f:content>
+						<List id="rlList" items="{au>/roles}" mode="SingleSelectMaster" selectionChange=".onRoleSelect" width="100%"
+							busy="{au>/busy}" busyIndicatorDelay="0">
+							<StandardListItem id="rlItem" title="{au>Text}" icon="sap-icon://shield" tooltip="{au>Code}" counter="{au>count}"/>
+						</List>
+					</f:content>
+				</f:Card>
+
+				<VBox id="rlRight">
+					<f:Card id="rlHeadCard" class="sapUiSmallMarginBottom">
+						<f:content>
+							<HBox id="rlHeadBody" class="sapUiSmallMargin" justifyContent="SpaceBetween" alignItems="Center" width="100%">
+								<VBox id="rlHeadInfo">
+									<HBox id="rlHeadTitleBox" alignItems="Center">
+										<Title id="rlName" text="{au>/role/Text}" level="H3" class="sapUiTinyMarginEnd"/>
+										<ObjectStatus id="rlCode" text="{au>/role/Code}" state="Information" inverted="true"/>
+									</HBox>
+									<Text id="rlHint" text="{au>/role/hint}" class="zdhLead"/>
+								</VBox>
+								<HBox id="rlHeadButtons" alignItems="Center">
+									<Text id="rlDirty" text="{i18n>rlUnsaved}" visible="{au>/dirty}" class="sapUiSmallMarginEnd zdhLead"/>
+									<Button id="rlSave" text="{i18n>rlSave}" type="Emphasized" press=".onSave"
+										enabled="{= !!${au>/role/RoleId} &amp;&amp; !${au>/saving} }"/>
+								</HBox>
+							</HBox>
+						</f:content>
+					</f:Card>
+
+					<IconTabBar id="rlTabs" selectedKey="{au>/tab}" expandable="false" class="sapUiNoContentPadding" busy="{au>/saving}"
+						busyIndicatorDelay="0">
+						<items>
+							<IconTabFilter id="rlTabDocs" key="docs" text="{i18n>rlTabDocs}">
+								<VBox id="rlDocsBox">
+									<HBox id="rlDocsBar" justifyContent="SpaceBetween" alignItems="Center" class="sapUiTinyMarginBottom">
+										<Text id="rlDocsHint" text="{i18n>rlDocsHint}" class="zdhLead"/>
+										<Button id="rlCopy" text="{i18n>rlCopy}" icon="sap-icon://copy" press=".onCopy" class="sapUiSmallMarginBegin"/>
+									</HBox>
+									<Table id="rlMatrix" items="{au>/matrix}" width="100%" fixedLayout="false">
+										<columns>
+											<Column id="rlColType"><Text id="rlColTypeText" text="{i18n>rlColType}"/></Column>
+											<Column id="rlColRD" hAlign="Center"><Text id="rlColRDText" text="{i18n>act_RD}" wrapping="true"/></Column>
+											<Column id="rlColDW" hAlign="Center"><Text id="rlColDWText" text="{i18n>act_DW}" wrapping="true"/></Column>
+											<Column id="rlColUP" hAlign="Center"><Text id="rlColUPText" text="{i18n>act_UP}" wrapping="true"/></Column>
+											<Column id="rlColCH" hAlign="Center"><Text id="rlColCHText" text="{i18n>act_CH}" wrapping="true"/></Column>
+											<Column id="rlColDL" hAlign="Center"><Text id="rlColDLText" text="{i18n>act_DL}" wrapping="true"/></Column>
+											<Column id="rlColPR" hAlign="Center"><Text id="rlColPRText" text="{i18n>act_PR}" wrapping="true"/></Column>
+											<Column id="rlColSH" hAlign="Center"><Text id="rlColSHText" text="{i18n>act_SH}" wrapping="true"/></Column>
+											<Column id="rlColWF" hAlign="Center"><Text id="rlColWFText" text="{i18n>act_WF}" wrapping="true"/></Column>
+											<Column id="rlColSG" hAlign="Center"><Text id="rlColSGText" text="{i18n>act_SG}" wrapping="true"/></Column>
+										</columns>
+										<ColumnListItem id="rlMxRow">
+											<ObjectIdentifier id="rlMxType" title="{au>text}" text="{au>Doctype}"/>
+											<CheckBox id="rlMxRD" selected="{au>RD}" select=".onDirty"/>
+											<CheckBox id="rlMxDW" selected="{au>DW}" select=".onDirty"/>
+											<CheckBox id="rlMxUP" selected="{au>UP}" select=".onDirty"/>
+											<CheckBox id="rlMxCH" selected="{au>CH}" select=".onDirty"/>
+											<CheckBox id="rlMxDL" selected="{au>DL}" select=".onDirty"/>
+											<CheckBox id="rlMxPR" selected="{au>PR}" select=".onDirty"/>
+											<CheckBox id="rlMxSH" selected="{au>SH}" select=".onDirty"/>
+											<CheckBox id="rlMxWF" selected="{au>WF}" select=".onDirty"/>
+											<CheckBox id="rlMxSG" selected="{au>SG}" select=".onDirty"/>
+										</ColumnListItem>
+									</Table>
+								</VBox>
+							</IconTabFilter>
+
+							<IconTabFilter id="rlTabCab" key="cab" text="{i18n>rlTabCab}">
+								<VBox id="rlCabBox">
+									<Text id="rlCabHint" text="{i18n>rlCabHint}" class="zdhLead"/>
+									<MessageStrip id="rlCabNote" text="{i18n>rlCabNote}" type="Information" showIcon="true"
+										class="sapUiTinyMarginTopBottom"/>
+									<Table id="rlCab" items="{au>/cab}" width="100%" noDataText="{i18n>rlNoCabinets}">
+										<columns>
+											<Column id="rlCabColName"><Text id="rlCabColNameText" text="{i18n>rlColCabinet}"/></Column>
+											<Column id="rlCabColV" hAlign="Center"><Text id="rlCabColVText" text="{i18n>cab_V}"/></Column>
+											<Column id="rlCabColC" hAlign="Center"><Text id="rlCabColCText" text="{i18n>cab_C}"/></Column>
+											<Column id="rlCabColU" hAlign="Center"><Text id="rlCabColUText" text="{i18n>cab_U}"/></Column>
+											<Column id="rlCabColA" hAlign="Center"><Text id="rlCabColAText" text="{i18n>cab_A}"/></Column>
+											<Column id="rlCabColX" hAlign="Center"><Text id="rlCabColXText" text="{i18n>cab_X}"/></Column>
+										</columns>
+										<ColumnListItem id="rlCabRow">
+											<Text id="rlCabName" text="{au>text}"/>
+											<CheckBox id="rlCabV" selected="{au>V}" select=".onDirty"/>
+											<CheckBox id="rlCabC" selected="{au>C}" select=".onDirty"/>
+											<CheckBox id="rlCabU" selected="{au>U}" select=".onDirty"/>
+											<CheckBox id="rlCabA" selected="{au>A}" select=".onDirty"/>
+											<CheckBox id="rlCabX" selected="{au>X}" select=".onDirty"/>
+										</ColumnListItem>
+									</Table>
+									<Title id="rlRegTitle" text="{i18n>rlRegTitle}" level="H4" class="sapUiSmallMarginTop"/>
+									<grid:CSSGrid id="rlReg" gridTemplateColumns="repeat(auto-fit, minmax(16rem, 1fr))" gridGap="0.25rem">
+										<CheckBox id="rlRegI" text="{i18n>reg_I}" selected="{au>/reg/I}" select=".onDirty"/>
+										<CheckBox id="rlRegO" text="{i18n>reg_O}" selected="{au>/reg/O}" select=".onDirty"/>
+										<CheckBox id="rlRegH" text="{i18n>reg_H}" selected="{au>/reg/H}" select=".onDirty"/>
+										<CheckBox id="rlRegG" text="{i18n>reg_G}" selected="{au>/reg/G}" select=".onDirty"/>
+										<CheckBox id="rlRegX" text="{i18n>reg_X}" selected="{au>/reg/X}" select=".onDirty"/>
+										<CheckBox id="rlRegA" text="{i18n>reg_A}" selected="{au>/reg/A}" select=".onDirty"/>
+									</grid:CSSGrid>
+								</VBox>
+							</IconTabFilter>
+
+							<IconTabFilter id="rlTabShare" key="share" text="{i18n>rlTabShare}">
+								<VBox id="rlShareBox">
+									<CheckBox id="rlShINT" text="{i18n>share_INT}" selected="{au>/share/INT}" select=".onDirty"/>
+									<CheckBox id="rlShEXT" text="{i18n>share_EXT}" selected="{au>/share/EXT}" select=".onDirty"/>
+									<CheckBox id="rlShLINK" text="{i18n>share_LINK}" selected="{au>/share/LINK}" select=".onDirty"/>
+									<CheckBox id="rlShNOPW" text="{i18n>share_NOPW}" selected="{au>/share/NOPW}" select=".onDirty"/>
+									<CheckBox id="rlShDL" text="{i18n>share_DL}" selected="{au>/share/DL}" select=".onDirty"/>
+									<CheckBox id="rlShFOLDER" text="{i18n>share_FOLDER}" selected="{au>/share/FOLDER}" select=".onDirty"/>
+									<CheckBox id="rlShREVOKE" text="{i18n>share_REVOKE}" selected="{au>/share/REVOKE}" select=".onDirty"/>
+									<HBox id="rlShLimits" wrap="Wrap" class="sapUiSmallMarginTop">
+										<VBox id="rlShDaysBox" class="sapUiMediumMarginEnd">
+											<Label id="rlShDaysLabel" text="{i18n>share_MAXDAYS}" labelFor="rlShDays"/>
+											<Select id="rlShDays" selectedKey="{au>/share/MAXDAYS}" change=".onDirty" width="14rem">
+												<core:Item id="rlShDays0" key="" text="{i18n>rlNoLimit}"/>
+												<core:Item id="rlShDays1" key="1" text="{i18n>rlDays1}"/>
+												<core:Item id="rlShDays7" key="7" text="{i18n>rlDays7}"/>
+												<core:Item id="rlShDays30" key="30" text="{i18n>rlDays30}"/>
+											</Select>
+										</VBox>
+										<VBox id="rlShConfBox">
+											<Label id="rlShConfLabel" text="{i18n>share_MAXCONF}" labelFor="rlShConf"/>
+											<Select id="rlShConf" selectedKey="{au>/share/MAXCONF}" change=".onDirty" width="14rem">
+												<core:Item id="rlShConf0" key="" text="{i18n>rlNoLimit}"/>
+												<core:Item id="rlShConf1" key="1" text="{i18n>rlConf1}"/>
+												<core:Item id="rlShConf2" key="2" text="{i18n>rlConf2}"/>
+												<core:Item id="rlShConf3" key="3" text="{i18n>rlConf3}"/>
+											</Select>
+										</VBox>
+									</HBox>
+								</VBox>
+							</IconTabFilter>
+
+							<IconTabFilter id="rlTabFields" key="fields" text="{i18n>rlTabFields}">
+								<VBox id="rlFieldsBox">
+									<HBox id="rlFieldsBar" justifyContent="End" class="sapUiTinyMarginBottom">
+										<Button id="rlAddRule" text="{i18n>rlAddRule}" icon="sap-icon://add" press=".onAddRule"/>
+									</HBox>
+									<Table id="rlRules" items="{au>/rules}" width="100%" noDataText="{i18n>rlNoRules}">
+										<columns>
+											<Column id="rlRuColType"><Text id="rlRuColTypeText" text="{i18n>rlColType}"/></Column>
+											<Column id="rlRuColField"><Text id="rlRuColFieldText" text="{i18n>rlColField}"/></Column>
+											<Column id="rlRuColRule" width="14rem"><Text id="rlRuColRuleText" text="{i18n>rlColRule}"/></Column>
+											<Column id="rlRuColAct" width="3rem" hAlign="End"/>
+										</columns>
+										<ColumnListItem id="rlRuRow">
+											<ObjectIdentifier id="rlRuType" title="{au>docText}" text="{au>Doctype}"/>
+											<ObjectIdentifier id="rlRuField" title="{au>fieldText}" text="{au>Fieldname}"/>
+											<Select id="rlRuRule" selectedKey="{au>RuleCode}" change=".onDirty" width="100%">
+												<core:Item id="rlRuRuleH" key="H" text="{i18n>authRule_H}"/>
+												<core:Item id="rlRuRuleM" key="M" text="{i18n>authRule_M}"/>
+												<core:Item id="rlRuRuleR" key="R" text="{i18n>authRule_R}"/>
+											</Select>
+											<Button id="rlRuDel" icon="sap-icon://decline" type="Transparent" tooltip="{i18n>auRemove}" press=".onRemoveRule"/>
+										</ColumnListItem>
+									</Table>
+								</VBox>
+							</IconTabFilter>
+
+							<IconTabFilter id="rlTabApp" key="app" text="{i18n>rlTabApp}">
+								<grid:CSSGrid id="rlApp" gridTemplateColumns="repeat(auto-fit, minmax(18rem, 1fr))" gridGap="0.25rem">
+									<CheckBox id="rlAppDTYPE" text="{i18n>app_DTYPE}" selected="{au>/app/DTYPE}" select=".onDirty"/>
+									<CheckBox id="rlAppREPO" text="{i18n>app_REPO}" selected="{au>/app/REPO}" select=".onDirty"/>
+									<CheckBox id="rlAppFLOW" text="{i18n>app_FLOW}" selected="{au>/app/FLOW}" select=".onDirty"/>
+									<CheckBox id="rlAppROLE" text="{i18n>app_ROLE}" selected="{au>/app/ROLE}" select=".onDirty"/>
+									<CheckBox id="rlAppORG" text="{i18n>app_ORG}" selected="{au>/app/ORG}" select=".onDirty"/>
+									<CheckBox id="rlAppAUDIT" text="{i18n>app_AUDIT}" selected="{au>/app/AUDIT}" select=".onDirty"/>
+									<CheckBox id="rlAppRPT" text="{i18n>app_RPT}" selected="{au>/app/RPT}" select=".onDirty"/>
+									<CheckBox id="rlAppBULK" text="{i18n>app_BULK}" selected="{au>/app/BULK}" select=".onDirty"/>
+									<CheckBox id="rlAppHOLD" text="{i18n>app_HOLD}" selected="{au>/app/HOLD}" select=".onDirty"/>
+								</grid:CSSGrid>
+							</IconTabFilter>
+
+							<IconTabFilter id="rlTabUsers" key="users" text="{i18n>rlTabUsers}" count="{au>/role/count}">
+								<Table id="rlUsers" items="{au>/users}" width="100%" noDataText="{i18n>rlNoUsers}">
+									<columns>
+										<Column id="rlUsColUser"><Text id="rlUsColUserText" text="{i18n>auColUser}"/></Column>
+										<Column id="rlUsColScope"><Text id="rlUsColScopeText" text="{i18n>auColScope}"/></Column>
+										<Column id="rlUsColValid"><Text id="rlUsColValidText" text="{i18n>auColValidity}"/></Column>
+									</columns>
+									<ColumnListItem id="rlUsRow" type="Navigation" press=".onUserPress">
+										<ObjectIdentifier id="rlUsName" title="{au>Name}" text="{au>path}"/>
+										<ObjectStatus id="rlUsScope" text="{au>scopeText}" state="Information"/>
+										<Text id="rlUsValid" text="{au>validity}"/>
+									</ColumnListItem>
+								</Table>
+							</IconTabFilter>
+						</items>
+					</IconTabBar>
+
+					<HBox id="rlLegend" wrap="Wrap" items="{au>/legend}" class="sapUiSmallMarginTop">
+						<ObjectStatus id="rlLegendItem" title="{au>code}" text="{au>text}" class="sapUiSmallMarginEnd"/>
+					</HBox>
+				</VBox>
+			</grid:CSSGrid>
+		</VBox>
+	</Page>
+</mvc:View>

@@ -1,0 +1,44 @@
+@Metadata.layer: #CORE
+@UI.headerInfo: { typeName: 'Cabinet level', typeNamePlural: 'Cabinet level', title: { value: 'NamePattern' } }
+annotate entity ZC_DH_CabinetLevel with
+{
+  @UI.facet: [
+    { id: 'General', purpose: #STANDARD, type: #IDENTIFICATION_REFERENCE, label: 'General', position: 10 }
+  ]
+  @UI.hidden: true
+  TplId;
+
+  @UI: { lineItem: [{ position: 10 }], identification: [{ position: 10 }] }
+  Seq;
+
+  @UI: { lineItem: [{ position: 20 }], identification: [{ position: 20 }] }
+  NamePattern;
+
+  @UI: { lineItem: [{ position: 30 }], identification: [{ position: 30 }] }
+  Doctypes;
+
+  @UI: { lineItem: [{ position: 40 }], identification: [{ position: 40 }] }
+  LvlName;
+
+  @UI: { lineItem: [{ position: 50 }], identification: [{ position: 50 }] }
+  Meta;
+
+  @UI: { lineItem: [{ position: 60 }], identification: [{ position: 60 }] }
+  OpenMode;
+
+  @UI: { lineItem: [{ position: 70 }], identification: [{ position: 70 }] }
+  Src;
+
+  @UI: { lineItem: [{ position: 80 }], identification: [{ position: 80 }] }
+  Inherit;
+
+  @UI: { lineItem: [{ position: 90 }], identification: [{ position: 90 }] }
+  DynAuth;
+
+  @UI: { lineItem: [{ position: 100 }], identification: [{ position: 100 }] }
+  SapMatch;
+
+  @UI: { lineItem: [{ position: 110 }], identification: [{ position: 110 }] }
+  AutoSub;
+
+}

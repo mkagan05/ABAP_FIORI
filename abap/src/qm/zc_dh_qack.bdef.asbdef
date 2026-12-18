@@ -1,0 +1,7 @@
+projection;
+strict ( 2 );
+
+define behavior for ZC_DH_QAck alias QAck
+{
+  use action acknowledge;
+}

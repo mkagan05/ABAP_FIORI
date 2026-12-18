@@ -1,0 +1,32 @@
+managed implementation in class zbp_r_dh_lettertpl unique;
+strict ( 2 );
+
+define behavior for ZR_DH_LetterTpl alias LetterTemplate
+persistent table zdh_ltr_tpl
+lock master
+authorization master ( global )
+etag master LocalLastChanged
+{
+  create;
+  update;
+  delete;
+
+  field ( numbering : managed, readonly ) TplId;
+  field ( readonly ) ChangedBy, ChangedAt, LocalLastChanged;
+  field ( mandatory ) Name;
+  // Dosya .docx (002), en çok 2 MB (003), ad ve içerik zorunlu (168): ZCL_DH_LETTER=>check_file.
+  validation validateFile on save { create; update; field Name, FileName, Content; }
+
+  mapping for zdh_ltr_tpl
+    {
+      TplId            = tpl_id;
+      Name             = name;
+      Descr            = descr;
+      FileName         = file_name;
+      Content          = content;
+      Active           = active;
+      ChangedBy        = changed_by;
+      ChangedAt        = changed_at;
+      LocalLastChanged = local_last_changed;
+    }
+}

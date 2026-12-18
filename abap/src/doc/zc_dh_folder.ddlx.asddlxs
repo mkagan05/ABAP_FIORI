@@ -1,0 +1,34 @@
+@Metadata.layer: #CORE
+@UI.headerInfo: { typeName: 'Folder', typeNamePlural: 'Folder', title: { value: 'ParentId' } }
+annotate entity ZC_DH_Folder with
+{
+  @UI.facet: [
+    { id: 'General', purpose: #STANDARD, type: #IDENTIFICATION_REFERENCE, label: 'General', position: 10 },
+    { id: 'FolderAcl', purpose: #STANDARD, type: #LINEITEM_REFERENCE, label: 'Folder access rule', position: 20, targetElement: '_FolderAcl' },
+    { id: 'FolderTx', purpose: #STANDARD, type: #LINEITEM_REFERENCE, label: 'Folder text', position: 30, targetElement: '_FolderTx' }
+  ]
+  @UI.hidden: true
+  FolderId;
+
+  @UI: { lineItem: [{ position: 10 }], identification: [{ position: 10 }] }
+  ParentId;
+
+  @UI: { lineItem: [{ position: 20 }], identification: [{ position: 20 }] }
+  TplId;
+
+  @UI: { lineItem: [{ position: 30 }], identification: [{ position: 30 }] }
+  OrgId;
+
+  @UI: { lineItem: [{ position: 40 }], identification: [{ position: 40 }] }
+  Code;
+
+  @UI: { lineItem: [{ position: 50 }], identification: [{ position: 50 }] }
+  LvlSeq;
+
+  @UI: { lineItem: [{ position: 60 }], identification: [{ position: 60 }] }
+  Meta;
+
+  @UI: { lineItem: [{ position: 70 }], identification: [{ position: 70 }] }
+  NoInherit;
+
+}

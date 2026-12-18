@@ -1,0 +1,28 @@
+managed implementation in class zbp_r_dh_reportsub unique;
+strict ( 2 );
+
+define behavior for ZR_DH_ReportSub alias ReportSub
+persistent table zdh_rpt_sub
+lock master
+authorization master ( global, instance )
+{
+  create;
+  update;
+  delete;
+
+  field ( numbering : managed, readonly ) SubId;
+  field ( readonly ) Uname;
+  determination setOwner on modify { create; }
+  validation validateOwner on save { create; update; }
+
+  mapping for zdh_rpt_sub
+    {
+      SubId            = sub_id;
+      Uname            = uname;
+      Report           = report;
+      Filter           = filter;
+      Weekday          = weekday;
+      SendHour         = send_hour;
+      Active           = active;
+    }
+}

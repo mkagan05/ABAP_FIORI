@@ -1,0 +1,18 @@
+[
+ {
+  "Vlist": "CITIES",
+  "ValCode": "IST",
+  "Seq": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Vlist": "CITIES",
+  "ValCode": "TAS",
+  "Seq": 2,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ }
+]

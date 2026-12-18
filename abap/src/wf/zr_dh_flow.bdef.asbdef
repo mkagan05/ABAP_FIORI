@@ -1,0 +1,25 @@
+managed implementation in class zbp_r_dh_flow unique;
+strict ( 2 );
+
+// Akış tanımı (Ruling 1): taslak yok; grafik saveGraph ile tek seferde yazılır.
+// Eylemler denetler ve arabelleğe yazar; ZCL_DH_WF_DESIGN kayıt aşamasında çalışır (Ruling 3).
+define behavior for ZR_DH_Flow alias Flow
+with unmanaged save
+lock master unmanaged
+authorization master ( global )
+{
+  create;
+  update;
+
+  field ( mandatory : create, readonly : update ) FlowId, Ver;
+  field ( readonly ) Status, Owner, ChangedBy, ChangedAt;
+  field ( mandatory ) Name;
+
+  action saveGraph parameter ZA_DH_WfGraph result [1] $self;
+  action publish result [1] $self;
+  action copy parameter ZA_DH_WfCopy result [1] $self;
+  function validate result [0..*] ZA_DH_WfIssue;
+  function getGraph result [1] ZA_DH_WfGraph;
+
+  validation validateNew on save { create; }
+}

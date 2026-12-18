@@ -1,0 +1,19 @@
+@EndUserText.label: 'DocHub workflow service'
+define service ZUI_DH_WF {
+  expose ZC_DH_Flow             as Flow;
+  expose ZC_DH_Task             as Task;
+  expose ZC_DH_FlowInstance     as FlowInstance;
+  expose ZC_DH_WfLog            as WfLog;
+  expose ZC_DH_Subst            as Subst;
+  expose ZC_DH_FlowKpi          as FlowKpi;
+  expose ZC_DH_FlowBottleneck   as FlowBottleneck;
+  expose ZC_DH_FlowDaily        as FlowDaily;
+  expose ZI_DH_DocTypeText      as DocTypeName;
+  expose ZI_DH_RoleText         as RoleName;
+  expose ZI_DH_WfUserVH         as UserName;
+  expose ZC_DH_WfFunc           as WfFunc;
+  expose ZC_DH_WfAction         as WfAction;
+  expose ZC_DH_WfFuncParam      as WfFuncParam;
+  expose ZC_DH_WfQueue          as WfQueue;
+  expose ZC_DH_WfVar            as WfVar;
+}

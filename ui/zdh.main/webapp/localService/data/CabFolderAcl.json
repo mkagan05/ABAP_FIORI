@@ -1,0 +1,18 @@
+[
+ {
+  "FolderId": "00000000-0000-0000-000a-000000000004",
+  "PrincipalKind": "U",
+  "Principal": "EPETROVA",
+  "Effect": "A",
+  "PrincipalText": "Elena Petrova",
+  "Inherit": true
+ },
+ {
+  "FolderId": "00000000-0000-0000-000a-00000000002b",
+  "PrincipalKind": "R",
+  "Principal": "R06",
+  "Effect": "D",
+  "PrincipalText": "Okuyucu",
+  "Inherit": true
+ }
+]

@@ -1,0 +1,6 @@
+@EndUserText.label: 'DocHub distribution base access'
+@MappingRole: true
+define role ZR_DH_QDIST {
+  grant select on ZR_DH_QDist
+    where _Visible.Uname = aspect user;
+}

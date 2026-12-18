@@ -1,0 +1,22 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+	<Dialog id="cbDlgOpen" title="{cb>/open/title}" contentWidth="28rem" busy="{cb>/saving}" busyIndicatorDelay="0">
+		<VBox id="cbDlgOpenBody" class="sapUiSmallMargin">
+			<VBox id="cbDlgOpenFields" items="{cb>/open/fields}" visible="{= ${cb>/open/mode} === 'meta' }">
+				<VBox id="cbDlgOpenRow" class="sapUiTinyMarginBottom">
+					<Label id="cbDlgOpenLabel" text="{cb>key}"/>
+					<Input id="cbDlgOpenField" value="{cb>value}" width="100%" submit=".onOpenChildOk"/>
+				</VBox>
+			</VBox>
+			<VBox id="cbDlgOpenFree" visible="{= ${cb>/open/mode} === 'free' }">
+				<Label id="cbDlgOpenNameLabel" text="{i18n>cbName}" required="true" labelFor="cbDlgOpenName"/>
+				<Input id="cbDlgOpenName" value="{cb>/open/name}" maxLength="80" width="100%" submit=".onOpenChildOk"/>
+			</VBox>
+		</VBox>
+		<beginButton>
+			<Button id="cbDlgOpenOk" text="{i18n>cbCreate}" type="Emphasized" press=".onOpenChildOk"/>
+		</beginButton>
+		<endButton>
+			<Button id="cbDlgOpenCancel" text="{i18n>cbCancel}" press=".onDialogCancel"/>
+		</endButton>
+	</Dialog>
+</core:FragmentDefinition>

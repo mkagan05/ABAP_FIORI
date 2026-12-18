@@ -1,0 +1,47 @@
+[
+ {
+  "MailId": "00000000-0000-0000-000d-000000000001",
+  "RuleId": "00000000-0000-0000-000e-000000000001",
+  "FromAddr": "billing@supplier.example",
+  "Subject": "Fatura 2026/0412",
+  "ReceivedAt": "2026-12-13T08:15:00.0000000Z",
+  "Status": "N",
+  "DoneBy": "",
+  "DoneAt": null,
+  "DocIds": "",
+  "Doctype": "INVOICE",
+  "OrgId": "00000000-0000-0000-0007-000000000010",
+  "FolderId": null,
+  "AttCount": 2
+ },
+ {
+  "MailId": "00000000-0000-0000-000d-000000000002",
+  "RuleId": "00000000-0000-0000-000e-000000000001",
+  "FromAddr": "accounts@vendor.example",
+  "Subject": "Invoice INV-7781",
+  "ReceivedAt": "2026-12-12T14:02:00.0000000Z",
+  "Status": "N",
+  "DoneBy": "",
+  "DoneAt": null,
+  "DocIds": "",
+  "Doctype": "INVOICE",
+  "OrgId": "00000000-0000-0000-0007-000000000010",
+  "FolderId": null,
+  "AttCount": 1
+ },
+ {
+  "MailId": "00000000-0000-0000-000d-000000000003",
+  "RuleId": "00000000-0000-0000-000e-000000000001",
+  "FromAddr": "billing@supplier.example",
+  "Subject": "Fatura 2026/0398",
+  "ReceivedAt": "2026-12-01T09:40:00.0000000Z",
+  "Status": "I",
+  "DoneBy": "",
+  "DoneAt": null,
+  "DocIds": "",
+  "Doctype": "INVOICE",
+  "OrgId": "00000000-0000-0000-0007-000000000010",
+  "FolderId": null,
+  "AttCount": 1
+ }
+]
