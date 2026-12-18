@@ -830,6 +830,102 @@
      <MSGNR>177</MSGNR>
      <TEXT>The record is still in use and cannot be deleted</TEXT>
     </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>178</MSGNR>
+     <TEXT>Expression error at position &amp;1: &amp;2</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>179</MSGNR>
+     <TEXT>Unknown variable: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>180</MSGNR>
+     <TEXT>Invalid variable name: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>181</MSGNR>
+     <TEXT>Division by zero</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>182</MSGNR>
+     <TEXT>Expression is too long or too deeply nested</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>183</MSGNR>
+     <TEXT>More than one unconditional edge leaves step &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>184</MSGNR>
+     <TEXT>Function &amp;1 is not on the allow list or is not active</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>185</MSGNR>
+     <TEXT>Class &amp;1 is not on the allow list or does not implement ZIF_DH_WF_ACTION</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>186</MSGNR>
+     <TEXT>Required parameter not mapped in step &amp;2: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>187</MSGNR>
+     <TEXT>Step &amp;1 branches on error but has no error edge</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>188</MSGNR>
+     <TEXT>Only an administrator can publish a flow that contains SAP or code steps</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>189</MSGNR>
+     <TEXT>System step failed: &amp;1</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>190</MSGNR>
+     <TEXT>The system step is not in an error or waiting state</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>191</MSGNR>
+     <TEXT>A reason is required to skip the step</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>192</MSGNR>
+     <TEXT>Unsuitable value for variable &amp;1: &amp;2</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>193</MSGNR>
+     <TEXT>Unknown function: &amp;1</TEXT>
+    </T100>
    </T100>
    <T100_TEXTS>
     <item>
@@ -2201,6 +2297,166 @@
      <SPRSL>R</SPRSL>
      <MSGNR>177</MSGNR>
      <TEXT>Запись используется и не может быть удалена</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>178</MSGNR>
+     <TEXT>İfade hatası, konum &amp;1: &amp;2</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>178</MSGNR>
+     <TEXT>Ошибка выражения, позиция &amp;1: &amp;2</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>179</MSGNR>
+     <TEXT>Bilinmeyen değişken: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>179</MSGNR>
+     <TEXT>Неизвестная переменная: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>180</MSGNR>
+     <TEXT>Geçersiz değişken adı: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>180</MSGNR>
+     <TEXT>Недопустимое имя переменной: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>181</MSGNR>
+     <TEXT>Sıfıra bölme</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>181</MSGNR>
+     <TEXT>Деление на ноль</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>182</MSGNR>
+     <TEXT>İfade çok uzun ya da çok derin</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>182</MSGNR>
+     <TEXT>Выражение слишком длинное или слишком вложенное</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>183</MSGNR>
+     <TEXT>&amp;1 adımından birden çok koşulsuz kenar çıkıyor</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>183</MSGNR>
+     <TEXT>Из шага &amp;1 выходит более одного безусловного ребра</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>184</MSGNR>
+     <TEXT>&amp;1 fonksiyonu izin listesinde değil ya da etkin değil</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>184</MSGNR>
+     <TEXT>Функция &amp;1 отсутствует в списке разрешённых или не активна</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>185</MSGNR>
+     <TEXT>&amp;1 sınıfı izin listesinde değil ya da ZIF_DH_WF_ACTION uygulamıyor</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>185</MSGNR>
+     <TEXT>Класс &amp;1 отсутствует в списке разрешённых или не реализует ZIF_DH_WF_ACTION</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>186</MSGNR>
+     <TEXT>&amp;2 adımında zorunlu parametre eşlenmedi: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>186</MSGNR>
+     <TEXT>В шаге &amp;2 не сопоставлен обязательный параметр: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>187</MSGNR>
+     <TEXT>&amp;1 adımı hatada dallanıyor ama hata kenarı yok</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>187</MSGNR>
+     <TEXT>Шаг &amp;1 ветвится при ошибке, но ребра ошибки нет</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>188</MSGNR>
+     <TEXT>SAP ya da kod adımı içeren akışı yalnız yönetici yayınlayabilir</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>188</MSGNR>
+     <TEXT>Поток с шагами SAP или кода может опубликовать только администратор</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>189</MSGNR>
+     <TEXT>Sistem adımı başarısız: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>189</MSGNR>
+     <TEXT>Системный шаг завершился с ошибкой: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>190</MSGNR>
+     <TEXT>Sistem adımı hata ya da bekleme durumunda değil</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>190</MSGNR>
+     <TEXT>Системный шаг не находится в состоянии ошибки или ожидания</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>191</MSGNR>
+     <TEXT>Adımı atlamak için gerekçe zorunlu</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>191</MSGNR>
+     <TEXT>Для пропуска шага требуется обоснование</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>192</MSGNR>
+     <TEXT>&amp;1 değişkenine uygun olmayan değer: &amp;2</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>192</MSGNR>
+     <TEXT>Недопустимое значение переменной &amp;1: &amp;2</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>193</MSGNR>
+     <TEXT>Bilinmeyen fonksiyon: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>193</MSGNR>
+     <TEXT>Неизвестная функция: &amp;1</TEXT>
     </item>
    </T100_TEXTS>
   </asx:values>

@@ -25,12 +25,13 @@ CLASS ltcl_design DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLES
     METHODS publish_without_draft_095 FOR TESTING RAISING zcx_dh.
     METHODS copy_creates_draft_v1 FOR TESTING RAISING zcx_dh.
     METHODS header_updates_latest FOR TESTING RAISING zcx_dh.
+    METHODS vars_saved_and_copied FOR TESTING RAISING zcx_dh.
 ENDCLASS.
 
 CLASS ltcl_design IMPLEMENTATION.
   METHOD class_setup.
     go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #(
-      ( 'ZDH_WF' ) ( 'ZDH_WFT' ) ( 'ZDH_WF_STEP' ) ( 'ZDH_WF_EDGE' ) ( 'ZDH_USER_PREF' ) ) ).
+      ( 'ZDH_WF' ) ( 'ZDH_WFT' ) ( 'ZDH_WF_STEP' ) ( 'ZDH_WF_EDGE' ) ( 'ZDH_WF_VARDEF' ) ( 'ZDH_USER_PREF' ) ) ).
   ENDMETHOD.
 
   METHOD class_teardown.
@@ -176,5 +177,21 @@ CLASS ltcl_design IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = version( iv_flow = 'NEW1' iv_ver = 1 )-doctypes exp = 'ZFI_INV,ZFI_CRN' ).
     SELECT SINGLE name FROM zdh_wft WHERE flow_id = 'NEW1' AND lang = 'tr' INTO @DATA(lv_name).
     cl_abap_unit_assert=>assert_equals( act = lv_name exp = 'Yeni ad' ).
+  ENDMETHOD.
+  METHOD vars_saved_and_copied.
+    " Değişken tanımları sürümle yazılır, yeniden kaydedilince değişir, kopyada taşınır.
+    zcl_dh_wf_design=>create( iv_flow = 'NEW1' iv_name = 'A' iv_user = 'DESIGNER' ).
+    zcl_dh_wf_design=>save_graph(
+      iv_flow = 'NEW1' iv_user = 'DESIGNER'
+      iv_json = replace( val = valid_json( ) sub = `"edges"`
+                         with = `"vars":[{"name":"TUTAR","type":"N","init":"0"},{"name":"ISIM","type":"S"}],"edges"` ) ).
+    SELECT COUNT(*) FROM zdh_wf_vardef WHERE flow_id = 'NEW1' AND ver = 1 INTO @DATA(lv_n).
+    cl_abap_unit_assert=>assert_equals( act = lv_n exp = 2 ).
+    zcl_dh_wf_design=>copy( iv_flow = 'NEW1' iv_new = 'COPY1' iv_name = 'C' iv_user = 'DESIGNER' ).
+    SELECT COUNT(*) FROM zdh_wf_vardef WHERE flow_id = 'COPY1' AND ver = 1 INTO @lv_n.
+    cl_abap_unit_assert=>assert_equals( act = lv_n exp = 2 ).
+    zcl_dh_wf_design=>save_graph( iv_flow = 'NEW1' iv_json = valid_json( ) iv_user = 'DESIGNER' ).
+    SELECT COUNT(*) FROM zdh_wf_vardef WHERE flow_id = 'NEW1' AND ver = 1 INTO @lv_n.
+    cl_abap_unit_assert=>assert_equals( act = lv_n exp = 0 ).
   ENDMETHOD.
 ENDCLASS.

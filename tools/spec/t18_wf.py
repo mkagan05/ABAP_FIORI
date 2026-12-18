@@ -14,7 +14,8 @@ OBJECTS = [
              values=[("start", "Start"), ("end", "End"), ("task", "User task"), ("parallel", "Parallel approval"),
                      ("gateway", "Condition"), ("review", "Document review"), ("final", "Final version"),
                      ("esign", "E-signature"), ("sap", "SAP operation"), ("mail", "Notification"),
-                     ("timer", "Wait / timer"), ("sub", "Sub-flow")])),
+                     ("timer", "Wait / timer"), ("sub", "Sub-flow"), ("assign", "Assign variable"),
+                     ("code", "Code step")])),
     (W, dtel("ZDH_WF_KIND", "DocHub flow step kind", domain="ZDH_WF_KIND")),
     (W, doma("ZDH_WF_ASSIGN_KIND", "DocHub flow assignment", "CHAR", 7, lowercase=True,
              values=[("unitmgr", "Manager of document unit"), ("role", "Role in document org"),
@@ -34,9 +35,19 @@ OBJECTS = [
              values=[("START", "Started"), ("ASSIGN", "Assigned"), ("DECIDE", "Decision"), ("SKIP", "Skipped"),
                      ("ERROR", "Error"), ("REMIND", "Reminder"), ("ESCALATE", "SLA escalation"),
                      ("FORWARD", "Forwarded"), ("END", "Ended"),
-                     ("WAIT", "Waiting for job"), ("RESUME", "Resumed")])),
+                     ("WAIT", "Waiting for job"), ("RESUME", "Resumed"),
+                     ("VARSET", "Variable set"), ("SYSQUEUE", "System step queued"),
+                     ("SYSOK", "System step succeeded"), ("SYSERR", "System step failed"),
+                     ("SYSSKIP", "System step skipped"), ("SYSRETRY", "System step retried")])),
     (W, dtel("ZDH_WF_EVENT", "DocHub flow log event", domain="ZDH_WF_EVENT")),
     (W, dtel("ZDH_WF_STEP_ID", "DocHub flow step id", dtype="CHAR", length=10)),
+    (W, doma("ZDH_WF_VTYPE", "DocHub flow variable type", "CHAR", 1,
+             values=[("S", "Text"), ("N", "Number"), ("D", "Date"), ("B", "Boolean")])),
+    (W, dtel("ZDH_WF_VTYPE", "DocHub flow variable type", domain="ZDH_WF_VTYPE")),
+    (W, doma("ZDH_WF_VNAME", "DocHub flow variable name", "CHAR", 30)),
+    (W, dtel("ZDH_WF_VNAME", "DocHub flow variable name", domain="ZDH_WF_VNAME")),
+    (W, doma("ZDH_WF_VVALUE", "DocHub flow variable value", "STRING", 0)),
+    (W, dtel("ZDH_WF_VVALUE", "DocHub flow variable value", domain="ZDH_WF_VVALUE")),
     # ---------------------------------------------------------------- Akış tanımı (sürümlü)
     (W, tabl("ZDH_WF", "DocHub flow definition version", [
         ("CLIENT", "MANDT", True), ("FLOW_ID", "ZDH_WF_ID", True), ("VER", "INT4", True),
@@ -57,7 +68,11 @@ OBJECTS = [
         ("EDGE_NO", "INT4", True), ("SRC", "ZDH_WF_STEP_ID", False), ("TGT", "ZDH_WF_STEP_ID", False),
         ("EDGE_LABEL", "ZDH_TEXT", False), ("IS_RETURN", "ABAP_BOOLEAN", False), ("SEQ", "INT4", False),
         ("C_FIELD", "CHAR(30)", False), ("C_OP", "CHAR(2)", False), ("C_LOW", "CHAR(60)", False),
-        ("C_HIGH", "CHAR(60)", False)])),
+        ("C_HIGH", "CHAR(60)", False), ("C_EXPR", "STRING", False), ("IS_ERROR", "ABAP_BOOLEAN", False)])),
+    (W, tabl("ZDH_WF_VARDEF", "DocHub flow variable definition", [
+        ("CLIENT", "MANDT", True), ("FLOW_ID", "ZDH_WF_ID", True), ("VER", "INT4", True),
+        ("NAME", "ZDH_WF_VNAME", True), ("VTYPE", "ZDH_WF_VTYPE", False), ("INIT", "ZDH_WF_VVALUE", False),
+        ("DESCR", "ZDH_TEXT", False)])),
     # ---------------------------------------------------------------- Çalışma zamanı
     (W, tabl("ZDH_WF_INST", "DocHub flow instance", [
         ("CLIENT", "MANDT", True), ("INST_ID", "ZDH_UUID", True), ("FLOW_ID", "ZDH_WF_ID", False),
@@ -65,6 +80,9 @@ OBJECTS = [
         ("STARTED_BY", "SYUNAME", False), ("STARTED_AT", "TIMESTAMPL", False), ("ENDED_AT", "TIMESTAMPL", False),
         ("ROUND", "INT4", False)],
         indexes=[("DOC", ["CLIENT", "DOC_ID"])])),
+    (W, tabl("ZDH_WF_VAR", "DocHub flow instance variable", [
+        ("CLIENT", "MANDT", True), ("INST_ID", "ZDH_UUID", True), ("NAME", "ZDH_WF_VNAME", True),
+        ("VALUE", "ZDH_WF_VVALUE", False)])),
     (W, tabl("ZDH_WF_TASK", "DocHub flow task", [
         ("CLIENT", "MANDT", True), ("TASK_ID", "ZDH_UUID", True), ("INST_ID", "ZDH_UUID", False),
         ("STEP_ID", "ZDH_WF_STEP_ID", False), ("ASSIGNEE", "SYUNAME", False), ("ORIG_ASSIGNEE", "SYUNAME", False),

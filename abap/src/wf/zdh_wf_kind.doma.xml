@@ -98,6 +98,20 @@
      <DOMVALUE_L>sub</DOMVALUE_L>
      <DDTEXT>Sub-flow</DDTEXT>
     </DD07V>
+    <DD07V>
+     <DOMNAME>ZDH_WF_KIND</DOMNAME>
+     <VALPOS>0013</VALPOS>
+     <DDLANGUAGE>E</DDLANGUAGE>
+     <DOMVALUE_L>assign</DOMVALUE_L>
+     <DDTEXT>Assign variable</DDTEXT>
+    </DD07V>
+    <DD07V>
+     <DOMNAME>ZDH_WF_KIND</DOMNAME>
+     <VALPOS>0014</VALPOS>
+     <DDLANGUAGE>E</DDLANGUAGE>
+     <DOMVALUE_L>code</DOMVALUE_L>
+     <DDTEXT>Code step</DDTEXT>
+    </DD07V>
    </DD07V_TAB>
   </asx:values>
  </asx:abap>

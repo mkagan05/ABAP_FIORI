@@ -5,6 +5,7 @@ CLASS ltcl_graph DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS
     METHODS outgoing_sorted_by_seq FOR TESTING.
     METHODS start_step_found FOR TESTING.
     METHODS duplicate_step_ids_dropped FOR TESTING.
+    METHODS roundtrip_vars_and_expr FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_graph IMPLEMENTATION.
@@ -60,5 +61,26 @@ CLASS ltcl_graph IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = lines( ls_graph-steps ) exp = 2 ).
     cl_abap_unit_assert=>assert_equals( act = ls_graph-steps[ step_id = 'n1' ]-name exp = 'A' ).
     cl_abap_unit_assert=>assert_true( xsdbool( line_exists( ls_graph-steps[ step_id = 'n2' ] ) ) ).
+  ENDMETHOD.
+
+  METHOD roundtrip_vars_and_expr.
+    " vars, cond.expr ve err alanları okunur ve aynen geri yazılır.
+    DATA(ls_graph) = zcl_dh_wf_graph=>from_json(
+      `{"steps":[{"id":"a","kind":"start"},{"id":"b","kind":"end"}],` &&
+      `"vars":[{"name":"tutar","type":"N","init":"0","descr":"Tutar"}],` &&
+      `"edges":[{"src":"a","tgt":"b","cond":{"expr":"TUTAR > 1000"},"err":true}]}` ).
+    DATA(lo_graph) = zcl_dh_wf_graph=>create( ls_graph ).
+    cl_abap_unit_assert=>assert_equals( act = lines( lo_graph->mt_vars ) exp = 1 ).
+    cl_abap_unit_assert=>assert_equals( act = lo_graph->mt_vars[ 1 ]-name exp = 'TUTAR' ).
+    cl_abap_unit_assert=>assert_equals( act = lo_graph->mt_vars[ 1 ]-vtype exp = 'N' ).
+    cl_abap_unit_assert=>assert_equals( act = lo_graph->mt_vars[ 1 ]-init exp = `0` ).
+    cl_abap_unit_assert=>assert_equals( act = ls_graph-edges[ 1 ]-c_expr exp = `TUTAR > 1000` ).
+    cl_abap_unit_assert=>assert_true( ls_graph-edges[ 1 ]-is_error ).
+
+    DATA(lv_json) = zcl_dh_wf_graph=>to_json( ls_graph ).
+    cl_abap_unit_assert=>assert_char_cp( act = lv_json exp = '*"vars":[{"name":"TUTAR"*' ).
+    cl_abap_unit_assert=>assert_char_cp( act = lv_json exp = '*"expr":"TUTAR > 1000"*' ).
+    cl_abap_unit_assert=>assert_char_cp( act = lv_json exp = '*"err":true*' ).
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_wf_graph=>from_json( lv_json ) exp = ls_graph ).
   ENDMETHOD.
 ENDCLASS.

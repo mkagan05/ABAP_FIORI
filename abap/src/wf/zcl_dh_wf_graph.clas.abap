@@ -1,15 +1,27 @@
 "! <p class="shorttext synchronized">DocHub flow graph</p>
 "! Bir akış sürümünün adımları ve kenarları; tasarımcının JSON biçimine dönüşüm (plan M2 Task 2).
 "! JSON: {steps:[{id,kind,name,sub,x,y,assign,role,user,rule,sla,slaAct,decisions,form,settings}],
-"!        edges:[{src,tgt,label,ret,cond:{field,op,low,high}}]}; kenar sırası = SEQ.
+"!        edges:[{src,tgt,label,ret,err,cond:{field,op,low,high,expr}}],
+"!        vars:[{name,type,init,descr}]}; kenar sırası = SEQ.
 CLASS zcl_dh_wf_graph DEFINITION PUBLIC FINAL CREATE PRIVATE.
   PUBLIC SECTION.
     TYPES tt_step TYPE STANDARD TABLE OF zdh_wf_step WITH NON-UNIQUE KEY step_id.
     TYPES tt_edge TYPE STANDARD TABLE OF zdh_wf_edge WITH NON-UNIQUE KEY src tgt.
+    TYPES: BEGIN OF ty_var,
+             name  TYPE zdh_wf_vname,
+             vtype TYPE zdh_wf_vtype,
+             init  TYPE string,
+             descr TYPE string,
+           END OF ty_var.
+    TYPES tt_var TYPE STANDARD TABLE OF ty_var WITH NON-UNIQUE KEY name.
     TYPES: BEGIN OF ty_graph,
              steps TYPE tt_step,
              edges TYPE tt_edge,
+             vars  TYPE tt_var,
            END OF ty_graph.
+
+    "! Akış değişken tanımları (yalnız okunur).
+    DATA mt_vars TYPE tt_var READ-ONLY.
 
     CLASS-METHODS from_json
       IMPORTING iv_json   TYPE string
@@ -44,6 +56,7 @@ CLASS zcl_dh_wf_graph DEFINITION PUBLIC FINAL CREATE PRIVATE.
              op    TYPE string,
              low   TYPE string,
              high  TYPE string,
+             expr  TYPE string,
            END OF ty_jcond.
     TYPES: BEGIN OF ty_jstep,
              id        TYPE string,
@@ -68,10 +81,18 @@ CLASS zcl_dh_wf_graph DEFINITION PUBLIC FINAL CREATE PRIVATE.
              label TYPE string,
              ret   TYPE abap_bool,
              cond  TYPE ty_jcond,
+             err   TYPE abap_bool,
            END OF ty_jedge.
+    TYPES: BEGIN OF ty_jvar,
+             name  TYPE string,
+             type  TYPE string,
+             init  TYPE string,
+             descr TYPE string,
+           END OF ty_jvar.
     TYPES: BEGIN OF ty_json,
              steps TYPE STANDARD TABLE OF ty_jstep WITH EMPTY KEY,
              edges TYPE STANDARD TABLE OF ty_jedge WITH EMPTY KEY,
+             vars  TYPE STANDARD TABLE OF ty_jvar WITH EMPTY KEY,
            END OF ty_json.
     DATA ms_graph TYPE ty_graph.
 ENDCLASS.
@@ -113,7 +134,20 @@ CLASS zcl_dh_wf_graph IMPLEMENTATION.
                       c_field   = to_upper( ls_e-cond-field )
                       c_op      = to_upper( ls_e-cond-op )
                       c_low     = ls_e-cond-low
-                      c_high    = ls_e-cond-high ) TO rs-edges.
+                      c_high    = ls_e-cond-high
+                      c_expr    = ls_e-cond-expr
+                      is_error  = ls_e-err ) TO rs-edges.
+    ENDLOOP.
+    LOOP AT ls_json-vars INTO DATA(ls_v).
+      " Adsız ya da yinelenen değişken atlanır (tablo anahtarı yinelenene izin vermez).
+      DATA(lv_name) = CONV zdh_wf_vname( to_upper( condense( ls_v-name ) ) ).
+      IF lv_name IS INITIAL OR line_exists( rs-vars[ name = lv_name ] ).
+        CONTINUE.
+      ENDIF.
+      APPEND VALUE #( name  = lv_name
+                      vtype = to_upper( ls_v-type )
+                      init  = ls_v-init
+                      descr = ls_v-descr ) TO rs-vars.
     ENDLOOP.
   ENDMETHOD.
 
@@ -146,7 +180,15 @@ CLASS zcl_dh_wf_graph IMPLEMENTATION.
                       cond  = VALUE #( field = condense( CONV string( ls_e-c_field ) )
                                        op    = condense( CONV string( ls_e-c_op ) )
                                        low   = condense( CONV string( ls_e-c_low ) )
-                                       high  = condense( CONV string( ls_e-c_high ) ) ) ) TO ls_json-edges.
+                                       high  = condense( CONV string( ls_e-c_high ) )
+                                       expr  = ls_e-c_expr )
+                      err   = ls_e-is_error ) TO ls_json-edges.
+    ENDLOOP.
+    LOOP AT is_graph-vars INTO DATA(ls_v).
+      APPEND VALUE #( name  = condense( CONV string( ls_v-name ) )
+                      type  = condense( CONV string( ls_v-vtype ) )
+                      init  = ls_v-init
+                      descr = ls_v-descr ) TO ls_json-vars.
     ENDLOOP.
     rv_json = /ui2/cl_json=>serialize( data        = ls_json
                                        pretty_name = /ui2/cl_json=>pretty_mode-camel_case ).
@@ -164,6 +206,7 @@ CLASS zcl_dh_wf_graph IMPLEMENTATION.
   METHOD create.
     ro = NEW #( ).
     ro->ms_graph = is_graph.
+    ro->mt_vars = is_graph-vars.
   ENDMETHOD.
 
   METHOD load.
@@ -173,6 +216,10 @@ CLASS zcl_dh_wf_graph IMPLEMENTATION.
     SELECT * FROM zdh_wf_edge WHERE flow_id = @iv_flow AND ver = @iv_ver
       ORDER BY seq, edge_no
       INTO TABLE @ro->ms_graph-edges.
+    SELECT name, vtype, init, descr FROM zdh_wf_vardef WHERE flow_id = @iv_flow AND ver = @iv_ver
+      ORDER BY name
+      INTO TABLE @ro->ms_graph-vars.
+    ro->mt_vars = ro->ms_graph-vars.
   ENDMETHOD.
 
   METHOD graph.

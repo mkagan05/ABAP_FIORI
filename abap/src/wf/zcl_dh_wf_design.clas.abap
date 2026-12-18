@@ -96,6 +96,7 @@ CLASS zcl_dh_wf_design IMPLEMENTATION.
     ELSE.
       DELETE FROM zdh_wf_step WHERE flow_id = @iv_flow AND ver = @ls_wf-ver.
       DELETE FROM zdh_wf_edge WHERE flow_id = @iv_flow AND ver = @ls_wf-ver.
+      DELETE FROM zdh_wf_vardef WHERE flow_id = @iv_flow AND ver = @ls_wf-ver.
       UPDATE zdh_wf SET changed_by = @iv_user, changed_at = @( now( ) )
         WHERE flow_id = @iv_flow AND ver = @ls_wf-ver.
     ENDIF.
@@ -172,6 +173,19 @@ CLASS zcl_dh_wf_design IMPLEMENTATION.
     ENDIF.
     IF lt_edges IS NOT INITIAL.
       INSERT zdh_wf_edge FROM TABLE @lt_edges.
+    ENDIF.
+    " Değişken tanımları sürümle birlikte yazılır (copy da bu yoldan kopyalar).
+    DATA lt_vars TYPE STANDARD TABLE OF zdh_wf_vardef WITH EMPTY KEY.
+    LOOP AT is_graph-vars INTO DATA(ls_var).
+      APPEND VALUE #( flow_id = iv_flow
+                      ver     = iv_ver
+                      name    = ls_var-name
+                      vtype   = ls_var-vtype
+                      init    = ls_var-init
+                      descr   = ls_var-descr ) TO lt_vars.
+    ENDLOOP.
+    IF lt_vars IS NOT INITIAL.
+      INSERT zdh_wf_vardef FROM TABLE @lt_vars.
     ENDIF.
   ENDMETHOD.
 
