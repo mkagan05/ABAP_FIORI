@@ -48,6 +48,7 @@ CLASS ltcl_expr DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
     METHODS substr_adddays FOR TESTING RAISING zcx_dh.
     METHODS syntax_error_position FOR TESTING.
     METHODS doc_idx_and_functions FOR TESTING RAISING zcx_dh.
+    METHODS refs_doc_field FOR TESTING.
     METHODS eval_bool_needs_bool FOR TESTING.
     METHODS unknown_function FOR TESTING.
     METHODS to_text_formats FOR TESTING.
@@ -194,5 +195,14 @@ CLASS ltcl_expr IMPLEMENTATION.
                                         exp = `1500` ).
     cl_abap_unit_assert=>assert_equals( act = zcl_dh_wf_expr=>to_text( VALUE #( kind = 'N' n = CONV decfloat34( '1.25E-4' ) ) )
                                         exp = `0.000125` ).
+  ENDMETHOD.
+
+  METHOD refs_doc_field.
+    cl_abap_unit_assert=>assert_true( zcl_dh_wf_expr=>refs_doc_field( iv_expr = `doc.decision = 'R'` iv_field = `DECISION` ) ).
+    cl_abap_unit_assert=>assert_false( zcl_dh_wf_expr=>refs_doc_field( iv_expr = `DECISION_LIMIT > 0` iv_field = `DECISION` ) ).
+    cl_abap_unit_assert=>assert_false( zcl_dh_wf_expr=>refs_doc_field( iv_expr = `NOTE = 'DOC.DECISION'` iv_field = `DECISION` ) ).
+    cl_abap_unit_assert=>assert_false( zcl_dh_wf_expr=>refs_doc_field( iv_expr = `DOC.DECISION_X = 1` iv_field = `DECISION` ) ).
+    " Ayrıştırılamayan ifadede de belirteçler taranır (değerlendirme hatası loglansın).
+    cl_abap_unit_assert=>assert_true( zcl_dh_wf_expr=>refs_doc_field( iv_expr = `DOC.DECISION = ` iv_field = `DECISION` ) ).
   ENDMETHOD.
 ENDCLASS.

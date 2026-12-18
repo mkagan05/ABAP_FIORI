@@ -120,7 +120,9 @@ CLASS zcl_dh_wf_engine DEFINITION PUBLIC FINAL CREATE PRIVATE.
       IMPORTING iv_inst TYPE zdh_uuid
       RAISING   zcx_dh.
     "! Sistem adımı (sap/code) bitince işleyici (ZCL_DH_WF_RUNNER) çağırır; COMMIT yapmaz, kuyruk satırına
-    "! dokunmaz (satır durumu işleyicinindir). Başarı: SYSOK, normal kenardan sürer. Hata: SYSERR (iv_error;
+    "! dokunmaz (satır durumu işleyicinindir). Ön koşul: bu adım için örneğin güncel turunda R ya da E durumlu
+    "! kuyruk satırı olmalı; yoksa 190. İşleyici resume'u satır R iken (ya da E yaptıktan sonra) çağırır, D'yi
+    "! resume'dan SONRA yazar. Yönetici atla/yeniden dene eylemleri resume çağırmaz (atla kendi yolunu izler). Başarı: SYSOK, normal kenardan sürer. Hata: SYSERR (iv_error;
     "! parametre değeri değil, yalnız RETURN/istisna metni) ve onError'a göre stop → 189 ile X, branch → hata
     "! kenarı (yoksa 187 ile X), wait → bekler. Sonraki adımın hatası örneği X yapar.
     "! Hatalar: 073 örnek sürmüyor, 190 adım sistem adımı değil.
@@ -628,9 +630,10 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
       WHEN 'R'.
         ls_ctx-last_decision = 'R'.
         DATA(lo_env) = vars( ls_ctx ).
-        " Redde yalnız kararı soran kenarlar bakılır: DECISION alanı ya da DECISION geçen ifade.
+        " Redde yalnız kararı soran kenarlar bakılır: DECISION alanı ya da DOC.DECISION'a başvuran ifade.
         LOOP AT lt_out INTO ls_edge WHERE is_return = abap_false AND is_error = abap_false.
-          IF NOT ( ( ls_edge-c_expr IS INITIAL AND ls_edge-c_field = 'DECISION' ) OR ls_edge-c_expr CS 'DECISION' ).
+          IF NOT ( ( ls_edge-c_expr IS INITIAL AND ls_edge-c_field = 'DECISION' )
+                   OR zcl_dh_wf_expr=>refs_doc_field( iv_expr = ls_edge-c_expr iv_field = `DECISION` ) = abap_true ).
             CONTINUE.
           ENDIF.
           IF cond_ok( is_edge = ls_edge is_ctx = ls_ctx io_env = lo_env ) = abap_true.
@@ -645,7 +648,7 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
         " İade kararı olmayan adımda (ör. WF02 "Reddet: revizyon") red, iade kenarını izler.
         DATA(ls_step) = mo_graph->step( iv_step ).
         IF ls_step-decisions NS 'B'.
-          LOOP AT lt_out INTO ls_edge WHERE is_return = abap_true.
+          LOOP AT lt_out INTO ls_edge WHERE is_return = abap_true AND is_error = abap_false.
             go_back( iv_target = ls_edge-tgt iv_actor = iv_actor ).
             RETURN.
           ENDLOOP.
@@ -790,6 +793,14 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
     DATA(lo_engine) = for_inst( iv_inst ).
     DATA(ls_step) = lo_engine->mo_graph->step( iv_step ).
     IF ls_step-kind <> 'sap' AND ls_step-kind <> 'code'.
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '190' ).
+    ENDIF.
+    " Örnek bu adımda bekliyor olmalı: ikinci resume ya da kuyruğa girmemiş adım örneği ilerletmez.
+    DATA(lv_round) = lo_engine->ms_inst-round.
+    SELECT SINGLE @abap_true FROM zdh_wf_queue
+      WHERE inst_id = @iv_inst AND step_id = @iv_step AND round = @lv_round AND ( status = 'R' OR status = 'E' )
+      INTO @DATA(lv_waiting).
+    IF lv_waiting = abap_false.
       RAISE EXCEPTION zcx_dh=>create( iv_msgno = '190' ).
     ENDIF.
     " Kim adına: örneği başlatan (işi çalıştıran sistem kullanıcısı değil).

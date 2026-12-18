@@ -51,6 +51,12 @@ CLASS zcl_dh_wf_expr DEFINITION PUBLIC FINAL CREATE PRIVATE.
       IMPORTING iv_expr       TYPE string
                 it_vars       TYPE zcl_dh_wf_graph=>tt_var
       RETURNING VALUE(rt_err) TYPE tt_msg.
+    "! İfade DOC.<iv_field> belge alanına başvuruyor mu? Belirteçlere bakar (metin sabitleri ve benzer adlar,
+    "! ör. DECISION_LIMIT, sayılmaz); ayrıştırılamayan ifadede o ana kadarki belirteçler taranır.
+    CLASS-METHODS refs_doc_field
+      IMPORTING iv_expr      TYPE string
+                iv_field     TYPE csequence
+      RETURNING VALUE(rv_ok) TYPE abap_bool.
     "! N: ondalık nokta, sondaki sıfır yok; D: YYYYMMDD; B: TRUE/FALSE; S: olduğu gibi.
     CLASS-METHODS to_text
       IMPORTING is_val        TYPE ty_val
@@ -247,6 +253,17 @@ CLASS zcl_dh_wf_expr IMPLEMENTATION.
         APPEND ls_msg TO rt_err.
       ENDIF.
     ENDLOOP.
+  ENDMETHOD.
+
+  METHOD refs_doc_field.
+    DATA(lo_expr) = NEW zcl_dh_wf_expr( ).
+    TRY.
+        lo_expr->tokenize( iv_expr ).
+      CATCH zcx_dh ##NO_HANDLER.
+        " Hatalı metin: o ana kadarki belirteçler yeterli.
+    ENDTRY.
+    DATA(lv_name) = |DOC.{ to_upper( condense( CONV string( iv_field ) ) ) }|.
+    rv_ok = xsdbool( line_exists( lo_expr->mt_tok[ kind = 'I' text = lv_name ] ) ).
   ENDMETHOD.
 
   METHOD msg_of.
