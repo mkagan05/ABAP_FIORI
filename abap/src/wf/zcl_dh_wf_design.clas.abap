@@ -2,6 +2,8 @@
 "! Akış tanımının sürüm kuralları (plan M2 Ruling 1, spec §6.2): son sürüm Taslak ise güncellenir,
 "! Yayında ya da Eski ise yeni sürüm (ver+1) Taslak açılır; yayınlanan sürüm hiç değişmez.
 "! Yayın: doğrulama hatası yoksa önceki yayındaki sürüm Eski (O), taslak Yayında (P) olur.
+"! SAP (func dolu) ya da kod adımı içeren taslağı yalnız yönetici (ZDH_APP 02) yayınlar (188); atama ve
+"! ifadeli koşul serbest. RAP eylemi ve kayıt aşaması aynı denetimi (check_publish) kullanır.
 "! Yalnız veritabanına yazar, COMMIT yapmaz (RAP kayıt aşamasından çağrılır).
 CLASS zcl_dh_wf_design DEFINITION PUBLIC FINAL CREATE PUBLIC.
   PUBLIC SECTION.
@@ -19,12 +21,24 @@ CLASS zcl_dh_wf_design DEFINITION PUBLIC FINAL CREATE PUBLIC.
                 iv_user       TYPE syuname DEFAULT sy-uname
       RETURNING VALUE(rv_ver) TYPE i
       RAISING   zcx_dh.
-    "! Son taslağı yayınlar; yayınlanan sürüm. Hata: 095 taslak yok, ilk doğrulama hatasının iletisi.
+    "! Son taslağı yayınlar; yayınlanan sürüm. Hatalar: check_publish.
     CLASS-METHODS publish
       IMPORTING iv_flow       TYPE zdh_wf_id
                 iv_user       TYPE syuname DEFAULT sy-uname
       RETURNING VALUE(rv_ver) TYPE i
       RAISING   zcx_dh.
+    "! Yayın denetimleri, yazmadan; yayınlanacak taslak. Hatalar: 095 taslak yok, 188 yönetici değil
+    "! (needs_admin), ilk doğrulama hatasının iletisi.
+    CLASS-METHODS check_publish
+      IMPORTING iv_flow   TYPE zdh_wf_id
+      RETURNING VALUE(rs) TYPE zdh_wf
+      RAISING   zcx_dh.
+    "! Sürümde (iv_ver boşsa son sürüm) func dolu sap ya da kod adımı var mı? Varsa yayın yöneticinin işi.
+    "! func'sız (eski) sap adımı atlandığından sayılmaz. Akış yoksa abap_false.
+    CLASS-METHODS needs_admin
+      IMPORTING iv_flow   TYPE zdh_wf_id
+                iv_ver    TYPE i OPTIONAL
+      RETURNING VALUE(rv) TYPE abap_bool.
     "! Son sürümün kopyası yeni kimlikle v1 taslak. Hata: 096 kaynak yok, 094 hedef var.
     CLASS-METHODS copy
       IMPORTING iv_flow TYPE zdh_wf_id
@@ -105,17 +119,41 @@ CLASS zcl_dh_wf_design IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD publish.
-    DATA(ls_wf) = must_exist( iv_flow ).
-    IF ls_wf-status <> 'D'.
-      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '095' iv_v1 = iv_flow ).
-    ENDIF.
-    LOOP AT issues( iv_flow ) INTO DATA(ls_issue) WHERE severity = 'E'.
-      RAISE EXCEPTION zcl_dh_wf_validate=>to_exception( ls_issue ).
-    ENDLOOP.
+    DATA(ls_wf) = check_publish( iv_flow ).
     UPDATE zdh_wf SET status = 'O' WHERE flow_id = @iv_flow AND status = 'P'.
     UPDATE zdh_wf SET status = 'P', changed_by = @iv_user, changed_at = @( now( ) )
       WHERE flow_id = @iv_flow AND ver = @ls_wf-ver.
     rv_ver = ls_wf-ver.
+  ENDMETHOD.
+
+  METHOD check_publish.
+    rs = must_exist( iv_flow ).
+    IF rs-status <> 'D'.
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '095' iv_v1 = iv_flow ).
+    ENDIF.
+    " Buton gizlense de doğrudan OData çağrısı buraya düşer (Review Focus 5).
+    IF needs_admin( iv_flow = iv_flow iv_ver = rs-ver ) = abap_true AND zcl_dh_auth=>get( )->is_admin( ) = abap_false.
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '188' ).
+    ENDIF.
+    LOOP AT issues( iv_flow ) INTO DATA(ls_issue) WHERE severity = 'E'.
+      RAISE EXCEPTION zcl_dh_wf_validate=>to_exception( ls_issue ).
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD needs_admin.
+    DATA(lv_ver) = iv_ver.
+    IF lv_ver = 0.
+      lv_ver = latest( iv_flow )-ver.
+    ENDIF.
+    SELECT kind, settings FROM zdh_wf_step
+      WHERE flow_id = @iv_flow AND ver = @lv_ver AND ( kind = 'sap' OR kind = 'code' )
+      INTO TABLE @DATA(lt_steps).
+    LOOP AT lt_steps INTO DATA(ls_step).
+      IF ls_step-kind = 'code' OR zcl_dh_wf_engine=>settings_sys( ls_step-settings )-func IS NOT INITIAL.
+        rv = abap_true.
+        RETURN.
+      ENDIF.
+    ENDLOOP.
   ENDMETHOD.
 
   METHOD copy.

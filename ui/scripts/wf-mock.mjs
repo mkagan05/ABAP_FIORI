@@ -19,7 +19,7 @@ const ME = "TESTUSER";
 // [küme, alanlar([ad, tür, anahtar?])]
 const SETS = [
 	["Flow", [["FlowId", S(10), 1], ["Ver", I, 1], ["Status", S(1)], ["Name", S(80)], ["Doctypes", S(120)], ["Owner", S(12)],
-		["ChangedBy", S(12)], ["ChangedAt", T], ["Running", I], ["AvgHours", D(11, 1)], ["SlaPct", D(7, 1)]]],
+		["ChangedBy", S(12)], ["ChangedAt", T], ["Running", I], ["AvgHours", D(11, 1)], ["SlaPct", D(7, 1)], ["NeedsAdmin", BOOL]]],
 	["Task", [["TaskId", G, 1], ["InstId", G], ["StepId", S(10)], ["StepName", S(80)], ["StepKind", S(8)], ["Decisions", S(30)],
 		["FlowId", S(10)], ["FlowName", S(80)], ["FlowVer", I], ["DocId", G], ["DocTitle", S(120)], ["Doctype", S(20)],
 		["Assignee", S(12)], ["OrigAssignee", S(12)], ["FromUser", S(12)], ["FromName", S(80)], ["Status", S(1)], ["Prio", S(1)],
@@ -42,7 +42,11 @@ const SETS = [
 	["WfFunc", [["FuncName", S(30), 1], ["Active", BOOL], ["Descr", S(80)], ["ChangedBy", S(12)], ["ChangedAt", T]]],
 	["WfAction", [["ClassName", S(30), 1], ["Active", BOOL], ["Descr", S(80)], ["ChangedBy", S(12)], ["ChangedAt", T]]],
 	["WfFuncParam", [["FuncName", S(30), 1], ["ClassName", S(30), 1], ["Param", S(30), 1], ["Kind", S(1)], ["Type", S(132)],
-		["Optional", BOOL], ["Fields", STR]]]
+		["Optional", BOOL], ["Fields", STR]]],
+	// İzleme: sistem adımı kuyruğu (ZC_DH_WfQueue) ve örnek değişkenleri (ZC_DH_WfVar; yalnız yönetici ve akış sahibi).
+	["WfQueue", [["QueueId", G, 1], ["InstId", G], ["DocId", G], ["StepId", S(10)], ["StepName", S(80)], ["Kind", S(8)], ["Round", I],
+		["Status", S(1)], ["Attempts", "Edm.Byte"], ["NextAt", T], ["LastError", S(220)], ["CreatedAt", T], ["FinishedAt", T]]],
+	["WfVar", [["InstId", G, 1], ["Name", S(30), 1], ["Value", STR], ["FlowOwner", S(12)]]]
 ];
 const COMPLEX = {
 	WfIssue: [["Severity", S(1)], ["Msgno", S(3)], ["StepId", S(10)], ["Message", S(220)]],
@@ -61,6 +65,8 @@ const OPS = [
 	`<Action Name="forward" IsBound="true" EntitySetPath="_it">${it("Task")}${P("ToUser", S(12))}${self("Task")}</Action>`,
 	`<Action Name="remind" IsBound="true" EntitySetPath="_it">${it("FlowInstance")}${self("FlowInstance")}</Action>`,
 	`<Action Name="reassign" IsBound="true" EntitySetPath="_it">${it("FlowInstance")}${P("ToUser", S(12))}${self("FlowInstance")}</Action>`,
+	`<Action Name="retrySystemStep" IsBound="true" EntitySetPath="_it">${it("FlowInstance")}${self("FlowInstance")}</Action>`,
+	`<Action Name="skipSystemStep" IsBound="true" EntitySetPath="_it">${it("FlowInstance")}${P("Reason", S(120))}${self("FlowInstance")}</Action>`,
 	`<Action Name="startFlow" IsBound="true">${it("FlowInstance", true)}${P("DocId", G)}${P("FlowId", S(10))}</Action>`
 ];
 let types = "", sets = "";
@@ -179,9 +185,18 @@ const FLOWS = [
 	["WF05", 2, "P", "Gelen evrak havale", "ZEV_IN", 42, 6.4, 94.0, "2026-11-18", WF05],
 	["WF06", 1, "P", "Giden evrak onayı", "ZEV_OUT", 9, 4.1, 98.2, "2026-11-18", WF06]
 ];
-const Flow = FLOWS.map(([id, ver, st, name, types, run, avg, sla, changed]) => ({
+// SAP (func dolu) ya da kod adımı: yalnız yönetici yayınlar (ZCL_DH_WF_DESIGN=>needs_admin).
+const NEEDS_ADMIN = `function needsAdmin(g) {
+	return (g.steps || []).some((s) => {
+		if (s.kind === "code") { return true; }
+		if (s.kind !== "sap") { return false; }
+		try { return !!(JSON.parse(s.settings || "{}").func || "").trim(); } catch (e) { return false; }
+	});
+}`;
+const needsAdmin = new Function(`${NEEDS_ADMIN}; return needsAdmin;`)();
+const Flow = FLOWS.map(([id, ver, st, name, types, run, avg, sla, changed, g]) => ({
 	FlowId: id, Ver: ver, Status: st, Name: name, Doctypes: types, Owner: "MYUSUPOVA", ChangedBy: "MYUSUPOVA",
-	ChangedAt: `${changed}T09:00:00.0000000Z`, Running: run, AvgHours: avg, SlaPct: sla
+	ChangedAt: `${changed}T09:00:00.0000000Z`, Running: run, AvgHours: avg, SlaPct: sla, NeedsAdmin: needsAdmin(g)
 }));
 const GRAPHS = Object.fromEntries(FLOWS.map((f) => [`${f[0]}-${f[1]}`, f[9]]));
 const flowName = (id) => FLOWS.find((f) => f[0] === id)[3];
@@ -323,7 +338,7 @@ const WfFuncParam = [
 		Param: p, Kind: k, Type: "N", Optional: o, Fields: "[]" }))
 ];
 const DATA = { Flow, Task, FlowInstance, WfLog, Subst: [], FlowKpi, FlowBottleneck, FlowDaily, DocTypeName, RoleName: ROLES,
-	UserName: Object.entries(USERS).map(([u, n]) => ({ Uname: u, Name: n })), WfFunc, WfAction, WfFuncParam };
+	UserName: Object.entries(USERS).map(([u, n]) => ({ Uname: u, Name: n })), WfFunc, WfAction, WfFuncParam, WfQueue: [], WfVar: [] };
 
 // ---------------------------------------------------------------- yazım
 rmSync(OUT, { recursive: true, force: true });
@@ -430,6 +445,22 @@ module.exports = {
 			await addLog(this, row, row.StepId, "FORWARD", ME, row.Assignee + ">" + data.ToUser);
 			return Object.assign({}, row, patch);
 		}
+		if (action.name === "retrySystemStep" || action.name === "skipSystemStep") {
+			// Arka uç kuralının özeti: örneğin güncel turundaki son kuyruk satırı E olmalı (190); atlama gerekçe ister (191).
+			if (action.name === "skipSystemStep" && !(data.Reason || "").trim()) { fail(this, "191", "Adımı atlamak için gerekçe zorunlu"); }
+			const oQueue = await this.base.getEntityInterface("WfQueue");
+			const last = (await oQueue.getAllEntries()).filter((q) => q.InstId === row.InstId && q.Round === row.Round)
+				.sort((a, b) => (a.CreatedAt < b.CreatedAt ? 1 : -1))[0];
+			if (row.Status !== "R" || !last || last.Status !== "E") { fail(this, "190", "Sistem adımı hata ya da bekleme durumunda değil"); }
+			if (action.name === "retrySystemStep") {
+				await oQueue.updateEntry({ QueueId: last.QueueId }, { Status: "W", Attempts: 0, NextAt: iso(Date.now()), FinishedAt: null });
+				await addLog(this, row, last.StepId, "SYSRETRY", ME, "");
+			} else {
+				await oQueue.updateEntry({ QueueId: last.QueueId }, { Status: "S", FinishedAt: iso(Date.now()) });
+				await addLog(this, row, last.StepId, "SYSSKIP", ME, data.Reason.trim());
+			}
+			return row;
+		}
 		return data;
 	}
 };
@@ -446,6 +477,7 @@ module.exports = { getInitialDataSet: () => shiftRows(rows, ["StatDate"], true) 
 	"Flow.js": `const { fail, iso, ME } = require("./_common");
 const rows = require("./Flow.json");
 const GRAPHS = JSON.parse(JSON.stringify(require("./graphs.json")));
+${NEEDS_ADMIN}
 const empty = () => ({ steps: [
 	{ id: "n1", kind: "start", name: "Başlangıç", sub: "", x: 380, y: 44, assign: "", role: "", user: "", rule: "", sla: 0, slaAct: "", decisions: "", form: "", settings: "" },
 	{ id: "n2", kind: "end", name: "Bitiş", sub: "", x: 380, y: 200, assign: "", role: "", user: "", rule: "", sla: 0, slaAct: "", decisions: "", form: "", settings: "" }],
@@ -473,7 +505,7 @@ module.exports = {
 		if (all.some((r) => r.FlowId === entry.FlowId)) { fail(this, "094", "Akış " + entry.FlowId + " zaten var"); }
 		GRAPHS[entry.FlowId + "-1"] = empty();
 		return this.base.addEntry(Object.assign(entry, { Ver: 1, Status: "D", Owner: ME, ChangedBy: ME, ChangedAt: iso(Date.now()),
-			Running: 0, AvgHours: 0, SlaPct: 0 }));
+			Running: 0, AvgHours: 0, SlaPct: 0, NeedsAdmin: false }));
 	},
 	async executeAction(action, data, keys) {
 		const [row] = await this.base.fetchEntries(keys);
@@ -490,11 +522,12 @@ module.exports = {
 				const g = JSON.parse(data.Graph);
 				if (latest.Status === "D") {
 					GRAPHS[key(latest)] = g;
-					await this.base.updateEntry({ FlowId: latest.FlowId, Ver: latest.Ver }, { ChangedBy: ME, ChangedAt: iso(Date.now()) });
-					return Object.assign({}, latest, { ChangedBy: ME });
+					const patch = { ChangedBy: ME, ChangedAt: iso(Date.now()), NeedsAdmin: needsAdmin(g) };
+					await this.base.updateEntry({ FlowId: latest.FlowId, Ver: latest.Ver }, patch);
+					return Object.assign({}, latest, patch);
 				}
 				const draft = Object.assign({}, latest, { Ver: latest.Ver + 1, Status: "D", ChangedBy: ME, ChangedAt: iso(Date.now()),
-					Running: 0, AvgHours: 0, SlaPct: 0 });
+					Running: 0, AvgHours: 0, SlaPct: 0, NeedsAdmin: needsAdmin(g) });
 				GRAPHS[key(draft)] = g;
 				await this.base.addEntry(draft);
 				return draft;

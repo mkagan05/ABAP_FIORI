@@ -10,7 +10,8 @@
   "ChangedAt": "2026-06-02T09:00:00.0000000Z",
   "Running": 0,
   "AvgHours": 0,
-  "SlaPct": 0
+  "SlaPct": 0,
+  "NeedsAdmin": false
  },
  {
   "FlowId": "WF01",
@@ -23,7 +24,8 @@
   "ChangedAt": "2026-11-21T09:00:00.0000000Z",
   "Running": 84,
   "AvgHours": 19.6,
-  "SlaPct": 92.4
+  "SlaPct": 92.4,
+  "NeedsAdmin": false
  },
  {
   "FlowId": "WF02",
@@ -36,7 +38,8 @@
   "ChangedAt": "2026-03-14T09:00:00.0000000Z",
   "Running": 0,
   "AvgHours": 0,
-  "SlaPct": 0
+  "SlaPct": 0,
+  "NeedsAdmin": false
  },
  {
   "FlowId": "WF02",
@@ -49,7 +52,8 @@
   "ChangedAt": "2026-10-04T09:00:00.0000000Z",
   "Running": 31,
   "AvgHours": 41.2,
-  "SlaPct": 86.1
+  "SlaPct": 86.1,
+  "NeedsAdmin": false
  },
  {
   "FlowId": "WF03",
@@ -62,7 +66,8 @@
   "ChangedAt": "2026-09-12T09:00:00.0000000Z",
   "Running": 22,
   "AvgHours": 9.8,
-  "SlaPct": 97.3
+  "SlaPct": 97.3,
+  "NeedsAdmin": false
  },
  {
   "FlowId": "WF04",
@@ -75,7 +80,8 @@
   "ChangedAt": "2026-12-02T09:00:00.0000000Z",
   "Running": 0,
   "AvgHours": 0,
-  "SlaPct": 0
+  "SlaPct": 0,
+  "NeedsAdmin": false
  },
  {
   "FlowId": "WF05",
@@ -88,7 +94,8 @@
   "ChangedAt": "2026-11-18T09:00:00.0000000Z",
   "Running": 42,
   "AvgHours": 6.4,
-  "SlaPct": 94
+  "SlaPct": 94,
+  "NeedsAdmin": false
  },
  {
   "FlowId": "WF06",
@@ -101,6 +108,7 @@
   "ChangedAt": "2026-11-18T09:00:00.0000000Z",
   "Running": 9,
   "AvgHours": 4.1,
-  "SlaPct": 98.2
+  "SlaPct": 98.2,
+  "NeedsAdmin": false
  }
 ]

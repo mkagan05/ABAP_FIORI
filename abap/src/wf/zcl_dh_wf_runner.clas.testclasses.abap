@@ -252,6 +252,7 @@ CLASS ltcl_runner IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = ls_row-status exp = 'E' ).
     cl_abap_unit_assert=>assert_equals( act = ls_row-attempts exp = 2 ).
     cl_abap_unit_assert=>assert_equals( act = ls_row-last_error exp = `E KI 2` ).
+    cl_abap_unit_assert=>assert_initial( act = ls_row-no_resume msg = 'resume çağrıldı' ).
     " resume( ok = false ): SYSERR, onError stop → örnek X.
     cl_abap_unit_assert=>assert_equals( act = events( iv_inst = lv_inst iv_event = 'SYSERR' ) exp = 1 ).
     cl_abap_unit_assert=>assert_equals( act = inst( lv_inst )-status exp = 'X' ).
@@ -279,6 +280,7 @@ CLASS ltcl_runner IMPLEMENTATION.
     DATA(ls_row) = row( lv_inst ).
     cl_abap_unit_assert=>assert_equals( act = ls_row-status exp = 'E' ).
     cl_abap_unit_assert=>assert_equals( act = ls_row-last_error exp = `abandoned` ).
+    cl_abap_unit_assert=>assert_equals( act = ls_row-no_resume exp = abap_true msg = 'yönetici yeniden dener/atlar' ).
     cl_abap_unit_assert=>assert_equals( act = events( iv_inst = lv_inst iv_event = 'SYSERR' ) exp = 1 ).
     cl_abap_unit_assert=>assert_equals( act = inst( lv_inst )-status exp = 'R' ).
     SELECT COUNT(*) FROM zdh_wf_task WHERE inst_id = @lv_inst AND status = 'O' INTO @DATA(lv_open).
@@ -375,6 +377,7 @@ CLASS ltcl_runner IMPLEMENTATION.
     DATA(ls_row) = row( lv_inst ).
     cl_abap_unit_assert=>assert_equals( act = ls_row-status exp = 'E' ).
     cl_abap_unit_assert=>assert_char_cp( act = ls_row-last_error exp = '*CX_SY_*' ).
+    cl_abap_unit_assert=>assert_equals( act = ls_row-no_resume exp = abap_true ).
     cl_abap_unit_assert=>assert_equals( act = events( iv_inst = lv_inst iv_event = 'SYSOK' ) exp = 0 ).
     cl_abap_unit_assert=>assert_equals( act = inst( lv_inst )-status exp = 'R' ).
     cl_abap_unit_assert=>assert_equals(

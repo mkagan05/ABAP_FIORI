@@ -18,5 +18,8 @@ define root view entity ZC_DH_Flow
       @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_DH_WF_CALC'
       virtual AvgHours : abap.dec( 11, 1 ),
       @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_DH_WF_CALC'
-      virtual SlaPct   : abap.dec( 7, 1 )
+      virtual SlaPct   : abap.dec( 7, 1 ),
+      // SAP (func dolu) ya da kod adımı var: yalnız yönetici yayınlar (ZCL_DH_WF_DESIGN=>needs_admin).
+      @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_DH_WF_CALC'
+      virtual NeedsAdmin : abap_boolean
 }

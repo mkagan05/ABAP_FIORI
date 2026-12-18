@@ -11,6 +11,8 @@
 "! Sahiplenme zamanı NEXT_AT'e yazılır: 30 dakikadan uzun R kalan satır (iş süreci çöktü; BAPI COMMIT
 "! edilmiş olabilir) çalıştırma başında E 'abandoned' olur, SYSERR loglanır; resume çağrılmaz: örnek adımda
 "! bekler (onError wait gibi), yönetici SAP'de bakıp atlar ya da yeniden dener.
+"! resume çağrılmadan E yapılan satırlarda (terk edilmiş, beklenmeyen istisna) NO_RESUME = X: yönetici
+"! eylemleri (zcl_dh_wf_engine=>retry_system_step / skip_system_step) örneğin hâlâ beklediğini buradan bilir.
 "! Test modu: hiçbir COMMIT yapılmaz, her satırdan sonra ROLLBACK.
 "! LAST_ERROR ve günlükte parametre ya da değişken değeri yoktur (safe_text).
 CLASS zcl_dh_wf_runner DEFINITION PUBLIC FINAL CREATE PRIVATE.
@@ -142,7 +144,8 @@ CLASS zcl_dh_wf_runner IMPLEMENTATION.
         CONTINUE.
       ENDIF.
       TRY.
-          UPDATE zdh_wf_queue SET status = 'E', last_error = @gc_abandoned, finished_at = @lv_now
+          UPDATE zdh_wf_queue SET status = 'E', last_error = @gc_abandoned, finished_at = @lv_now,
+                                  no_resume = @abap_true
             WHERE queue_id = @ls_row-queue_id AND status = 'R'.
           IF sy-dbcnt > 0.
             " resume yok: çağrı COMMIT'ten sonra çökmüş olabilir; örnek adımda bekler, yönetici karar verir.
@@ -258,7 +261,7 @@ CLASS zcl_dh_wf_runner IMPLEMENTATION.
           iv_msgno = '189'
           iv_v1    = cl_abap_typedescr=>describe_by_object_ref( ix_error )->get_relative_name( ) )->get_text( ) ).
         DATA(lv_now) = zcl_dh_wf_engine=>now( ).
-        UPDATE zdh_wf_queue SET status = 'E', last_error = @lv_error, finished_at = @lv_now
+        UPDATE zdh_wf_queue SET status = 'E', last_error = @lv_error, finished_at = @lv_now, no_resume = @abap_true
           WHERE queue_id = @is_row-queue_id AND status = 'R'.
         save( ).
       CATCH cx_root ##NO_HANDLER.

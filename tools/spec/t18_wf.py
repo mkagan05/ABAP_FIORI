@@ -98,12 +98,13 @@ OBJECTS = [
         ("LOGGED_AT", "TIMESTAMPL", False), ("STEP_ID", "ZDH_WF_STEP_ID", False), ("EVENT", "ZDH_WF_EVENT", False),
         ("UNAME", "SYUNAME", False), ("DETAIL", "STRING", False)])),
     # Sistem adımı kuyruğu (SAP/kod adımı): motor W yazar, ZDH_WF_RUN işler (R → D/E), yönetici atlar (S).
+    # NO_RESUME: koşucu satırı resume çağırmadan E yaptı (terk edilmiş satır, başarı sonrası istisna); örnek adımda bekler.
     (W, tabl("ZDH_WF_QUEUE", "DocHub flow system step queue", [
         ("CLIENT", "MANDT", True), ("QUEUE_ID", "ZDH_UUID", True), ("INST_ID", "ZDH_UUID", False),
         ("STEP_ID", "ZDH_WF_STEP_ID", False), ("ROUND", "INT4", False), ("KIND", "ZDH_WF_KIND", False),
         ("STATUS", "ZDH_WF_QSTATUS", False), ("ATTEMPTS", "INT1", False), ("NEXT_AT", "TIMESTAMPL", False),
         ("LAST_ERROR", "CHAR(220)", False), ("CREATED_AT", "TIMESTAMPL", False),
-        ("FINISHED_AT", "TIMESTAMPL", False)],
+        ("FINISHED_AT", "TIMESTAMPL", False), ("NO_RESUME", "ABAP_BOOLEAN", False)],
         indexes=[("INST", ["CLIENT", "INST_ID", "STEP_ID"]), ("DUE", ["CLIENT", "STATUS", "NEXT_AT"])])),
     (W, enqu("EZDH_WF_QUEUE", "DocHub flow system step queue row", "ZDH_WF_QUEUE",
              [("CLIENT", "MANDT"), ("QUEUE_ID", "ZDH_UUID")])),
@@ -151,6 +152,12 @@ OBJECTS += [
     (W, ddls_xml("ZA_DH_WfGraph", "DocHub flow graph (JSON)", "A")),
     (W, ddls_xml("ZA_DH_WfCopy", "DocHub flow copy", "A")),
     (W, ddls_xml("ZA_DH_WfStart", "DocHub flow start", "A")),
+    (W, ddls_xml("ZA_DH_WfSkip", "DocHub flow system step skip", "A")),
+    # İzleme: sistem adımı kuyruğu (örneği gören) ve örnek değişkenleri (yalnız yönetici ve akış sahibi).
+    (W, ddls_xml("ZC_DH_WfQueue", "DocHub flow system step queue")),
+    (W, ddls_xml("ZC_DH_WfVar", "DocHub flow instance variable")),
+    (W, dcls_xml("ZC_DH_WfQueue", "DocHub flow system step queue access")),
+    (W, dcls_xml("ZC_DH_WfVar", "DocHub flow instance variable access")),
     (W, dcls_xml("ZC_DH_Task", "DocHub flow task access")),
     (W, dcls_xml("ZC_DH_FlowInstance", "DocHub flow instance access")),
     (W, dcls_xml("ZC_DH_WfLog", "DocHub flow history access")),
@@ -322,6 +329,7 @@ WF_EXPOSE = [
     ("ZC_DH_FlowBottleneck", "FlowBottleneck"), ("ZC_DH_FlowDaily", "FlowDaily"),
     ("ZI_DH_DocTypeText", "DocTypeName"), ("ZI_DH_RoleText", "RoleName"), ("ZI_DH_WfUserVH", "UserName"),
     ("ZC_DH_WfFunc", "WfFunc"), ("ZC_DH_WfAction", "WfAction"), ("ZC_DH_WfFuncParam", "WfFuncParam"),
+    ("ZC_DH_WfQueue", "WfQueue"), ("ZC_DH_WfVar", "WfVar"),
 ]
 OBJECTS += [
     (W, ("zui_dh_wf.srvd.xml", _wrap("LCL_OBJECT_SRVD", _aff_meta("SRVD", "ZUI_DH_WF", "SRVD/SRV",

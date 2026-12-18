@@ -27,6 +27,14 @@ CLASS ltcl_design DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLES
     METHODS header_updates_latest FOR TESTING RAISING zcx_dh.
     METHODS vars_saved_and_copied FOR TESTING RAISING zcx_dh.
     METHODS publish_unknown_var_names_it FOR TESTING RAISING zcx_dh.
+    METHODS teardown.
+    "! valid_json'daki görev adımının yerine verilen adım (n2).
+    METHODS json_with
+      IMPORTING iv_step   TYPE string
+      RETURNING VALUE(rv) TYPE string.
+    METHODS publish_sap_needs_admin FOR TESTING RAISING zcx_dh.
+    METHODS publish_assign_only_ok FOR TESTING RAISING zcx_dh.
+    METHODS needs_admin_by_kind FOR TESTING RAISING zcx_dh.
 ENDCLASS.
 
 CLASS ltcl_design IMPLEMENTATION.
@@ -210,5 +218,70 @@ CLASS ltcl_design IMPLEMENTATION.
         cl_abap_unit_assert=>assert_equals( act = msgno( lx ) exp = '179' ).
         cl_abap_unit_assert=>assert_equals( act = lx->if_t100_dyn_msg~msgv1 exp = 'FOO' ).
     ENDTRY.
+  ENDMETHOD.
+
+  METHOD teardown.
+    zcl_dh_auth=>clear_admin_double( ).
+  ENDMETHOD.
+
+  METHOD json_with.
+    rv = replace( val  = valid_json( )
+                  sub  = `{"id":"n2","kind":"task","name":"Onay","assign":"user","user":"CHECKER","sla":8}`
+                  with = iv_step ).
+  ENDMETHOD.
+
+  METHOD publish_sap_needs_admin.
+    " Buton atlatılıp doğrudan OData ile: yönetici olmayan sap (func dolu) adımlı taslağı yayınlayamaz (188).
+    zcl_dh_auth=>set_admin_double( abap_false ).
+    zcl_dh_wf_design=>create( iv_flow = 'NEW1' iv_name = 'A' iv_user = 'DESIGNER' ).
+    zcl_dh_wf_design=>save_graph(
+      iv_flow = 'NEW1' iv_user = 'DESIGNER'
+      iv_json = json_with( `{"id":"n2","kind":"sap","name":"Kaydet","settings":"{\"func\":\"BAPI_X\"}"}` ) ).
+    TRY.
+        zcl_dh_wf_design=>publish( iv_flow = 'NEW1' iv_user = 'DESIGNER' ).
+        cl_abap_unit_assert=>fail( 'yönetici olmayan sap adımlı akışı yayınladı' ).
+      CATCH zcx_dh INTO DATA(lx).
+        cl_abap_unit_assert=>assert_equals( act = msgno( lx ) exp = '188' ).
+    ENDTRY.
+    TRY.
+        zcl_dh_wf_design=>check_publish( 'NEW1' ).
+        cl_abap_unit_assert=>fail( 'eylem denetimi 188 vermedi' ).
+      CATCH zcx_dh INTO lx.
+        cl_abap_unit_assert=>assert_equals( act = msgno( lx ) exp = '188' ).
+    ENDTRY.
+    cl_abap_unit_assert=>assert_equals( act = version( iv_flow = 'NEW1' iv_ver = 1 )-status exp = 'D' ).
+  ENDMETHOD.
+
+  METHOD publish_assign_only_ok.
+    " Atama ve ifadeli koşul serbest: yönetici olmayan yayınlar.
+    zcl_dh_auth=>set_admin_double( abap_false ).
+    zcl_dh_wf_design=>create( iv_flow = 'NEW1' iv_name = 'A' iv_user = 'DESIGNER' ).
+    zcl_dh_wf_design=>save_graph(
+      iv_flow = 'NEW1' iv_user = 'DESIGNER'
+      iv_json = replace( val  = json_with( `{"id":"n2","kind":"assign","name":"Ata",` &&
+                                           `"settings":"{\"lines\":[\"TUTAR = 5\"]}"}` )
+                         sub  = `"edges"`
+                         with = `"vars":[{"name":"TUTAR","type":"N","init":"0"}],"edges"` ) ).
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_wf_design=>publish( iv_flow = 'NEW1' iv_user = 'DESIGNER' )
+                                        exp = 1 ).
+    cl_abap_unit_assert=>assert_equals( act = version( iv_flow = 'NEW1' iv_ver = 1 )-status exp = 'P' ).
+  ENDMETHOD.
+
+  METHOD needs_admin_by_kind.
+    " func'sız (eski) sap adımı atlanır: yönetici gerekmez; func dolu sap ve kod adımı gerekir.
+    zcl_dh_wf_design=>create( iv_flow = 'NEW1' iv_name = 'A' iv_user = 'DESIGNER' ).
+    cl_abap_unit_assert=>assert_false( zcl_dh_wf_design=>needs_admin( 'NEW1' ) ).
+    zcl_dh_wf_design=>save_graph( iv_flow = 'NEW1' iv_user = 'DESIGNER'
+                                  iv_json = json_with( `{"id":"n2","kind":"sap","settings":"{\"op\":\"inv\"}"}` ) ).
+    cl_abap_unit_assert=>assert_false( zcl_dh_wf_design=>needs_admin( 'NEW1' ) ).
+    zcl_dh_wf_design=>save_graph( iv_flow = 'NEW1' iv_user = 'DESIGNER'
+                                  iv_json = json_with( `{"id":"n2","kind":"sap","settings":"{\"func\":\"BAPI_X\"}"}` ) ).
+    cl_abap_unit_assert=>assert_true( zcl_dh_wf_design=>needs_admin( 'NEW1' ) ).
+    zcl_dh_wf_design=>save_graph(
+      iv_flow = 'NEW1' iv_user = 'DESIGNER'
+      iv_json = json_with( `{"id":"n2","kind":"code","settings":"{\"class\":\"ZCL_DH_WF_ACT_SAMPLE\"}"}` ) ).
+    cl_abap_unit_assert=>assert_true( zcl_dh_wf_design=>needs_admin( 'NEW1' ) ).
+    cl_abap_unit_assert=>assert_true( zcl_dh_wf_design=>needs_admin( iv_flow = 'NEW1' iv_ver = 1 ) ).
+    cl_abap_unit_assert=>assert_false( zcl_dh_wf_design=>needs_admin( 'NONE' ) ).
   ENDMETHOD.
 ENDCLASS.

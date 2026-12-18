@@ -791,6 +791,19 @@ CLASS ltcl_engine_sys DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HAR
     METHODS reject_needs_doc_decision FOR TESTING RAISING zcx_dh.
     METHODS legacy_onerror_mapping FOR TESTING.
     METHODS settings_sys_reads_maps FOR TESTING.
+    METHODS retry_resets_attempts FOR TESTING RAISING zcx_dh.
+    METHODS retry_abandoned_row FOR TESTING RAISING zcx_dh.
+    METHODS retry_after_branch_190 FOR TESTING RAISING zcx_dh.
+    METHODS retry_without_error_190 FOR TESTING RAISING zcx_dh.
+    METHODS skip_requires_reason FOR TESTING RAISING zcx_dh.
+    METHODS skip_proceeds_normal_edge FOR TESTING RAISING zcx_dh.
+    METHODS msgno
+      IMPORTING ix        TYPE REF TO zcx_dh
+      RETURNING VALUE(rv) TYPE symsgno.
+    "! Örneğin ilk kuyruk satırı.
+    METHODS qrow
+      IMPORTING iv_inst   TYPE zdh_uuid
+      RETURNING VALUE(rs) TYPE zdh_wf_queue.
 ENDCLASS.
 
 CLASS ltcl_engine_sys IMPLEMENTATION.
@@ -1126,5 +1139,124 @@ CLASS ltcl_engine_sys IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = ls-in[ 2 ]-expr exp = `'0000400000'` ).
     cl_abap_unit_assert=>assert_equals( act = ls-out[ 2 ]-count exp = abap_true ).
     cl_abap_unit_assert=>assert_equals( act = ls-out[ 2 ]-var exp = `ADET` ).
+  ENDMETHOD.
+
+  METHOD msgno.
+    rv = ix->if_t100_message~t100key-msgno.
+  ENDMETHOD.
+
+  METHOD qrow.
+    DATA(lt_queue) = queue( iv_inst ).
+    rs = VALUE #( lt_queue[ 1 ] OPTIONAL ).
+  ENDMETHOD.
+
+  METHOD retry_resets_attempts.
+    " onError wait: hak bitince satır E, örnek bekler; yönetici yeniden dener → W, ATTEMPTS 0, NEXT_AT şimdi.
+    put_flow( iv_flow = 'Y1' iv_json = sap_json( `{"func":"BAPI_X","retry":2,"onError":"wait"}` ) ).
+    DATA(lv_inst) = start( 'Y1' ).
+    run_queued( iv_inst = lv_inst iv_ok = abap_false iv_error = `E KI 1` ).
+    UPDATE zdh_wf_queue SET attempts = 3, next_at = 0, finished_at = @c_now WHERE inst_id = @lv_inst.
+    zcl_dh_wf_engine=>retry_system_step( iv_inst = lv_inst iv_actor = 'WFADMIN' ).
+    DATA(lt_queue) = queue( lv_inst ).
+    cl_abap_unit_assert=>assert_equals( act = lines( lt_queue ) exp = 1 msg = 'yeni satır yazılmaz' ).
+    cl_abap_unit_assert=>assert_equals( act = lt_queue[ 1 ]-status exp = 'W' ).
+    cl_abap_unit_assert=>assert_equals( act = lt_queue[ 1 ]-attempts exp = 0 ).
+    cl_abap_unit_assert=>assert_equals( act = lt_queue[ 1 ]-next_at exp = c_now ).
+    cl_abap_unit_assert=>assert_initial( lt_queue[ 1 ]-finished_at ).
+    SELECT SINGLE uname FROM zdh_wf_log WHERE inst_id = @lv_inst AND event = 'SYSRETRY' INTO @DATA(lv_user).
+    cl_abap_unit_assert=>assert_equals( act = lv_user exp = 'WFADMIN' ).
+    cl_abap_unit_assert=>assert_equals( act = inst( lv_inst )-status exp = 'R' ).
+    " İkinci yeniden deneme: satır artık E değil.
+    TRY.
+        zcl_dh_wf_engine=>retry_system_step( iv_inst = lv_inst iv_actor = 'WFADMIN' ).
+        cl_abap_unit_assert=>fail( 'W satırı yeniden denenmemeli' ).
+      CATCH zcx_dh INTO DATA(lx).
+        cl_abap_unit_assert=>assert_equals( act = msgno( lx ) exp = '190' ).
+    ENDTRY.
+  ENDMETHOD.
+
+  METHOD retry_abandoned_row.
+    " Terk edilen satır (resume çağrılmadı, NO_RESUME): onError stop olsa da örnek bekler, yeniden denenir.
+    put_flow( iv_flow = 'Y2' iv_json = sap_json( `{"func":"BAPI_X","onError":"stop"}` ) ).
+    DATA(lv_inst) = start( 'Y2' ).
+    UPDATE zdh_wf_queue SET status = 'E', last_error = 'abandoned', no_resume = @abap_true WHERE inst_id = @lv_inst.
+    zcl_dh_wf_engine=>retry_system_step( iv_inst = lv_inst iv_actor = 'WFADMIN' ).
+    DATA(ls_row) = qrow( lv_inst ).
+    cl_abap_unit_assert=>assert_equals( act = ls_row-status exp = 'W' ).
+    cl_abap_unit_assert=>assert_initial( ls_row-no_resume ).
+  ENDMETHOD.
+
+  METHOD retry_after_branch_190.
+    " onError branch: örnek hata kenarından sürdü; eski adım yeniden denenmez.
+    put_flow( iv_flow = 'Y3' iv_json = sap_json( `{"func":"BAPI_X","onError":"branch"}` ) ).
+    DATA(lv_inst) = start( 'Y3' ).
+    run_queued( iv_inst = lv_inst iv_ok = abap_false iv_error = `E KI 1` ).
+    cl_abap_unit_assert=>assert_equals( act = open_task( lv_inst )-step_id exp = 'fix' ).
+    TRY.
+        zcl_dh_wf_engine=>retry_system_step( iv_inst = lv_inst iv_actor = 'WFADMIN' ).
+        cl_abap_unit_assert=>fail( 'hata kenarından süren örnekte yeniden deneme' ).
+      CATCH zcx_dh INTO DATA(lx).
+        cl_abap_unit_assert=>assert_equals( act = msgno( lx ) exp = '190' ).
+    ENDTRY.
+    TRY.
+        zcl_dh_wf_engine=>skip_system_step( iv_inst = lv_inst iv_reason = `SAP'de yapıldı` iv_actor = 'WFADMIN' ).
+        cl_abap_unit_assert=>fail( 'hata kenarından süren örnekte atlama' ).
+      CATCH zcx_dh INTO lx.
+        cl_abap_unit_assert=>assert_equals( act = msgno( lx ) exp = '190' ).
+    ENDTRY.
+    cl_abap_unit_assert=>assert_equals( act = qrow( lv_inst )-status exp = 'E' ).
+  ENDMETHOD.
+
+  METHOD retry_without_error_190.
+    " Satır bekliyor (W): hata yok, yeniden deneme ve atlama 190.
+    put_flow( iv_flow = 'Y4' iv_json = sap_json( `{"func":"BAPI_X","onError":"wait"}` ) ).
+    DATA(lv_inst) = start( 'Y4' ).
+    TRY.
+        zcl_dh_wf_engine=>retry_system_step( iv_inst = lv_inst iv_actor = 'WFADMIN' ).
+        cl_abap_unit_assert=>fail( 'W satırı yeniden denendi' ).
+      CATCH zcx_dh INTO DATA(lx).
+        cl_abap_unit_assert=>assert_equals( act = msgno( lx ) exp = '190' ).
+    ENDTRY.
+    TRY.
+        zcl_dh_wf_engine=>skip_system_step( iv_inst = lv_inst iv_reason = `x` iv_actor = 'WFADMIN' ).
+        cl_abap_unit_assert=>fail( 'W satırı atlandı' ).
+      CATCH zcx_dh INTO lx.
+        cl_abap_unit_assert=>assert_equals( act = msgno( lx ) exp = '190' ).
+    ENDTRY.
+    cl_abap_unit_assert=>assert_equals( act = qrow( lv_inst )-status exp = 'W' ).
+  ENDMETHOD.
+
+  METHOD skip_requires_reason.
+    put_flow( iv_flow = 'Y5' iv_json = sap_json( `{"func":"BAPI_X","onError":"wait"}` ) ).
+    DATA(lv_inst) = start( 'Y5' ).
+    run_queued( iv_inst = lv_inst iv_ok = abap_false iv_error = `E KI 1` ).
+    TRY.
+        zcl_dh_wf_engine=>skip_system_step( iv_inst = lv_inst iv_reason = `  ` iv_actor = 'WFADMIN' ).
+        cl_abap_unit_assert=>fail( 'gerekçesiz atlama' ).
+      CATCH zcx_dh INTO DATA(lx).
+        cl_abap_unit_assert=>assert_equals( act = msgno( lx ) exp = '191' ).
+    ENDTRY.
+    cl_abap_unit_assert=>assert_equals( act = qrow( lv_inst )-status exp = 'E' ).
+    cl_abap_unit_assert=>assert_equals( act = inst( lv_inst )-status exp = 'R' ).
+  ENDMETHOD.
+
+  METHOD skip_proceeds_normal_edge.
+    " Atlama: satır S, SYSSKIP (gerekçe DETAIL'de), normal kenar (hata kenarı değil) → bitiş; değişkenler korunur.
+    put_flow( iv_flow = 'Y6' iv_json = replace( val  = sap_json( `{"func":"BAPI_X","onError":"wait"}` )
+                                                sub  = `"edges"`
+                                                with = `"vars":[{"name":"BELGE","type":"S","init":"K1"}],"edges"` ) ).
+    DATA(lv_inst) = start( 'Y6' ).
+    run_queued( iv_inst = lv_inst iv_ok = abap_false iv_error = `E KI 1` ).
+    zcl_dh_wf_engine=>skip_system_step( iv_inst = lv_inst iv_reason = `Belge SAP'de elle kaydedildi` iv_actor = 'WFADMIN' ).
+    DATA(ls_row) = qrow( lv_inst ).
+    cl_abap_unit_assert=>assert_equals( act = ls_row-status exp = 'S' ).
+    cl_abap_unit_assert=>assert_equals( act = ls_row-finished_at exp = c_now ).
+    SELECT SINGLE detail, uname FROM zdh_wf_log WHERE inst_id = @lv_inst AND event = 'SYSSKIP' INTO @DATA(ls_log).
+    cl_abap_unit_assert=>assert_equals( act = ls_log-detail exp = `Belge SAP'de elle kaydedildi` ).
+    cl_abap_unit_assert=>assert_equals( act = ls_log-uname exp = 'WFADMIN' ).
+    cl_abap_unit_assert=>assert_equals( act = inst( lv_inst )-status exp = 'C' msg = 'normal kenar → bitiş' ).
+    cl_abap_unit_assert=>assert_initial( open_task( lv_inst ) ).
+    SELECT SINGLE value FROM zdh_wf_var WHERE inst_id = @lv_inst AND name = 'BELGE' INTO @DATA(lv_value).
+    cl_abap_unit_assert=>assert_equals( act = lv_value exp = `K1` ).
   ENDMETHOD.
 ENDCLASS.

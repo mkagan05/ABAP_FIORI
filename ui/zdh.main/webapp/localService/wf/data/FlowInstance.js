@@ -35,6 +35,22 @@ module.exports = {
 			await addLog(this, row, row.StepId, "FORWARD", ME, row.Assignee + ">" + data.ToUser);
 			return Object.assign({}, row, patch);
 		}
+		if (action.name === "retrySystemStep" || action.name === "skipSystemStep") {
+			// Arka uç kuralının özeti: örneğin güncel turundaki son kuyruk satırı E olmalı (190); atlama gerekçe ister (191).
+			if (action.name === "skipSystemStep" && !(data.Reason || "").trim()) { fail(this, "191", "Adımı atlamak için gerekçe zorunlu"); }
+			const oQueue = await this.base.getEntityInterface("WfQueue");
+			const last = (await oQueue.getAllEntries()).filter((q) => q.InstId === row.InstId && q.Round === row.Round)
+				.sort((a, b) => (a.CreatedAt < b.CreatedAt ? 1 : -1))[0];
+			if (row.Status !== "R" || !last || last.Status !== "E") { fail(this, "190", "Sistem adımı hata ya da bekleme durumunda değil"); }
+			if (action.name === "retrySystemStep") {
+				await oQueue.updateEntry({ QueueId: last.QueueId }, { Status: "W", Attempts: 0, NextAt: iso(Date.now()), FinishedAt: null });
+				await addLog(this, row, last.StepId, "SYSRETRY", ME, "");
+			} else {
+				await oQueue.updateEntry({ QueueId: last.QueueId }, { Status: "S", FinishedAt: iso(Date.now()) });
+				await addLog(this, row, last.StepId, "SYSSKIP", ME, data.Reason.trim());
+			}
+			return row;
+		}
 		return data;
 	}
 };

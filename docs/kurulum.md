@@ -504,6 +504,21 @@ Davranış:
 - Adım başarıyla bittikten sonra beklenmeyen bir istisna olursa (ör. akışın sonraki adımında) iş geri alınır, satır `E` olur (ileti 189 + istisna sınıfı), akış sürdürülmez; iş sonraki satırla devam eder. BAPI o sırada COMMIT edilmiş olabilir: yönetici SAP'de bakıp **Atla** ya da **Yeniden dene** seçer.
 - İş süreci adımın ortasında çökerse satır `R` kalır: bir sonraki çalıştırma 30 dakikadan eski `R` satırını `E` (`abandoned`) yapar ve günlüğe `SYSERR` yazar. Akış **sürdürülmez** (`onError` uygulanmaz): çöken adımın BAPI'si COMMIT edilmiş olabilir. Örnek adımda bekler; yönetici SAP'de belgenin oluşup oluşmadığına bakar, oluştuysa **Atla**, oluşmadıysa **Yeniden dene** seçer.
 
+Yönetici eylemleri (akış izleme, `ZUI_DH_WF` → `FlowInstance` eylemleri `retrySystemStep` ve `skipSystemStep`; yetki: yönetici `ZDH_APP` ACTVT `02` ya da akış sahibi):
+
+- Yalnız örnek sürüyorsa ve güncel turdaki son kuyruk satırı `E` ise, örnek de o adımda bekliyorsa kullanılabilir. Örnek iki durumda bekler: adımın `onError` ayarı `wait` (yönetici kararı) ya da satır akış sürdürülmeden `E` olmuş (`abandoned` ya da başarı sonrası istisna; kuyrukta `NO_RESUME = X`). Diğer durumlarda `ZDH/190`.
+- **Yeniden dene:** satır `W`, deneme sayısı 0, hemen vadesi gelir; günlükte `SYSRETRY`. `ZDH_WF_RUN` bir dakika içinde adımı yeniden çalıştırır.
+- **Atla:** gerekçe zorunlu (`ZDH/191`). Satır `S`, günlükte `SYSSKIP` ve gerekçe; akış adımın normal kenarından sürer (hata kenarı izlenmez), değişkenler olduğu gibi kalır.
+
+İzleme varlıkları:
+
+| Varlık | Görünürlük (DCL) |
+| --- | --- |
+| `ZC_DH_WfQueue` (`WfQueue`) | Örneğin belgesini gören (akış örneği ve geçmişiyle aynı). `LastError`'da parametre ya da değişken değeri yoktur. |
+| `ZC_DH_WfVar` (`WfVar`) | **Yalnız yönetici (`ZDH_APP` ACTVT `02`) ve akış sahibi.** Değişken değerinde iş verisi (tutar, müşteri, belge numarası) olabilir; belgeyi görmek yetmez. |
+
+Yayın kısıtı: SAP (fonksiyon adı dolu) ya da kod adımı içeren akış sürümünü yalnız yönetici yayınlar (`ZDH/188`; arka uçta `ZCL_DH_WF_DESIGN`, buton atlatılsa da). `Flow` varlığındaki `NeedsAdmin` alanı bunu ön uca bildirir. Atama adımı ve ifadeli koşul serbesttir.
+
 **Tamam sayılır:** SM37'de `ZDH_WF_RUN` dakikada bir "Finished"; SAP adımlı bir test akışı başlatıldığında bir dakika içinde akış izlemede adım "Bitti" görünür.
 
 ### 11.6 Ön uç

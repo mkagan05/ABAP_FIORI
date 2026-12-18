@@ -8,6 +8,7 @@ CLASS lcl_buffer DEFINITION FINAL.
              doc  TYPE zdh_uuid,
              flow TYPE zdh_wf_id,
              to   TYPE syuname,
+             note TYPE string,
            END OF ty_op.
     CLASS-DATA gt_ops TYPE STANDARD TABLE OF ty_op WITH EMPTY KEY.
 ENDCLASS.
@@ -27,6 +28,10 @@ CLASS lhc_flowinstance DEFINITION INHERITING FROM cl_abap_behavior_handler.
       IMPORTING keys FOR ACTION FlowInstance~remind RESULT result.
     METHODS reassign FOR MODIFY
       IMPORTING keys FOR ACTION FlowInstance~reassign RESULT result.
+    METHODS retry_system_step FOR MODIFY
+      IMPORTING keys FOR ACTION FlowInstance~retrySystemStep RESULT result.
+    METHODS skip_system_step FOR MODIFY
+      IMPORTING keys FOR ACTION FlowInstance~skipSystemStep RESULT result.
     METHODS start_flow FOR MODIFY
       IMPORTING keys FOR ACTION FlowInstance~startFlow.
 ENDCLASS.
@@ -34,7 +39,7 @@ ENDCLASS.
 CLASS lhc_flowinstance IMPLEMENTATION.
 
   METHOD get_global_authorizations.
-    " Herkes; hatırlat/devret örnek başına (yönetici ya da akış sahibi), başlatma belge görünürlüğüyle.
+    " Herkes; hatırlat/devret/yeniden dene/atla örnek başına (yönetici ya da akış sahibi), başlatma belge görünürlüğüyle.
     IF requested_authorizations-%action-startFlow = if_abap_behv=>mk-on.
       result-%action-startFlow = if_abap_behv=>auth-allowed.
     ENDIF.
@@ -43,6 +48,12 @@ CLASS lhc_flowinstance IMPLEMENTATION.
     ENDIF.
     IF requested_authorizations-%action-reassign = if_abap_behv=>mk-on.
       result-%action-reassign = if_abap_behv=>auth-allowed.
+    ENDIF.
+    IF requested_authorizations-%action-retrySystemStep = if_abap_behv=>mk-on.
+      result-%action-retrySystemStep = if_abap_behv=>auth-allowed.
+    ENDIF.
+    IF requested_authorizations-%action-skipSystemStep = if_abap_behv=>mk-on.
+      result-%action-skipSystemStep = if_abap_behv=>auth-allowed.
     ENDIF.
   ENDMETHOD.
 
@@ -56,11 +67,17 @@ CLASS lhc_flowinstance IMPLEMENTATION.
       DATA(lv_auth) = COND zif_dh_types=>ty_behv_auth( WHEN lv_admin = abap_true OR lv_owner = sy-uname
                                           THEN if_abap_behv=>auth-allowed
                                           ELSE if_abap_behv=>auth-unauthorized ).
-      APPEND VALUE #( %tky             = ls_row-%tky
-                      %action-remind   = COND #( WHEN requested_authorizations-%action-remind = if_abap_behv=>mk-on
-                                                 THEN lv_auth )
-                      %action-reassign = COND #( WHEN requested_authorizations-%action-reassign = if_abap_behv=>mk-on
-                                                 THEN lv_auth ) ) TO result.
+      APPEND VALUE #( %tky                    = ls_row-%tky
+                      %action-remind          = COND #( WHEN requested_authorizations-%action-remind = if_abap_behv=>mk-on
+                                                        THEN lv_auth )
+                      %action-reassign        = COND #( WHEN requested_authorizations-%action-reassign = if_abap_behv=>mk-on
+                                                        THEN lv_auth )
+                      %action-retrySystemStep = COND #( WHEN requested_authorizations-%action-retrySystemStep
+                                                             = if_abap_behv=>mk-on
+                                                        THEN lv_auth )
+                      %action-skipSystemStep  = COND #( WHEN requested_authorizations-%action-skipSystemStep
+                                                             = if_abap_behv=>mk-on
+                                                        THEN lv_auth ) ) TO result.
       IF lv_auth = if_abap_behv=>auth-unauthorized.
         APPEND VALUE #( %tky = ls_row-%tky %msg = zcx_dh=>create( iv_msgno = '040' ) ) TO reported-flowinstance.
       ENDIF.
@@ -93,6 +110,42 @@ CLASS lhc_flowinstance IMPLEMENTATION.
         CONTINUE.
       ENDIF.
       APPEND VALUE #( kind = 'A' inst = ls_key-InstId to = ls_key-%param-ToUser ) TO lcl_buffer=>gt_ops.
+    ENDLOOP.
+    READ ENTITIES OF zr_dh_flowinstance IN LOCAL MODE
+      ENTITY FlowInstance ALL FIELDS WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_rows).
+    result = VALUE #( FOR r IN lt_rows ( %tky = r-%tky %param = r ) ).
+  ENDMETHOD.
+
+  METHOD retry_system_step.
+    " Denetim eylemde (190), yazım kayıt aşamasında (Ruling 3).
+    LOOP AT keys INTO DATA(ls_key).
+      TRY.
+          zcl_dh_wf_engine=>check_system_step( ls_key-InstId ).
+          APPEND VALUE #( kind = 'Y' inst = ls_key-InstId ) TO lcl_buffer=>gt_ops.
+        CATCH zcx_dh INTO DATA(lx_error).
+          APPEND VALUE #( %tky = ls_key-%tky ) TO failed-flowinstance.
+          APPEND VALUE #( %tky = ls_key-%tky %msg = lx_error ) TO reported-flowinstance.
+      ENDTRY.
+    ENDLOOP.
+    READ ENTITIES OF zr_dh_flowinstance IN LOCAL MODE
+      ENTITY FlowInstance ALL FIELDS WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_rows).
+    result = VALUE #( FOR r IN lt_rows ( %tky = r-%tky %param = r ) ).
+  ENDMETHOD.
+
+  METHOD skip_system_step.
+    LOOP AT keys INTO DATA(ls_key).
+      TRY.
+          IF ls_key-%param-Reason IS INITIAL.
+            RAISE EXCEPTION zcx_dh=>create( iv_msgno = '191' ).
+          ENDIF.
+          zcl_dh_wf_engine=>check_system_step( ls_key-InstId ).
+          APPEND VALUE #( kind = 'K' inst = ls_key-InstId note = ls_key-%param-Reason ) TO lcl_buffer=>gt_ops.
+        CATCH zcx_dh INTO DATA(lx_error).
+          APPEND VALUE #( %tky = ls_key-%tky ) TO failed-flowinstance.
+          APPEND VALUE #( %tky = ls_key-%tky %msg = lx_error ) TO reported-flowinstance.
+      ENDTRY.
     ENDLOOP.
     READ ENTITIES OF zr_dh_flowinstance IN LOCAL MODE
       ENTITY FlowInstance ALL FIELDS WITH CORRESPONDING #( keys )
@@ -145,6 +198,10 @@ CLASS lsc_flowinstance IMPLEMENTATION.
               LOOP AT lt_open INTO DATA(ls_open).
                 zcl_dh_wf_engine=>reassign( iv_task = ls_open-task_id iv_to = ls_op-to ).
               ENDLOOP.
+            WHEN 'Y'.
+              zcl_dh_wf_engine=>retry_system_step( ls_op-inst ).
+            WHEN 'K'.
+              zcl_dh_wf_engine=>skip_system_step( iv_inst = ls_op-inst iv_reason = ls_op-note ).
           ENDCASE.
         CATCH zcx_dh INTO DATA(lx_error).
           " Eylemden sonra örnek kapandıysa (eşzamanlı karar) kayıt bozulmaz.

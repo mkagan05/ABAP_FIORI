@@ -5,5 +5,7 @@ define behavior for ZC_DH_FlowInstance alias FlowInstance
 {
   use action remind;
   use action reassign;
+  use action retrySystemStep;
+  use action skipSystemStep;
   use action startFlow;
 }

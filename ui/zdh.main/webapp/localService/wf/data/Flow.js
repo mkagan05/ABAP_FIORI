@@ -3,6 +3,13 @@
 const { fail, iso, ME } = require("./_common");
 const rows = require("./Flow.json");
 const GRAPHS = JSON.parse(JSON.stringify(require("./graphs.json")));
+function needsAdmin(g) {
+	return (g.steps || []).some((s) => {
+		if (s.kind === "code") { return true; }
+		if (s.kind !== "sap") { return false; }
+		try { return !!(JSON.parse(s.settings || "{}").func || "").trim(); } catch (e) { return false; }
+	});
+}
 const empty = () => ({ steps: [
 	{ id: "n1", kind: "start", name: "Başlangıç", sub: "", x: 380, y: 44, assign: "", role: "", user: "", rule: "", sla: 0, slaAct: "", decisions: "", form: "", settings: "" },
 	{ id: "n2", kind: "end", name: "Bitiş", sub: "", x: 380, y: 200, assign: "", role: "", user: "", rule: "", sla: 0, slaAct: "", decisions: "", form: "", settings: "" }],
@@ -30,7 +37,7 @@ module.exports = {
 		if (all.some((r) => r.FlowId === entry.FlowId)) { fail(this, "094", "Akış " + entry.FlowId + " zaten var"); }
 		GRAPHS[entry.FlowId + "-1"] = empty();
 		return this.base.addEntry(Object.assign(entry, { Ver: 1, Status: "D", Owner: ME, ChangedBy: ME, ChangedAt: iso(Date.now()),
-			Running: 0, AvgHours: 0, SlaPct: 0 }));
+			Running: 0, AvgHours: 0, SlaPct: 0, NeedsAdmin: false }));
 	},
 	async executeAction(action, data, keys) {
 		const [row] = await this.base.fetchEntries(keys);
@@ -47,11 +54,12 @@ module.exports = {
 				const g = JSON.parse(data.Graph);
 				if (latest.Status === "D") {
 					GRAPHS[key(latest)] = g;
-					await this.base.updateEntry({ FlowId: latest.FlowId, Ver: latest.Ver }, { ChangedBy: ME, ChangedAt: iso(Date.now()) });
-					return Object.assign({}, latest, { ChangedBy: ME });
+					const patch = { ChangedBy: ME, ChangedAt: iso(Date.now()), NeedsAdmin: needsAdmin(g) };
+					await this.base.updateEntry({ FlowId: latest.FlowId, Ver: latest.Ver }, patch);
+					return Object.assign({}, latest, patch);
 				}
 				const draft = Object.assign({}, latest, { Ver: latest.Ver + 1, Status: "D", ChangedBy: ME, ChangedAt: iso(Date.now()),
-					Running: 0, AvgHours: 0, SlaPct: 0 });
+					Running: 0, AvgHours: 0, SlaPct: 0, NeedsAdmin: needsAdmin(g) });
 				GRAPHS[key(draft)] = g;
 				await this.base.addEntry(draft);
 				return draft;

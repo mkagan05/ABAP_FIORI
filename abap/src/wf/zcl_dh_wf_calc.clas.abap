@@ -1,6 +1,7 @@
 "! <p class="shorttext synchronized">DocHub flow virtual elements</p>
 "! Sanal alanlar (hesap ZCL_DH_WF_STAT / ZCL_DH_WF_SLA'da, orada test edilir):
-"! ZC_DH_Task SlaState; ZC_DH_FlowInstance AgeHours, SlaState; ZC_DH_Flow Running, AvgHours, SlaPct.
+"! ZC_DH_Task SlaState; ZC_DH_FlowInstance AgeHours, SlaState; ZC_DH_Flow Running, AvgHours, SlaPct,
+"! NeedsAdmin (ZCL_DH_WF_DESIGN=>needs_admin, satırın sürümü).
 "! Varlık, satırdaki alanlardan anlaşılır (TaskId → görev, InstId → örnek, diğer → akış).
 CLASS zcl_dh_wf_calc DEFINITION PUBLIC FINAL CREATE PUBLIC.
   PUBLIC SECTION.
@@ -15,7 +16,7 @@ CLASS zcl_dh_wf_calc IMPLEMENTATION.
       WHEN 'ZC_DH_FLOWINSTANCE'.
         et_requested_orig_elements = VALUE #( ( `INSTID` ) ( `STARTEDAT` ) ( `ENDEDAT` ) ( `STATUS` ) ).
       WHEN 'ZC_DH_FLOW'.
-        et_requested_orig_elements = VALUE #( ( `FLOWID` ) ).
+        et_requested_orig_elements = VALUE #( ( `FLOWID` ) ( `VER` ) ).
     ENDCASE.
     IF it_requested_calc_elements IS INITIAL.
       CLEAR et_requested_orig_elements.
@@ -86,6 +87,13 @@ CLASS zcl_dh_wf_calc IMPLEMENTATION.
         ASSIGN COMPONENT 'SLAPCT' OF STRUCTURE <ls_calc> TO <lv_target>.
         IF sy-subrc = 0.
           <lv_target> = ls_flow-sla_pct.
+        ENDIF.
+        ASSIGN COMPONENT 'NEEDSADMIN' OF STRUCTURE <ls_calc> TO <lv_target>.
+        IF sy-subrc = 0.
+          DATA(lv_flow) = CONV zdh_wf_id( <lv_value> ).
+          ASSIGN COMPONENT 'VER' OF STRUCTURE <ls_orig> TO <lv_value>.
+          DATA(lv_ver) = COND i( WHEN sy-subrc = 0 THEN <lv_value> ).
+          <lv_target> = zcl_dh_wf_design=>needs_admin( iv_flow = lv_flow iv_ver = lv_ver ).
         ENDIF.
       ENDIF.
     ENDLOOP.

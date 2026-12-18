@@ -144,6 +144,28 @@ CLASS zcl_dh_wf_engine DEFINITION PUBLIC FINAL CREATE PRIVATE.
                 iv_ok    TYPE abap_bool
                 iv_error TYPE string OPTIONAL
       RAISING   zcx_dh.
+    "! Yönetici eylemleri (yeniden dene / atla) için örneğin beklediği E satırı; yazmaz (RAP eylem denetimi).
+    "! Koşul: örnek R; örneğin güncel turundaki son kuyruk satırı E; ve ya resume çağrılmadı (NO_RESUME:
+    "! terk edilmiş satır, başarı sonrası istisna) ya da adımın onError'u wait (resume örneği bekletti).
+    "! stop (örnek X) ve branch (örnek hata kenarından sürdü) satırları uygun değildir. Hata: 190.
+    CLASS-METHODS check_system_step
+      IMPORTING iv_inst   TYPE zdh_uuid
+      RETURNING VALUE(rs) TYPE zdh_wf_queue
+      RAISING   zcx_dh.
+    "! Bekleyen E satırını yeniden kuyruğa alır: W, ATTEMPTS 0, NEXT_AT şimdi; SYSRETRY (iv_actor adına).
+    "! resume çağrılmaz; ZDH_WF_RUN satırı yeniden çalıştırır. COMMIT yapmaz. Hata: 190 (check_system_step).
+    CLASS-METHODS retry_system_step
+      IMPORTING iv_inst  TYPE zdh_uuid
+                iv_actor TYPE syuname DEFAULT sy-uname
+      RAISING   zcx_dh.
+    "! Bekleyen E satırını atlar: satır S, SYSSKIP (gerekçe DETAIL'de, iv_actor adına), sonra normal kenardan
+    "! sürer (hata kenarı izlenmez); değişkenler olduğu gibi kalır. resume çağrılmaz, COMMIT yapmaz.
+    "! Sonraki adımlar örneği başlatan adına açılır (resume_system_step gibi). Hatalar: 191 gerekçe boş, 190.
+    CLASS-METHODS skip_system_step
+      IMPORTING iv_inst   TYPE zdh_uuid
+                iv_reason TYPE csequence
+                iv_actor  TYPE syuname DEFAULT sy-uname
+      RAISING   zcx_dh.
     "! Sistem adımı ortamı; örneğin durumuna bakmaz (çağıran bakar). Hatalar: 073 örnek yok, 190 sistem adımı değil.
     CLASS-METHODS sys_env
       IMPORTING iv_inst   TYPE zdh_uuid
@@ -199,6 +221,16 @@ CLASS zcl_dh_wf_engine DEFINITION PUBLIC FINAL CREATE PRIVATE.
     METHODS system_step
       IMPORTING is_step  TYPE zdh_wf_step
                 iv_actor TYPE syuname
+      RAISING   zcx_dh.
+    "! check_system_step kuralıyla bekleyen E satırı; yoksa 190.
+    METHODS waiting_row
+      RETURNING VALUE(rs) TYPE zdh_wf_queue
+      RAISING   zcx_dh.
+    "! Sürmekte olan örneğin motoru (iv_lock: FOR UPDATE); örnek yok ya da sürmüyorsa 190.
+    CLASS-METHODS waiting_engine
+      IMPORTING iv_inst   TYPE zdh_uuid
+                iv_lock   TYPE abap_bool
+      RETURNING VALUE(ro) TYPE REF TO zcl_dh_wf_engine
       RAISING   zcx_dh.
     "! Hata kenarı (IS_ERROR) hedefine gider; yoksa 187.
     METHODS follow_error
@@ -844,6 +876,77 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
       CATCH zcx_dh INTO DATA(lx_error).
         lo_engine->fail_error( iv_step = iv_step ix_error = lx_error ).
     ENDTRY.
+  ENDMETHOD.
+
+  METHOD check_system_step.
+    rs = waiting_engine( iv_inst = iv_inst iv_lock = abap_false )->waiting_row( ).
+  ENDMETHOD.
+
+  METHOD retry_system_step.
+    DATA(lo_engine) = waiting_engine( iv_inst = iv_inst iv_lock = abap_true ).
+    DATA(ls_row) = lo_engine->waiting_row( ).
+    DATA(lv_now) = now( ).
+    " Koşullu: arada koşucu ya da başka yönetici satıra dokunduysa yazılmaz.
+    UPDATE zdh_wf_queue SET status = 'W', attempts = 0, next_at = @lv_now, finished_at = 0, no_resume = @abap_false
+      WHERE queue_id = @ls_row-queue_id AND status = 'E'.
+    IF sy-dbcnt = 0.
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '190' ).
+    ENDIF.
+    lo_engine->log( iv_step = ls_row-step_id iv_event = 'SYSRETRY' iv_user = iv_actor ).
+  ENDMETHOD.
+
+  METHOD skip_system_step.
+    DATA(lv_reason) = condense( CONV string( iv_reason ) ).
+    IF lv_reason IS INITIAL.
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '191' ).
+    ENDIF.
+    DATA(lo_engine) = waiting_engine( iv_inst = iv_inst iv_lock = abap_true ).
+    DATA(ls_row) = lo_engine->waiting_row( ).
+    DATA(lv_now) = now( ).
+    UPDATE zdh_wf_queue SET status = 'S', finished_at = @lv_now
+      WHERE queue_id = @ls_row-queue_id AND status = 'E'.
+    IF sy-dbcnt = 0.
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '190' ).
+    ENDIF.
+    lo_engine->log( iv_step = ls_row-step_id iv_event = 'SYSSKIP' iv_user = iv_actor iv_detail = lv_reason ).
+    TRY.
+        " Normal kenar (başarı gibi); sonraki adımlar örneği başlatan adına.
+        lo_engine->proceed( iv_step     = ls_row-step_id
+                            iv_decision = space
+                            iv_actor    = lo_engine->ms_inst-started_by ).
+      CATCH zcx_dh INTO DATA(lx_error).
+        lo_engine->fail_error( iv_step = ls_row-step_id ix_error = lx_error ).
+    ENDTRY.
+  ENDMETHOD.
+
+  METHOD waiting_engine.
+    DATA ls_inst TYPE zdh_wf_inst.
+    IF iv_lock = abap_true.
+      SELECT SINGLE FOR UPDATE * FROM zdh_wf_inst WHERE inst_id = @iv_inst INTO @ls_inst.
+    ELSE.
+      SELECT SINGLE * FROM zdh_wf_inst WHERE inst_id = @iv_inst INTO @ls_inst.
+    ENDIF.
+    IF sy-subrc <> 0 OR ls_inst-status <> 'R'.
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '190' ).
+    ENDIF.
+    ro = NEW #( ls_inst ).
+  ENDMETHOD.
+
+  METHOD waiting_row.
+    " Güncel turda en son yazılan satır; örnek tek yolda ilerler, bekleyen adım bu satırın adımıdır.
+    SELECT * FROM zdh_wf_queue
+      WHERE inst_id = @ms_inst-inst_id AND round = @ms_inst-round
+      ORDER BY created_at DESCENDING, queue_id DESCENDING
+      INTO @rs UP TO 1 ROWS.
+    ENDSELECT.
+    IF sy-subrc <> 0 OR rs-status <> 'E'.
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '190' ).
+    ENDIF.
+    DATA(ls_step) = mo_graph->step( rs-step_id ).
+    IF rs-no_resume = abap_false AND settings_sys( ls_step-settings )-on_error <> `wait`.
+      " resume onError stop/branch uyguladı: örnek bu adımda beklemiyor.
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '190' ).
+    ENDIF.
   ENDMETHOD.
 
   METHOD sys_env.

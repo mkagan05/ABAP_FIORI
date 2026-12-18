@@ -102,13 +102,8 @@ CLASS lhc_flow IMPLEMENTATION.
   METHOD publish.
     LOOP AT keys INTO DATA(ls_key).
       TRY.
-          DATA(ls_latest) = zcl_dh_wf_design=>latest( ls_key-FlowId ).
-          IF ls_latest-status <> 'D'.
-            RAISE EXCEPTION zcx_dh=>create( iv_msgno = '095' iv_v1 = ls_key-FlowId ).
-          ENDIF.
-          LOOP AT zcl_dh_wf_design=>issues( ls_key-FlowId ) INTO DATA(ls_issue) WHERE severity = 'E'.
-            RAISE EXCEPTION zcl_dh_wf_validate=>to_exception( ls_issue ).
-          ENDLOOP.
+          " Taslak, yönetici kısıtı (188: SAP/kod adımı) ve doğrulama; kayıt aşamasındaki publish de aynısını yapar.
+          zcl_dh_wf_design=>check_publish( ls_key-FlowId ).
           APPEND VALUE #( kind = 'P' flow = ls_key-FlowId ) TO lcl_buffer=>gt_ops.
         CATCH zcx_dh INTO DATA(lx_error).
           APPEND VALUE #( %tky = ls_key-%tky ) TO failed-flow.
