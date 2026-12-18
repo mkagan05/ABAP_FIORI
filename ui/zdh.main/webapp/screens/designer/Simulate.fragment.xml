@@ -1,12 +1,30 @@
 <core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
-	<Dialog id="simDialog" title="{i18n>dsSimTitle}" contentWidth="24rem" class="sapUiContentPadding">
+	<Dialog id="simDialog" title="{i18n>dsSimTitle}" contentWidth="26rem" class="sapUiContentPadding">
 		<VBox id="simBox">
 			<Text id="simHint" text="{i18n>dsSimHint}" class="zdhHint sapUiSmallMarginBottom"/>
+			<Title id="simFieldsTitle" text="{i18n>dsSimFields}" level="H4" titleStyle="H6" visible="{= ${ds>/sim/fields}.length > 0 }"/>
 			<VBox id="simFields" items="{path: 'ds>/sim/fields', templateShareable: false}">
 				<VBox id="simField">
 					<Label id="simFieldLabel" text="{ds>field}" class="zdhMono"/>
 					<Input id="simFieldValue" value="{ds>value}"/>
 				</VBox>
+			</VBox>
+			<Title id="simVarsTitle" text="{i18n>dsSimVars}" level="H4" titleStyle="H6" visible="{= ${ds>/sim/vars}.length > 0 }"
+				class="sapUiSmallMarginTop"/>
+			<VBox id="simVars" items="{path: 'ds>/sim/vars', templateShareable: false}">
+				<VBox id="simVar">
+					<Label id="simVarLabel" text="{ds>name}" class="zdhMono"/>
+					<Input id="simVarValue" value="{ds>value}"/>
+				</VBox>
+			</VBox>
+			<VBox id="simSysBox" visible="{= !!${ds>/sim/hasSys} }" class="sapUiSmallMarginTop">
+				<Label id="simSysLabel" text="{i18n>dsSimSys}" labelFor="simSys"/>
+				<SegmentedButton id="simSys" selectedKey="{ds>/sim/sys}" width="100%">
+					<items>
+						<SegmentedButtonItem id="simSysOk" key="ok" text="{i18n>dsSimSys_ok}"/>
+						<SegmentedButtonItem id="simSysErr" key="err" text="{i18n>dsSimSys_err}"/>
+					</items>
+				</SegmentedButton>
 			</VBox>
 		</VBox>
 		<beginButton>

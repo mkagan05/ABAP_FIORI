@@ -185,6 +185,27 @@ sap.ui.define([
 		Then.onTheDesigner.iSeeVersion("v3 published · v4 draft");
 	});
 
+	opaTest("atama adımı eklenir, satır girilir; kaydedilen grafikte assign", function (Given, When, Then) {
+		When.onTheDesigner.iPressPalette("assign");
+		Then.onTheDesigner.iSeeStepKind("Assignment");
+		When.onTheDesigner.iPress("dsAssignAdd");
+		When.onTheDesigner.iEnterAssignLine(0, "TUTAR = 1 + 2");
+		When.onTheDesigner.iPress("dsApply");
+		When.onTheDesigner.iPress("dsSave");
+		Then.onTheDashboard.iSeeToast("Draft saved: v4");
+		Then.onTheDesigner.iSeeSavedGraphWith("WF01", 4, ["\"kind\":\"assign\"", "TUTAR = 1 + 2"]);
+	});
+
+	opaTest("kod adımı: izin listesindeki sınıf seçilince parametreler ve eşlenmemiş zorunlu girdiler", function (Given, When, Then) {
+		When.onTheDesigner.iPressPalette("code");
+		Then.onTheDesigner.iSeeStepKind("Code");
+		When.onTheDesigner.iEnterValue("dsCodeClass", "ZCL_DH_WF_ACT_SAMPLE");
+		Then.onTheDesigner.iSeeText("dsSysMissing", "Required parameter not mapped: A, B");
+		When.onTheDesigner.iPress("dsSysAddIn");
+		Then.onTheDesigner.iSeeParamChoices("dsSysInParam", ["A", "B"]);
+		When.onTheDesigner.iPress("dsDeleteStep");
+	});
+
 	opaTest("yönetim ekranı ilk seferde kabuğun içinde açılır", function (Given, When, Then) {
 		When.onTheReview.iOpenHash("DocHub-manage&/admin&/a/ValueList");
 		Then.onTheShell.iSeeHash(/#DocHub-manage&\/admin&\/a\/ValueList/);

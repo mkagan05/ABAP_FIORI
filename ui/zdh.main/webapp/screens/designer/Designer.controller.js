@@ -3,21 +3,28 @@ sap.ui.define([
 	"sap/ui/core/Fragment",
 	"sap/ui/model/json/JSONModel",
 	"sap/ui/model/Sorter",
+	"sap/ui/model/Filter",
+	"sap/ui/model/FilterOperator",
 	"sap/ui/core/format/DateFormat",
 	"sap/m/MessageToast",
 	"sap/m/MessageBox",
 	"./FlowGraph",
+	"./Expr",
+	"./SysPanel",
 	"zdh/main/model/WfApi",
 	"zdh/main/model/ServicePost",
 	"zdh/main/model/Once"
-], function (Controller, Fragment, JSONModel, Sorter, DateFormat, MessageToast, MessageBox, FlowGraph, WfApi, ServicePost, Once) {
+], function (Controller, Fragment, JSONModel, Sorter, Filter, FilterOperator, DateFormat, MessageToast, MessageBox, FlowGraph, Expr,
+	SysPanel, WfApi, ServicePost, Once) {
 	"use strict";
 
 	var DATE = DateFormat.getDateInstance({ style: "medium" });
 	var STATE = { P: "Success", D: "Indication06", O: "None" };
 	var STEP_KEYS = ["assign", "role", "user", "rule", "slaAct", "form"];
 	var SLA_KINDS = ["task", "parallel", "review", "esign", "timer"];
-	var SKIPPED_KINDS = ["sap", "mail", "timer", "sub"];
+	var SYS_KINDS = ["sap", "code"];
+	/** Panel imzasına girmeyen, ekrandan türeyen alanlar. */
+	var DERIVED = ["fields", "params", "paramRows", "missingText", "outs", "issue", "issueText"];
 	var SIM_MS = 650;
 
 	/**
@@ -27,15 +34,17 @@ sap.ui.define([
 	return Controller.extend("zdh.main.screens.designer.Designer", {
 		onInit: function () {
 			var that = this;
-			this._g = { steps: [], edges: [] };
+			this._g = { steps: [], edges: [], vars: [] };
+			this._mParams = {};
 			this._bDirty = false;
 			this.getView().setModel(new JSONModel({
 				busy: false, flowId: "", flows: [], info: {}, roles: [], users: [], doctypes: [], p: { mode: "none" },
+				tab: "props", vars: [], varNames: [], funcs: [], actions: [], needsAdmin: false,
 				kinds: Object.keys(FlowGraph.KINDS).map(function (k) {
 					var o = FlowGraph.KINDS[k];
 					return { key: k, text: that._text(o.textKey), icon: o.icon, tone: o.tone || "x", planned: !!o.planned };
 				}),
-				sim: { fields: [] }, nf: { id: "", name: "", doctypes: [] }
+				sim: { fields: [], vars: [], sys: "ok" }, nf: { id: "", name: "", doctypes: [] }
 			}), "ds");
 			this.getOwnerComponent().getRouter().getRoute("designer").attachPatternMatched(this._onMatched, this);
 		},
@@ -82,6 +91,14 @@ sap.ui.define([
 				}, function () {
 					this._pLists = null;
 				}.bind(this));
+				// İzin listeleri (yalnız etkinler): okunamazsa seçim kutusu boş kalır, roller etkilenmez.
+				var aActive = [new Filter("Active", FilterOperator.EQ, true)];
+				WfApi.read(oWf, "/WfFunc", aActive, [new Sorter("FuncName")], 1000).then(function (a) {
+					oDs.setProperty("/funcs", a);
+				}, function () { /* izin listesi yoksa boş */ });
+				WfApi.read(oWf, "/WfAction", aActive, [new Sorter("ClassName")], 1000).then(function (a) {
+					oDs.setProperty("/actions", a);
+				}, function () { /* izin listesi yoksa boş */ });
 			}
 			return this._pLists;
 		},
@@ -116,6 +133,7 @@ sap.ui.define([
 					return { id: sId, text: oLast.Name + " · v" + oLast.Ver, last: oLast, pubVer: oPub ? oPub.Ver : 0 };
 				}));
 				that._info();
+				that._needsAdmin();
 			}, this._error.bind(this));
 		},
 
@@ -156,6 +174,8 @@ sap.ui.define([
 			return WfApi.call(this._wf(), this._flowPath(), "getGraph").then(function (r) {
 				that._g = FlowGraph.fromJson(r && r.Graph);
 				that._bDirty = false;
+				that._syncVars();
+				that._needsAdmin();
 				oDs.setProperty("/busy", false);
 				that._select(that._g.steps.length > 1 ? that._g.steps[1].id : "");
 			}, function (oError) {
@@ -164,6 +184,7 @@ sap.ui.define([
 				that._sOpen = "";
 				that._g = FlowGraph.fromJson("");
 				that._bDirty = false;
+				that._syncVars();
 				that._select("");
 				that._error(oError);
 			});
@@ -196,11 +217,16 @@ sap.ui.define([
 		_takePanel: function () {
 			this._syncUser();
 			var p = this._ds().getProperty("/p") || {}, o = p.mode === "step" && FlowGraph.step(this._g, p.id);
-			if (o && JSON.stringify(p) !== this._sPanel0) {
+			if (o && this._sig(p) !== this._sPanel0) {
 				FlowGraph.applyPanel(o, p);
-				this._sPanel0 = JSON.stringify(p);
+				this._sPanel0 = this._sig(p);
 				this._changed();
 			}
+		},
+
+		/** Panelin adıma yazılacak kısmı (ekrandan türeyen alanlar hariç): değişiklik denetimi için. */
+		_sig: function (p) {
+			return JSON.stringify(p, function (k, v) { return DERIVED.indexOf(k) >= 0 ? undefined : v; });
 		},
 
 		onFlowChange: function (oEvent) {
@@ -237,7 +263,8 @@ sap.ui.define([
 			var oEdge = sId && sId.indexOf(">") > 0 && this._edge(sId);
 			if (oStep) {
 				oDs.setProperty("/p", this._stepPanel(oStep));
-				this._sPanel0 = JSON.stringify(oDs.getProperty("/p"));
+				this._sPanel0 = this._sig(oDs.getProperty("/p"));
+				this._loadParams();
 			} else if (oEdge) {
 				oDs.setProperty("/p", this._edgePanel(oEdge));
 			} else {
@@ -258,6 +285,9 @@ sap.ui.define([
 		},
 
 		_condText: function (c) {
+			if (String(c.expr || "").trim()) {
+				return c.expr;
+			}
 			if (!c.field) {
 				return this._text("dsOp_");
 			}
@@ -269,7 +299,9 @@ sap.ui.define([
 			var p = {
 				mode: "step", id: o.id, kind: o.kind, kindText: this._text(k.textKey), icon: k.icon, tone: k.tone || "x",
 				name: o.name, sub: o.sub, sla: o.sla, decisions: String(o.decisions || "").split(""),
-				set: FlowGraph.settings(o), hasSla: SLA_KINDS.indexOf(o.kind) >= 0, skipped: SKIPPED_KINDS.indexOf(o.kind) >= 0,
+				set: SysPanel.toPanel(o.kind, FlowGraph.settings(o), this._paramsOf(o.kind, FlowGraph.settings(o))),
+				params: this._paramsOf(o.kind, FlowGraph.settings(o)), missingText: "",
+				hasSla: SLA_KINDS.indexOf(o.kind) >= 0, skipped: FlowGraph.SKIPPED_KINDS.indexOf(o.kind) >= 0,
 				outs: this._g.edges.filter(function (e) { return e.src === o.id; }).map(function (e) {
 					return { id: e.src + ">" + e.tgt, label: e.label || "—", target: that._stepName(e.tgt), cond: that._condText(e.cond) };
 				})
@@ -289,16 +321,201 @@ sap.ui.define([
 		},
 
 		_edgePanel: function (e) {
+			var bExpr = !!String(e.cond.expr || "").trim();
 			return {
 				mode: "edge", edge: {
 					id: e.src + ">" + e.tgt, fromTo: this._text("dsEdgeFromTo", [this._stepName(e.src), this._stepName(e.tgt)]),
-					label: e.label, ret: e.ret, field: e.cond.field, op: e.cond.op, low: e.cond.low, high: e.cond.high, fieldState: "None"
+					label: e.label, ret: e.ret, err: !!e.err, field: e.cond.field, op: e.cond.op, low: e.cond.low, high: e.cond.high,
+					fieldState: "None", expr: e.cond.expr || "", exprState: "None", exprStateText: "",
+					mode: bExpr ? "expr" : "simple", isElse: !bExpr && !e.cond.field
 				}
 			};
 		},
 
 		_changed: function () {
 			this._bDirty = true;
+			this._needsAdmin();
+		},
+
+		/** Yayın düğmesi: SAP (fonksiyonlu) ya da kod adımı varsa yalnız yönetici (ileti 188). */
+		_needsAdmin: function () {
+			var oRow = this._row(this._ds().getProperty("/flowId"));
+			var bServer = !!(oRow && !this._bDirty && oRow.last.Status === "D" && oRow.last.NeedsAdmin);
+			this._ds().setProperty("/needsAdmin", bServer || FlowGraph.needsAdmin(this._g));
+		},
+
+		// --- Değişkenler sekmesi ---------------------------------------------------------------------------
+
+		/** Sekmedeki tablo grafiğin değişken dizisine bağlıdır; adlar ve sorunlar yenilenir. */
+		_syncVars: function () {
+			var oDs = this._ds(), that = this, aVars = this._g.vars;
+			var aIssues = FlowGraph.varIssues(aVars);
+			aVars.forEach(function (v, i) {
+				v.issue = aIssues[i];
+				v.issueText = aIssues[i] ? that._text(aIssues[i] === "dup" ? "dsVarErr_dup" : "dsVarErr_name") : "";
+			});
+			oDs.setProperty("/vars", aVars);
+			oDs.setProperty("/varNames", [{ key: "", text: "" }].concat(aVars.filter(function (v) { return !v.issue; }).map(function (v) {
+				return { key: v.name, text: v.name };
+			})));
+			oDs.refresh(true);
+			return aIssues.filter(Boolean).length === 0;
+		},
+
+		onVarAdd: function () {
+			this._g.vars.push({ name: "", type: "S", init: "", descr: "" });
+			this._changed();
+			this._syncVars();
+		},
+
+		onVarDelete: function (oEvent) {
+			var oCtx = oEvent.getSource().getBindingContext("ds"), i = Number(oCtx.getPath().split("/").pop());
+			this._g.vars.splice(i, 1);
+			this._changed();
+			this._syncVars();
+		},
+
+		onVarChange: function (oEvent) {
+			var v = oEvent.getSource().getBindingContext("ds").getObject();
+			v.name = String(v.name || "").trim().toUpperCase();
+			this._changed();
+			this._syncVars();
+		},
+
+		// --- SAP / kod adımı ----------------------------------------------------------------------------------
+
+		_target: function (sKind, oSet) {
+			return String((sKind === "sap" ? oSet.func : oSet["class"]) || "").trim().toUpperCase();
+		},
+
+		_paramsOf: function (sKind, oSet) {
+			var a = SYS_KINDS.indexOf(sKind) >= 0 && this._mParams[sKind + ":" + this._target(sKind, oSet)];
+			return SysPanel.params(a || []);
+		},
+
+		/** Seçili SAP/kod adımının parametreleri (WfFuncParam, FuncName ya da ClassName süzgeci); önbellekli. */
+		_loadParams: function () {
+			var oDs = this._ds(), p = oDs.getProperty("/p"), that = this;
+			if (!p || p.mode !== "step" || SYS_KINDS.indexOf(p.kind) < 0) {
+				return Promise.resolve();
+			}
+			var sTarget = this._target(p.kind, p.set), sKey = p.kind + ":" + sTarget, sId = p.id;
+			var pRows = !sTarget ? Promise.resolve([]) : this._mParams[sKey] ? Promise.resolve(this._mParams[sKey]) :
+				WfApi.read(this._wf(), "/WfFuncParam", [new Filter(p.kind === "sap" ? "FuncName" : "ClassName", FilterOperator.EQ, sTarget)],
+					[new Sorter("Param")], 500).then(function (a) {
+					that._mParams[sKey] = a;
+					return a;
+				}, function () { return []; });
+			return pRows.then(function (aRows) {
+				var q = oDs.getProperty("/p");
+				if (!q || q.id !== sId || that._target(q.kind, q.set) !== sTarget) {
+					return;
+				}
+				q.params = SysPanel.params(aRows);
+				q.paramRows = aRows;
+				SysPanel.refreshFields(q.set, q.params);
+				that._missing();
+			});
+		},
+
+		_missing: function () {
+			var oDs = this._ds(), q = oDs.getProperty("/p"), a = SysPanel.missing(q.paramRows, q.set["in"]);
+			q.missingText = a.length ? this._text("dsSysMissing", [a.join(", ")]) : "";
+			oDs.refresh(true);
+		},
+
+		onSysTargetChange: function () {
+			this._loadParams();
+		},
+
+		onSysParamChange: function (oEvent) {
+			var oCtx = oEvent.getSource().getBindingContext("ds"), m = oCtx.getObject(), q = this._ds().getProperty("/p");
+			var bOut = oCtx.getPath().indexOf("/out/") >= 0;
+			m.fields = SysPanel.fieldsOf(q.params[bOut ? "out" : "in"], m.param);
+			m.field = "";
+			m.row = 0;
+			this._missing();
+		},
+
+		_addRow: function (sList, oRow) {
+			var oDs = this._ds(), a = (oDs.getProperty("/p/set/" + sList) || []).slice();
+			a.push(oRow);
+			oDs.setProperty("/p/set/" + sList, a);
+			if (sList === "in") {
+				this._missing();
+			}
+		},
+
+		_delRow: function (oEvent, sList) {
+			var oDs = this._ds(), i = Number(oEvent.getSource().getBindingContext("ds").getPath().split("/").pop());
+			var a = (oDs.getProperty("/p/set/" + sList) || []).slice();
+			a.splice(i, 1);
+			oDs.setProperty("/p/set/" + sList, a);
+			if (sList === "in") {
+				this._missing();
+			}
+		},
+
+		onSysAddIn: function () {
+			this._addRow("in", { param: "", field: "", row: 0, expr: "", fields: [] });
+		},
+
+		onSysAddOut: function () {
+			this._addRow("out", { param: "", field: "", row: 0, "var": "", count: false, fields: [] });
+		},
+
+		onSysDelIn: function (oEvent) {
+			this._delRow(oEvent, "in");
+		},
+
+		onSysDelOut: function (oEvent) {
+			this._delRow(oEvent, "out");
+		},
+
+		// --- Atama adımı ve ifadeler --------------------------------------------------------------------------
+
+		onAssignAdd: function () {
+			this._addRow("lines", { text: "" });
+		},
+
+		onAssignDel: function (oEvent) {
+			this._delRow(oEvent, "lines");
+		},
+
+		/** İfade hatasının metni (ileti 178-193 karşılıkları). */
+		_exprMsg: function (e) {
+			return e && e.msgno ? this._text("dsExprErr" + e.msgno, e.args) : String(e && e.message || e);
+		},
+
+		/** "Dene" ortamı: simülasyon penceresindeki alan ve başlangıç değerleri. */
+		_tryEnv: function () {
+			var oSim = this._ds().getProperty("/sim"), mVal = { DECISION: "A" }, mVars = {};
+			oSim.fields.forEach(function (o) { mVal[o.field] = o.value; });
+			oSim.vars.forEach(function (o) { mVars[o.name] = o.value; });
+			return FlowGraph.env(this._g, mVal, FlowGraph.initVars(this._g, mVars));
+		},
+
+		_try: function (sExpr, sPrefix) {
+			try {
+				var v = Expr.evaluate(sExpr, this._tryEnv());
+				MessageToast.show((sPrefix || "") + this._text("dsTryResult", [Expr.toText(v), this._text("dsVarType_" + v.kind)]));
+			} catch (e) {
+				MessageBox.error(this._exprMsg(e));
+			}
+		},
+
+		onTryCond: function () {
+			this._try(this._ds().getProperty("/p/edge/expr"));
+		},
+
+		onAssignTry: function (oEvent) {
+			var sLine = oEvent.getSource().getBindingContext("ds").getProperty("text");
+			try {
+				var a = FlowGraph.parseAssign(sLine);
+				this._try(a.expr, a.name + " · ");
+			} catch (e) {
+				MessageBox.error(this._exprMsg(e));
+			}
 		},
 
 		onCanvasSelect: function (oEvent) {
@@ -393,18 +610,32 @@ sap.ui.define([
 
 		onApplyEdge: function () {
 			var oDs = this._ds(), q = oDs.getProperty("/p/edge"), e = this._edge(q.id);
+			var oNone = { field: "", op: "", low: "", high: "", expr: "" };
 			if (!e) {
 				return;
 			}
-			if (q.op && !String(q.field || "").trim()) {
+			var bCond = !q.err && !q.isElse;
+			if (bCond && q.mode === "expr") {
+				var aErr = String(q.expr || "").trim() ? Expr.check(q.expr, this._g.vars.map(function (v) { return v.name; })) :
+					[{ msgno: "178", args: ["1", "END"] }];
+				oDs.setProperty("/p/edge/exprState", aErr.length ? "Error" : "None");
+				oDs.setProperty("/p/edge/exprStateText", aErr.length ? this._exprMsg(aErr[0]) : "");
+				if (aErr.length) {
+					this.byId("dsCondExpr").focus();
+					return;
+				}
+			}
+			if (bCond && q.mode === "simple" && q.op && !String(q.field || "").trim()) {
 				oDs.setProperty("/p/edge/fieldState", "Error");
 				this.byId("dsCondField").focus();
 				return;
 			}
 			e.label = q.label;
 			e.ret = !!q.ret;
-			e.cond = q.op ? { field: String(q.field).trim().toUpperCase(), op: q.op, low: q.low || "", high: q.op === "BT" ? q.high || "" : "" } :
-				{ field: "", op: "", low: "", high: "" };
+			e.err = !!q.err;
+			e.cond = !bCond ? oNone : q.mode === "expr" ? Object.assign({}, oNone, { expr: q.expr.trim() }) :
+				q.op ? { field: String(q.field).trim().toUpperCase(), op: q.op, low: q.low || "", high: q.op === "BT" ? q.high || "" : "", expr: "" } :
+					oNone;
 			this._changed();
 			MessageToast.show(this._text("dsApplied"));
 			this._select(q.id);
@@ -422,6 +653,10 @@ sap.ui.define([
 		_save: function (bForce) {
 			var that = this;
 			this._takePanel();
+			if (!this._syncVars()) {
+				this._ds().setProperty("/tab", "vars");
+				return Promise.reject(new Error(this._text("dsVarsInvalid")));
+			}
 			if (!this._bDirty && !bForce) {
 				return Promise.resolve(null);
 			}
@@ -512,30 +747,41 @@ sap.ui.define([
 		},
 
 		/** Koşul alanı varsa örnek değer sorulur; yoksa doğrudan çalışır. */
+		/** Koşul alanı, değişken ya da SAP/kod adımı varsa değerler sorulur; yoksa doğrudan çalışır. */
 		onSimulate: function () {
-			var aFields = FlowGraph.condFields(this._g);
-			if (!aFields.length) {
-				this._runSim({});
+			this._takePanel();
+			var g = this._g, aFields = FlowGraph.condFields(g), oSim = this._ds().getProperty("/sim");
+			var bSys = g.steps.some(FlowGraph.isSystemStep);
+			if (!aFields.length && !g.vars.length && !bSys) {
+				this._runSim({}, {});
 				return;
 			}
-			var aOld = this._ds().getProperty("/sim/fields");
-			this._ds().setProperty("/sim/fields", aFields.map(function (f) {
-				var o = aOld.filter(function (x) { return x.field === f; })[0];
-				return { field: f, value: o ? o.value : "" };
-			}));
+			var old = function (a, sKey, s) {
+				var o = a.filter(function (x) { return x[sKey] === s; })[0];
+				return o && o.value;
+			};
+			this._ds().setProperty("/sim", {
+				fields: aFields.map(function (f) { return { field: f, value: old(oSim.fields, "field", f) || "" }; }),
+				vars: g.vars.map(function (v) {
+					var s = old(oSim.vars, "name", v.name);
+					return { name: v.name, value: s === undefined ? v.init : s };
+				}),
+				sys: oSim.sys || "ok", hasSys: bSys
+			});
 			this._dialog("Simulate").then(function (oDialog) { oDialog.open(); });
 		},
 
 		onSimulateRun: function () {
-			var m = {};
-			this._ds().getProperty("/sim/fields").forEach(function (o) { m[o.field] = o.value; });
+			var m = {}, mVars = {}, oSim = this._ds().getProperty("/sim");
+			oSim.fields.forEach(function (o) { m[o.field] = o.value; });
+			oSim.vars.forEach(function (o) { mVars[o.name] = o.value; });
 			this.byId("simDialog").close();
-			this._runSim(m);
+			this._runSim(m, { vars: mVars, sys: oSim.sys });
 		},
 
 		/** Yol 650 ms arayla vurgulanır, sonunda adım sayısı ve SLA toplamı (Ruling 9). */
-		_runSim: function (mValues) {
-			var r = FlowGraph.simulate(this._g, mValues), that = this, i = 0;
+		_runSim: function (mValues, oOpt) {
+			var r = FlowGraph.simulate(this._g, mValues, oOpt), that = this, i = 0;
 			if (!r.path.length) {
 				MessageToast.show(this._text("dsSimNoStart"));
 				return;
@@ -548,7 +794,9 @@ sap.ui.define([
 				if (i >= r.path.length) {
 					clearInterval(that._iSim);
 					that._iSim = null;
-					MessageToast.show(r.done ? that._text("dsSimDone", [r.path.length, r.hours]) : r.loop ?
+					MessageToast.show(r.done ? that._text("dsSimDone", [r.path.length, r.hours]) : r.failed ? (r.error ?
+						that._text("dsSimFailedErr", [that._stepName(r.failed), that._exprMsg(r.error)]) :
+						that._text("dsSimFailed", [that._stepName(r.failed)])) : r.loop ?
 						that._text("dsSimLoop", [that._stepName(r.loop)]) : that._text("dsSimStuck", [that._stepName(r.path[r.path.length - 1])]));
 				}
 			}, SIM_MS);

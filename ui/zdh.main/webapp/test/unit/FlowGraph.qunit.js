@@ -1,5 +1,5 @@
 /* global QUnit */
-sap.ui.define(["zdh/main/screens/designer/FlowGraph"], function (FlowGraph) {
+sap.ui.define(["zdh/main/screens/designer/FlowGraph", "zdh/main/screens/designer/SysPanel"], function (FlowGraph, SysPanel) {
 	"use strict";
 
 	var pGraphs = fetch(sap.ui.require.toUrl("zdh/main/localService/wf/data/graphs.json")).then(function (r) { return r.json(); });
@@ -14,9 +14,14 @@ sap.ui.define(["zdh/main/screens/designer/FlowGraph"], function (FlowGraph) {
 
 	QUnit.module("FlowGraph");
 
-	QUnit.test("KINDS: 12 tür, şekil ve etiket anahtarı", function (assert) {
+	QUnit.test("KINDS: 14 tür, şekil ve etiket anahtarı", function (assert) {
 		var a = Object.keys(FlowGraph.KINDS);
-		assert.deepEqual(a, ["start", "end", "task", "parallel", "gateway", "review", "final", "esign", "sap", "mail", "timer", "sub"]);
+		assert.deepEqual(a, ["start", "end", "task", "parallel", "gateway", "review", "final", "esign", "sap", "code", "assign", "mail",
+			"timer", "sub"]);
+		assert.equal(FlowGraph.KINDS.assign.icon, "sap-icon://edit-outside");
+		assert.equal(FlowGraph.KINDS.assign.shape, "rect");
+		assert.equal(FlowGraph.KINDS.code.icon, "sap-icon://syntax");
+		assert.deepEqual(FlowGraph.SKIPPED_KINDS, ["mail", "timer", "sub"]);
 		assert.equal(FlowGraph.KINDS.start.shape, "circle");
 		assert.equal(FlowGraph.KINDS.gateway.shape, "diamond");
 		assert.equal(FlowGraph.KINDS.esign.shape, "rect");
@@ -28,11 +33,80 @@ sap.ui.define(["zdh/main/screens/designer/FlowGraph"], function (FlowGraph) {
 		var g = tiny();
 		assert.equal(g.steps[1].name, "");
 		assert.equal(g.steps[1].sla, 0);
-		assert.deepEqual(g.edges[0].cond, { field: "", op: "", low: "", high: "" });
+		assert.deepEqual(g.edges[0].cond, { field: "", op: "", low: "", high: "", expr: "" });
 		assert.strictEqual(g.edges[0].ret, false);
+		assert.strictEqual(g.edges[0].err, false);
 		var g2 = FlowGraph.fromJson(FlowGraph.toJson(g));
 		assert.deepEqual(g2, g, "aynı");
-		assert.deepEqual(FlowGraph.fromJson(""), { steps: [], edges: [] }, "boş");
+		assert.deepEqual(FlowGraph.fromJson(""), { steps: [], edges: [], vars: [] }, "boş");
+	});
+
+	QUnit.test("JSON gidiş-dönüş: vars, cond.expr ve err korunur", function (assert) {
+		var g = FlowGraph.fromJson(JSON.stringify({
+			steps: [{ id: "n1", kind: "start" }, { id: "n2", kind: "sap" }, { id: "n3", kind: "end" }],
+			edges: [{ src: "n1", tgt: "n2" }, { src: "n2", tgt: "n3", cond: { expr: "TUTAR > 10" } }, { src: "n2", tgt: "n1", err: true }],
+			vars: [{ name: "TUTAR", type: "N", init: "0", descr: "Tutar" }, { name: "AD" }]
+		}));
+		assert.deepEqual(g.vars, [{ name: "TUTAR", type: "N", init: "0", descr: "Tutar" }, { name: "AD", type: "S", init: "", descr: "" }]);
+		assert.equal(g.edges[1].cond.expr, "TUTAR > 10");
+		assert.strictEqual(g.edges[2].err, true);
+		g.vars[0].nameState = "Error";
+		var o = JSON.parse(FlowGraph.toJson(g));
+		assert.deepEqual(o.vars[0], { name: "TUTAR", type: "N", init: "0", descr: "Tutar" }, "yalnız tanım alanları yazılır");
+		assert.equal(o.edges[1].cond.expr, "TUTAR > 10");
+		assert.strictEqual(o.edges[2].err, true);
+		assert.deepEqual(FlowGraph.fromJson(FlowGraph.toJson(g)).edges, g.edges);
+	});
+
+	QUnit.test("normalizeSettings: eski onError eşlemesi, op silinir", function (assert) {
+		assert.deepEqual(FlowGraph.normalizeSettings("sap", { onError: "r" }), { retry: 3, onError: "wait" });
+		assert.deepEqual(FlowGraph.normalizeSettings("sap", { op: "inv", onError: "s" }), { onError: "stop" });
+		assert.deepEqual(FlowGraph.normalizeSettings("sap", { onError: "r", retry: 2 }), { retry: 2, onError: "wait" }, "verilen retry korunur");
+		assert.deepEqual(FlowGraph.normalizeSettings("code", { onError: "branch" }), { onError: "branch" });
+		var o = FlowGraph.settings({ kind: "sap", settings: "{\"op\":\"inv\",\"onError\":\"r\"}" });
+		assert.equal(o.onError, "wait");
+		assert.equal(o.retry, 3);
+		assert.equal(o.waitMin, 5, "varsayılan");
+		assert.equal(o.commit, "auto");
+		assert.strictEqual(o.op, undefined);
+		assert.deepEqual(FlowGraph.settings({ kind: "code", settings: "" }).commit, "none");
+		assert.deepEqual(FlowGraph.settings({ kind: "assign", settings: "" }), { lines: [] });
+	});
+
+	QUnit.test("applyPanel: atama satırları ve sistem adımı eşlemeleri temizlenerek yazılır", function (assert) {
+		var o = bare("assign");
+		FlowGraph.applyPanel(o, { name: "Ata", set: { lines: [{ text: "TUTAR = 1 + 2" }, { text: "  " }] } });
+		assert.deepEqual(JSON.parse(o.settings), { lines: ["TUTAR = 1 + 2"] });
+		var s = bare("sap");
+		FlowGraph.applyPanel(s, { name: "BAPI", set: { func: "bapi_x", returnVar: "", commit: "auto", retry: 0, waitMin: 5, onError: "stop",
+			rerun: false, op: "inv",
+			"in": [{ param: "DOCUMENTHEADER", field: "COMP_CODE", row: 0, expr: "'1000'", fields: [{ key: "COMP_CODE" }] }, { param: "", expr: "1" }],
+			out: [{ param: "OBJ_KEY", field: "", row: 0, "var": "KEY", count: false, fields: [] },
+				{ param: "RETURN", count: true, "var": "N", field: "X", row: 2 }] } });
+		var j = JSON.parse(s.settings);
+		assert.equal(j.func, "BAPI_X");
+		assert.strictEqual(j.op, undefined);
+		assert.deepEqual(j["in"], [{ param: "DOCUMENTHEADER", field: "COMP_CODE", expr: "'1000'" }]);
+		assert.deepEqual(j.out, [{ param: "OBJ_KEY", "var": "KEY" }, { param: "RETURN", count: true, "var": "N" }]);
+	});
+
+	QUnit.test("needsAdmin: kod adımı ya da fonksiyonu dolu SAP adımı", function (assert) {
+		var g = tiny();
+		assert.notOk(FlowGraph.needsAdmin(g));
+		var s = FlowGraph.addStep(g, "sap", 0, 0);
+		assert.notOk(FlowGraph.needsAdmin(g), "fonksiyonsuz SAP adımı atlanır");
+		s.settings = JSON.stringify({ func: "BAPI_X" });
+		assert.ok(FlowGraph.needsAdmin(g));
+		s.kind = "assign";
+		assert.notOk(FlowGraph.needsAdmin(g));
+		FlowGraph.addStep(g, "code", 0, 0);
+		assert.ok(FlowGraph.needsAdmin(g));
+	});
+
+	QUnit.test("varIssues: ad kuralı, ayrılmış ad, yineleme ve tip", function (assert) {
+		var a = FlowGraph.varIssues([{ name: "TUTAR", type: "N" }, { name: "1X", type: "S" }, { name: "AND", type: "S" },
+			{ name: "TUTAR", type: "S" }, { name: "OK", type: "Q" }]);
+		assert.deepEqual(a, ["", "name", "name", "dup", "type"]);
 	});
 
 	QUnit.test("nodeBox: daire 44, eşkenar dörtgen 68, dikdörtgen 200×56", function (assert) {
@@ -113,6 +187,52 @@ sap.ui.define(["zdh/main/screens/designer/FlowGraph"], function (FlowGraph) {
 		});
 	});
 
+	function sysGraph(sOnError) {
+		return FlowGraph.fromJson(JSON.stringify({
+			steps: [{ id: "n1", kind: "start" }, { id: "n2", kind: "assign", settings: JSON.stringify({ lines: ["TUTAR = TUTAR * 2"] }) },
+				{ id: "n3", kind: "sap", settings: JSON.stringify({ func: "BAPI_X", onError: sOnError }) },
+				{ id: "n4", kind: "gateway" }, { id: "n5", kind: "end" }, { id: "n6", kind: "end" }, { id: "n7", kind: "task" }],
+			edges: [{ src: "n1", tgt: "n2" }, { src: "n2", tgt: "n3" }, { src: "n3", tgt: "n4" }, { src: "n3", tgt: "n7", err: true },
+				{ src: "n4", tgt: "n5", cond: { expr: "TUTAR > 100 AND DOC.DOCTYPE = 'ZFI'" } }, { src: "n4", tgt: "n6" }, { src: "n7", tgt: "n6" }],
+			vars: [{ name: "TUTAR", type: "N", init: "60" }]
+		}));
+	}
+
+	QUnit.test("simulate: atama ve ifadeli koşul değerlendirilir, sistem adımı başarı varsayılır", function (assert) {
+		var r = FlowGraph.simulate(sysGraph("stop"), { DOCTYPE: "ZFI" });
+		assert.deepEqual(r.path, ["n1", "n2", "n3", "n4", "n5"]);
+		assert.equal(r.vars.TUTAR, "120");
+		r = FlowGraph.simulate(sysGraph("stop"), { DOCTYPE: "ZFI" }, { vars: { TUTAR: "10" } });
+		assert.deepEqual(r.path, ["n1", "n2", "n3", "n4", "n6"], "başlangıç değeri verilir, koşul yanlış: Değilse kenarı");
+	});
+
+	QUnit.test("simulate: sistem adımı hatası onError'a göre hata kenarı ya da durma", function (assert) {
+		var r = FlowGraph.simulate(sysGraph("branch"), {}, { sys: "err" });
+		assert.deepEqual(r.path, ["n1", "n2", "n3", "n7", "n6"], "hata kenarı");
+		r = FlowGraph.simulate(sysGraph("stop"), {}, { sys: "err" });
+		assert.deepEqual(r.path, ["n1", "n2", "n3"]);
+		assert.equal(r.failed, "n3");
+		assert.notOk(r.done);
+	});
+
+	QUnit.test("simulate: atama hatası örneği durdurur", function (assert) {
+		var g = sysGraph("stop");
+		g.steps[1].settings = JSON.stringify({ lines: ["TUTAR = 1/0"] });
+		var r = FlowGraph.simulate(g, {});
+		assert.equal(r.failed, "n2");
+		assert.equal(r.error.msgno, "181");
+	});
+
+	QUnit.test("evalCond: ifade doluysa basit koşul yok sayılır; hata yanlış", function (assert) {
+		assert.ok(FlowGraph.evalCond({ field: "X", op: "EQ", low: "1", expr: "IDX.X = 2" }, { X: "2" }));
+		assert.notOk(FlowGraph.evalCond({ field: "", expr: "1/0 = 1" }, {}), "hata yanlış");
+		assert.notOk(FlowGraph.evalCond({ field: "", expr: "1 + 1" }, {}), "mantıksal değil: yanlış");
+	});
+
+	QUnit.test("condFields: ifadedeki belge ve indeks alanları da sorulur", function (assert) {
+		assert.deepEqual(FlowGraph.condFields(sysGraph("stop")), ["DOCTYPE"]);
+	});
+
 	QUnit.test("condFields: koşul alanları (DECISION hariç) tekil", function (assert) {
 		return graph("WF02-2").then(function (g) {
 			assert.deepEqual(FlowGraph.condFields(g), ["OPENCHG"]);
@@ -184,5 +304,41 @@ sap.ui.define(["zdh/main/screens/designer/FlowGraph"], function (FlowGraph) {
 		assert.strictEqual(FlowGraph.userKey(aUsers, "", "x_user"), "X_USER", "listede yoksa SAP kullanıcı kodu olarak büyük harf");
 		assert.strictEqual(FlowGraph.userKey(aUsers, "", "  "), "", "boş");
 		assert.strictEqual(FlowGraph.userKey(null, "", "31200"), "31200", "liste yüklenmemişse");
+	});
+	QUnit.module("SysPanel");
+
+	var ROWS = [
+		{ Param: "HEADER", Kind: "I", Type: "BAPIACHE09", Optional: false, Fields: "[\"COMP_CODE\"]" },
+		{ Param: "OPT", Kind: "I", Type: "", Optional: true, Fields: "[]" },
+		{ Param: "KEY", Kind: "E", Type: "C", Optional: true, Fields: "[]" },
+		{ Param: "ITEMS", Kind: "T", Type: "BAPIACGL09", Optional: true, Fields: "[\"GL_ACCOUNT\"]" },
+		{ Param: "SUM", Kind: "O", Type: "N", Optional: true, Fields: "bozuk" }
+	];
+
+	QUnit.test("params: girdi I/C/T, çıktı E/C/T/O; alanlar JSON'dan", function (assert) {
+		var p = SysPanel.params(ROWS);
+		assert.deepEqual(p["in"].map(function (x) { return x.key; }), ["HEADER", "OPT", "ITEMS"]);
+		assert.deepEqual(p.out.map(function (x) { return x.key; }), ["KEY", "ITEMS", "SUM"]);
+		assert.deepEqual(p["in"][0].fields, [{ key: "COMP_CODE" }]);
+		assert.deepEqual(p.out[2].fields, [], "bozuk JSON");
+		assert.equal(p["in"][0].text, "HEADER · I · BAPIACHE09 *", "zorunlu işaretli");
+	});
+
+	QUnit.test("missing: eşlenmemiş zorunlu girdiler (186)", function (assert) {
+		assert.deepEqual(SysPanel.missing(ROWS, []), ["HEADER"]);
+		assert.deepEqual(SysPanel.missing(ROWS, [{ param: "header", field: "COMP_CODE" }]), []);
+	});
+
+	QUnit.test("toPanel → applyPanel gidiş-dönüş", function (assert) {
+		var oSet = { func: "BAPI_X", "in": [{ param: "HEADER", field: "COMP_CODE", expr: "'1000'" }], out: [{ param: "ITEMS", count: true, "var": "N" }] };
+		var oPanel = SysPanel.toPanel("sap", oSet, SysPanel.params(ROWS));
+		assert.deepEqual(oPanel["in"][0].fields, [{ key: "COMP_CODE" }]);
+		assert.strictEqual(oPanel.out[0].count, true);
+		var o = { id: "s1", kind: "sap", settings: "" };
+		FlowGraph.applyPanel(o, { name: "x", set: oPanel });
+		var j = JSON.parse(o.settings);
+		assert.deepEqual(j["in"], oSet["in"]);
+		assert.deepEqual(j.out, oSet.out);
+		assert.deepEqual(SysPanel.toPanel("assign", { lines: ["A = 1"] }).lines, [{ text: "A = 1" }]);
 	});
 });

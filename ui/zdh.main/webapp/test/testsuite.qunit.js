@@ -22,6 +22,7 @@ sap.ui.define(function () {
 			"unit/FlowsModel": { title: "Akış izleme modeli" },
 			"unit/SharesModel": { title: "Paylaşımlar modeli" },
 			"unit/FlowGraph": { title: "Akış grafiği" },
+			"unit/Expr": { title: "Akış ifade dili (istemci)" },
 			"unit/DashModel": { title: "Gösterge paneli modeli" },
 			"unit/ReportModel": { title: "Rapor modeli" },
 			"unit/ReviewModel": { title: "Belge inceleme modeli" },

@@ -104,4 +104,43 @@ sap.ui.define(["sap/ui/model/odata/v4/ODataModel"], function (ODataModel) {
 			assert.deepEqual(a.map(function (c) { return c.getProperty("Ver") + c.getProperty("Status"); }).sort(), ["1O", "2P"]);
 		});
 	});
+	QUnit.test("tasarımcı listeleri: etkin fonksiyonlar, kod sınıfları ve FuncName/ClassName süzgeçli parametreler", function (assert) {
+		var oModel = model();
+		return Promise.all([
+			oModel.bindList("/WfFunc", null, null, null, { $filter: "Active eq true" }).requestContexts(0, 100),
+			oModel.bindList("/WfAction", null, null, null, { $filter: "Active eq true" }).requestContexts(0, 100),
+			oModel.bindList("/WfFuncParam", null, null, null, { $filter: "FuncName eq 'BAPI_ACC_DOCUMENT_POST'" }).requestContexts(0, 100),
+			oModel.bindList("/WfFuncParam", null, null, null, { $filter: "ClassName eq 'ZCL_DH_WF_ACT_SAMPLE'" }).requestContexts(0, 100)
+		]).then(function (r) {
+			assert.ok(r[0].length >= 2, "fonksiyon");
+			assert.equal(r[1][0].getProperty("ClassName"), "ZCL_DH_WF_ACT_SAMPLE");
+			var oHead = r[2].filter(function (c) { return c.getProperty("Param") === "DOCUMENTHEADER"; })[0];
+			assert.ok(JSON.parse(oHead.getProperty("Fields")).indexOf("COMP_CODE") >= 0, "yapı alanları");
+			assert.deepEqual(r[3].map(function (c) { return c.getProperty("Param") + c.getProperty("Kind"); }), ["AI", "BI", "SUMO"]);
+		});
+	});
+
+	QUnit.test("saveGraph: kod adımı NeedsAdmin yapar; vars, cond.expr, err ve atama korunur", function (assert) {
+		var oModel = model(), sNs = "com.sap.gateway.srvd.zui_dh_wf.v0001.";
+		var oCtx = oModel.bindContext("/Flow(FlowId='WF04',Ver=1)").getBoundContext();
+		var oSave = oModel.bindContext(sNs + "saveGraph(...)", oCtx);
+		var oGraph = { steps: [{ id: "n1", kind: "start" }, { id: "n2", kind: "assign", settings: "{\"lines\":[\"A = 1\"]}" },
+			{ id: "n3", kind: "code", settings: "{\"class\":\"ZCL_DH_WF_ACT_SAMPLE\"}" }, { id: "n4", kind: "end" }],
+		edges: [{ src: "n1", tgt: "n2" }, { src: "n2", tgt: "n3", cond: { expr: "A > 0" } }, { src: "n3", tgt: "n4" },
+			{ src: "n3", tgt: "n4", err: true }],
+		vars: [{ name: "A", type: "N", init: "0", descr: "" }] };
+		oSave.setParameter("Graph", JSON.stringify(oGraph));
+		return run(oSave).then(function () {
+			var oRow = oSave.getBoundContext().getObject();
+			assert.strictEqual(oRow.NeedsAdmin, true, "NeedsAdmin");
+			var oGet = oModel.bindContext("/Flow(FlowId='WF04',Ver=" + oRow.Ver + ")/" + sNs + "getGraph(...)");
+			return run(oGet).then(function () {
+				var g = JSON.parse(oGet.getBoundContext().getProperty("Graph"));
+				assert.deepEqual(g.vars, oGraph.vars);
+				assert.equal(g.edges[1].cond.expr, "A > 0");
+				assert.strictEqual(g.edges[3].err, true);
+				assert.equal(g.steps[1].kind, "assign");
+			});
+		});
+	});
 });

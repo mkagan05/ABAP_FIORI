@@ -1,7 +1,7 @@
-sap.ui.define([], function () {
+sap.ui.define(["./Expr"], function (Expr) {
 	"use strict";
 
-	/** 12 adım türü (prototip designer KIND): etiket anahtarı, simge, şekil, palet tonu. */
+	/** 14 adım türü (prototip designer KIND): etiket anahtarı, simge, şekil, palet tonu. */
 	var KINDS = {
 		start: { textKey: "dsKindStart", icon: "sap-icon://media-play", shape: "circle", tone: "g" },
 		end: { textKey: "dsKindEnd", icon: "sap-icon://stop", shape: "circle", tone: "n" },
@@ -12,6 +12,8 @@ sap.ui.define([], function () {
 		final: { textKey: "dsKindFinal", icon: "sap-icon://locked", shape: "rect", tone: "g" },
 		esign: { textKey: "dsKindEsign", icon: "sap-icon://signature", shape: "rect", tone: "v", planned: true },
 		sap: { textKey: "dsKindSap", icon: "sap-icon://sap-box", shape: "rect", tone: "" },
+		code: { textKey: "dsKindCode", icon: "sap-icon://syntax", shape: "rect", tone: "" },
+		assign: { textKey: "dsKindAssign", icon: "sap-icon://edit-outside", shape: "rect", tone: "" },
 		mail: { textKey: "dsKindMail", icon: "sap-icon://email", shape: "rect", tone: "" },
 		timer: { textKey: "dsKindTimer", icon: "sap-icon://fob-watch", shape: "rect", tone: "" },
 		sub: { textKey: "dsKindSub", icon: "sap-icon://process", shape: "rect", tone: "" }
@@ -24,12 +26,20 @@ sap.ui.define([], function () {
 		review: { mode: "track", who: "", collab: "co", accept: "owner", rounds: 3, interim: true, compare: true, ext: false },
 		final: { verNo: "major", stop: true, acceptAll: true, pdfa: true, lock: true, keep: true, sap: true, cabinet: "" },
 		esign: { provider: "", format: "pades" },
-		sap: { op: "inv", onError: "r" },
+		sap: { func: "", "in": [], out: [], returnVar: "", commit: "auto", retry: 0, waitMin: 5, onError: "stop", rerun: false },
+		code: { "class": "", "in": [], out: [], commit: "none", retry: 0, waitMin: 5, onError: "stop", rerun: false },
+		assign: { lines: [] },
 		start: { trigger: "up", manual: true },
 		end: { docStatus: "a", notify: true }
 	};
 	var STEP = { id: "", kind: "task", name: "", sub: "", x: 0, y: 0, assign: "", role: "", user: "", rule: "", sla: 0, slaAct: "",
 		decisions: "", form: "", settings: "" };
+
+	var VAR = { name: "", type: "S", init: "", descr: "" };
+	var VAR_TYPES = ["S", "N", "D", "B"];
+	/** Çalışmayan, motorun atlayıp geçmişe yazdığı türler. */
+	var SKIPPED_KINDS = ["mail", "timer", "sub"];
+	var SYS_KINDS = ["sap", "code"];
 
 	var ASSIGNED = ["task", "parallel", "review"];
 	var PANEL_KEYS = ["assign", "role", "user", "rule", "slaAct", "form"];
@@ -60,12 +70,41 @@ sap.ui.define([], function () {
 		return str(a) === str(b) ? 0 : str(a) < str(b) ? -1 : 1;
 	}
 
+	function emptyCond() {
+		return { field: "", op: "", low: "", high: "", expr: "" };
+	}
+	function isCond(c) {
+		return !!(c && (c.field || String(c.expr || "").trim()));
+	}
+	/** Eşleme satırı: boş anahtarlar yazılmaz; count satırında alan/satır yoktur (ZCL_DH_WF_ENGINE ty_sys_map). */
+	function cleanMap(o, bOut) {
+		var r = { param: str(o.param).trim().toUpperCase() };
+		if (bOut && o.count) {
+			r.count = true;
+		} else {
+			if (str(o.field).trim()) {
+				r.field = str(o.field).trim().toUpperCase();
+			}
+			if (num(o.row) > 0) {
+				r.row = Math.floor(num(o.row));
+			}
+		}
+		if (bOut) {
+			r["var"] = str(o["var"]).trim().toUpperCase();
+		} else {
+			r.expr = str(o.expr);
+		}
+		return r;
+	}
+
 	/**
 	 * Akış grafiği (ZCL_DH_WF_GRAPH JSON biçimi): okuma/yazma, çizim ölçüleri, düzenleme ve istemci simülasyonu.
 	 * @namespace zdh.main.screens.designer.FlowGraph
 	 */
 	var FlowGraph = {
 		KINDS: KINDS,
+		SKIPPED_KINDS: SKIPPED_KINDS,
+		VAR_TYPES: VAR_TYPES,
 
 		/** JSON metninden grafik; eksik alanlar varsayılanla. */
 		fromJson: function (sJson) {
@@ -80,14 +119,71 @@ sap.ui.define([], function () {
 				}),
 				edges: (o.edges || []).map(function (e) {
 					var c = e.cond || {};
-					return { src: str(e.src), tgt: str(e.tgt), label: str(e.label), ret: !!e.ret,
-						cond: { field: str(c.field), op: str(c.op), low: str(c.low), high: str(c.high) } };
+					return { src: str(e.src), tgt: str(e.tgt), label: str(e.label), ret: !!e.ret, err: !!e.err,
+						cond: { field: str(c.field), op: str(c.op), low: str(c.low), high: str(c.high), expr: str(c.expr) } };
+				}),
+				vars: (o.vars || []).map(function (v) {
+					return FlowGraph.cleanVar(v);
 				})
 			};
 		},
 
+		/** Değişken tanımı: yalnız name, type, init, descr (ekran alanları yazılmaz). */
+		cleanVar: function (v) {
+			var r = {};
+			Object.keys(VAR).forEach(function (k) {
+				r[k] = str(v[k] === undefined || v[k] === null || v[k] === "" ? VAR[k] : v[k]);
+			});
+			r.name = r.name.trim().toUpperCase();
+			return r;
+		},
+
 		toJson: function (oGraph) {
-			return JSON.stringify({ steps: oGraph.steps, edges: oGraph.edges });
+			return JSON.stringify({ steps: oGraph.steps, edges: oGraph.edges, vars: (oGraph.vars || []).map(FlowGraph.cleanVar) });
+		},
+
+		/**
+		 * Değişken tanımlarının sorunları, satır başına: "" yok, "name" ad kuralı ya da ayrılmış ad, "dup" yinelenen ad,
+		 * "type" bilinmeyen tip.
+		 */
+		varIssues: function (aVars) {
+			var aSeen = [];
+			return (aVars || []).map(function (v) {
+				var s = str(v.name).trim().toUpperCase();
+				var sIssue = !Expr.isVarName(s) ? "name" : aSeen.indexOf(s) >= 0 ? "dup" : VAR_TYPES.indexOf(v.type) < 0 ? "type" : "";
+				aSeen.push(s);
+				return sIssue;
+			});
+		},
+
+		/** SAP (fonksiyonu dolu) ya da kod adımı: yayını yalnız yönetici yapar (ileti 188). */
+		needsAdmin: function (oGraph) {
+			return oGraph.steps.some(function (s) {
+				return s.kind === "code" || (s.kind === "sap" && !!str(FlowGraph.settings(s).func).trim());
+			});
+		},
+
+		/** Çalıştırılan sistem adımı mı (fonksiyonsuz SAP adımı atlanır). */
+		isSystemStep: function (oStep) {
+			return oStep.kind === "code" || (oStep.kind === "sap" && !!str(FlowGraph.settings(oStep).func).trim());
+		},
+
+		/**
+		 * Kayıtlı ayarların eski değerleri (motor settings_sys ile aynı): onError "r" → retry 3 (verilmemişse) + "wait",
+		 * "s" → "stop"; kaldırılan "op" silinir. Yalnız verilen anahtarlar döner.
+		 */
+		normalizeSettings: function (sKind, o) {
+			var r = Object.assign({}, o);
+			if (SYS_KINDS.indexOf(sKind) >= 0) {
+				delete r.op;
+				if (r.onError === "r") {
+					r.retry = num(r.retry) || 3;
+					r.onError = "wait";
+				} else if (r.onError === "s") {
+					r.onError = "stop";
+				}
+			}
+			return r;
 		},
 
 		/** Adımın ayarları: türün varsayılanları üzerine kayıtlı JSON; bozuk JSON yok sayılır. */
@@ -98,7 +194,8 @@ sap.ui.define([], function () {
 			} catch (e) {
 				o = {};
 			}
-			return Object.assign({}, SETTINGS[oStep.kind] || {}, o && typeof o === "object" ? o : {});
+			var oDef = JSON.parse(JSON.stringify(SETTINGS[oStep.kind] || {}));
+			return Object.assign(oDef, this.normalizeSettings(oStep.kind, o && typeof o === "object" ? o : {}));
 		},
 
 		/** Paneldeki ayarlardan yalnız türün anahtarları (gizli alanların değerleri kaydedilmez). */
@@ -160,6 +257,21 @@ sap.ui.define([], function () {
 				o.decisions = ["A", "R", "B"].filter(function (d) { return aDec.indexOf(d) >= 0; }).join("") || "A";
 			}
 			var oSet = this.pickSettings(o.kind, p.set);
+			if (o.kind === "assign") {
+				oSet.lines = (oSet.lines || []).map(function (x) { return typeof x === "string" ? x : str(x && x.text); })
+					.filter(function (x) { return x.trim() !== ""; });
+			}
+			if (SYS_KINDS.indexOf(o.kind) >= 0) {
+				oSet[o.kind === "sap" ? "func" : "class"] = str(oSet[o.kind === "sap" ? "func" : "class"]).trim().toUpperCase();
+				if (o.kind === "sap") {
+					oSet.returnVar = str(oSet.returnVar).trim().toUpperCase();
+				}
+				oSet["in"] = (oSet["in"] || []).filter(function (m) { return str(m.param).trim(); }).map(function (m) { return cleanMap(m, false); });
+				oSet.out = (oSet.out || []).filter(function (m) { return str(m.param).trim(); }).map(function (m) { return cleanMap(m, true); });
+				oSet.retry = Math.max(0, Math.min(5, Math.floor(num(oSet.retry))));
+				oSet.waitMin = Math.max(1, Math.floor(num(oSet.waitMin)) || 5);
+				oSet.rerun = !!oSet.rerun;
+			}
 			o.settings = Object.keys(oSet).length ? JSON.stringify(oSet) : "";
 		},
 
@@ -219,7 +331,7 @@ sap.ui.define([], function () {
 				oGraph.edges.some(function (e) { return e.src === sSrc && e.tgt === sTgt; })) {
 				return null;
 			}
-			var e = { src: sSrc, tgt: sTgt, label: "", ret: false, cond: { field: "", op: "", low: "", high: "" } };
+			var e = { src: sSrc, tgt: sTgt, label: "", ret: false, err: false, cond: emptyCond() };
 			oGraph.edges.push(e);
 			return e;
 		},
@@ -232,8 +344,19 @@ sap.ui.define([], function () {
 			return oGraph.steps.length < n;
 		},
 
-		/** ZCL_DH_WF_COND kuralları: boş alan doğru; eksik değer yanlış; iki taraf sayıysa sayısal. */
-		evalCond: function (oCond, mValues) {
+		/**
+		 * ZCL_DH_WF_COND kuralları: ifade doluysa yalnız o (hata ya da mantıksal olmayan sonuç yanlış); boş alan doğru;
+		 * eksik değer yanlış; iki taraf sayıysa sayısal.
+		 * @param {object} [oEnv] ifade ortamı (Expr.env); verilmezse mValues'tan kurulur
+		 */
+		evalCond: function (oCond, mValues, oEnv) {
+			if (oCond && str(oCond.expr).trim()) {
+				try {
+					return Expr.evaluateBool(oCond.expr, oEnv || Expr.env({ values: mValues }));
+				} catch (e) {
+					return false;
+				}
+			}
 			if (!oCond || !oCond.field) {
 				return true;
 			}
@@ -254,27 +377,84 @@ sap.ui.define([], function () {
 			}
 		},
 
-		/** Koşullarda kullanılan alanlar (DECISION simülasyonda onay sayılır). */
+		/** Koşullarda kullanılan alanlar; ifadelerde DOC.X ve IDX.X (DECISION simülasyonda onay sayılır). */
 		condFields: function (oGraph) {
 			var a = [];
-			oGraph.edges.forEach(function (e) {
-				var f = e.cond.field;
+			var add = function (f) {
 				if (f && f !== "DECISION" && a.indexOf(f) < 0) {
 					a.push(f);
+				}
+			};
+			oGraph.edges.forEach(function (e) {
+				if (str(e.cond.expr).trim()) {
+					var r = Expr.refs(e.cond.expr);
+					r.doc.concat(r.idx).forEach(add);
+				} else {
+					add(e.cond.field);
 				}
 			});
 			return a;
 		},
 
+		/** Başlangıç değerleri: tanımın INIT'i tipe göre; uymayan INIT boş (ZCL_DH_WF_VARS init). */
+		initVars: function (oGraph, mOver) {
+			var m = {};
+			(oGraph.vars || []).forEach(function (v) {
+				var d = FlowGraph.cleanVar(v), s = mOver && mOver[d.name] !== undefined ? mOver[d.name] : d.init;
+				try {
+					m[d.name] = Expr.store(d.name, d.type, { kind: "S", value: str(s) });
+				} catch (e) {
+					m[d.name] = "";
+				}
+			});
+			return m;
+		},
+
+		/** Grafiğin ifade ortamı: değişkenler (tanım ve değer), belge/indeks alanları. */
+		env: function (oGraph, mValues, mVars) {
+			return Expr.env({ defs: (oGraph.vars || []).map(FlowGraph.cleanVar), vars: mVars || this.initVars(oGraph), values: mValues });
+		},
+
+		/**
+		 * Atama satırı "AD = ifade" (motor parse_assign): ilk "=" ayırır; ad kuralı 180.
+		 * @returns {{name: string, expr: string}} satır
+		 * @throws {Error} 178 "=" yok, 180 geçersiz ad
+		 */
+		parseAssign: function (sLine) {
+			var i = str(sLine).indexOf("=");
+			if (i < 0) {
+				var e = new Error("178");
+				e.msgno = "178";
+				e.args = ["1", str(sLine)];
+				throw e;
+			}
+			var sName = sLine.slice(0, i).trim().toUpperCase();
+			if (!/^[A-Z][A-Z0-9_]{0,29}$/.test(sName)) {
+				var e2 = new Error("180");
+				e2.msgno = "180";
+				e2.args = [sName];
+				throw e2;
+			}
+			return { name: sName, expr: sLine.slice(i + 1) };
+		},
+
 		/**
 		 * Örnek değerlerle yol (Ruling 9): görevler onaylanır (iade kenarı atlanır), koşul kapısı tüm kenarlara bakar;
-		 * koşulu sağlayan ilk kenar, yoksa koşulsuz kenar. Bir adıma ikinci kez gelinirse döngü olarak durur.
-		 * @returns {{path: string[], hours: number, done: boolean, loop: string}} yol, SLA toplamı
+		 * koşulu sağlayan ilk kenar, yoksa koşulsuz kenar ("Değilse"). Hata kenarları yalnız sistem adımı hatasında.
+		 * Atama satırları değerlendirilir (hata örneği durdurur). SAP/kod adımları çağrılmaz: oOpt.sys "err" ise
+		 * hata varsayılır (onError "branch" hata kenarına gider, diğerleri durur), yoksa başarı.
+		 * Bir adıma ikinci kez gelinirse döngü olarak durur.
+		 * @param {object} [oOpt] vars: başlangıç değerleri (ad → metin), sys: "ok" | "err"
+		 * @returns {{path: string[], hours: number, done: boolean, loop: string, failed: string, error: Error,
+		 *   vars: object}} yol, SLA toplamı, son değişken değerleri
 		 */
-		simulate: function (oGraph, mValues) {
+		simulate: function (oGraph, mValues, oOpt) {
+			oOpt = oOpt || {};
 			var mVal = Object.assign({ DECISION: "A" }, mValues);
+			var oEnv = this.env(oGraph, mVal, this.initVars(oGraph, oOpt.vars));
 			var oStep = oGraph.steps.filter(function (s) { return s.kind === "start"; })[0];
-			var r = { path: [], hours: 0, done: false, loop: "" };
+			var r = { path: [], hours: 0, done: false, loop: "", failed: "", error: null, vars: oEnv.vars };
+			var bErr;
 			while (oStep) {
 				if (r.path.indexOf(oStep.id) >= 0) {
 					r.loop = oStep.id;
@@ -286,10 +466,34 @@ sap.ui.define([], function () {
 					r.done = true;
 					return r;
 				}
-				var bGate = oStep.kind === "gateway";
-				var aOut = oGraph.edges.filter(function (e) { return e.src === oStep.id && (bGate || !e.ret); });
-				var oNext = aOut.filter(function (e) { return e.cond.field && FlowGraph.evalCond(e.cond, mVal); })[0] ||
-					aOut.filter(function (e) { return !e.cond.field; })[0];
+				if (oStep.kind === "assign") {
+					try {
+						FlowGraph.settings(oStep).lines.forEach(function (sLine) {
+							if (str(sLine).trim()) {
+								var a = FlowGraph.parseAssign(sLine);
+								oEnv.set(a.name, Expr.evaluate(a.expr, oEnv));
+							}
+						});
+					} catch (e) {
+						r.failed = oStep.id;
+						r.error = e;
+						return r;
+					}
+				}
+				bErr = oOpt.sys === "err" && FlowGraph.isSystemStep(oStep);
+				var sId = oStep.id, bGate = oStep.kind === "gateway", oNext;
+				if (bErr) {
+					oNext = FlowGraph.settings(oStep).onError === "branch" &&
+						oGraph.edges.filter(function (e) { return e.src === sId && e.err; })[0];
+					if (!oNext) {
+						r.failed = sId;
+						return r;
+					}
+				} else {
+					var aOut = oGraph.edges.filter(function (e) { return e.src === sId && !e.err && (bGate || !e.ret); });
+					oNext = aOut.filter(function (e) { return isCond(e.cond) && FlowGraph.evalCond(e.cond, mVal, oEnv); })[0] ||
+						aOut.filter(function (e) { return !isCond(e.cond); })[0];
+				}
 				oStep = oNext && FlowGraph.step(oGraph, oNext.tgt);
 			}
 			return r;
