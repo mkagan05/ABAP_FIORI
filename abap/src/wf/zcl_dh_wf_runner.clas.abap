@@ -38,6 +38,7 @@ CLASS zcl_dh_wf_runner DEFINITION PUBLIC FINAL CREATE PRIVATE.
     "! Test dikişi açıkken COMMIT/ROLLBACK yerine yazılan iz (COMMIT, ROLLBACK, BAPI_COMMIT, BAPI_ROLLBACK).
     CLASS-DATA gt_luw TYPE string_table.
     DATA mv_test TYPE abap_bool.
+    TYPES tt_var TYPE STANDARD TABLE OF zdh_wf_var WITH EMPTY KEY.
 
     "! Testler: yürütücü ve dikiş (açıkken COMMIT/ROLLBACK/ENQUEUE yapılmaz, gt_luw'a yazılır).
     CLASS-METHODS set_test_seams
@@ -59,10 +60,14 @@ CLASS zcl_dh_wf_runner DEFINITION PUBLIC FINAL CREATE PRIVATE.
                 ix_error TYPE REF TO cx_root.
     "! Koşulsuz ROLLBACK WORK (test modundan bağımsız).
     METHODS rollback_work.
+    "! it_vars verilirse (iv_restore) geri almadan sonra örneğin değişkenleri bu görüntüye döner:
+    "! BAPI_TRANSACTION_COMMIT'in COMMIT WORK'ü çıktı değişkenlerini yazmış olabilir.
     METHODS failed
-      IMPORTING is_row   TYPE zdh_wf_queue
-                is_set   TYPE zcl_dh_wf_engine=>ty_sys_settings
-                iv_error TYPE string.
+      IMPORTING is_row     TYPE zdh_wf_queue
+                is_set     TYPE zcl_dh_wf_engine=>ty_sys_settings
+                iv_error   TYPE string
+                iv_restore TYPE abap_bool DEFAULT abap_false
+                it_vars    TYPE tt_var OPTIONAL.
     METHODS lock
       IMPORTING iv_id        TYPE zdh_uuid
       RETURNING VALUE(rv_ok) TYPE abap_bool.
@@ -136,14 +141,19 @@ CLASS zcl_dh_wf_runner IMPLEMENTATION.
       IF lock( ls_row-queue_id ) = abap_false.
         CONTINUE.
       ENDIF.
-      UPDATE zdh_wf_queue SET status = 'E', last_error = @gc_abandoned, finished_at = @lv_now
-        WHERE queue_id = @ls_row-queue_id AND status = 'R'.
-      IF sy-dbcnt > 0.
-        " resume yok: çağrı COMMIT'ten sonra çökmüş olabilir; örnek adımda bekler, yönetici karar verir.
-        log( iv_inst = ls_row-inst_id iv_step = ls_row-step_id iv_event = 'SYSERR' iv_detail = gc_abandoned ).
-        save( ).
-      ENDIF.
-      rollback( ).
+      TRY.
+          UPDATE zdh_wf_queue SET status = 'E', last_error = @gc_abandoned, finished_at = @lv_now
+            WHERE queue_id = @ls_row-queue_id AND status = 'R'.
+          IF sy-dbcnt > 0.
+            " resume yok: çağrı COMMIT'ten sonra çökmüş olabilir; örnek adımda bekler, yönetici karar verir.
+            log( iv_inst = ls_row-inst_id iv_step = ls_row-step_id iv_event = 'SYSERR' iv_detail = gc_abandoned ).
+            save( ).
+          ENDIF.
+          rollback( ).
+        CATCH cx_root.
+          " Bu satır sonraki çalıştırmaya kalır; toplu çalıştırma durmaz.
+          rollback_work( ).
+      ENDTRY.
       unlock( ls_row-queue_id ).
     ENDLOOP.
   ENDMETHOD.
@@ -190,6 +200,9 @@ CLASS zcl_dh_wf_runner IMPLEMENTATION.
   METHOD run_row.
     DATA ls_res TYPE zcl_dh_wf_fcall=>ty_result.
     DATA ls_set TYPE zcl_dh_wf_engine=>ty_sys_settings.
+    DATA lt_vars TYPE tt_var.
+    " Değişken görüntüsü: BAPI COMMIT RETURN hatasında çıktı yazımları buna geri alınır.
+    SELECT * FROM zdh_wf_var WHERE inst_id = @is_row-inst_id INTO TABLE @lt_vars.
     TRY.
         DATA(ls_env) = zcl_dh_wf_engine=>sys_env( iv_inst = is_row-inst_id iv_step = is_row-step_id ).
         ls_set = ls_env-set.
@@ -210,8 +223,13 @@ CLASS zcl_dh_wf_runner IMPLEMENTATION.
     TRY.
         DATA(lv_commit_error) = bapi_commit( ls_set ).
         IF lv_commit_error IS NOT INITIAL.
-          " Güncelleme görevi başarısız: iş yazılmadı, hata gibi işlenir.
-          failed( is_row = is_row is_set = ls_set iv_error = lv_commit_error ).
+          " Güncelleme görevi başarısız: iş yazılmadı ama COMMIT WORK çıktı değişkenlerini yazdı;
+          " değişkenler adım öncesine döner, hata gibi işlenir.
+          failed( is_row     = is_row
+                  is_set     = ls_set
+                  iv_error   = lv_commit_error
+                  iv_restore = abap_true
+                  it_vars    = lt_vars ).
           RETURN.
         ENDIF.
         zcl_dh_wf_engine=>resume_system_step( iv_inst = is_row-inst_id iv_step = is_row-step_id iv_ok = abap_true ).
@@ -257,8 +275,15 @@ CLASS zcl_dh_wf_runner IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD failed.
-    " Önce adımın yarım yazımları (BAPI, apply_out) geri alınır, sonra kuyruk satırı yazılır.
+    " Önce adımın COMMIT edilmemiş yazımları (BAPI, çıktı değişkenleri) geri alınır, sonra kuyruk satırı yazılır.
+    " COMMIT edilmiş çıktılar (BAPI COMMIT RETURN hatası) görüntüden geri yazılır.
     undo( is_set ).
+    IF iv_restore = abap_true.
+      DELETE FROM zdh_wf_var WHERE inst_id = @is_row-inst_id.
+      IF it_vars IS NOT INITIAL.
+        INSERT zdh_wf_var FROM TABLE @it_vars.
+      ENDIF.
+    ENDIF.
     DATA(lv_error) = cut( iv_error ).
     DATA(lv_attempts) = is_row-attempts + 1.
     DATA(lv_now) = zcl_dh_wf_engine=>now( ).

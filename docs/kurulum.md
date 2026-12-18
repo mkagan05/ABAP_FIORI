@@ -498,7 +498,7 @@ Davranış:
 
 - Her satır `EZDH_WF_QUEUE` ile kilitlenir ve yalnız hâlâ `W` ise `R`'ye çekilir: iki iş aynı satırı iki kez çalıştırmaz.
 - Örnek artık sürmüyorsa (iptal, bitti) ya da satır eski bir tura aitse (örnek geri dönüşle yeni tura geçti) satır `S` olur, adım çalışmaz (günlükte `SYSSKIP`).
-- Başarı: adım `commit: auto` ise `BAPI_TRANSACTION_COMMIT` (WAIT), çıktılar değişkenlere yazılır, akış sürer, satır `D`. COMMIT'in RETURN'ü `E`/`A` gelirse (güncelleme görevi hatası) adım başarısız sayılır.
+- Başarı: adım `commit: auto` ise `BAPI_TRANSACTION_COMMIT` (WAIT), çıktılar değişkenlere yazılır, akış sürer, satır `D`. COMMIT'in RETURN'ü `E`/`A` gelirse (güncelleme görevi hatası) adım başarısız sayılır. Bu durumda adımın yazdığı çıktı değişkenleri adım öncesi değerlerine döner.
 - Hata: önce geri alınır (`BAPI_TRANSACTION_ROLLBACK` ya da `ROLLBACK WORK`). Deneme hakkı varsa satır `W`'ye döner, `waitMin` dakika sonra yeniden denenir (günlükte `SYSRETRY`). Hak bitince satır `E`, hata metni `LAST_ERROR`'a yazılır, akış adımın `onError` ayarına göre sürer (durdur, hata kenarı ya da yönetici kararı).
 - Hata metninde parametre ya da değişken değeri yoktur; yalnız fonksiyon/sınıf/parametre/değişken adı ve RETURN iletisi.
 - Adım başarıyla bittikten sonra beklenmeyen bir istisna olursa (ör. akışın sonraki adımında) iş geri alınır, satır `E` olur (ileti 189 + istisna sınıfı), akış sürdürülmez; iş sonraki satırla devam eder. BAPI o sırada COMMIT edilmiş olabilir: yönetici SAP'de bakıp **Atla** ya da **Yeniden dene** seçer.

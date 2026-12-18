@@ -777,9 +777,11 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
         RETURN.
       ENDIF.
     ENDIF.
-    " Bekleyen ya da çalışan satır varsa ikincisi yazılmaz (eski turun E satırı engellemez).
+    " Bu turda bekleyen ya da çalışan satır varsa ikincisi yazılmaz (eski turun satırları engellemez;
+    " koşucu eski turun W satırını S yapar).
     SELECT SINGLE @abap_true FROM zdh_wf_queue
-      WHERE inst_id = @ms_inst-inst_id AND step_id = @is_step-step_id AND ( status = 'W' OR status = 'R' )
+      WHERE inst_id = @ms_inst-inst_id AND step_id = @is_step-step_id AND round = @ms_inst-round
+        AND ( status = 'W' OR status = 'R' )
       INTO @DATA(lv_open).
     IF lv_open = abap_true.
       RETURN.

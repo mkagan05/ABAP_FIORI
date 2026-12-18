@@ -785,6 +785,7 @@ CLASS ltcl_engine_sys DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HAR
     METHODS resume_fail_wait FOR TESTING RAISING zcx_dh.
     METHODS round_back_skips_done_step FOR TESTING RAISING zcx_dh.
     METHODS round_back_rerun_requeues FOR TESTING RAISING zcx_dh.
+    METHODS round_back_old_row_no_block FOR TESTING RAISING zcx_dh.
     METHODS resume_twice_190 FOR TESTING RAISING zcx_dh.
     METHODS resume_not_queued_190 FOR TESTING RAISING zcx_dh.
     METHODS reject_needs_doc_decision FOR TESTING RAISING zcx_dh.
@@ -1034,6 +1035,21 @@ CLASS ltcl_engine_sys IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = lt_queue[ 2 ]-status exp = 'W' ).
     cl_abap_unit_assert=>assert_equals( act = lt_queue[ 2 ]-round exp = 2 ).
     cl_abap_unit_assert=>assert_initial( open_task( lv_inst ) ).
+  ENDMETHOD.
+
+  METHOD round_back_old_row_no_block.
+    " Eski turda açık (W) kalmış satır yeni turun satırını engellemez.
+    put_flow( iv_flow = 'R3' iv_json = flow_r_json( `{"func":"BAPI_X"}` ) ).
+    DATA(lv_inst) = start( 'R3' ).
+    run_queued( lv_inst ).
+    " Tur 1 satırı bekliyor gibi kalmış olsun (D yerine W).
+    UPDATE zdh_wf_queue SET status = 'W' WHERE inst_id = @lv_inst AND round = 1.
+    zcl_dh_wf_engine=>decide( iv_task = open_task( lv_inst )-task_id iv_decision = 'B' iv_note = `Tekrar`
+                              iv_user = 'CHECKER' ).
+    DATA(lt_queue) = queue( lv_inst ).
+    cl_abap_unit_assert=>assert_equals( act = lines( lt_queue ) exp = 2 ).
+    cl_abap_unit_assert=>assert_equals( act = lt_queue[ 2 ]-round exp = 2 ).
+    cl_abap_unit_assert=>assert_equals( act = lt_queue[ 2 ]-status exp = 'W' ).
   ENDMETHOD.
 
   METHOD resume_twice_190.

@@ -28,6 +28,8 @@ CLASS ltcl_exec DEFINITION FINAL FOR TESTING.
     DATA mv_calls TYPE i.
     "! Çalışırken bu kuyruk satırını R'ye çeker (başka koşucu sahiplenmiş gibi).
     DATA mv_flip TYPE zdh_uuid.
+    "! Doluysa çalışırken bu değişkene DOC123 yazar (çıktı eşlemesi gibi).
+    DATA mv_out_var TYPE zdh_wf_vname.
 ENDCLASS.
 
 CLASS ltcl_exec IMPLEMENTATION.
@@ -35,6 +37,9 @@ CLASS ltcl_exec IMPLEMENTATION.
     mv_calls = mv_calls + 1.
     IF mv_flip IS NOT INITIAL.
       UPDATE zdh_wf_queue SET status = 'R' WHERE queue_id = @mv_flip.
+    ENDIF.
+    IF mv_out_var IS NOT INITIAL.
+      UPDATE zdh_wf_var SET value = 'DOC123' WHERE inst_id = @is_row-inst_id AND name = @mv_out_var.
     ENDIF.
     rs = VALUE #( mt_results[ mv_calls ] OPTIONAL ).
   ENDMETHOD.
@@ -336,13 +341,19 @@ CLASS ltcl_runner IMPLEMENTATION.
     DATA(lo_commit) = NEW ltcl_commit( ).
     lo_commit->mv_error = `Update failed`.
     zcl_dh_wf_runner=>set_test_seams( io_exec = mo_exec io_commit = lo_commit ).
-    put_flow( iv_flow = 'R9' iv_json = sys_json( `{"func":"BAPI_X"}` ) ).
+    put_flow( iv_flow = 'R9' iv_json = sys_json(
+      iv_settings = `{"func":"BAPI_X","out":[{"param":"BELNR","var":"BELNR"}]}`
+      iv_vars     = `[{"name":"BELNR","type":"S","init":"OLD"}]` ) ).
     DATA(lv_inst) = start( 'R9' ).
     mo_exec->mt_results = VALUE #( ( ok = abap_true ) ).
+    mo_exec->mv_out_var = 'BELNR'.
     zcl_dh_wf_runner=>run( ).
     DATA(ls_row) = row( lv_inst ).
     cl_abap_unit_assert=>assert_equals( act = ls_row-status exp = 'E' ).
     cl_abap_unit_assert=>assert_equals( act = ls_row-last_error exp = `Update failed` ).
+    " Çıktı değişkeni adım öncesi değerine döner (BAPI belgesi oluşmadı).
+    SELECT SINGLE value FROM zdh_wf_var WHERE inst_id = @lv_inst AND name = 'BELNR' INTO @DATA(lv_belnr).
+    cl_abap_unit_assert=>assert_equals( act = lv_belnr exp = `OLD` ).
     cl_abap_unit_assert=>assert_equals( act = events( iv_inst = lv_inst iv_event = 'SYSOK' ) exp = 0 ).
     cl_abap_unit_assert=>assert_equals( act = events( iv_inst = lv_inst iv_event = 'SYSERR' ) exp = 1 ).
     cl_abap_unit_assert=>assert_equals( act = inst( lv_inst )-status exp = 'X' ).
