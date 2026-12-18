@@ -1,6 +1,6 @@
 # DocHub akışları: SAP/BAPI adımı, kod adımı, ifade koşulları — tasarım
 
-Tarih: 2026-12-17 · Durum: taslak (onay bekliyor)
+Tarih: 2026-12-17 · Durum: onay bekliyor
 
 ## 1. Amaç ve neden
 
@@ -182,3 +182,10 @@ Kaçınılacaklar
   **Yeniden dene:** ATTEMPTS sıfırlanır, satır hemen `W` olur.
 - **İfade kenarları:** `C_EXPR` koşul değerlendirilen her yerde geçerlidir (karar dalları, iade kenarları, genel dallanma,
   koşul adımı); `zcl_dh_wf_cond=>eval` ifadeyi önceler.
+
+## 10. Yayın yetkisi (kullanıcının kararı)
+- `sap` ya da `code` adımı içeren bir akış sürümünü **yalnız ZDH_ADMIN** yayına alabilir. Tasarımcılar bu adımları
+  ekleyip taslak olarak kaydedebilir ve simüle edebilir; `publish` eylemi bu adımlardan biri varsa ZDH_ADMIN
+  denetler, değilse mesajla reddeder. Tasarımcıda "Yayınla" düğmesi bu durumda yönetici olmayana pasif ve açıklamalı.
+- İzin listeleri (`ZDH_WF_FUNC`, `ZDH_WF_ACTION`) yalnız ZDH_ADMIN tarafından bakılır (6.5/6.6 ile aynı).
+- Atama ve ifadeli koşul içeren akışlar bu kısıtın dışındadır (SAP'ye yazmazlar).
