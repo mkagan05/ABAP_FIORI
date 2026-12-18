@@ -110,7 +110,7 @@ CLASS zcl_dh_wf_design IMPLEMENTATION.
       RAISE EXCEPTION zcx_dh=>create( iv_msgno = '095' iv_v1 = iv_flow ).
     ENDIF.
     LOOP AT issues( iv_flow ) INTO DATA(ls_issue) WHERE severity = 'E'.
-      RAISE EXCEPTION zcx_dh=>create( iv_msgno = ls_issue-msgno iv_v1 = ls_issue-step_id ).
+      RAISE EXCEPTION zcl_dh_wf_validate=>to_exception( ls_issue ).
     ENDLOOP.
     UPDATE zdh_wf SET status = 'O' WHERE flow_id = @iv_flow AND status = 'P'.
     UPDATE zdh_wf SET status = 'P', changed_by = @iv_user, changed_at = @( now( ) )

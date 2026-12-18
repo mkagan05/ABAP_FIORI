@@ -1,3 +1,24 @@
+"! Bozuk ortam: değişken okuması beklenmeyen çalışma hatası verir (CX_SY_ITAB_LINE_NOT_FOUND).
+CLASS ltd_broken_env DEFINITION FINAL FOR TESTING.
+  PUBLIC SECTION.
+    INTERFACES zif_dh_wf_expr_env.
+ENDCLASS.
+
+CLASS ltd_broken_env IMPLEMENTATION.
+  METHOD zif_dh_wf_expr_env~get_var.
+    DATA lt_empty TYPE string_table.
+    rs = VALUE #( kind = 'S' s = lt_empty[ 1 ] ).
+  ENDMETHOD.
+
+  METHOD zif_dh_wf_expr_env~doc.
+    rs = VALUE #( kind = 'S' ).
+  ENDMETHOD.
+
+  METHOD zif_dh_wf_expr_env~idx.
+    rs = VALUE #( kind = 'S' ).
+  ENDMETHOD.
+ENDCLASS.
+
 CLASS ltcl_cond DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
   PRIVATE SECTION.
     METHODS ctx RETURNING VALUE(rs) TYPE zcl_dh_wf_cond=>ty_ctx.
@@ -18,6 +39,7 @@ CLASS ltcl_cond DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
     METHODS expr_overrides_field FOR TESTING.
     METHODS expr_error_is_false FOR TESTING.
     METHODS expr_without_env FOR TESTING.
+    METHODS expr_runtime_error_is_false FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_cond IMPLEMENTATION.
@@ -115,5 +137,15 @@ CLASS ltcl_cond IMPLEMENTATION.
                                                                        is_ctx   = ctx( )
                                                              IMPORTING ev_error = lv_error ) ).
     cl_abap_unit_assert=>assert_char_cp( act = lv_error exp = '*TUTAR*' ).
+  ENDMETHOD.
+
+  METHOD expr_runtime_error_is_false.
+    " ZCX_DH dışındaki çalışma hatası da döküm değil, yanlış + hata metni.
+    DATA lv_error TYPE string.
+    cl_abap_unit_assert=>assert_false( zcl_dh_wf_cond=>eval( EXPORTING is_edge  = VALUE #( c_expr = `X = 1` )
+                                                                       is_ctx   = ctx( )
+                                                                       io_env   = NEW ltd_broken_env( )
+                                                             IMPORTING ev_error = lv_error ) ).
+    cl_abap_unit_assert=>assert_not_initial( lv_error ).
   ENDMETHOD.
 ENDCLASS.

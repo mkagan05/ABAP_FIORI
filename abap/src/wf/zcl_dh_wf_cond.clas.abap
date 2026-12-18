@@ -61,7 +61,8 @@ CLASS zcl_dh_wf_cond IMPLEMENTATION.
         CATCH zcx_dh INTO DATA(lx_error).
           rv_ok = abap_false.
           ev_error = lx_error->get_text( ).
-        CATCH cx_sy_arithmetic_error cx_sy_conversion_error INTO DATA(lx_sys).
+        CATCH cx_root INTO DATA(lx_sys).
+          " Son çare: ifade motorunda beklenmeyen çalışma hatası da yanlış sayılır, motor dökümü olmaz.
           rv_ok = abap_false.
           ev_error = lx_sys->get_text( ).
       ENDTRY.

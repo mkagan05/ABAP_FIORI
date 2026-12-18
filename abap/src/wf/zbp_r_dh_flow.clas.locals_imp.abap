@@ -107,7 +107,7 @@ CLASS lhc_flow IMPLEMENTATION.
             RAISE EXCEPTION zcx_dh=>create( iv_msgno = '095' iv_v1 = ls_key-FlowId ).
           ENDIF.
           LOOP AT zcl_dh_wf_design=>issues( ls_key-FlowId ) INTO DATA(ls_issue) WHERE severity = 'E'.
-            RAISE EXCEPTION zcx_dh=>create( iv_msgno = ls_issue-msgno iv_v1 = ls_issue-step_id ).
+            RAISE EXCEPTION zcl_dh_wf_validate=>to_exception( ls_issue ).
           ENDLOOP.
           APPEND VALUE #( kind = 'P' flow = ls_key-FlowId ) TO lcl_buffer=>gt_ops.
         CATCH zcx_dh INTO DATA(lx_error).

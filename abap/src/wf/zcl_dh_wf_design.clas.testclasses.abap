@@ -26,6 +26,7 @@ CLASS ltcl_design DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLES
     METHODS copy_creates_draft_v1 FOR TESTING RAISING zcx_dh.
     METHODS header_updates_latest FOR TESTING RAISING zcx_dh.
     METHODS vars_saved_and_copied FOR TESTING RAISING zcx_dh.
+    METHODS publish_unknown_var_names_it FOR TESTING RAISING zcx_dh.
 ENDCLASS.
 
 CLASS ltcl_design IMPLEMENTATION.
@@ -193,5 +194,21 @@ CLASS ltcl_design IMPLEMENTATION.
     zcl_dh_wf_design=>save_graph( iv_flow = 'NEW1' iv_json = valid_json( ) iv_user = 'DESIGNER' ).
     SELECT COUNT(*) FROM zdh_wf_vardef WHERE flow_id = 'NEW1' AND ver = 1 INTO @lv_n.
     cl_abap_unit_assert=>assert_equals( act = lv_n exp = 0 ).
+  ENDMETHOD.
+
+  METHOD publish_unknown_var_names_it.
+    " Yayın engeli iletisi değişken adını taşır (adım kimliğini değil).
+    zcl_dh_wf_design=>create( iv_flow = 'NEW1' iv_name = 'A' iv_user = 'DESIGNER' ).
+    zcl_dh_wf_design=>save_graph(
+      iv_flow = 'NEW1' iv_user = 'DESIGNER'
+      iv_json = replace( val = valid_json( ) sub = `{"src":"n1","tgt":"n2"}`
+                         with = `{"src":"n1","tgt":"n2","cond":{"expr":"FOO > 1"}}` ) ).
+    TRY.
+        zcl_dh_wf_design=>publish( iv_flow = 'NEW1' iv_user = 'DESIGNER' ).
+        cl_abap_unit_assert=>fail( 'bilinmeyen değişkenli akış yayınlandı' ).
+      CATCH zcx_dh INTO DATA(lx).
+        cl_abap_unit_assert=>assert_equals( act = msgno( lx ) exp = '179' ).
+        cl_abap_unit_assert=>assert_equals( act = lx->if_t100_dyn_msg~msgv1 exp = 'FOO' ).
+    ENDTRY.
   ENDMETHOD.
 ENDCLASS.

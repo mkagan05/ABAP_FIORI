@@ -162,8 +162,10 @@ CLASS zcl_dh_wf_vars IMPLEMENTATION.
 
   METHOD store.
     load( ).
-    DATA(ls_row) = VALUE zdh_wf_var( inst_id = mv_inst name = iv_name value = iv_value ).
-    MODIFY zdh_wf_var FROM @ls_row.
+    IF mv_inst IS NOT INITIAL.
+      DATA(ls_row) = VALUE zdh_wf_var( inst_id = mv_inst name = iv_name value = iv_value ).
+      MODIFY zdh_wf_var FROM @ls_row.
+    ENDIF.
     INSERT VALUE #( name = iv_name value = iv_value ) INTO TABLE mt_value.
     IF sy-subrc <> 0.
       mt_value[ name = iv_name ]-value = iv_value.

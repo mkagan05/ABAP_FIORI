@@ -126,6 +126,7 @@ CLASS ltcl_validate IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = lines( lt_180 ) exp = 3 ).
     cl_abap_unit_assert=>assert_equals( act = lt_180[ 1 ]-severity exp = 'E' ).
     cl_abap_unit_assert=>assert_char_cp( act = zcl_dh_wf_validate=>text( lt_180[ 1 ] ) exp = '*1ABC*' ).
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_wf_validate=>to_exception( lt_180[ 1 ] )->if_t100_dyn_msg~msgv1 exp = '1ABC' ).
     cl_abap_unit_assert=>assert_char_cp( act = zcl_dh_wf_validate=>text( lt_180[ 2 ] ) exp = '*AND*' ).
   ENDMETHOD.
 
@@ -137,6 +138,9 @@ CLASS ltcl_validate IMPLEMENTATION.
     cl_abap_unit_assert=>assert_true( has( it_issues = lt_issues iv_msgno = '179' iv_step = 'n3' ) ).
     cl_abap_unit_assert=>assert_equals( act = lt_issues[ msgno = '179' ]-severity exp = 'E' ).
     cl_abap_unit_assert=>assert_char_cp( act = zcl_dh_wf_validate=>text( lt_issues[ msgno = '179' ] ) exp = '*FOO*' ).
+    cl_abap_unit_assert=>assert_equals( act = lt_issues[ msgno = '179' ]-v1 exp = 'FOO' ).
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_wf_validate=>to_exception( lt_issues[ msgno = '179' ] )->if_t100_dyn_msg~msgv1
+                                        exp = 'FOO' ).
     " Sözdizimi hatası 178, bilinmeyen fonksiyon 193.
     ls_graph-edges[ src = 'n3' tgt = 'n5' ]-c_expr = `TUTAR >`.
     cl_abap_unit_assert=>assert_true( has( it_issues = zcl_dh_wf_validate=>check( ls_graph ) iv_msgno = '178' iv_step = 'n3' ) ).

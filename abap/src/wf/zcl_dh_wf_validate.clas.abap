@@ -11,8 +11,11 @@ CLASS zcl_dh_wf_validate DEFINITION PUBLIC FINAL CREATE PUBLIC.
              severity TYPE c LENGTH 1,
              msgno    TYPE symsgno,
              step_id  TYPE zdh_wf_step_id,
-             "! Hazır ileti metni (değişken adı, ifade hatası); boşsa TEXT step_id ile üretir.
-             text     TYPE string,
+             "! İleti değişkenleri &1..&4; V1 boşsa &1 = STEP_ID (adım iletileri).
+             v1       TYPE symsgv,
+             v2       TYPE symsgv,
+             v3       TYPE symsgv,
+             v4       TYPE symsgv,
            END OF ty_issue,
            tt_issue TYPE STANDARD TABLE OF ty_issue WITH EMPTY KEY.
 
@@ -23,7 +26,14 @@ CLASS zcl_dh_wf_validate DEFINITION PUBLIC FINAL CREATE PUBLIC.
     CLASS-METHODS text
       IMPORTING is_issue       TYPE ty_issue
       RETURNING VALUE(rv_text) TYPE string.
+    "! Yayın engeli için istisna: aynı ileti numarası ve değişkenler.
+    CLASS-METHODS to_exception
+      IMPORTING is_issue  TYPE ty_issue
+      RETURNING VALUE(ro) TYPE REF TO zcx_dh.
   PRIVATE SECTION.
+    CLASS-METHODS v1
+      IMPORTING is_issue  TYPE ty_issue
+      RETURNING VALUE(rv) TYPE symsgv.
     CLASS-METHODS has_provider
       IMPORTING iv_settings  TYPE string
       RETURNING VALUE(rv_ok) TYPE abap_bool.
@@ -107,20 +117,19 @@ CLASS zcl_dh_wf_validate IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD check_vars.
-    DATA lv_text TYPE string.
     LOOP AT is_graph-vars INTO DATA(ls_var).
       DATA(lv_name) = condense( CONV string( ls_var-name ) ).
       IF NOT matches( val = lv_name pcre = `^[A-Z][A-Z0-9_]{0,29}$` )
          OR lv_name = `DOC` OR lv_name = `IDX` OR lv_name = `TRUE` OR lv_name = `FALSE`
          OR lv_name = `NULL` OR lv_name = `AND` OR lv_name = `OR` OR lv_name = `NOT`.
-        MESSAGE ID 'ZDH' TYPE 'S' NUMBER '180' WITH lv_name INTO lv_text.
-        APPEND VALUE #( severity = 'E' msgno = '180' text = lv_text ) TO ct.
+        APPEND VALUE #( severity = 'E' msgno = '180' v1 = lv_name ) TO ct.
         CONTINUE.
       ENDIF.
       TRY.
           zcl_dh_wf_vars=>to_stored( iv_name = lv_name iv_vtype = ls_var-vtype is_val = VALUE #( kind = 'S' s = ls_var-init ) ).
         CATCH zcx_dh INTO DATA(lx_error).
-          APPEND VALUE #( severity = 'E' msgno = '192' text = lx_error->get_text( ) ) TO ct.
+          APPEND VALUE #( severity = 'E' msgno = '192'
+                          v1 = lx_error->if_t100_dyn_msg~msgv1 v2 = lx_error->if_t100_dyn_msg~msgv2 ) TO ct.
       ENDTRY.
     ENDLOOP.
   ENDMETHOD.
@@ -128,16 +137,24 @@ CLASS zcl_dh_wf_validate IMPLEMENTATION.
   METHOD check_exprs.
     LOOP AT is_graph-edges INTO DATA(ls_edge) WHERE c_expr IS NOT INITIAL.
       LOOP AT zcl_dh_wf_expr=>check_msgs( iv_expr = ls_edge-c_expr it_vars = is_graph-vars ) INTO DATA(ls_msg).
-        APPEND VALUE #( severity = 'E' msgno = ls_msg-msgno step_id = ls_edge-src text = ls_msg-text ) TO ct.
+        APPEND VALUE #( severity = 'E' msgno = ls_msg-msgno step_id = ls_edge-src
+                        v1 = ls_msg-v1 v2 = ls_msg-v2 v3 = ls_msg-v3 v4 = ls_msg-v4 ) TO ct.
       ENDLOOP.
     ENDLOOP.
   ENDMETHOD.
 
+  METHOD v1.
+    rv = COND #( WHEN is_issue-v1 IS NOT INITIAL THEN is_issue-v1 ELSE is_issue-step_id ).
+  ENDMETHOD.
+
   METHOD text.
-    IF is_issue-text IS NOT INITIAL.
-      rv_text = is_issue-text.
-      RETURN.
-    ENDIF.
-    MESSAGE ID 'ZDH' TYPE 'S' NUMBER is_issue-msgno WITH is_issue-step_id INTO rv_text.
+    DATA(lv_v1) = v1( is_issue ).
+    MESSAGE ID 'ZDH' TYPE 'S' NUMBER is_issue-msgno
+      WITH lv_v1 is_issue-v2 is_issue-v3 is_issue-v4 INTO rv_text.
+  ENDMETHOD.
+
+  METHOD to_exception.
+    ro = zcx_dh=>create( iv_msgno = is_issue-msgno iv_v1 = v1( is_issue )
+                         iv_v2 = is_issue-v2 iv_v3 = is_issue-v3 iv_v4 = is_issue-v4 ).
   ENDMETHOD.
 ENDCLASS.
