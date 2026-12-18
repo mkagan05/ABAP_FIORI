@@ -238,12 +238,83 @@ SUBST = Bo(
     children=[], handler_defs=_SUBST_DEFS, handler_impls=_SUBST_IMPLS)
 OBJECTS += build(SUBST)
 
+# ---------------------------------------------------------------- İzin listeleri: SAP fonksiyonu ve kod sınıfı (yalnız yönetici bakar)
+OBJECTS += [
+    (W, tabl("ZDH_WF_FUNC", "DocHub flow allowed SAP function", [
+        ("CLIENT", "MANDT", True), ("FUNCNAME", "RS38L_FNAM", True), ("ACTIVE", "ABAP_BOOLEAN", False),
+        ("DESCR", "ZDH_TEXT", False), ("CHANGED_BY", "SYUNAME", False), ("CHANGED_AT", "TIMESTAMPL", False)])),
+    (W, tabl("ZDH_WF_ACTION", "DocHub flow allowed code step class", [
+        ("CLIENT", "MANDT", True), ("CLASSNAME", "SEOCLSNAME", True), ("ACTIVE", "ABAP_BOOLEAN", False),
+        ("DESCR", "ZDH_TEXT", False), ("CHANGED_BY", "SYUNAME", False), ("CHANGED_AT", "TIMESTAMPL", False)])),
+    (W, intf_xml("ZIF_DH_WF_ACTION", "DocHub flow code step action")),
+    (W, intf_xml("ZIF_DH_WF_CTX", "DocHub flow code step context")),
+    (W, intf_xml("ZIF_DH_WF_FUNC_READER", "DocHub flow SAP function interface reader")),
+    (W, clas_xml("ZCL_DH_WF_IFACE", "DocHub flow SAP function and class interface", tests=True)),
+    # Parametre listesi (özel varlık, kaynak elle yazılı): FuncName ya da ClassName filtresi zorunlu.
+    (W, ddls_xml("ZC_DH_WfFuncParam", "DocHub flow function parameter", "Q")),
+    (W, clas_xml("ZCL_DH_WF_FUNC_Q", "DocHub flow function parameter query", tests=True)),
+]
+
+
+def _allow_list(alias, table, key, cds_key, label, msgno, check, comment):
+    """Yönetilen izin listesi BO'su: değiştiren/zaman damgası ve kaydetmede varlık denetimi (msgno)."""
+    pool = f"ZBP_R_DH_{alias.upper()}"
+    a = alias.lower()
+    defs = f"""    METHODS set_changed FOR DETERMINE ON MODIFY
+      IMPORTING keys FOR {alias}~setChanged.
+    METHODS validate_name FOR VALIDATE ON SAVE
+      IMPORTING keys FOR {alias}~validateName."""
+    impls = f"""
+  METHOD set_changed.
+    " Son değiştiren ve zamanı (salt okunur alanlar).
+    DATA lv_now TYPE timestampl.
+    GET TIME STAMP FIELD lv_now.
+    MODIFY ENTITIES OF zr_dh_{a} IN LOCAL MODE
+      ENTITY {alias} UPDATE FIELDS ( ChangedBy ChangedAt )
+      WITH VALUE #( FOR k IN keys ( %tky = k-%tky ChangedBy = sy-uname ChangedAt = lv_now ) ).
+  ENDMETHOD.
+
+  METHOD validate_name.
+    " {comment}
+    READ ENTITIES OF zr_dh_{a} IN LOCAL MODE
+      ENTITY {alias} FIELDS ( {cds_key} ) WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_rows).
+    LOOP AT lt_rows INTO DATA(ls_row).
+      IF ls_row-{cds_key} <> to_upper( ls_row-{cds_key} ) OR {check.format(v=f"ls_row-{cds_key}")} = abap_false.
+        APPEND VALUE #( %tky = ls_row-%tky ) TO failed-{a}.
+        APPEND VALUE #( %tky              = ls_row-%tky
+                        %msg              = zcx_dh=>create( iv_msgno = '{msgno}' iv_v1 = ls_row-{cds_key} )
+                        %element-{cds_key} = if_abap_behv=>mk-on ) TO reported-{a}.
+      ENDIF.
+    ENDLOOP.
+  ENDMETHOD.
+"""
+    return Bo(
+        folder=W, pool=pool,
+        root=Ent(alias, alias, table,
+                 [(key, cds_key), ("active", "Active"), ("descr", "Descr"), ("changed_by", "ChangedBy"),
+                  ("changed_at", "ChangedAt")],
+                 [key], label, title=cds_key, readonly=["ChangedBy", "ChangedAt"],
+                 extra_bdef="  determination setChanged on modify { create; field Active, Descr; }\n"
+                            "  validation validateName on save { create; field Active; }"),
+        children=[], handler_defs=defs, handler_impls=impls)
+
+
+WFFUNC = _allow_list("WfFunc", "zdh_wf_func", "funcname", "FuncName", "Allowed SAP function", "184",
+                     "zcl_dh_wf_iface=>func_exists( {v} )",
+                     "Sistemde olmayan ya da küçük harfli fonksiyon adı listeye girmez (184).")
+WFACTION = _allow_list("WfAction", "zdh_wf_action", "classname", "ClassName", "Allowed code step class", "185",
+                       "zcl_dh_wf_iface=>implements_action( {v} )",
+                       "ZIF_DH_WF_ACTION uygulamayan ya da örneklenemeyen sınıf listeye girmez (185).")
+OBJECTS += build(WFFUNC, tests=True) + build(WFACTION, tests=True)
+
 # ---------------------------------------------------------------- Servis ZUI_DH_WF (bağlama ZUI_DH_WF_O4: docs/kurulum.md)
 WF_EXPOSE = [
     ("ZC_DH_Flow", "Flow"), ("ZC_DH_Task", "Task"), ("ZC_DH_FlowInstance", "FlowInstance"),
     ("ZC_DH_WfLog", "WfLog"), ("ZC_DH_Subst", "Subst"), ("ZC_DH_FlowKpi", "FlowKpi"),
     ("ZC_DH_FlowBottleneck", "FlowBottleneck"), ("ZC_DH_FlowDaily", "FlowDaily"),
     ("ZI_DH_DocTypeText", "DocTypeName"), ("ZI_DH_RoleText", "RoleName"), ("ZI_DH_WfUserVH", "UserName"),
+    ("ZC_DH_WfFunc", "WfFunc"), ("ZC_DH_WfAction", "WfAction"), ("ZC_DH_WfFuncParam", "WfFuncParam"),
 ]
 OBJECTS += [
     (W, ("zui_dh_wf.srvd.xml", _wrap("LCL_OBJECT_SRVD", _aff_meta("SRVD", "ZUI_DH_WF", "SRVD/SRV",

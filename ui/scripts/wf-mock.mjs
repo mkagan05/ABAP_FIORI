@@ -8,7 +8,7 @@ import { writeFileSync, mkdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 const OUT = "zdh.main/webapp/localService/wf";
 const NS = "com.sap.gateway.srvd.zui_dh_wf.v0001";
-const G = "Edm.Guid", I = "Edm.Int32", T = "Edm.DateTimeOffset\" Precision=\"7", DT = "Edm.Date", STR = "Edm.String";
+const G = "Edm.Guid", I = "Edm.Int32", BOOL = "Edm.Boolean", T = "Edm.DateTimeOffset\" Precision=\"7", DT = "Edm.Date", STR = "Edm.String";
 const S = (n) => `Edm.String" MaxLength="${n}`;
 const D = (p, s) => `Edm.Decimal" Precision="${p}" Scale="${s}`;
 const BASE = "2026-12-08T10:00:00Z";
@@ -37,7 +37,12 @@ const SETS = [
 	["FlowDaily", [["StatDate", DT, 1], ["Started", I], ["Completed", I]]],
 	["DocTypeName", [["Doctype", S(20), 1], ["Text", S(80)]]],
 	["RoleName", [["RoleId", G, 1], ["Text", S(80)]]],
-	["UserName", [["Uname", S(12), 1], ["Name", S(80)]]]
+	["UserName", [["Uname", S(12), 1], ["Name", S(80)]]],
+	// İzin listeleri ve parametre listesi (ZC_DH_WfFunc, ZC_DH_WfAction, özel varlık ZC_DH_WfFuncParam).
+	["WfFunc", [["FuncName", S(30), 1], ["Active", BOOL], ["Descr", S(80)], ["ChangedBy", S(12)], ["ChangedAt", T]]],
+	["WfAction", [["ClassName", S(30), 1], ["Active", BOOL], ["Descr", S(80)], ["ChangedBy", S(12)], ["ChangedAt", T]]],
+	["WfFuncParam", [["FuncName", S(30), 1], ["ClassName", S(30), 1], ["Param", S(30), 1], ["Kind", S(1)], ["Type", S(132)],
+		["Optional", BOOL], ["Fields", STR]]]
 ];
 const COMPLEX = {
 	WfIssue: [["Severity", S(1)], ["Msgno", S(3)], ["StepId", S(10)], ["Message", S(220)]],
@@ -286,8 +291,39 @@ for (let i = 0; i < 30; i++) {
 		Started: i % 7 > 4 ? 6 + i % 3 : 38 + (i * 7) % 15, Completed: i % 7 > 4 ? 4 + i % 2 : 35 + (i * 5) % 14 });
 }
 const DocTypeName = TYPES.map(([d, t]) => ({ Doctype: d, Text: t }));
+// İzin listeleri ve parametreleri (ZCL_DH_WF_IFACE çıktısının örneği). Fields: yapı/tablo alanları (JSON dizi).
+const WfFunc = [["BAPI_ACC_DOCUMENT_POST", "Muhasebe belgesi kaydet"], ["BAPI_INCOMINGINVOICE_CREATE", "Gelen fatura kaydet"]]
+	.map(([f, d]) => ({ FuncName: f, Active: true, Descr: d, ChangedBy: "ARAKHIMOVA", ChangedAt: at(-7 * 1440) }));
+const WfAction = [{ ClassName: "ZCL_DH_WF_ACT_SAMPLE", Active: true, Descr: "Örnek: iki sayıyı toplar", ChangedBy: "ARAKHIMOVA",
+	ChangedAt: at(-7 * 1440) }];
+const fp = (func, param, kind, type, optional, fields = []) => ({ FuncName: func, ClassName: "", Param: param, Kind: kind,
+	Type: type, Optional: optional, Fields: JSON.stringify(fields) });
+const RET = ["TYPE", "ID", "NUMBER", "MESSAGE", "LOG_NO", "LOG_MSG_NO", "MESSAGE_V1", "MESSAGE_V2", "MESSAGE_V3", "MESSAGE_V4",
+	"PARAMETER", "ROW", "FIELD", "SYSTEM"];
+const WfFuncParam = [
+	fp("BAPI_ACC_DOCUMENT_POST", "DOCUMENTHEADER", "I", "BAPIACHE09", false,
+		["OBJ_TYPE", "OBJ_KEY", "OBJ_SYS", "BUS_ACT", "USERNAME", "HEADER_TXT", "COMP_CODE", "DOC_DATE", "PSTNG_DATE", "FISC_YEAR",
+			"FIS_PERIOD", "DOC_TYPE", "REF_DOC_NO"]),
+	fp("BAPI_ACC_DOCUMENT_POST", "OBJ_TYPE", "E", "BAPIACHE09-OBJ_TYPE", true),
+	fp("BAPI_ACC_DOCUMENT_POST", "OBJ_KEY", "E", "BAPIACHE09-OBJ_KEY", true),
+	fp("BAPI_ACC_DOCUMENT_POST", "ACCOUNTGL", "T", "BAPIACGL09", true,
+		["ITEMNO_ACC", "GL_ACCOUNT", "ITEM_TEXT", "COMP_CODE", "COSTCENTER", "PROFIT_CTR", "TAX_CODE"]),
+	fp("BAPI_ACC_DOCUMENT_POST", "CURRENCYAMOUNT", "T", "BAPIACCR09", false,
+		["ITEMNO_ACC", "CURR_TYPE", "CURRENCY", "AMT_DOCCUR", "EXCH_RATE"]),
+	fp("BAPI_ACC_DOCUMENT_POST", "RETURN", "T", "BAPIRET2", false, RET),
+	fp("BAPI_INCOMINGINVOICE_CREATE", "HEADERDATA", "I", "BAPI_INCINV_CREATE_HEADER", false,
+		["INVOICE_IND", "DOC_TYPE", "DOC_DATE", "PSTNG_DATE", "REF_DOC_NO", "COMP_CODE", "DIFF_INV", "CURRENCY", "GROSS_AMOUNT"]),
+	fp("BAPI_INCOMINGINVOICE_CREATE", "INVOICEDOCNUMBER", "E", "BAPI_INCINV_FLD-INV_DOC_NO", true),
+	fp("BAPI_INCOMINGINVOICE_CREATE", "FISCALYEAR", "E", "BAPI_INCINV_FLD-FISC_YEAR", true),
+	fp("BAPI_INCOMINGINVOICE_CREATE", "ITEMDATA", "T", "BAPI_INCINV_CREATE_ITEM", false,
+		["INVOICE_DOC_ITEM", "PO_NUMBER", "PO_ITEM", "TAX_CODE", "ITEM_AMOUNT", "QUANTITY", "PO_UNIT"]),
+	fp("BAPI_INCOMINGINVOICE_CREATE", "RETURN", "T", "BAPIRET2", false, RET),
+	// Kod sınıfı: Kind I/O, Type S/N/D/B.
+	...[["A", "I", false], ["B", "I", false], ["SUM", "O", true]].map(([p, k, o]) => ({ FuncName: "", ClassName: "ZCL_DH_WF_ACT_SAMPLE",
+		Param: p, Kind: k, Type: "N", Optional: o, Fields: "[]" }))
+];
 const DATA = { Flow, Task, FlowInstance, WfLog, Subst: [], FlowKpi, FlowBottleneck, FlowDaily, DocTypeName, RoleName: ROLES,
-	UserName: Object.entries(USERS).map(([u, n]) => ({ Uname: u, Name: n })) };
+	UserName: Object.entries(USERS).map(([u, n]) => ({ Uname: u, Name: n })), WfFunc, WfAction, WfFuncParam };
 
 // ---------------------------------------------------------------- yazım
 rmSync(OUT, { recursive: true, force: true });

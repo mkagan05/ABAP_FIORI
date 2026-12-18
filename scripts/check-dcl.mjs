@@ -21,6 +21,9 @@ const PUBLIC_CONFIG = new Set([
   "ZC_DH_CabinetTplTx",
   // Giden yazı şablonu (M8): gizli bilgi değil, her evrak kaydeden okur; yazma yalnız yöneticiye (davranış yetkisi).
   "ZC_DH_LetterTpl",
+  // Akış izin listeleri (SAP fonksiyonu, kod sınıfı): tasarımcı adım seçiminde okur; ad ve açıklama gizli değil.
+  // Bakım yalnız yöneticiye (ZBP_R_DH_WFFUNC / ZBP_R_DH_WFACTION genel yetki).
+  "ZC_DH_WfFunc", "ZC_DH_WfAction",
 ]);
 const files = [];
 const walk = (d) => readdirSync(d).forEach((f) => {

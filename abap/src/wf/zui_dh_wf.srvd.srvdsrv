@@ -11,4 +11,7 @@ define service ZUI_DH_WF {
   expose ZI_DH_DocTypeText      as DocTypeName;
   expose ZI_DH_RoleText         as RoleName;
   expose ZI_DH_WfUserVH         as UserName;
+  expose ZC_DH_WfFunc           as WfFunc;
+  expose ZC_DH_WfAction         as WfAction;
+  expose ZC_DH_WfFuncParam      as WfFuncParam;
 }

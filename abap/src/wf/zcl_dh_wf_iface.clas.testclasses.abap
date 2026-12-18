@@ -1,0 +1,131 @@
+"! Arayüz okuyucu dikişi: bilinen fonksiyonlar ve ham parametreleri (alanlar DDIC'ten gerçek okunur).
+CLASS ltd_reader DEFINITION FINAL FOR TESTING.
+  PUBLIC SECTION.
+    INTERFACES zif_dh_wf_func_reader.
+    TYPES: BEGIN OF ty_func,
+             func   TYPE rs38l_fnam,
+             params TYPE zif_dh_wf_func_reader=>tt_raw,
+           END OF ty_func.
+    DATA mt_func TYPE STANDARD TABLE OF ty_func WITH EMPTY KEY.
+ENDCLASS.
+
+CLASS ltd_reader IMPLEMENTATION.
+  METHOD zif_dh_wf_func_reader~exists.
+    rv = xsdbool( line_exists( mt_func[ func = iv_func ] ) ).
+  ENDMETHOD.
+
+  METHOD zif_dh_wf_func_reader~read.
+    READ TABLE mt_func INTO DATA(ls_func) WITH KEY func = iv_func.
+    IF sy-subrc <> 0.
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '193' iv_v1 = iv_func ).
+    ENDIF.
+    rt = ls_func-params.
+  ENDMETHOD.
+ENDCLASS.
+
+CLASS ltcl_iface DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
+  PRIVATE SECTION.
+    CLASS-DATA go_env TYPE REF TO if_osql_test_environment.
+    DATA mo_reader TYPE REF TO ltd_reader.
+    CLASS-METHODS class_setup.
+    CLASS-METHODS class_teardown.
+    METHODS setup.
+    METHODS teardown.
+    METHODS allow_list_active_only FOR TESTING.
+    METHODS unknown_func_rejected FOR TESTING.
+    METHODS struct_fields_listed FOR TESTING RAISING zcx_dh.
+    METHODS class_inactive_or_foreign FOR TESTING.
+    METHODS class_params_needs_allow FOR TESTING.
+ENDCLASS.
+
+CLASS ltcl_iface IMPLEMENTATION.
+  METHOD class_setup.
+    go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #( ( 'ZDH_WF_FUNC' ) ( 'ZDH_WF_ACTION' ) ) ).
+  ENDMETHOD.
+
+  METHOD class_teardown.
+    go_env->destroy( ).
+  ENDMETHOD.
+
+  METHOD setup.
+    DATA lt_func TYPE STANDARD TABLE OF zdh_wf_func WITH EMPTY KEY.
+    DATA lt_act TYPE STANDARD TABLE OF zdh_wf_action WITH EMPTY KEY.
+    go_env->clear_doubles( ).
+    lt_func = VALUE #( ( funcname = 'Z_DH_ON' active = abap_true )
+                       ( funcname = 'Z_DH_OFF' active = abap_false )
+                       ( funcname = 'Z_DH_GONE' active = abap_true ) ).
+    go_env->insert_test_data( lt_func ).
+    " ZCL_DH_WF_IFACE ZIF_DH_WF_ACTION uygulamaz; ZCL_DH_WF_NOPE yok.
+    lt_act = VALUE #( ( classname = 'ZCL_DH_WF_IFACE' active = abap_true )
+                      ( classname = 'ZCL_DH_WF_NOPE' active = abap_true ) ).
+    go_env->insert_test_data( lt_act ).
+    mo_reader = NEW #( ).
+    mo_reader->mt_func = VALUE #( ( func = 'Z_DH_ON' ) ( func = 'Z_DH_OFF' ) ).
+    zcl_dh_wf_iface=>set_test_reader( mo_reader ).
+  ENDMETHOD.
+
+  METHOD teardown.
+    zcl_dh_wf_iface=>set_test_reader( ).
+  ENDMETHOD.
+
+  METHOD allow_list_active_only.
+    cl_abap_unit_assert=>assert_true( zcl_dh_wf_iface=>is_allowed_func( 'Z_DH_ON' ) ).
+    " ACTIVE boş satır izin vermez; küçük harf ve boşluk aynı adı gösterir.
+    cl_abap_unit_assert=>assert_false( zcl_dh_wf_iface=>is_allowed_func( 'Z_DH_OFF' ) ).
+    cl_abap_unit_assert=>assert_true( zcl_dh_wf_iface=>is_allowed_func( ` z_dh_on ` ) ).
+    " Listede olmayan fonksiyon.
+    cl_abap_unit_assert=>assert_false( zcl_dh_wf_iface=>is_allowed_func( 'Z_DH_OTHER' ) ).
+  ENDMETHOD.
+
+  METHOD unknown_func_rejected.
+    " Listede etkin ama sistemde yok: izin verilmez, arayüz okunamaz (193).
+    cl_abap_unit_assert=>assert_false( zcl_dh_wf_iface=>is_allowed_func( 'Z_DH_GONE' ) ).
+    cl_abap_unit_assert=>assert_false( zcl_dh_wf_iface=>func_exists( 'Z_DH_GONE' ) ).
+    TRY.
+        zcl_dh_wf_iface=>func_params( 'Z_DH_GONE' ).
+        cl_abap_unit_assert=>fail( 'Bilinmeyen fonksiyon okunmamalı' ).
+      CATCH zcx_dh INTO DATA(lx).
+        cl_abap_unit_assert=>assert_equals( act = lx->if_t100_message~t100key-msgno exp = '193' ).
+    ENDTRY.
+  ENDMETHOD.
+
+  METHOD struct_fields_listed.
+    mo_reader->mt_func = VALUE #( ( func   = 'Z_DH_POST'
+                                    params = VALUE #( ( name = `DOCUMENTHEADER` kind = 'I' typename = `BAPIACHE09` )
+                                                      ( name = `TESTRUN` kind = 'I' typename = `BAPIACHE09-COMP_CODE`
+                                                        optional = abap_true )
+                                                      ( name = `OBJ_KEY` kind = 'E' typename = `BAPIACHE09-OBJ_KEY`
+                                                        optional = abap_true )
+                                                      ( name = `RETURN` kind = 'T' typename = `BAPIRET2`
+                                                        optional = abap_true ) ) ) ).
+    DATA(lt_params) = zcl_dh_wf_iface=>func_params( 'Z_DH_POST' ).
+
+    cl_abap_unit_assert=>assert_equals( act = lines( lt_params ) exp = 4 ).
+    DATA(ls_head) = lt_params[ name = `DOCUMENTHEADER` ].
+    cl_abap_unit_assert=>assert_equals( act = ls_head-kind exp = 'I' ).
+    cl_abap_unit_assert=>assert_false( ls_head-optional ).
+    cl_abap_unit_assert=>assert_not_initial( ls_head-fields ).
+    cl_abap_unit_assert=>assert_table_contains( line = `COMP_CODE` table = ls_head-fields ).
+    " Tablo parametresi: satır yapısının alanları; tek alan tipli parametrenin alanı yok.
+    cl_abap_unit_assert=>assert_table_contains( line = `MESSAGE` table = lt_params[ name = `RETURN` ]-fields ).
+    cl_abap_unit_assert=>assert_initial( lt_params[ name = `TESTRUN` ]-fields ).
+  ENDMETHOD.
+
+  METHOD class_inactive_or_foreign.
+    " Listede ama arayüzü uygulamıyor ya da sınıf yok; listede değil.
+    cl_abap_unit_assert=>assert_false( zcl_dh_wf_iface=>is_allowed_class( 'ZCL_DH_WF_IFACE' ) ).
+    cl_abap_unit_assert=>assert_false( zcl_dh_wf_iface=>is_allowed_class( 'ZCL_DH_WF_NOPE' ) ).
+    cl_abap_unit_assert=>assert_false( zcl_dh_wf_iface=>is_allowed_class( 'ZCL_DH_WF_GRAPH' ) ).
+    cl_abap_unit_assert=>assert_false( zcl_dh_wf_iface=>implements_action( 'ZCL_DH_WF_IFACE' ) ).
+  ENDMETHOD.
+
+  METHOD class_params_needs_allow.
+    " İzin yoksa sınıf oluşturulmaz (185).
+    TRY.
+        zcl_dh_wf_iface=>class_params( 'ZCL_DH_WF_IFACE' ).
+        cl_abap_unit_assert=>fail( 'İzinsiz sınıf okunmamalı' ).
+      CATCH zcx_dh INTO DATA(lx).
+        cl_abap_unit_assert=>assert_equals( act = lx->if_t100_message~t100key-msgno exp = '185' ).
+    ENDTRY.
+  ENDMETHOD.
+ENDCLASS.
