@@ -176,6 +176,19 @@ CLASS zcl_dh_wf_engine DEFINITION PUBLIC FINAL CREATE PRIVATE.
     CLASS-METHODS settings_sys
       IMPORTING iv_json   TYPE string
       RETURNING VALUE(rs) TYPE ty_sys_settings.
+    "! Atama satırı ("AD = ifade"): ilk = atamadır, sağ taraf ifadedir. Hatalar: 178 (= yok), 180 (ad geçersiz).
+    TYPES: BEGIN OF ty_assign,
+             name TYPE string,
+             expr TYPE string,
+           END OF ty_assign.
+    CLASS-METHODS parse_assign
+      IMPORTING iv_line   TYPE string
+      RETURNING VALUE(rs) TYPE ty_assign
+      RAISING   zcx_dh.
+    "! Atama adımı ayar JSON'undaki satırlar (boş satırlar dahil değil).
+    CLASS-METHODS assign_lines
+      IMPORTING iv_json   TYPE string
+      RETURNING VALUE(rt) TYPE string_table.
     CLASS-METHODS can_decide
       IMPORTING is_task      TYPE zdh_wf_task
                 iv_user      TYPE syuname
@@ -754,40 +767,48 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD run_assign.
-    TYPES: BEGIN OF ty_assign,
-             lines TYPE string_table,
-           END OF ty_assign.
-    DATA ls_set TYPE ty_assign.
-    TRY.
-        /ui2/cl_json=>deserialize( EXPORTING json = is_step-settings CHANGING data = ls_set ).
-      CATCH cx_root.
-        CLEAR ls_set.
-    ENDTRY.
     DATA(lo_vars) = vars( ctx( ) ).
     TRY.
-        LOOP AT ls_set-lines INTO DATA(lv_line).
-          IF condense( lv_line ) = ``.
-            CONTINUE.
-          ENDIF.
-          " İlk = atamadır; sağ taraf ifadedir (içinde = karşılaştırması olabilir).
-          FIND FIRST OCCURRENCE OF `=` IN lv_line MATCH OFFSET DATA(lv_off).
-          IF sy-subrc <> 0.
-            RAISE EXCEPTION zcx_dh=>create( iv_msgno = '178' iv_v1 = '1' iv_v2 = lv_line ).
-          ENDIF.
-          DATA(lv_name) = to_upper( condense( substring( val = lv_line len = lv_off ) ) ).
-          IF NOT matches( val = lv_name pcre = `[A-Z][A-Z0-9_]{0,29}` ).
-            RAISE EXCEPTION zcx_dh=>create( iv_msgno = '180' iv_v1 = lv_name ).
-          ENDIF.
-          lo_vars->set( iv_name = lv_name
-                        is_val  = zcl_dh_wf_expr=>eval( iv_expr = substring( val = lv_line off = lv_off + 1 )
-                                                        io_env  = lo_vars ) ).
+        LOOP AT assign_lines( is_step-settings ) INTO DATA(lv_line).
+          DATA(ls_asg) = parse_assign( lv_line ).
+          lo_vars->set( iv_name = ls_asg-name
+                        is_val  = zcl_dh_wf_expr=>eval( iv_expr = ls_asg-expr io_env = lo_vars ) ).
           " Yalnız ad: değer gizli bilgi taşıyabilir.
-          log( iv_step = is_step-step_id iv_event = 'VARSET' iv_detail = lv_name ).
+          log( iv_step = is_step-step_id iv_event = 'VARSET' iv_detail = ls_asg-name ).
         ENDLOOP.
         rv_ok = abap_true.
       CATCH zcx_dh INTO DATA(lx_error).
         fail_error( iv_step = is_step-step_id ix_error = lx_error ).
     ENDTRY.
+  ENDMETHOD.
+
+  METHOD assign_lines.
+    TYPES: BEGIN OF ty_set,
+             lines TYPE string_table,
+           END OF ty_set.
+    DATA ls_set TYPE ty_set.
+    TRY.
+        /ui2/cl_json=>deserialize( EXPORTING json = iv_json CHANGING data = ls_set ).
+      CATCH cx_root.
+        CLEAR ls_set.
+    ENDTRY.
+    LOOP AT ls_set-lines INTO DATA(lv_line).
+      IF condense( lv_line ) <> ``.
+        APPEND lv_line TO rt.
+      ENDIF.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD parse_assign.
+    FIND FIRST OCCURRENCE OF `=` IN iv_line MATCH OFFSET DATA(lv_off).
+    IF sy-subrc <> 0.
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '178' iv_v1 = '1' iv_v2 = iv_line ).
+    ENDIF.
+    rs-name = to_upper( condense( substring( val = iv_line len = lv_off ) ) ).
+    IF NOT matches( val = rs-name pcre = `[A-Z][A-Z0-9_]{0,29}` ).
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '180' iv_v1 = rs-name ).
+    ENDIF.
+    rs-expr = substring( val = iv_line off = lv_off + 1 ).
   ENDMETHOD.
 
   METHOD system_step.

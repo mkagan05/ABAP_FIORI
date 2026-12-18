@@ -4,6 +4,11 @@
 "! uyarılar: sağlayıcısız e-imza, M2'de çalışmayan adımlar (sap, timer, sub — Ruling 2).
 "! İfadeler (C_EXPR): 178/182 sözdizimi, 179 bilinmeyen değişken, 193 bilinmeyen fonksiyon (kenarın kaynak adımında).
 "! Değişkenler: 180 geçersiz ya da ayrılmış ad, 192 tipe uymayan başlangıç değeri.
+"! Sistem adımları (sap/code, yalnız tasarım; FM ya da sınıf çağrılmaz): 184 FM, 185 sınıf izin listesinde değil
+"! (boş sınıf da 185, '?'), 186 zorunlu girdi eşlenmemiş (FM: IMPORTING ve OPTIONAL değil; sınıf: I ve mandatory;
+"! TABLES/CHANGING zorunlu sayılmaz), 187 onError=branch ama hata kenarı yok, in/out ifadeleri 178/179/193,
+"! out hedefi ve returnVar tanımsız değişken 179. func'ı boş sap adımı eski gibi atlanır (denetlenmez).
+"! Atama adımı (assign) satırları: 178 sözdizimi, 180 ad, ifade denetimi 178/179/193.
 "! Koşulsuz kenar (C_FIELD ve C_EXPR boş; iade ve hata kenarları sayılmaz): geçitte birden çoğu 083, diğer adımlarda 183.
 CLASS zcl_dh_wf_validate DEFINITION PUBLIC FINAL CREATE PUBLIC.
   PUBLIC SECTION.
@@ -39,6 +44,19 @@ CLASS zcl_dh_wf_validate DEFINITION PUBLIC FINAL CREATE PUBLIC.
       RETURNING VALUE(rv_ok) TYPE abap_bool.
     CLASS-METHODS check_vars
       IMPORTING is_graph  TYPE zcl_dh_wf_graph=>ty_graph
+      CHANGING  ct        TYPE tt_issue.
+    CLASS-METHODS check_system
+      IMPORTING is_graph  TYPE zcl_dh_wf_graph=>ty_graph
+                is_step   TYPE zdh_wf_step
+      CHANGING  ct        TYPE tt_issue.
+    CLASS-METHODS check_assign
+      IMPORTING is_graph  TYPE zcl_dh_wf_graph=>ty_graph
+                is_step   TYPE zdh_wf_step
+      CHANGING  ct        TYPE tt_issue.
+    CLASS-METHODS add_expr_msgs
+      IMPORTING is_graph  TYPE zcl_dh_wf_graph=>ty_graph
+                iv_step   TYPE zdh_wf_step_id
+                iv_expr   TYPE string
       CHANGING  ct        TYPE tt_issue.
     CLASS-METHODS check_exprs
       IMPORTING is_graph  TYPE zcl_dh_wf_graph=>ty_graph
@@ -81,7 +99,11 @@ CLASS zcl_dh_wf_validate IMPLEMENTATION.
           IF has_provider( ls_step-settings ) = abap_false.
             APPEND VALUE #( severity = 'W' msgno = '085' step_id = ls_step-step_id ) TO rt.
           ENDIF.
-        WHEN 'sap' OR 'timer' OR 'sub'.
+        WHEN 'sap' OR 'code'.
+          check_system( EXPORTING is_graph = is_graph is_step = ls_step CHANGING ct = rt ).
+        WHEN 'assign'.
+          check_assign( EXPORTING is_graph = is_graph is_step = ls_step CHANGING ct = rt ).
+        WHEN 'timer' OR 'sub'.
           APPEND VALUE #( severity = 'W' msgno = '086' step_id = ls_step-step_id ) TO rt.
       ENDCASE.
     ENDLOOP.
@@ -131,6 +153,100 @@ CLASS zcl_dh_wf_validate IMPLEMENTATION.
           APPEND VALUE #( severity = 'E' msgno = '192'
                           v1 = lx_error->if_t100_dyn_msg~msgv1 v2 = lx_error->if_t100_dyn_msg~msgv2 ) TO ct.
       ENDTRY.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD add_expr_msgs.
+    LOOP AT zcl_dh_wf_expr=>check_msgs( iv_expr = iv_expr it_vars = is_graph-vars ) INTO DATA(ls_msg).
+      APPEND VALUE #( severity = 'E' msgno = ls_msg-msgno step_id = iv_step
+                      v1 = ls_msg-v1 v2 = ls_msg-v2 v3 = ls_msg-v3 v4 = ls_msg-v4 ) TO ct.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD check_assign.
+    LOOP AT zcl_dh_wf_engine=>assign_lines( is_step-settings ) INTO DATA(lv_line).
+      TRY.
+          DATA(ls_asg) = zcl_dh_wf_engine=>parse_assign( lv_line ).
+        CATCH zcx_dh INTO DATA(lx_error).
+          APPEND VALUE #( severity = 'E' msgno = lx_error->if_t100_message~t100key-msgno step_id = is_step-step_id
+                          v1 = lx_error->if_t100_dyn_msg~msgv1 v2 = lx_error->if_t100_dyn_msg~msgv2 ) TO ct.
+          CONTINUE.
+      ENDTRY.
+      " Hedef değişken tanımlı olmalı; sağ taraf ifade denetiminden geçer.
+      IF NOT line_exists( is_graph-vars[ name = ls_asg-name ] ).
+        APPEND VALUE #( severity = 'E' msgno = '179' step_id = is_step-step_id v1 = ls_asg-name ) TO ct.
+      ENDIF.
+      add_expr_msgs( EXPORTING is_graph = is_graph iv_step = is_step-step_id iv_expr = ls_asg-expr CHANGING ct = ct ).
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD check_system.
+    DATA lt_params TYPE zcl_dh_wf_iface=>tt_param.
+    DATA lt_act TYPE zif_dh_wf_action=>tt_param.
+    DATA lt_names TYPE string_table.
+    DATA(ls_set) = zcl_dh_wf_engine=>settings_sys( is_step-settings ).
+    DATA(lv_id) = is_step-step_id.
+
+    " Eski func'sız sap adımı atlanır; boş sınıflı kod adımı reddedilir.
+    IF is_step-kind = 'sap' AND ls_set-func IS INITIAL.
+      APPEND VALUE #( severity = 'W' msgno = '086' step_id = lv_id ) TO ct.
+      RETURN.
+    ENDIF.
+
+    IF is_step-kind = 'sap'.
+      IF zcl_dh_wf_iface=>is_allowed_func( ls_set-func ) = abap_false.
+        APPEND VALUE #( severity = 'E' msgno = '184' step_id = lv_id v1 = CONV #( ls_set-func ) ) TO ct.
+      ELSE.
+        TRY.
+            lt_params = zcl_dh_wf_iface=>func_params( ls_set-func ).
+          CATCH zcx_dh INTO DATA(lx_func).
+            APPEND VALUE #( severity = 'E' msgno = lx_func->if_t100_message~t100key-msgno step_id = lv_id
+                            v1 = lx_func->if_t100_dyn_msg~msgv1 ) TO ct.
+        ENDTRY.
+        LOOP AT lt_params INTO DATA(ls_par) WHERE kind = 'I' AND optional = abap_false.
+          IF NOT line_exists( ls_set-in[ param = to_upper( ls_par-name ) ] ).
+            APPEND VALUE #( severity = 'E' msgno = '186' step_id = lv_id
+                            v1 = CONV #( to_upper( ls_par-name ) ) v2 = CONV #( lv_id ) ) TO ct.
+          ENDIF.
+        ENDLOOP.
+      ENDIF.
+    ELSE.
+      IF zcl_dh_wf_iface=>is_allowed_class( ls_set-class ) = abap_false.
+        APPEND VALUE #( severity = 'E' msgno = '185' step_id = lv_id
+                        v1 = COND #( WHEN ls_set-class IS INITIAL THEN '?' ELSE CONV #( ls_set-class ) ) ) TO ct.
+      ELSE.
+        TRY.
+            lt_act = zcl_dh_wf_iface=>class_params( ls_set-class ).
+          CATCH zcx_dh INTO DATA(lx_class).
+            APPEND VALUE #( severity = 'E' msgno = lx_class->if_t100_message~t100key-msgno step_id = lv_id
+                            v1 = lx_class->if_t100_dyn_msg~msgv1 ) TO ct.
+        ENDTRY.
+        LOOP AT lt_act INTO DATA(ls_act) WHERE direction = 'I' AND mandatory = abap_true.
+          IF NOT line_exists( ls_set-in[ param = to_upper( ls_act-name ) ] ).
+            APPEND VALUE #( severity = 'E' msgno = '186' step_id = lv_id
+                            v1 = CONV #( to_upper( ls_act-name ) ) v2 = CONV #( lv_id ) ) TO ct.
+          ENDIF.
+        ENDLOOP.
+      ENDIF.
+    ENDIF.
+
+    " Hatada dallan: hata kenarı şart.
+    IF ls_set-on_error = `branch` AND NOT line_exists( is_graph-edges[ src = lv_id is_error = abap_true ] ).
+      APPEND VALUE #( severity = 'E' msgno = '187' step_id = lv_id ) TO ct.
+    ENDIF.
+
+    " in ifadeleri; out hedefleri ve returnVar tanımlı değişken olmalı.
+    LOOP AT ls_set-in INTO DATA(ls_in) WHERE expr IS NOT INITIAL.
+      add_expr_msgs( EXPORTING is_graph = is_graph iv_step = lv_id iv_expr = ls_in-expr CHANGING ct = ct ).
+    ENDLOOP.
+    lt_names = VALUE #( FOR o IN ls_set-out WHERE ( var IS NOT INITIAL ) ( o-var ) ).
+    IF ls_set-return_var IS NOT INITIAL.
+      APPEND ls_set-return_var TO lt_names.
+    ENDIF.
+    LOOP AT lt_names INTO DATA(lv_var).
+      IF NOT line_exists( is_graph-vars[ name = lv_var ] ).
+        APPEND VALUE #( severity = 'E' msgno = '179' step_id = lv_id v1 = CONV #( lv_var ) ) TO ct.
+      ENDIF.
     ENDLOOP.
   ENDMETHOD.
 
