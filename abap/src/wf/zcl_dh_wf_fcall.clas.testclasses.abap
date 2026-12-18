@@ -90,6 +90,7 @@ CLASS ltcl_fcall DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS
     METHODS return_struct_and_table FOR TESTING.
     METHODS table_row_field_mapping FOR TESTING.
     METHODS failure_hides_values FOR TESTING.
+    METHODS return_var_error_keeps_bapi FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_fcall IMPLEMENTATION.
@@ -146,7 +147,7 @@ CLASS ltcl_fcall IMPLEMENTATION.
 
   METHOD var.
     TRY.
-        rv = mo_vars->zif_dh_wf_expr_env~get_var( iv_name )-s.
+        rv = zcl_dh_wf_expr=>to_text( mo_vars->zif_dh_wf_expr_env~get_var( iv_name ) ).
       CATCH zcx_dh.
         cl_abap_unit_assert=>fail( |Değişken yok: { iv_name }| ).
     ENDTRY.
@@ -239,5 +240,20 @@ CLASS ltcl_fcall IMPLEMENTATION.
     cl_abap_unit_assert=>assert_false( mo_caller->mv_called ).
     cl_abap_unit_assert=>assert_char_cp( act = ls-message exp = '*IV_NUM*' ).
     cl_abap_unit_assert=>assert_char_np( act = ls-message exp = '*SECRETVAL*' ).
+  ENDMETHOD.
+
+  METHOD return_var_error_keeps_bapi.
+    " returnVar tanımsız: BAPI E iletisi sonuç kalır.
+    mo_caller->mt_return = VALUE #( ( type = 'E' message = `Bapi failed` ) ).
+    DATA(ls) = call( VALUE #( func = 'Z_DH_RET_T' return_var = `NOPE` ) ).
+    cl_abap_unit_assert=>assert_false( ls-ok ).
+    cl_abap_unit_assert=>assert_equals( act = ls-message exp = `Bapi failed` ).
+
+    " Çağrı başarılı ama returnVar yazılamıyor: 189 (değişken adıyla).
+    mo_caller->mt_return = VALUE #( ( type = 'S' message = `Posted` ) ).
+    ls = call( VALUE #( func = 'Z_DH_RET_T' return_var = `NOPE` ) ).
+    cl_abap_unit_assert=>assert_false( ls-ok ).
+    cl_abap_unit_assert=>assert_equals( act = ls-message
+                                        exp = zcx_dh=>create( iv_msgno = '189' iv_v1 = `RETURN > NOPE` )->get_text( ) ).
   ENDMETHOD.
 ENDCLASS.

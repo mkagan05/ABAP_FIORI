@@ -194,17 +194,29 @@ CLASS zcl_dh_wf_fcall IMPLEMENTATION.
         READ TABLE lt_ptab INTO DATA(ls_ret) WITH TABLE KEY name = 'RETURN'.
         IF sy-subrc = 0.
           DATA(lt_msg) = return_msgs( ls_ret-value ).
-          IF is_set-return_var IS NOT INITIAL.
-            set_var( io_vars = io_vars
-                     iv_var  = is_set-return_var
-                     is_val  = VALUE #( kind = 'S' s = VALUE #( lt_msg[ 1 ]-message OPTIONAL ) )
-                     iv_path = `RETURN` ).
-          ENDIF.
+          " Önce E/A aranır: BAPI hatası returnVar yazım hatasıyla örtülmez.
+          DATA(lv_bapi_err) = abap_false.
           LOOP AT lt_msg INTO DATA(ls_msg) WHERE type = 'E' OR type = 'A'.
+            lv_bapi_err = abap_true.
             rs-message = COND #( WHEN ls_msg-message IS NOT INITIAL THEN ls_msg-message
                                  ELSE failed( lv_func )->get_text( ) ).
-            RETURN.
+            EXIT.
           ENDLOOP.
+          IF is_set-return_var IS NOT INITIAL.
+            TRY.
+                set_var( io_vars = io_vars
+                         iv_var  = is_set-return_var
+                         is_val  = VALUE #( kind = 'S' s = VALUE #( lt_msg[ 1 ]-message OPTIONAL ) )
+                         iv_path = `RETURN` ).
+              CATCH zcx_dh INTO DATA(lx_ret).
+                IF lv_bapi_err = abap_false.
+                  RAISE EXCEPTION lx_ret.
+                ENDIF.
+            ENDTRY.
+          ENDIF.
+          IF lv_bapi_err = abap_true.
+            RETURN.
+          ENDIF.
         ENDIF.
 
         " Çıktı eşlemesi.
