@@ -15,6 +15,9 @@ CLASS ltcl_cond DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
     METHODS sector_guid_with_hyphens FOR TESTING.
     METHODS missing_value_is_false FOR TESTING.
     METHODS no_condition_is_true FOR TESTING.
+    METHODS expr_overrides_field FOR TESTING.
+    METHODS expr_error_is_false FOR TESTING.
+    METHODS expr_without_env FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_cond IMPLEMENTATION.
@@ -82,5 +85,35 @@ CLASS ltcl_cond IMPLEMENTATION.
 
   METHOD no_condition_is_true.
     cl_abap_unit_assert=>assert_true( zcl_dh_wf_cond=>eval( is_edge = VALUE #( ) is_ctx = ctx( ) ) ).
+  ENDMETHOD.
+
+  METHOD expr_overrides_field.
+    " C_EXPR doluysa C_FIELD/C_OP/C_LOW yok sayılır.
+    DATA(ls_edge) = edge( iv_field = 'DOCTYPE' iv_op = 'EQ' iv_low = 'X' ).
+    cl_abap_unit_assert=>assert_false( zcl_dh_wf_cond=>eval( is_edge = ls_edge is_ctx = ctx( ) ) ).
+    ls_edge-c_expr = `TRUE`.
+    cl_abap_unit_assert=>assert_true( zcl_dh_wf_cond=>eval( is_edge = ls_edge is_ctx = ctx( ) ) ).
+  ENDMETHOD.
+
+  METHOD expr_error_is_false.
+    DATA lv_error TYPE string.
+    cl_abap_unit_assert=>assert_false( zcl_dh_wf_cond=>eval( EXPORTING is_edge  = VALUE #( c_expr = `1/0` )
+                                                                       is_ctx   = ctx( )
+                                                             IMPORTING ev_error = lv_error ) ).
+    cl_abap_unit_assert=>assert_not_initial( lv_error ).
+    " Mantıksal olmayan sonuç da hatadır.
+    cl_abap_unit_assert=>assert_false( zcl_dh_wf_cond=>eval( is_edge = VALUE #( c_expr = `1 + 1` ) is_ctx = ctx( ) ) ).
+  ENDMETHOD.
+
+  METHOD expr_without_env.
+    " Ortam verilmezse belge/indeks alanları bağlamdan okunur; değişken bilinmez (179) → yanlış.
+    DATA lv_error TYPE string.
+    cl_abap_unit_assert=>assert_true( zcl_dh_wf_cond=>eval(
+      is_edge = VALUE #( c_expr = `DOC.DOCTYPE = 'ZFI_INV' AND IDX.WRBTR > 50000000 AND DOC.DECISION = 'A'` )
+      is_ctx  = ctx( ) ) ).
+    cl_abap_unit_assert=>assert_false( zcl_dh_wf_cond=>eval( EXPORTING is_edge  = VALUE #( c_expr = `TUTAR > 1` )
+                                                                       is_ctx   = ctx( )
+                                                             IMPORTING ev_error = lv_error ) ).
+    cl_abap_unit_assert=>assert_char_cp( act = lv_error exp = '*TUTAR*' ).
   ENDMETHOD.
 ENDCLASS.

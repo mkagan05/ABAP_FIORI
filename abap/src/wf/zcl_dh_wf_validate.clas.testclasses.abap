@@ -14,6 +14,10 @@ CLASS ltcl_validate DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARML
     METHODS gateway_without_condition FOR TESTING.
     METHODS task_without_assignment FOR TESTING.
     METHODS esign_with_provider_ok FOR TESTING.
+    METHODS two_unconditional_edges FOR TESTING.
+    METHODS bad_var_name FOR TESTING.
+    METHODS expr_unknown_var FOR TESTING.
+    METHODS bad_var_init FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_validate IMPLEMENTATION.
@@ -92,5 +96,65 @@ CLASS ltcl_validate IMPLEMENTATION.
     DATA(ls_graph) = wf01( ).
     ls_graph-steps[ step_id = 'n6' ]-settings = `{"provider":"EIMZO","format":"PAdES-LT"}`.
     cl_abap_unit_assert=>assert_false( has( it_issues = zcl_dh_wf_validate=>check( ls_graph ) iv_msgno = '085' ) ).
+  ENDMETHOD.
+
+  METHOD two_unconditional_edges.
+    " İade ve hata kenarları sayılmaz; ifadeli kenar koşulludur.
+    DATA(ls_graph) = wf01( ).
+    APPEND VALUE #( src = 'n6' tgt = 'n8' is_error = abap_true ) TO ls_graph-edges.
+    APPEND VALUE #( src = 'n2' tgt = 'n4' c_expr = `DOC.DOCTYPE = 'X'` ) TO ls_graph-edges.
+    DATA(lt_issues) = zcl_dh_wf_validate=>check( ls_graph ).
+    cl_abap_unit_assert=>assert_false( has( it_issues = lt_issues iv_msgno = '183' ) ).
+    CLEAR ls_graph-edges[ src = 'n2' tgt = 'n4' ]-c_expr.
+    lt_issues = zcl_dh_wf_validate=>check( ls_graph ).
+    cl_abap_unit_assert=>assert_true( has( it_issues = lt_issues iv_msgno = '183' iv_step = 'n2' ) ).
+    cl_abap_unit_assert=>assert_false( has( it_issues = lt_issues iv_msgno = '183' iv_step = 'n6' ) ).
+    cl_abap_unit_assert=>assert_char_cp( act = zcl_dh_wf_validate=>text( lt_issues[ msgno = '183' ] ) exp = '*n2*' ).
+    " Geçitte ifadeli dal koşulludur: 083 yok.
+    ls_graph = wf01( ).
+    ls_graph-edges[ src = 'n3' tgt = 'n5' ] = VALUE #( BASE ls_graph-edges[ src = 'n3' tgt = 'n5' ]
+                                                      c_field = '' c_op = '' c_expr = `IDX.WRBTR > 5` ).
+    cl_abap_unit_assert=>assert_false( has( it_issues = zcl_dh_wf_validate=>check( ls_graph ) iv_msgno = '083' ) ).
+  ENDMETHOD.
+
+  METHOD bad_var_name.
+    DATA(ls_graph) = wf01( ).
+    ls_graph-vars = VALUE #( ( name = 'TUTAR' vtype = 'N' ) ( name = '1ABC' vtype = 'S' ) ( name = 'AND' vtype = 'S' )
+                             ( name = 'A_1' vtype = 'B' ) ( name = 'DOC' vtype = 'S' ) ).
+    DATA(lt_issues) = zcl_dh_wf_validate=>check( ls_graph ).
+    DATA(lt_180) = VALUE zcl_dh_wf_validate=>tt_issue( FOR i IN lt_issues WHERE ( msgno = '180' ) ( i ) ).
+    cl_abap_unit_assert=>assert_equals( act = lines( lt_180 ) exp = 3 ).
+    cl_abap_unit_assert=>assert_equals( act = lt_180[ 1 ]-severity exp = 'E' ).
+    cl_abap_unit_assert=>assert_char_cp( act = zcl_dh_wf_validate=>text( lt_180[ 1 ] ) exp = '*1ABC*' ).
+    cl_abap_unit_assert=>assert_char_cp( act = zcl_dh_wf_validate=>text( lt_180[ 2 ] ) exp = '*AND*' ).
+  ENDMETHOD.
+
+  METHOD expr_unknown_var.
+    DATA(ls_graph) = wf01( ).
+    ls_graph-vars = VALUE #( ( name = 'TUTAR' vtype = 'N' ) ).
+    ls_graph-edges[ src = 'n3' tgt = 'n5' ]-c_expr = `TUTAR > 5 AND FOO = 1`.
+    DATA(lt_issues) = zcl_dh_wf_validate=>check( ls_graph ).
+    cl_abap_unit_assert=>assert_true( has( it_issues = lt_issues iv_msgno = '179' iv_step = 'n3' ) ).
+    cl_abap_unit_assert=>assert_equals( act = lt_issues[ msgno = '179' ]-severity exp = 'E' ).
+    cl_abap_unit_assert=>assert_char_cp( act = zcl_dh_wf_validate=>text( lt_issues[ msgno = '179' ] ) exp = '*FOO*' ).
+    " Sözdizimi hatası 178, bilinmeyen fonksiyon 193.
+    ls_graph-edges[ src = 'n3' tgt = 'n5' ]-c_expr = `TUTAR >`.
+    cl_abap_unit_assert=>assert_true( has( it_issues = zcl_dh_wf_validate=>check( ls_graph ) iv_msgno = '178' iv_step = 'n3' ) ).
+    ls_graph-edges[ src = 'n3' tgt = 'n5' ]-c_expr = `BAR(TUTAR) = 1`.
+    cl_abap_unit_assert=>assert_true( has( it_issues = zcl_dh_wf_validate=>check( ls_graph ) iv_msgno = '193' iv_step = 'n3' ) ).
+    ls_graph-edges[ src = 'n3' tgt = 'n5' ]-c_expr = `TUTAR > 5`.
+    lt_issues = zcl_dh_wf_validate=>check( ls_graph ).
+    cl_abap_unit_assert=>assert_false( xsdbool( line_exists( lt_issues[ severity = 'E' ] ) ) ).
+  ENDMETHOD.
+
+  METHOD bad_var_init.
+    " Başlangıç değeri tipe uymuyor: 192.
+    DATA(ls_graph) = wf01( ).
+    ls_graph-vars = VALUE #( ( name = 'TUTAR' vtype = 'N' init = `abc` ) ( name = 'TARIH' vtype = 'D' init = `20261231` ) ).
+    DATA(lt_issues) = zcl_dh_wf_validate=>check( ls_graph ).
+    cl_abap_unit_assert=>assert_equals( act = lines( VALUE zcl_dh_wf_validate=>tt_issue(
+                                                       FOR i IN lt_issues WHERE ( msgno = '192' ) ( i ) ) )
+                                        exp = 1 ).
+    cl_abap_unit_assert=>assert_char_cp( act = zcl_dh_wf_validate=>text( lt_issues[ msgno = '192' ] ) exp = '*TUTAR*' ).
   ENDMETHOD.
 ENDCLASS.

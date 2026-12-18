@@ -2,12 +2,17 @@
 "! Tasarım doğrulama (plan M2 Task 4): tek başlangıç, bitiş var, her adımın çıkışı var,
 "! her adıma başlangıçtan ulaşılır, kapıda en çok bir koşulsuz dal, görev adımlarında atama;
 "! uyarılar: sağlayıcısız e-imza, M2'de çalışmayan adımlar (sap, timer, sub — Ruling 2).
+"! İfadeler (C_EXPR): 178/182 sözdizimi, 179 bilinmeyen değişken, 193 bilinmeyen fonksiyon (kenarın kaynak adımında).
+"! Değişkenler: 180 geçersiz ya da ayrılmış ad, 192 tipe uymayan başlangıç değeri.
+"! Koşulsuz kenar (C_FIELD ve C_EXPR boş; iade ve hata kenarları sayılmaz): geçitte birden çoğu 083, diğer adımlarda 183.
 CLASS zcl_dh_wf_validate DEFINITION PUBLIC FINAL CREATE PUBLIC.
   PUBLIC SECTION.
     TYPES: BEGIN OF ty_issue,
              severity TYPE c LENGTH 1,
              msgno    TYPE symsgno,
              step_id  TYPE zdh_wf_step_id,
+             "! Hazır ileti metni (değişken adı, ifade hatası); boşsa TEXT step_id ile üretir.
+             text     TYPE string,
            END OF ty_issue,
            tt_issue TYPE STANDARD TABLE OF ty_issue WITH EMPTY KEY.
 
@@ -22,6 +27,12 @@ CLASS zcl_dh_wf_validate DEFINITION PUBLIC FINAL CREATE PUBLIC.
     CLASS-METHODS has_provider
       IMPORTING iv_settings  TYPE string
       RETURNING VALUE(rv_ok) TYPE abap_bool.
+    CLASS-METHODS check_vars
+      IMPORTING is_graph  TYPE zcl_dh_wf_graph=>ty_graph
+      CHANGING  ct        TYPE tt_issue.
+    CLASS-METHODS check_exprs
+      IMPORTING is_graph  TYPE zcl_dh_wf_graph=>ty_graph
+      CHANGING  ct        TYPE tt_issue.
 ENDCLASS.
 
 CLASS zcl_dh_wf_validate IMPLEMENTATION.
@@ -41,14 +52,15 @@ CLASS zcl_dh_wf_validate IMPLEMENTATION.
       IF ls_step-kind <> 'end' AND NOT line_exists( is_graph-edges[ src = ls_step-step_id ] ).
         APPEND VALUE #( severity = 'E' msgno = '081' step_id = ls_step-step_id ) TO rt.
       ENDIF.
+      DATA(lv_plain) = REDUCE i( INIT n = 0 FOR e IN is_graph-edges
+                                 WHERE ( src = ls_step-step_id AND is_return = abap_false AND is_error = abap_false
+                                         AND c_field IS INITIAL AND c_expr IS INITIAL )
+                                 NEXT n = n + 1 ).
+      IF lv_plain > 1.
+        APPEND VALUE #( severity = 'E' msgno = COND #( WHEN ls_step-kind = 'gateway' THEN '083' ELSE '183' )
+                        step_id  = ls_step-step_id ) TO rt.
+      ENDIF.
       CASE ls_step-kind.
-        WHEN 'gateway'.
-          DATA(lv_plain) = REDUCE i( INIT n = 0 FOR e IN is_graph-edges
-                                     WHERE ( src = ls_step-step_id AND is_return = abap_false AND c_field IS INITIAL )
-                                     NEXT n = n + 1 ).
-          IF lv_plain > 1.
-            APPEND VALUE #( severity = 'E' msgno = '083' step_id = ls_step-step_id ) TO rt.
-          ENDIF.
         WHEN 'task' OR 'parallel' OR 'review'.
           IF ls_step-assign_kind IS INITIAL
              OR ( ls_step-assign_kind = 'role' AND ls_step-role_id IS INITIAL )
@@ -63,6 +75,9 @@ CLASS zcl_dh_wf_validate IMPLEMENTATION.
           APPEND VALUE #( severity = 'W' msgno = '086' step_id = ls_step-step_id ) TO rt.
       ENDCASE.
     ENDLOOP.
+
+    check_vars( EXPORTING is_graph = is_graph CHANGING ct = rt ).
+    check_exprs( EXPORTING is_graph = is_graph CHANGING ct = rt ).
 
     " Ulaşılabilirlik: başlangıçtan tüm kenarlar (iade dahil) boyunca.
     IF lines( lt_starts ) = 1.
@@ -91,7 +106,38 @@ CLASS zcl_dh_wf_validate IMPLEMENTATION.
     rv_ok = xsdbool( sy-subrc = 0 ).
   ENDMETHOD.
 
+  METHOD check_vars.
+    DATA lv_text TYPE string.
+    LOOP AT is_graph-vars INTO DATA(ls_var).
+      DATA(lv_name) = condense( CONV string( ls_var-name ) ).
+      IF NOT matches( val = lv_name pcre = `^[A-Z][A-Z0-9_]{0,29}$` )
+         OR lv_name = `DOC` OR lv_name = `IDX` OR lv_name = `TRUE` OR lv_name = `FALSE`
+         OR lv_name = `NULL` OR lv_name = `AND` OR lv_name = `OR` OR lv_name = `NOT`.
+        MESSAGE ID 'ZDH' TYPE 'S' NUMBER '180' WITH lv_name INTO lv_text.
+        APPEND VALUE #( severity = 'E' msgno = '180' text = lv_text ) TO ct.
+        CONTINUE.
+      ENDIF.
+      TRY.
+          zcl_dh_wf_vars=>to_stored( iv_name = lv_name iv_vtype = ls_var-vtype is_val = VALUE #( kind = 'S' s = ls_var-init ) ).
+        CATCH zcx_dh INTO DATA(lx_error).
+          APPEND VALUE #( severity = 'E' msgno = '192' text = lx_error->get_text( ) ) TO ct.
+      ENDTRY.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD check_exprs.
+    LOOP AT is_graph-edges INTO DATA(ls_edge) WHERE c_expr IS NOT INITIAL.
+      LOOP AT zcl_dh_wf_expr=>check_msgs( iv_expr = ls_edge-c_expr it_vars = is_graph-vars ) INTO DATA(ls_msg).
+        APPEND VALUE #( severity = 'E' msgno = ls_msg-msgno step_id = ls_edge-src text = ls_msg-text ) TO ct.
+      ENDLOOP.
+    ENDLOOP.
+  ENDMETHOD.
+
   METHOD text.
+    IF is_issue-text IS NOT INITIAL.
+      rv_text = is_issue-text.
+      RETURN.
+    ENDIF.
     MESSAGE ID 'ZDH' TYPE 'S' NUMBER is_issue-msgno WITH is_issue-step_id INTO rv_text.
   ENDMETHOD.
 ENDCLASS.

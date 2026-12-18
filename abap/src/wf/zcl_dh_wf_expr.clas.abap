@@ -30,11 +30,22 @@ CLASS zcl_dh_wf_expr DEFINITION PUBLIC FINAL CREATE PRIVATE.
                 io_env       TYPE REF TO zif_dh_wf_expr_env
       RETURNING VALUE(rv_ok) TYPE abap_bool
       RAISING   zcx_dh.
+    TYPES: BEGIN OF ty_msg,
+             msgno TYPE symsgno,
+             text  TYPE string,
+           END OF ty_msg,
+           tt_msg TYPE STANDARD TABLE OF ty_msg WITH EMPTY KEY.
+
     "! Değerlendirmeden denetler: sözdizimi, bilinmeyen değişken, bilinmeyen fonksiyon (ileti metinleri).
     CLASS-METHODS check
       IMPORTING iv_expr       TYPE string
                 it_vars       TYPE zcl_dh_wf_graph=>tt_var
       RETURNING VALUE(rt_err) TYPE string_table.
+    "! CHECK ile aynı; her hata ileti numarasıyla (178/182 ayrıştırma, 179, 193).
+    CLASS-METHODS check_msgs
+      IMPORTING iv_expr       TYPE string
+                it_vars       TYPE zcl_dh_wf_graph=>tt_var
+      RETURNING VALUE(rt_err) TYPE tt_msg.
     "! N: ondalık nokta, sondaki sıfır yok; D: YYYYMMDD; B: TRUE/FALSE; S: olduğu gibi.
     CLASS-METHODS to_text
       IMPORTING is_val        TYPE ty_val
@@ -201,27 +212,31 @@ CLASS zcl_dh_wf_expr IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD check.
+    rt_err = VALUE #( FOR m IN check_msgs( iv_expr = iv_expr it_vars = it_vars ) ( m-text ) ).
+  ENDMETHOD.
+
+  METHOD check_msgs.
     DATA lt_names TYPE SORTED TABLE OF string WITH UNIQUE KEY table_line.
-    DATA lv_text TYPE string.
+    DATA ls_msg TYPE ty_msg.
     DATA(lo_expr) = NEW zcl_dh_wf_expr( ).
     TRY.
         lo_expr->parse( iv_expr ).
       CATCH zcx_dh INTO DATA(lx_error).
-        APPEND lx_error->get_text( ) TO rt_err.
+        APPEND VALUE #( msgno = lx_error->if_t100_message~t100key-msgno text = lx_error->get_text( ) ) TO rt_err.
         RETURN.
     ENDTRY.
     LOOP AT it_vars INTO DATA(ls_var).
       INSERT to_upper( condense( CONV string( ls_var-name ) ) ) INTO TABLE lt_names.
     ENDLOOP.
     LOOP AT lo_expr->mt_node INTO DATA(ls_node) WHERE kind = 'V' OR kind = 'F'.
-      CLEAR lv_text.
+      CLEAR ls_msg.
       IF ls_node-kind = 'V' AND NOT line_exists( lt_names[ table_line = ls_node-name ] ).
-        lv_text = zcx_dh=>create( iv_msgno = '179' iv_v1 = ls_node-name )->get_text( ).
+        ls_msg = VALUE #( msgno = '179' text = zcx_dh=>create( iv_msgno = '179' iv_v1 = ls_node-name )->get_text( ) ).
       ELSEIF ls_node-kind = 'F' AND func_arity( ls_node-name ) < 0.
-        lv_text = zcx_dh=>create( iv_msgno = '193' iv_v1 = ls_node-name )->get_text( ).
+        ls_msg = VALUE #( msgno = '193' text = zcx_dh=>create( iv_msgno = '193' iv_v1 = ls_node-name )->get_text( ) ).
       ENDIF.
-      IF lv_text IS NOT INITIAL AND NOT line_exists( rt_err[ table_line = lv_text ] ).
-        APPEND lv_text TO rt_err.
+      IF ls_msg IS NOT INITIAL AND NOT line_exists( rt_err[ text = ls_msg-text ] ).
+        APPEND ls_msg TO rt_err.
       ENDIF.
     ENDLOOP.
   ENDMETHOD.
