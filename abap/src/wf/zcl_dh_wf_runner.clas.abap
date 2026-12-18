@@ -2,12 +2,15 @@
 "! ZDH_WF_QUEUE koşucusu (rapor ZDH_WF_RUN, SM36 dakikada bir). COMMIT ve ROLLBACK yalnız burada ve raporda.
 "! Her satır: ENQUEUE (EZDH_WF_QUEUE, _SCOPE 1) → koşullu W→R UPDATE (sy-dbcnt = 0 ise atla) → COMMIT →
 "! örnek R değilse satır S → değilse adım kendi LUW'unda çalışır:
-"! başarı: (commit auto) BAPI_TRANSACTION_COMMIT → resume_system_step( ok ) → satır D → COMMIT;
+"! örnek turu satırın turundan farklıysa (eski tur) satır S, adım çalışmaz;
+"! başarı: (commit auto) BAPI_TRANSACTION_COMMIT (RETURN E/A → hata) → resume_system_step( ok ) → satır D → COMMIT;
 "! hata: ROLLBACK (auto: BAPI_TRANSACTION_ROLLBACK) → ATTEMPTS+1 → retry kaldıysa W + NEXT_AT + SYSRETRY,
-"! yoksa E + LAST_ERROR → resume_system_step( ok = false ) → COMMIT. Sonra DEQUEUE.
-"! Sahiplenme zamanı NEXT_AT'e yazılır: 30 dakikadan uzun R kalan satır (iş süreci çöktü) çalıştırma başında
-"! E 'abandoned' olur ve resume( ok = false ) ile örnek onError'a göre sürer (örnek artık beklemiyorsa
-"! resume 073/190 verir, yok sayılır).
+"! yoksa E + LAST_ERROR → resume_system_step( ok = false ) → COMMIT. Sonra DEQUEUE (her yolda).
+"! Beklenmeyen istisna (cx_root) satırın işini durdurur: ROLLBACK WORK, satır E (189 + istisna sınıfı),
+"! resume yok; toplu çalıştırma sonraki satırla sürer.
+"! Sahiplenme zamanı NEXT_AT'e yazılır: 30 dakikadan uzun R kalan satır (iş süreci çöktü; BAPI COMMIT
+"! edilmiş olabilir) çalıştırma başında E 'abandoned' olur, SYSERR loglanır; resume çağrılmaz: örnek adımda
+"! bekler (onError wait gibi), yönetici SAP'de bakıp atlar ya da yeniden dener.
 "! Test modu: hiçbir COMMIT yapılmaz, her satırdan sonra ROLLBACK.
 "! LAST_ERROR ve günlükte parametre ya da değişken değeri yoktur (safe_text).
 CLASS zcl_dh_wf_runner DEFINITION PUBLIC FINAL CREATE PRIVATE.
@@ -29,6 +32,8 @@ CLASS zcl_dh_wf_runner DEFINITION PUBLIC FINAL CREATE PRIVATE.
 
   PRIVATE SECTION.
     CLASS-DATA go_exec TYPE REF TO lif_exec.
+    "! Dikiş açıkken BAPI COMMIT sonucu (verilmezse başarılı).
+    CLASS-DATA go_commit TYPE REF TO lif_commit.
     CLASS-DATA gv_seams TYPE abap_bool.
     "! Test dikişi açıkken COMMIT/ROLLBACK yerine yazılan iz (COMMIT, ROLLBACK, BAPI_COMMIT, BAPI_ROLLBACK).
     CLASS-DATA gt_luw TYPE string_table.
@@ -36,8 +41,9 @@ CLASS zcl_dh_wf_runner DEFINITION PUBLIC FINAL CREATE PRIVATE.
 
     "! Testler: yürütücü ve dikiş (açıkken COMMIT/ROLLBACK/ENQUEUE yapılmaz, gt_luw'a yazılır).
     CLASS-METHODS set_test_seams
-      IMPORTING io_exec TYPE REF TO lif_exec OPTIONAL
-                iv_on   TYPE abap_bool DEFAULT abap_true.
+      IMPORTING io_exec   TYPE REF TO lif_exec OPTIONAL
+                io_commit TYPE REF TO lif_commit OPTIONAL
+                iv_on     TYPE abap_bool DEFAULT abap_true.
     CLASS-METHODS exec RETURNING VALUE(ro) TYPE REF TO lif_exec.
     METHODS constructor IMPORTING iv_test TYPE abap_bool.
     METHODS recover_stale.
@@ -47,6 +53,12 @@ CLASS zcl_dh_wf_runner DEFINITION PUBLIC FINAL CREATE PRIVATE.
       RETURNING VALUE(rv_ok) TYPE abap_bool.
     METHODS run_row
       IMPORTING is_row TYPE zdh_wf_queue.
+    "! Beklenmeyen istisna: ROLLBACK WORK, R satırı E (189 + istisna sınıfı), COMMIT; resume yok.
+    METHODS abort
+      IMPORTING is_row   TYPE zdh_wf_queue
+                ix_error TYPE REF TO cx_root.
+    "! Koşulsuz ROLLBACK WORK (test modundan bağımsız).
+    METHODS rollback_work.
     METHODS failed
       IMPORTING is_row   TYPE zdh_wf_queue
                 is_set   TYPE zcl_dh_wf_engine=>ty_sys_settings
@@ -59,7 +71,10 @@ CLASS zcl_dh_wf_runner DEFINITION PUBLIC FINAL CREATE PRIVATE.
     METHODS save.
     "! Adımın işini geri alır: commit auto ise BAPI_TRANSACTION_ROLLBACK, değilse ROLLBACK WORK.
     METHODS undo IMPORTING is_set TYPE zcl_dh_wf_engine=>ty_sys_settings.
-    METHODS bapi_commit IMPORTING is_set TYPE zcl_dh_wf_engine=>ty_sys_settings.
+    "! commit auto ise BAPI_TRANSACTION_COMMIT (WAIT); RETURN E/A ise iletisi, değilse boş.
+    METHODS bapi_commit
+      IMPORTING is_set          TYPE zcl_dh_wf_engine=>ty_sys_settings
+      RETURNING VALUE(rv_error) TYPE string.
     METHODS rollback.
     METHODS log
       IMPORTING iv_inst   TYPE zdh_uuid
@@ -99,6 +114,7 @@ CLASS zcl_dh_wf_runner IMPLEMENTATION.
 
   METHOD set_test_seams.
     go_exec = io_exec.
+    go_commit = io_commit.
     gv_seams = iv_on.
     CLEAR gt_luw.
   ENDMETHOD.
@@ -123,14 +139,8 @@ CLASS zcl_dh_wf_runner IMPLEMENTATION.
       UPDATE zdh_wf_queue SET status = 'E', last_error = @gc_abandoned, finished_at = @lv_now
         WHERE queue_id = @ls_row-queue_id AND status = 'R'.
       IF sy-dbcnt > 0.
-        TRY.
-            zcl_dh_wf_engine=>resume_system_step( iv_inst  = ls_row-inst_id
-                                                  iv_step  = ls_row-step_id
-                                                  iv_ok    = abap_false
-                                                  iv_error = gc_abandoned ).
-          CATCH zcx_dh ##NO_HANDLER.
-            " Örnek artık bu adımda beklemiyor: yalnız satır kapanır.
-        ENDTRY.
+        " resume yok: çağrı COMMIT'ten sonra çökmüş olabilir; örnek adımda bekler, yönetici karar verir.
+        log( iv_inst = ls_row-inst_id iv_step = ls_row-step_id iv_event = 'SYSERR' iv_detail = gc_abandoned ).
         save( ).
       ENDIF.
       rollback( ).
@@ -142,28 +152,37 @@ CLASS zcl_dh_wf_runner IMPLEMENTATION.
     IF lock( is_row-queue_id ) = abap_false.
       RETURN.
     ENDIF.
-    " Sahiplenme: yalnız hâlâ W ise; NEXT_AT sahiplenme zamanı olur (terk edilmiş satır tespiti).
-    DATA(lv_now) = zcl_dh_wf_engine=>now( ).
-    UPDATE zdh_wf_queue SET status = 'R', next_at = @lv_now
-      WHERE queue_id = @is_row-queue_id AND status = 'W'.
-    IF sy-dbcnt = 0.
-      unlock( is_row-queue_id ).
-      RETURN.
-    ENDIF.
-    rv_ok = abap_true.
-    save( ).
+    TRY.
+        " Sahiplenme: yalnız hâlâ W ise; NEXT_AT sahiplenme zamanı olur (terk edilmiş satır tespiti).
+        DATA(lv_now) = zcl_dh_wf_engine=>now( ).
+        UPDATE zdh_wf_queue SET status = 'R', next_at = @lv_now
+          WHERE queue_id = @is_row-queue_id AND status = 'W'.
+        IF sy-dbcnt = 0.
+          unlock( is_row-queue_id ).
+          RETURN.
+        ENDIF.
+        rv_ok = abap_true.
+        save( ).
 
-    SELECT SINGLE status FROM zdh_wf_inst WHERE inst_id = @is_row-inst_id INTO @DATA(lv_status).
-    IF sy-subrc <> 0 OR lv_status <> 'R'.
-      " İptal edilmiş ya da bitmiş örnek: adım çalışmaz.
-      UPDATE zdh_wf_queue SET status = 'S', finished_at = @lv_now WHERE queue_id = @is_row-queue_id.
-      IF sy-subrc = 0 AND lv_status IS NOT INITIAL.
-        log( iv_inst = is_row-inst_id iv_step = is_row-step_id iv_event = 'SYSSKIP' iv_detail = |{ lv_status }| ).
-      ENDIF.
-      save( ).
-    ELSE.
-      run_row( is_row ).
-    ENDIF.
+        SELECT SINGLE status, round FROM zdh_wf_inst WHERE inst_id = @is_row-inst_id INTO @DATA(ls_inst).
+        IF sy-subrc <> 0 OR ls_inst-status <> 'R' OR ls_inst-round <> is_row-round.
+          " İptal edilmiş/bitmiş örnek ya da eski turun satırı: adım çalışmaz.
+          UPDATE zdh_wf_queue SET status = 'S', finished_at = @lv_now WHERE queue_id = @is_row-queue_id.
+          IF ls_inst-status IS NOT INITIAL.
+            log( iv_inst   = is_row-inst_id
+                 iv_step   = is_row-step_id
+                 iv_event  = 'SYSSKIP'
+                 iv_detail = COND #( WHEN ls_inst-status <> 'R' THEN |{ ls_inst-status }|
+                                     ELSE |round { is_row-round }| ) ).
+          ENDIF.
+          save( ).
+        ELSE.
+          run_row( is_row ).
+        ENDIF.
+      CATCH cx_root INTO DATA(lx_root).
+        " Bir satırın beklenmeyen hatası toplu çalıştırmayı durdurmaz.
+        abort( is_row = is_row ix_error = lx_root ).
+    ENDTRY.
     rollback( ).
     unlock( is_row-queue_id ).
   ENDMETHOD.
@@ -189,7 +208,12 @@ CLASS zcl_dh_wf_runner IMPLEMENTATION.
     ENDIF.
 
     TRY.
-        bapi_commit( ls_set ).
+        DATA(lv_commit_error) = bapi_commit( ls_set ).
+        IF lv_commit_error IS NOT INITIAL.
+          " Güncelleme görevi başarısız: iş yazılmadı, hata gibi işlenir.
+          failed( is_row = is_row is_set = ls_set iv_error = lv_commit_error ).
+          RETURN.
+        ENDIF.
         zcl_dh_wf_engine=>resume_system_step( iv_inst = is_row-inst_id iv_step = is_row-step_id iv_ok = abap_true ).
         DATA(lv_now) = zcl_dh_wf_engine=>now( ).
         UPDATE zdh_wf_queue SET status = 'D', finished_at = @lv_now, last_error = @space
@@ -203,7 +227,33 @@ CLASS zcl_dh_wf_runner IMPLEMENTATION.
         UPDATE zdh_wf_queue SET status = 'E', last_error = @lv_error, finished_at = @lv_now
           WHERE queue_id = @is_row-queue_id.
         save( ).
+      CATCH cx_root INTO DATA(lx_after).
+        " resume/proceed içinde beklenmeyen istisna: BAPI COMMIT edilmiş olabilir; resume tekrar edilmez.
+        abort( is_row = is_row ix_error = lx_after ).
     ENDTRY.
+  ENDMETHOD.
+
+  METHOD abort.
+    TRY.
+        rollback_work( ).
+        DATA(lv_error) = cut( zcx_dh=>create(
+          iv_msgno = '189'
+          iv_v1    = cl_abap_typedescr=>describe_by_object_ref( ix_error )->get_relative_name( ) )->get_text( ) ).
+        DATA(lv_now) = zcl_dh_wf_engine=>now( ).
+        UPDATE zdh_wf_queue SET status = 'E', last_error = @lv_error, finished_at = @lv_now
+          WHERE queue_id = @is_row-queue_id AND status = 'R'.
+        save( ).
+      CATCH cx_root ##NO_HANDLER.
+        " Satır R kalır; terk edilmiş satır olarak sonraki çalıştırmalar E yapar.
+    ENDTRY.
+  ENDMETHOD.
+
+  METHOD rollback_work.
+    IF gv_seams = abap_true.
+      APPEND `ROLLBACK` TO gt_luw.
+      RETURN.
+    ENDIF.
+    ROLLBACK WORK.
   ENDMETHOD.
 
   METHOD failed.
@@ -322,11 +372,12 @@ CLASS zcl_dh_wf_runner IMPLEMENTATION.
     ENDIF.
     IF gv_seams = abap_true.
       APPEND `BAPI_COMMIT` TO gt_luw.
+      IF go_commit IS BOUND.
+        rv_error = go_commit->commit( ).
+      ENDIF.
       RETURN.
     ENDIF.
-    CALL FUNCTION 'BAPI_TRANSACTION_COMMIT'
-      EXPORTING
-        wait = abap_true.
+    rv_error = NEW lcl_commit( )->lif_commit~commit( ).
   ENDMETHOD.
 
   METHOD log.

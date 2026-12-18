@@ -26,12 +26,35 @@ CLASS ltcl_exec DEFINITION FINAL FOR TESTING.
     INTERFACES lif_exec.
     DATA mt_results TYPE STANDARD TABLE OF zcl_dh_wf_fcall=>ty_result WITH EMPTY KEY.
     DATA mv_calls TYPE i.
+    "! Çalışırken bu kuyruk satırını R'ye çeker (başka koşucu sahiplenmiş gibi).
+    DATA mv_flip TYPE zdh_uuid.
 ENDCLASS.
 
 CLASS ltcl_exec IMPLEMENTATION.
   METHOD lif_exec~execute.
     mv_calls = mv_calls + 1.
+    IF mv_flip IS NOT INITIAL.
+      UPDATE zdh_wf_queue SET status = 'R' WHERE queue_id = @mv_flip.
+    ENDIF.
     rs = VALUE #( mt_results[ mv_calls ] OPTIONAL ).
+  ENDMETHOD.
+ENDCLASS.
+
+"! Sahte BAPI COMMIT: RETURN E iletisi ya da beklenmeyen istisna (sıfıra bölme).
+CLASS ltcl_commit DEFINITION FINAL FOR TESTING.
+  PUBLIC SECTION.
+    INTERFACES lif_commit.
+    DATA mv_error TYPE string.
+    DATA mv_dump TYPE abap_bool.
+ENDCLASS.
+
+CLASS ltcl_commit IMPLEMENTATION.
+  METHOD lif_commit~commit.
+    DATA lv_zero TYPE i.
+    IF mv_dump = abap_true.
+      lv_zero = 1 / lv_zero.
+    ENDIF.
+    rv_error = mv_error.
   ENDMETHOD.
 ENDCLASS.
 
@@ -78,6 +101,9 @@ CLASS ltcl_runner DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLES
     METHODS commit_none_plain_rollback FOR TESTING RAISING zcx_dh.
     METHODS code_step_sample_sets_var FOR TESTING RAISING zcx_dh.
     METHODS value_error_text_name_only FOR TESTING.
+    METHODS bapi_commit_return_fails FOR TESTING RAISING zcx_dh.
+    METHODS dump_after_success_row_error FOR TESTING RAISING zcx_dh.
+    METHODS old_round_row_skipped FOR TESTING RAISING zcx_dh.
 ENDCLASS.
 
 CLASS ltcl_runner IMPLEMENTATION.
@@ -161,14 +187,25 @@ CLASS ltcl_runner IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD claim_is_conditional.
-    " Başka bir koşucu satırı az önce R'ye çekmiş: koşullu UPDATE 0 satır, çağrı yok.
+    " İki satır seçilir; birincisi çalışırken ikincisini başka bir koşucu R'ye çeker:
+    " koşullu UPDATE 0 satır etkiler, ikinci satır çalışmaz ve sahiplenme COMMIT'i yazılmaz.
+    DATA lt_other TYPE zcl_dh_wf_engine=>tt_queue.
     put_flow( iv_flow = 'R1' iv_json = sys_json( `{"func":"BAPI_X"}` ) ).
     DATA(lv_inst) = start( 'R1' ).
-    UPDATE zdh_wf_queue SET status = 'R' WHERE inst_id = @lv_inst.
-    cl_abap_unit_assert=>assert_equals( act = zcl_dh_wf_runner=>run( ) exp = 0 ).
-    cl_abap_unit_assert=>assert_equals( act = mo_exec->mv_calls exp = 0 ).
-    cl_abap_unit_assert=>assert_equals( act = row( lv_inst )-status exp = 'R' ).
-    cl_abap_unit_assert=>assert_equals( act = inst( lv_inst )-status exp = 'R' ).
+    lt_other = VALUE #( ( queue_id = 'FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF' inst_id = c_u1 step_id = 's' round = 1
+                          kind = 'sap' status = 'W' next_at = c_now created_at = c_now ) ).
+    go_env->insert_test_data( lt_other ).
+    mo_exec->mv_flip = 'FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF'.
+    mo_exec->mt_results = VALUE #( ( ok = abap_true ) ( ok = abap_true ) ).
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_wf_runner=>run( ) exp = 1 ).
+    cl_abap_unit_assert=>assert_equals( act = mo_exec->mv_calls exp = 1 msg = 'ikinci satır çalışmaz' ).
+    cl_abap_unit_assert=>assert_equals( act = row( lv_inst )-status exp = 'D' ).
+    SELECT SINGLE status FROM zdh_wf_queue WHERE queue_id = 'FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF'
+      INTO @DATA(lv_other).
+    cl_abap_unit_assert=>assert_equals( act = lv_other exp = 'R' ).
+    " Yalnız birinci satırın LUW'ları.
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_wf_runner=>gt_luw
+                                        exp = VALUE string_table( ( `COMMIT` ) ( `BAPI_COMMIT` ) ( `COMMIT` ) ) ).
   ENDMETHOD.
 
   METHOD success_resumes_and_marks_done.
@@ -226,7 +263,8 @@ CLASS ltcl_runner IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD stale_running_abandoned.
-    " İş süreci çöktü: satır 30 dakikadan uzun R kaldı → E 'abandoned', örnek onError'a göre sürer.
+    " İş süreci çöktü (BAPI COMMIT edilmiş olabilir): 30 dakikadan uzun R → E 'abandoned', SYSERR;
+    " resume yok: örnek adımda bekler, hata kenarına gidilmez.
     put_flow( iv_flow = 'R5' iv_json = sys_json( `{"func":"BAPI_X","onError":"branch"}` ) ).
     DATA(lv_inst) = start( 'R5' ).
     DATA(lv_old) = cl_abap_tstmp=>subtractsecs( tstmp = c_now secs = 31 * 60 ).
@@ -237,8 +275,9 @@ CLASS ltcl_runner IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = ls_row-status exp = 'E' ).
     cl_abap_unit_assert=>assert_equals( act = ls_row-last_error exp = `abandoned` ).
     cl_abap_unit_assert=>assert_equals( act = events( iv_inst = lv_inst iv_event = 'SYSERR' ) exp = 1 ).
-    SELECT SINGLE step_id FROM zdh_wf_task WHERE inst_id = @lv_inst AND status = 'O' INTO @DATA(lv_step).
-    cl_abap_unit_assert=>assert_equals( act = lv_step exp = 'fix' msg = 'hata kenarı' ).
+    cl_abap_unit_assert=>assert_equals( act = inst( lv_inst )-status exp = 'R' ).
+    SELECT COUNT(*) FROM zdh_wf_task WHERE inst_id = @lv_inst AND status = 'O' INTO @DATA(lv_open).
+    cl_abap_unit_assert=>assert_equals( act = lv_open exp = 0 msg = 'hata kenarı yok' ).
   ENDMETHOD.
 
   METHOD test_mode_only_rolls_back.
@@ -290,5 +329,56 @@ CLASS ltcl_runner IMPLEMENTATION.
                                                                         iv_v2 = 'GIZLI123' )
                                            iv_class = 'ZCL_X' ).
     cl_abap_unit_assert=>assert_false( xsdbool( lv_text CS 'GIZLI123' ) ).
+  ENDMETHOD.
+
+  METHOD bapi_commit_return_fails.
+    " BAPI_TRANSACTION_COMMIT RETURN E (güncelleme görevi hatası) → adım hatası.
+    DATA(lo_commit) = NEW ltcl_commit( ).
+    lo_commit->mv_error = `Update failed`.
+    zcl_dh_wf_runner=>set_test_seams( io_exec = mo_exec io_commit = lo_commit ).
+    put_flow( iv_flow = 'R9' iv_json = sys_json( `{"func":"BAPI_X"}` ) ).
+    DATA(lv_inst) = start( 'R9' ).
+    mo_exec->mt_results = VALUE #( ( ok = abap_true ) ).
+    zcl_dh_wf_runner=>run( ).
+    DATA(ls_row) = row( lv_inst ).
+    cl_abap_unit_assert=>assert_equals( act = ls_row-status exp = 'E' ).
+    cl_abap_unit_assert=>assert_equals( act = ls_row-last_error exp = `Update failed` ).
+    cl_abap_unit_assert=>assert_equals( act = events( iv_inst = lv_inst iv_event = 'SYSOK' ) exp = 0 ).
+    cl_abap_unit_assert=>assert_equals( act = events( iv_inst = lv_inst iv_event = 'SYSERR' ) exp = 1 ).
+    cl_abap_unit_assert=>assert_equals( act = inst( lv_inst )-status exp = 'X' ).
+    cl_abap_unit_assert=>assert_equals(
+      act = zcl_dh_wf_runner=>gt_luw
+      exp = VALUE string_table( ( `COMMIT` ) ( `BAPI_COMMIT` ) ( `BAPI_ROLLBACK` ) ( `COMMIT` ) ) ).
+  ENDMETHOD.
+
+  METHOD dump_after_success_row_error.
+    " Başarıdan sonra beklenmeyen istisna: ROLLBACK WORK, satır E (189 + istisna sınıfı), resume yok;
+    " toplu çalıştırma durmaz.
+    DATA(lo_commit) = NEW ltcl_commit( ).
+    lo_commit->mv_dump = abap_true.
+    zcl_dh_wf_runner=>set_test_seams( io_exec = mo_exec io_commit = lo_commit ).
+    put_flow( iv_flow = 'RA' iv_json = sys_json( `{"func":"BAPI_X"}` ) ).
+    DATA(lv_inst) = start( 'RA' ).
+    mo_exec->mt_results = VALUE #( ( ok = abap_true ) ).
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_wf_runner=>run( ) exp = 1 ).
+    DATA(ls_row) = row( lv_inst ).
+    cl_abap_unit_assert=>assert_equals( act = ls_row-status exp = 'E' ).
+    cl_abap_unit_assert=>assert_char_cp( act = ls_row-last_error exp = '*CX_SY_*' ).
+    cl_abap_unit_assert=>assert_equals( act = events( iv_inst = lv_inst iv_event = 'SYSOK' ) exp = 0 ).
+    cl_abap_unit_assert=>assert_equals( act = inst( lv_inst )-status exp = 'R' ).
+    cl_abap_unit_assert=>assert_equals(
+      act = zcl_dh_wf_runner=>gt_luw
+      exp = VALUE string_table( ( `COMMIT` ) ( `BAPI_COMMIT` ) ( `ROLLBACK` ) ( `COMMIT` ) ) ).
+  ENDMETHOD.
+
+  METHOD old_round_row_skipped.
+    " Örnek geri dönüşle yeni tura geçti: eski turun satırı çalışmaz, S olur.
+    put_flow( iv_flow = 'RB' iv_json = sys_json( `{"func":"BAPI_X"}` ) ).
+    DATA(lv_inst) = start( 'RB' ).
+    UPDATE zdh_wf_inst SET round = 2 WHERE inst_id = @lv_inst.
+    zcl_dh_wf_runner=>run( ).
+    cl_abap_unit_assert=>assert_equals( act = mo_exec->mv_calls exp = 0 ).
+    cl_abap_unit_assert=>assert_equals( act = row( lv_inst )-status exp = 'S' ).
+    cl_abap_unit_assert=>assert_equals( act = events( iv_inst = lv_inst iv_event = 'SYSSKIP' ) exp = 1 ).
   ENDMETHOD.
 ENDCLASS.

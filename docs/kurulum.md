@@ -497,11 +497,12 @@ Akıştaki SAP fonksiyonu ve kod (ABAP sınıfı) adımları kullanıcının ist
 Davranış:
 
 - Her satır `EZDH_WF_QUEUE` ile kilitlenir ve yalnız hâlâ `W` ise `R`'ye çekilir: iki iş aynı satırı iki kez çalıştırmaz.
-- Örnek artık sürmüyorsa (iptal, bitti) satır `S` olur, adım çalışmaz.
-- Başarı: adım `commit: auto` ise `BAPI_TRANSACTION_COMMIT` (WAIT), çıktılar değişkenlere yazılır, akış sürer, satır `D`.
+- Örnek artık sürmüyorsa (iptal, bitti) ya da satır eski bir tura aitse (örnek geri dönüşle yeni tura geçti) satır `S` olur, adım çalışmaz (günlükte `SYSSKIP`).
+- Başarı: adım `commit: auto` ise `BAPI_TRANSACTION_COMMIT` (WAIT), çıktılar değişkenlere yazılır, akış sürer, satır `D`. COMMIT'in RETURN'ü `E`/`A` gelirse (güncelleme görevi hatası) adım başarısız sayılır.
 - Hata: önce geri alınır (`BAPI_TRANSACTION_ROLLBACK` ya da `ROLLBACK WORK`). Deneme hakkı varsa satır `W`'ye döner, `waitMin` dakika sonra yeniden denenir (günlükte `SYSRETRY`). Hak bitince satır `E`, hata metni `LAST_ERROR`'a yazılır, akış adımın `onError` ayarına göre sürer (durdur, hata kenarı ya da yönetici kararı).
 - Hata metninde parametre ya da değişken değeri yoktur; yalnız fonksiyon/sınıf/parametre/değişken adı ve RETURN iletisi.
-- İş süreci adımın ortasında çökerse satır `R` kalır: bir sonraki çalıştırma 30 dakikadan eski `R` satırını `E` (`abandoned`) yapar ve akışı `onError`'a göre sürdürür. Çöken adımın BAPI'si o sırada COMMIT edilmiş olabilir; bu durumda adımı yönetici izlemeden **Atla** ile geçer.
+- Adım başarıyla bittikten sonra beklenmeyen bir istisna olursa (ör. akışın sonraki adımında) iş geri alınır, satır `E` olur (ileti 189 + istisna sınıfı), akış sürdürülmez; iş sonraki satırla devam eder. BAPI o sırada COMMIT edilmiş olabilir: yönetici SAP'de bakıp **Atla** ya da **Yeniden dene** seçer.
+- İş süreci adımın ortasında çökerse satır `R` kalır: bir sonraki çalıştırma 30 dakikadan eski `R` satırını `E` (`abandoned`) yapar ve günlüğe `SYSERR` yazar. Akış **sürdürülmez** (`onError` uygulanmaz): çöken adımın BAPI'si COMMIT edilmiş olabilir. Örnek adımda bekler; yönetici SAP'de belgenin oluşup oluşmadığına bakar, oluştuysa **Atla**, oluşmadıysa **Yeniden dene** seçer.
 
 **Tamam sayılır:** SM37'de `ZDH_WF_RUN` dakikada bir "Finished"; SAP adımlı bir test akışı başlatıldığında bir dakika içinde akış izlemede adım "Bitti" görünür.
 
