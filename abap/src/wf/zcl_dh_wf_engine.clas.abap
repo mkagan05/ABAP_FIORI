@@ -119,13 +119,16 @@ CLASS zcl_dh_wf_engine DEFINITION PUBLIC FINAL CREATE PRIVATE.
     CLASS-METHODS resume
       IMPORTING iv_inst TYPE zdh_uuid
       RAISING   zcx_dh.
-    "! Sistem adımı (sap/code) bitince işleyici (ZCL_DH_WF_RUNNER) çağırır; COMMIT yapmaz, kuyruk satırına
-    "! dokunmaz (satır durumu işleyicinindir). Ön koşul: bu adım için örneğin güncel turunda R ya da E durumlu
-    "! kuyruk satırı olmalı; yoksa 190. İşleyici resume'u satır R iken (ya da E yaptıktan sonra) çağırır, D'yi
-    "! resume'dan SONRA yazar. Yönetici atla/yeniden dene eylemleri resume çağırmaz (atla kendi yolunu izler). Başarı: SYSOK, normal kenardan sürer. Hata: SYSERR (iv_error;
-    "! parametre değeri değil, yalnız RETURN/istisna metni) ve onError'a göre stop → 189 ile X, branch → hata
-    "! kenarı (yoksa 187 ile X), wait → bekler. Sonraki adımın hatası örneği X yapar.
-    "! Hatalar: 073 örnek sürmüyor, 190 adım sistem adımı değil.
+    "! Sistem adımı (sap/code) bitince işleyici (ZCL_DH_WF_RUNNER) çağırır.
+    "! COMMIT yapmaz, kuyruk satırına dokunmaz (satır durumu işleyicinindir).
+    "! Ön koşul: bu adım için örneğin güncel turunda R ya da E durumlu kuyruk satırı olmalı; yoksa 190.
+    "! İşleyici resume'u satır R iken (ya da E yaptıktan sonra) çağırır; D'yi resume'dan SONRA yazar.
+    "! Yönetici atla/yeniden dene eylemleri resume çağırmaz (atla kendi yolunu izler).
+    "! Başarı: SYSOK, normal kenardan sürer.
+    "! Hata: SYSERR (iv_error; parametre değeri değil, yalnız RETURN/istisna metni), sonra onError:
+    "! stop → 189 ile X; branch → hata kenarı (yoksa 187 ile X); wait → bekler.
+    "! Sonraki adımın hatası örneği X yapar.
+    "! Hatalar: 073 örnek sürmüyor, 190 adım sistem adımı değil ya da kuyrukta beklemiyor.
     CLASS-METHODS resume_system_step
       IMPORTING iv_inst  TYPE zdh_uuid
                 iv_step  TYPE zdh_wf_step_id

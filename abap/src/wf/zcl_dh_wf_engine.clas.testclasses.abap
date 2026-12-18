@@ -874,7 +874,8 @@ CLASS ltcl_engine_sys IMPLEMENTATION.
     SELECT SINGLE step_id FROM zdh_wf_queue WHERE inst_id = @iv_inst AND status = 'W' INTO @DATA(lv_step).
     UPDATE zdh_wf_queue SET status = 'R' WHERE inst_id = @iv_inst AND status = 'W'.
     zcl_dh_wf_engine=>resume_system_step( iv_inst = iv_inst iv_step = lv_step iv_ok = iv_ok iv_error = iv_error ).
-    UPDATE zdh_wf_queue SET status = @( COND #( WHEN iv_ok = abap_true THEN 'D' ELSE 'E' ) )
+    DATA(lv_status) = COND zdh_wf_qstatus( WHEN iv_ok = abap_true THEN 'D' ELSE 'E' ).
+    UPDATE zdh_wf_queue SET status = @lv_status
       WHERE inst_id = @iv_inst AND status = 'R'.
   ENDMETHOD.
 
