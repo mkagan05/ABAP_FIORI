@@ -74,7 +74,8 @@ abapGit çekerken toplu etkinleştirir. Kalanlar için SE80 → `ZDOCHUB` → **
 - [ ] 5. CDS: `ZI_` → `ZR_` → `ZC_`, sonra DCL, sonra DDLX. Paket sırası: CORE → ADMIN → DOC → RPT → WF → COLLAB → REG → QM. (kurulum §2 ve her bölümün ".1" alt bölümü)
 - [ ] 6. Soyut ve özel varlıklar (`ZA_DH_*`, özel `ZC_DH_*`) ve sorgu sınıfları (`ZCL_DH_Q_*`).
 - [ ] 7. Davranış tanımları `ZR_` → `ZC_`, sonra davranış havuzları (`ZBP_R_DH_*`).
-- [ ] 8. Raporlar: `ZDH_SETUP`, `ZDH_VERIFY`, `ZDH_PERM_SEED`, `ZDH_OO_SECRET`, `ZDH_KPI_JOB`, `ZDH_RPT_JOB`, `ZDH_WF_JOB`, `ZDH_FINAL_JOB`, `ZDH_TRASH_JOB`, `ZDH_INDEX_JOB`.
+- [ ] 8. Raporlar: `ZDH_SETUP`, `ZDH_VERIFY`, `ZDH_PERM_SEED`, `ZDH_OO_SECRET`, `ZDH_KPI_JOB`, `ZDH_RPT_JOB`, `ZDH_WF_JOB`, `ZDH_WF_RUN`, `ZDH_FINAL_JOB`, `ZDH_TRASH_JOB`, `ZDH_INDEX_JOB`.
+- [ ] Kilit nesnesi `EZDH_WF_QUEUE` etkin (SE11; `ENQUEUE_EZDH_WF_QUEUE` üretilir). Etkin değilse `ZDH_WF_RUN` döker. (kurulum §11.5.1)
 - [ ] 9. En son altı servis tanımı: `ZUI_DH_MAIN`, `ZUI_DH_RPT`, `ZUI_DH_WF`, `ZUI_DH_COLLAB`, `ZUI_DH_REG`, `ZUI_DH_QM`.
 - [ ] SE54 → `ZDH_SECRET` → Authorization Group `ZDHS` (yoksa oluşturun). abapGit bunu taşımaz. (kurulum §13.1 madde 5)
 - [ ] Etkinleştirme hatası "draft" ya da "total etag" ise metni not edin; SAP notu gerekebilir. (kurulum §2)
@@ -94,7 +95,7 @@ Test sınıfı olan nesneler (`*.clas.testclasses.abap`):
 | `ZDOCHUB_DOC` | `ZBP_R_DH_DOCUMENT`, `ZBP_R_DH_FOLDER`, `ZCL_DH_CAB_AUTH`, `ZCL_DH_CAB_OPEN`, `ZCL_DH_DUPLICATE`, `ZCL_DH_FOLDER_ACL_CALC`, `ZCL_DH_HOLD`, `ZCL_DH_INDEX_REBUILD`, `ZCL_DH_INDEX_VALIDATOR`, `ZCL_DH_MAIL_STORE`, `ZCL_DH_Q_CONTENT`, `ZCL_DH_RETENTION`, `ZCL_DH_SAP_FILL`, `ZCL_DH_SEARCH`, `ZCL_DH_TEXT_CDS_TEST`, `ZCL_DH_TRASH`, `ZCL_DH_VERSION` |
 | `ZDOCHUB_ADMIN` | `ZBP_R_DH_CABINETTPL`, `ZBP_R_DH_DOCTYPE`, `ZBP_R_DH_ORG`, `ZBP_R_DH_REPO`, `ZBP_R_DH_USERPREF`, `ZCL_DH_CAB_TPL`, `ZCL_DH_DTYPE_SUGGEST`, `ZCL_DH_Q_AUTH` |
 | `ZDOCHUB_RPT` | `ZBP_R_DH_REPORTSUB`, `ZCL_DH_KPI`, `ZCL_DH_MAIL`, `ZCL_DH_REPORT` |
-| `ZDOCHUB_WF` | `ZBP_R_DH_FLOW`, `ZBP_R_DH_FLOWINSTANCE`, `ZBP_R_DH_TASK`, `ZCL_DH_WF_ASSIGN`, `ZCL_DH_WF_COND`, `ZCL_DH_WF_DESIGN`, `ZCL_DH_WF_ENGINE`, `ZCL_DH_WF_GRAPH`, `ZCL_DH_WF_NOTIFY`, `ZCL_DH_WF_SLA`, `ZCL_DH_WF_STAT`, `ZCL_DH_WF_VALIDATE` |
+| `ZDOCHUB_WF` | `ZBP_R_DH_FLOW`, `ZBP_R_DH_FLOWINSTANCE`, `ZBP_R_DH_TASK`, `ZCL_DH_WF_ASSIGN`, `ZCL_DH_WF_COND`, `ZCL_DH_WF_DESIGN`, `ZCL_DH_WF_ENGINE`, `ZCL_DH_WF_GRAPH`, `ZCL_DH_WF_NOTIFY`, `ZCL_DH_WF_RUNNER`, `ZCL_DH_WF_SLA`, `ZCL_DH_WF_STAT`, `ZCL_DH_WF_VALIDATE` |
 | `ZDOCHUB_COLLAB` | `ZBP_R_DH_COMMENT`, `ZBP_R_DH_DOCRELATION`, `ZBP_R_DH_FAVORITE`, `ZBP_R_DH_FOLLOW`, `ZBP_R_DH_MARKUP`, `ZBP_R_DH_NOTIFICATION`, `ZBP_R_DH_SAVEDSEARCH`, `ZBP_R_DH_SHARE`, `ZBP_R_DH_TAG`, `ZCL_DH_CHECKOUT`, `ZCL_DH_DOC_ACCESS`, `ZCL_DH_DOC_TRACK`, `ZCL_DH_DOCX`, `ZCL_DH_FINAL`, `ZCL_DH_JWT`, `ZCL_DH_MARKUP`, `ZCL_DH_NOTIF`, `ZCL_DH_OO`, `ZCL_DH_OO_HTTP`, `ZCL_DH_PBKDF2`, `ZCL_DH_PDF_STAMP`, `ZCL_DH_SHARE`, `ZCL_DH_SHARE_HTTP` |
 | `ZDOCHUB_REG` | `ZCL_DH_LETTER`, `ZCL_DH_NUMBER`, `ZCL_DH_REG` |
 | `ZDOCHUB_QM` | `ZCL_DH_QDM` |
@@ -192,6 +193,7 @@ Altı bağlama abapGit ile gelir (`*.srvb.xml`, her biri servis tanımıyla ayn�
 - [ ] Profil üretin, **User Comparison** yeşil. (kurulum §5)
 - [ ] Belge yükleyen kullanıcılara `S_TABU_NAM` (ACTVT `03`, TABLE = okunacak SAP tablosu) verin; "SAP'den doldur" için. Yetki yoksa alan boş kalır. (kurulum §21.4)
 - [ ] Arka plan işi kullanıcısı (sistem kullanıcısı): `ZDH_FINAL_JOB` için `ZDH_APP` `02`. (kurulum §13.9)
+- [ ] Akış kuyruğu kullanıcısı `ZDH_WF_BATCH`: SU01 tip **B (Sistem)**, parolayı siz verirsiniz (hiçbir yere yazılmaz). `ZDH_ADMIN` **değil**; yalnız DocHub akış yetkisi (`ZDH_APP` `16`, `ZDH_USER` yeter) ve izin listesindeki (`ZDH_WF_FUNC`) fonksiyonların istediği yetkiler. (kurulum §11.5.1)
 - [ ] Test kullanıcıları: `DH_TEST_A` her iki sistemde `ZDH_ADMIN`; `DH_TEST_B` her iki sistemde `ZDH_USER`. (kurulum §5.2)
 
 ### 4.3 DocHub içi izinler (PFCG'den gelmez; UI kurulunca bölüm 10'da verilir)
@@ -221,11 +223,12 @@ Belge erişimini DocHub'ın kendi tabloları belirler (rol atamaları, belge tü
 | `ZDH_KPI_JOB` | Her gün 02:00 | İlk kurulumda **bir kez elle** çalıştırın; yoksa panel boş | §10.4, §11.5 |
 | `ZDH_RPT_JOB` | Her saat başı | Rapor abonelikleri; `P_TEST` yalnız listeler | §10.4 |
 | `ZDH_WF_JOB` | Her saat başı | SLA aşımı işlemleri; `P_TEST` geri alır | §11.5 |
+| `ZDH_WF_RUN` | Her dakika | Kullanıcı `ZDH_WF_BATCH`; `P_MAX` 50, `P_TEST` boş; SAP/kod adımı kuyruğu | §11.5.1 |
 | `ZDH_FINAL_JOB` | Her 5 dakika | Varyantsız (`P_TEST` boş); `ZDH_APP` 02 yetkili kullanıcı | §13.9 |
 | `ZDH_TRASH_JOB` | Her gün 03:00 | Değişkensiz; çöp ve saklama (`NOTIF_RET90`) bildirimleri; silmez | §19.3, §20.2 |
 | `ZDH_INDEX_JOB` | Her gün 01:00 | `P_TYPE` boş = tüm türler | §20.2 |
 
-- [ ] Altı işi planlayın.
+- [ ] Yedi işi planlayın (`ZDH_WF_RUN` kullanıcı `ZDH_WF_BATCH` ile).
 - [ ] `ZDH_KPI_JOB`'ı bir kez hemen çalıştırın.
 - [ ] SOST gönderim işi (Basis) planlı. (kurulum §10.5)
 - [ ] Tamam: SM37'de işler "Released"; ilk çalışmalar "Finished".
@@ -378,6 +381,7 @@ Parola, anahtar, belirteç ve sertifika **depoya, bu belgeye, kurulum.md'ye ve s
 | Sertifikalar | STRUST |
 | OnlyOffice JWT anahtarı | Document Server `local.json` ve `ZDH_OO_SECRET` → SSF `ZDHOO` zarfıyla `ZDH_SECRET` (SE54 grup `ZDHS`) |
 | `zdh_share` ve `zdh_oo` hizmet kullanıcılarının parolası | Yalnız SICF ekranı |
+| `ZDH_WF_BATCH` parolası | Yalnız SU01 (kullanıcı verir) |
 | Arka plan işi kullanıcısının parolası | SU01 (belgeye yazılmaz) |
 | UI dağıtım kullanıcısının parolası | Dağıtım anında araç sorar |
 | GitHub erişim belirteci | Yalnız abapGit penceresi, kaydedilmez |

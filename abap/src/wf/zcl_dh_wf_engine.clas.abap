@@ -41,6 +41,15 @@ CLASS zcl_dh_wf_engine DEFINITION PUBLIC FINAL CREATE PRIVATE.
              in         TYPE tt_sys_map,
              out        TYPE tt_sys_map,
            END OF ty_sys_settings.
+    "! Sistem adımını çalıştırmak için ortam (ZCL_DH_WF_RUNNER): adım, ayar, belge, indeks ve değişkenler
+    "! motorun koşul/atama için kurduğu biçimde.
+    TYPES: BEGIN OF ty_sys_env,
+             step  TYPE zdh_wf_step,
+             set   TYPE ty_sys_settings,
+             doc   TYPE zdh_doc,
+             index TYPE zcl_dh_wf_cond=>tt_index,
+             vars  TYPE REF TO zcl_dh_wf_vars,
+           END OF ty_sys_env.
     CONSTANTS gc_max_auto TYPE i VALUE 50.
     CONSTANTS gc_max_retry TYPE i VALUE 5.
     CONSTANTS gc_wait_min TYPE i VALUE 5.
@@ -134,6 +143,12 @@ CLASS zcl_dh_wf_engine DEFINITION PUBLIC FINAL CREATE PRIVATE.
                 iv_step  TYPE zdh_wf_step_id
                 iv_ok    TYPE abap_bool
                 iv_error TYPE string OPTIONAL
+      RAISING   zcx_dh.
+    "! Sistem adımı ortamı; örneğin durumuna bakmaz (çağıran bakar). Hatalar: 073 örnek yok, 190 sistem adımı değil.
+    CLASS-METHODS sys_env
+      IMPORTING iv_inst   TYPE zdh_uuid
+                iv_step   TYPE zdh_wf_step_id
+      RETURNING VALUE(rs) TYPE ty_sys_env
       RAISING   zcx_dh.
     "! Adım ayar JSON'unu okur, varsayılanları ve eski onError değerlerini uygular (veri göçü yok).
     CLASS-METHODS settings_sys
@@ -827,6 +842,23 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
       CATCH zcx_dh INTO DATA(lx_error).
         lo_engine->fail_error( iv_step = iv_step ix_error = lx_error ).
     ENDTRY.
+  ENDMETHOD.
+
+  METHOD sys_env.
+    SELECT SINGLE * FROM zdh_wf_inst WHERE inst_id = @iv_inst INTO @DATA(ls_inst).
+    IF sy-subrc <> 0.
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '073' ).
+    ENDIF.
+    DATA(lo_engine) = NEW zcl_dh_wf_engine( ls_inst ).
+    rs-step = lo_engine->mo_graph->step( iv_step ).
+    IF rs-step-kind <> 'sap' AND rs-step-kind <> 'code'.
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '190' ).
+    ENDIF.
+    rs-set = settings_sys( rs-step-settings ).
+    DATA(ls_ctx) = lo_engine->ctx( ).
+    rs-doc = lo_engine->ms_doc.
+    rs-index = ls_ctx-index.
+    rs-vars = lo_engine->vars( ls_ctx ).
   ENDMETHOD.
 
   METHOD settings_sys.

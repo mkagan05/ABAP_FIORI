@@ -308,6 +308,13 @@ WFACTION = _allow_list("WfAction", "zdh_wf_action", "classname", "ClassName", "A
                        "ZIF_DH_WF_ACTION uygulamayan ya da örneklenemeyen sınıf listeye girmez (185).")
 OBJECTS += build(WFFUNC, tests=True) + build(WFACTION, tests=True)
 
+# ---------------------------------------------------------------- Kuyruk koşucusu (SM36 ZDH_WF_RUN, dakikada bir)
+OBJECTS += [
+    (W, clas_xml("ZCL_DH_WF_RUNNER", "DocHub flow system step queue runner", tests=True)),
+    (W, prog_xml("ZDH_WF_RUN", "DocHub flow system step queue (every minute)",
+                 [("P_MAX", "Max rows per run"), ("P_TEST", "Test run (rolled back)")])),
+]
+
 # ---------------------------------------------------------------- Servis ZUI_DH_WF (bağlama ZUI_DH_WF_O4: docs/kurulum.md)
 WF_EXPOSE = [
     ("ZC_DH_Flow", "Flow"), ("ZC_DH_Task", "Task"), ("ZC_DH_FlowInstance", "FlowInstance"),

@@ -478,6 +478,33 @@ Yayınlanmış bir akışın yeni taslağı açık örnekleri etkilemez; açık 
 
 İşin kullanıcısı bir sistem kullanıcısıdır; parolası bu belgeye yazılmaz. `ZDH_KPI_JOB` (10.4) artık bekleyen onay ve SLA uyumu KPI'larını da yazar.
 
+#### 11.5.1 SAP ve kod adımları kuyruğu (`ZDH_WF_RUN`)
+
+Akıştaki SAP fonksiyonu ve kod (ABAP sınıfı) adımları kullanıcının isteğinde çalışmaz: motor adımı `ZDH_WF_QUEUE`'ya yazar, örnek bekler. `ZDH_WF_RUN` raporu (`ZCL_DH_WF_RUNNER`) kuyruktaki her satırı kendi LUW'unda çalıştırır, akışı sürdürür ve COMMIT eder.
+
+1. **Kilit nesnesi.** SE11 → Kilit nesnesi `EZDH_WF_QUEUE` etkin olmalı (abapGit getirir; etkinleşince `ENQUEUE_EZDH_WF_QUEUE` / `DEQUEUE_EZDH_WF_QUEUE` üretilir). Etkin değilse iş kısa dökümle (`CALL_FUNCTION_NOT_FOUND`) durur.
+2. **Sistem kullanıcısı `ZDH_WF_BATCH`.** SU01 → kullanıcı tipi **B (Sistem)**. Parolayı SU01'de siz verirsiniz; bu belgeye, depoya ya da sohbete yazılmaz. Roller:
+   - `ZDH_ADMIN` **verilmez**.
+   - DocHub akış yetkisi: `ZDH_APP` ACTVT `16` (`ZDH_USER` rolü yeterlidir).
+   - Yalnız izin listesindeki (`ZDH_WF_FUNC`) fonksiyonların kendi istediği yetkiler (ör. BAPI'nin denetlediği yetki nesneleri). Listeye fonksiyon eklendikçe Basis/yetki yöneticisi bu rolü genişletir. Eksik yetki BAPI'nin RETURN iletisi olarak adımın hatasına düşer.
+   - Kod adımı sınıfları (`ZDH_WF_ACTION`) ek yetki isterse aynı rol.
+3. **İş.** SM36 → iş adı `ZDH_WF_RUN` → adım: rapor `ZDH_WF_RUN`, kullanıcı `ZDH_WF_BATCH`, değişken: `P_MAX` 50 (varsayılan), `P_TEST` boş → **Periodic**, **her dakika**.
+
+| İş | Program | Zaman | Not |
+| --- | --- | --- | --- |
+| `ZDH_WF_RUN` | `ZDH_WF_RUN` | Her dakika | Vadesi gelen en çok `P_MAX` kuyruk satırı. `P_TEST` işaretliyse adımlar çalışır ama her satırdan sonra geri alınır (BAPI COMMIT de yapılmaz). |
+
+Davranış:
+
+- Her satır `EZDH_WF_QUEUE` ile kilitlenir ve yalnız hâlâ `W` ise `R`'ye çekilir: iki iş aynı satırı iki kez çalıştırmaz.
+- Örnek artık sürmüyorsa (iptal, bitti) satır `S` olur, adım çalışmaz.
+- Başarı: adım `commit: auto` ise `BAPI_TRANSACTION_COMMIT` (WAIT), çıktılar değişkenlere yazılır, akış sürer, satır `D`.
+- Hata: önce geri alınır (`BAPI_TRANSACTION_ROLLBACK` ya da `ROLLBACK WORK`). Deneme hakkı varsa satır `W`'ye döner, `waitMin` dakika sonra yeniden denenir (günlükte `SYSRETRY`). Hak bitince satır `E`, hata metni `LAST_ERROR`'a yazılır, akış adımın `onError` ayarına göre sürer (durdur, hata kenarı ya da yönetici kararı).
+- Hata metninde parametre ya da değişken değeri yoktur; yalnız fonksiyon/sınıf/parametre/değişken adı ve RETURN iletisi.
+- İş süreci adımın ortasında çökerse satır `R` kalır: bir sonraki çalıştırma 30 dakikadan eski `R` satırını `E` (`abandoned`) yapar ve akışı `onError`'a göre sürdürür. Çöken adımın BAPI'si o sırada COMMIT edilmiş olabilir; bu durumda adımı yönetici izlemeden **Atla** ile geçer.
+
+**Tamam sayılır:** SM37'de `ZDH_WF_RUN` dakikada bir "Finished"; SAP adımlı bir test akışı başlatıldığında bir dakika içinde akış izlemede adım "Bitti" görünür.
+
 ### 11.6 Ön uç
 
 UI dağıtımını (6. adım) yeniden yapın: `zdh.main` (Görevlerim, Akış izleme, Akış tasarımcısı, panelde akış kartları, SLA raporu) ve `zdh.explorer` (**Akış başlat** düğmesi).
