@@ -171,6 +171,11 @@ CLASS zcl_dh_wf_expr DEFINITION PUBLIC FINAL CREATE PRIVATE.
                 iv_what    TYPE string
       RETURNING VALUE(rv) TYPE d
       RAISING   zcx_dh.
+    "! Şablonun decfloat çıktısını (matematik ya da üstel gösterim) düz ondalığa çevirir:
+    "! üs yok, '.' ayırıcı, sondaki sıfır ve nokta yok, eksi işareti başta.
+    CLASS-METHODS plain_number
+      IMPORTING iv_text        TYPE string
+      RETURNING VALUE(rv_text) TYPE string.
     CLASS-METHODS compare
       IMPORTING is_a       TYPE ty_val
                 is_b       TYPE ty_val
@@ -224,12 +229,7 @@ CLASS zcl_dh_wf_expr IMPLEMENTATION.
   METHOD to_text.
     CASE is_val-kind.
       WHEN 'N'.
-        rv_text = |{ is_val-n }|.
-        " Ondalık kısmın sondaki sıfırları ve yalnız kalan nokta atılır (üstel gösterimde dokunulmaz).
-        IF rv_text CA '.' AND rv_text NA 'Ee'.
-          rv_text = shift_right( val = rv_text sub = `0` ).
-          rv_text = shift_right( val = rv_text sub = `.` ).
-        ENDIF.
+        rv_text = plain_number( |{ is_val-n }| ).
       WHEN 'B'.
         rv_text = COND #( WHEN is_val-b = abap_true THEN `TRUE` ELSE `FALSE` ).
       WHEN OTHERS.
@@ -737,6 +737,43 @@ CLASS zcl_dh_wf_expr IMPLEMENTATION.
     " Geçersiz tarih (20261332 gibi) gün sayısına 0 olarak dönüşür.
     IF CONV i( rv ) = 0.
       RAISE EXCEPTION type_error( iv_pos = iv_pos iv_what = iv_what ).
+    ENDIF.
+  ENDMETHOD.
+
+  METHOD plain_number.
+    DATA lv_mant TYPE string.
+    DATA lv_exp TYPE string.
+    DATA lv_int TYPE string.
+    DATA lv_frac TYPE string.
+    DATA(lv_text) = condense( iv_text ).
+    DATA(lv_neg) = xsdbool( find( val = lv_text sub = `-` ) = 0 ).
+    IF lv_neg = abap_true.
+      lv_text = substring( val = lv_text off = 1 ).
+    ENDIF.
+    " Üstel biçim: d.dddE±x → basamaklar + ondalık noktanın yeri.
+    SPLIT to_upper( lv_text ) AT 'E' INTO lv_mant lv_exp.
+    lv_exp = replace( val = lv_exp sub = `+` with = `` ).
+    SPLIT lv_mant AT '.' INTO lv_int lv_frac.
+    DATA(lv_digits) = lv_int && lv_frac.
+    DATA(lv_point) = strlen( lv_int ) + COND i( WHEN lv_exp IS INITIAL THEN 0 ELSE CONV i( lv_exp ) ).
+    IF lv_point <= 0.
+      lv_int = `0`.
+      lv_frac = repeat( val = `0` occ = 0 - lv_point ) && lv_digits.
+    ELSEIF lv_point >= strlen( lv_digits ).
+      lv_int = lv_digits && repeat( val = `0` occ = lv_point - strlen( lv_digits ) ).
+      CLEAR lv_frac.
+    ELSE.
+      lv_int = substring( val = lv_digits len = lv_point ).
+      lv_frac = substring( val = lv_digits off = lv_point ).
+    ENDIF.
+    lv_int = shift_left( val = lv_int sub = `0` ).
+    IF lv_int IS INITIAL.
+      lv_int = `0`.
+    ENDIF.
+    lv_frac = shift_right( val = lv_frac sub = `0` ).
+    rv_text = COND #( WHEN lv_frac IS INITIAL THEN lv_int ELSE |{ lv_int }.{ lv_frac }| ).
+    IF lv_neg = abap_true AND rv_text <> `0`.
+      rv_text = |-{ rv_text }|.
     ENDIF.
   ENDMETHOD.
 

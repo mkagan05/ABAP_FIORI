@@ -51,6 +51,7 @@ CLASS ltcl_expr DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
     METHODS eval_bool_needs_bool FOR TESTING.
     METHODS unknown_function FOR TESTING.
     METHODS to_text_formats FOR TESTING.
+    METHODS to_text_no_exponent FOR TESTING RAISING zcx_dh.
 ENDCLASS.
 
 CLASS ltcl_expr IMPLEMENTATION.
@@ -180,5 +181,18 @@ CLASS ltcl_expr IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = zcl_dh_wf_expr=>to_text( VALUE #( kind = 'N' n = 1500 ) ) exp = `1500` ).
     cl_abap_unit_assert=>assert_equals( act = zcl_dh_wf_expr=>to_text( VALUE #( kind = 'B' b = abap_true ) ) exp = `TRUE` ).
     cl_abap_unit_assert=>assert_equals( act = zcl_dh_wf_expr=>to_text( VALUE #( kind = 'D' s = `20261218` ) ) exp = `20261218` ).
+  ENDMETHOD.
+
+  METHOD to_text_no_exponent.
+    " Pozitif ya da negatif üslü decfloat değerleri de düz ondalık yazılır (SAP parametrelerine gider).
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_wf_expr=>to_text( run( `ROUND(1500,-2)` ) ) exp = `1500` ).
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_wf_expr=>to_text( run( `1.5 * 1000` ) ) exp = `1500` ).
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_wf_expr=>to_text( run( `0.000125 * 1` ) ) exp = `0.000125` ).
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_wf_expr=>to_text( VALUE #( kind = 'N' n = CONV decfloat34( '-2.50' ) ) )
+                                        exp = `-2.5` ).
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_wf_expr=>to_text( VALUE #( kind = 'N' n = CONV decfloat34( '1.5E3' ) ) )
+                                        exp = `1500` ).
+    cl_abap_unit_assert=>assert_equals( act = zcl_dh_wf_expr=>to_text( VALUE #( kind = 'N' n = CONV decfloat34( '1.25E-4' ) ) )
+                                        exp = `0.000125` ).
   ENDMETHOD.
 ENDCLASS.
