@@ -279,6 +279,10 @@ CLASS zcl_dh_wf_engine DEFINITION PUBLIC FINAL CREATE PRIVATE.
     METHODS fail_error
       IMPORTING iv_step  TYPE zdh_wf_step_id
                 ix_error TYPE REF TO zcx_dh.
+    "! ERROR (metin olduğu gibi, yeniden sarılmaz ve kısaltılmaz) ve örnek X.
+    METHODS fail_text
+      IMPORTING iv_step TYPE zdh_wf_step_id
+                iv_text TYPE string.
     METHODS fail
       IMPORTING iv_msgno TYPE symsgno
                 iv_step  TYPE zdh_wf_step_id
@@ -778,7 +782,8 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
         ENDLOOP.
         rv_ok = abap_true.
       CATCH zcx_dh INTO DATA(lx_error).
-        fail_error( iv_step = is_step-step_id ix_error = lx_error ).
+        " Değer günlüğe girmez (192 yalnız adla).
+        fail_text( iv_step = is_step-step_id iv_text = zcl_dh_wf_vars=>safe_text( lx_error ) ).
     ENDTRY.
   ENDMETHOD.
 
@@ -880,6 +885,12 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
     DATA(lv_actor) = lo_engine->ms_inst-started_by.
     TRY.
         IF iv_ok = abap_true.
+          " Satır proceed'den önce D: aynı turda bu adıma geri dönen yol (sap → atama → geçit → sap)
+          " açık satıra takılmaz; rerun yoksa "done" ile atlanır, rerun'da yeni W satırı yazılır.
+          " Koşucunun sonraki D güncellemesi zararsız tekrardır.
+          DATA(lv_now) = now( ).
+          UPDATE zdh_wf_queue SET status = 'D', finished_at = @lv_now
+            WHERE inst_id = @iv_inst AND step_id = @iv_step AND round = @lv_round AND status = 'R'.
           lo_engine->log( iv_step = iv_step iv_event = 'SYSOK' ).
           lo_engine->proceed( iv_step = iv_step iv_decision = space iv_actor = lv_actor ).
           RETURN.
@@ -892,7 +903,12 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
             " Kuyruk satırı E kalır; yönetici yeniden dener ya da atlar.
             RETURN.
           WHEN OTHERS.
-            lo_engine->fail( iv_msgno = '189' iv_step = iv_step iv_v1 = iv_error ).
+            " iv_error zaten ileti metni (çoğu kez 189): yeniden sarılmaz, MESSAGE WITH'in 50 karakterine kesilmez.
+            IF iv_error IS INITIAL.
+              lo_engine->fail( iv_msgno = '189' iv_step = iv_step ).
+            ELSE.
+              lo_engine->fail_text( iv_step = iv_step iv_text = |189 { iv_error }| ).
+            ENDIF.
         ENDCASE.
       CATCH zcx_dh INTO DATA(lx_error).
         lo_engine->fail_error( iv_step = iv_step ix_error = lx_error ).
@@ -1119,7 +1135,11 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD fail_error.
-    log( iv_step = iv_step iv_event = 'ERROR' iv_detail = ix_error->get_text( ) ).
+    fail_text( iv_step = iv_step iv_text = ix_error->get_text( ) ).
+  ENDMETHOD.
+
+  METHOD fail_text.
+    log( iv_step = iv_step iv_event = 'ERROR' iv_detail = iv_text ).
     finish( 'X' ).
   ENDMETHOD.
 

@@ -222,7 +222,8 @@ CLASS zcl_dh_wf_expr IMPLEMENTATION.
 
   METHOD eval_bool.
     DATA(ls_val) = eval( iv_expr = iv_expr io_env = io_env ).
-    rv_ok = as_bool( is_val = ls_val iv_pos = 1 iv_what = to_text( ls_val ) ).
+    " Değer değil, beklenen tip: ileti koşul hatası olarak günlüğe yazılır.
+    rv_ok = as_bool( is_val = ls_val iv_pos = 1 iv_what = `BOOL` ).
   ENDMETHOD.
 
   METHOD check.

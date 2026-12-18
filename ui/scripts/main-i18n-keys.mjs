@@ -353,7 +353,7 @@ export default {
 	dsReturnVar: { tr: "RETURN iletisinin yazılacağı değişken", en: "Variable for the RETURN message", ru: "Переменная для сообщения RETURN", uz: "RETURN xabari yoziladigan o'zgaruvchi" },
 	dsCommit: { tr: "Commit", en: "Commit", ru: "Commit", uz: "Commit" },
 	dsCommit_auto: { tr: "Başarıda BAPI_TRANSACTION_COMMIT", en: "BAPI_TRANSACTION_COMMIT on success", ru: "BAPI_TRANSACTION_COMMIT при успехе", uz: "Muvaffaqiyatda BAPI_TRANSACTION_COMMIT" },
-	dsCommit_none: { tr: "Commit yok", en: "No commit", ru: "Без commit", uz: "Commit yo'q" },
+	dsCommit_none: { tr: "BAPI commit yok (fonksiyonun kendi değişiklikleri yine kaydedilir)", en: "No BAPI commit (the function's own changes are still saved)", ru: "Без BAPI commit (собственные изменения функции всё равно сохраняются)", uz: "BAPI commit yo'q (funksiyaning o'z o'zgarishlari baribir saqlanadi)" },
 	dsRetry: { tr: "Yeniden deneme (0–5)", en: "Retries (0–5)", ru: "Повторы (0–5)", uz: "Qayta urinishlar (0–5)" },
 	dsWaitMin: { tr: "Denemeler arası bekleme (dakika)", en: "Wait between retries (minutes)", ru: "Ожидание между попытками (минуты)", uz: "Urinishlar orasidagi kutish (daqiqa)" },
 	dsRerun: { tr: "Yeni turda yeniden çalıştır", en: "Run again in a new round", ru: "Выполнить снова в новом круге", uz: "Yangi aylanishda qayta ishlatish" },

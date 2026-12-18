@@ -109,6 +109,8 @@ CLASS ltcl_runner DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLES
     METHODS bapi_commit_return_fails FOR TESTING RAISING zcx_dh.
     METHODS dump_after_success_row_error FOR TESTING RAISING zcx_dh.
     METHODS old_round_row_skipped FOR TESTING RAISING zcx_dh.
+    METHODS return_var_kept_on_failure FOR TESTING RAISING zcx_dh.
+    METHODS log_user_is_initiator FOR TESTING RAISING zcx_dh.
 ENDCLASS.
 
 CLASS ltcl_runner IMPLEMENTATION.
@@ -394,5 +396,37 @@ CLASS ltcl_runner IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = mo_exec->mv_calls exp = 0 ).
     cl_abap_unit_assert=>assert_equals( act = row( lv_inst )-status exp = 'S' ).
     cl_abap_unit_assert=>assert_equals( act = events( iv_inst = lv_inst iv_event = 'SYSSKIP' ) exp = 1 ).
+  ENDMETHOD.
+
+  METHOD return_var_kept_on_failure.
+    " Geri alma (dikişte gerçek ROLLBACK yok; sahte yürütücü değişkene yazmaz) sonrası returnVar yalnız
+    " son hatada RETURN metniyle yazılır; hata dalındaki adım onu görür.
+    put_flow( iv_flow = 'RC' iv_json = sys_json(
+      iv_settings = `{"func":"BAPI_X","returnVar":"MSG","retry":1,"onError":"branch"}`
+      iv_vars     = `[{"name":"MSG","type":"S"}]` ) ).
+    DATA(lv_inst) = start( 'RC' ).
+    mo_exec->mt_results = VALUE #( ( ok = abap_false message = `Account locked` return_text = `Account locked` )
+                                   ( ok = abap_false message = `Account locked` return_text = `Account locked` ) ).
+    zcl_dh_wf_runner=>run( ).
+    SELECT SINGLE value FROM zdh_wf_var WHERE inst_id = @lv_inst AND name = 'MSG' INTO @DATA(lv_msg).
+    cl_abap_unit_assert=>assert_initial( act = lv_msg msg = 'yeniden denemede yazılmaz' ).
+    zcl_dh_wf_engine=>set_test_seams( io_notify = NEW ltcl_notify( )
+                                      iv_now    = cl_abap_tstmp=>add( tstmp = c_now secs = 600 ) ).
+    zcl_dh_wf_runner=>run( ).
+    cl_abap_unit_assert=>assert_equals( act = row( lv_inst )-status exp = 'E' ).
+    SELECT SINGLE value FROM zdh_wf_var WHERE inst_id = @lv_inst AND name = 'MSG' INTO @lv_msg.
+    cl_abap_unit_assert=>assert_equals( act = lv_msg exp = `Account locked` ).
+    SELECT SINGLE step_id FROM zdh_wf_task WHERE inst_id = @lv_inst AND status = 'O' INTO @DATA(lv_step).
+    cl_abap_unit_assert=>assert_equals( act = lv_step exp = 'fix' ).
+  ENDMETHOD.
+
+  METHOD log_user_is_initiator.
+    " Koşucunun günlük satırları örneği başlatan adına (toplu iş kullanıcısı değil).
+    put_flow( iv_flow = 'RD' iv_json = sys_json( `{"func":"BAPI_X","retry":1,"onError":"stop"}` ) ).
+    DATA(lv_inst) = start( 'RD' ).
+    mo_exec->mt_results = VALUE #( ( ok = abap_false message = `E KI 1` ) ).
+    zcl_dh_wf_runner=>run( ).
+    SELECT SINGLE uname FROM zdh_wf_log WHERE inst_id = @lv_inst AND event = 'SYSRETRY' INTO @DATA(lv_user).
+    cl_abap_unit_assert=>assert_equals( act = lv_user exp = 'UPLOADER' ).
   ENDMETHOD.
 ENDCLASS.

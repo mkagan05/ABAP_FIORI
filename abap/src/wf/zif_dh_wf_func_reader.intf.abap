@@ -1,9 +1,9 @@
 "! <p class="shorttext synchronized">DocHub flow SAP function interface reader</p>
 "! ZCL_DH_WF_IFACE'in fonksiyon okuyucusu; birim testleri set_test_reader ile değiştirir.
-"! Varsayılan: FUNCTION_EXISTS ve RPY_FUNCTIONMODULE_READ_NEW (yalnız okuma).
+"! Varsayılan: TFDIR ve FUPARAREF (yalnız okuma; kaynak yüklenmez).
 INTERFACE zif_dh_wf_func_reader PUBLIC.
   "! Ham parametre. kind: I girdi, E çıktı, C değişen, T tablo.
-  "! typename: TYP doluysa o, değilse DBFIELD / DBSTRUCT (ör. BAPIACHE09 ya da BAPIACHE09-COMP_CODE).
+  "! typename: FUPARAREF-STRUCTURE (TYPE ya da LIKE başvurusu, ör. BAPIACHE09 ya da BAPIACHE09-COMP_CODE).
   TYPES: BEGIN OF ty_raw,
            name     TYPE string,
            kind     TYPE c LENGTH 1,

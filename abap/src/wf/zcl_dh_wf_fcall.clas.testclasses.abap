@@ -91,6 +91,7 @@ CLASS ltcl_fcall DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS
     METHODS table_row_field_mapping FOR TESTING.
     METHODS failure_hides_values FOR TESTING.
     METHODS return_var_error_keeps_bapi FOR TESTING.
+    METHODS return_var_first_error_warning FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_fcall IMPLEMENTATION.
@@ -173,14 +174,14 @@ CLASS ltcl_fcall IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD return_struct_and_table.
-    " RETURN yapı (BAPIRET2), E satırı: başarısız, ileti RETURN MESSAGE; returnVar ilk ileti.
+    " RETURN yapı (BAPIRET2), E satırı: başarısız, ileti RETURN MESSAGE; returnVar ilk E/A/W iletisi.
     mo_caller->mt_return = VALUE #( ( type = 'E' message = `Struct bad` ) ).
     DATA(ls) = call( VALUE #( func = 'Z_DH_RET_S' return_var = `MSG` ) ).
     cl_abap_unit_assert=>assert_false( ls-ok ).
     cl_abap_unit_assert=>assert_equals( act = ls-message exp = `Struct bad` ).
     cl_abap_unit_assert=>assert_equals( act = var( 'MSG' ) exp = `Struct bad` ).
 
-    " RETURN tablo: W sonra E; başarısız, ilk E iletisi; returnVar ilk ileti (W).
+    " RETURN tablo: W sonra E; başarısız, ilk E iletisi; returnVar ilk E/A/W iletisi (W).
     mo_caller->mt_return = VALUE #( ( type = 'W' message = `Warn first` )
                                     ( type = 'E' message = `Error second` )
                                     ( type = 'A' message = `Abort third` ) ).
@@ -255,5 +256,23 @@ CLASS ltcl_fcall IMPLEMENTATION.
     cl_abap_unit_assert=>assert_false( ls-ok ).
     cl_abap_unit_assert=>assert_equals( act = ls-message
                                         exp = zcx_dh=>create( iv_msgno = '189' iv_v1 = `RETURN > NOPE` )->get_text( ) ).
+  ENDMETHOD.
+
+  METHOD return_var_first_error_warning.
+    " returnVar ve RETURN_TEXT: ilk E/A/W iletisi; önceki S/I satırları alınmaz.
+    mo_caller->mt_return = VALUE #( ( type = 'S' message = `Posted` )
+                                    ( type = 'I' message = `Info` )
+                                    ( type = 'E' message = `Account locked` ) ).
+    DATA(ls) = call( VALUE #( func = 'Z_DH_RET_T' return_var = `MSG` ) ).
+    cl_abap_unit_assert=>assert_false( ls-ok ).
+    cl_abap_unit_assert=>assert_equals( act = ls-return_text exp = `Account locked` ).
+    cl_abap_unit_assert=>assert_equals( act = var( 'MSG' ) exp = `Account locked` ).
+
+    " Yalnız S/I: başarılı; returnVar boş (NULL).
+    mo_caller->mt_return = VALUE #( ( type = 'S' message = `Posted` ) ( type = 'I' message = `Info` ) ).
+    ls = call( VALUE #( func = 'Z_DH_RET_T' return_var = `MSG` ) ).
+    cl_abap_unit_assert=>assert_true( act = ls-ok msg = ls-message ).
+    cl_abap_unit_assert=>assert_initial( ls-return_text ).
+    cl_abap_unit_assert=>assert_initial( var( 'MSG' ) ).
   ENDMETHOD.
 ENDCLASS.

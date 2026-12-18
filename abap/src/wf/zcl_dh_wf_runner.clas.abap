@@ -5,7 +5,8 @@
 "! örnek turu satırın turundan farklıysa (eski tur) satır S, adım çalışmaz;
 "! başarı: (commit auto) BAPI_TRANSACTION_COMMIT (RETURN E/A → hata) → resume_system_step( ok ) → satır D → COMMIT;
 "! hata: ROLLBACK (auto: BAPI_TRANSACTION_ROLLBACK) → ATTEMPTS+1 → retry kaldıysa W + NEXT_AT + SYSRETRY,
-"! yoksa E + LAST_ERROR → resume_system_step( ok = false ) → COMMIT. Sonra DEQUEUE (her yolda).
+"! yoksa E + LAST_ERROR (+ returnVar yeniden yazılır) → resume_system_step( ok = false ) → COMMIT.
+"! Sonra DEQUEUE (her yolda).
 "! Beklenmeyen istisna (cx_root) satırın işini durdurur: ROLLBACK WORK, satır E (189 + istisna sınıfı),
 "! resume yok; toplu çalıştırma sonraki satırla sürer.
 "! Sahiplenme zamanı NEXT_AT'e yazılır: 30 dakikadan uzun R kalan satır (iş süreci çöktü; BAPI COMMIT
@@ -25,8 +26,8 @@ CLASS zcl_dh_wf_runner DEFINITION PUBLIC FINAL CREATE PRIVATE.
       IMPORTING iv_max         TYPE i DEFAULT 50
                 iv_test        TYPE abap_bool DEFAULT abap_false
       RETURNING VALUE(rv_done) TYPE i.
-    "! Hata metni: 192 değeri &2'de taşır → yalnız değişken adıyla 189; 178 ifade parçası taşır → sınıf
-    "! adıyla 189; diğerleri iletinin kendisi.
+    "! Hata metni (zcl_dh_wf_vars=>safe_text, sistem adımı): 192 değeri &2'de taşır → yalnız değişken
+    "! adıyla 189; 178 ifade parçası taşır → sınıf adıyla 189; diğerleri iletinin kendisi.
     CLASS-METHODS safe_text
       IMPORTING ix_error     TYPE REF TO zcx_dh
                 iv_class     TYPE csequence
@@ -64,12 +65,16 @@ CLASS zcl_dh_wf_runner DEFINITION PUBLIC FINAL CREATE PRIVATE.
     METHODS rollback_work.
     "! it_vars verilirse (iv_restore) geri almadan sonra örneğin değişkenleri bu görüntüye döner:
     "! BAPI_TRANSACTION_COMMIT'in COMMIT WORK'ü çıktı değişkenlerini yazmış olabilir.
+    "! Son hatada (resume ok = false) returnVar geri almadan sonra io_vars ile yeniden yazılır
+    "! (iv_return_text: RETURN'ün ilk E/A/W iletisi; parametre değeri değil).
     METHODS failed
-      IMPORTING is_row     TYPE zdh_wf_queue
-                is_set     TYPE zcl_dh_wf_engine=>ty_sys_settings
-                iv_error   TYPE string
-                iv_restore TYPE abap_bool DEFAULT abap_false
-                it_vars    TYPE tt_var OPTIONAL.
+      IMPORTING is_row         TYPE zdh_wf_queue
+                is_set         TYPE zcl_dh_wf_engine=>ty_sys_settings
+                iv_error       TYPE string
+                iv_restore     TYPE abap_bool DEFAULT abap_false
+                it_vars        TYPE tt_var OPTIONAL
+                io_vars        TYPE REF TO zcl_dh_wf_vars OPTIONAL
+                iv_return_text TYPE string OPTIONAL.
     METHODS lock
       IMPORTING iv_id        TYPE zdh_uuid
       RETURNING VALUE(rv_ok) TYPE abap_bool.
@@ -219,7 +224,11 @@ CLASS zcl_dh_wf_runner IMPLEMENTATION.
           iv_v1    = cl_abap_typedescr=>describe_by_object_ref( lx_root )->get_relative_name( ) )->get_text( ) ).
     ENDTRY.
     IF ls_res-ok = abap_false.
-      failed( is_row = is_row is_set = ls_set iv_error = ls_res-message ).
+      failed( is_row         = is_row
+              is_set         = ls_set
+              iv_error       = ls_res-message
+              io_vars        = ls_env-vars
+              iv_return_text = ls_res-return_text ).
       RETURN.
     ENDIF.
 
@@ -299,6 +308,14 @@ CLASS zcl_dh_wf_runner IMPLEMENTATION.
     ELSE.
       UPDATE zdh_wf_queue SET status = 'E', attempts = @lv_attempts, last_error = @lv_error, finished_at = @lv_now
         WHERE queue_id = @is_row-queue_id.
+      " Geri alma returnVar'ı da sildi: hata dalı (branch) ve yönetici RETURN iletisini görsün.
+      IF is_set-return_var IS NOT INITIAL AND iv_return_text IS NOT INITIAL AND io_vars IS BOUND.
+        TRY.
+            io_vars->set( iv_name = is_set-return_var is_val = VALUE #( kind = 'S' s = iv_return_text ) ).
+          CATCH zcx_dh ##NO_HANDLER.
+            " Tanımsız ya da tipe uymayan değişken: tasarım doğrulaması uyarır; satır hatası değişmez.
+        ENDTRY.
+      ENDIF.
       TRY.
           " resume satırı E iken çağrılır; SYSERR ve onError (stop/branch/wait) motorda.
           zcl_dh_wf_engine=>resume_system_step( iv_inst  = is_row-inst_id
@@ -313,15 +330,7 @@ CLASS zcl_dh_wf_runner IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD safe_text.
-    DATA(lv_msgno) = ix_error->if_t100_message~t100key-msgno.
-    CASE lv_msgno.
-      WHEN '192'.
-        rv = zcx_dh=>create( iv_msgno = '189' iv_v1 = ix_error->if_t100_dyn_msg~msgv1 )->get_text( ).
-      WHEN '178'.
-        rv = zcx_dh=>create( iv_msgno = '189' iv_v1 = iv_class )->get_text( ).
-      WHEN OTHERS.
-        rv = ix_error->get_text( ).
-    ENDCASE.
+    rv = zcl_dh_wf_vars=>safe_text( ix_error = ix_error iv_system = abap_true iv_class = iv_class ).
   ENDMETHOD.
 
   METHOD lock.
@@ -412,12 +421,14 @@ CLASS zcl_dh_wf_runner IMPLEMENTATION.
     DATA lv_no TYPE i.
     " Motorun log( ) yöntemiyle aynı numaralama.
     SELECT MAX( log_no ) FROM zdh_wf_log WHERE inst_id = @iv_inst INTO @lv_no.
+    " Kim adına: örneği başlatan (resume'un sonraki adımları gibi), toplu iş kullanıcısı değil.
+    SELECT SINGLE started_by FROM zdh_wf_inst WHERE inst_id = @iv_inst INTO @DATA(lv_user).
     DATA(ls_log) = VALUE zdh_wf_log( inst_id   = iv_inst
                                      log_no    = lv_no + 1
                                      logged_at = zcl_dh_wf_engine=>now( )
                                      step_id   = iv_step
                                      event     = iv_event
-                                     uname     = sy-uname
+                                     uname     = lv_user
                                      detail    = iv_detail ).
     INSERT zdh_wf_log FROM @ls_log.
   ENDMETHOD.

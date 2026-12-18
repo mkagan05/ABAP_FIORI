@@ -37,6 +37,14 @@ CLASS zcl_dh_wf_vars DEFINITION PUBLIC FINAL CREATE PUBLIC.
                 is_val         TYPE zif_dh_wf_expr_env=>ty_val
       RETURNING VALUE(rv_text) TYPE string
       RAISING   zcx_dh.
+    "! Günlük ve kuyruk hatası için değersiz metin: 192 &2'de değer taşır → yalnız değişken adı
+    "! (iv_system: 189 ile, değilse 192 &2 boş); iv_system'de 178 (bağlamdan ifade parçası/değer) → 189
+    "! sınıf adıyla; diğerleri iletinin kendisi (179/180/193 ad, 181/182 metinsiz, 178 işleç/belirteç).
+    CLASS-METHODS safe_text
+      IMPORTING ix_error  TYPE REF TO zcx_dh
+                iv_system TYPE abap_bool DEFAULT abap_false
+                iv_class  TYPE csequence OPTIONAL
+      RETURNING VALUE(rv) TYPE string.
   PRIVATE SECTION.
     TYPES tt_value TYPE SORTED TABLE OF ty_name_value WITH UNIQUE KEY name.
 
@@ -150,6 +158,25 @@ CLASS zcl_dh_wf_vars IMPLEMENTATION.
     IF rv_text IS INITIAL.
       RAISE EXCEPTION zcx_dh=>create( iv_msgno = '192' iv_v1 = CONV string( iv_name ) iv_v2 = lv_text ).
     ENDIF.
+  ENDMETHOD.
+
+  METHOD safe_text.
+    CASE ix_error->if_t100_message~t100key-msgno.
+      WHEN '192'.
+        IF iv_system = abap_true.
+          rv = zcx_dh=>create( iv_msgno = '189' iv_v1 = ix_error->if_t100_dyn_msg~msgv1 )->get_text( ).
+        ELSE.
+          rv = zcx_dh=>create( iv_msgno = '192' iv_v1 = ix_error->if_t100_dyn_msg~msgv1 )->get_text( ).
+        ENDIF.
+      WHEN '178'.
+        IF iv_system = abap_true.
+          rv = zcx_dh=>create( iv_msgno = '189' iv_v1 = iv_class )->get_text( ).
+        ELSE.
+          rv = ix_error->get_text( ).
+        ENDIF.
+      WHEN OTHERS.
+        rv = ix_error->get_text( ).
+    ENDCASE.
   ENDMETHOD.
 
   METHOD def.

@@ -489,10 +489,16 @@ Akıştaki SAP fonksiyonu ve kod (ABAP sınıfı) adımları kullanıcının ist
    - Yalnız izin listesindeki (`ZDH_WF_FUNC`) fonksiyonların kendi istediği yetkiler (ör. BAPI'nin denetlediği yetki nesneleri). Listeye fonksiyon eklendikçe Basis/yetki yöneticisi bu rolü genişletir. Eksik yetki BAPI'nin RETURN iletisi olarak adımın hatasına düşer.
    - Kod adımı sınıfları (`ZDH_WF_ACTION`) ek yetki isterse aynı rol.
 3. **İş.** SM36 → iş adı `ZDH_WF_RUN` → adım: rapor `ZDH_WF_RUN`, kullanıcı `ZDH_WF_BATCH`, değişken: `P_MAX` 50 (varsayılan), `P_TEST` boş → **Periodic**, **her dakika**.
+4. **İzin listesi.** DocHub → **Akış izin listeleri** ekranında en az bir fonksiyon (ör. `BAPI_COMPANYCODE_GETDETAIL` gibi salt okuyan bir FM) ya da örnek kod sınıfı `ZCL_DH_WF_ACT_SAMPLE` ekleyip etkin yapın. Liste boşken tasarımcıda SAP/kod adımı kurulamaz ve aşağıdaki "Tamam sayılır" denetimi yapılamaz.
+5. **Yetki denetimi.** Fonksiyon arayüzü `TFDIR`/`FUPARAREF` tablolarından okunur (kaynak kod yüklenmez, `S_DEVELOP` gerekmez). Yine de bir SAP adımını `ZDH_WF_BATCH` ile bir kez çalıştırın (test akışı başlatın; `ZDH_WF_RUN` işi bu kullanıcıyla satırı alır), sonra SU53 → **Başka kullanıcı için göster** → `ZDH_WF_BATCH` ile son yetki hatasına bakın (gerekirse ST01 yetki izi); eksik nesneyi role ekleyin.
 
 | İş | Program | Zaman | Not |
 | --- | --- | --- | --- |
 | `ZDH_WF_RUN` | `ZDH_WF_RUN` | Her dakika | Vadesi gelen en çok `P_MAX` kuyruk satırı. `P_TEST` işaretliyse adımlar çalışır ama her satırdan sonra geri alınır (BAPI COMMIT de yapılmaz). |
+
+> `P_TEST` uyarısı: geri alma yalnız açık LUW'u kapsar. Kendi içinde `COMMIT WORK` yapan fonksiyon ya da kod sınıfı (ör. bazı eski FM'ler, `CALL FUNCTION ... DESTINATION`, `IN BACKGROUND TASK`) `P_TEST`'te de kalıcı iş yapar; bu tür adımları test sisteminde deneyin.
+
+**Commit ayarı (`commit`).** `auto` (varsayılan): başarıda `BAPI_TRANSACTION_COMMIT` (WAIT), hatada `BAPI_TRANSACTION_ROLLBACK`. `none` ("BAPI commit yok"): `BAPI_TRANSACTION_COMMIT` çağrılmaz, hatada `ROLLBACK WORK`; ancak `ZDH_WF_RUN` satırın LUW'unu her durumda `COMMIT WORK` ile kapatır, yani fonksiyonun kendi değişiklikleri (doğrudan tablo yazımı, güncelleme görevine bıraktığı işler) **yine kaydedilir**. `none`, BAPI COMMIT istemeyen ya da kendi COMMIT'ini yapan fonksiyonlar içindir; "hiçbir şey kaydedilmesin" anlamına gelmez.
 
 Davranış:
 
@@ -501,6 +507,8 @@ Davranış:
 - Başarı: adım `commit: auto` ise `BAPI_TRANSACTION_COMMIT` (WAIT), çıktılar değişkenlere yazılır, akış sürer, satır `D`. COMMIT'in RETURN'ü `E`/`A` gelirse (güncelleme görevi hatası) adım başarısız sayılır. Bu durumda adımın yazdığı çıktı değişkenleri adım öncesi değerlerine döner.
 - Hata: önce geri alınır (`BAPI_TRANSACTION_ROLLBACK` ya da `ROLLBACK WORK`). Deneme hakkı varsa satır `W`'ye döner, `waitMin` dakika sonra yeniden denenir (günlükte `SYSRETRY`). Hak bitince satır `E`, hata metni `LAST_ERROR`'a yazılır, akış adımın `onError` ayarına göre sürer (durdur, hata kenarı ya da yönetici kararı).
 - Hata metninde parametre ya da değişken değeri yoktur; yalnız fonksiyon/sınıf/parametre/değişken adı ve RETURN iletisi.
+- `returnVar` verilmişse RETURN'ün ilk hata/uyarı (`E`/`A`/`W`) iletisi değişkene yazılır (yoksa boş). Adım son kez başarısız olduğunda bu ileti geri almadan sonra yeniden yazılır: hata kenarındaki adım ve yönetici iletiyi görür.
+- Koşucunun günlük satırları (`SYSRETRY`, `SYSSKIP`, `SYSERR`) örneği başlatan kullanıcı adına yazılır, toplu iş kullanıcısı adına değil.
 - Adım başarıyla bittikten sonra beklenmeyen bir istisna olursa (ör. akışın sonraki adımında) iş geri alınır, satır `E` olur (ileti 189 + istisna sınıfı), akış sürdürülmez; iş sonraki satırla devam eder. BAPI o sırada COMMIT edilmiş olabilir: yönetici SAP'de bakıp **Atla** ya da **Yeniden dene** seçer.
 - İş süreci adımın ortasında çökerse satır `R` kalır: bir sonraki çalıştırma 30 dakikadan eski `R` satırını `E` (`abandoned`) yapar ve günlüğe `SYSERR` yazar. Akış **sürdürülmez** (`onError` uygulanmaz): çöken adımın BAPI'si COMMIT edilmiş olabilir. Örnek adımda bekler; yönetici SAP'de belgenin oluşup oluşmadığına bakar, oluştuysa **Atla**, oluşmadıysa **Yeniden dene** seçer.
 
@@ -519,7 +527,9 @@ Yönetici eylemleri (akış izleme, `ZUI_DH_WF` → `FlowInstance` eylemleri `re
 
 Yayın kısıtı: SAP (fonksiyon adı dolu) ya da kod adımı içeren akış sürümünü yalnız yönetici yayınlar (`ZDH/188`; arka uçta `ZCL_DH_WF_DESIGN`, buton atlatılsa da). `Flow` varlığındaki `NeedsAdmin` alanı bunu ön uca bildirir. Atama adımı ve ifadeli koşul serbesttir.
 
-**Tamam sayılır:** SM37'de `ZDH_WF_RUN` dakikada bir "Finished"; SAP adımlı bir test akışı başlatıldığında bir dakika içinde akış izlemede adım "Bitti" görünür.
+> İlk etkinleştirmede doğrulanacak: `ZC_DH_WfFuncParam` CDS görünümünün `Type` ve `Optional` öğe adları (ayrılmış sözcüklere benzer). Etkinleştirme reddederse metni bildirin.
+
+**Tamam sayılır:** (4. adımdaki izin listesi dolu iken) SM37'de `ZDH_WF_RUN` dakikada bir "Finished"; SAP adımlı bir test akışı başlatıldığında bir dakika içinde akış izlemede adım "Bitti" görünür.
 
 ### 11.6 Ön uç
 

@@ -15,6 +15,7 @@ CLASS ltcl_vars DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
     METHODS typed_values FOR TESTING RAISING zcx_dh.
     METHODS doc_and_idx FOR TESTING RAISING zcx_dh.
     METHODS get_all_in_def_order FOR TESTING RAISING zcx_dh.
+    METHODS safe_text_hides_value FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_vars IMPLEMENTATION.
@@ -127,5 +128,20 @@ CLASS ltcl_vars IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = lt_all[ 1 ]-value exp = `100` ).
     cl_abap_unit_assert=>assert_equals( act = lt_all[ 2 ]-value exp = `Ali` ).
     cl_abap_unit_assert=>assert_equals( act = lt_all[ 3 ]-value exp = `TRUE` ).
+  ENDMETHOD.
+
+  METHOD safe_text_hides_value.
+    " 192 değeri &2'de taşır: günlük metninde yalnız değişken adı.
+    DATA(lx_error) = zcx_dh=>create( iv_msgno = '192' iv_v1 = 'ONAY' iv_v2 = 'GIZLI123' ).
+    DATA(lv_text) = zcl_dh_wf_vars=>safe_text( lx_error ).
+    cl_abap_unit_assert=>assert_char_cp( act = lv_text exp = '*ONAY*' ).
+    cl_abap_unit_assert=>assert_false( xsdbool( lv_text CS 'GIZLI123' ) ).
+    " Sistem adımı: 189 ile (koşucunun eski davranışı).
+    lv_text = zcl_dh_wf_vars=>safe_text( ix_error = lx_error iv_system = abap_true iv_class = 'ZCL_X' ).
+    cl_abap_unit_assert=>assert_equals( act = lv_text
+                                        exp = zcx_dh=>create( iv_msgno = '189' iv_v1 = 'ONAY' )->get_text( ) ).
+    " Diğer iletiler olduğu gibi.
+    lv_text = zcl_dh_wf_vars=>safe_text( zcx_dh=>create( iv_msgno = '179' iv_v1 = 'YOK' ) ).
+    cl_abap_unit_assert=>assert_equals( act = lv_text exp = zcx_dh=>create( iv_msgno = '179' iv_v1 = 'YOK' )->get_text( ) ).
   ENDMETHOD.
 ENDCLASS.

@@ -168,6 +168,15 @@ CLASS ltcl_expr IMPLEMENTATION.
       CATCH zcx_dh INTO DATA(lx_error).
         cl_abap_unit_assert=>assert_equals( act = lx_error->if_t100_message~t100key-msgno exp = '178' ).
     ENDTRY.
+    " Metin sonuç: iletide değer değil, beklenen tip etiketi (günlüğe değer yazılmaz).
+    TRY.
+        zcl_dh_wf_expr=>eval_bool( iv_expr = `AD & 'GIZLI123'` io_env = mo_env ).
+        cl_abap_unit_assert=>fail( ).
+      CATCH zcx_dh INTO lx_error.
+        cl_abap_unit_assert=>assert_equals( act = lx_error->if_t100_message~t100key-msgno exp = '178' ).
+        cl_abap_unit_assert=>assert_false( xsdbool( lx_error->get_text( ) CS 'GIZLI123' ) ).
+        cl_abap_unit_assert=>assert_equals( act = lx_error->if_t100_dyn_msg~msgv2 exp = 'BOOL' ).
+    ENDTRY.
   ENDMETHOD.
 
   METHOD unknown_function.

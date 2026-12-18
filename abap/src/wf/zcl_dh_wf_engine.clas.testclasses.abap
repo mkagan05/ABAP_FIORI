@@ -797,6 +797,14 @@ CLASS ltcl_engine_sys DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HAR
     METHODS retry_without_error_190 FOR TESTING RAISING zcx_dh.
     METHODS skip_requires_reason FOR TESTING RAISING zcx_dh.
     METHODS skip_proceeds_normal_edge FOR TESTING RAISING zcx_dh.
+    METHODS assign_value_error_no_value FOR TESTING RAISING zcx_dh.
+    METHODS loop_back_same_round_skips FOR TESTING RAISING zcx_dh.
+    METHODS loop_back_same_round_rerun FOR TESTING RAISING zcx_dh.
+    METHODS resume_stop_not_rewrapped FOR TESTING RAISING zcx_dh.
+    "! start → s (sap, ayarlar) → as (SAYAC + 1) → g: SAYAC < 2 ise s'ye (aynı tur) geri, değilse → e.
+    METHODS loop_json
+      IMPORTING iv_settings TYPE string
+      RETURNING VALUE(rv)   TYPE string.
     METHODS msgno
       IMPORTING ix        TYPE REF TO zcx_dh
       RETURNING VALUE(rv) TYPE symsgno.
@@ -1258,5 +1266,74 @@ CLASS ltcl_engine_sys IMPLEMENTATION.
     cl_abap_unit_assert=>assert_initial( open_task( lv_inst ) ).
     SELECT SINGLE value FROM zdh_wf_var WHERE inst_id = @lv_inst AND name = 'BELGE' INTO @DATA(lv_value).
     cl_abap_unit_assert=>assert_equals( act = lv_value exp = `K1` ).
+  ENDMETHOD.
+
+  METHOD assign_value_error_no_value.
+    " Tipe uymayan değer (192): günlükte değişken adı var, değer yok.
+    put_flow( iv_flow = 'V5' iv_json =
+      `{"steps":[{"id":"a","kind":"start"},` &&
+      `{"id":"as","kind":"assign","settings":"{\"lines\":[\"ONAY = 'GIZLI123'\"]}"},` &&
+      `{"id":"e","kind":"end"}],"edges":[{"src":"a","tgt":"as"},{"src":"as","tgt":"e"}],` &&
+      `"vars":[{"name":"ONAY","type":"B"}]}` ).
+    DATA(lv_inst) = start( 'V5' ).
+    cl_abap_unit_assert=>assert_equals( act = inst( lv_inst )-status exp = 'X' ).
+    SELECT SINGLE detail FROM zdh_wf_log WHERE inst_id = @lv_inst AND event = 'ERROR' AND step_id = 'as'
+      INTO @DATA(lv_detail).
+    cl_abap_unit_assert=>assert_char_cp( act = lv_detail exp = '*ONAY*' ).
+    cl_abap_unit_assert=>assert_false( xsdbool( lv_detail CS 'GIZLI123' ) ).
+  ENDMETHOD.
+
+  METHOD loop_json.
+    rv = `{"steps":[{"id":"a","kind":"start"},` &&
+         |\{"id":"s","kind":"sap","settings":"{ escape( val = iv_settings format = cl_abap_format=>e_json_string ) }"\},| &&
+         `{"id":"as","kind":"assign","settings":"{\"lines\":[\"SAYAC = SAYAC + 1\"]}"},` &&
+         `{"id":"g","kind":"gateway"},{"id":"e","kind":"end"}],` &&
+         `"edges":[{"src":"a","tgt":"s"},{"src":"s","tgt":"as"},{"src":"as","tgt":"g"},` &&
+         `{"src":"g","tgt":"s","cond":{"expr":"SAYAC < 2"}},{"src":"g","tgt":"e"}],` &&
+         `"vars":[{"name":"SAYAC","type":"N","init":"0"}]}`.
+  ENDMETHOD.
+
+  METHOD loop_back_same_round_skips.
+    " Başarıdan sonra aynı turda aynı adıma dönüş: rerun yok → "done" ile atlanır, örnek takılmaz.
+    put_flow( iv_flow = 'L1' iv_json = loop_json( `{"func":"BAPI_X"}` ) ).
+    DATA(lv_inst) = start( 'L1' ).
+    run_queued( lv_inst ).
+    cl_abap_unit_assert=>assert_equals( act = inst( lv_inst )-status exp = 'C' msg = 'örnek takılı kalmamalı' ).
+    DATA(lt_queue) = queue( lv_inst ).
+    cl_abap_unit_assert=>assert_equals( act = lines( lt_queue ) exp = 1 ).
+    cl_abap_unit_assert=>assert_equals( act = lt_queue[ 1 ]-status exp = 'D' ).
+    SELECT COUNT(*) FROM zdh_wf_log WHERE inst_id = @lv_inst AND event = 'SKIP' AND step_id = 's' INTO @DATA(lv_skip).
+    cl_abap_unit_assert=>assert_equals( act = lv_skip exp = 1 ).
+    SELECT SINGLE value FROM zdh_wf_var WHERE inst_id = @lv_inst AND name = 'SAYAC' INTO @DATA(lv_value).
+    cl_abap_unit_assert=>assert_equals( act = lv_value exp = `2` ).
+  ENDMETHOD.
+
+  METHOD loop_back_same_round_rerun.
+    " rerun:true → aynı turda yeni W satırı; ikinci çalıştırmadan sonra örnek biter.
+    put_flow( iv_flow = 'L2' iv_json = loop_json( `{"func":"BAPI_X","rerun":true}` ) ).
+    DATA(lv_inst) = start( 'L2' ).
+    run_queued( lv_inst ).
+    DATA(lt_queue) = queue( lv_inst ).
+    cl_abap_unit_assert=>assert_equals( act = lines( lt_queue ) exp = 2 ).
+    cl_abap_unit_assert=>assert_equals( act = lines( VALUE zcl_dh_wf_engine=>tt_queue(
+                                                       FOR q IN lt_queue WHERE ( status = 'W' AND round = 1 ) ( q ) ) )
+                                        exp = 1 ).
+    cl_abap_unit_assert=>assert_equals( act = inst( lv_inst )-status exp = 'R' ).
+    run_queued( lv_inst ).
+    cl_abap_unit_assert=>assert_equals( act = inst( lv_inst )-status exp = 'C' ).
+    lt_queue = queue( lv_inst ).
+    cl_abap_unit_assert=>assert_equals( act = lines( VALUE zcl_dh_wf_engine=>tt_queue(
+                                                       FOR q IN lt_queue WHERE ( status = 'D' ) ( q ) ) )
+                                        exp = 2 ).
+  ENDMETHOD.
+
+  METHOD resume_stop_not_rewrapped.
+    " Hata metni zaten 189 metni: yeniden sarılmaz, 50 karakterde kesilmez.
+    DATA(lv_error) = zcx_dh=>create( iv_msgno = '189' iv_v1 = `RETURN > E KI 123 Uzun bir SAP iletisi, elli karakteri aşan` )->get_text( ).
+    put_flow( iv_flow = 'S2' iv_json = sap_json( `{"func":"BAPI_X","onError":"stop"}` ) ).
+    DATA(lv_inst) = start( 'S2' ).
+    run_queued( iv_inst = lv_inst iv_ok = abap_false iv_error = lv_error ).
+    SELECT SINGLE detail FROM zdh_wf_log WHERE inst_id = @lv_inst AND event = 'ERROR' INTO @DATA(lv_detail).
+    cl_abap_unit_assert=>assert_equals( act = lv_detail exp = |189 { lv_error }| ).
   ENDMETHOD.
 ENDCLASS.

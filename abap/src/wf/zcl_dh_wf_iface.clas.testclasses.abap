@@ -129,3 +129,73 @@ CLASS ltcl_iface IMPLEMENTATION.
     ENDTRY.
   ENDMETHOD.
 ENDCLASS.
+
+"! Varsayılan okuyucu: TFDIR ve FUPARAREF test ikizleriyle (kaynak okunmaz).
+CLASS ltcl_sap_reader DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
+  PRIVATE SECTION.
+    CLASS-DATA go_env TYPE REF TO if_osql_test_environment.
+    CLASS-METHODS class_setup.
+    CLASS-METHODS class_teardown.
+    METHODS setup.
+    METHODS params_from_fupararef FOR TESTING RAISING zcx_dh.
+    METHODS no_params_exists FOR TESTING RAISING zcx_dh.
+    METHODS unknown_193 FOR TESTING.
+ENDCLASS.
+
+CLASS ltcl_sap_reader IMPLEMENTATION.
+  METHOD class_setup.
+    go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #( ( 'TFDIR' ) ( 'FUPARAREF' ) ) ).
+  ENDMETHOD.
+
+  METHOD class_teardown.
+    go_env->destroy( ).
+  ENDMETHOD.
+
+  METHOD setup.
+    DATA lt_dir TYPE STANDARD TABLE OF tfdir WITH EMPTY KEY.
+    DATA lt_par TYPE STANDARD TABLE OF fupararef WITH EMPTY KEY.
+    go_env->clear_doubles( ).
+    lt_dir = VALUE #( ( funcname = 'Z_DH_POST' ) ( funcname = 'Z_DH_EMPTY' ) ).
+    " Sıra karışık; X (istisna) ve etkin olmayan sürüm okunmaz.
+    lt_par = VALUE #(
+      ( funcname = 'Z_DH_POST' r3state = 'A' paramtype = 'T' pposition = 5 parameter = 'RETURN' structure = 'BAPIRET2' )
+      ( funcname = 'Z_DH_POST' r3state = 'A' paramtype = 'E' pposition = 4 parameter = 'OBJ_KEY' structure = 'BAPIACHE09-OBJ_KEY' )
+      ( funcname = 'Z_DH_POST' r3state = 'A' paramtype = 'I' pposition = 1 parameter = 'HEADER' structure = 'BAPIACHE09' )
+      ( funcname = 'Z_DH_POST' r3state = 'A' paramtype = 'I' pposition = 2 parameter = 'TESTRUN' structure = 'BAPIACHE09-TESTRUN'
+        defaultval = 'SPACE' )
+      ( funcname = 'Z_DH_POST' r3state = 'A' paramtype = 'C' pposition = 3 parameter = 'CNT' optional = abap_true )
+      ( funcname = 'Z_DH_POST' r3state = 'A' paramtype = 'X' pposition = 6 parameter = 'NOT_FOUND' )
+      ( funcname = 'Z_DH_POST' r3state = 'I' paramtype = 'I' pposition = 7 parameter = 'DRAFT' ) ).
+    go_env->insert_test_data( lt_dir ).
+    go_env->insert_test_data( lt_par ).
+  ENDMETHOD.
+
+  METHOD params_from_fupararef.
+    DATA(lo_reader) = CAST zif_dh_wf_func_reader( NEW lcl_sap_reader( ) ).
+    cl_abap_unit_assert=>assert_true( lo_reader->exists( 'Z_DH_POST' ) ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lo_reader->read( 'Z_DH_POST' )
+      exp = VALUE zif_dh_wf_func_reader=>tt_raw(
+              ( name = `HEADER` kind = 'I' typename = `BAPIACHE09` optional = abap_false )
+              ( name = `TESTRUN` kind = 'I' typename = `BAPIACHE09-TESTRUN` optional = abap_true )
+              ( name = `OBJ_KEY` kind = 'E' typename = `BAPIACHE09-OBJ_KEY` optional = abap_true )
+              ( name = `CNT` kind = 'C' typename = `` optional = abap_true )
+              ( name = `RETURN` kind = 'T' typename = `BAPIRET2` optional = abap_false ) ) ).
+  ENDMETHOD.
+
+  METHOD no_params_exists.
+    DATA(lo_reader) = CAST zif_dh_wf_func_reader( NEW lcl_sap_reader( ) ).
+    cl_abap_unit_assert=>assert_initial( lo_reader->read( 'Z_DH_EMPTY' ) ).
+  ENDMETHOD.
+
+  METHOD unknown_193.
+    DATA(lo_reader) = CAST zif_dh_wf_func_reader( NEW lcl_sap_reader( ) ).
+    cl_abap_unit_assert=>assert_false( lo_reader->exists( 'Z_DH_NONE' ) ).
+    TRY.
+        lo_reader->read( 'Z_DH_NONE' ).
+        cl_abap_unit_assert=>fail( ).
+      CATCH zcx_dh INTO DATA(lx_error).
+        cl_abap_unit_assert=>assert_equals( act = lx_error->if_t100_message~t100key-msgno exp = '193' ).
+    ENDTRY.
+  ENDMETHOD.
+ENDCLASS.

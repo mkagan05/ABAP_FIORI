@@ -6,15 +6,19 @@
 "! eksik satırlar boş eklenir. Tabloda row verilmezse 1. satırdır. Mantıksal değer 'X' / boş yazılır.
 "! Çıktı (out): aynı adresleme ya da count = true ile tablonun satır sayısı (N).
 "! RETURN (BAPIRET2/BAPIRET1/BAPIRETURN yapısı ya da tablosu) TYPE ve MESSAGE adıyla okunur:
-"! ilk E/A satırı başarısızlıktır (ileti onun MESSAGE'ı); returnVar'a ilk iletinin metni yazılır.
+"! ilk E/A satırı başarısızlıktır (ileti onun MESSAGE'ı); returnVar'a ilk E/A/W iletisinin metni yazılır
+"! (RETURN_TEXT; yoksa boş).
 "! Başarısızlıkta çıktı eşlemesi yapılmaz. İstisnada ileti yalnız istisna adıdır.
 "! İletiler parametre değeri içermez: yalnız 184/193, 189 (parametre/değişken adıyla), RETURN MESSAGE, istisna adı.
 "! COMMIT yok; karar ZCL_DH_WF_RUNNER'dadır.
 CLASS zcl_dh_wf_fcall DEFINITION PUBLIC FINAL CREATE PRIVATE.
   PUBLIC SECTION.
+    "! return_text: RETURN'ün ilk E/A/W iletisi (returnVar'a yazılan metin; koşucu hata yolunda
+    "! geri almadan sonra yeniden yazar). Parametre değeri değil, yalnız RETURN MESSAGE.
     TYPES: BEGIN OF ty_result,
-             ok      TYPE abap_bool,
-             message TYPE string,
+             ok          TYPE abap_bool,
+             message     TYPE string,
+             return_text TYPE string,
            END OF ty_result.
 
     "! PARAMETER-TABLE KIND değerleri (ABAP tip grubu abap_func_*), ÇAĞIRAN tarafından bakılır:
@@ -202,11 +206,16 @@ CLASS zcl_dh_wf_fcall IMPLEMENTATION.
                                  ELSE failed( lv_func )->get_text( ) ).
             EXIT.
           ENDLOOP.
+          " returnVar: ilk hata/uyarı (E/A/W) metni; yoksa boş.
+          LOOP AT lt_msg INTO ls_msg WHERE type = 'E' OR type = 'A' OR type = 'W'.
+            rs-return_text = ls_msg-message.
+            EXIT.
+          ENDLOOP.
           IF is_set-return_var IS NOT INITIAL.
             TRY.
                 set_var( io_vars = io_vars
                          iv_var  = is_set-return_var
-                         is_val  = VALUE #( kind = 'S' s = VALUE #( lt_msg[ 1 ]-message OPTIONAL ) )
+                         is_val  = VALUE #( kind = 'S' s = rs-return_text )
                          iv_path = `RETURN` ).
               CATCH zcx_dh INTO DATA(lx_ret).
                 IF lv_bapi_err = abap_false.

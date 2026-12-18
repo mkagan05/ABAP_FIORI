@@ -1,6 +1,6 @@
 "! <p class="shorttext synchronized">DocHub flow SAP function and class interface</p>
 "! İzin listeleri (ZDH_WF_FUNC, ZDH_WF_ACTION) ve arayüz okuma. Kod üretilmez, yalnız okunur:
-"! fonksiyon arayüzü RPY_FUNCTIONMODULE_READ_NEW (okuyucu dikişi), yapı/tablo alanları DDIF_FIELDINFO_GET.
+"! fonksiyon arayüzü TFDIR/FUPARAREF (okuyucu dikişi, kaynak yüklenmez), yapı/tablo alanları DDIF_FIELDINFO_GET.
 "! Kod sınıfı yalnız izin listesinde etkinse ve ZIF_DH_WF_ACTION uyguluyorsa oluşturulur.
 CLASS zcl_dh_wf_iface DEFINITION PUBLIC FINAL CREATE PUBLIC.
   PUBLIC SECTION.
