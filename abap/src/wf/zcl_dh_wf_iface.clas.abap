@@ -152,10 +152,11 @@ CLASS zcl_dh_wf_iface IMPLEMENTATION.
     ENDIF.
     TRY.
         CREATE OBJECT lo_obj TYPE (lv_class).
-      CATCH cx_sy_create_object_error.
+        rt = CAST zif_dh_wf_action( lo_obj )->params( ).
+      CATCH cx_sy_create_object_error cx_sy_dyn_call_error cx_root.
+        " Zorunlu parametreli ya da istisna atan kurucu da 185'tir.
         RAISE EXCEPTION zcx_dh=>create( iv_msgno = '185' iv_v1 = lv_class ).
     ENDTRY.
-    rt = CAST zif_dh_wf_action( lo_obj )->params( ).
   ENDMETHOD.
 
   METHOD struct_fields.

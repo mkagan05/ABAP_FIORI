@@ -280,7 +280,7 @@ def _allow_list(alias, table, key, cds_key, label, msgno, check, comment):
       ENTITY {alias} FIELDS ( {cds_key} ) WITH CORRESPONDING #( keys )
       RESULT DATA(lt_rows).
     LOOP AT lt_rows INTO DATA(ls_row).
-      IF ls_row-{cds_key} <> to_upper( ls_row-{cds_key} ) OR {check.format(v=f"ls_row-{cds_key}")} = abap_false.
+      IF ls_row-{cds_key} <> to_upper( condense( ls_row-{cds_key} ) ) OR {check.format(v=f"ls_row-{cds_key}")} = abap_false.
         APPEND VALUE #( %tky = ls_row-%tky ) TO failed-{a}.
         APPEND VALUE #( %tky              = ls_row-%tky
                         %msg              = zcx_dh=>create( iv_msgno = '{msgno}' iv_v1 = ls_row-{cds_key} )
@@ -302,7 +302,7 @@ def _allow_list(alias, table, key, cds_key, label, msgno, check, comment):
 
 WFFUNC = _allow_list("WfFunc", "zdh_wf_func", "funcname", "FuncName", "Allowed SAP function", "184",
                      "zcl_dh_wf_iface=>func_exists( {v} )",
-                     "Sistemde olmayan ya da küçük harfli fonksiyon adı listeye girmez (184).")
+                     "Sistemde olmayan, küçük harfli ya da boşluklu fonksiyon adı listeye girmez (184).")
 WFACTION = _allow_list("WfAction", "zdh_wf_action", "classname", "ClassName", "Allowed code step class", "185",
                        "zcl_dh_wf_iface=>implements_action( {v} )",
                        "ZIF_DH_WF_ACTION uygulamayan ya da örneklenemeyen sınıf listeye girmez (185).")

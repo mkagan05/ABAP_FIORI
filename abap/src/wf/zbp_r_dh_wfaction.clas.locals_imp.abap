@@ -45,7 +45,7 @@ CLASS lhc_wfaction IMPLEMENTATION.
       ENTITY WfAction FIELDS ( ClassName ) WITH CORRESPONDING #( keys )
       RESULT DATA(lt_rows).
     LOOP AT lt_rows INTO DATA(ls_row).
-      IF ls_row-ClassName <> to_upper( ls_row-ClassName ) OR zcl_dh_wf_iface=>implements_action( ls_row-ClassName ) = abap_false.
+      IF ls_row-ClassName <> to_upper( condense( ls_row-ClassName ) ) OR zcl_dh_wf_iface=>implements_action( ls_row-ClassName ) = abap_false.
         APPEND VALUE #( %tky = ls_row-%tky ) TO failed-wfaction.
         APPEND VALUE #( %tky              = ls_row-%tky
                         %msg              = zcx_dh=>create( iv_msgno = '185' iv_v1 = ls_row-ClassName )

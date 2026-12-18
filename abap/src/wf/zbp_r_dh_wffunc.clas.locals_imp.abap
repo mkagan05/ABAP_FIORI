@@ -40,12 +40,12 @@ CLASS lhc_wffunc IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD validate_name.
-    " Sistemde olmayan ya da küçük harfli fonksiyon adı listeye girmez (184).
+    " Sistemde olmayan, küçük harfli ya da boşluklu fonksiyon adı listeye girmez (184).
     READ ENTITIES OF zr_dh_wffunc IN LOCAL MODE
       ENTITY WfFunc FIELDS ( FuncName ) WITH CORRESPONDING #( keys )
       RESULT DATA(lt_rows).
     LOOP AT lt_rows INTO DATA(ls_row).
-      IF ls_row-FuncName <> to_upper( ls_row-FuncName ) OR zcl_dh_wf_iface=>func_exists( ls_row-FuncName ) = abap_false.
+      IF ls_row-FuncName <> to_upper( condense( ls_row-FuncName ) ) OR zcl_dh_wf_iface=>func_exists( ls_row-FuncName ) = abap_false.
         APPEND VALUE #( %tky = ls_row-%tky ) TO failed-wffunc.
         APPEND VALUE #( %tky              = ls_row-%tky
                         %msg              = zcx_dh=>create( iv_msgno = '184' iv_v1 = ls_row-FuncName )
