@@ -1,5 +1,8 @@
 /* global QUnit */
-sap.ui.define(["sap/base/i18n/ResourceBundle"], function (ResourceBundle) {
+sap.ui.define([
+	"sap/base/i18n/ResourceBundle",
+	"zdh/main/screens/designer/Designer.controller"
+], function (ResourceBundle, Designer) {
 	"use strict";
 
 	function bundle(sLocale) {
@@ -25,6 +28,16 @@ sap.ui.define(["sap/base/i18n/ResourceBundle"], function (ResourceBundle) {
 			assert.ok(sTr.indexOf("'") >= 0, "kesme işareti duruyor: " + sTr);
 			var sEn = a[1].getText("shApproveFrom", ["X"]);
 			assert.ok(sEn.indexOf("{") < 0, sEn);
+		});
+	});
+
+	// İfade hatası argümansız (ör. 181 "Nolga bo'lish"): boş argüman dizisi verilirse getText biçimler ve kesme işaretini yutar.
+	QUnit.test("tasarımcı ifade hatası: argümansız iletide kesme işareti kalır, argümanlıda yer tutucu dolar", function (assert) {
+		return bundle("uz").then(function (oBundle) {
+			var oCtl = { _text: oBundle.getText.bind(oBundle) };
+			assert.strictEqual(Designer.prototype._exprMsg.call(oCtl, { msgno: "181", args: [] }), "Nolga bo'lish");
+			assert.strictEqual(Designer.prototype._exprMsg.call(oCtl, { msgno: "181" }), "Nolga bo'lish");
+			assert.strictEqual(Designer.prototype._exprMsg.call(oCtl, { msgno: "180", args: ["x"] }), "Noto'g'ri o'zgaruvchi nomi: x");
 		});
 	});
 });

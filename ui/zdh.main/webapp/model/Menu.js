@@ -38,7 +38,9 @@ sap.ui.define([], function () {
 		{ key: "workflow", textKey: "grpWorkflow", icon: "sap-icon://process", items: [
 			{ key: "designer", textKey: "navDesigner", icon: "sap-icon://org-chart", admin: true, app: "FLOW", route: "designer" },
 			{ key: "review", textKey: "navReview", icon: "sap-icon://inspection", route: "review" },
-			{ key: "flows", textKey: "navFlows", icon: "sap-icon://line-charts", admin: true, app: "FLOW", route: "flows" }
+			{ key: "flows", textKey: "navFlows", icon: "sap-icon://line-charts", admin: true, app: "FLOW", route: "flows" },
+			// SAP fonksiyonu ve kod sınıfı izin listeleri (ZDH_WF_FUNC, ZDH_WF_ACTION): yalnız ZDH_ADMIN bakar.
+			{ key: "flowfuncs", textKey: "navFlowFuncs", icon: "sap-icon://syntax", admin: true, app: "FLOW", route: "flowfuncs" }
 		] },
 		{ key: "auth", textKey: "grpAuth", icon: "sap-icon://locked", admin: true, items: [
 			{ key: "org", textKey: "navOrg", icon: "sap-icon://org-chart", app: "ORG", route: "org" },

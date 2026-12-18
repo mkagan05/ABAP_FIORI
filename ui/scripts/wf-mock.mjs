@@ -337,8 +337,19 @@ const WfFuncParam = [
 	...[["A", "I", false], ["B", "I", false], ["SUM", "O", true]].map(([p, k, o]) => ({ FuncName: "", ClassName: "ZCL_DH_WF_ACT_SAMPLE",
 		Param: p, Kind: k, Type: "N", Optional: o, Fields: "[]" }))
 ];
+// İzleme örneği (ilk açık örnek, 1. tur): kod adımı bitti, SAP adımı 3 denemede hata verdi (onError "wait").
+const QI = FlowInstance[0];
+const WfQueue = [
+	{ QueueId: guid(0x9a01), InstId: QI.InstId, DocId: QI.DocId, StepId: "c1", StepName: "Tutarı hesapla", Kind: "code", Round: 1,
+		Status: "D", Attempts: 1, NextAt: null, LastError: "", CreatedAt: at(-90), FinishedAt: at(-89) },
+	{ QueueId: guid(0x9a02), InstId: QI.InstId, DocId: QI.DocId, StepId: "s1", StepName: "Muhasebe kaydı", Kind: "sap", Round: 1,
+		Status: "E", Attempts: 3, NextAt: null, LastError: "BAPI_ACC_DOCUMENT_POST: RW 609 Belge dengesiz", CreatedAt: at(-60),
+		FinishedAt: at(-20) }
+];
+const WfVar = [["ONAY", "TRUE"], ["TUTAR", "1250.5"], ["VADE", "20261231"]].map(([n, v]) => ({ InstId: QI.InstId, Name: n, Value: v,
+	FlowOwner: "ARAKHIMOVA" }));
 const DATA = { Flow, Task, FlowInstance, WfLog, Subst: [], FlowKpi, FlowBottleneck, FlowDaily, DocTypeName, RoleName: ROLES,
-	UserName: Object.entries(USERS).map(([u, n]) => ({ Uname: u, Name: n })), WfFunc, WfAction, WfFuncParam, WfQueue: [], WfVar: [] };
+	UserName: Object.entries(USERS).map(([u, n]) => ({ Uname: u, Name: n })), WfFunc, WfAction, WfFuncParam, WfQueue, WfVar };
 
 // ---------------------------------------------------------------- yazım
 rmSync(OUT, { recursive: true, force: true });
@@ -453,10 +464,11 @@ module.exports = {
 				.sort((a, b) => (a.CreatedAt < b.CreatedAt ? 1 : -1))[0];
 			if (row.Status !== "R" || !last || last.Status !== "E") { fail(this, "190", "Sistem adımı hata ya da bekleme durumunda değil"); }
 			if (action.name === "retrySystemStep") {
-				await oQueue.updateEntry({ QueueId: last.QueueId }, { Status: "W", Attempts: 0, NextAt: iso(Date.now()), FinishedAt: null });
+				// Başka kümenin arayüzü satırı verilenle değiştirir (birleştirmez): tüm satır gönderilir.
+				await oQueue.updateEntry({ QueueId: last.QueueId }, Object.assign({}, last, { Status: "W", Attempts: 0, NextAt: iso(Date.now()), FinishedAt: null }));
 				await addLog(this, row, last.StepId, "SYSRETRY", ME, "");
 			} else {
-				await oQueue.updateEntry({ QueueId: last.QueueId }, { Status: "S", FinishedAt: iso(Date.now()) });
+				await oQueue.updateEntry({ QueueId: last.QueueId }, Object.assign({}, last, { Status: "S", FinishedAt: iso(Date.now()) }));
 				await addLog(this, row, last.StepId, "SYSSKIP", ME, data.Reason.trim());
 			}
 			return row;

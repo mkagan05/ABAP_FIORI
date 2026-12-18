@@ -9,6 +9,8 @@ sap.ui.define([
 	var SLA_TARGET = 95;
 	var SLA = { O: ["flOnTime", "Success"], R: ["flRisk", "Warning"], L: ["flLate", "Error"] };
 	var FLOW_STATE = { P: "Success", D: "Indication06", O: "None" };
+	// Kuyruk satırı durumu (ZDH_WF_QUEUE-STATUS): W bekliyor, R çalışıyor, D bitti, E hata, S atlandı.
+	var QUEUE_STATE = { W: "Information", R: "Information", D: "Success", E: "Error", S: "Warning" };
 
 	function num(v) {
 		var n = Number(v);
@@ -113,6 +115,49 @@ sap.ui.define([
 					late: i.Status === "R" && i.SlaState === "L"
 				});
 			});
+		},
+
+		/**
+		 * Örneğin sistem adımları (ZC_DH_WfQueue): güncel tur önce, turda en yeni satır önce.
+		 * canRetry: E satırı; yeniden dene ve atla yalnız bunlarda sunulur (son kararı arka uç verir, 190).
+		 * @param {object[]} aRows kuyruk satırları
+		 * @param {function} fnText metin
+		 * @param {function} [fnTime] zaman damgası biçimi
+		 * @returns {object[]} satırlar
+		 */
+		queueRows: function (aRows, fnText, fnTime) {
+			var fnT = fnTime || function (s) { return s ? String(s) : ""; };
+			return (aRows || []).slice().sort(function (a, b) {
+				return num(b.Round) - num(a.Round) || (a.CreatedAt < b.CreatedAt ? 1 : a.CreatedAt > b.CreatedAt ? -1 : 0);
+			}).map(function (q) {
+				return Object.assign({}, q, {
+					step: q.StepName || q.StepId,
+					statusText: QUEUE_STATE[q.Status] ? fnText("flQSt" + q.Status) : String(q.Status || ""),
+					statusState: QUEUE_STATE[q.Status] || "None",
+					attempts: String(num(q.Attempts)),
+					error: q.LastError || "",
+					nextAt: fnT(q.NextAt),
+					finishedAt: fnT(q.FinishedAt),
+					canRetry: q.Status === "E"
+				});
+			});
+		},
+
+		/** Örnek değişkenleri (ZC_DH_WfVar): ada göre; boş değer "—". */
+		varRows: function (aRows) {
+			return (aRows || []).slice().sort(function (a, b) { return a.Name < b.Name ? -1 : a.Name > b.Name ? 1 : 0; })
+				.map(function (v) {
+					return { Name: v.Name, Value: v.Value, value: v.Value === "" || v.Value === null || v.Value === undefined ? "—" : v.Value };
+				});
+		},
+
+		/**
+		 * İzin listesi anahtarı (FM ya da sınıf adı): arka uç yalnız büyük harfli, boşluksuz adı kabul eder.
+		 * @param {string} s girilen ad
+		 * @returns {string} büyük harf, boşluksuz
+		 */
+		allowName: function (s) {
+			return String(s || "").replace(/\s+/g, "").toUpperCase();
 		}
 	};
 	return FlowsModel;

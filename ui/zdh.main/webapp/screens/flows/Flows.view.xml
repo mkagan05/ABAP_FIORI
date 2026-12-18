@@ -93,6 +93,7 @@
 							</Column>
 							<Column id="flowsColWait" hAlign="End" width="7rem"><Text id="flowsColWaitText" text="{i18n>flColWait}"/></Column>
 							<Column id="flowsColInstSla" width="8rem"><Text id="flowsColInstSlaText" text="{i18n>flColSla}"/></Column>
+							<Column id="flowsColInstDetail" hAlign="End" width="3.5rem"/>
 						</columns>
 						<ColumnListItem id="flowsInstItem" type="Navigation">
 							<Text id="flowsInstShort" text="{fl>short}" class="zdhMono"/>
@@ -101,6 +102,8 @@
 							<Text id="flowsInstAssignee" text="{fl>AssigneeName}"/>
 							<Text id="flowsInstAge" text="{fl>age}"/>
 							<ObjectStatus id="flowsInstSla" text="{fl>slaText}" state="{fl>slaState}" inverted="true"/>
+							<Button id="flowsInstDetail" icon="sap-icon://detail-view" type="Transparent" tooltip="{i18n>flSysDetail}"
+								press=".onInstanceDetail"/>
 						</ColumnListItem>
 					</Table>
 				</f:content>

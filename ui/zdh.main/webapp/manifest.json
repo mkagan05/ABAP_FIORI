@@ -256,6 +256,11 @@
 					"target": "flows"
 				},
 				{
+					"name": "flowfuncs",
+					"pattern": "flowfuncs",
+					"target": "flowfuncs"
+				},
+				{
 					"name": "shares",
 					"pattern": "shares",
 					"target": "shares"
@@ -440,6 +445,12 @@
 					"viewType": "XML",
 					"name": "zdh.main.screens.flows.Flows",
 					"id": "flows"
+				},
+				"flowfuncs": {
+					"type": "View",
+					"viewType": "XML",
+					"name": "zdh.main.screens.flows.FlowFuncs",
+					"id": "flowfuncs"
 				},
 				"designer": {
 					"type": "View",

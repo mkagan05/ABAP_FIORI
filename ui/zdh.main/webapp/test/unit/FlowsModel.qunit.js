@@ -93,4 +93,43 @@ sap.ui.define(["zdh/main/screens/flows/FlowsModel"], function (FlowsModel) {
 		], text);
 		assert.deepEqual(a.map(function (o) { return o.InstId; }), ["b", "c", "a"]);
 	});
+
+	QUnit.test("queueRows: E satırı \"Hata\" ve canRetry; D satırı canRetry=false; güncel tur ve en yeni önce", function (assert) {
+		var mTr = { flQStW: "Bekliyor", flQStR: "Çalışıyor", flQStD: "Tamamlandı", flQStE: "Hata", flQStS: "Atlandı" };
+		function tr(sKey) { return mTr[sKey] || sKey; }
+		var a = FlowsModel.queueRows([
+			{ QueueId: "q1", StepId: "n5", StepName: "Tutarı hesapla", Kind: "code", Round: 1, Status: "D", Attempts: 1,
+				CreatedAt: "2026-12-08T08:00:00Z", LastError: "" },
+			{ QueueId: "q2", StepId: "n6", StepName: "", Kind: "sap", Round: 1, Status: "E", Attempts: 3,
+				CreatedAt: "2026-12-08T09:00:00Z", LastError: "FI 001 Belge dengesiz", NextAt: "2026-12-08T09:30:00Z" },
+			{ QueueId: "q3", StepId: "n7", StepName: "Eski tur", Kind: "sap", Round: 0, Status: "S", Attempts: 0,
+				CreatedAt: "2026-12-08T10:00:00Z" }
+		], tr, function (s) { return s ? "t:" + s.slice(11, 16) : ""; });
+		assert.deepEqual(a.map(function (o) { return o.QueueId; }), ["q2", "q1", "q3"], "tur azalan, sonra en yeni önce");
+		assert.equal(a[0].statusText, "Hata");
+		assert.equal(a[0].statusState, "Error");
+		assert.strictEqual(a[0].canRetry, true);
+		assert.equal(a[0].step, "n6", "adı yoksa kimliği");
+		assert.equal(a[0].error, "FI 001 Belge dengesiz");
+		assert.equal(a[0].attempts, "3");
+		assert.equal(a[0].nextAt, "t:09:30");
+		assert.equal(a[1].statusText, "Tamamlandı");
+		assert.equal(a[1].statusState, "Success");
+		assert.strictEqual(a[1].canRetry, false);
+		assert.equal(a[2].statusText, "Atlandı");
+		assert.strictEqual(a[2].canRetry, false);
+		assert.deepEqual(FlowsModel.queueRows(null, tr), []);
+	});
+
+	QUnit.test("varRows: ada göre sıralı; boş değer tire", function (assert) {
+		assert.deepEqual(FlowsModel.varRows([{ Name: "TUTAR", Value: "1250" }, { Name: "ONAY", Value: "" }]), [
+			{ Name: "ONAY", Value: "", value: "—" }, { Name: "TUTAR", Value: "1250", value: "1250" }]);
+		assert.deepEqual(FlowsModel.varRows(undefined), []);
+	});
+
+	QUnit.test("allowName: izin listesi anahtarı büyük harf, boşluksuz", function (assert) {
+		assert.equal(FlowsModel.allowName("  bapi_user_get_detail "), "BAPI_USER_GET_DETAIL");
+		assert.equal(FlowsModel.allowName("zcl_dh x"), "ZCL_DHX");
+		assert.equal(FlowsModel.allowName(null), "");
+	});
 });

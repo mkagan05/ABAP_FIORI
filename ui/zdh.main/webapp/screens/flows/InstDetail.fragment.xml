@@ -1,0 +1,60 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+	<Dialog id="flDetailDialog" title="{fl>/detail/title}" contentWidth="52rem" resizable="true" draggable="true">
+		<VBox id="flDetailBox" class="sapUiSmallMargin">
+			<Table id="flQueueTable" items="{path: 'fl>/detail/queue', templateShareable: false}" noDataText="{i18n>flQEmpty}"
+				busy="{fl>/detail/busy}" busyIndicatorDelay="0" contextualWidth="Auto" popinLayout="GridSmall">
+				<headerToolbar>
+					<Toolbar id="flQueueBar" design="Transparent">
+						<Title id="flQueueTitle" text="{i18n>flQueue}" level="H4" titleStyle="H5"/>
+					</Toolbar>
+				</headerToolbar>
+				<columns>
+					<Column id="flQColStep"><Text id="flQColStepT" text="{i18n>flQColStep}"/></Column>
+					<Column id="flQColRound" width="4rem" hAlign="End"><Text id="flQColRoundT" text="{i18n>flQColRound}"/></Column>
+					<Column id="flQColStatus" width="7rem"><Text id="flQColStatusT" text="{i18n>flColStatus}"/></Column>
+					<Column id="flQColAttempts" width="5rem" hAlign="End"><Text id="flQColAttemptsT" text="{i18n>flQColAttempts}"/></Column>
+					<Column id="flQColError" minScreenWidth="40rem" demandPopin="true">
+						<Text id="flQColErrorT" text="{i18n>flQColError}"/>
+					</Column>
+					<Column id="flQColNext" width="9rem" minScreenWidth="40rem" demandPopin="true">
+						<Text id="flQColNextT" text="{i18n>flQColNext}"/>
+					</Column>
+					<Column id="flQColActs" width="12rem" hAlign="End"/>
+				</columns>
+				<ColumnListItem id="flQueueRow">
+					<ObjectIdentifier id="flQueueStep" title="{fl>step}" text="{fl>Kind}"/>
+					<Text id="flQueueRound" text="{fl>Round}"/>
+					<ObjectStatus id="flQueueStatus" text="{fl>statusText}" state="{fl>statusState}" inverted="true"/>
+					<Text id="flQueueAttempts" text="{fl>attempts}"/>
+					<Text id="flQueueError" text="{fl>error}" wrapping="true"/>
+					<Text id="flQueueNext" text="{fl>nextAt}"/>
+					<HBox id="flQueueActs" justifyContent="End" visible="{fl>canRetry}">
+						<Button id="flQueueRetry" text="{i18n>flRetry}" icon="sap-icon://refresh" type="Transparent" press=".onQueueRetry"
+							visible="{fl>canRetry}" enabled="{= !${fl>/detail/busy} }"/>
+						<Button id="flQueueSkip" text="{i18n>flSkip}" icon="sap-icon://media-forward" type="Transparent"
+							press=".onQueueSkip" visible="{fl>canRetry}" enabled="{= !${fl>/detail/busy} }"/>
+					</HBox>
+				</ColumnListItem>
+			</Table>
+			<Table id="flVarTable" items="{path: 'fl>/detail/vars', templateShareable: false}" noDataText="{i18n>flVarEmpty}"
+				busy="{fl>/detail/busy}" busyIndicatorDelay="0" class="sapUiSmallMarginTop">
+				<headerToolbar>
+					<Toolbar id="flVarBar" design="Transparent">
+						<Title id="flVarTitle" text="{i18n>flVars}" level="H4" titleStyle="H5"/>
+					</Toolbar>
+				</headerToolbar>
+				<columns>
+					<Column id="flVarColName" width="14rem"><Text id="flVarColNameT" text="{i18n>flVarName}"/></Column>
+					<Column id="flVarColValue"><Text id="flVarColValueT" text="{i18n>flVarValue}"/></Column>
+				</columns>
+				<ColumnListItem id="flVarRow">
+					<Text id="flVarName" text="{fl>Name}" class="zdhMono"/>
+					<Text id="flVarValue" text="{fl>value}" wrapping="true"/>
+				</ColumnListItem>
+			</Table>
+		</VBox>
+		<endButton>
+			<Button id="flDetailClose" text="{i18n>flClose}" press=".onDetailClose"/>
+		</endButton>
+	</Dialog>
+</core:FragmentDefinition>

@@ -155,6 +155,40 @@ sap.ui.define([
 		Then.onTheDashboard.iSeeToast("Reminder sent for 9 overdue steps");
 	});
 
+	opaTest("örnek ayrıntısı: sistem adımları ve değişkenler; gerekçesiz atla 191, gerekçeli atla", function (Given, When, Then) {
+		When.onTheFlows.iOpenInstanceDetail("00000000-0000-0000-0000-000000001a00");
+		Then.onTheFlows.iSeeQueue(["s1:Error", "c1:Done"]);
+		Then.onTheFlows.iSeeVars(["ONAY", "TUTAR", "VADE"]);
+		When.onTheFlows.iPressQueueAction("flQueueSkip", "s1");
+		When.onTheFlows.iPress("flSkipOk");
+		Then.onTheTasks.iSeeErrorBox("Adımı atlamak için gerekçe zorunlu");
+		When.onTheFlows.iCloseMessageBox();
+		When.onTheFlows.iEnterSkipReason("Kayıt SAP'de elle girildi").and.iPress("flSkipOk");
+		Then.onTheDashboard.iSeeToast("System step skipped");
+		Then.onTheFlows.iSeeQueue(["s1:Skipped", "c1:Done"]);
+		When.onTheFlows.iPress("flDetailClose");
+	});
+
+	opaTest("akış izin listeleri: ad büyük harfe çevrilip eklenir, pasifleştirilir, silinir", function (Given, When, Then) {
+		When.onTheShell.iSelectMenu("flowfuncs");
+		Then.onTheShell.iSeeHash(/#DocHub-manage&\/flowfuncs/);
+		Then.onTheFlows.iSeeAllowRows("ffFuncs", "FuncName", ["BAPI_ACC_DOCUMENT_POST", "BAPI_INCOMINGINVOICE_CREATE"]);
+		When.onTheFlows.iEnterAllowName("ffFuncName", "  bapi_user_get_detail ").and.iPress("ffFuncAdd");
+		Then.onTheDashboard.iSeeToast("Added to allow list: BAPI_USER_GET_DETAIL");
+		Then.onTheFlows.iSeeAllowRows("ffFuncs", "FuncName",
+			["BAPI_ACC_DOCUMENT_POST", "BAPI_INCOMINGINVOICE_CREATE", "BAPI_USER_GET_DETAIL"]);
+		When.onTheFlows.iToggleAllowRow("ffFuncs", "FuncName", "BAPI_USER_GET_DETAIL");
+		Then.onTheFlows.iSeeAllowRows("ffFuncs", "FuncName",
+			["BAPI_ACC_DOCUMENT_POST", "BAPI_INCOMINGINVOICE_CREATE", "BAPI_USER_GET_DETAIL(-)"]);
+		When.onTheFlows.iDeleteAllowRow("ffFuncs", "FuncName", "BAPI_USER_GET_DETAIL");
+		When.onTheTasks.iConfirm("Delete");
+		Then.onTheFlows.iSeeAllowRows("ffFuncs", "FuncName", ["BAPI_ACC_DOCUMENT_POST", "BAPI_INCOMINGINVOICE_CREATE"]);
+		When.onTheFlows.iPress("ffTabActions");
+		Then.onTheFlows.iSeeAllowRows("ffActions", "ClassName", ["ZCL_DH_WF_ACT_SAMPLE"]);
+		When.onTheShell.iSelectMenu("flows");
+		Then.onTheFlows.iSeeTables(6, 16);
+	});
+
 	opaTest("tasarımcıda aç tasarımcıya gider", function (Given, When, Then) {
 		When.onTheFlows.iOpenDesignerOf("WF02");
 		Then.onTheShell.iSeeHash(/designer\?f=WF02/);

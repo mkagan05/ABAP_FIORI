@@ -10,13 +10,13 @@ sap.ui.define(["zdh/main/model/Menu"], function (Menu) {
 
 	QUnit.module("Menu");
 
-	QUnit.test("yönetici prototipteki 7 grubu ve 26 öğeyi prototip sırasıyla görür", function (assert) {
+	QUnit.test("yönetici prototipteki 7 grubu ve 27 öğeyi (akış izin listeleri dahil) prototip sırasıyla görür", function (assert) {
 		assert.deepEqual(keys(Menu.build(true)), [
 			"general:dash,tasks,reports",
 			"content:explorer,cabinets,evrak,upload,shares",
 			"quality:qpanel,qdocs,qcr,qack",
 			"config:doctypes,cabtpl,repos",
-			"workflow:designer,review,flows",
+			"workflow:designer,review,flows,flowfuncs",
 			"auth:org,roles,users,effective",
 			"system:integ,audit,trash,config"
 		]);
@@ -30,6 +30,15 @@ sap.ui.define(["zdh/main/model/Menu"], function (Menu) {
 			"workflow:review",
 			"system:trash"
 		]);
+	});
+
+	QUnit.test("akış izin listeleri (flowfuncs) yalnız yöneticiye görünür", function (assert) {
+		function has(aGroups) {
+			return aGroups.some(function (g) { return g.items.some(function (o) { return o.key === "flowfuncs"; }); });
+		}
+		assert.ok(has(Menu.build(true)), "yönetici görür");
+		assert.notOk(has(Menu.build(false)), "yönetici olmayan görmez");
+		assert.notOk(has(Menu.build(false, { FLOW: 1 })), "FLOW izni tek başına açmaz");
 	});
 
 	QUnit.test("her öğenin metni ve simgesi var", function (assert) {
@@ -56,6 +65,7 @@ sap.ui.define(["zdh/main/model/Menu"], function (Menu) {
 		assert.deepEqual(Menu.item("tasks").target, { route: "tasks" });
 		assert.deepEqual(Menu.item("flows").target, { route: "flows" });
 		assert.deepEqual(Menu.item("designer").target, { route: "designer" });
+		assert.deepEqual(Menu.item("flowfuncs").target, { route: "flowfuncs" });
 		assert.deepEqual(Menu.item("review").target, { route: "review" });
 		assert.deepEqual(Menu.item("qpanel").target, { route: "qpanel" });
 		assert.deepEqual(Menu.item("qdocs").target, { route: "qdocs" });
@@ -96,6 +106,7 @@ sap.ui.define(["zdh/main/model/Menu"], function (Menu) {
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/soon/effective"), "effective");
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/qdocs?id=00000000000000000000000000008c00"), "qdocs");
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/qpanel"), "qpanel");
+		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/flowfuncs"), "flowfuncs");
 		assert.strictEqual(Menu.keyFromHash("#DocHub-manage&/admin&/a/"), "");
 	});
 

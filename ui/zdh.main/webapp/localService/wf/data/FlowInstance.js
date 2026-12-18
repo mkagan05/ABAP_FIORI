@@ -43,10 +43,11 @@ module.exports = {
 				.sort((a, b) => (a.CreatedAt < b.CreatedAt ? 1 : -1))[0];
 			if (row.Status !== "R" || !last || last.Status !== "E") { fail(this, "190", "Sistem adımı hata ya da bekleme durumunda değil"); }
 			if (action.name === "retrySystemStep") {
-				await oQueue.updateEntry({ QueueId: last.QueueId }, { Status: "W", Attempts: 0, NextAt: iso(Date.now()), FinishedAt: null });
+				// Başka kümenin arayüzü satırı verilenle değiştirir (birleştirmez): tüm satır gönderilir.
+				await oQueue.updateEntry({ QueueId: last.QueueId }, Object.assign({}, last, { Status: "W", Attempts: 0, NextAt: iso(Date.now()), FinishedAt: null }));
 				await addLog(this, row, last.StepId, "SYSRETRY", ME, "");
 			} else {
-				await oQueue.updateEntry({ QueueId: last.QueueId }, { Status: "S", FinishedAt: iso(Date.now()) });
+				await oQueue.updateEntry({ QueueId: last.QueueId }, Object.assign({}, last, { Status: "S", FinishedAt: iso(Date.now()) }));
 				await addLog(this, row, last.StepId, "SYSSKIP", ME, data.Reason.trim());
 			}
 			return row;

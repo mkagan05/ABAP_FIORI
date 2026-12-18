@@ -15,6 +15,7 @@ sap.ui.define([
 	"use strict";
 
 	var DAY = DateFormat.getDateInstance({ pattern: "d MMM" });
+	var STAMP = DateFormat.getDateTimeInstance({ style: "short" });
 
 	/**
 	 * Akış izleme (prototip "flows"): KPI'lar, darboğaz ve günlük grafikleri, akış tanımları, açık örnekler.
@@ -24,7 +25,9 @@ sap.ui.define([
 		onInit: function () {
 			this.getView().setModel(new JSONModel({
 				busy: false, kpis: FlowsModel.kpiTiles(null, this._text.bind(this)), charts: {}, flows: [], instances: [],
-				users: [], fwdUser: ""
+				users: [], fwdUser: "",
+				detail: { inst: null, title: "", busy: false, queue: [], vars: [] },
+				skip: { title: "", reason: "" }
 			}), "fl");
 			this.getOwnerComponent().getRouter().getRoute("flows").attachPatternMatched(this._load, this);
 		},
@@ -87,6 +90,91 @@ sap.ui.define([
 
 		onInstancePress: function (oEvent) {
 			this.getOwnerComponent().toDocument(oEvent.getParameter("listItem").getBindingContext("fl").getProperty("DocId"));
+		},
+
+		/** Örnek ayrıntısı: sistem adımları (ZC_DH_WfQueue) ve değişkenler (ZC_DH_WfVar). */
+		onInstanceDetail: function (oEvent) {
+			var oInst = oEvent.getSource().getBindingContext("fl").getObject(), oFl = this.getView().getModel("fl");
+			oFl.setProperty("/detail", {
+				inst: { InstId: oInst.InstId }, title: this._text("flDetailTitle", [oInst.FlowName, oInst.DocTitle || oInst.short]),
+				busy: true, queue: [], vars: []
+			});
+			this._fragment("_pDetail", "InstDetail").then(function (oDialog) { oDialog.open(); });
+			return this._loadDetail();
+		},
+
+		_loadDetail: function () {
+			var oFl = this.getView().getModel("fl"), oWf = this._wf(), fnText = this._text.bind(this);
+			var sInst = oFl.getProperty("/detail/inst/InstId"), aBy = [new Filter("InstId", FilterOperator.EQ, sInst)];
+			oFl.setProperty("/detail/busy", true);
+			return Promise.all([
+				WfApi.read(oWf, "/WfQueue", aBy, [new Sorter("CreatedAt", true)], 200),
+				// Değişkenler yalnız yöneticiye ve akış sahibine görünür; yetkisizlik boş liste sayılır.
+				WfApi.read(oWf, "/WfVar", aBy, [new Sorter("Name")], 500).catch(function () { return []; })
+			]).then(function (a) {
+				oFl.setProperty("/detail/queue", FlowsModel.queueRows(a[0], fnText, function (s) {
+					return s ? STAMP.format(new Date(s)) : "";
+				}));
+				oFl.setProperty("/detail/vars", FlowsModel.varRows(a[1]));
+				oFl.setProperty("/detail/busy", false);
+			}, function (oError) {
+				oFl.setProperty("/detail/busy", false);
+				MessageBox.error(WfApi.message(oError));
+			});
+		},
+
+		onDetailClose: function () {
+			this.byId("flDetailDialog").close();
+		},
+
+		/** Hatalı sistem adımını yeniden kuyruğa al (retrySystemStep); arka uç 190 ile reddedebilir. */
+		onQueueRetry: function () {
+			return this._sysAction("retrySystemStep", null, "flRetried");
+		},
+
+		onQueueSkip: function (oEvent) {
+			var oRow = oEvent.getSource().getBindingContext("fl").getObject(), oFl = this.getView().getModel("fl");
+			oFl.setProperty("/skip", { title: this._text("flSkipTitle", [oRow.step]), reason: "" });
+			this._fragment("_pSkip", "SkipStep").then(function (oDialog) { oDialog.open(); });
+		},
+
+		/** Gerekçe arka uçta denetlenir (191); hata olursa pencere açık kalır. */
+		onSkipOk: function () {
+			var that = this, sReason = this.getView().getModel("fl").getProperty("/skip/reason");
+			return this._sysAction("skipSystemStep", { Reason: sReason }, "flSkipped").then(function (bOk) {
+				if (bOk) {
+					that.byId("flSkipDialog").close();
+				}
+			});
+		},
+
+		/** @returns {Promise<boolean>} eylem başarılı mı; başarılıysa ayrıntı ve liste yenilenir */
+		_sysAction: function (sName, mParams, sDoneKey) {
+			var that = this, oFl = this.getView().getModel("fl");
+			oFl.setProperty("/detail/busy", true);
+			return WfApi.call(this._wf(), WfApi.path("FlowInstance", oFl.getProperty("/detail/inst")), sName, mParams, true)
+				.then(function () {
+					MessageToast.show(that._text(sDoneKey));
+					that._load();
+					return that._loadDetail().then(function () { return true; });
+				}, function (oError) {
+					oFl.setProperty("/detail/busy", false);
+					MessageBox.error(WfApi.message(oError));
+					return false;
+				});
+		},
+
+		_fragment: function (sProp, sName) {
+			var that = this;
+			if (!this[sProp]) {
+				this[sProp] = Fragment.load({
+					id: this.getView().getId(), name: "zdh.main.screens.flows." + sName, controller: this
+				}).then(function (oDialog) {
+					that.getView().addDependent(oDialog);
+					return oDialog;
+				});
+			}
+			return this[sProp];
 		},
 
 		/** Geciken (SLA "L") her açık örneğe hatırlatma; sonuç sayısıyla bildirim. */

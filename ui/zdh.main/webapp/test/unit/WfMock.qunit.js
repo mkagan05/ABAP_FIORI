@@ -143,4 +143,23 @@ sap.ui.define(["sap/ui/model/odata/v4/ODataModel"], function (ODataModel) {
 			});
 		});
 	});
+
+	QUnit.test("retrySystemStep: E satırı W olur, satırın diğer alanları korunur; ikinci deneme 190", function (assert) {
+		var oModel = model(), sNs = "com.sap.gateway.srvd.zui_dh_wf.v0001.", sInst = "00000000-0000-0000-0000-000000001a00";
+		var oCtx = oModel.bindContext("/FlowInstance(" + sInst + ")").getBoundContext();
+		return run(oModel.bindContext(sNs + "retrySystemStep(...)", oCtx)).then(function () {
+			return oModel.bindList("/WfQueue", null, null, null, { $filter: "InstId eq " + sInst }).requestContexts(0, 10);
+		}).then(function (a) {
+			var oRow = a.map(function (c) { return c.getObject(); }).filter(function (q) { return q.StepId === "s1"; })[0];
+			assert.ok(oRow, "satır örneğe bağlı kaldı");
+			assert.equal(oRow.Status, "W");
+			assert.equal(oRow.Attempts, 0);
+			assert.equal(oRow.Kind, "sap", "diğer alanlar korunur");
+			return run(oModel.bindContext(sNs + "retrySystemStep(...)", oCtx)).then(function () {
+				assert.ok(false, "W satırı yeniden denenmemeli");
+			}, function (oError) {
+				assert.ok(/hata ya da bekleme/.test(oError.message), oError.message);
+			});
+		});
+	});
 });

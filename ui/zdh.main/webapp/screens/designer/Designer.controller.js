@@ -484,7 +484,9 @@ sap.ui.define([
 
 		/** İfade hatasının metni (ileti 178-193 karşılıkları). */
 		_exprMsg: function (e) {
-			return e && e.msgno ? this._text("dsExprErr" + e.msgno, e.args) : String(e && e.message || e);
+			// Boş argüman dizisi getText'i biçimlemeye zorlar: tek kesme işareti ("Nolga bo'lish") yutulur.
+			return e && e.msgno ? this._text("dsExprErr" + e.msgno, e.args && e.args.length ? e.args : undefined)
+				: String(e && e.message || e);
 		},
 
 		/** "Dene" ortamı: simülasyon penceresindeki alan ve başlangıç değerleri. */
