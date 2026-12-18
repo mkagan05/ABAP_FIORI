@@ -4,11 +4,46 @@
 "! bir çağrıda en çok gc_max_auto adım (Review Focus 5).
 "! Yalnız veritabanına yazar, COMMIT yapmaz: RAP kayıt aşamasından (save_modified) ya da işten çağrılır.
 "! Kararlar: A onay, R red, B iade, F devredildi (Ruling 6, 7, 11).
+"! Değişkenler: örnek başlarken INIT yazılır (ZDH_WF_VAR); koşul ifadeleri (C_EXPR) ve atama adımı
+"! ZCL_DH_WF_VARS ortamıyla değerlendirilir. SAP (func dolu) ve kod adımı çalıştırılmaz: ZDH_WF_QUEUE'ya
+"! W satırı yazılır, örnek R kalır; ZDH_WF_RUN adımı kendi LUW'unda çalıştırıp RESUME_SYSTEM_STEP çağırır.
 CLASS zcl_dh_wf_engine DEFINITION PUBLIC FINAL CREATE PRIVATE.
   PUBLIC SECTION.
     TYPES tt_task TYPE STANDARD TABLE OF zdh_wf_task WITH EMPTY KEY.
     TYPES tt_index TYPE STANDARD TABLE OF zdh_index WITH EMPTY KEY.
+    TYPES tt_queue TYPE STANDARD TABLE OF zdh_wf_queue WITH EMPTY KEY.
+    "! Sistem adımı parametre eşlemesi (ayar JSON'unda in/out dizisinin satırı; ad alanları büyük harfe çevrilir).
+    "! param: FM parametresi ya da kod sınıfı parametresi; field: yapı/tablo satırı bileşeni (boş: parametrenin kendisi);
+    "! row: tablo satırı, 1'den (0: tablo değil); expr: giriş ifadesi (yalnız in); var: hedef değişken (yalnız out);
+    "! count: abap_true ise tablo parametresinin satır sayısı var'a yazılır (yalnız out).
+    TYPES: BEGIN OF ty_sys_map,
+             param TYPE string,
+             field TYPE string,
+             row   TYPE i,
+             expr  TYPE string,
+             var   TYPE string,
+             count TYPE abap_bool,
+           END OF ty_sys_map,
+           tt_sys_map TYPE STANDARD TABLE OF ty_sys_map WITH EMPTY KEY.
+    "! SAP/kod adımı ayarı (adım SETTINGS JSON'u: func, class, retry, waitMin, onError, commit, rerun, returnVar, in, out).
+    "! func/class büyük harf; retry 0..5; wait_min dakika (> 0, varsayılan 5); on_error stop|branch|wait
+    "! (eski r → retry 3 + wait, s → stop, boş/bilinmeyen → stop); commit auto|none (varsayılan auto);
+    "! rerun: önceki turda D ile bitmiş adım yeniden çalışsın mı.
+    TYPES: BEGIN OF ty_sys_settings,
+             func       TYPE string,
+             class      TYPE string,
+             retry      TYPE i,
+             wait_min   TYPE i,
+             on_error   TYPE string,
+             commit     TYPE string,
+             rerun      TYPE abap_bool,
+             return_var TYPE string,
+             in         TYPE tt_sys_map,
+             out        TYPE tt_sys_map,
+           END OF ty_sys_settings.
     CONSTANTS gc_max_auto TYPE i VALUE 50.
+    CONSTANTS gc_max_retry TYPE i VALUE 5.
+    CONSTANTS gc_wait_min TYPE i VALUE 5.
 
     "! Belgede akışın son yayındaki sürümünü başlatır. is_doc/it_index verilirse belge ve indeks
     "! tablodan okunmaz (belge aynı LUW'da oluşturuluyor).
@@ -84,6 +119,21 @@ CLASS zcl_dh_wf_engine DEFINITION PUBLIC FINAL CREATE PRIVATE.
     CLASS-METHODS resume
       IMPORTING iv_inst TYPE zdh_uuid
       RAISING   zcx_dh.
+    "! Sistem adımı (sap/code) bitince işleyici (ZCL_DH_WF_RUNNER) çağırır; COMMIT yapmaz, kuyruk satırına
+    "! dokunmaz (satır durumu işleyicinindir). Başarı: SYSOK, normal kenardan sürer. Hata: SYSERR (iv_error;
+    "! parametre değeri değil, yalnız RETURN/istisna metni) ve onError'a göre stop → 189 ile X, branch → hata
+    "! kenarı (yoksa 187 ile X), wait → bekler. Sonraki adımın hatası örneği X yapar.
+    "! Hatalar: 073 örnek sürmüyor, 190 adım sistem adımı değil.
+    CLASS-METHODS resume_system_step
+      IMPORTING iv_inst  TYPE zdh_uuid
+                iv_step  TYPE zdh_wf_step_id
+                iv_ok    TYPE abap_bool
+                iv_error TYPE string OPTIONAL
+      RAISING   zcx_dh.
+    "! Adım ayar JSON'unu okur, varsayılanları ve eski onError değerlerini uygular (veri göçü yok).
+    CLASS-METHODS settings_sys
+      IMPORTING iv_json   TYPE string
+      RETURNING VALUE(rs) TYPE ty_sys_settings.
     CLASS-METHODS can_decide
       IMPORTING is_task      TYPE zdh_wf_task
                 iv_user      TYPE syuname
@@ -121,6 +171,31 @@ CLASS zcl_dh_wf_engine DEFINITION PUBLIC FINAL CREATE PRIVATE.
                 iv_decision TYPE zdh_wf_decision
                 iv_actor    TYPE syuname
       RAISING   zcx_dh.
+    "! Atama adımı: settings.lines ("AD = ifade") sırayla; hata örneği X yapar (abap_false döner).
+    METHODS run_assign
+      IMPORTING is_step      TYPE zdh_wf_step
+      RETURNING VALUE(rv_ok) TYPE abap_bool.
+    "! SAP/kod adımı: kuyruğa W satırı; önceki turda D ile bittiyse (rerun yoksa) ya da func boş sap ise atlar.
+    METHODS system_step
+      IMPORTING is_step  TYPE zdh_wf_step
+                iv_actor TYPE syuname
+      RAISING   zcx_dh.
+    "! Hata kenarı (IS_ERROR) hedefine gider; yoksa 187.
+    METHODS follow_error
+      IMPORTING iv_step  TYPE zdh_wf_step_id
+                iv_actor TYPE syuname
+      RAISING   zcx_dh.
+    "! Kenar koşulu; ifade hatası yanlış sayılır ve ERROR loglanır.
+    METHODS cond_ok
+      IMPORTING is_edge      TYPE zdh_wf_edge
+                is_ctx       TYPE zcl_dh_wf_cond=>ty_ctx
+                io_env       TYPE REF TO zif_dh_wf_expr_env
+      RETURNING VALUE(rv_ok) TYPE abap_bool.
+    "! Değişken ortamı. Her çağrıda yeni nesne: bağlam (DOC.DECISION) adımdan adıma değişir; değerler
+    "! ZDH_WF_VAR'dan (aynı LUW'daki yazımlar dahil) okunur.
+    METHODS vars
+      IMPORTING is_ctx    TYPE zcl_dh_wf_cond=>ty_ctx
+      RETURNING VALUE(ro) TYPE REF TO zcl_dh_wf_vars.
     METHODS go_back
       IMPORTING iv_target TYPE zdh_wf_step_id
                 iv_actor  TYPE syuname
@@ -228,6 +303,9 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
                                             it_index = it_index
                                             iv_given = xsdbool( is_doc IS NOT INITIAL ) ).
     lo_engine->log( iv_event = 'START' iv_user = iv_user iv_detail = |v{ lv_ver }| ).
+    IF lo_engine->mo_graph->mt_vars IS NOT INITIAL.
+      lo_engine->vars( lo_engine->ctx( ) )->init( ).
+    ENDIF.
     DATA(ls_start) = lo_engine->mo_graph->start( ).
     IF ls_start IS INITIAL.
       lo_engine->fail( iv_msgno = '079' iv_step = space ).
@@ -501,6 +579,12 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
         proceed( iv_step = iv_step iv_decision = 'A' iv_actor = iv_actor ).
       WHEN 'final'.
         final_step( iv_step ).
+      WHEN 'assign'.
+        IF run_assign( ls_step ) = abap_true.
+          proceed( iv_step = iv_step iv_decision = 'A' iv_actor = iv_actor ).
+        ENDIF.
+      WHEN 'sap' OR 'code'.
+        system_step( is_step = ls_step iv_actor = iv_actor ).
       WHEN 'mail'.
         DATA(lo_notify) = notifier( ).
         IF lo_notify IS BOUND.
@@ -509,7 +593,7 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
         log( iv_step = iv_step iv_event = 'SKIP' iv_detail = `mail` ).
         proceed( iv_step = iv_step iv_decision = 'A' iv_actor = iv_actor ).
       WHEN OTHERS.
-        " esign: sağlayıcı bağlanana kadar atlanır; sap, timer, sub: çalışmaz (M2 Ruling 2).
+        " esign: sağlayıcı bağlanana kadar atlanır; timer, sub: çalışmaz (M2 Ruling 2).
         log( iv_step = iv_step iv_event = 'SKIP' iv_detail = CONV #( ls_step-kind ) ).
         proceed( iv_step = iv_step iv_decision = 'A' iv_actor = iv_actor ).
     ENDCASE.
@@ -527,7 +611,7 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
 
     CASE iv_decision.
       WHEN 'B'.
-        LOOP AT lt_out INTO DATA(ls_edge) WHERE is_return = abap_true.
+        LOOP AT lt_out INTO DATA(ls_edge) WHERE is_return = abap_true AND is_error = abap_false.
           lv_target = ls_edge-tgt.
           EXIT.
         ENDLOOP.
@@ -543,8 +627,13 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
 
       WHEN 'R'.
         ls_ctx-last_decision = 'R'.
-        LOOP AT lt_out INTO ls_edge WHERE is_return = abap_false AND c_field = 'DECISION'.
-          IF zcl_dh_wf_cond=>eval( is_edge = ls_edge is_ctx = ls_ctx ) = abap_true.
+        DATA(lo_env) = vars( ls_ctx ).
+        " Redde yalnız kararı soran kenarlar bakılır: DECISION alanı ya da DECISION geçen ifade.
+        LOOP AT lt_out INTO ls_edge WHERE is_return = abap_false AND is_error = abap_false.
+          IF NOT ( ( ls_edge-c_expr IS INITIAL AND ls_edge-c_field = 'DECISION' ) OR ls_edge-c_expr CS 'DECISION' ).
+            CONTINUE.
+          ENDIF.
+          IF cond_ok( is_edge = ls_edge is_ctx = ls_ctx io_env = lo_env ) = abap_true.
             lv_target = ls_edge-tgt.
             EXIT.
           ENDIF.
@@ -566,9 +655,14 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
 
       WHEN OTHERS.
         " Koşulu sağlayan ilk kenar; yoksa koşulsuz (varsayılan) kenar. Koşullu iade kenarı (WF02
-        " "Evet: yeni tur") yeni tur açar.
-        LOOP AT lt_out INTO ls_edge WHERE c_field IS NOT INITIAL.
-          IF zcl_dh_wf_cond=>eval( is_edge = ls_edge is_ctx = ls_ctx ) = abap_true.
+        " "Evet: yeni tur") yeni tur açar. Koşullu: C_FIELD ya da C_EXPR dolu. Hata kenarları (IS_ERROR) yalnız
+        " sistem adımı hatasında izlenir.
+        lo_env = vars( ls_ctx ).
+        LOOP AT lt_out INTO ls_edge WHERE is_error = abap_false.
+          IF ls_edge-c_field IS INITIAL AND ls_edge-c_expr IS INITIAL.
+            CONTINUE.
+          ENDIF.
+          IF cond_ok( is_edge = ls_edge is_ctx = ls_ctx io_env = lo_env ) = abap_true.
             IF ls_edge-is_return = abap_true.
               go_back( iv_target = ls_edge-tgt iv_actor = iv_actor ).
               RETURN.
@@ -578,7 +672,8 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
           ENDIF.
         ENDLOOP.
         IF lv_target IS INITIAL.
-          LOOP AT lt_out INTO ls_edge WHERE is_return = abap_false AND c_field IS INITIAL.
+          LOOP AT lt_out INTO ls_edge
+               WHERE is_return = abap_false AND is_error = abap_false AND c_field IS INITIAL AND c_expr IS INITIAL.
             lv_target = ls_edge-tgt.
             EXIT.
           ENDLOOP.
@@ -589,6 +684,175 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
         ENDIF.
         enter( iv_step = lv_target iv_actor = iv_actor ).
     ENDCASE.
+  ENDMETHOD.
+
+  METHOD cond_ok.
+    rv_ok = zcl_dh_wf_cond=>eval( EXPORTING is_edge  = is_edge
+                                            is_ctx   = is_ctx
+                                            io_env   = io_env
+                                  IMPORTING ev_error = DATA(lv_error) ).
+    IF lv_error IS NOT INITIAL.
+      log( iv_step = is_edge-src iv_event = 'ERROR' iv_detail = lv_error ).
+    ENDIF.
+  ENDMETHOD.
+
+  METHOD vars.
+    ro = NEW #( iv_inst = ms_inst-inst_id it_defs = mo_graph->mt_vars is_ctx = is_ctx is_doc = ms_doc ).
+  ENDMETHOD.
+
+  METHOD run_assign.
+    TYPES: BEGIN OF ty_assign,
+             lines TYPE string_table,
+           END OF ty_assign.
+    DATA ls_set TYPE ty_assign.
+    TRY.
+        /ui2/cl_json=>deserialize( EXPORTING json = is_step-settings CHANGING data = ls_set ).
+      CATCH cx_root.
+        CLEAR ls_set.
+    ENDTRY.
+    DATA(lo_vars) = vars( ctx( ) ).
+    TRY.
+        LOOP AT ls_set-lines INTO DATA(lv_line).
+          IF condense( lv_line ) = ``.
+            CONTINUE.
+          ENDIF.
+          " İlk = atamadır; sağ taraf ifadedir (içinde = karşılaştırması olabilir).
+          FIND FIRST OCCURRENCE OF `=` IN lv_line MATCH OFFSET DATA(lv_off).
+          IF sy-subrc <> 0.
+            RAISE EXCEPTION zcx_dh=>create( iv_msgno = '178' iv_v1 = '1' iv_v2 = lv_line ).
+          ENDIF.
+          DATA(lv_name) = to_upper( condense( substring( val = lv_line len = lv_off ) ) ).
+          IF NOT matches( val = lv_name pcre = `[A-Z][A-Z0-9_]{0,29}` ).
+            RAISE EXCEPTION zcx_dh=>create( iv_msgno = '180' iv_v1 = lv_name ).
+          ENDIF.
+          lo_vars->set( iv_name = lv_name
+                        is_val  = zcl_dh_wf_expr=>eval( iv_expr = substring( val = lv_line off = lv_off + 1 )
+                                                        io_env  = lo_vars ) ).
+          " Yalnız ad: değer gizli bilgi taşıyabilir.
+          log( iv_step = is_step-step_id iv_event = 'VARSET' iv_detail = lv_name ).
+        ENDLOOP.
+        rv_ok = abap_true.
+      CATCH zcx_dh INTO DATA(lx_error).
+        fail_error( iv_step = is_step-step_id ix_error = lx_error ).
+    ENDTRY.
+  ENDMETHOD.
+
+  METHOD system_step.
+    DATA(ls_sys) = settings_sys( is_step-settings ).
+    " Eski (func'sız) sap adımı bugünkü gibi atlanır.
+    IF is_step-kind = 'sap' AND ls_sys-func IS INITIAL.
+      log( iv_step = is_step-step_id iv_event = 'SKIP' iv_detail = `sap` ).
+      proceed( iv_step = is_step-step_id iv_decision = 'A' iv_actor = iv_actor ).
+      RETURN.
+    ENDIF.
+    " Bu örnekte (herhangi bir turda) başarıyla bitmiş adım, rerun yoksa yeniden çalışmaz.
+    IF ls_sys-rerun = abap_false.
+      SELECT SINGLE @abap_true FROM zdh_wf_queue
+        WHERE inst_id = @ms_inst-inst_id AND step_id = @is_step-step_id AND status = 'D'
+        INTO @DATA(lv_done).
+      IF lv_done = abap_true.
+        log( iv_step = is_step-step_id iv_event = 'SKIP' iv_detail = `done` ).
+        proceed( iv_step = is_step-step_id iv_decision = 'A' iv_actor = iv_actor ).
+        RETURN.
+      ENDIF.
+    ENDIF.
+    " Bekleyen ya da çalışan satır varsa ikincisi yazılmaz (eski turun E satırı engellemez).
+    SELECT SINGLE @abap_true FROM zdh_wf_queue
+      WHERE inst_id = @ms_inst-inst_id AND step_id = @is_step-step_id AND ( status = 'W' OR status = 'R' )
+      INTO @DATA(lv_open).
+    IF lv_open = abap_true.
+      RETURN.
+    ENDIF.
+    DATA(lv_now) = now( ).
+    DATA(ls_row) = VALUE zdh_wf_queue( queue_id   = uuid( )
+                                       inst_id    = ms_inst-inst_id
+                                       step_id    = is_step-step_id
+                                       round      = ms_inst-round
+                                       kind       = is_step-kind
+                                       status     = 'W'
+                                       next_at    = lv_now
+                                       created_at = lv_now ).
+    INSERT zdh_wf_queue FROM @ls_row.
+    log( iv_step = is_step-step_id iv_event = 'SYSQUEUE'
+         iv_detail = COND #( WHEN is_step-kind = 'code' THEN ls_sys-class ELSE ls_sys-func ) ).
+  ENDMETHOD.
+
+  METHOD follow_error.
+    DATA(lt_out) = mo_graph->outgoing( iv_step ).
+    LOOP AT lt_out INTO DATA(ls_edge) WHERE is_error = abap_true.
+      enter( iv_step = ls_edge-tgt iv_actor = iv_actor ).
+      RETURN.
+    ENDLOOP.
+    fail( iv_msgno = '187' iv_step = iv_step ).
+  ENDMETHOD.
+
+  METHOD resume_system_step.
+    DATA(lo_engine) = for_inst( iv_inst ).
+    DATA(ls_step) = lo_engine->mo_graph->step( iv_step ).
+    IF ls_step-kind <> 'sap' AND ls_step-kind <> 'code'.
+      RAISE EXCEPTION zcx_dh=>create( iv_msgno = '190' ).
+    ENDIF.
+    " Kim adına: örneği başlatan (işi çalıştıran sistem kullanıcısı değil).
+    DATA(lv_actor) = lo_engine->ms_inst-started_by.
+    TRY.
+        IF iv_ok = abap_true.
+          lo_engine->log( iv_step = iv_step iv_event = 'SYSOK' ).
+          lo_engine->proceed( iv_step = iv_step iv_decision = space iv_actor = lv_actor ).
+          RETURN.
+        ENDIF.
+        lo_engine->log( iv_step = iv_step iv_event = 'SYSERR' iv_detail = iv_error ).
+        CASE settings_sys( ls_step-settings )-on_error.
+          WHEN `branch`.
+            lo_engine->follow_error( iv_step = iv_step iv_actor = lv_actor ).
+          WHEN `wait`.
+            " Kuyruk satırı E kalır; yönetici yeniden dener ya da atlar.
+            RETURN.
+          WHEN OTHERS.
+            lo_engine->fail( iv_msgno = '189' iv_step = iv_step iv_v1 = iv_error ).
+        ENDCASE.
+      CATCH zcx_dh INTO DATA(lx_error).
+        lo_engine->fail_error( iv_step = iv_step ix_error = lx_error ).
+    ENDTRY.
+  ENDMETHOD.
+
+  METHOD settings_sys.
+    IF iv_json IS NOT INITIAL.
+      TRY.
+          /ui2/cl_json=>deserialize( EXPORTING json        = iv_json
+                                               pretty_name = /ui2/cl_json=>pretty_mode-camel_case
+                                     CHANGING  data        = rs ).
+        CATCH cx_root.
+          CLEAR rs.
+      ENDTRY.
+    ENDIF.
+    rs-func = to_upper( condense( rs-func ) ).
+    rs-class = to_upper( condense( rs-class ) ).
+    rs-return_var = to_upper( condense( rs-return_var ) ).
+    rs-on_error = to_lower( condense( rs-on_error ) ).
+    CASE rs-on_error.
+      WHEN `r`.
+        rs-on_error = `wait`.
+        IF rs-retry = 0.
+          rs-retry = 3.
+        ENDIF.
+      WHEN `branch` OR `wait` OR `stop`.
+      WHEN OTHERS.
+        rs-on_error = `stop`.
+    ENDCASE.
+    rs-retry = nmax( val1 = 0 val2 = nmin( val1 = gc_max_retry val2 = rs-retry ) ).
+    IF rs-wait_min <= 0.
+      rs-wait_min = gc_wait_min.
+    ENDIF.
+    rs-commit = COND #( WHEN to_lower( condense( rs-commit ) ) = `none` THEN `none` ELSE `auto` ).
+    LOOP AT rs-in ASSIGNING FIELD-SYMBOL(<ls_in>).
+      <ls_in>-param = to_upper( condense( <ls_in>-param ) ).
+      <ls_in>-field = to_upper( condense( <ls_in>-field ) ).
+    ENDLOOP.
+    LOOP AT rs-out ASSIGNING FIELD-SYMBOL(<ls_out>).
+      <ls_out>-param = to_upper( condense( <ls_out>-param ) ).
+      <ls_out>-field = to_upper( condense( <ls_out>-field ) ).
+      <ls_out>-var = to_upper( condense( <ls_out>-var ) ).
+    ENDLOOP.
   ENDMETHOD.
 
   METHOD go_back.

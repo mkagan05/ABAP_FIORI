@@ -172,6 +172,23 @@ def msag(name, text, messages):
     return f"{name.lower()}.msag.xml", _wrap("LCL_OBJECT_MSAG", body)
 
 
+def enqu(name, text, table, fields, mode="E"):
+    """Kilit nesnesi (ENQU): tek tablo; fields = [(alan, veri öğesi)] kilit argümanları (anahtar alanlar).
+    SAP etkinleştirmede ENQUEUE_<name> / DEQUEUE_<name> fonksiyonlarını üretir."""
+    body = "   <DD25V>\n" + _el("VIEWNAME", name, 4) + _el("AGGTYPE", "E", 4) + _el("ROOTTAB", table, 4)
+    body += _el("DDLANGUAGE", "E", 4) + _el("DDTEXT", text, 4) + "   </DD25V>\n"
+    body += "   <DD26E_TABLE>\n    <DD26E>\n" + _el("VIEWNAME", name, 5) + _el("TABNAME", table, 5)
+    body += _el("TABPOS", "0001", 5) + _el("FORTABNAME", table, 5) + _el("ENQMODE", mode, 5)
+    body += "    </DD26E>\n   </DD26E_TABLE>\n   <DD27P_TABLE>\n"
+    for pos, (fname, rollname) in enumerate(fields, 1):
+        body += "    <DD27P>\n" + _el("VIEWNAME", name, 5) + _el("OBJPOS", _n(pos, 4), 5)
+        body += _el("VIEWFIELD", fname, 5) + _el("TABNAME", table, 5) + _el("FIELDNAME", fname, 5)
+        body += _el("KEYFLAG", "X", 5) + _el("ROLLNAME", rollname, 5) + _el("ENQMODE", mode, 5)
+        body += "    </DD27P>\n"
+    body += "   </DD27P_TABLE>\n"
+    return f"{name.lower()}.enqu.xml", _wrap("LCL_OBJECT_ENQU", body)
+
+
 def clas_xml(name, text, category="00", tests=False):
     body = "   <VSEOCLASS>\n" + _el("CLSNAME", name, 4) + _el("LANGU", "E", 4) + _el("DESCRIPT", text, 4)
     if category != "00":

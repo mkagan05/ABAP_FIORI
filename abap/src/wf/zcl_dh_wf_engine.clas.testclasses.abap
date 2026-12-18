@@ -113,7 +113,7 @@ CLASS ltcl_engine IMPLEMENTATION.
     go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #(
       ( 'ZDH_DOC' ) ( 'ZDH_INDEX' ) ( 'ZDH_ORG' ) ( 'ZDH_ORG_FLAT' ) ( 'ZDH_USER_ROLE' ) ( 'ZDH_SUBST' )
       ( 'ZDH_DTYPE' ) ( 'ZDH_WF' ) ( 'ZDH_WF_STEP' ) ( 'ZDH_WF_EDGE' ) ( 'ZDH_WF_INST' ) ( 'ZDH_WF_TASK' ) ( 'ZDH_WF_LOG' )
-      ( 'ZDH_DOC_VER' ) ( 'ZDH_OO_SESS' ) ( 'ZDH_FINAL_REQ' ) ) ).
+      ( 'ZDH_DOC_VER' ) ( 'ZDH_OO_SESS' ) ( 'ZDH_FINAL_REQ' ) ( 'ZDH_WF_VARDEF' ) ( 'ZDH_WF_VAR' ) ( 'ZDH_WF_QUEUE' ) ) ).
   ENDMETHOD.
 
   METHOD class_teardown.
@@ -729,5 +729,326 @@ CLASS ltcl_engine IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = ls_req-doc_id exp = c_d2 ).
     zcl_dh_wf_engine=>resume( lv_inst ).
     cl_abap_unit_assert=>assert_equals( act = inst( lv_inst )-status exp = 'C' ).
+  ENDMETHOD.
+ENDCLASS.
+
+"! Değişkenler, ifadeli kenarlar, atama adımı ve sistem adımı kuyruğu (SAP/kod adımları).
+CLASS ltcl_engine_sys DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
+  PRIVATE SECTION.
+    CONSTANTS: c_u1  TYPE zdh_uuid VALUE '000000000000000000000000000000B1',
+               c_d1  TYPE zdh_uuid VALUE '000000000000000000000000000000D1',
+               c_now TYPE timestampl VALUE '20261218080000'.
+    CLASS-DATA go_env TYPE REF TO if_osql_test_environment.
+    CLASS-METHODS class_setup.
+    CLASS-METHODS class_teardown.
+    METHODS setup.
+    METHODS teardown.
+    "! Grafik JSON'u (vars dahil) yayında sürüm olarak yazar.
+    METHODS put_flow
+      IMPORTING iv_flow TYPE zdh_wf_id
+                iv_json TYPE string.
+    "! start → sap(BAPI_X, ayarlar iv_settings) → [hata kenarı → fix (CHECKER)] → end.
+    METHODS sap_json
+      IMPORTING iv_settings TYPE string
+      RETURNING VALUE(rv)   TYPE string.
+    METHODS start
+      IMPORTING iv_flow        TYPE zdh_wf_id
+      RETURNING VALUE(rv_inst) TYPE zdh_uuid
+      RAISING   zcx_dh.
+    METHODS inst
+      IMPORTING iv_inst   TYPE zdh_uuid
+      RETURNING VALUE(rs) TYPE zdh_wf_inst.
+    METHODS queue
+      IMPORTING iv_inst   TYPE zdh_uuid
+      RETURNING VALUE(rt) TYPE zcl_dh_wf_engine=>tt_queue.
+    METHODS open_task
+      IMPORTING iv_inst   TYPE zdh_uuid
+      RETURNING VALUE(rs) TYPE zdh_wf_task.
+    "! İşleyicinin yaptığı gibi bekleyen kuyruk satırlarını bitti (D) yapar.
+    METHODS mark_done IMPORTING iv_inst TYPE zdh_uuid.
+    METHODS assign_sets_vars_and_proceeds FOR TESTING RAISING zcx_dh.
+    METHODS expr_edge_routes_else FOR TESTING RAISING zcx_dh.
+    METHODS expr_error_logged_false FOR TESTING RAISING zcx_dh.
+    METHODS assign_error_fails FOR TESTING RAISING zcx_dh.
+    METHODS sap_step_queues_and_waits FOR TESTING RAISING zcx_dh.
+    METHODS sap_without_func_skips FOR TESTING RAISING zcx_dh.
+    METHODS resume_ok_proceeds FOR TESTING RAISING zcx_dh.
+    METHODS resume_fail_branch FOR TESTING RAISING zcx_dh.
+    METHODS resume_fail_stop FOR TESTING RAISING zcx_dh.
+    METHODS resume_fail_wait FOR TESTING RAISING zcx_dh.
+    METHODS round_back_skips_done_step FOR TESTING RAISING zcx_dh.
+    METHODS legacy_onerror_mapping FOR TESTING.
+    METHODS settings_sys_reads_maps FOR TESTING.
+ENDCLASS.
+
+CLASS ltcl_engine_sys IMPLEMENTATION.
+  METHOD class_setup.
+    go_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #(
+      ( 'ZDH_DOC' ) ( 'ZDH_INDEX' ) ( 'ZDH_DOC_OBJ' ) ( 'ZDH_ORG' ) ( 'ZDH_ORG_FLAT' ) ( 'ZDH_USER_ROLE' )
+      ( 'ZDH_SUBST' ) ( 'ZDH_DTYPE' ) ( 'ZDH_WF' ) ( 'ZDH_WF_STEP' ) ( 'ZDH_WF_EDGE' ) ( 'ZDH_WF_VARDEF' )
+      ( 'ZDH_WF_INST' ) ( 'ZDH_WF_VAR' ) ( 'ZDH_WF_TASK' ) ( 'ZDH_WF_LOG' ) ( 'ZDH_WF_QUEUE' )
+      ( 'ZDH_DOC_VER' ) ( 'ZDH_OO_SESS' ) ( 'ZDH_FINAL_REQ' ) ) ).
+  ENDMETHOD.
+
+  METHOD class_teardown.
+    go_env->destroy( ).
+  ENDMETHOD.
+
+  METHOD setup.
+    DATA lt_org TYPE STANDARD TABLE OF zdh_org WITH EMPTY KEY.
+    DATA lt_flat TYPE STANDARD TABLE OF zdh_org_flat WITH EMPTY KEY.
+    DATA lt_doc TYPE STANDARD TABLE OF zdh_doc WITH EMPTY KEY.
+    go_env->clear_doubles( ).
+    lt_org = VALUE #( ( org_id = c_u1 kind = 'U' code = 'U1' manager = 'UNITMGR' ) ).
+    lt_flat = VALUE #( ( ancestor_id = c_u1 org_id = c_u1 depth = 0 ) ).
+    lt_doc = VALUE #( ( doc_id = c_d1 doctype = 'ZFI_INV' title = 'Fatura' org_id = c_u1 status = 'A' cur_ver = 1 ) ).
+    go_env->insert_test_data( lt_org ).
+    go_env->insert_test_data( lt_flat ).
+    go_env->insert_test_data( lt_doc ).
+    zcl_dh_wf_engine=>set_test_seams( io_notify = NEW ltcl_notify( ) iv_now = c_now ).
+  ENDMETHOD.
+
+  METHOD teardown.
+    zcl_dh_wf_engine=>set_test_seams( io_notify = VALUE #( ) iv_now = 0 ).
+  ENDMETHOD.
+
+  METHOD put_flow.
+    DATA lt_wf TYPE STANDARD TABLE OF zdh_wf WITH EMPTY KEY.
+    DATA lt_def TYPE STANDARD TABLE OF zdh_wf_vardef WITH EMPTY KEY.
+    DATA(ls_graph) = zcl_dh_wf_graph=>from_json( iv_json ).
+    LOOP AT ls_graph-steps ASSIGNING FIELD-SYMBOL(<ls_step>).
+      <ls_step>-flow_id = iv_flow.
+      <ls_step>-ver = 1.
+    ENDLOOP.
+    LOOP AT ls_graph-edges ASSIGNING FIELD-SYMBOL(<ls_edge>).
+      <ls_edge>-flow_id = iv_flow.
+      <ls_edge>-ver = 1.
+    ENDLOOP.
+    lt_def = VALUE #( FOR v IN ls_graph-vars ( flow_id = iv_flow ver = 1 name = v-name vtype = v-vtype init = v-init ) ).
+    lt_wf = VALUE #( ( flow_id = iv_flow ver = 1 status = 'P' owner = 'FLOWOWNER' ) ).
+    go_env->insert_test_data( lt_wf ).
+    go_env->insert_test_data( ls_graph-steps ).
+    go_env->insert_test_data( ls_graph-edges ).
+    IF lt_def IS NOT INITIAL.
+      go_env->insert_test_data( lt_def ).
+    ENDIF.
+  ENDMETHOD.
+
+  METHOD sap_json.
+    " Hata kenarı SEQ'te önce gelir: normal seçimde atlandığı da sınanır.
+    rv = `{"steps":[{"id":"a","kind":"start"},` &&
+         |\{"id":"s","kind":"sap","settings":"{ escape( val = iv_settings format = cl_abap_format=>e_json_string ) }"\},| &&
+         `{"id":"fix","kind":"task","assign":"user","user":"CHECKER","decisions":"A,B"},{"id":"e","kind":"end"}],` &&
+         `"edges":[{"src":"a","tgt":"s"},{"src":"s","tgt":"fix","label":"Hata","err":true},{"src":"s","tgt":"e"},` &&
+         `{"src":"fix","tgt":"e"}]}`.
+  ENDMETHOD.
+
+  METHOD start.
+    rv_inst = zcl_dh_wf_engine=>start( iv_doc = c_d1 iv_flow = iv_flow iv_user = 'UPLOADER' ).
+  ENDMETHOD.
+
+  METHOD inst.
+    SELECT SINGLE * FROM zdh_wf_inst WHERE inst_id = @iv_inst INTO @rs.
+  ENDMETHOD.
+
+  METHOD queue.
+    SELECT * FROM zdh_wf_queue WHERE inst_id = @iv_inst ORDER BY round, created_at INTO TABLE @rt.
+  ENDMETHOD.
+
+  METHOD open_task.
+    SELECT SINGLE * FROM zdh_wf_task WHERE inst_id = @iv_inst AND status = 'O' INTO @rs.
+  ENDMETHOD.
+
+  METHOD mark_done.
+    UPDATE zdh_wf_queue SET status = 'D' WHERE inst_id = @iv_inst AND status = 'W'.
+  ENDMETHOD.
+
+  METHOD assign_sets_vars_and_proceeds.
+    DATA lt_detail TYPE string_table.
+    put_flow( iv_flow = 'V1' iv_json =
+      `{"steps":[{"id":"a","kind":"start"},` &&
+      `{"id":"as","kind":"assign","settings":"{\"lines\":[\"TUTAR = 5 * 2\",\"ACIK = TUTAR > 3\"]}"},` &&
+      `{"id":"e","kind":"end"}],"edges":[{"src":"a","tgt":"as"},{"src":"as","tgt":"e"}],` &&
+      `"vars":[{"name":"TUTAR","type":"N","init":"0"},{"name":"ACIK","type":"B"}]}` ).
+    DATA(lv_inst) = start( 'V1' ).
+    SELECT SINGLE value FROM zdh_wf_var WHERE inst_id = @lv_inst AND name = 'TUTAR' INTO @DATA(lv_value).
+    cl_abap_unit_assert=>assert_equals( act = lv_value exp = `10` ).
+    SELECT SINGLE value FROM zdh_wf_var WHERE inst_id = @lv_inst AND name = 'ACIK' INTO @lv_value.
+    cl_abap_unit_assert=>assert_equals( act = lv_value exp = `TRUE` ).
+    cl_abap_unit_assert=>assert_equals( act = inst( lv_inst )-status exp = 'C' ).
+    " Günlükte yalnız ad: değer yazılmaz.
+    SELECT detail FROM zdh_wf_log WHERE inst_id = @lv_inst AND event = 'VARSET' ORDER BY log_no
+      INTO TABLE @lt_detail.
+    cl_abap_unit_assert=>assert_equals( act = lt_detail exp = VALUE string_table( ( `TUTAR` ) ( `ACIK` ) ) ).
+  ENDMETHOD.
+
+  METHOD expr_edge_routes_else.
+    put_flow( iv_flow = 'V2' iv_json =
+      `{"steps":[{"id":"a","kind":"start"},` &&
+      `{"id":"as","kind":"assign","settings":"{\"lines\":[\"TUTAR = 5 * 2\"]}"},{"id":"g","kind":"gateway"},` &&
+      `{"id":"big","kind":"task","assign":"user","user":"CHECKER"},{"id":"e","kind":"end"}],` &&
+      `"edges":[{"src":"a","tgt":"as"},{"src":"as","tgt":"g"},` &&
+      `{"src":"g","tgt":"big","cond":{"expr":"TUTAR > 100"}},{"src":"g","tgt":"e","label":"Değilse"},` &&
+      `{"src":"big","tgt":"e"}],"vars":[{"name":"TUTAR","type":"N","init":"0"}]}` ).
+    DATA(lv_inst) = start( 'V2' ).
+    cl_abap_unit_assert=>assert_equals( act = inst( lv_inst )-status exp = 'C' msg = 'TUTAR=10: Değilse kenarı' ).
+    cl_abap_unit_assert=>assert_initial( open_task( lv_inst ) ).
+  ENDMETHOD.
+
+  METHOD expr_error_logged_false.
+    " Sıfıra bölme: koşul yanlış sayılır, ERROR loglanır, akış koşulsuz kenardan sürer.
+    put_flow( iv_flow = 'V3' iv_json =
+      `{"steps":[{"id":"a","kind":"start"},{"id":"g","kind":"gateway"},` &&
+      `{"id":"big","kind":"task","assign":"user","user":"CHECKER"},{"id":"e","kind":"end"}],` &&
+      `"edges":[{"src":"a","tgt":"g"},{"src":"g","tgt":"big","cond":{"expr":"TUTAR / 0 > 1"}},{"src":"g","tgt":"e"},` &&
+      `{"src":"big","tgt":"e"}],"vars":[{"name":"TUTAR","type":"N","init":"5"}]}` ).
+    DATA(lv_inst) = start( 'V3' ).
+    cl_abap_unit_assert=>assert_equals( act = inst( lv_inst )-status exp = 'C' ).
+    SELECT COUNT(*) FROM zdh_wf_log WHERE inst_id = @lv_inst AND event = 'ERROR' AND step_id = 'g'
+      INTO @DATA(lv_errors).
+    cl_abap_unit_assert=>assert_equals( act = lv_errors exp = 1 ).
+  ENDMETHOD.
+
+  METHOD assign_error_fails.
+    put_flow( iv_flow = 'V4' iv_json =
+      `{"steps":[{"id":"a","kind":"start"},` &&
+      `{"id":"as","kind":"assign","settings":"{\"lines\":[\"YOK = 1\"]}"},` &&
+      `{"id":"e","kind":"end"}],"edges":[{"src":"a","tgt":"as"},{"src":"as","tgt":"e"}],` &&
+      `"vars":[{"name":"TUTAR","type":"N"}]}` ).
+    DATA(lv_inst) = start( 'V4' ).
+    cl_abap_unit_assert=>assert_equals( act = inst( lv_inst )-status exp = 'X' msg = 'bilinmeyen değişken' ).
+    SELECT SINGLE step_id FROM zdh_wf_log WHERE inst_id = @lv_inst AND event = 'ERROR' INTO @DATA(lv_step).
+    cl_abap_unit_assert=>assert_equals( act = lv_step exp = 'as' ).
+  ENDMETHOD.
+
+  METHOD sap_step_queues_and_waits.
+    put_flow( iv_flow = 'S1' iv_json = sap_json( `{"func":"BAPI_X"}` ) ).
+    DATA(lv_inst) = start( 'S1' ).
+    DATA(lt_queue) = queue( lv_inst ).
+    cl_abap_unit_assert=>assert_equals( act = lines( lt_queue ) exp = 1 ).
+    cl_abap_unit_assert=>assert_equals( act = lt_queue[ 1 ]-status exp = 'W' ).
+    cl_abap_unit_assert=>assert_equals( act = lt_queue[ 1 ]-step_id exp = 's' ).
+    cl_abap_unit_assert=>assert_equals( act = lt_queue[ 1 ]-kind exp = 'sap' ).
+    cl_abap_unit_assert=>assert_equals( act = lt_queue[ 1 ]-round exp = 1 ).
+    cl_abap_unit_assert=>assert_equals( act = lt_queue[ 1 ]-next_at exp = c_now ).
+    cl_abap_unit_assert=>assert_equals( act = inst( lv_inst )-status exp = 'R' ).
+    cl_abap_unit_assert=>assert_initial( open_task( lv_inst ) ).
+    SELECT SINGLE detail FROM zdh_wf_log WHERE inst_id = @lv_inst AND event = 'SYSQUEUE' INTO @DATA(lv_detail).
+    cl_abap_unit_assert=>assert_equals( act = lv_detail exp = `BAPI_X` ).
+  ENDMETHOD.
+
+  METHOD sap_without_func_skips.
+    put_flow( iv_flow = 'S0' iv_json = sap_json( `{"op":"inv","onError":"s"}` ) ).
+    DATA(lv_inst) = start( 'S0' ).
+    cl_abap_unit_assert=>assert_initial( queue( lv_inst ) ).
+    cl_abap_unit_assert=>assert_equals( act = inst( lv_inst )-status exp = 'C' ).
+  ENDMETHOD.
+
+  METHOD resume_ok_proceeds.
+    put_flow( iv_flow = 'S1' iv_json = sap_json( `{"func":"BAPI_X","onError":"branch"}` ) ).
+    DATA(lv_inst) = start( 'S1' ).
+    mark_done( lv_inst ).
+    zcl_dh_wf_engine=>resume_system_step( iv_inst = lv_inst iv_step = 's' iv_ok = abap_true ).
+    cl_abap_unit_assert=>assert_equals( act = inst( lv_inst )-status exp = 'C' msg = 'hata kenarı atlanır' ).
+    SELECT COUNT(*) FROM zdh_wf_log WHERE inst_id = @lv_inst AND event = 'SYSOK' INTO @DATA(lv_ok).
+    cl_abap_unit_assert=>assert_equals( act = lv_ok exp = 1 ).
+  ENDMETHOD.
+
+  METHOD resume_fail_branch.
+    put_flow( iv_flow = 'S1' iv_json = sap_json( `{"func":"BAPI_X","onError":"branch"}` ) ).
+    DATA(lv_inst) = start( 'S1' ).
+    zcl_dh_wf_engine=>resume_system_step( iv_inst = lv_inst iv_step = 's' iv_ok = abap_false iv_error = `E KI 123` ).
+    cl_abap_unit_assert=>assert_equals( act = open_task( lv_inst )-step_id exp = 'fix' ).
+    cl_abap_unit_assert=>assert_equals( act = inst( lv_inst )-status exp = 'R' ).
+  ENDMETHOD.
+
+  METHOD resume_fail_stop.
+    put_flow( iv_flow = 'S1' iv_json = sap_json( `{"func":"BAPI_X","onError":"stop"}` ) ).
+    DATA(lv_inst) = start( 'S1' ).
+    zcl_dh_wf_engine=>resume_system_step( iv_inst = lv_inst iv_step = 's' iv_ok = abap_false iv_error = `E KI 123` ).
+    cl_abap_unit_assert=>assert_equals( act = inst( lv_inst )-status exp = 'X' ).
+    SELECT SINGLE detail FROM zdh_wf_log WHERE inst_id = @lv_inst AND event = 'ERROR' INTO @DATA(lv_detail).
+    cl_abap_unit_assert=>assert_char_cp( act = lv_detail exp = '189 *E KI 123*' ).
+  ENDMETHOD.
+
+  METHOD resume_fail_wait.
+    put_flow( iv_flow = 'S1' iv_json = sap_json( `{"func":"BAPI_X","onError":"wait"}` ) ).
+    DATA(lv_inst) = start( 'S1' ).
+    zcl_dh_wf_engine=>resume_system_step( iv_inst = lv_inst iv_step = 's' iv_ok = abap_false iv_error = `E KI 123` ).
+    cl_abap_unit_assert=>assert_equals( act = inst( lv_inst )-status exp = 'R' msg = 'yönetici kararını bekler' ).
+    cl_abap_unit_assert=>assert_initial( open_task( lv_inst ) ).
+    SELECT COUNT(*) FROM zdh_wf_log WHERE inst_id = @lv_inst AND event = 'SYSERR' INTO @DATA(lv_err).
+    cl_abap_unit_assert=>assert_equals( act = lv_err exp = 1 ).
+  ENDMETHOD.
+
+  METHOD round_back_skips_done_step.
+    " start → sap → ok (CHECKER) → end; ok iade ederse sap adımına yeni turda dönülür.
+    DATA(lv_json) = `{"steps":[{"id":"a","kind":"start"},{"id":"s","kind":"sap","settings":"SETTINGS"},` &&
+                    `{"id":"ok","kind":"task","assign":"user","user":"CHECKER","decisions":"A,B"},{"id":"e","kind":"end"}],` &&
+                    `"edges":[{"src":"a","tgt":"s"},{"src":"s","tgt":"ok"},{"src":"ok","tgt":"e"},` &&
+                    `{"src":"ok","tgt":"s","ret":true}]}`.
+    put_flow( iv_flow = 'R1' iv_json = replace( val = lv_json sub = `SETTINGS` with = `{\"func\":\"BAPI_X\"}` ) ).
+    DATA(lv_inst) = start( 'R1' ).
+    " Eski turun E satırı yeni turu engellemez; D satırı adımı atlatır.
+    DATA(ls_old) = VALUE zdh_wf_queue( queue_id = '000000000000000000000000000000F1' inst_id = lv_inst step_id = 's'
+                                       round = 0 kind = 'sap' status = 'E' ).
+    INSERT zdh_wf_queue FROM @ls_old.
+    mark_done( lv_inst ).
+    zcl_dh_wf_engine=>resume_system_step( iv_inst = lv_inst iv_step = 's' iv_ok = abap_true ).
+    zcl_dh_wf_engine=>decide( iv_task = open_task( lv_inst )-task_id iv_decision = 'B' iv_note = `Tekrar`
+                              iv_user = 'CHECKER' ).
+    cl_abap_unit_assert=>assert_equals( act = inst( lv_inst )-round exp = 2 ).
+    cl_abap_unit_assert=>assert_equals( act = lines( queue( lv_inst ) ) exp = 2 msg = 'yeni satır yok' ).
+    cl_abap_unit_assert=>assert_equals( act = open_task( lv_inst )-step_id exp = 'ok' ).
+    SELECT COUNT(*) FROM zdh_wf_log WHERE inst_id = @lv_inst AND event = 'SKIP' AND step_id = 's' INTO @DATA(lv_skip).
+    cl_abap_unit_assert=>assert_equals( act = lv_skip exp = 1 ).
+
+    " rerun:true ile her turda yeniden kuyruğa girer.
+    put_flow( iv_flow = 'R2' iv_json = replace( val = lv_json sub = `SETTINGS`
+                                                with = `{\"func\":\"BAPI_X\",\"rerun\":true}` ) ).
+    lv_inst = start( 'R2' ).
+    mark_done( lv_inst ).
+    zcl_dh_wf_engine=>resume_system_step( iv_inst = lv_inst iv_step = 's' iv_ok = abap_true ).
+    zcl_dh_wf_engine=>decide( iv_task = open_task( lv_inst )-task_id iv_decision = 'B' iv_note = `Tekrar`
+                              iv_user = 'CHECKER' ).
+    DATA(lt_queue) = queue( lv_inst ).
+    cl_abap_unit_assert=>assert_equals( act = lines( lt_queue ) exp = 2 ).
+    cl_abap_unit_assert=>assert_equals( act = lt_queue[ 2 ]-status exp = 'W' ).
+    cl_abap_unit_assert=>assert_equals( act = lt_queue[ 2 ]-round exp = 2 ).
+    cl_abap_unit_assert=>assert_initial( open_task( lv_inst ) ).
+  ENDMETHOD.
+
+  METHOD legacy_onerror_mapping.
+    DATA(ls_r) = zcl_dh_wf_engine=>settings_sys( `{"onError":"r"}` ).
+    cl_abap_unit_assert=>assert_equals( act = ls_r-retry exp = 3 ).
+    cl_abap_unit_assert=>assert_equals( act = ls_r-on_error exp = `wait` ).
+    cl_abap_unit_assert=>assert_equals( act = ls_r-wait_min exp = 5 ).
+    DATA(ls_s) = zcl_dh_wf_engine=>settings_sys( `{"onError":"s"}` ).
+    cl_abap_unit_assert=>assert_equals( act = ls_s-retry exp = 0 ).
+    cl_abap_unit_assert=>assert_equals( act = ls_s-on_error exp = `stop` ).
+    DATA(ls_empty) = zcl_dh_wf_engine=>settings_sys( `` ).
+    cl_abap_unit_assert=>assert_equals( act = ls_empty-on_error exp = `stop` ).
+    cl_abap_unit_assert=>assert_equals( act = ls_empty-commit exp = `auto` ).
+    DATA(ls_big) = zcl_dh_wf_engine=>settings_sys( `{"retry":9,"waitMin":0,"onError":"branch","commit":"none"}` ).
+    cl_abap_unit_assert=>assert_equals( act = ls_big-retry exp = 5 ).
+    cl_abap_unit_assert=>assert_equals( act = ls_big-wait_min exp = 5 ).
+    cl_abap_unit_assert=>assert_equals( act = ls_big-on_error exp = `branch` ).
+    cl_abap_unit_assert=>assert_equals( act = ls_big-commit exp = `none` ).
+  ENDMETHOD.
+
+  METHOD settings_sys_reads_maps.
+    DATA(ls) = zcl_dh_wf_engine=>settings_sys(
+      `{"func":"bapi_acc_document_post","rerun":true,"returnVar":"MSG",` &&
+      `"in":[{"param":"DOCUMENTHEADER","field":"COMP_CODE","expr":"IDX.BUKRS"},` &&
+      `{"param":"ACCOUNTGL","row":1,"field":"GL_ACCOUNT","expr":"'0000400000'"}],` &&
+      `"out":[{"param":"OBJ_KEY","var":"BELGE"},{"param":"RETURN","count":true,"var":"ADET"}]}` ).
+    cl_abap_unit_assert=>assert_equals( act = ls-func exp = `BAPI_ACC_DOCUMENT_POST` ).
+    cl_abap_unit_assert=>assert_equals( act = ls-rerun exp = abap_true ).
+    cl_abap_unit_assert=>assert_equals( act = ls-return_var exp = `MSG` ).
+    cl_abap_unit_assert=>assert_equals( act = lines( ls-in ) exp = 2 ).
+    cl_abap_unit_assert=>assert_equals( act = ls-in[ 2 ]-row exp = 1 ).
+    cl_abap_unit_assert=>assert_equals( act = ls-in[ 2 ]-expr exp = `'0000400000'` ).
+    cl_abap_unit_assert=>assert_equals( act = ls-out[ 2 ]-count exp = abap_true ).
+    cl_abap_unit_assert=>assert_equals( act = ls-out[ 2 ]-var exp = `ADET` ).
   ENDMETHOD.
 ENDCLASS.

@@ -1,7 +1,7 @@
 """M2: akış motoru (paket ZDOCHUB_WF). Plan: docs/superpowers/plans/2026-12-09-m2-akis.md."""
 import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-from abapgit_gen import tabl, doma, dtel, _wrap, _el, prog_xml  # noqa: E402
+from abapgit_gen import tabl, doma, dtel, enqu, _wrap, _el, prog_xml  # noqa: E402
 
 W = "wf"
 OBJECTS = [
@@ -48,6 +48,9 @@ OBJECTS = [
     (W, dtel("ZDH_WF_VNAME", "DocHub flow variable name", domain="ZDH_WF_VNAME")),
     (W, doma("ZDH_WF_VVALUE", "DocHub flow variable value", "STRING", 0)),
     (W, dtel("ZDH_WF_VVALUE", "DocHub flow variable value", domain="ZDH_WF_VVALUE")),
+    (W, doma("ZDH_WF_QSTATUS", "DocHub flow queue status", "CHAR", 1,
+             values=[("W", "Waiting"), ("R", "Running"), ("D", "Done"), ("E", "Error"), ("S", "Skipped")])),
+    (W, dtel("ZDH_WF_QSTATUS", "DocHub flow queue status", domain="ZDH_WF_QSTATUS")),
     # ---------------------------------------------------------------- Akış tanımı (sürümlü)
     (W, tabl("ZDH_WF", "DocHub flow definition version", [
         ("CLIENT", "MANDT", True), ("FLOW_ID", "ZDH_WF_ID", True), ("VER", "INT4", True),
@@ -94,6 +97,16 @@ OBJECTS = [
         ("CLIENT", "MANDT", True), ("INST_ID", "ZDH_UUID", True), ("LOG_NO", "INT4", True),
         ("LOGGED_AT", "TIMESTAMPL", False), ("STEP_ID", "ZDH_WF_STEP_ID", False), ("EVENT", "ZDH_WF_EVENT", False),
         ("UNAME", "SYUNAME", False), ("DETAIL", "STRING", False)])),
+    # Sistem adımı kuyruğu (SAP/kod adımı): motor W yazar, ZDH_WF_RUN işler (R → D/E), yönetici atlar (S).
+    (W, tabl("ZDH_WF_QUEUE", "DocHub flow system step queue", [
+        ("CLIENT", "MANDT", True), ("QUEUE_ID", "ZDH_UUID", True), ("INST_ID", "ZDH_UUID", False),
+        ("STEP_ID", "ZDH_WF_STEP_ID", False), ("ROUND", "INT4", False), ("KIND", "ZDH_WF_KIND", False),
+        ("STATUS", "ZDH_WF_QSTATUS", False), ("ATTEMPTS", "INT1", False), ("NEXT_AT", "TIMESTAMPL", False),
+        ("LAST_ERROR", "CHAR(220)", False), ("CREATED_AT", "TIMESTAMPL", False),
+        ("FINISHED_AT", "TIMESTAMPL", False)],
+        indexes=[("INST", ["CLIENT", "INST_ID", "STEP_ID"]), ("DUE", ["CLIENT", "STATUS", "NEXT_AT"])])),
+    (W, enqu("EZDH_WF_QUEUE", "DocHub flow system step queue row", "ZDH_WF_QUEUE",
+             [("CLIENT", "MANDT"), ("QUEUE_ID", "ZDH_UUID")])),
     (W, tabl("ZDH_SUBST", "DocHub substitution", [
         ("CLIENT", "MANDT", True), ("UNAME", "SYUNAME", True), ("DATE_FROM", "DATS", True),
         ("SUBST", "SYUNAME", False), ("DATE_TO", "DATS", False)])),
