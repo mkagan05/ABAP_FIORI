@@ -174,7 +174,7 @@ CLASS ltcl_runner IMPLEMENTATION.
          |\{"id":"s","kind":"{ iv_kind }","settings":"{ escape( val = iv_settings format = cl_abap_format=>e_json_string ) }"\},| &&
          `{"id":"fix","kind":"task","assign":"user","user":"CHECKER","decisions":"A,B"},{"id":"e","kind":"end"}],` &&
          `"edges":[{"src":"a","tgt":"s"},{"src":"s","tgt":"fix","label":"Hata","err":true},{"src":"s","tgt":"e"},` &&
-         |\{"src":"fix","tgt":"e"\}]{ COND #( WHEN iv_vars IS NOT INITIAL THEN |,"vars":{ iv_vars }| ) }\}|.
+         |\{"src":"fix","tgt":"e"\}]{ COND string( WHEN iv_vars IS NOT INITIAL THEN |,"vars":{ iv_vars }| ) }\}|.
   ENDMETHOD.
 
   METHOD start.

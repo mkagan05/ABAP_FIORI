@@ -11,11 +11,12 @@ sap.ui.define([
 	"./FlowGraph",
 	"./Expr",
 	"./SysPanel",
+	"./TryResult",
 	"zdh/main/model/WfApi",
 	"zdh/main/model/ServicePost",
 	"zdh/main/model/Once"
 ], function (Controller, Fragment, JSONModel, Sorter, Filter, FilterOperator, DateFormat, MessageToast, MessageBox, FlowGraph, Expr,
-	SysPanel, WfApi, ServicePost, Once) {
+	SysPanel, TryResult, WfApi, ServicePost, Once) {
 	"use strict";
 
 	var DATE = DateFormat.getDateInstance({ style: "medium" });
@@ -26,6 +27,8 @@ sap.ui.define([
 	/** Panel imzasına girmeyen, ekrandan türeyen alanlar. */
 	var DERIVED = ["fields", "params", "paramRows", "missingText", "outs", "issue", "issueText"];
 	var SIM_MS = 650;
+	/** ZC_DH_WfTry Vars süzgecinin en büyük uzunluğu (ZCL_DH_WF_TRY_Q gc_max_vars). */
+	var MAX_VARS = 1333;
 
 	/**
 	 * Akış tasarımcısı (prototip "designer"): palet, SVG tuval (FlowCanvas), özellik paneli. Grafik istemcide
@@ -44,7 +47,7 @@ sap.ui.define([
 					var o = FlowGraph.KINDS[k];
 					return { key: k, text: that._text(o.textKey), icon: o.icon, tone: o.tone || "x", planned: !!o.planned };
 				}),
-				sim: { fields: [], vars: [], sys: "ok" }, nf: { id: "", name: "", doctypes: [] }
+				sim: { fields: [], vars: [], sys: "ok", real: false }, "try": { vars: [], rows: [] }, simRes: { steps: [], vars: [] }, nf: { id: "", name: "", doctypes: [] }
 			}), "ds");
 			this.getOwnerComponent().getRouter().getRoute("designer").attachPatternMatched(this._onMatched, this);
 		},
@@ -768,7 +771,7 @@ sap.ui.define([
 					var s = old(oSim.vars, "name", v.name);
 					return { name: v.name, value: s === undefined ? v.init : s };
 				}),
-				sys: oSim.sys || "ok", hasSys: bSys
+				sys: oSim.sys || "ok", hasSys: bSys, real: !!oSim.real && bSys && !!this._isAdmin()
 			});
 			this._dialog("Simulate").then(function (oDialog) { oDialog.open(); });
 		},
@@ -778,12 +781,40 @@ sap.ui.define([
 			oSim.fields.forEach(function (o) { m[o.field] = o.value; });
 			oSim.vars.forEach(function (o) { mVars[o.name] = o.value; });
 			this.byId("simDialog").close();
-			this._runSim(m, { vars: mVars, sys: oSim.sys });
+			return this._runSim(m, { vars: mVars, sys: oSim.sys, real: !!oSim.real && !!this._isAdmin() });
+		},
+
+		_isAdmin: function () {
+			var oView = this.getOwnerComponent().getModel("view");
+			return !!(oView && oView.getProperty("/admin"));
+		},
+
+		/**
+		 * Simülasyon: oOpt.real ise (yönetici) önce kaydedilir, SAP/kod adımları WfTry ile gerçekten çağrılır (geri
+		 * alınır), dönen değişkenler sonraki koşullarda kullanılır; sonunda adım başına sonuç penceresi.
+		 */
+		_runSim: function (mValues, oOpt) {
+			var that = this, oDs = this._ds();
+			if (!oOpt || !oOpt.real) {
+				this._play(FlowGraph.simulate(this._g, mValues, oOpt), false);
+				return Promise.resolve();
+			}
+			this._stopSim();
+			oDs.setProperty("/busy", true);
+			return this._save().then(function () {
+				return FlowGraph.simulateAsync(that._g, mValues, { vars: oOpt.vars, call: function (oStep, mVars) {
+					return that._tryCall(oStep.id, Object.keys(mVars).map(function (k) { return { name: k, value: mVars[k] }; }))
+						.then(function (o) { return { ok: o.ok, error: o.error, vars: o.varMap }; });
+				} });
+			}).then(function (r) {
+				oDs.setProperty("/busy", false);
+				that._play(r, true);
+			}, this._error.bind(this));
 		},
 
 		/** Yol 650 ms arayla vurgulanır, sonunda adım sayısı ve SLA toplamı (Ruling 9). */
-		_runSim: function (mValues, oOpt) {
-			var r = FlowGraph.simulate(this._g, mValues, oOpt), that = this, i = 0;
+		_play: function (r, bReal) {
+			var that = this, i = 0;
 			if (!r.path.length) {
 				MessageToast.show(this._text("dsSimNoStart"));
 				return;
@@ -796,12 +827,95 @@ sap.ui.define([
 				if (i >= r.path.length) {
 					clearInterval(that._iSim);
 					that._iSim = null;
-					MessageToast.show(r.done ? that._text("dsSimDone", [r.path.length, r.hours]) : r.failed ? (r.error ?
-						that._text("dsSimFailedErr", [that._stepName(r.failed), that._exprMsg(r.error)]) :
-						that._text("dsSimFailed", [that._stepName(r.failed)])) : r.loop ?
-						that._text("dsSimLoop", [that._stepName(r.loop)]) : that._text("dsSimStuck", [that._stepName(r.path[r.path.length - 1])]));
+					MessageToast.show(that._simText(r));
+					if (bReal && r.sys.length) {
+						that._showSimResult(r);
+					}
 				}
 			}, SIM_MS);
+		},
+
+		_simText: function (r) {
+			if (r.done) {
+				return this._text("dsSimDone", [r.path.length, r.hours]);
+			}
+			if (r.failed) {
+				var sName = this._stepName(r.failed);
+				return r.wait ? this._text("dsSimWait", [sName, r.sysError]) :
+					r.error ? this._text("dsSimFailedErr", [sName, this._exprMsg(r.error)]) :
+						r.sysError ? this._text("dsSimFailedErr", [sName, r.sysError]) : this._text("dsSimFailed", [sName]);
+			}
+			return r.loop ? this._text("dsSimLoop", [this._stepName(r.loop)]) :
+				this._text("dsSimStuck", [this._stepName(r.path[r.path.length - 1])]);
+		},
+
+		_showSimResult: function (r) {
+			var that = this;
+			this._ds().setProperty("/simRes", {
+				steps: r.sys.map(function (o) {
+					return { name: that._stepName(o.id), ok: o.ok,
+						text: o.ok ? that._text("dsSimResOk") : that._text("dsSimResErr") + (o.error ? ": " + o.error : "") };
+				}),
+				vars: Object.keys(r.vars || {}).map(function (k) { return { name: k, value: r.vars[k] }; })
+			});
+			this._dialog("SimResult").then(function (oDialog) { oDialog.open(); });
+		},
+
+		// --- SAP / kod adımını deneme (WfTry) -------------------------------------------------------------------
+
+		/**
+		 * Kaydedilmiş son sürümdeki adımı ZUI_DH_WF WfTry ile çağırır (yönetici; her zaman geri alınır).
+		 * @param {string} sStepId adım
+		 * @param {Array<{name: string, value: string}>} aVars değişken başlangıç değerleri
+		 * @returns {Promise<object>} TryResult.group sonucu
+		 */
+		_tryCall: function (sStepId, aVars) {
+			var sVars = TryResult.varsJson(aVars), oRow = this._row(this._ds().getProperty("/flowId"));
+			if (sVars.length > MAX_VARS) {
+				return Promise.reject(new Error(this._text("dsTryVarsLong", [MAX_VARS])));
+			}
+			// Doğrudan istek: Vars JSON'u toplu isteğe girmez; sonuç her çağrıda yeniden okunur.
+			return WfApi.read(this._wf(), "/WfTry", TryResult.filters(oRow.id, oRow.last.Ver, sStepId, sVars),
+				[new Sorter("Seq")], 1000, { $$groupId: "$direct" }).then(TryResult.group);
+		},
+
+		/** Seçili SAP/kod adımı için deneme penceresi; kaydedilmemiş çizim Çalıştır'da önce kaydedilir. */
+		onTry: function () {
+			this._takePanel();
+			var oDs = this._ds(), p = oDs.getProperty("/p"), oOld = oDs.getProperty("/try") || {};
+			var mOld = {};
+			(oOld.vars || []).forEach(function (v) { mOld[v.name] = v.value; });
+			oDs.setProperty("/try", {
+				id: p.id, title: this._text("dsTryTitle", [this._stepName(p.id)]), dirty: this._bDirty, busy: false, done: false,
+				ok: false, strip: "", rows: [],
+				vars: this._g.vars.filter(function (v) { return String(v.name || "").trim(); }).map(function (v) {
+					return { name: v.name, value: mOld[v.name] === undefined ? v.init : mOld[v.name] };
+				})
+			});
+			this._dialog("Try").then(function (oDialog) { oDialog.open(); });
+		},
+
+		onTryRun: function () {
+			var oDs = this._ds(), t = oDs.getProperty("/try"), that = this;
+			oDs.setProperty("/try/busy", true);
+			return this._save().then(function () {
+				oDs.setProperty("/try/dirty", false);
+				return that._tryCall(t.id, t.vars);
+			}).then(function (o) {
+				oDs.setProperty("/try/ok", o.ok);
+				oDs.setProperty("/try/strip", o.ok ? that._text("dsTryOk", [o.target]) : that._text("dsTryErr", [o.error || o.target]));
+				oDs.setProperty("/try/rows", o.rows.map(function (r) {
+					return { section: that._text("dsTrySec_" + r.kind), name: r.name, value: r.value, state: r.state };
+				}));
+			}, function (oError) {
+				oDs.setProperty("/try/ok", false);
+				oDs.setProperty("/try/strip", that._text("dsTryErr", [WfApi.message(oError)]));
+				oDs.setProperty("/try/rows", []);
+			}).then(function () {
+				oDs.setProperty("/busy", false);
+				oDs.setProperty("/try/done", true);
+				oDs.setProperty("/try/busy", false);
+			});
 		},
 
 		_stopSim: function () {

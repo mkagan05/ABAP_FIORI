@@ -32,6 +32,17 @@ CLASS zcl_dh_wf_runner DEFINITION PUBLIC FINAL CREATE PRIVATE.
       IMPORTING ix_error     TYPE REF TO zcx_dh
                 iv_class     TYPE csequence
       RETURNING VALUE(rv)    TYPE string.
+    "! Sistem adımını çalıştırır; COMMIT/ROLLBACK yok (varsayılan yürütücü ve deneme ZCL_DH_WF_TRY_Q).
+    "! sap → ZCL_DH_WF_FCALL; code → izin listesindeki ZIF_DH_WF_ACTION sınıfı (185); diğer tür 190.
+    "! iv_inst/iv_step: kod adımı günlüğü (boşsa günlük yazılmaz). iv_collect: sonuçta çıktı değerleri
+    "! (yalnız deneme; koşucu istemez).
+    CLASS-METHODS execute
+      IMPORTING iv_kind    TYPE csequence
+                is_env     TYPE zcl_dh_wf_engine=>ty_sys_env
+                iv_inst    TYPE zdh_uuid OPTIONAL
+                iv_step    TYPE zdh_wf_step_id OPTIONAL
+                iv_collect TYPE abap_bool DEFAULT abap_false
+      RETURNING VALUE(rs)  TYPE zcl_dh_wf_fcall=>ty_result.
 
   PRIVATE SECTION.
     CLASS-DATA go_exec TYPE REF TO lif_exec.
@@ -49,6 +60,12 @@ CLASS zcl_dh_wf_runner DEFINITION PUBLIC FINAL CREATE PRIVATE.
                 io_commit TYPE REF TO lif_commit OPTIONAL
                 iv_on     TYPE abap_bool DEFAULT abap_true.
     CLASS-METHODS exec RETURNING VALUE(ro) TYPE REF TO lif_exec.
+    CLASS-METHODS run_code
+      IMPORTING is_env     TYPE zcl_dh_wf_engine=>ty_sys_env
+                iv_inst    TYPE zdh_uuid
+                iv_step    TYPE zdh_wf_step_id
+                iv_collect TYPE abap_bool
+      RETURNING VALUE(rs)  TYPE zcl_dh_wf_fcall=>ty_result.
     METHODS constructor IMPORTING iv_test TYPE abap_bool.
     METHODS recover_stale.
     "! Satırı sahiplenip çalıştırır; sahiplenildiyse abap_true.
@@ -136,6 +153,60 @@ CLASS zcl_dh_wf_runner IMPLEMENTATION.
       go_exec = NEW lcl_exec( ).
     ENDIF.
     ro = go_exec.
+  ENDMETHOD.
+
+  METHOD execute.
+    CASE iv_kind.
+      WHEN 'sap'.
+        rs = zcl_dh_wf_fcall=>call( is_set     = is_env-set
+                                    io_vars    = is_env-vars
+                                    io_env     = is_env-vars
+                                    iv_collect = iv_collect ).
+      WHEN 'code'.
+        rs = run_code( is_env = is_env iv_inst = iv_inst iv_step = iv_step iv_collect = iv_collect ).
+      WHEN OTHERS.
+        rs-message = zcx_dh=>create( iv_msgno = '190' )->get_text( ).
+    ENDCASE.
+  ENDMETHOD.
+
+  METHOD run_code.
+    DATA lo_action TYPE REF TO zif_dh_wf_action.
+    DATA lt_out TYPE zcl_dh_wf_engine=>tt_sys_map.
+    DATA(lv_class) = is_env-set-class.
+    IF zcl_dh_wf_iface=>is_allowed_class( lv_class ) = abap_false.
+      rs-message = zcx_dh=>create( iv_msgno = '185' iv_v1 = lv_class )->get_text( ).
+      RETURN.
+    ENDIF.
+    TRY.
+        " Her O parametresi bağlama verilir (eşlenmemişse değişkensiz): yoksa sınıfın set'i 179 verir.
+        LOOP AT zcl_dh_wf_iface=>class_params( lv_class ) INTO DATA(ls_param) WHERE direction = 'O'.
+          DATA(lv_param) = to_upper( condense( CONV string( ls_param-name ) ) ).
+          READ TABLE is_env-set-out INTO DATA(ls_map) WITH KEY param = lv_param.
+          APPEND VALUE #( param = lv_param var = COND #( WHEN sy-subrc = 0 THEN ls_map-var ) ) TO lt_out.
+        ENDLOOP.
+        DATA(lo_ctx) = NEW zcl_dh_wf_ctx( io_vars  = is_env-vars
+                                          it_in    = is_env-set-in
+                                          it_out   = lt_out
+                                          is_doc   = is_env-doc
+                                          it_index = is_env-index
+                                          iv_inst  = iv_inst
+                                          iv_step  = iv_step ).
+        CREATE OBJECT lo_action TYPE (lv_class).
+        lo_action->execute( lo_ctx ).
+        IF iv_collect = abap_true.
+          rs-outputs = VALUE #( FOR o IN lo_ctx->out_values( )
+                                ( name = o-param value = zcl_dh_wf_expr=>to_text( o-val ) ) ).
+        ENDIF.
+        lo_ctx->apply_out( ).
+        rs-ok = abap_true.
+      CATCH zcx_dh INTO DATA(lx_dh).
+        rs-message = safe_text( ix_error = lx_dh iv_class = lv_class ).
+      CATCH cx_root INTO DATA(lx_root).
+        " Sınıfın beklenmeyen istisnası: metni değer içerebilir, yalnız sınıf adları.
+        rs-message = zcx_dh=>create(
+          iv_msgno = '189'
+          iv_v1    = |{ lv_class } { cl_abap_typedescr=>describe_by_object_ref( lx_root )->get_relative_name( ) }| )->get_text( ).
+    ENDTRY.
   ENDMETHOD.
 
   METHOD recover_stale.

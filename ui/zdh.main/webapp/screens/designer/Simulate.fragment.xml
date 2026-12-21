@@ -17,7 +17,9 @@
 					<Input id="simVarValue" value="{ds>value}"/>
 				</VBox>
 			</VBox>
-			<VBox id="simSysBox" visible="{= !!${ds>/sim/hasSys} }" class="sapUiSmallMarginTop">
+			<CheckBox id="simReal" text="{i18n>dsSimReal}" selected="{ds>/sim/real}" visible="{= !!${ds>/sim/hasSys} &amp;&amp; !!${view>/admin} }"
+				class="sapUiSmallMarginTop"/>
+			<VBox id="simSysBox" visible="{= !!${ds>/sim/hasSys} &amp;&amp; !${ds>/sim/real} }" class="sapUiSmallMarginTop">
 				<Label id="simSysLabel" text="{i18n>dsSimSys}" labelFor="simSys"/>
 				<SegmentedButton id="simSys" selectedKey="{ds>/sim/sys}" width="100%">
 					<items>

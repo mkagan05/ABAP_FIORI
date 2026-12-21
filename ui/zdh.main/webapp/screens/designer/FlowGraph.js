@@ -442,20 +442,64 @@ sap.ui.define(["./Expr"], function (Expr) {
 		 * Örnek değerlerle yol (Ruling 9): görevler onaylanır (iade kenarı atlanır), koşul kapısı tüm kenarlara bakar;
 		 * koşulu sağlayan ilk kenar, yoksa koşulsuz kenar ("Değilse"). Hata kenarları yalnız sistem adımı hatasında.
 		 * Atama satırları değerlendirilir (hata örneği durdurur). SAP/kod adımları çağrılmaz: oOpt.sys "err" ise
-		 * hata varsayılır (onError "branch" hata kenarına gider, diğerleri durur), yoksa başarı.
-		 * Bir adıma ikinci kez gelinirse döngü olarak durur.
+		 * hata varsayılır (onError "branch" hata kenarına gider, diğerleri durur; "wait" örneğin beklediğini bildirir),
+		 * yoksa başarı. Bir adıma ikinci kez gelinirse döngü olarak durur.
 		 * @param {object} [oOpt] vars: başlangıç değerleri (ad → metin), sys: "ok" | "err"
 		 * @returns {{path: string[], hours: number, done: boolean, loop: string, failed: string, error: Error,
-		 *   vars: object}} yol, SLA toplamı, son değişken değerleri
+		 *   vars: object, sys: object[], sysError: string, wait: boolean}} yol, SLA toplamı, son değişken değerleri,
+		 *   sistem adımı sonuçları ({id, ok, error})
 		 */
 		simulate: function (oGraph, mValues, oOpt) {
 			oOpt = oOpt || {};
-			var mVal = Object.assign({ DECISION: "A" }, mValues);
-			var oEnv = this.env(oGraph, mVal, this.initVars(oGraph, oOpt.vars));
-			var oStep = oGraph.steps.filter(function (s) { return s.kind === "start"; })[0];
-			var r = { path: [], hours: 0, done: false, loop: "", failed: "", error: null, vars: oEnv.vars };
-			var bErr;
-			while (oStep) {
+			return new Sim(oGraph, mValues, oOpt).run(function () {
+				return { ok: oOpt.sys !== "err" };
+			});
+		},
+
+		/**
+		 * simulate gibi; oOpt.call verilirse SAP/kod adımları gerçekten çağrılır (WfTry, geri alınır):
+		 * call(oStep, mVars) → Promise<{ok, error, vars}>. Dönen değişkenler (saklama biçimi) sonraki koşul ve
+		 * adımlarda kullanılır; reddedilen çağrı adımın hatasıdır. call yoksa sonuç simulate ile aynıdır.
+		 * @returns {Promise<object>} simulate sonucu
+		 */
+		simulateAsync: function (oGraph, mValues, oOpt) {
+			oOpt = oOpt || {};
+			var fnSys = oOpt.call ? function (oStep, mVars) {
+				return Promise.resolve().then(function () {
+					return oOpt.call(oStep, mVars);
+				}).catch(function (e) {
+					return { ok: false, error: e && e.message || String(e) };
+				});
+			} : function () {
+				return { ok: oOpt.sys !== "err" };
+			};
+			try {
+				return Promise.resolve(new Sim(oGraph, mValues, oOpt).run(fnSys));
+			} catch (e) {
+				return Promise.reject(e);
+			}
+		}
+	};
+
+	/**
+	 * Simülasyon durumu: run( ) sistem adımında fnSys'in sonucu Promise ise orada durur, sonuç gelince kaldığı
+	 * yerden sürer (adıma giriş — yol, SLA, atama — yinelenmez).
+	 */
+	function Sim(oGraph, mValues, oOpt) {
+		this.g = oGraph;
+		this.mVal = Object.assign({ DECISION: "A" }, mValues);
+		this.env = FlowGraph.env(oGraph, this.mVal, FlowGraph.initVars(oGraph, oOpt.vars));
+		this.step = oGraph.steps.filter(function (s) { return s.kind === "start"; })[0];
+		this.entered = false;
+		this.res = undefined;
+		this.r = { path: [], hours: 0, done: false, loop: "", failed: "", error: null, vars: this.env.vars, sys: [], sysError: "", wait: false };
+	}
+
+	Sim.prototype.run = function (fnSys) {
+		var r = this.r, oEnv = this.env, g = this.g, that = this;
+		while (this.step) {
+			var oStep = this.step;
+			if (!this.entered) {
 				if (r.path.indexOf(oStep.id) >= 0) {
 					r.loop = oStep.id;
 					return r;
@@ -480,24 +524,47 @@ sap.ui.define(["./Expr"], function (Expr) {
 						return r;
 					}
 				}
-				bErr = oOpt.sys === "err" && FlowGraph.isSystemStep(oStep);
-				var sId = oStep.id, bGate = oStep.kind === "gateway", oNext;
-				if (bErr) {
-					oNext = FlowGraph.settings(oStep).onError === "branch" &&
-						oGraph.edges.filter(function (e) { return e.src === sId && e.err; })[0];
-					if (!oNext) {
-						r.failed = sId;
-						return r;
-					}
-				} else {
-					var aOut = oGraph.edges.filter(function (e) { return e.src === sId && !e.err && (bGate || !e.ret); });
-					oNext = aOut.filter(function (e) { return isCond(e.cond) && FlowGraph.evalCond(e.cond, mVal, oEnv); })[0] ||
-						aOut.filter(function (e) { return !isCond(e.cond); })[0];
-				}
-				oStep = oNext && FlowGraph.step(oGraph, oNext.tgt);
+				this.entered = true;
 			}
-			return r;
+			var bErr = false;
+			if (FlowGraph.isSystemStep(oStep)) {
+				var oRes = this.res !== undefined ? this.res : fnSys(oStep, Object.assign({}, oEnv.vars));
+				if (oRes && typeof oRes.then === "function") {
+					return oRes.then(function (x) {
+						that.res = x || { ok: false };
+						return that.run(fnSys);
+					});
+				}
+				this.res = undefined;
+				oRes = oRes || { ok: false };
+				// Motor gibi: hata da olsa dönen değerler (adım öncesi + returnVar) geçerlidir; yalnız tanımlı değişkenler.
+				Object.keys(oRes.vars || {}).forEach(function (k) {
+					if (Object.prototype.hasOwnProperty.call(oEnv.vars, k)) {
+						oEnv.vars[k] = str(oRes.vars[k]);
+					}
+				});
+				bErr = oRes.ok === false;
+				r.sys.push({ id: oStep.id, ok: !bErr, error: bErr ? str(oRes.error) : "" });
+			}
+			var sId = oStep.id, bGate = oStep.kind === "gateway", oNext;
+			if (bErr) {
+				var sOnError = FlowGraph.settings(oStep).onError;
+				oNext = sOnError === "branch" && g.edges.filter(function (e) { return e.src === sId && e.err; })[0];
+				if (!oNext) {
+					r.failed = sId;
+					r.sysError = r.sys[r.sys.length - 1].error;
+					r.wait = sOnError === "wait";
+					return r;
+				}
+			} else {
+				var aOut = g.edges.filter(function (e) { return e.src === sId && !e.err && (bGate || !e.ret); });
+				oNext = aOut.filter(function (e) { return isCond(e.cond) && FlowGraph.evalCond(e.cond, that.mVal, oEnv); })[0] ||
+					aOut.filter(function (e) { return !isCond(e.cond); })[0];
+			}
+			this.step = oNext && FlowGraph.step(g, oNext.tgt);
+			this.entered = false;
 		}
+		return r;
 	};
 	return FlowGraph;
 });

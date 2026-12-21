@@ -144,6 +144,35 @@ sap.ui.define(["sap/ui/model/odata/v4/ODataModel"], function (ODataModel) {
 		});
 	});
 
+	QUnit.test("WfTry: kaydedilmiş kod adımının sonucu (çıktı, değişken); sistem adımı olmayan adım E", function (assert) {
+		var oModel = model(), sNs = "com.sap.gateway.srvd.zui_dh_wf.v0001.";
+		var oSave = oModel.bindContext(sNs + "saveGraph(...)", oModel.bindContext("/Flow(FlowId='WF06',Ver=1)").getBoundContext());
+		oSave.setParameter("Graph", JSON.stringify({ steps: [{ id: "n1", kind: "start" },
+			{ id: "n2", kind: "code", settings: JSON.stringify({ "class": "ZCL_DH_WF_ACT_SAMPLE",
+				"in": [{ param: "A", expr: "X" }, { param: "B", expr: "3" }], out: [{ param: "SUM", "var": "S" }] }) },
+			{ id: "n3", kind: "end" }], edges: [{ src: "n1", tgt: "n2" }, { src: "n2", tgt: "n3" }],
+		vars: [{ name: "X", type: "N", init: "1", descr: "" }, { name: "S", type: "N", init: "", descr: "" }] }));
+		var read = function (iVer, sStep, sVars) {
+			var aF = "Flow eq 'WF06' and Ver eq " + iVer + " and Step eq '" + sStep + "'" + (sVars ? " and Vars eq '" + sVars + "'" : "");
+			return oModel.bindList("/WfTry", null, null, null, { $filter: aF, $orderby: "Seq" }).requestContexts(0, 100)
+				.then(function (a) { return a.map(function (c) { return c.getObject(); }); });
+		};
+		return run(oSave).then(function () {
+			var iVer = oSave.getBoundContext().getProperty("Ver");
+			return Promise.all([read(iVer, "n2", "{\"X\":\"2\"}"), read(iVer, "n1")]).then(function (a) {
+				var m = {};
+				a[0].forEach(function (r) { m[r.Kind + ":" + r.Name] = r.Value; });
+				assert.equal(a[0][0].Kind, "S");
+				assert.equal(a[0][0].MsgType, "S");
+				assert.equal(m["O:SUM"], "5", "A (X = 2) + B (3)");
+				assert.equal(m["V:S"], "5", "çıktı değişkene yazıldı");
+				assert.equal(m["V:X"], "2", "verilen başlangıç değeri");
+				assert.equal(a[1].length, 1);
+				assert.equal(a[1][0].Kind, "E");
+			});
+		});
+	});
+
 	QUnit.test("retrySystemStep: E satırı W olur, satırın diğer alanları korunur; ikinci deneme 190", function (assert) {
 		var oModel = model(), sNs = "com.sap.gateway.srvd.zui_dh_wf.v0001.", sInst = "00000000-0000-0000-0000-000000001a00";
 		var oCtx = oModel.bindContext("/FlowInstance(" + sInst + ")").getBoundContext();

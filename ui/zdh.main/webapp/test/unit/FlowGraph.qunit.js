@@ -215,6 +215,51 @@ sap.ui.define(["zdh/main/screens/designer/FlowGraph", "zdh/main/screens/designer
 		assert.notOk(r.done);
 	});
 
+	QUnit.test("simulateAsync: gerçek çağrının döndürdüğü değişkenler sonraki koşulda kullanılır", function (assert) {
+		var aCalls = [];
+		var fnCall = function (oStep, mVars) {
+			aCalls.push({ id: oStep.id, vars: Object.assign({}, mVars) });
+			return Promise.resolve({ ok: true, vars: { TUTAR: "500" } });
+		};
+		return FlowGraph.simulateAsync(sysGraph("stop"), { DOCTYPE: "ZFI" }, { vars: { TUTAR: "10" }, call: fnCall }).then(function (r) {
+			assert.deepEqual(r.path, ["n1", "n2", "n3", "n4", "n5"], "dönen TUTAR 500: koşul doğru");
+			assert.deepEqual(aCalls, [{ id: "n3", vars: { TUTAR: "20" } }], "çağrıya atama sonrası değerler gider");
+			assert.equal(r.vars.TUTAR, "500");
+			assert.deepEqual(r.sys, [{ id: "n3", ok: true, error: "" }]);
+			assert.ok(r.done);
+		});
+	});
+
+	QUnit.test("simulateAsync: çağrı hatası onError'a göre (branch, stop, wait); reddedilen çağrı hata sayılır", function (assert) {
+		var fnErr = function () { return Promise.resolve({ ok: false, error: "RW 609", vars: {} }); };
+		return Promise.all([
+			FlowGraph.simulateAsync(sysGraph("branch"), {}, { call: fnErr }).then(function (r) {
+				assert.deepEqual(r.path, ["n1", "n2", "n3", "n7", "n6"], "hata kenarı");
+				assert.deepEqual(r.sys, [{ id: "n3", ok: false, error: "RW 609" }]);
+			}),
+			FlowGraph.simulateAsync(sysGraph("stop"), {}, { call: fnErr }).then(function (r) {
+				assert.equal(r.failed, "n3");
+				assert.notOk(r.wait);
+				assert.equal(r.sysError, "RW 609");
+			}),
+			FlowGraph.simulateAsync(sysGraph("wait"), {}, { call: fnErr }).then(function (r) {
+				assert.equal(r.failed, "n3");
+				assert.ok(r.wait, "örnek yönetici kararını bekler");
+			}),
+			FlowGraph.simulateAsync(sysGraph("stop"), {}, { call: function () { return Promise.reject(new Error("HTTP 500")); } }).then(function (r) {
+				assert.equal(r.failed, "n3");
+				assert.equal(r.sysError, "HTTP 500");
+			})
+		]);
+	});
+
+	QUnit.test("simulateAsync: çağrı yoksa simulate ile aynı (sys ok/err)", function (assert) {
+		return FlowGraph.simulateAsync(sysGraph("branch"), {}, { sys: "err" }).then(function (r) {
+			assert.deepEqual(r.path, FlowGraph.simulate(sysGraph("branch"), {}, { sys: "err" }).path);
+			assert.deepEqual(r.sys, [{ id: "n3", ok: false, error: "" }]);
+		});
+	});
+
 	QUnit.test("simulate: atama hatası örneği durdurur", function (assert) {
 		var g = sysGraph("stop");
 		g.steps[1].settings = JSON.stringify({ lines: ["TUTAR = 1/0"] });

@@ -16,4 +16,5 @@ define service ZUI_DH_WF {
   expose ZC_DH_WfFuncParam      as WfFuncParam;
   expose ZC_DH_WfQueue          as WfQueue;
   expose ZC_DH_WfVar            as WfVar;
+  expose ZC_DH_WfTry            as WfTry;
 }

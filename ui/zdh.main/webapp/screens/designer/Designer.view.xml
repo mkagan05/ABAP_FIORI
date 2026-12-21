@@ -246,6 +246,8 @@
 									</ComboBox>
 									<MessageStrip id="dsSysMissing" text="{ds>/p/missingText}" type="Warning" showIcon="true"
 										visible="{= !!${ds>/p/missingText} }" class="sapUiTinyMarginTop"/>
+									<Button id="dsSysTry" text="{i18n>dsTry}" icon="sap-icon://play" press=".onTry" visible="{view>/admin}"
+										enabled="{= !${ds>/busy} }" tooltip="{i18n>dsTryWarn}" class="sapUiTinyMarginTop"/>
 
 									<HBox id="dsSysInHead" justifyContent="SpaceBetween" alignItems="Center" class="sapUiSmallMarginTop">
 										<Title id="dsSysInTitle" text="{i18n>dsSysIn}" level="H4" titleStyle="H6"/>

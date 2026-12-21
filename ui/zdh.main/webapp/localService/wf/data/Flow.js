@@ -1,8 +1,7 @@
 // Üretildi: ui/scripts/wf-mock.mjs. Yalnız yerel test.
 "use strict";
-const { fail, iso, ME } = require("./_common");
+const { fail, iso, ME, GRAPHS } = require("./_common");
 const rows = require("./Flow.json");
-const GRAPHS = JSON.parse(JSON.stringify(require("./graphs.json")));
 function needsAdmin(g) {
 	return (g.steps || []).some((s) => {
 		if (s.kind === "code") { return true; }

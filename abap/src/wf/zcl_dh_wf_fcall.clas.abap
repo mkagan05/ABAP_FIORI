@@ -11,15 +11,35 @@
 "! Başarısızlıkta çıktı eşlemesi yapılmaz. İstisnada ileti yalnız istisna adıdır.
 "! İletiler parametre değeri içermez: yalnız 184/193, 189 (parametre/değişken adıyla), RETURN MESSAGE, istisna adı.
 "! COMMIT yok; karar ZCL_DH_WF_RUNNER'dadır.
+"! iv_collect (yalnız deneme, ZCL_DH_WF_TRY_Q): sonuç çıktı parametre değerlerini ve RETURN iletilerini taşır;
+"! koşucu bunları istemez, hiçbir yere yazılmaz.
 CLASS zcl_dh_wf_fcall DEFINITION PUBLIC FINAL CREATE PRIVATE.
   PUBLIC SECTION.
-    "! return_text: RETURN'ün ilk E/A/W iletisi (returnVar'a yazılan metin; koşucu hata yolunda
-    "! geri almadan sonra yeniden yazar). Parametre değeri değil, yalnız RETURN MESSAGE.
+    TYPES: BEGIN OF ty_msg,
+             type    TYPE c LENGTH 1,
+             message TYPE string,
+           END OF ty_msg,
+           tt_msg TYPE STANDARD TABLE OF ty_msg WITH EMPTY KEY.
+    " Çıktı parametresi değeri: ad PARAM, PARAM-ALAN, PARAM[satır]-ALAN; tablonun satır sayısı PARAM[#].
+    TYPES: BEGIN OF ty_output,
+             name  TYPE string,
+             value TYPE string,
+           END OF ty_output,
+           tt_output TYPE STANDARD TABLE OF ty_output WITH EMPTY KEY.
+    " return_text: RETURN'ün ilk E/A/W iletisi (returnVar'a yazılan metin; koşucu hata yolunda
+    " geri almadan sonra yeniden yazar). Parametre değeri değil, yalnız RETURN MESSAGE.
+    " outputs/messages yalnız iv_collect ile dolar (deneme).
     TYPES: BEGIN OF ty_result,
              ok          TYPE abap_bool,
              message     TYPE string,
              return_text TYPE string,
+             outputs     TYPE tt_output,
+             messages    TYPE tt_msg,
            END OF ty_result.
+    "! Toplanan çıktı satırı ve değer uzunluğu sınırı; tablo parametresinden en çok gc_max_rows satır.
+    CONSTANTS gc_max_outputs TYPE i VALUE 200.
+    CONSTANTS gc_max_value TYPE i VALUE 255.
+    CONSTANTS gc_max_rows TYPE i VALUE 5.
 
     "! PARAMETER-TABLE KIND değerleri (ABAP tip grubu abap_func_*), ÇAĞIRAN tarafından bakılır:
     "! fonksiyonun IMPORTING'i çağıran için EXPORTING (10), EXPORTING'i IMPORTING (20),
@@ -30,21 +50,23 @@ CLASS zcl_dh_wf_fcall DEFINITION PUBLIC FINAL CREATE PRIVATE.
     CONSTANTS gc_changing TYPE i VALUE 40.
 
     CLASS-METHODS call
-      IMPORTING is_set    TYPE zcl_dh_wf_engine=>ty_sys_settings
-                io_vars   TYPE REF TO zcl_dh_wf_vars
-                io_env    TYPE REF TO zif_dh_wf_expr_env
-      RETURNING VALUE(rs) TYPE ty_result.
+      IMPORTING is_set     TYPE zcl_dh_wf_engine=>ty_sys_settings
+                io_vars    TYPE REF TO zcl_dh_wf_vars
+                io_env     TYPE REF TO zif_dh_wf_expr_env
+                iv_collect TYPE abap_bool DEFAULT abap_false
+      RETURNING VALUE(rs)  TYPE ty_result.
+    "! Fonksiyonun döndürdüğü parametreler (IMPORTING tarafı: EXPORTING, CHANGING, TABLES; RETURN hariç):
+    "! temel değer, yapının temel alanları, tablonun satır sayısı ve ilk gc_max_rows satırının temel alanları.
+    "! Başvuru, iç içe yapı ve tablo alanları gösterilmez.
+    CLASS-METHODS outputs
+      IMPORTING it_ptab   TYPE abap_func_parmbind_tab
+      RETURNING VALUE(rt) TYPE tt_output.
     "! Test dikişi: çağırıcı verilmezse varsayılana (CALL FUNCTION) döner.
     CLASS-METHODS set_test_caller
       IMPORTING io_caller TYPE REF TO zif_dh_wf_fcaller OPTIONAL.
 
   PRIVATE SECTION.
     TYPES ty_val TYPE zif_dh_wf_expr_env=>ty_val.
-    TYPES: BEGIN OF ty_msg,
-             type    TYPE c LENGTH 1,
-             message TYPE string,
-           END OF ty_msg,
-           tt_msg TYPE STANDARD TABLE OF ty_msg WITH EMPTY KEY.
 
     CLASS-DATA go_caller TYPE REF TO zif_dh_wf_fcaller.
 
@@ -94,6 +116,11 @@ CLASS zcl_dh_wf_fcall DEFINITION PUBLIC FINAL CREATE PRIVATE.
     CLASS-METHODS failed
       IMPORTING iv_what   TYPE csequence
       RETURNING VALUE(rx) TYPE REF TO zcx_dh.
+    "! Yapı ya da temel veri: temel alanlar ct_out'a (iv_name öneki); sınır dolunca durur.
+    CLASS-METHODS add_output
+      IMPORTING iv_name TYPE string
+                is_data TYPE any
+      CHANGING  ct_out  TYPE tt_output.
 ENDCLASS.
 
 CLASS zcl_dh_wf_fcall IMPLEMENTATION.
@@ -192,12 +219,18 @@ CLASS zcl_dh_wf_fcall IMPLEMENTATION.
       rs-message = lv_exc.
       RETURN.
     ENDIF.
+    IF iv_collect = abap_true.
+      rs-outputs = outputs( lt_ptab ).
+    ENDIF.
 
     TRY.
         " RETURN.
         READ TABLE lt_ptab INTO DATA(ls_ret) WITH TABLE KEY name = 'RETURN'.
         IF sy-subrc = 0.
           DATA(lt_msg) = return_msgs( ls_ret-value ).
+          IF iv_collect = abap_true.
+            rs-messages = lt_msg.
+          ENDIF.
           " Önce E/A aranır: BAPI hatası returnVar yazım hatasıyla örtülmez.
           DATA(lv_bapi_err) = abap_false.
           LOOP AT lt_msg INTO DATA(ls_msg) WHERE type = 'E' OR type = 'A'.
@@ -404,7 +437,7 @@ CLASS zcl_dh_wf_fcall IMPLEMENTATION.
     " BAPIRET2, BAPIRET1 ve BAPIRETURN'de TYPE ve MESSAGE ortaktır.
     ASSIGN COMPONENT 'TYPE' OF STRUCTURE is_line TO FIELD-SYMBOL(<lv_type>).
     IF sy-subrc = 0.
-      rs-type = to_upper( <lv_type> ).
+      rs-type = to_upper( CONV string( <lv_type> ) ).
     ENDIF.
     ASSIGN COMPONENT 'MESSAGE' OF STRUCTURE is_line TO FIELD-SYMBOL(<lv_message>).
     IF sy-subrc = 0.
@@ -432,5 +465,59 @@ CLASS zcl_dh_wf_fcall IMPLEMENTATION.
 
   METHOD failed.
     rx = zcx_dh=>create( iv_msgno = '189' iv_v1 = CONV string( iv_what ) ).
+  ENDMETHOD.
+
+  METHOD outputs.
+    FIELD-SYMBOLS <lv_param> TYPE any.
+    FIELD-SYMBOLS <lt_tab> TYPE ANY TABLE.
+    DATA lv_row TYPE i.
+    LOOP AT it_ptab INTO DATA(ls_bind) WHERE kind <> gc_exporting AND name <> 'RETURN'.
+      IF ls_bind-value IS NOT BOUND.
+        CONTINUE.
+      ENDIF.
+      ASSIGN ls_bind-value->* TO <lv_param>.
+      IF cl_abap_typedescr=>describe_by_data( <lv_param> )->kind = cl_abap_typedescr=>kind_table.
+        ASSIGN <lv_param> TO <lt_tab>.
+        IF lines( rt ) < gc_max_outputs.
+          APPEND VALUE #( name = |{ ls_bind-name }[#]| value = |{ lines( <lt_tab> ) }| ) TO rt.
+        ENDIF.
+        lv_row = 0.
+        LOOP AT <lt_tab> ASSIGNING FIELD-SYMBOL(<ls_line>).
+          lv_row = lv_row + 1.
+          IF lv_row > gc_max_rows.
+            EXIT.
+          ENDIF.
+          add_output( EXPORTING iv_name = |{ ls_bind-name }[{ lv_row }]| is_data = <ls_line> CHANGING ct_out = rt ).
+        ENDLOOP.
+      ELSE.
+        add_output( EXPORTING iv_name = CONV #( ls_bind-name ) is_data = <lv_param> CHANGING ct_out = rt ).
+      ENDIF.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD add_output.
+    DATA lv_text TYPE string.
+    IF lines( ct_out ) >= gc_max_outputs.
+      RETURN.
+    ENDIF.
+    DATA(lo_type) = cl_abap_typedescr=>describe_by_data( is_data ).
+    CASE lo_type->kind.
+      WHEN cl_abap_typedescr=>kind_elem.
+        lv_text = condense( |{ is_data }| ).
+        APPEND VALUE #( name  = iv_name
+                        value = substring( val = lv_text len = nmin( val1 = strlen( lv_text ) val2 = gc_max_value ) ) )
+               TO ct_out.
+      WHEN cl_abap_typedescr=>kind_struct.
+        DATA(lt_comp) = CAST cl_abap_structdescr( lo_type )->components.
+        LOOP AT lt_comp INTO DATA(ls_comp).
+          ASSIGN COMPONENT ls_comp-name OF STRUCTURE is_data TO FIELD-SYMBOL(<lv_comp>).
+          IF sy-subrc <> 0
+             OR cl_abap_typedescr=>describe_by_data( <lv_comp> )->kind <> cl_abap_typedescr=>kind_elem.
+            " İç içe yapı/tablo/başvuru gösterilmez.
+            CONTINUE.
+          ENDIF.
+          add_output( EXPORTING iv_name = |{ iv_name }-{ ls_comp-name }| is_data = <lv_comp> CHANGING ct_out = ct_out ).
+        ENDLOOP.
+    ENDCASE.
   ENDMETHOD.
 ENDCLASS.

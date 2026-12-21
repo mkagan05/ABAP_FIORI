@@ -46,7 +46,10 @@ const SETS = [
 	// İzleme: sistem adımı kuyruğu (ZC_DH_WfQueue) ve örnek değişkenleri (ZC_DH_WfVar; yalnız yönetici ve akış sahibi).
 	["WfQueue", [["QueueId", G, 1], ["InstId", G], ["DocId", G], ["StepId", S(10)], ["StepName", S(80)], ["Kind", S(8)], ["Round", I],
 		["Status", S(1)], ["Attempts", "Edm.Byte"], ["NextAt", T], ["LastError", S(220)], ["CreatedAt", T], ["FinishedAt", T]]],
-	["WfVar", [["InstId", G, 1], ["Name", S(30), 1], ["Value", STR], ["FlowOwner", S(12)]]]
+	["WfVar", [["InstId", G, 1], ["Name", S(30), 1], ["Value", STR], ["FlowOwner", S(12)]]],
+	// Tasarımcıda SAP/kod adımını deneme (özel varlık ZC_DH_WfTry; Flow, Ver, Step, isteğe bağlı Vars süzgeci).
+	["WfTry", [["Flow", S(10), 1], ["Ver", I, 1], ["Step", S(10), 1], ["Seq", I, 1], ["Kind", S(1)], ["Name", S(255)], ["Value", STR],
+		["MsgType", S(1)], ["Vars", S(1333)]]]
 ];
 const COMPLEX = {
 	WfIssue: [["Severity", S(1)], ["Msgno", S(3)], ["StepId", S(10)], ["Message", S(220)]],
@@ -349,7 +352,7 @@ const WfQueue = [
 const WfVar = [["ONAY", "TRUE"], ["TUTAR", "1250.5"], ["VADE", "20261231"]].map(([n, v]) => ({ InstId: QI.InstId, Name: n, Value: v,
 	FlowOwner: "ARAKHIMOVA" }));
 const DATA = { Flow, Task, FlowInstance, WfLog, Subst: [], FlowKpi, FlowBottleneck, FlowDaily, DocTypeName, RoleName: ROLES,
-	UserName: Object.entries(USERS).map(([u, n]) => ({ Uname: u, Name: n })), WfFunc, WfAction, WfFuncParam, WfQueue, WfVar };
+	UserName: Object.entries(USERS).map(([u, n]) => ({ Uname: u, Name: n })), WfFunc, WfAction, WfFuncParam, WfQueue, WfVar, WfTry: [] };
 
 // ---------------------------------------------------------------- yazım
 rmSync(OUT, { recursive: true, force: true });
@@ -365,6 +368,8 @@ const HEAD = "// Üretildi: ui/scripts/wf-mock.mjs. Yalnız yerel test.\n\"use s
 const COMMON = HEAD + `const BASE = Date.parse("${BASE}");
 const USERS = ${JSON.stringify(USERS)};
 const ME = "${ME}";
+// Kaydedilen grafikler (Flow.js yazar, WfTry.js okur): modül önbelleğinde ortak.
+const GRAPHS = JSON.parse(JSON.stringify(require("./graphs.json")));
 const shift = () => Date.now() - BASE;
 const iso = (ms) => new Date(ms).toISOString().replace(/\\.(\\d{3})Z$/, ".$10000Z");
 function shiftRows(rows, fields, days) {
@@ -389,7 +394,7 @@ async function addLog(base, row, stepId, event, user, detail) {
 	await oLog.addEntry({ InstId: row.InstId, LogNo: no, DocId: row.DocId, FlowId: row.FlowId, LoggedAt: iso(Date.now()),
 		StepId: stepId, StepName: row.StepName || "", Event: event, Uname: user, UserName: USERS[user] || user, Detail: detail });
 }
-module.exports = { shiftRows, fail, addLog, iso, USERS, ME };
+module.exports = { shiftRows, fail, addLog, iso, USERS, ME, GRAPHS };
 `;
 writeFileSync(join(OUT, "data", "_common.js"), COMMON);
 
@@ -486,9 +491,8 @@ const rows = require("./FlowDaily.json");
 module.exports = { getInitialDataSet: () => shiftRows(rows, ["StatDate"], true) };
 `,
 	// Doğrulama: arka uç ZCL_DH_WF_VALIDATE kurallarının özeti (079–086).
-	"Flow.js": `const { fail, iso, ME } = require("./_common");
+	"Flow.js": `const { fail, iso, ME, GRAPHS } = require("./_common");
 const rows = require("./Flow.json");
-const GRAPHS = JSON.parse(JSON.stringify(require("./graphs.json")));
 ${NEEDS_ADMIN}
 const empty = () => ({ steps: [
 	{ id: "n1", kind: "start", name: "Başlangıç", sub: "", x: 380, y: 44, assign: "", role: "", user: "", rule: "", sla: 0, slaAct: "", decisions: "", form: "", settings: "" },
@@ -565,6 +569,83 @@ module.exports = {
 			default:
 				return data;
 		}
+	}
+};
+`,
+	// Deneme: arka uç ZCL_DH_WF_TRY_Q'nun örneği. Kod adımı ZCL_DH_WF_ACT_SAMPLE (SUM = A + B; girdi ifadesi
+	// sayı, 'metin' ya da değişken adı); SAP adımı BAPI_ACC_DOCUMENT_POST RETURN E (RW 609), diğerleri belge numarası.
+	"WfTry.js": `const { GRAPHS } = require("./_common");
+function filterOf(url) {
+	const u = decodeURIComponent(String(url || "").replace(/\\+/g, " "));
+	const f = {};
+	for (const k of ["Flow", "Step", "Vars"]) {
+		const m = new RegExp(k + " eq '((?:[^']|'')*)'").exec(u);
+		if (m) { f[k] = m[1].replace(/''/g, "'"); }
+	}
+	const v = /Ver eq (\\d+)/.exec(u);
+	if (v) { f.Ver = Number(v[1]); }
+	return f;
+}
+function lines(f) {
+	const E = (t) => ({ Kind: "E", Name: "", Value: t, MsgType: "E" });
+	const g = GRAPHS[f.Flow + "-" + f.Ver];
+	const s = g && g.steps.find((x) => x.id === f.Step);
+	if (!s || (s.kind !== "sap" && s.kind !== "code")) { return [E("Step " + f.Step + " is not a saved SAP or code step")]; }
+	let set = {};
+	try { set = JSON.parse(s.settings || "{}"); } catch (e) { set = {}; }
+	const vars = {};
+	(g.vars || []).forEach((v) => { vars[String(v.name).toUpperCase()] = v.init || ""; });
+	try {
+		// Ara katman (test/middleware/siblingApps.js) süzgeçteki " karakterini ″ yapar.
+		const given = JSON.parse((f.Vars || "{}").replace(/\u2033/g, "\\""));
+		Object.keys(given).forEach((k) => { if (vars[k.toUpperCase()] !== undefined) { vars[k.toUpperCase()] = String(given[k]); } });
+	} catch (e) { return [E("System step failed: Vars")]; }
+	const before = Object.assign({}, vars);
+	const val = (expr) => {
+		const t = String(expr || "").trim();
+		if (/^'.*'$/.test(t)) { return t.slice(1, -1); }
+		return vars[t.toUpperCase()] !== undefined ? vars[t.toUpperCase()] : t;
+	};
+	const out = [], msgs = [];
+	let ok = true, error = "", target;
+	if (s.kind === "code") {
+		target = set["class"] || "";
+		if (target !== "ZCL_DH_WF_ACT_SAMPLE") {
+			ok = false;
+			error = "Class " + target + " is not on the allow list or does not implement ZIF_DH_WF_ACTION";
+		} else {
+			const inp = {};
+			(set["in"] || []).forEach((m) => { inp[m.param] = Number(val(m.expr)) || 0; });
+			const sum = String((inp.A || 0) + (inp.B || 0));
+			out.push({ Kind: "O", Name: "SUM", Value: sum });
+			(set.out || []).forEach((m) => { if (m.param === "SUM" && m["var"] && vars[m["var"]] !== undefined) { vars[m["var"]] = sum; } });
+		}
+	} else {
+		target = set.func || "";
+		if (target === "BAPI_ACC_DOCUMENT_POST") {
+			ok = false;
+			error = "RW 609 Belge dengesiz (örnek)";
+			msgs.push({ Kind: "R", Name: "E", Value: error, MsgType: "E" });
+		} else {
+			msgs.push({ Kind: "R", Name: "S", Value: "Belge 5105600123 kaydedildi (örnek)", MsgType: "S" });
+			(set.out || []).forEach((m) => {
+				const n = m.param + (m.field ? "-" + m.field : "");
+				out.push({ Kind: "O", Name: n, Value: "5105600123" });
+				if (m["var"] && vars[m["var"]] !== undefined) { vars[m["var"]] = "5105600123"; }
+			});
+		}
+	}
+	const after = ok ? vars : Object.assign({}, before);
+	if (!ok && set.returnVar && after[set.returnVar] !== undefined) { after[set.returnVar] = error; }
+	return [{ Kind: "S", Name: target, Value: ok ? "" : error, MsgType: ok ? "S" : "E" }].concat(ok ? [] : [E(error)], out, msgs,
+		Object.keys(after).map((k) => ({ Kind: "V", Name: k, Value: after[k], MsgType: "" })));
+}
+module.exports = {
+	getInitialDataSet: () => [],
+	async getAllEntries(odataRequest) {
+		const f = filterOf(odataRequest && odataRequest.url);
+		if (!f.Flow || !f.Ver || !f.Step) { return []; }
+		return lines(f).map((l, i) => Object.assign({ Flow: f.Flow, Ver: f.Ver, Step: f.Step, Seq: i + 1, Vars: f.Vars || "" }, l));
 	}
 };
 `,

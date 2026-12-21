@@ -260,6 +260,10 @@ OBJECTS += [
     # Parametre listesi (özel varlık, kaynak elle yazılı): FuncName ya da ClassName filtresi zorunlu.
     (W, ddls_xml("ZC_DH_WfFuncParam", "DocHub flow function parameter", "Q")),
     (W, clas_xml("ZCL_DH_WF_FUNC_Q", "DocHub flow function parameter query", tests=True)),
+    # Deneme (özel varlık, kaynak elle yazılı): Flow + Ver + Step filtresi; yalnız yönetici. Çağrı RFC
+    # Z_DH_WF_TRY (fonksiyon grubu ZDH_WF_TRY, elle yazılı abapGit FUGR) ile ayrı oturumda, her zaman geri alınır.
+    (W, ddls_xml("ZC_DH_WfTry", "DocHub flow system step try", "Q")),
+    (W, clas_xml("ZCL_DH_WF_TRY_Q", "DocHub flow system step try query", tests=True)),
 ]
 
 
@@ -329,7 +333,7 @@ WF_EXPOSE = [
     ("ZC_DH_FlowBottleneck", "FlowBottleneck"), ("ZC_DH_FlowDaily", "FlowDaily"),
     ("ZI_DH_DocTypeText", "DocTypeName"), ("ZI_DH_RoleText", "RoleName"), ("ZI_DH_WfUserVH", "UserName"),
     ("ZC_DH_WfFunc", "WfFunc"), ("ZC_DH_WfAction", "WfAction"), ("ZC_DH_WfFuncParam", "WfFuncParam"),
-    ("ZC_DH_WfQueue", "WfQueue"), ("ZC_DH_WfVar", "WfVar"),
+    ("ZC_DH_WfQueue", "WfQueue"), ("ZC_DH_WfVar", "WfVar"), ("ZC_DH_WfTry", "WfTry"),
 ]
 OBJECTS += [
     (W, ("zui_dh_wf.srvd.xml", _wrap("LCL_OBJECT_SRVD", _aff_meta("SRVD", "ZUI_DH_WF", "SRVD/SRV",

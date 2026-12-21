@@ -8,9 +8,10 @@ module.exports = function () {
 	const root = path.resolve(__dirname, "../../..");
 	return function (req, res, next) {
 		// Sahte sunucunun $filter ayrıştırıcısı dize değerinde " kabul etmez; SearchResult IndexFilter JSON taşır
-		// (ZCL_DH_SEARCH). " yerine ″ (U+2033) konur, sahte SearchResult işleyicisi geri çevirir.
+		// (ZCL_DH_SEARCH), WfTry Vars JSON taşır (ZCL_DH_WF_TRY_Q). " yerine ″ (U+2033) konur, sahte işleyiciler
+		// geri çevirir. Yalnız doğrudan (toplu olmayan, $direct) istekler.
 		const q = req.url.indexOf("?");
-		if (q > 0 && /\/SearchResult\?/.test(req.url)) {
+		if (q > 0 && /\/(SearchResult|WfTry)\?/.test(req.url)) {
 			const p = new URLSearchParams(req.url.slice(q + 1));
 			const f = p.get("$filter");
 			if (f && f.indexOf("\"") >= 0) {

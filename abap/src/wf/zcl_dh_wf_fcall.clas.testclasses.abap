@@ -92,6 +92,8 @@ CLASS ltcl_fcall DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS
     METHODS failure_hides_values FOR TESTING.
     METHODS return_var_error_keeps_bapi FOR TESTING.
     METHODS return_var_first_error_warning FOR TESTING.
+    METHODS collect_outputs_and_return FOR TESTING.
+    METHODS outputs_struct_table_limits FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_fcall IMPLEMENTATION.
@@ -274,5 +276,61 @@ CLASS ltcl_fcall IMPLEMENTATION.
     cl_abap_unit_assert=>assert_true( act = ls-ok msg = ls-message ).
     cl_abap_unit_assert=>assert_initial( ls-return_text ).
     cl_abap_unit_assert=>assert_initial( var( 'MSG' ) ).
+  ENDMETHOD.
+
+  METHOD collect_outputs_and_return.
+    " Deneme: çıktılar ve RETURN iletileri sonuçta; koşucu (iv_collect yok) bunları almaz.
+    mo_caller->mt_return = VALUE #( ( type = 'S' message = `Posted` ) ( type = 'E' message = `Bad` ) ).
+    DATA(ls) = zcl_dh_wf_fcall=>call( is_set     = VALUE #( func = 'Z_DH_RET_T' )
+                                      io_vars    = mo_vars
+                                      io_env     = mo_vars
+                                      iv_collect = abap_true ).
+    cl_abap_unit_assert=>assert_false( ls-ok ).
+    cl_abap_unit_assert=>assert_equals( act = ls-messages
+                                        exp = VALUE zcl_dh_wf_fcall=>tt_msg( ( type = 'S' message = `Posted` )
+                                                                             ( type = 'E' message = `Bad` ) ) ).
+    " RETURN çıktılara girmez.
+    cl_abap_unit_assert=>assert_initial( ls-outputs ).
+    ls = call( VALUE #( func = 'Z_DH_RET_T' ) ).
+    cl_abap_unit_assert=>assert_initial( ls-messages ).
+
+    " Gerçek çağrı: EXPORTING parametresi değeriyle.
+    zcl_dh_wf_fcall=>set_test_caller( ).
+    ls = zcl_dh_wf_fcall=>call( is_set     = VALUE #( func = 'CONVERSION_EXIT_ALPHA_INPUT'
+                                                      in   = VALUE #( ( param = `INPUT` expr = `'123'` ) )
+                                                      out  = VALUE #( ( param = `OUTPUT` var = `X` ) ) )
+                                io_vars    = mo_vars
+                                io_env     = mo_vars
+                                iv_collect = abap_true ).
+    cl_abap_unit_assert=>assert_true( act = ls-ok msg = ls-message ).
+    cl_abap_unit_assert=>assert_equals( act = ls-outputs
+                                        exp = VALUE zcl_dh_wf_fcall=>tt_output( ( name = `OUTPUT` value = `0000000123` ) ) ).
+  ENDMETHOD.
+
+  METHOD outputs_struct_table_limits.
+    DATA lt_ptab TYPE abap_func_parmbind_tab.
+    DATA lt_ret TYPE bapiret2_t.
+    DATA(lr_head) = NEW bapiret2( type = 'S' id = 'ZDH' ).
+    DATA(lr_in) = NEW string( `secret input` ).
+    DO 7 TIMES.
+      APPEND VALUE #( number = sy-index ) TO lt_ret.
+    ENDDO.
+    DATA(lr_tab) = REF #( lt_ret ).
+    INSERT VALUE #( name = 'HEAD' kind = zcl_dh_wf_fcall=>gc_importing value = lr_head ) INTO TABLE lt_ptab.
+    INSERT VALUE #( name = 'IV_IN' kind = zcl_dh_wf_fcall=>gc_exporting value = lr_in ) INTO TABLE lt_ptab.
+    INSERT VALUE #( name = 'ITEMS' kind = zcl_dh_wf_fcall=>gc_tables value = lr_tab ) INTO TABLE lt_ptab.
+    INSERT VALUE #( name = 'RETURN' kind = zcl_dh_wf_fcall=>gc_tables value = lr_tab ) INTO TABLE lt_ptab.
+
+    DATA(lt_out) = zcl_dh_wf_fcall=>outputs( lt_ptab ).
+
+    cl_abap_unit_assert=>assert_equals( act = lt_out[ name = `HEAD-TYPE` ]-value exp = `S` ).
+    cl_abap_unit_assert=>assert_equals( act = lt_out[ name = `HEAD-ID` ]-value exp = `ZDH` ).
+    " Fonksiyonun girdisi ve RETURN gösterilmez.
+    cl_abap_unit_assert=>assert_false( xsdbool( line_exists( lt_out[ name = `IV_IN` ] ) ) ).
+    cl_abap_unit_assert=>assert_false( xsdbool( line_exists( lt_out[ name = `RETURN[#]` ] ) ) ).
+    " Tablo: satır sayısı ve ilk gc_max_rows satır.
+    cl_abap_unit_assert=>assert_equals( act = lt_out[ name = `ITEMS[#]` ]-value exp = `7` ).
+    cl_abap_unit_assert=>assert_equals( act = lt_out[ name = `ITEMS[5]-NUMBER` ]-value exp = `005` ).
+    cl_abap_unit_assert=>assert_false( xsdbool( line_exists( lt_out[ name = `ITEMS[6]-NUMBER` ] ) ) ).
   ENDMETHOD.
 ENDCLASS.

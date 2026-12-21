@@ -525,6 +525,15 @@ Yönetici eylemleri (akış izleme, `ZUI_DH_WF` → `FlowInstance` eylemleri `re
 | `ZC_DH_WfQueue` (`WfQueue`) | Örneğin belgesini gören (akış örneği ve geçmişiyle aynı). `LastError`'da parametre ya da değişken değeri yoktur. |
 | `ZC_DH_WfVar` (`WfVar`) | **Yalnız yönetici (`ZDH_APP` ACTVT `02`) ve akış sahibi.** Değişken değerinde iş verisi (tutar, müşteri, belge numarası) olabilir; belgeyi görmek yetmez. |
 
+**Dene (tasarımcı).** SAP/kod adımının panelindeki **Dene** düğmesi ve simülasyondaki "SAP ve kod adımlarını gerçekten çağır (geri alınır)" seçeneği adımı gerçekten çalıştırır ve sonucu (çıktı parametreleri, RETURN iletileri, değişkenlerin sonraki değerleri, hata) ekranda gösterir. Okuma `ZUI_DH_WF` → `WfTry` (özel varlık `ZC_DH_WfTry`, sorgu `ZCL_DH_WF_TRY_Q`); filtre `Flow`, `Ver`, `Step` ve isteğe bağlı `Vars` (JSON `{"AD":"değer"}`).
+
+- **Yalnız yönetici** (`ZDH_APP` ACTVT `02`); değilse tek hata satırı (`ZDH/194`), fonksiyon çağrılmaz. Yalnız izin listesinde etkin fonksiyon/sınıf çalışır (`ZDH/184`, `ZDH/185`).
+- Kaydedilmiş taslak denenir: tasarımcı kaydedilmemiş değişiklik varsa önce kaydeder.
+- Çağrı uzaktan çağrılabilen `Z_DH_WF_TRY` (fonksiyon grubu `ZDH_WF_TRY`) ile `DESTINATION 'NONE'` üzerinden ayrı oturumda yapılır. **`NONE` hedefi yerleşiktir, SM59 tanımı gerekmez.** Oturum aynı kullanıcıyla açılır: yöneticinin **fonksiyonun kendi yetkilerine** (BAPI'nin denetlediği nesneler) sahip olması gerekir; yoksa RETURN'de yetki iletisi görünür. Ayrıca `S_RFC` (fonksiyon grubu `ZDH_WF_TRY`, ACTVT `16`) gerekir.
+- **Her zaman geri alınır:** `Z_DH_WF_TRY` hiç COMMIT etmez, adımın `commit` ayarını yok sayar (`BAPI_TRANSACTION_COMMIT` çağrılmaz) ve sonunda `ROLLBACK WORK` yapar. Kendi içinde `COMMIT WORK` yapan, `DESTINATION`/`IN BACKGROUND TASK` ile başka oturuma iş bırakan fonksiyonların değişiklikleri **kalır**; ekran bunu uyarır. Bu tür adımları test sisteminde deneyin.
+- Kısa döküm ya da bağlantı hatası (`SYSTEM_FAILURE`, `COMMUNICATION_FAILURE`) isteği düşürmez: hata satırı iletiyle döner (`ZDH/189`).
+- Değişkenler veritabanına, deneme günlüğe (`ZDH_WF_LOG`) yazılmaz; değerler yalnız isteyen yöneticiye döner. Belge alanları (`DOC.*`, `IDX.*`) denemede boştur.
+
 Yayın kısıtı: SAP (fonksiyon adı dolu) ya da kod adımı içeren akış sürümünü yalnız yönetici yayınlar (`ZDH/188`; arka uçta `ZCL_DH_WF_DESIGN`, buton atlatılsa da). `Flow` varlığındaki `NeedsAdmin` alanı bunu ön uca bildirir. Atama adımı ve ifadeli koşul serbesttir.
 
 > İlk etkinleştirmede doğrulanacak: `ZC_DH_WfFuncParam` CDS görünümünün `Type` ve `Optional` öğe adları (ayrılmış sözcüklere benzer). Etkinleştirme reddederse metni bildirin.

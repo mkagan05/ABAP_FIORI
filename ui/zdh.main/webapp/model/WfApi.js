@@ -33,9 +33,12 @@ sap.ui.define([], function () {
 			return "/" + sSet + "(" + sKey + ")";
 		},
 
-		/** Liste: nesne dizisi (hata reddedilir). */
-		read: function (oModel, sPath, aFilters, aSorters, iMax) {
-			return oModel.bindList(sPath, null, aSorters, aFilters).requestContexts(0, iMax || 500).then(function (aCtx) {
+		/**
+		 * Liste: nesne dizisi (hata reddedilir).
+		 * @param {object} [mParams] bağlama parametreleri (ör. { $$groupId: "$direct" }: toplu istek dışında)
+		 */
+		read: function (oModel, sPath, aFilters, aSorters, iMax, mParams) {
+			return oModel.bindList(sPath, null, aSorters, aFilters, mParams).requestContexts(0, iMax || 500).then(function (aCtx) {
 				return aCtx.map(function (c) { return c.getObject(); });
 			});
 		},

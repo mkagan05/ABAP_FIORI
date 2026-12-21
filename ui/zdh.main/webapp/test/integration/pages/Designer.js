@@ -112,6 +112,19 @@ sap.ui.define([
 						errorMessage: "Parametre seçenekleri " + aKeys.join(", ") + " değil"
 					});
 				},
+				iSeeTryRow: function (sSection, sName, sValue) {
+					return this.waitFor({
+						id: /tryTable$/,
+						check: function (a) {
+							return a[0].getItems().some(function (oItem) {
+								var o = oItem.getBindingContext("ds").getObject();
+								return o.section === sSection && o.name === sName && o.value === sValue;
+							});
+						},
+						success: function () { Opa5.assert.ok(true, "deneme satırı: " + sSection + " " + sName + " = " + sValue); },
+						errorMessage: "Deneme satırı yok: " + sSection + " " + sName + " = " + sValue
+					});
+				},
 				iSeeStepKind: function (sKind) {
 					return this.waitFor({
 						id: /dsStepKind$/,

@@ -240,6 +240,18 @@ sap.ui.define([
 		When.onTheDesigner.iPress("dsDeleteStep");
 	});
 
+	opaTest("kod adımı Dene: kaydedip gerçek çağrının sonucunu pencerede gösterir", function (Given, When, Then) {
+		When.onTheDesigner.iPressPalette("code");
+		When.onTheDesigner.iEnterValue("dsCodeClass", "ZCL_DH_WF_ACT_SAMPLE");
+		When.onTheDesigner.iPress("dsSysTry");
+		Then.onTheDesigner.iSeeText("tryWarn", "The call is rolled back. Changes of functions that commit internally remain.");
+		When.onTheDesigner.iPress("tryRun");
+		Then.onTheDesigner.iSeeText("tryStrip", "Call succeeded: ZCL_DH_WF_ACT_SAMPLE");
+		Then.onTheDesigner.iSeeTryRow("Output", "SUM", "0");
+		When.onTheDesigner.iPress("tryClose");
+		When.onTheDesigner.iPress("dsDeleteStep");
+	});
+
 	opaTest("yönetim ekranı ilk seferde kabuğun içinde açılır", function (Given, When, Then) {
 		When.onTheReview.iOpenHash("DocHub-manage&/admin&/a/ValueList");
 		Then.onTheShell.iSeeHash(/#DocHub-manage&\/admin&\/a\/ValueList/);

@@ -1,0 +1,39 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+	<!-- SAP/kod adımını deneme (ZUI_DH_WF WfTry): kaydedilmiş taslaktaki adım gerçekten çağrılır, her zaman geri alınır. -->
+	<Dialog id="tryDialog" title="{ds>/try/title}" contentWidth="40rem" class="sapUiContentPadding">
+		<VBox id="tryBox">
+			<MessageStrip id="tryWarn" text="{i18n>dsTryWarn}" type="Warning" showIcon="true" class="sapUiSmallMarginBottom"/>
+			<Text id="trySaveFirst" text="{i18n>dsTrySaveFirst}" class="zdhHint sapUiSmallMarginBottom" visible="{= !!${ds>/try/dirty} }"/>
+			<Title id="tryVarsTitle" text="{i18n>dsTryVars}" level="H4" titleStyle="H6" visible="{= ${ds>/try/vars}.length > 0 }"/>
+			<VBox id="tryVars" items="{path: 'ds>/try/vars', templateShareable: false}">
+				<VBox id="tryVar">
+					<Label id="tryVarLabel" text="{ds>name}" class="zdhMono"/>
+					<Input id="tryVarValue" value="{ds>value}"/>
+				</VBox>
+			</VBox>
+			<MessageStrip id="tryStrip" text="{ds>/try/strip}" type="{= ${ds>/try/ok} ? 'Success' : 'Error' }" showIcon="true"
+				visible="{= !!${ds>/try/done} }" class="sapUiSmallMarginTop"/>
+			<Table id="tryTable" items="{path: 'ds>/try/rows', templateShareable: false}" visible="{= !!${ds>/try/done} }"
+				noDataText="{i18n>dsTryEmpty}" class="sapUiSmallMarginTop">
+				<columns>
+					<Column id="tryColSection" width="7rem"><Text id="tryColSectionText" text="{i18n>dsTryColSection}"/></Column>
+					<Column id="tryColName" width="14rem"><Text id="tryColNameText" text="{i18n>dsTryColName}"/></Column>
+					<Column id="tryColValue"><Text id="tryColValueText" text="{i18n>dsTryColValue}"/></Column>
+				</columns>
+				<items>
+					<ColumnListItem id="tryRow">
+						<Text id="tryRowSection" text="{ds>section}"/>
+						<Text id="tryRowName" text="{ds>name}" class="zdhMono"/>
+						<ObjectStatus id="tryRowValue" text="{ds>value}" state="{ds>state}"/>
+					</ColumnListItem>
+				</items>
+			</Table>
+		</VBox>
+		<beginButton>
+			<Button id="tryRun" text="{i18n>dsTryRun}" type="Emphasized" press=".onTryRun" enabled="{= !${ds>/try/busy} }"/>
+		</beginButton>
+		<endButton>
+			<Button id="tryClose" text="{i18n>flClose}" press=".onDialogClose"/>
+		</endButton>
+	</Dialog>
+</core:FragmentDefinition>

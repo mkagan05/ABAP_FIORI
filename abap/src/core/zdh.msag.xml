@@ -926,6 +926,18 @@
      <MSGNR>193</MSGNR>
      <TEXT>Unknown function: &amp;1</TEXT>
     </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>194</MSGNR>
+     <TEXT>Only an administrator can try a system step</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDH</ARBGB>
+     <MSGNR>195</MSGNR>
+     <TEXT>Step &amp;1 is not a saved SAP or code step</TEXT>
+    </T100>
    </T100>
    <T100_TEXTS>
     <item>
@@ -2457,6 +2469,26 @@
      <SPRSL>R</SPRSL>
      <MSGNR>193</MSGNR>
      <TEXT>Неизвестная функция: &amp;1</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>194</MSGNR>
+     <TEXT>Sistem adımını yalnız yönetici deneyebilir</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>194</MSGNR>
+     <TEXT>Опробовать системный шаг может только администратор</TEXT>
+    </item>
+    <item>
+     <SPRSL>T</SPRSL>
+     <MSGNR>195</MSGNR>
+     <TEXT>&amp;1 adımı kaydedilmiş bir SAP ya da kod adımı değil</TEXT>
+    </item>
+    <item>
+     <SPRSL>R</SPRSL>
+     <MSGNR>195</MSGNR>
+     <TEXT>Шаг &amp;1 не является сохранённым шагом SAP или кода</TEXT>
     </item>
    </T100_TEXTS>
   </asx:values>

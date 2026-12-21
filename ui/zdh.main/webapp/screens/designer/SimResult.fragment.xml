@@ -1,0 +1,37 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+	<!-- Simülasyonda gerçekten çağrılan SAP/kod adımlarının sonucu (adım başına) ve son değişken değerleri. -->
+	<Dialog id="simResDialog" title="{i18n>dsSimResTitle}" contentWidth="40rem" class="sapUiContentPadding">
+		<VBox id="simResBox">
+			<MessageStrip id="simResWarn" text="{i18n>dsTryWarn}" type="Warning" showIcon="true" class="sapUiSmallMarginBottom"/>
+			<Table id="simResTable" items="{path: 'ds>/simRes/steps', templateShareable: false}">
+				<columns>
+					<Column id="simResColStep" width="14rem"><Text id="simResColStepText" text="{i18n>dsSimResStep}"/></Column>
+					<Column id="simResColResult"><Text id="simResColResultText" text="{i18n>dsSimResResult}"/></Column>
+				</columns>
+				<items>
+					<ColumnListItem id="simResRow">
+						<Text id="simResRowStep" text="{ds>name}"/>
+						<ObjectStatus id="simResRowResult" text="{ds>text}" state="{= ${ds>ok} ? 'Success' : 'Error' }"/>
+					</ColumnListItem>
+				</items>
+			</Table>
+			<Title id="simResVarsTitle" text="{i18n>dsSimResVars}" level="H4" titleStyle="H6" class="sapUiSmallMarginTop"
+				visible="{= ${ds>/simRes/vars}.length > 0 }"/>
+			<Table id="simResVars" items="{path: 'ds>/simRes/vars', templateShareable: false}" visible="{= ${ds>/simRes/vars}.length > 0 }">
+				<columns>
+					<Column id="simResVarName" width="14rem"><Text id="simResVarNameText" text="{i18n>dsTryColName}"/></Column>
+					<Column id="simResVarValue"><Text id="simResVarValueText" text="{i18n>dsTryColValue}"/></Column>
+				</columns>
+				<items>
+					<ColumnListItem id="simResVarRow">
+						<Text id="simResVarRowName" text="{ds>name}" class="zdhMono"/>
+						<Text id="simResVarRowValue" text="{ds>value}"/>
+					</ColumnListItem>
+				</items>
+			</Table>
+		</VBox>
+		<endButton>
+			<Button id="simResClose" text="{i18n>flClose}" press=".onDialogClose"/>
+		</endButton>
+	</Dialog>
+</core:FragmentDefinition>

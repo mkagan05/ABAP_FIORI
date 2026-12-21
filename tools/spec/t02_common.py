@@ -194,6 +194,10 @@ MESSAGES = [
     ("192", "Unsuitable value for variable &1: &2", "&1 değişkenine uygun olmayan değer: &2",
      "Недопустимое значение переменной &1: &2"),
     ("193", "Unknown function: &1", "Bilinmeyen fonksiyon: &1", "Неизвестная функция: &1"),
+    ("194", "Only an administrator can try a system step", "Sistem adımını yalnız yönetici deneyebilir",
+     "Опробовать системный шаг может только администратор"),
+    ("195", "Step &1 is not a saved SAP or code step", "&1 adımı kaydedilmiş bir SAP ya da kod adımı değil",
+     "Шаг &1 не является сохранённым шагом SAP или кода"),
 ]
 
 OBJECTS = [
