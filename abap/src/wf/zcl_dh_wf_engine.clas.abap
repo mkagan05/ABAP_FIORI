@@ -12,10 +12,10 @@ CLASS zcl_dh_wf_engine DEFINITION PUBLIC FINAL CREATE PRIVATE.
     TYPES tt_task TYPE STANDARD TABLE OF zdh_wf_task WITH EMPTY KEY.
     TYPES tt_index TYPE STANDARD TABLE OF zdh_index WITH EMPTY KEY.
     TYPES tt_queue TYPE STANDARD TABLE OF zdh_wf_queue WITH EMPTY KEY.
-    "! Sistem adımı parametre eşlemesi (ayar JSON'unda in/out dizisinin satırı; ad alanları büyük harfe çevrilir).
-    "! param: FM parametresi ya da kod sınıfı parametresi; field: yapı/tablo satırı bileşeni (boş: parametrenin kendisi);
-    "! row: tablo satırı, 1'den (0: tablo değil); expr: giriş ifadesi (yalnız in); var: hedef değişken (yalnız out);
-    "! count: abap_true ise tablo parametresinin satır sayısı var'a yazılır (yalnız out).
+    " Sistem adımı parametre eşlemesi (ayar JSON'unda in/out dizisinin satırı; ad alanları büyük harfe çevrilir).
+    " param: FM parametresi ya da kod sınıfı parametresi; field: yapı/tablo satırı bileşeni (boş: parametrenin kendisi);
+    " row: tablo satırı, 1'den (0: tablo değil); expr: giriş ifadesi (yalnız in); var: hedef değişken (yalnız out);
+    " count: abap_true ise tablo parametresinin satır sayısı var'a yazılır (yalnız out).
     TYPES: BEGIN OF ty_sys_map,
              param TYPE string,
              field TYPE string,
@@ -25,10 +25,10 @@ CLASS zcl_dh_wf_engine DEFINITION PUBLIC FINAL CREATE PRIVATE.
              count TYPE abap_bool,
            END OF ty_sys_map,
            tt_sys_map TYPE STANDARD TABLE OF ty_sys_map WITH EMPTY KEY.
-    "! SAP/kod adımı ayarı (adım SETTINGS JSON'u: func, class, retry, waitMin, onError, commit, rerun, returnVar, in, out).
-    "! func/class büyük harf; retry 0..5; wait_min dakika (> 0, varsayılan 5); on_error stop|branch|wait
-    "! (eski r → retry 3 + wait, s → stop, boş/bilinmeyen → stop); commit auto|none (varsayılan auto);
-    "! rerun: önceki turda D ile bitmiş adım yeniden çalışsın mı.
+    " SAP/kod adımı ayarı (adım SETTINGS JSON'u: func, class, retry, waitMin, onError, commit, rerun, returnVar, in, out).
+    " func/class büyük harf; retry 0..5; wait_min dakika (> 0, varsayılan 5); on_error stop|branch|wait
+    " (eski r → retry 3 + wait, s → stop, boş/bilinmeyen → stop); commit auto|none (varsayılan auto);
+    " rerun: önceki turda D ile bitmiş adım yeniden çalışsın mı.
     TYPES: BEGIN OF ty_sys_settings,
              func       TYPE string,
              class      TYPE string,
@@ -41,8 +41,8 @@ CLASS zcl_dh_wf_engine DEFINITION PUBLIC FINAL CREATE PRIVATE.
              in         TYPE tt_sys_map,
              out        TYPE tt_sys_map,
            END OF ty_sys_settings.
-    "! Sistem adımını çalıştırmak için ortam (ZCL_DH_WF_RUNNER): adım, ayar, belge, indeks ve değişkenler
-    "! motorun koşul/atama için kurduğu biçimde.
+    " Sistem adımını çalıştırmak için ortam (ZCL_DH_WF_RUNNER): adım, ayar, belge, indeks ve değişkenler
+    " motorun koşul/atama için kurduğu biçimde.
     TYPES: BEGIN OF ty_sys_env,
              step  TYPE zdh_wf_step,
              set   TYPE ty_sys_settings,
@@ -176,7 +176,7 @@ CLASS zcl_dh_wf_engine DEFINITION PUBLIC FINAL CREATE PRIVATE.
     CLASS-METHODS settings_sys
       IMPORTING iv_json   TYPE string
       RETURNING VALUE(rs) TYPE ty_sys_settings.
-    "! Atama satırı ("AD = ifade"): ilk = atamadır, sağ taraf ifadedir. Hatalar: 178 (= yok), 180 (ad geçersiz).
+    " Atama satırı ("AD = ifade"): ilk = atamadır, sağ taraf ifadedir. Hatalar: 178 (= yok), 180 (ad geçersiz).
     TYPES: BEGIN OF ty_assign,
              name TYPE string,
              expr TYPE string,
@@ -757,10 +757,11 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD cond_ok.
+    DATA lv_error TYPE string.
     rv_ok = zcl_dh_wf_cond=>eval( EXPORTING is_edge  = is_edge
                                             is_ctx   = is_ctx
                                             io_env   = io_env
-                                  IMPORTING ev_error = DATA(lv_error) ).
+                                  IMPORTING ev_error = lv_error ).
     IF lv_error IS NOT INITIAL.
       log( iv_step = is_edge-src iv_event = 'ERROR' iv_detail = lv_error ).
     ENDIF.
@@ -1183,8 +1184,8 @@ CLASS zcl_dh_wf_engine IMPLEMENTATION.
       RAISE EXCEPTION zcx_dh=>create( iv_msgno = '073' ).
     ENDIF.
     DATA(lo_engine) = for_inst( iv_inst ).
-    lo_engine->log( iv_step = CONV #( lv_step ) iv_event = 'RESUME' iv_detail = `final` ).
-    lo_engine->proceed( iv_step = CONV #( lv_step ) iv_decision = 'A' iv_actor = sy-uname ).
+    lo_engine->log( iv_step = lv_step iv_event = 'RESUME' iv_detail = `final` ).
+    lo_engine->proceed( iv_step = lv_step iv_decision = 'A' iv_actor = sy-uname ).
   ENDMETHOD.
 
   METHOD ctx.
