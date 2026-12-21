@@ -232,7 +232,7 @@ CLASS zcl_dh_wf_try_q IMPLEMENTATION.
     IF lv_json IS INITIAL.
       RETURN.
     ENDIF.
-    IF strlen( lv_json ) > gc_max_vars OR NOT matches( val = lv_json regex = `^\{.*\}$` ).
+    IF strlen( lv_json ) > gc_max_vars OR NOT matches( val = lv_json pcre = `^\{.*\}$` ).
       RAISE EXCEPTION zcx_dh=>create( iv_msgno = '189' iv_v1 = `Vars` ).
     ENDIF.
     TRY.
