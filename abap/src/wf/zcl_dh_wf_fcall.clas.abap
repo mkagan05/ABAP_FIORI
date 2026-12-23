@@ -225,7 +225,7 @@ CLASS zcl_dh_wf_fcall IMPLEMENTATION.
 
     TRY.
         " RETURN.
-        READ TABLE lt_ptab INTO DATA(ls_ret) WITH TABLE KEY name = 'RETURN'.
+        READ TABLE lt_ptab INTO DATA(ls_ret) WITH KEY name = 'RETURN'.
         IF sy-subrc = 0.
           DATA(lt_msg) = return_msgs( ls_ret-value ).
           IF iv_collect = abap_true.

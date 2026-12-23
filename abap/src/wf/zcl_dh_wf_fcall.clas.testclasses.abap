@@ -46,7 +46,7 @@ CLASS ltd_caller IMPLEMENTATION.
     FIELD-SYMBOLS <lv_comp> TYPE any.
     mv_called = abap_true.
     ev_exc = mv_exc.
-    READ TABLE ct_ptab INTO DATA(ls_ret) WITH TABLE KEY name = 'RETURN'.
+    READ TABLE ct_ptab INTO DATA(ls_ret) WITH KEY name = 'RETURN'.
     IF sy-subrc = 0 AND mt_return IS NOT INITIAL.
       ASSIGN ls_ret-value->* TO <lv_data>.
       IF cl_abap_typedescr=>describe_by_data( <lv_data> )->kind = cl_abap_typedescr=>kind_table.
@@ -201,7 +201,7 @@ CLASS ltcl_fcall IMPLEMENTATION.
     CLEAR mo_caller->mt_return.
     ls = call( VALUE #( func = 'Z_DH_NORET' in = VALUE #( ( param = `IV_NUM` expr = `40 + 2` ) ) ) ).
     cl_abap_unit_assert=>assert_true( act = ls-ok msg = ls-message ).
-    READ TABLE mo_caller->mt_ptab INTO DATA(ls_num) WITH TABLE KEY name = 'IV_NUM'.
+    READ TABLE mo_caller->mt_ptab INTO DATA(ls_num) WITH KEY name = 'IV_NUM'.
     cl_abap_unit_assert=>assert_subrc( ).
     ASSIGN ls_num-value->* TO FIELD-SYMBOL(<lv_num>).
     cl_abap_unit_assert=>assert_equals( act = <lv_num> exp = 42 ).
@@ -216,7 +216,7 @@ CLASS ltcl_fcall IMPLEMENTATION.
                               out  = VALUE #( ( param = `ITEMS` count = abap_true var = `CNT` )
                                               ( param = `ITEMS` row = 2 field = `MESSAGE` var = `X` ) ) ) ).
     cl_abap_unit_assert=>assert_true( act = ls-ok msg = ls-message ).
-    READ TABLE mo_caller->mt_ptab INTO DATA(ls_items) WITH TABLE KEY name = 'ITEMS'.
+    READ TABLE mo_caller->mt_ptab INTO DATA(ls_items) WITH KEY name = 'ITEMS'.
     cl_abap_unit_assert=>assert_subrc( ).
     cl_abap_unit_assert=>assert_equals( act = ls_items-kind exp = zcl_dh_wf_fcall=>gc_tables ).
     ASSIGN ls_items-value->* TO <lt_items>.
