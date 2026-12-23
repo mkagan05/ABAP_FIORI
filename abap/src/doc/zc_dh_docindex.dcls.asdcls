@@ -1,0 +1,6 @@
+@EndUserText.label: 'DocHub document index access'
+@MappingRole: true
+define role ZC_DH_DOCINDEX {
+  grant select on ZC_DH_DocIndex
+    where inheriting conditions from entity ZR_DH_DocIndex;
+}

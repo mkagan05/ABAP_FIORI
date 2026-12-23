@@ -1,0 +1,22 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+	<Table id="relatedTable" items="{ path: 'doc>/related', templateShareable: false }" noDataText="{i18n>relNone}" core:require="{ DocActions: 'zdh/explorer/ext/controller/DocActions', DocChips: 'zdh/explorer/ext/fragment/DocChips' }">
+		<headerToolbar>
+			<OverflowToolbar id="relatedBar">
+				<ToolbarSpacer id="relatedSpacer"/>
+				<Button id="addRelation" text="{i18n>relAdd}" icon="sap-icon://add" press="DocActions.onAddRelation"/>
+			</OverflowToolbar>
+		</headerToolbar>
+		<columns>
+			<Column id="relColTitle"><Text id="relHdrTitle" text="{i18n>relTitle}"/></Column>
+			<Column id="relColKind"><Text id="relHdrKind" text="{i18n>relKind}"/></Column>
+			<Column id="relColSource"><Text id="relHdrSource" text="{i18n>relSource}"/></Column>
+		</columns>
+		<items>
+			<ColumnListItem id="relRow">
+				<ObjectIdentifier id="relTitle" title="{doc>Title}" text="{doc>Doctype}"/>
+				<Text id="relKindText" text="{doc>RelKind}"/>
+				<Text id="relSourceText" text="{= ${doc>Source} === 'S' ? ${i18n>relSrcS} : ${doc>Source} === 'C' ? ${i18n>relSrcC} : ${i18n>relSrcM} }"/>
+			</ColumnListItem>
+		</items>
+	</Table>
+</core:FragmentDefinition>

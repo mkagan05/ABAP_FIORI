@@ -1,0 +1,20 @@
+[
+ {
+  "RepoId": "CS",
+  "Descr": "Content Server",
+  "StorageKind": "CS",
+  "Active": true,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RepoId": "DBTEST",
+  "Descr": "Database (test only)",
+  "StorageKind": "DB",
+  "Active": true,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ }
+]

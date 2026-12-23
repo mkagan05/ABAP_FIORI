@@ -1,0 +1,6 @@
+@EndUserText.label: 'Folder access rule access'
+@MappingRole: true
+define role ZC_DH_FOLDERACL {
+  grant select on ZC_DH_FolderAcl
+    where inheriting conditions from entity ZR_DH_FolderAcl;
+}

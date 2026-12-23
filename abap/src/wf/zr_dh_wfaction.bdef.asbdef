@@ -1,0 +1,27 @@
+managed implementation in class zbp_r_dh_wfaction unique;
+strict ( 2 );
+
+define behavior for ZR_DH_WfAction alias WfAction
+persistent table zdh_wf_action
+with additional save
+lock master
+authorization master ( global )
+{
+  create;
+  update;
+  delete;
+
+  field ( readonly ) ChangedBy, ChangedAt;
+  field ( mandatory : create, readonly : update ) ClassName;
+  determination setChanged on modify { create; field Active, Descr; }
+  validation validateName on save { create; field Active; }
+
+  mapping for zdh_wf_action
+    {
+      ClassName        = classname;
+      Active           = active;
+      Descr            = descr;
+      ChangedBy        = changed_by;
+      ChangedAt        = changed_at;
+    }
+}

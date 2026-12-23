@@ -1,0 +1,32 @@
+[
+ {
+  "StepName": "İK doğrulaması",
+  "OnTime": 18,
+  "Risk": 2,
+  "Late": 0
+ },
+ {
+  "StepName": "Hukuk incelemesi",
+  "OnTime": 9,
+  "Risk": 4,
+  "Late": 9
+ },
+ {
+  "StepName": "Müdür + finans direktörü",
+  "OnTime": 21,
+  "Risk": 6,
+  "Late": 7
+ },
+ {
+  "StepName": "Birim müdürü onayı",
+  "OnTime": 38,
+  "Risk": 5,
+  "Late": 6
+ },
+ {
+  "StepName": "İndeks kontrolü",
+  "OnTime": 22,
+  "Risk": 1,
+  "Late": 1
+ }
+]

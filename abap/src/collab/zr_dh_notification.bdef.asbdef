@@ -1,0 +1,24 @@
+managed implementation in class zbp_r_dh_notification unique;
+strict ( 2 );
+
+define behavior for ZR_DH_Notification alias Notification
+persistent table zdh_notif
+lock master
+authorization master ( global, instance )
+{
+  internal update;
+
+  action markRead result [1] $self;
+  static action markAllRead;
+
+  mapping for zdh_notif
+    {
+      NotifId   = notif_id;
+      Uname     = uname;
+      Kind      = kind;
+      Params    = params;
+      Link      = link;
+      CreatedAt = created_at;
+      IsRead    = is_read;
+    }
+}

@@ -1,0 +1,47 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:u="sap.ui.unified">
+	<Dialog id="rgTplDialog" title="{i18n>rgTplTitle}" contentWidth="44rem" resizable="true">
+		<VBox id="rgTplDlgBox" class="sapUiSmallMargin">
+			<Text id="rgTplLead" text="{i18n>rgTplLead}" class="zdhSub sapUiSmallMarginBottom"/>
+			<Table id="rgTplTable" items="{rg>/tpls}" noDataText="{i18n>rgTplEmpty}" contextualWidth="Auto" popinLayout="GridSmall">
+				<columns>
+					<Column id="rgTplColName"><Text id="rgTplColNameT" text="{i18n>rgTplColName}"/></Column>
+					<Column id="rgTplColFile" minScreenWidth="30rem" demandPopin="true">
+						<Text id="rgTplColFileT" text="{i18n>rgTplColFile}"/>
+					</Column>
+					<Column id="rgTplColActive" width="5rem"><Text id="rgTplColActiveT" text="{i18n>rgTplColActive}"/></Column>
+					<Column id="rgTplColActs" width="6rem" hAlign="End"><Text id="rgTplColActsT" text=""/></Column>
+				</columns>
+				<ColumnListItem id="rgTplRow">
+					<VBox id="rgTplRowName">
+						<Text id="rgTplRowTitle" text="{rg>Name}"/>
+						<Text id="rgTplRowDescr" text="{rg>Descr}" class="zdhSub"/>
+					</VBox>
+					<Text id="rgTplRowFile" text="{rg>FileName}"/>
+					<Switch id="rgTplActive" state="{rg>Active}" change=".onTplActive" customTextOn=" " customTextOff=" "/>
+					<HBox id="rgTplRowActs" justifyContent="End">
+						<Button id="rgTplDownload" icon="sap-icon://download" tooltip="{i18n>rgTplDownload}" type="Transparent"
+							press=".onTplDownload"/>
+						<Button id="rgTplDelete" icon="sap-icon://delete" tooltip="{i18n>rgTplDelete}" type="Transparent"
+							press=".onTplDelete"/>
+					</HBox>
+				</ColumnListItem>
+			</Table>
+			<Title id="rgTplAddT" text="{i18n>rgTplAdd}" level="H4" class="sapUiSmallMarginTop"/>
+			<Label id="rgTplNameL" text="{i18n>rgTplName}" required="true" labelFor="rgTplName"/>
+			<Input id="rgTplName" value="{rg>/tplNew/Name}" maxLength="80" valueState="{rg>/tplNew/errName}"
+				valueStateText="{i18n>rgRequired}"/>
+			<Label id="rgTplDescrL" text="{i18n>rgTplDescr}" labelFor="rgTplDescr" class="sapUiTinyMarginTop"/>
+			<Input id="rgTplDescr" value="{rg>/tplNew/Descr}" maxLength="255"/>
+			<Label id="rgTplFileL" text="{i18n>rgTplFile}" required="true" labelFor="rgTplFile" class="sapUiTinyMarginTop"/>
+			<u:FileUploader id="rgTplFile" width="100%" fileType="docx" maximumFileSize="2" change=".onTplFile"
+				typeMissmatch=".onTplFileWrong" fileSizeExceed=".onTplFileWrong" valueState="{rg>/tplNew/errFile}"
+				valueStateText="{i18n>rgTplFileReq}" sameFilenameAllowed="true"/>
+			<HBox id="rgTplAddBar" justifyContent="End" class="sapUiTinyMarginTop">
+				<Button id="rgTplAdd" text="{i18n>rgTplAdd}" icon="sap-icon://add" press=".onTplAdd"/>
+			</HBox>
+		</VBox>
+		<endButton>
+			<Button id="rgTplClose" text="{i18n>rgTplClose}" press=".onTplClose"/>
+		</endButton>
+	</Dialog>
+</core:FragmentDefinition>

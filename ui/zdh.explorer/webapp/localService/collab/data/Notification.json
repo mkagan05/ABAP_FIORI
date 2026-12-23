@@ -1,0 +1,29 @@
+[
+ {
+  "NotifId": "00000000-0000-0000-0000-000000000040",
+  "Uname": "TESTUSER",
+  "Kind": "TASK",
+  "Params": "[\"Müdür + finans direktörü\",\"Fatura 2026-001\"]",
+  "Link": "tasks?t=00000000-0000-0000-0000-000000007a00",
+  "CreatedAt": "2026-12-03T11:40:00.0000000Z",
+  "IsRead": false
+ },
+ {
+  "NotifId": "00000000-0000-0000-0000-000000000041",
+  "Uname": "TESTUSER",
+  "Kind": "MENTION",
+  "Params": "[\"Fatura 2026-001\",\"Murat Aydın\"]",
+  "Link": "doc/00000000-0000-0000-0000-0000000000d1",
+  "CreatedAt": "2026-12-03T09:30:00.0000000Z",
+  "IsRead": false
+ },
+ {
+  "NotifId": "00000000-0000-0000-0000-000000000042",
+  "Uname": "TESTUSER",
+  "Kind": "SHARE_READ",
+  "Params": "[\"Fatura 2026-001\",\"legal@navoimetall.uz\"]",
+  "Link": "doc/00000000-0000-0000-0000-0000000000d1",
+  "CreatedAt": "2026-12-02T12:10:00.0000000Z",
+  "IsRead": true
+ }
+]

@@ -1,0 +1,38 @@
+[
+ {
+  "TplId": "00000000-0000-0000-0007-000000000001",
+  "Lang": "tr",
+  "Text": "Sözleşme dosyası",
+  "Descr": "Şirket › İl › Sözleşme; her sözleşmenin altında sabit alt klasörler",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "TplId": "00000000-0000-0000-0007-000000000002",
+  "Lang": "tr",
+  "Text": "Personel dosyası",
+  "Descr": "Sektör › Birim › Personel; bordro klasörü gizli",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "TplId": "00000000-0000-0000-0007-000000000003",
+  "Lang": "tr",
+  "Text": "Proje dosyası",
+  "Descr": "Proje › Faz; çizim, hakediş ve tutanaklar",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "TplId": "00000000-0000-0000-0007-000000000004",
+  "Lang": "tr",
+  "Text": "Müşteri dosyası",
+  "Descr": "Müşteri › yıl; teklif, sözleşme, yazışma",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ }
+]

@@ -1,0 +1,28 @@
+[
+ {
+  "RuleId": "00000000-0000-0000-0000-00000000c001",
+  "Address": "fatura@dochub.example.uz",
+  "Doctype": "INVOICE",
+  "OrgId": "00000000-0000-0000-0007-000000000010",
+  "FolderId": null,
+  "Active": true,
+  "LocalLastChanged": "2026-11-02T09:00:00.0000000Z",
+  "LastChanged": "2026-11-02T09:00:00.0000000Z",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RuleId": "00000000-0000-0000-0000-00000000c002",
+  "Address": "ik@dochub.example.uz",
+  "Doctype": "HRFILE",
+  "OrgId": null,
+  "FolderId": null,
+  "Active": false,
+  "LocalLastChanged": "2026-11-02T09:00:00.0000000Z",
+  "LastChanged": "2026-11-02T09:00:00.0000000Z",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ }
+]

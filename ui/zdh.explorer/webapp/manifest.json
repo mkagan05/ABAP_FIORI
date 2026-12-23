@@ -1,0 +1,478 @@
+{
+	"_version": "1.49.0",
+	"sap.app": {
+		"id": "zdh.explorer",
+		"type": "application",
+		"i18n": "i18n/i18n.properties",
+		"applicationVersion": {
+			"version": "1.0.0"
+		},
+		"title": "{{appTitle}}",
+		"description": "{{appDescription}}",
+		"dataSources": {
+			"mainService": {
+				"uri": "/sap/opu/odata4/sap/zui_dh_main_o4/srvd/sap/zui_dh_main/0001/",
+				"type": "OData",
+				"settings": {
+					"odataVersion": "4.0",
+					"localUri": "localService/metadata.xml"
+				}
+			},
+			"wfService": {
+				"uri": "/sap/opu/odata4/sap/zui_dh_wf_o4/srvd/sap/zui_dh_wf/0001/",
+				"type": "OData",
+				"settings": {
+					"odataVersion": "4.0"
+				}
+			},
+			"collabService": {
+				"uri": "/sap/opu/odata4/sap/zui_dh_collab_o4/srvd/sap/zui_dh_collab/0001/",
+				"type": "OData",
+				"settings": {
+					"odataVersion": "4.0"
+				}
+			}
+		},
+		"crossNavigation": {
+			"inbounds": {
+				"search": {
+					"semanticObject": "DocHubDocument",
+					"action": "search",
+					"title": "{{appTitle}}",
+					"signature": {
+						"parameters": {},
+						"additionalParameters": "allowed"
+					}
+				},
+				"display": {
+					"semanticObject": "DocHubDocument",
+					"action": "display",
+					"title": "{{displayTitle}}",
+					"signature": {
+						"parameters": {
+							"DocId": {
+								"required": true
+							}
+						},
+						"additionalParameters": "ignored"
+					}
+				}
+			}
+		}
+	},
+	"sap.ui": {
+		"technology": "UI5",
+		"icon": "sap-icon://documents",
+		"deviceTypes": {
+			"desktop": true,
+			"tablet": true,
+			"phone": true
+		},
+		"supportedThemes": [
+			"sap_horizon",
+			"sap_horizon_dark"
+		]
+	},
+	"sap.ui5": {
+		"flexEnabled": true,
+		"dependencies": {
+			"minUI5Version": "1.108.0",
+			"libs": {
+				"sap.m": {},
+				"sap.ui.core": {},
+				"sap.fe.templates": {},
+				"zdh.lib": {}
+			}
+		},
+		"contentDensities": {
+			"compact": true,
+			"cozy": true
+		},
+		"models": {
+			"cfg": {
+				"type": "sap.ui.model.json.JSONModel"
+			},
+			"work": {
+				"type": "sap.ui.model.json.JSONModel"
+			},
+			"i18n": {
+				"type": "sap.ui.model.resource.ResourceModel",
+				"settings": {
+					"bundleName": "zdh.explorer.i18n.i18n",
+					"supportedLocales": [
+						"en",
+						"tr",
+						"ru",
+						"uz"
+					],
+					"fallbackLocale": "en"
+				}
+			},
+			"dh": {
+				"type": "sap.ui.model.resource.ResourceModel",
+				"settings": {
+					"bundleName": "zdh.lib.i18n.i18n",
+					"supportedLocales": [
+						"en",
+						"tr",
+						"ru",
+						"uz"
+					],
+					"fallbackLocale": "en"
+				}
+			},
+			"": {
+				"dataSource": "mainService",
+				"preload": true,
+				"settings": {
+					"synchronizationMode": "None",
+					"operationMode": "Server",
+					"autoExpandSelect": true,
+					"earlyRequests": true
+				}
+			},
+			"collab": {
+				"dataSource": "collabService",
+				"preload": false,
+				"settings": {
+					"synchronizationMode": "None",
+					"operationMode": "Server",
+					"autoExpandSelect": true
+				}
+			},
+			"wf": {
+				"dataSource": "wfService",
+				"preload": false,
+				"settings": {
+					"synchronizationMode": "None",
+					"operationMode": "Server",
+					"autoExpandSelect": true
+				}
+			}
+		},
+		"routing": {
+			"config": {},
+			"routes": [
+				{
+					"pattern": ":?query:",
+					"name": "SearchResultList",
+					"target": "SearchResultList"
+				},
+				{
+					"pattern": "Document({key}):?query:",
+					"name": "DocumentObjectPage",
+					"target": "DocumentObjectPage"
+				}
+			],
+			"targets": {
+				"SearchResultList": {
+					"type": "Component",
+					"id": "SearchResultList",
+					"name": "sap.fe.templates.ListReport",
+					"options": {
+						"settings": {
+							"contextPath": "/SearchResult",
+							"variantManagement": "Page",
+							"initialLoad": "Enabled",
+							"navigation": {
+								"SearchResult": {
+									"detail": {
+										"route": "DocumentObjectPage"
+									}
+								}
+							},
+							"controlConfiguration": {
+								"@com.sap.vocabularies.UI.v1.SelectionFields": {
+									"filterFields": {
+										"IndexFilter": {
+											"availability": "Hidden"
+										}
+									}
+								},
+								"@com.sap.vocabularies.UI.v1.LineItem": {
+									"tableSettings": {
+										"type": "ResponsiveTable",
+										"selectionMode": "None"
+									}
+								}
+							}
+						}
+					}
+				},
+				"DocumentObjectPage": {
+					"type": "Component",
+					"id": "DocumentObjectPage",
+					"name": "sap.fe.templates.ObjectPage",
+					"options": {
+						"settings": {
+							"contextPath": "/Document",
+							"fullContextPath": "/Document/",
+							"editableHeaderContent": false,
+							"content": {
+								"body": {
+									"sections": {
+										"Preview": {
+											"template": "zdh.explorer.ext.fragment.Preview",
+											"title": "{i18n>previewSection}",
+											"position": {
+												"placement": "After",
+												"anchor": "General"
+											}
+										},
+										"FlowHistory": {
+											"template": "zdh.explorer.ext.fragment.FlowHistory",
+											"title": "{i18n>secFlow}",
+											"position": {
+												"placement": "After",
+												"anchor": "Versions"
+											}
+										},
+										"Track": {
+											"template": "zdh.explorer.ext.fragment.Track",
+											"title": "{i18n>secTrack}",
+											"position": {
+												"placement": "After",
+												"anchor": "FlowHistory"
+											}
+										},
+										"Comments": {
+											"template": "zdh.explorer.ext.fragment.Comments",
+											"title": "{i18n>secComments}",
+											"position": {
+												"placement": "After",
+												"anchor": "Track"
+											}
+										},
+										"Related": {
+											"template": "zdh.explorer.ext.fragment.Related",
+											"title": "{i18n>secRelated}",
+											"position": {
+												"placement": "After",
+												"anchor": "Comments"
+											}
+										},
+										"Signatures": {
+											"template": "zdh.explorer.ext.fragment.Signatures",
+											"title": "{i18n>secSign}",
+											"position": {
+												"placement": "After",
+												"anchor": "Related"
+											}
+										},
+										"Access": {
+											"template": "zdh.explorer.ext.fragment.Access",
+											"title": "{i18n>secAccess}",
+											"position": {
+												"placement": "After",
+												"anchor": "Signatures"
+											}
+										},
+										"AccessLog": {
+											"template": "zdh.explorer.ext.fragment.AccessLog",
+											"title": "{i18n>secAccessLog}",
+											"position": {
+												"placement": "After",
+												"anchor": "Access"
+											}
+										}
+									}
+								},
+								"header": {
+									"actions": {
+										"download": {
+											"press": "zdh.explorer.ext.controller.DocActions.onDownload",
+											"text": "{i18n>download}",
+											"visible": true,
+											"enabled": true
+										},
+										"editOnline": {
+											"press": "zdh.explorer.ext.controller.DocOffice.onEditOnline",
+											"text": "{i18n>editOnline}",
+											"visible": "{= ${work>/office} === true }",
+											"enabled": true,
+											"position": {
+												"placement": "After",
+												"anchor": "download"
+											}
+										},
+										"markup": {
+											"press": "zdh.explorer.ext.controller.DocMarkup.onToggle",
+											"text": "{i18n>markup}",
+											"visible": "{= ${work>/markable} === true }",
+											"enabled": true,
+											"position": {
+												"placement": "After",
+												"anchor": "editOnline"
+											}
+										},
+										"checkOut": {
+											"press": "zdh.explorer.ext.controller.DocActions.onCheckOut",
+											"text": "{i18n>checkOut}",
+											"visible": "{= !%{CheckedOutBy} }",
+											"enabled": true,
+											"position": {
+												"placement": "After",
+												"anchor": "markup"
+											}
+										},
+										"checkIn": {
+											"press": "zdh.explorer.ext.controller.DocActions.onCheckIn",
+											"text": "{i18n>checkIn}",
+											"visible": "{= %{CheckedOutByMe} === true }",
+											"enabled": true,
+											"position": {
+												"placement": "After",
+												"anchor": "checkOut"
+											}
+										},
+										"release": {
+											"press": "zdh.explorer.ext.controller.DocActions.onRelease",
+											"text": "{i18n>release}",
+											"visible": "{= %{CheckedOutByMe} === true }",
+											"enabled": true,
+											"position": {
+												"placement": "After",
+												"anchor": "checkIn"
+											}
+										},
+										"mail": {
+											"press": "zdh.explorer.ext.controller.DocActions.onMail",
+											"text": "{i18n>mail}",
+											"visible": true,
+											"enabled": true,
+											"position": {
+												"placement": "After",
+												"anchor": "release"
+											}
+										},
+										"link": {
+											"press": "zdh.explorer.ext.controller.DocActions.onLink",
+											"text": "{i18n>link}",
+											"visible": true,
+											"enabled": true,
+											"position": {
+												"placement": "After",
+												"anchor": "mail"
+											}
+										},
+										"sign": {
+											"press": "zdh.explorer.ext.controller.DocActions.onSign",
+											"text": "{i18n>sign}",
+											"visible": true,
+											"enabled": true,
+											"position": {
+												"placement": "After",
+												"anchor": "link"
+											}
+										},
+										"newVersion": {
+											"press": "zdh.explorer.ext.controller.NewVersion.onPress",
+											"text": "{i18n>newVersion}",
+											"visible": true,
+											"enabled": true,
+											"position": {
+												"placement": "After",
+												"anchor": "sign"
+											}
+										},
+										"startFlow": {
+											"press": "zdh.explorer.ext.controller.StartFlow.onPress",
+											"text": "{i18n>startFlow}",
+											"visible": "{= !!%{WfId} }",
+											"enabled": true,
+											"position": {
+												"placement": "After",
+												"anchor": "newVersion"
+											}
+										},
+										"archive": {
+											"press": "zdh.explorer.ext.controller.DocActions.onArchive",
+											"text": "{i18n>archive}",
+											"visible": "{= %{Status} === 'D' }",
+											"enabled": true,
+											"position": {
+												"placement": "After",
+												"anchor": "startFlow"
+											}
+										},
+										"placeHold": {
+											"press": "zdh.explorer.ext.controller.DocActions.onPlaceHold",
+											"text": "{i18n>holdPlace}",
+											"visible": "{= %{Hold} !== true }",
+											"enabled": true,
+											"position": {
+												"placement": "After",
+												"anchor": "archive"
+											}
+										},
+										"releaseHold": {
+											"press": "zdh.explorer.ext.controller.DocActions.onReleaseHold",
+											"text": "{i18n>holdRelease}",
+											"visible": "{= %{Hold} === true }",
+											"enabled": true,
+											"position": {
+												"placement": "After",
+												"anchor": "placeHold"
+											}
+										}
+									},
+									"facets": {
+										"DocChips": {
+											"template": "zdh.explorer.ext.fragment.DocChips",
+											"title": "{i18n>chipsTitle}",
+											"stashed": false,
+											"requestGroupId": "Decoration",
+											"flexSettings": {
+												"designtime": "Default"
+											}
+										}
+									}
+								}
+							},
+							"controlConfiguration": {
+								"_Versions/@com.sap.vocabularies.UI.v1.LineItem": {
+									"tableSettings": {
+										"type": "ResponsiveTable",
+										"selectionMode": "Single"
+									},
+									"actions": {
+										"reviewChanges": {
+											"press": "zdh.explorer.ext.controller.DocActions.onReviewChanges",
+											"text": "{i18n>reviewChanges}",
+											"visible": "{= ${work>/docx} === true }",
+											"enabled": true,
+											"requiresSelection": false
+										},
+										"compare": {
+											"press": "zdh.explorer.ext.controller.DocActions.onCompare",
+											"text": "{i18n>compare}",
+											"visible": "{= ${work>/docx} === true }",
+											"enabled": true,
+											"requiresSelection": true
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"extends": {
+			"extensions": {
+				"sap.ui.controllerExtensions": {
+					"sap.fe.templates.ListReport.ListReportController#zdh.explorer::SearchResultList": {
+						"controllerName": "zdh.explorer.ext.controller.ListReportExt"
+					},
+					"sap.fe.templates.ObjectPage.ObjectPageController#zdh.explorer::DocumentObjectPage": {
+						"controllerName": "zdh.explorer.ext.controller.ObjectPageExt"
+					}
+				}
+			}
+		}
+	},
+	"sap.fiori": {
+		"registrationIds": [],
+		"archeType": "transactional"
+	}
+}

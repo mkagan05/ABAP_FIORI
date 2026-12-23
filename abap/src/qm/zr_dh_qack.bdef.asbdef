@@ -1,0 +1,24 @@
+managed implementation in class zbp_r_dh_qack unique;
+strict ( 2 );
+
+// Okuma onayı (plan M6 Ruling 2, 4): satırları yürürlüğe alma yazar; kullanıcı yalnız kendi satırını onaylar.
+define behavior for ZR_DH_QAck alias QAck
+persistent table zdh_qack
+with additional save
+lock master
+authorization master ( global )
+{
+  field ( readonly ) QdocId, Rev, Uname, DueDate, Status, StatusShown, AckAt, IsMine;
+
+  action ( features : instance ) acknowledge result [1] $self;
+
+  mapping for zdh_qack
+    {
+      QdocId  = qdoc_id;
+      Rev     = rev;
+      Uname   = uname;
+      DueDate = due_date;
+      Status  = status;
+      AckAt   = ack_at;
+    }
+}

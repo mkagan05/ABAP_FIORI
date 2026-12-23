@@ -1,0 +1,32 @@
+managed implementation in class zbp_r_dh_server unique;
+strict ( 2 );
+
+define behavior for ZR_DH_Server alias Server
+persistent table zdh_server
+with additional save
+lock master
+authorization master ( global )
+{
+  create;
+  update;
+  delete;
+
+  field ( readonly ) DiskPct, Status, LastTestAt, LastMs;
+  field ( mandatory : create, readonly : update ) ServerId;
+  action test result [1] $self;
+  static action testAll result [1] ZA_DH_TestSum;
+
+  mapping for zdh_server
+    {
+      ServerId         = server_id;
+      Host             = host;
+      Dest             = dest;
+      Descr            = descr;
+      Version          = version;
+      CertTo           = cert_to;
+      DiskPct          = disk_pct;
+      Status           = status;
+      LastTestAt       = last_test_at;
+      LastMs           = last_ms;
+    }
+}

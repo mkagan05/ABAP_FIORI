@@ -1,0 +1,32 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+	<Dialog id="usAsDialog" title="{i18n>usAssign}" contentWidth="28rem" busy="{au>/saving}" busyIndicatorDelay="0">
+		<form:SimpleForm id="usAsForm" editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+			<Label id="usAsRoleLabel" text="{i18n>auColRole}" required="true"/>
+			<Select id="usAsRole" selectedKey="{au>/assign/role}" items="{au>/roleList}" width="100%">
+				<core:Item id="usAsRoleItem" key="{au>RoleId}" text="{au>label}"/>
+			</Select>
+			<Label id="usAsScopeLabel" text="{i18n>auColScope}" required="true"/>
+			<Select id="usAsScope" selectedKey="{au>/assign/scope}" width="100%">
+				<core:Item id="usAsScopeO" key="O" text="{i18n>authScope_O}"/>
+				<core:Item id="usAsScopeS" key="S" text="{i18n>authScope_S}"/>
+				<core:Item id="usAsScopeB" key="B" text="{i18n>authScope_B}"/>
+				<core:Item id="usAsScopeA" key="A" text="{i18n>authScope_A}"/>
+			</Select>
+			<Label id="usAsUnitLabel" text="{i18n>orgKind_U}" required="true" visible="{= ${au>/assign/scope} === 'B' }"/>
+			<Select id="usAsUnit" selectedKey="{au>/assign/org}" items="{au>/unitList}" width="100%" forceSelection="false"
+				visible="{= ${au>/assign/scope} === 'B' }" valueState="{au>/assign/orgState}">
+				<core:Item id="usAsUnitItem" key="{au>key}" text="{au>text}"/>
+			</Select>
+			<Label id="usAsFromLabel" text="{i18n>usValidFrom}"/>
+			<DatePicker id="usAsFrom" value="{au>/assign/from}" valueFormat="yyyy-MM-dd"/>
+			<Label id="usAsToLabel" text="{i18n>usValidTo}"/>
+			<DatePicker id="usAsTo" value="{au>/assign/to}" valueFormat="yyyy-MM-dd"/>
+		</form:SimpleForm>
+		<beginButton>
+			<Button id="usAsSave" text="{i18n>auSave}" type="Emphasized" press=".onAssignSave"/>
+		</beginButton>
+		<endButton>
+			<Button id="usAsCancel" text="{i18n>auCancel}" press=".onDialogCancel"/>
+		</endButton>
+	</Dialog>
+</core:FragmentDefinition>

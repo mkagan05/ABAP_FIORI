@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<library xmlns="http://www.sap.com/sap.ui.library.xsd">
+	<name>zdh.lib</name>
+	<vendor>DocHub</vendor>
+	<version>${version}</version>
+	<documentation>DocHub ortak UI5 kütüphanesi: ECharts kontrolü, belge önizleme, yükleme, biçimlendiriciler</documentation>
+	<dependencies>
+		<dependency>
+			<libraryName>sap.ui.core</libraryName>
+		</dependency>
+		<dependency>
+			<libraryName>sap.m</libraryName>
+		</dependency>
+	</dependencies>
+	<appData>
+		<manifest xmlns="http://www.sap.com/ui5/buildext/manifest">
+			<i18n>
+				<bundleUrl>messagebundle.properties</bundleUrl>
+				<supportedLocales>
+					<locale>en</locale>
+					<locale>tr</locale>
+					<locale>ru</locale>
+					<locale>uz</locale>
+				</supportedLocales>
+				<fallbackLocale>en</fallbackLocale>
+			</i18n>
+		</manifest>
+	</appData>
+</library>

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<abapGit version="v1.0.0" serializer="LCL_OBJECT_FUGR" serializer_version="v1.0.0">
+ <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
+  <asx:values>
+   <AREAT>DocHub flow system step try</AREAT>
+   <INCLUDES>
+    <SOBJ_NAME>LZDH_WF_TRYTOP</SOBJ_NAME>
+    <SOBJ_NAME>SAPLZDH_WF_TRY</SOBJ_NAME>
+   </INCLUDES>
+   <FUNCTIONS>
+    <item>
+     <FUNCNAME>Z_DH_WF_TRY</FUNCNAME>
+     <REMOTE_CALL>R</REMOTE_CALL>
+     <SHORT_TEXT>DocHub: try a flow system step (rolled back)</SHORT_TEXT>
+     <IMPORT>
+      <RSIMP>
+       <PARAMETER>IV_FLOW</PARAMETER>
+       <TYP>ZDH_WF_ID</TYP>
+      </RSIMP>
+      <RSIMP>
+       <PARAMETER>IV_VER</PARAMETER>
+       <TYP>INT4</TYP>
+      </RSIMP>
+      <RSIMP>
+       <PARAMETER>IV_STEP</PARAMETER>
+       <TYP>ZDH_WF_STEP_ID</TYP>
+      </RSIMP>
+      <RSIMP>
+       <PARAMETER>IV_VARS</PARAMETER>
+       <OPTIONAL>X</OPTIONAL>
+       <TYP>STRING</TYP>
+      </RSIMP>
+     </IMPORT>
+     <EXPORT>
+      <RSEXP>
+       <PARAMETER>EV_RESULT</PARAMETER>
+       <TYP>STRING</TYP>
+      </RSEXP>
+     </EXPORT>
+     <DOCUMENTATION>
+      <RSFDO>
+       <PARAMETER>IV_FLOW</PARAMETER>
+       <KIND>P</KIND>
+       <STEXT>Flow id</STEXT>
+      </RSFDO>
+      <RSFDO>
+       <PARAMETER>IV_VER</PARAMETER>
+       <KIND>P</KIND>
+       <STEXT>Flow version</STEXT>
+      </RSFDO>
+      <RSFDO>
+       <PARAMETER>IV_STEP</PARAMETER>
+       <KIND>P</KIND>
+       <STEXT>Step id</STEXT>
+      </RSFDO>
+      <RSFDO>
+       <PARAMETER>IV_VARS</PARAMETER>
+       <KIND>P</KIND>
+       <STEXT>Variable start values (JSON object)</STEXT>
+      </RSFDO>
+      <RSFDO>
+       <PARAMETER>EV_RESULT</PARAMETER>
+       <KIND>P</KIND>
+       <STEXT>Result rows (JSON array)</STEXT>
+      </RSFDO>
+     </DOCUMENTATION>
+    </item>
+   </FUNCTIONS>
+  </asx:values>
+ </asx:abap>
+</abapGit>

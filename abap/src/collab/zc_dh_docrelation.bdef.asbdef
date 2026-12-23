@@ -1,0 +1,8 @@
+projection;
+strict ( 2 );
+
+define behavior for ZC_DH_DocRelation alias DocRelation
+{
+  use create;
+  use delete;
+}

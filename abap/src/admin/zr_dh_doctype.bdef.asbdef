@@ -1,0 +1,158 @@
+managed implementation in class zbp_r_dh_doctype unique;
+strict ( 2 );
+with draft;
+
+define behavior for ZR_DH_DocType alias DocType
+persistent table zdh_dtype
+with additional save
+draft table zdh_dtype_d
+lock master total etag LastChanged
+authorization master ( global )
+etag master LocalLastChanged
+{
+  create;
+  update;
+  delete ( precheck );
+
+  field ( readonly ) LocalLastChanged, LastChanged;
+  field ( mandatory : create, readonly : update ) Doctype;
+  association _DocTypeField { create; with draft; }
+  association _DocTypeDupKey { create; with draft; }
+  association _DocTypeTx { create; with draft; }
+  association _DocTypeFieldTx { create; with draft; }
+  validation validateRepo on save { create; update; field RepoId; }
+  static function suggestFields parameter ZA_DH_SapObj result [0..*] ZA_DH_FieldSug;
+  static function fillFromSap parameter ZA_DH_SapFill result [0..*] ZA_DH_IndexValue;
+
+  draft action Edit;
+  draft action Activate;
+  draft action Discard;
+  draft action Resume;
+  draft determine action Prepare { validation validateRepo; validation DocTypeField~validateVlist; }
+
+  mapping for zdh_dtype
+    {
+      Doctype          = doctype;
+      RepoId           = repo_id;
+      RetentionMonths  = retention_months;
+      Kvkk             = kvkk;
+      ConfDefault      = conf_default;
+      VersionMode      = version_mode;
+      Active           = active;
+      RetAction        = ret_action;
+      WfId             = wf_id;
+      WfStart          = wf_start;
+      SapObj           = sap_obj;
+      SapObjText       = sap_obj_text;
+      RetStart         = ret_start;
+      LegalBasis       = legal_basis;
+      HoldAllowed      = hold_allowed;
+      Formats          = formats;
+      MaxMb            = max_mb;
+      MaxVersions      = max_versions;
+      MuteAssign       = mute_assign;
+      MuteSla          = mute_sla;
+      NotifRet90       = notif_ret90;
+      LocalLastChanged = local_last_changed;
+      LastChanged      = last_changed;
+    }
+}
+
+define behavior for ZR_DH_DocTypeField alias DocTypeField
+persistent table zdh_dtfld
+with additional save
+draft table zdh_dtfld_d
+lock dependent by _DocType
+authorization dependent by _DocType
+etag dependent by _DocType
+{
+  update;
+  delete;
+
+  field ( readonly ) Doctype;
+  field ( mandatory : create, readonly : update ) Fieldname;
+  association _DocType { with draft; }
+  validation validateVlist on save { create; update; field Vlist; }
+
+  mapping for zdh_dtfld
+    {
+      Doctype          = doctype;
+      Fieldname        = fieldname;
+      Ftype            = ftype;
+      Flen             = flen;
+      Required         = required;
+      Searchable       = searchable;
+      Facet            = facet;
+      Vlist            = vlist;
+      Seq              = seq;
+      SapSrc           = sap_src;
+    }
+}
+
+define behavior for ZR_DH_DocTypeDupKey alias DocTypeDupKey
+persistent table zdh_dupkey
+with additional save
+draft table zdh_dupkey_d
+lock dependent by _DocType
+authorization dependent by _DocType
+etag dependent by _DocType
+{
+  delete;
+
+  field ( readonly ) Doctype;
+  field ( mandatory : create, readonly : update ) Fieldname;
+  association _DocType { with draft; }
+
+  mapping for zdh_dupkey
+    {
+      Doctype          = doctype;
+      Fieldname        = fieldname;
+    }
+}
+
+define behavior for ZR_DH_DocTypeTx alias DocTypeTx
+persistent table zdh_dtypet
+with additional save
+draft table zdh_dtypet_d
+lock dependent by _DocType
+authorization dependent by _DocType
+etag dependent by _DocType
+{
+  update;
+  delete;
+
+  field ( readonly ) Doctype;
+  field ( mandatory : create, readonly : update ) Lang;
+  association _DocType { with draft; }
+
+  mapping for zdh_dtypet
+    {
+      Doctype          = doctype;
+      Lang             = lang;
+      Text             = text;
+    }
+}
+
+define behavior for ZR_DH_DocTypeFieldTx alias DocTypeFieldTx
+persistent table zdh_dtfldt
+with additional save
+draft table zdh_dtfldt_d
+lock dependent by _DocType
+authorization dependent by _DocType
+etag dependent by _DocType
+{
+  update;
+  delete;
+
+  field ( readonly ) Doctype;
+  field ( mandatory : create, readonly : update ) Fieldname, Lang;
+  association _DocType { with draft; }
+
+  mapping for zdh_dtfldt
+    {
+      Doctype          = doctype;
+      Fieldname        = fieldname;
+      Lang             = lang;
+      Text             = text;
+    }
+}

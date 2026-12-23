@@ -1,0 +1,25 @@
+projection;
+strict ( 2 );
+use draft;
+
+define behavior for ZC_DH_User alias User
+{
+  use create;
+  use update;
+  use delete;
+  use action Edit;
+  use action Activate;
+  use action Discard;
+  use action Resume;
+  use action Prepare;
+  use action lock;
+  use action unlock;
+  use action syncFromSap;
+  use association _UserLock { create; with draft; }
+}
+
+define behavior for ZC_DH_UserLock alias UserLock
+{
+  use delete;
+  use association _User { with draft; }
+}

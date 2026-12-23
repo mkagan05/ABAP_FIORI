@@ -1,0 +1,6 @@
+@EndUserText.label: 'Saved search base access'
+@MappingRole: true
+define role ZR_DH_SAVEDSEARCH {
+  grant select on ZR_DH_SavedSearch
+    where Uname = aspect user or Shared = 'X';
+}

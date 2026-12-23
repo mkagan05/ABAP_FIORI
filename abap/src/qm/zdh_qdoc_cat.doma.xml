@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<abapGit version="v1.0.0" serializer="LCL_OBJECT_DOMA" serializer_version="v1.0.0">
+ <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
+  <asx:values>
+   <DD01V>
+    <DOMNAME>ZDH_QDOC_CAT</DOMNAME>
+    <DDLANGUAGE>E</DDLANGUAGE>
+    <DATATYPE>CHAR</DATATYPE>
+    <LENG>000002</LENG>
+    <OUTPUTLEN>000002</OUTPUTLEN>
+    <VALEXI>X</VALEXI>
+    <DDTEXT>DocHub controlled document category</DDTEXT>
+    <DOMMASTER>E</DOMMASTER>
+   </DD01V>
+   <DD07V_TAB>
+    <DD07V>
+     <DOMNAME>ZDH_QDOC_CAT</DOMNAME>
+     <VALPOS>0001</VALPOS>
+     <DDLANGUAGE>E</DDLANGUAGE>
+     <DOMVALUE_L>PR</DOMVALUE_L>
+     <DDTEXT>Procedure</DDTEXT>
+    </DD07V>
+    <DD07V>
+     <DOMNAME>ZDH_QDOC_CAT</DOMNAME>
+     <VALPOS>0002</VALPOS>
+     <DDLANGUAGE>E</DDLANGUAGE>
+     <DOMVALUE_L>TL</DOMVALUE_L>
+     <DDTEXT>Instruction</DDTEXT>
+    </DD07V>
+    <DD07V>
+     <DOMNAME>ZDH_QDOC_CAT</DOMNAME>
+     <VALPOS>0003</VALPOS>
+     <DDLANGUAGE>E</DDLANGUAGE>
+     <DOMVALUE_L>FR</DOMVALUE_L>
+     <DDTEXT>Form</DDTEXT>
+    </DD07V>
+    <DD07V>
+     <DOMNAME>ZDH_QDOC_CAT</DOMNAME>
+     <VALPOS>0004</VALPOS>
+     <DDLANGUAGE>E</DDLANGUAGE>
+     <DOMVALUE_L>PL</DOMVALUE_L>
+     <DDTEXT>Policy</DDTEXT>
+    </DD07V>
+    <DD07V>
+     <DOMNAME>ZDH_QDOC_CAT</DOMNAME>
+     <VALPOS>0005</VALPOS>
+     <DDLANGUAGE>E</DDLANGUAGE>
+     <DOMVALUE_L>PN</DOMVALUE_L>
+     <DDTEXT>Plan</DDTEXT>
+    </DD07V>
+    <DD07V>
+     <DOMNAME>ZDH_QDOC_CAT</DOMNAME>
+     <VALPOS>0006</VALPOS>
+     <DDLANGUAGE>E</DDLANGUAGE>
+     <DOMVALUE_L>EK</DOMVALUE_L>
+     <DDTEXT>Manual</DDTEXT>
+    </DD07V>
+    <DD07V>
+     <DOMNAME>ZDH_QDOC_CAT</DOMNAME>
+     <VALPOS>0007</VALPOS>
+     <DDLANGUAGE>E</DDLANGUAGE>
+     <DOMVALUE_L>SP</DOMVALUE_L>
+     <DDTEXT>Specification</DDTEXT>
+    </DD07V>
+    <DD07V>
+     <DOMNAME>ZDH_QDOC_CAT</DOMNAME>
+     <VALPOS>0008</VALPOS>
+     <DDLANGUAGE>E</DDLANGUAGE>
+     <DOMVALUE_L>DK</DOMVALUE_L>
+     <DDTEXT>External document</DDTEXT>
+    </DD07V>
+   </DD07V_TAB>
+  </asx:values>
+ </asx:abap>
+</abapGit>

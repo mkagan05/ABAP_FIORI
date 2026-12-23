@@ -1,0 +1,38 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:grid="sap.ui.layout.cssgrid">
+	<Dialog id="qcNewDialog" title="{i18n>qcNewTitle}" contentWidth="34rem">
+		<grid:CSSGrid id="qcNewGrid" gridTemplateColumns="1fr 1fr" gridGap="0.75rem 1rem" class="sapUiSmallMargin">
+			<VBox id="qcNewDocBox">
+				<layoutData><grid:GridItemLayoutData gridColumn="1 / -1"/></layoutData>
+				<Label id="qcNewDocL" text="{i18n>qcDocL}" required="true" labelFor="qcNewDoc"/>
+				<Select id="qcNewDoc" selectedKey="{qc>/nw/QdocId}" items="{qc>/qdocs}" width="100%" forceSelection="false"
+					valueState="{qc>/err/QdocId}" valueStateText="{i18n>qdRequired}" change=".onFieldChange">
+					<core:Item id="qcNewDocItem" key="{qc>QdocId}" text="{qc>Code} · {qc>DocTitle}"/>
+				</Select>
+			</VBox>
+			<VBox id="qcNewReasonBox">
+				<Label id="qcNewReasonL" text="{i18n>qcReasonL}" labelFor="qcNewReason"/>
+				<Select id="qcNewReason" selectedKey="{qc>/nw/Reason}" items="{qc>/reasons}" width="100%">
+					<core:Item id="qcNewReasonItem" key="{qc>key}" text="{qc>text}"/>
+				</Select>
+			</VBox>
+			<VBox id="qcNewPrioBox">
+				<Label id="qcNewPrioL" text="{i18n>qcPrioL}" labelFor="qcNewPrio"/>
+				<Select id="qcNewPrio" selectedKey="{qc>/nw/Prio}" items="{qc>/prios}" width="100%">
+					<core:Item id="qcNewPrioItem" key="{qc>key}" text="{qc>text}"/>
+				</Select>
+			</VBox>
+			<VBox id="qcNewTextBox">
+				<layoutData><grid:GridItemLayoutData gridColumn="1 / -1"/></layoutData>
+				<Label id="qcNewTextL" text="{i18n>qcTextL}" required="true" labelFor="qcNewText"/>
+				<TextArea id="qcNewText" value="{qc>/nw/Text}" rows="4" width="100%" maxLength="255"
+					valueState="{qc>/err/Text}" valueStateText="{i18n>qdRequired}" liveChange=".onFieldChange"/>
+			</VBox>
+		</grid:CSSGrid>
+		<beginButton>
+			<Button id="qcNewOk" text="{i18n>qdSave}" type="Emphasized" press=".onNewOk" enabled="{= !${qc>/saving} }"/>
+		</beginButton>
+		<endButton>
+			<Button id="qcNewCancel" text="{i18n>qpCancel}" press=".onDialogCancel"/>
+		</endButton>
+	</Dialog>
+</core:FragmentDefinition>

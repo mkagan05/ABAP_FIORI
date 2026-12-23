@@ -1,0 +1,43 @@
+<mvc:View controllerName="zdh.main.screens.system.Trash" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:f="sap.f"
+	displayBlock="true" height="100%">
+	<Page id="trPage" showHeader="false" class="zdhScreen">
+		<VBox id="trBox" class="zdhScreenBody">
+			<HBox id="trHead" class="zdhScreenHead" justifyContent="SpaceBetween" alignItems="Start">
+				<VBox id="trHeadText">
+					<Title id="trTitle" text="{i18n>navTrash}" level="H2" titleStyle="H3"/>
+					<Text id="trLead" text="{sys>/lead}" class="zdhLead"/>
+				</VBox>
+				<HBox id="trActions" class="sapUiTinyMarginTop">
+					<layoutData><FlexItemData id="trActionsFlex" shrinkFactor="0"/></layoutData>
+					<Button id="trPurge" text="{i18n>trPurge}" icon="sap-icon://delete" type="Reject" press=".onPurge"
+						enabled="{= ${sys>/selected} > 0 &amp;&amp; !${sys>/busy} }"/>
+				</HBox>
+			</HBox>
+
+			<f:Card id="trCard">
+				<f:content>
+					<Table id="trTable" items="{sys>/rows}" mode="MultiSelect" selectionChange=".onSelect" width="100%"
+						busy="{sys>/busy}" busyIndicatorDelay="0" noDataText="{i18n>trEmpty}" contextualWidth="Auto"
+						popinLayout="GridSmall">
+						<columns>
+							<Column id="trColDoc"><Text id="trColDocText" text="{i18n>trColDoc}"/></Column>
+							<Column id="trColType" width="10rem"><Text id="trColTypeText" text="{i18n>trColType}"/></Column>
+							<Column id="trColBy" width="11rem"><Text id="trColByText" text="{i18n>trColBy}"/></Column>
+							<Column id="trColAt" width="8rem"><Text id="trColAtText" text="{i18n>trColAt}"/></Column>
+							<Column id="trColLeft" width="6rem"><Text id="trColLeftText" text="{i18n>trColLeft}"/></Column>
+							<Column id="trColAct" width="9rem" hAlign="End"/>
+						</columns>
+						<ColumnListItem id="trItem">
+							<ObjectIdentifier id="trItemDoc" title="{sys>Title}" text="{sys>sub}"/>
+							<Text id="trItemType" text="{sys>type}"/>
+							<Text id="trItemBy" text="{sys>by}"/>
+							<Text id="trItemAt" text="{sys>at}"/>
+							<ObjectStatus id="trItemLeft" text="{sys>left}" state="{sys>leftState}"/>
+							<Button id="trRestore" text="{i18n>trRestore}" icon="sap-icon://undo" type="Transparent" press=".onRestore"/>
+						</ColumnListItem>
+					</Table>
+				</f:content>
+			</f:Card>
+		</VBox>
+	</Page>
+</mvc:View>

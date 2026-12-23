@@ -1,0 +1,8 @@
+@EndUserText.label: 'DocHub e-mail attachment access'
+@MappingRole: true
+// Plan M8 Task 6: kuralın türünde ve biriminde UP izni olan kişi; yönetici hepsini.
+define role ZC_DH_MAILATTACHMENT {
+  grant select on ZC_DH_MailAttachment
+    where _Visible.Uname = aspect user
+       or ( ) = aspect pfcg_auth( ZDH_APP, ACTVT = '02' );
+}

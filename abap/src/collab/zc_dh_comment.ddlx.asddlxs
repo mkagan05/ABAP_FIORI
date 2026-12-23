@@ -1,0 +1,26 @@
+@Metadata.layer: #CORE
+@UI.headerInfo: { typeName: 'Comment', typeNamePlural: 'Comment', title: { value: 'Text' } }
+annotate entity ZC_DH_Comment with
+{
+  @UI.facet: [
+    { id: 'General', purpose: #STANDARD, type: #IDENTIFICATION_REFERENCE, label: 'General', position: 10 }
+  ]
+  @UI.hidden: true
+  CommentId;
+
+  @UI: { lineItem: [{ position: 10 }], identification: [{ position: 10 }] }
+  DocId;
+
+  @UI: { lineItem: [{ position: 20 }], identification: [{ position: 20 }] }
+  Uname;
+
+  @UI: { lineItem: [{ position: 30 }], identification: [{ position: 30 }] }
+  CreatedAt;
+
+  @UI: { lineItem: [{ position: 40 }], identification: [{ position: 40 }] }
+  Text;
+
+  @UI: { lineItem: [{ position: 50 }], identification: [{ position: 50 }] }
+  Mentions;
+
+}

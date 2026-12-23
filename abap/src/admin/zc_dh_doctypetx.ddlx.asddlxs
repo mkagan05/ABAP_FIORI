@@ -1,0 +1,17 @@
+@Metadata.layer: #CORE
+@UI.headerInfo: { typeName: 'Document type text', typeNamePlural: 'Document type text', title: { value: 'Text' } }
+annotate entity ZC_DH_DocTypeTx with
+{
+  @UI.facet: [
+    { id: 'General', purpose: #STANDARD, type: #IDENTIFICATION_REFERENCE, label: 'General', position: 10 }
+  ]
+  @UI.hidden: true
+  Doctype;
+
+  @UI: { lineItem: [{ position: 10 }], identification: [{ position: 10 }] }
+  Lang;
+
+  @UI: { lineItem: [{ position: 20 }], identification: [{ position: 20 }] }
+  Text;
+
+}

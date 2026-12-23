@@ -1,0 +1,20 @@
+@Metadata.layer: #CORE
+@UI.headerInfo: { typeName: 'Index field text', typeNamePlural: 'Index field text', title: { value: 'Text' } }
+annotate entity ZC_DH_DocTypeFieldTx with
+{
+  @UI.facet: [
+    { id: 'General', purpose: #STANDARD, type: #IDENTIFICATION_REFERENCE, label: 'General', position: 10 }
+  ]
+  @UI.hidden: true
+  Doctype;
+
+  @UI: { lineItem: [{ position: 10 }], identification: [{ position: 10 }] }
+  Fieldname;
+
+  @UI: { lineItem: [{ position: 20 }], identification: [{ position: 20 }] }
+  Lang;
+
+  @UI: { lineItem: [{ position: 30 }], identification: [{ position: 30 }] }
+  Text;
+
+}

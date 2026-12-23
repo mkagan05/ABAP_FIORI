@@ -1,0 +1,8 @@
+projection;
+strict ( 2 );
+
+define behavior for ZC_DH_IntCfg alias IntCfg
+{
+  use update;
+  use action test;
+}

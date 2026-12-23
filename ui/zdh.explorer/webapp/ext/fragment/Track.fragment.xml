@@ -1,0 +1,11 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:zdh="zdh.lib">
+	<VBox id="track" core:require="{ DocActions: 'zdh/explorer/ext/controller/DocActions', DocChips: 'zdh/explorer/ext/fragment/DocChips' }">
+		<ObjectStatus id="trackSummary" icon="sap-icon://customer-history" state="Information"
+			text="{ parts: [{ path: 'doc>/summary' }, { path: 'i18n>trSummary' }], formatter: 'DocChips.summary' }"
+			visible="{= !!${doc>/summary/Holder} }"/>
+		<zdh:Timeline id="trackTimeline" items="{ path: 'doc>/track', templateShareable: false }" class="sapUiSmallMarginTop">
+			<zdh:TimelineItem id="trackItem" title="{doc>title}" state="{doc>state}"
+				text="{ parts: [{ path: 'doc>text' }, { path: 'doc>time' }], formatter: 'DocChips.trackText' }"/>
+		</zdh:Timeline>
+	</VBox>
+</core:FragmentDefinition>

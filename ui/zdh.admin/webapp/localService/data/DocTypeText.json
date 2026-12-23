@@ -1,0 +1,18 @@
+[
+ {
+  "Doctype": "INVOICE",
+  "Lang": "en",
+  "Text": "Invoice",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "Doctype": "HRFILE",
+  "Lang": "en",
+  "Text": "Personnel file",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ }
+]

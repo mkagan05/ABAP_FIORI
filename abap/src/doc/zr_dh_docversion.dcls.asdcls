@@ -1,0 +1,8 @@
+@EndUserText.label: 'DocHub document version base access'
+@MappingRole: true
+define role ZR_DH_DOCVERSION {
+  grant select on ZR_DH_DocVersion
+    where _Document._Visible.Uname = aspect user
+      // Ara sürümleri yalnız belgede CH hakkı olanlar görür (plan M4 Ruling 7).
+      and ( IsInterim = '' or _Document._Editor.Uname = aspect user );
+}

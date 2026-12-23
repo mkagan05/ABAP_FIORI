@@ -1,0 +1,12 @@
+@EndUserText.label: 'DocHub quality service'
+define service ZUI_DH_QM {
+  expose ZC_DH_QDoc             as QDoc;
+  expose ZC_DH_QDist            as QDist;
+  expose ZC_DH_QRev             as QRev;
+  expose ZC_DH_QCr              as QCr;
+  expose ZC_DH_QAck             as QAck;
+  expose ZI_DH_RoleText         as RoleName;
+  expose ZI_DH_OrgText          as OrgName;
+  expose ZI_DH_WfUserVH         as UserName;
+  expose ZC_DH_QDocPick         as DocPick;
+}

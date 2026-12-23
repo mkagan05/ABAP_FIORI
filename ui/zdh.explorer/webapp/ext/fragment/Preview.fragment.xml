@@ -1,0 +1,18 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:lib="zdh.lib">
+	<VBox id="previewBox" core:require="{ DocMarkup: 'zdh/explorer/ext/controller/DocMarkup' }">
+		<!-- İşaretleme (M4): araçlar (Seç, Vurgula, Not, Çiz, Damga, renk) katmanın kendi çubuğunda -->
+		<OverflowToolbar id="markupBar" visible="{= ${work>/markup} === true }">
+			<Title id="markupTitle" text="{i18n>mkTitle}" level="H5"/>
+			<ToolbarSpacer id="markupSpacer"/>
+			<CheckBox id="markupShow" text="{i18n>mkShow}" selected="{work>/showMarks}" select="DocMarkup.onShowChange"/>
+			<Button id="markedPdf" text="{i18n>mkPdf}" icon="sap-icon://pdf-attachment" press="DocMarkup.onDownloadPdf"/>
+			<Button id="markupDone" text="{i18n>mkDone}" type="Emphasized" press="DocMarkup.onDone"/>
+		</OverflowToolbar>
+		<lib:DocPreview id="docPreview" height="640px">
+			<lib:overlay>
+				<lib:MarkupLayer id="markupLayer" marks="{work>/shown}" editable="{= ${work>/markup} === true }"
+					create="DocMarkup.onCreate" remove="DocMarkup.onRemove"/>
+			</lib:overlay>
+		</lib:DocPreview>
+	</VBox>
+</core:FragmentDefinition>

@@ -1,0 +1,46 @@
+[
+ {
+  "Doctype": "INVOICE",
+  "Text": "Gelen fatura"
+ },
+ {
+  "Doctype": "CONTRACT",
+  "Text": "Satış sözleşmesi"
+ },
+ {
+  "Doctype": "ZFI_INV",
+  "Text": "Gelen fatura"
+ },
+ {
+  "Doctype": "ZFI_PAY",
+  "Text": "Ödeme belgesi"
+ },
+ {
+  "Doctype": "ZSD_CTR",
+  "Text": "Satış sözleşmesi"
+ },
+ {
+  "Doctype": "ZMM_PO",
+  "Text": "Satınalma siparişi eki"
+ },
+ {
+  "Doctype": "ZHR_PER",
+  "Text": "Personel özlük belgesi"
+ },
+ {
+  "Doctype": "ZLG_CTR",
+  "Text": "Hukuki sözleşme"
+ },
+ {
+  "Doctype": "ZDM_DRW",
+  "Text": "Teknik çizim"
+ },
+ {
+  "Doctype": "ZEV_IN",
+  "Text": "Gelen evrak"
+ },
+ {
+  "Doctype": "ZEV_OUT",
+  "Text": "Giden evrak"
+ }
+]

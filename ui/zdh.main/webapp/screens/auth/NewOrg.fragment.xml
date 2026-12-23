@@ -1,0 +1,24 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+	<Dialog id="orgNewDialog" title="{i18n>orgNewTitle}" contentWidth="28rem" busy="{au>/saving}" busyIndicatorDelay="0">
+		<form:SimpleForm id="orgNewForm" editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+			<Label id="orgNewParentLabel" text="{i18n>orgParent}"/>
+			<Select id="orgNewParent" selectedKey="{au>/newOrg/parent}" items="{au>/parents}" width="100%">
+				<core:Item id="orgNewParentItem" key="{au>key}" text="{au>text}"/>
+			</Select>
+			<Label id="orgNewCodeLabel" text="{i18n>orgNewCode}" required="true"/>
+			<Input id="orgNewCode" value="{au>/newOrg/code}" maxLength="20" valueState="{au>/newOrg/codeState}"/>
+			<Label id="orgNewNameLabel" text="{i18n>orgNewName}" required="true"/>
+			<Input id="orgNewName" value="{au>/newOrg/name}" maxLength="60" valueState="{au>/newOrg/nameState}"/>
+			<Label id="orgNewCcLabel" text="{i18n>orgCostCenter}"/>
+			<Input id="orgNewCc" value="{au>/newOrg/cc}" maxLength="10"/>
+			<Label id="orgNewMgrLabel" text="{i18n>orgNewMgr}"/>
+			<Input id="orgNewMgr" value="{au>/newOrg/mgr}" maxLength="12"/>
+		</form:SimpleForm>
+		<beginButton>
+			<Button id="orgNewSave" text="{i18n>auSave}" type="Emphasized" press=".onNewOrgSave"/>
+		</beginButton>
+		<endButton>
+			<Button id="orgNewCancel" text="{i18n>auCancel}" press=".onDialogCancel"/>
+		</endButton>
+	</Dialog>
+</core:FragmentDefinition>

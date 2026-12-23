@@ -1,0 +1,27 @@
+managed implementation in class zbp_r_dh_wffunc unique;
+strict ( 2 );
+
+define behavior for ZR_DH_WfFunc alias WfFunc
+persistent table zdh_wf_func
+with additional save
+lock master
+authorization master ( global )
+{
+  create;
+  update;
+  delete;
+
+  field ( readonly ) ChangedBy, ChangedAt;
+  field ( mandatory : create, readonly : update ) FuncName;
+  determination setChanged on modify { create; field Active, Descr; }
+  validation validateName on save { create; field Active; }
+
+  mapping for zdh_wf_func
+    {
+      FuncName         = funcname;
+      Active           = active;
+      Descr            = descr;
+      ChangedBy        = changed_by;
+      ChangedAt        = changed_at;
+    }
+}

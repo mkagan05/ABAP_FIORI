@@ -1,0 +1,22 @@
+specVersion: "3.0"
+metadata:
+  name: zdh.lib
+type: library
+framework:
+  name: OpenUI5
+  # Ön uç SAP_UI 7.57 → UI5 1.108 (kesin yama sürümü sistemdeki sap-ui-version.json'dan doğrulanır)
+  version: "1.108.55"
+  libraries:
+    - name: sap.ui.core
+    - name: sap.m
+    - name: themelib_sap_horizon
+builder:
+  minification:
+    excludes:
+      - "zdh/lib/thirdparty/**"
+  libraryPreload:
+    excludes:
+      - "zdh/lib/thirdparty/"
+  jsdoc:
+    excludes:
+      - "zdh/lib/thirdparty/**"

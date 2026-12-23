@@ -1,0 +1,8 @@
+projection;
+strict ( 2 );
+
+define behavior for ZC_DH_Task alias Task
+{
+  use action decide;
+  use action forward;
+}

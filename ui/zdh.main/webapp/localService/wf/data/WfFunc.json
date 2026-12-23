@@ -1,0 +1,16 @@
+[
+ {
+  "FuncName": "BAPI_ACC_DOCUMENT_POST",
+  "Active": true,
+  "Descr": "Muhasebe belgesi kaydet",
+  "ChangedBy": "ARAKHIMOVA",
+  "ChangedAt": "2026-12-01T10:00:00.0000000Z"
+ },
+ {
+  "FuncName": "BAPI_INCOMINGINVOICE_CREATE",
+  "Active": true,
+  "Descr": "Gelen fatura kaydet",
+  "ChangedBy": "ARAKHIMOVA",
+  "ChangedAt": "2026-12-01T10:00:00.0000000Z"
+ }
+]

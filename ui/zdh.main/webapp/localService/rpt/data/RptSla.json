@@ -1,0 +1,37 @@
+[
+ {
+  "StepName": "İndeks kontrolü",
+  "AvgHours": 3.2,
+  "SlaHours": 8,
+  "LatePct": 4,
+  "Done": 412
+ },
+ {
+  "StepName": "Birim müdürü onayı",
+  "AvgHours": 11.8,
+  "SlaHours": 16,
+  "LatePct": 9,
+  "Done": 233
+ },
+ {
+  "StepName": "Müdür + finans direktörü",
+  "AvgHours": 21.4,
+  "SlaHours": 24,
+  "LatePct": 17,
+  "Done": 96
+ },
+ {
+  "StepName": "Hukuk incelemesi",
+  "AvgHours": 29.6,
+  "SlaHours": 24,
+  "LatePct": 38,
+  "Done": 58
+ },
+ {
+  "StepName": "İK doğrulaması",
+  "AvgHours": 6.1,
+  "SlaHours": 8,
+  "LatePct": 3,
+  "Done": 141
+ }
+]

@@ -1,0 +1,16 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+	<Dialog id="qdWdDialog" title="{i18n>qdWithdraw}" contentWidth="30rem" state="Warning" type="Message">
+		<VBox id="qdWdBox" class="sapUiSmallMargin">
+			<Text id="qdWdDoc" text="{qd>/sel/Code} · {qd>/sel/DocTitle}" class="sapUiSmallMarginBottom"/>
+			<Label id="qdWdReasonL" text="{i18n>qdWdReasonL}" required="true" labelFor="qdWdReason"/>
+			<TextArea id="qdWdReason" value="{qd>/wd/Note}" rows="3" width="100%" maxLength="255" placeholder="{i18n>qdWdReasonPh}"
+				valueState="{qd>/err/Note}" valueStateText="{i18n>qdRequired}" liveChange=".onFieldChange"/>
+		</VBox>
+		<beginButton>
+			<Button id="qdWdOk" text="{i18n>qdWithdraw}" type="Reject" press=".onWdOk" enabled="{= !${qd>/saving} }"/>
+		</beginButton>
+		<endButton>
+			<Button id="qdWdCancel" text="{i18n>qpCancel}" press=".onDialogCancel"/>
+		</endButton>
+	</Dialog>
+</core:FragmentDefinition>

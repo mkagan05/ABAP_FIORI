@@ -1,0 +1,26 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+	<Dialog id="rlFrDialog" title="{i18n>rlAddRule}" contentWidth="28rem">
+		<form:SimpleForm id="rlFrForm" editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+			<Label id="rlFrTypeLabel" text="{i18n>rlColType}" required="true"/>
+			<Select id="rlFrType" selectedKey="{au>/newRule/doctype}" items="{au>/doctypes}" change=".onRuleTypeChange" width="100%">
+				<core:Item id="rlFrTypeItem" key="{au>key}" text="{au>text}"/>
+			</Select>
+			<Label id="rlFrFieldLabel" text="{i18n>rlColField}" required="true"/>
+			<ComboBox id="rlFrField" items="{au>/fieldOpts}" placeholder="{i18n>rlFieldPh}" valueState="{au>/newRule/fieldState}" width="100%">
+				<core:Item id="rlFrFieldItem" key="{au>key}" text="{au>text}"/>
+			</ComboBox>
+			<Label id="rlFrRuleLabel" text="{i18n>rlColRule}" required="true"/>
+			<Select id="rlFrRule" selectedKey="{au>/newRule/rule}" width="100%">
+				<core:Item id="rlFrRuleH" key="H" text="{i18n>authRule_H}"/>
+				<core:Item id="rlFrRuleM" key="M" text="{i18n>authRule_M}"/>
+				<core:Item id="rlFrRuleR" key="R" text="{i18n>authRule_R}"/>
+			</Select>
+		</form:SimpleForm>
+		<beginButton>
+			<Button id="rlFrSave" text="{i18n>auSave}" type="Emphasized" press=".onRuleSave"/>
+		</beginButton>
+		<endButton>
+			<Button id="rlFrCancel" text="{i18n>auCancel}" press=".onDialogCancel"/>
+		</endButton>
+	</Dialog>
+</core:FragmentDefinition>

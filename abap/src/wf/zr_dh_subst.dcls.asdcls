@@ -1,0 +1,6 @@
+@EndUserText.label: 'Substitution base access'
+@MappingRole: true
+define role ZR_DH_SUBST {
+  grant select on ZR_DH_Subst
+    where Uname = aspect user or ( ) = aspect pfcg_auth( ZDH_APP, ACTVT = '02' );
+}

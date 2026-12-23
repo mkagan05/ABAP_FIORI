@@ -1,0 +1,684 @@
+{
+	"_version": "1.49.0",
+	"sap.app": {
+		"id": "zdh.admin",
+		"type": "application",
+		"i18n": "i18n/i18n.properties",
+		"applicationVersion": {
+			"version": "1.0.0"
+		},
+		"title": "{{appTitle}}",
+		"description": "{{appDescription}}",
+		"dataSources": {
+			"mainService": {
+				"uri": "/sap/opu/odata4/sap/zui_dh_main_o4/srvd/sap/zui_dh_main/0001/",
+				"type": "OData",
+				"settings": {
+					"odataVersion": "4.0"
+				}
+			}
+		},
+		"crossNavigation": {
+			"inbounds": {
+				"admin": {
+					"semanticObject": "DocHubAdmin",
+					"action": "manage",
+					"title": "{{appTitle}}",
+					"signature": {
+						"parameters": {},
+						"additionalParameters": "allowed"
+					}
+				},
+				"userPref": {
+					"semanticObject": "DocHubUserPref",
+					"action": "manage",
+					"title": "{{userPrefTitle}}",
+					"signature": {
+						"parameters": {
+							"page": {
+								"defaultValue": {
+									"value": "UserPref"
+								},
+								"required": false
+							}
+						},
+						"additionalParameters": "allowed"
+					}
+				}
+			}
+		}
+	},
+	"sap.ui": {
+		"technology": "UI5",
+		"deviceTypes": {
+			"desktop": true,
+			"tablet": true,
+			"phone": false
+		}
+	},
+	"sap.ui5": {
+		"flexEnabled": false,
+		"dependencies": {
+			"minUI5Version": "1.108.0",
+			"libs": {
+				"sap.m": {},
+				"sap.ui.core": {},
+				"sap.fe.templates": {},
+				"zdh.lib": {}
+			}
+		},
+		"contentDensities": {
+			"compact": true,
+			"cozy": true
+		},
+		"models": {
+			"i18n": {
+				"type": "sap.ui.model.resource.ResourceModel",
+				"settings": {
+					"bundleName": "zdh.admin.i18n.i18n",
+					"supportedLocales": [
+						"en",
+						"tr",
+						"ru",
+						"uz"
+					],
+					"fallbackLocale": "en"
+				}
+			},
+			"dh": {
+				"type": "sap.ui.model.resource.ResourceModel",
+				"settings": {
+					"bundleName": "zdh.lib.i18n.i18n",
+					"supportedLocales": [
+						"en",
+						"tr",
+						"ru",
+						"uz"
+					],
+					"fallbackLocale": "en"
+				}
+			},
+			"": {
+				"dataSource": "mainService",
+				"preload": true,
+				"settings": {
+					"synchronizationMode": "None",
+					"operationMode": "Server",
+					"autoExpandSelect": true,
+					"earlyRequests": true
+				}
+			}
+		},
+		"routing": {
+			"config": {},
+			"routes": [
+				{
+					"name": "Start",
+					"pattern": ":?query:",
+					"target": "Start"
+				},
+				{
+					"name": "DocTypeList",
+					"pattern": "DocType:?query:",
+					"target": "DocTypeList"
+				},
+				{
+					"name": "DocTypeObjectPage",
+					"pattern": "DocType({key}):?query:",
+					"target": "DocTypeObjectPage"
+				},
+				{
+					"name": "CabinetTplList",
+					"pattern": "CabinetTpl:?query:",
+					"target": "CabinetTplList"
+				},
+				{
+					"name": "CabinetTplObjectPage",
+					"pattern": "CabinetTpl({key}):?query:",
+					"target": "CabinetTplObjectPage"
+				},
+				{
+					"name": "OrgList",
+					"pattern": "Org:?query:",
+					"target": "OrgList"
+				},
+				{
+					"name": "OrgObjectPage",
+					"pattern": "Org({key}):?query:",
+					"target": "OrgObjectPage"
+				},
+				{
+					"name": "RoleList",
+					"pattern": "Role:?query:",
+					"target": "RoleList"
+				},
+				{
+					"name": "RoleObjectPage",
+					"pattern": "Role({key}):?query:",
+					"target": "RoleObjectPage"
+				},
+				{
+					"name": "UserRoleList",
+					"pattern": "UserRole:?query:",
+					"target": "UserRoleList"
+				},
+				{
+					"name": "UserRoleObjectPage",
+					"pattern": "UserRole({key}):?query:",
+					"target": "UserRoleObjectPage"
+				},
+				{
+					"name": "ValueListList",
+					"pattern": "ValueList:?query:",
+					"target": "ValueListList"
+				},
+				{
+					"name": "ValueListObjectPage",
+					"pattern": "ValueList({key}):?query:",
+					"target": "ValueListObjectPage"
+				},
+				{
+					"name": "RepoList",
+					"pattern": "Repo:?query:",
+					"target": "RepoList"
+				},
+				{
+					"name": "RepoObjectPage",
+					"pattern": "Repo({key}):?query:",
+					"target": "RepoObjectPage"
+				},
+				{
+					"name": "ConfigList",
+					"pattern": "Config:?query:",
+					"target": "ConfigList"
+				},
+				{
+					"name": "ConfigObjectPage",
+					"pattern": "Config({key}):?query:",
+					"target": "ConfigObjectPage"
+				},
+				{
+					"name": "UserPrefList",
+					"pattern": "UserPref:?query:",
+					"target": "UserPrefList"
+				},
+				{
+					"name": "UserPrefObjectPage",
+					"pattern": "UserPref({key}):?query:",
+					"target": "UserPrefObjectPage"
+				},
+				{
+					"name": "AuditList",
+					"pattern": "Audit:?query:",
+					"target": "AuditList"
+				},
+				{
+					"name": "AccessLogList",
+					"pattern": "AccessLog:?query:",
+					"target": "AccessLogList"
+				},
+				{
+					"name": "MailRuleList",
+					"pattern": "MailRule:?query:",
+					"target": "MailRuleList"
+				},
+				{
+					"name": "MailRuleObjectPage",
+					"pattern": "MailRule({key}):?query:",
+					"target": "MailRuleObjectPage"
+				}
+			],
+			"targets": {
+				"Start": {
+					"type": "Component",
+					"id": "Start",
+					"name": "sap.fe.core.fpm",
+					"options": {
+						"settings": {
+							"viewName": "zdh.admin.ext.view.Start",
+							"contextPath": "/Config"
+						}
+					}
+				},
+				"DocTypeList": {
+					"type": "Component",
+					"id": "DocTypeList",
+					"name": "sap.fe.templates.ListReport",
+					"options": {
+						"settings": {
+							"contextPath": "/DocType",
+							"variantManagement": "None",
+							"initialLoad": "Enabled",
+							"controlConfiguration": {
+								"@com.sap.vocabularies.UI.v1.LineItem": {
+									"tableSettings": {
+										"type": "ResponsiveTable"
+									}
+								}
+							},
+							"navigation": {
+								"DocType": {
+									"detail": {
+										"route": "DocTypeObjectPage"
+									}
+								}
+							}
+						}
+					}
+				},
+				"DocTypeObjectPage": {
+					"type": "Component",
+					"id": "DocTypeObjectPage",
+					"name": "sap.fe.templates.ObjectPage",
+					"options": {
+						"settings": {
+							"contextPath": "/DocType",
+							"editableHeaderContent": false,
+							"fullContextPath": "/DocType/"
+						}
+					}
+				},
+				"CabinetTplList": {
+					"type": "Component",
+					"id": "CabinetTplList",
+					"name": "sap.fe.templates.ListReport",
+					"options": {
+						"settings": {
+							"contextPath": "/CabinetTpl",
+							"variantManagement": "None",
+							"initialLoad": "Enabled",
+							"controlConfiguration": {
+								"@com.sap.vocabularies.UI.v1.LineItem": {
+									"tableSettings": {
+										"type": "ResponsiveTable"
+									}
+								}
+							},
+							"navigation": {
+								"CabinetTpl": {
+									"detail": {
+										"route": "CabinetTplObjectPage"
+									}
+								}
+							}
+						}
+					}
+				},
+				"CabinetTplObjectPage": {
+					"type": "Component",
+					"id": "CabinetTplObjectPage",
+					"name": "sap.fe.templates.ObjectPage",
+					"options": {
+						"settings": {
+							"contextPath": "/CabinetTpl",
+							"editableHeaderContent": false,
+							"fullContextPath": "/CabinetTpl/"
+						}
+					}
+				},
+				"OrgList": {
+					"type": "Component",
+					"id": "OrgList",
+					"name": "sap.fe.templates.ListReport",
+					"options": {
+						"settings": {
+							"contextPath": "/Org",
+							"variantManagement": "None",
+							"initialLoad": "Enabled",
+							"controlConfiguration": {
+								"@com.sap.vocabularies.UI.v1.LineItem": {
+									"tableSettings": {
+										"type": "ResponsiveTable"
+									}
+								}
+							},
+							"navigation": {
+								"Org": {
+									"detail": {
+										"route": "OrgObjectPage"
+									}
+								}
+							}
+						}
+					}
+				},
+				"OrgObjectPage": {
+					"type": "Component",
+					"id": "OrgObjectPage",
+					"name": "sap.fe.templates.ObjectPage",
+					"options": {
+						"settings": {
+							"contextPath": "/Org",
+							"editableHeaderContent": false,
+							"fullContextPath": "/Org/"
+						}
+					}
+				},
+				"RoleList": {
+					"type": "Component",
+					"id": "RoleList",
+					"name": "sap.fe.templates.ListReport",
+					"options": {
+						"settings": {
+							"contextPath": "/Role",
+							"variantManagement": "None",
+							"initialLoad": "Enabled",
+							"controlConfiguration": {
+								"@com.sap.vocabularies.UI.v1.LineItem": {
+									"tableSettings": {
+										"type": "ResponsiveTable"
+									}
+								}
+							},
+							"navigation": {
+								"Role": {
+									"detail": {
+										"route": "RoleObjectPage"
+									}
+								}
+							}
+						}
+					}
+				},
+				"RoleObjectPage": {
+					"type": "Component",
+					"id": "RoleObjectPage",
+					"name": "sap.fe.templates.ObjectPage",
+					"options": {
+						"settings": {
+							"contextPath": "/Role",
+							"editableHeaderContent": false,
+							"fullContextPath": "/Role/"
+						}
+					}
+				},
+				"UserRoleList": {
+					"type": "Component",
+					"id": "UserRoleList",
+					"name": "sap.fe.templates.ListReport",
+					"options": {
+						"settings": {
+							"contextPath": "/UserRole",
+							"variantManagement": "None",
+							"initialLoad": "Enabled",
+							"controlConfiguration": {
+								"@com.sap.vocabularies.UI.v1.LineItem": {
+									"tableSettings": {
+										"type": "ResponsiveTable"
+									}
+								}
+							},
+							"navigation": {
+								"UserRole": {
+									"detail": {
+										"route": "UserRoleObjectPage"
+									}
+								}
+							}
+						}
+					}
+				},
+				"UserRoleObjectPage": {
+					"type": "Component",
+					"id": "UserRoleObjectPage",
+					"name": "sap.fe.templates.ObjectPage",
+					"options": {
+						"settings": {
+							"contextPath": "/UserRole",
+							"editableHeaderContent": false,
+							"fullContextPath": "/UserRole/"
+						}
+					}
+				},
+				"ValueListList": {
+					"type": "Component",
+					"id": "ValueListList",
+					"name": "sap.fe.templates.ListReport",
+					"options": {
+						"settings": {
+							"contextPath": "/ValueList",
+							"variantManagement": "None",
+							"initialLoad": "Enabled",
+							"controlConfiguration": {
+								"@com.sap.vocabularies.UI.v1.LineItem": {
+									"tableSettings": {
+										"type": "ResponsiveTable"
+									}
+								}
+							},
+							"navigation": {
+								"ValueList": {
+									"detail": {
+										"route": "ValueListObjectPage"
+									}
+								}
+							}
+						}
+					}
+				},
+				"ValueListObjectPage": {
+					"type": "Component",
+					"id": "ValueListObjectPage",
+					"name": "sap.fe.templates.ObjectPage",
+					"options": {
+						"settings": {
+							"contextPath": "/ValueList",
+							"editableHeaderContent": false,
+							"fullContextPath": "/ValueList/"
+						}
+					}
+				},
+				"RepoList": {
+					"type": "Component",
+					"id": "RepoList",
+					"name": "sap.fe.templates.ListReport",
+					"options": {
+						"settings": {
+							"contextPath": "/Repo",
+							"variantManagement": "None",
+							"initialLoad": "Enabled",
+							"controlConfiguration": {
+								"@com.sap.vocabularies.UI.v1.LineItem": {
+									"tableSettings": {
+										"type": "ResponsiveTable"
+									}
+								}
+							},
+							"navigation": {
+								"Repo": {
+									"detail": {
+										"route": "RepoObjectPage"
+									}
+								}
+							}
+						}
+					}
+				},
+				"RepoObjectPage": {
+					"type": "Component",
+					"id": "RepoObjectPage",
+					"name": "sap.fe.templates.ObjectPage",
+					"options": {
+						"settings": {
+							"contextPath": "/Repo",
+							"editableHeaderContent": false,
+							"content": {
+								"body": {
+									"sections": {
+										"StorageWarning": {
+											"template": "zdh.admin.ext.fragment.RepoStorageWarning",
+											"title": "{i18n>storageSection}",
+											"visible": "{= %{StorageKind} === 'DB' }",
+											"position": {
+												"placement": "Before",
+												"anchor": "General"
+											}
+										}
+									}
+								}
+							},
+							"fullContextPath": "/Repo/"
+						}
+					}
+				},
+				"ConfigList": {
+					"type": "Component",
+					"id": "ConfigList",
+					"name": "sap.fe.templates.ListReport",
+					"options": {
+						"settings": {
+							"contextPath": "/Config",
+							"variantManagement": "None",
+							"initialLoad": "Enabled",
+							"controlConfiguration": {
+								"@com.sap.vocabularies.UI.v1.LineItem": {
+									"tableSettings": {
+										"type": "ResponsiveTable"
+									}
+								}
+							},
+							"navigation": {
+								"Config": {
+									"detail": {
+										"route": "ConfigObjectPage"
+									}
+								}
+							}
+						}
+					}
+				},
+				"ConfigObjectPage": {
+					"type": "Component",
+					"id": "ConfigObjectPage",
+					"name": "sap.fe.templates.ObjectPage",
+					"options": {
+						"settings": {
+							"contextPath": "/Config",
+							"editableHeaderContent": false,
+							"fullContextPath": "/Config/"
+						}
+					}
+				},
+				"UserPrefList": {
+					"type": "Component",
+					"id": "UserPrefList",
+					"name": "sap.fe.templates.ListReport",
+					"options": {
+						"settings": {
+							"contextPath": "/UserPref",
+							"variantManagement": "None",
+							"initialLoad": "Enabled",
+							"controlConfiguration": {
+								"@com.sap.vocabularies.UI.v1.LineItem": {
+									"tableSettings": {
+										"type": "ResponsiveTable"
+									}
+								}
+							},
+							"navigation": {
+								"UserPref": {
+									"detail": {
+										"route": "UserPrefObjectPage"
+									}
+								}
+							}
+						}
+					}
+				},
+				"UserPrefObjectPage": {
+					"type": "Component",
+					"id": "UserPrefObjectPage",
+					"name": "sap.fe.templates.ObjectPage",
+					"options": {
+						"settings": {
+							"contextPath": "/UserPref",
+							"editableHeaderContent": false,
+							"fullContextPath": "/UserPref/"
+						}
+					}
+				},
+				"AuditList": {
+					"type": "Component",
+					"id": "AuditList",
+					"name": "sap.fe.templates.ListReport",
+					"options": {
+						"settings": {
+							"contextPath": "/Audit",
+							"variantManagement": "None",
+							"initialLoad": "Enabled",
+							"controlConfiguration": {
+								"@com.sap.vocabularies.UI.v1.LineItem": {
+									"tableSettings": {
+										"type": "ResponsiveTable",
+										"selectionMode": "None"
+									}
+								}
+							}
+						}
+					}
+				},
+				"AccessLogList": {
+					"type": "Component",
+					"id": "AccessLogList",
+					"name": "sap.fe.templates.ListReport",
+					"options": {
+						"settings": {
+							"contextPath": "/AccessLog",
+							"variantManagement": "None",
+							"initialLoad": "Enabled",
+							"controlConfiguration": {
+								"@com.sap.vocabularies.UI.v1.LineItem": {
+									"tableSettings": {
+										"type": "ResponsiveTable",
+										"selectionMode": "None"
+									}
+								}
+							}
+						}
+					}
+				},
+				"MailRuleList": {
+					"type": "Component",
+					"id": "MailRuleList",
+					"name": "sap.fe.templates.ListReport",
+					"options": {
+						"settings": {
+							"contextPath": "/MailRule",
+							"variantManagement": "None",
+							"initialLoad": "Enabled",
+							"controlConfiguration": {
+								"@com.sap.vocabularies.UI.v1.LineItem": {
+									"tableSettings": {
+										"type": "ResponsiveTable"
+									}
+								}
+							},
+							"navigation": {
+								"MailRule": {
+									"detail": {
+										"route": "MailRuleObjectPage"
+									}
+								}
+							}
+						}
+					}
+				},
+				"MailRuleObjectPage": {
+					"type": "Component",
+					"id": "MailRuleObjectPage",
+					"name": "sap.fe.templates.ObjectPage",
+					"options": {
+						"settings": {
+							"contextPath": "/MailRule",
+							"editableHeaderContent": false
+						}
+					}
+				}
+			}
+		}
+	},
+	"sap.fiori": {
+		"registrationIds": [],
+		"archeType": "transactional"
+	}
+}

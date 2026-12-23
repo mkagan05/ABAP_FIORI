@@ -1,0 +1,6 @@
+@EndUserText.label: 'Content server base access'
+@MappingRole: true
+define role ZR_DH_SERVER {
+  grant select on ZR_DH_Server
+    where ( ) = aspect pfcg_auth( ZDH_APP, ACTVT = '02' );
+}

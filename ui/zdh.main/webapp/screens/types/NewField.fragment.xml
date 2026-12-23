@@ -1,0 +1,35 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+	<Dialog id="dtNfDialog" title="{i18n>dtAddField}" contentWidth="30rem">
+		<form:SimpleForm id="dtNfForm" editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+			<Label id="dtNfNameLabel" text="{i18n>dtColName}" required="true"/>
+			<Input id="dtNfName" value="{dt>/newField/name}" maxLength="60" valueState="{dt>/newField/nameState}"/>
+			<Label id="dtNfTechLabel" text="{i18n>dtColTech}" required="true"/>
+			<Input id="dtNfTech" value="{dt>/newField/tech}" maxLength="30" valueState="{dt>/newField/techState}"/>
+			<Label id="dtNfTypeLabel" text="{i18n>dtColType}"/>
+			<Select id="dtNfType" selectedKey="{dt>/newField/type}" width="100%">
+				<core:Item id="dtNfTypeC" key="C" text="CHAR"/>
+				<core:Item id="dtNfTypeN" key="N" text="NUMC"/>
+				<core:Item id="dtNfTypeD" key="D" text="DATS"/>
+			</Select>
+			<Label id="dtNfLenLabel" text="{i18n>dtColLen}"/>
+			<Input id="dtNfLen" value="{dt>/newField/len}" type="Number"/>
+			<Label id="dtNfSrcLabel" text="{i18n>dtColSrc}"/>
+			<Input id="dtNfSrc" value="{dt>/newField/src}" maxLength="40" placeholder="BKPF-BUKRS"/>
+			<Label id="dtNfListLabel" text="{i18n>dtColList}"/>
+			<Select id="dtNfList" selectedKey="{dt>/newField/vlist}" items="{dt>/vlistOpts}" width="100%">
+				<core:Item id="dtNfListItem" key="{dt>key}" text="{dt>text}"/>
+			</Select>
+			<Label id="dtNfFlagsLabel" text=""/>
+			<HBox id="dtNfFlags">
+				<CheckBox id="dtNfReq" text="{i18n>dtColReq}" selected="{dt>/newField/req}" class="sapUiSmallMarginEnd"/>
+				<CheckBox id="dtNfSrch" text="{i18n>dtColSrch}" selected="{dt>/newField/srch}"/>
+			</HBox>
+		</form:SimpleForm>
+		<beginButton>
+			<Button id="dtNfSave" text="{i18n>dtAdd}" type="Emphasized" press=".onFieldSave"/>
+		</beginButton>
+		<endButton>
+			<Button id="dtNfCancel" text="{i18n>dtCancel}" press=".onDialogCancel"/>
+		</endButton>
+	</Dialog>
+</core:FragmentDefinition>

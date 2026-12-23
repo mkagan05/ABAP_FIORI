@@ -1,0 +1,20 @@
+[
+ {
+  "OrgId": "00000000-0000-0000-0000-0000000000a1",
+  "ParentId": "00000000-0000-0000-0000-000000000000",
+  "Code": "HQ",
+  "Kind": "C",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "OrgId": "00000000-0000-0000-0000-0000000000a2",
+  "ParentId": "00000000-0000-0000-0000-0000000000a1",
+  "Code": "FIN",
+  "Kind": "D",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ }
+]

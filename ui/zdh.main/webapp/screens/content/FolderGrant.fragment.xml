@@ -1,0 +1,29 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+	<Dialog id="cbDlgGrant" title="{i18n>cbGrantTitle}" contentWidth="28rem" busy="{cb>/saving}" busyIndicatorDelay="0">
+		<form:SimpleForm id="cbDlgGrantForm" editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+			<Label id="cbDlgGrantKindLabel" text="{i18n>cbGrantKind}"/>
+			<Select id="cbDlgGrantKind" selectedKey="{cb>/grant/kind}" width="100%" change=".onGrantKind">
+				<core:Item id="cbDlgGrantKindU" key="U" text="{i18n>cbKindUser}"/>
+				<core:Item id="cbDlgGrantKindR" key="R" text="{i18n>cbKindRole}"/>
+			</Select>
+			<Label id="cbDlgGrantWhoLabel" text="{i18n>cbGrantWho}" required="true"/>
+			<ComboBox id="cbDlgGrantWho" selectedKey="{cb>/grant/who}" value="{cb>/grant/whoText}" items="{cb>/grant/opts}"
+				width="100%" placeholder="{i18n>cbGrantWhoPh}">
+				<core:Item id="cbDlgGrantWhoItem" key="{cb>key}" text="{cb>text}"/>
+			</ComboBox>
+			<Label id="cbDlgGrantPermLabel" text="{i18n>cbGrantPerm}"/>
+			<Select id="cbDlgGrantPerm" selectedKey="{cb>/grant/effect}" width="100%">
+				<core:Item id="cbDlgGrantPermA" key="A" text="{i18n>cbPermV}"/>
+				<core:Item id="cbDlgGrantPermD" key="D" text="{i18n>cbPermD}"/>
+			</Select>
+			<Label id="cbDlgGrantHintLabel" text=""/>
+			<Text id="cbDlgGrantHint" text="{i18n>cbGrantHint}"/>
+		</form:SimpleForm>
+		<beginButton>
+			<Button id="cbDlgGrantOk" text="{i18n>cbAdd}" type="Emphasized" press=".onGrantOk"/>
+		</beginButton>
+		<endButton>
+			<Button id="cbDlgGrantCancel" text="{i18n>cbCancel}" press=".onDialogCancel"/>
+		</endButton>
+	</Dialog>
+</core:FragmentDefinition>

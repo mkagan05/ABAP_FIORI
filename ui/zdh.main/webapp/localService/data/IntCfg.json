@@ -1,0 +1,65 @@
+[
+ {
+  "Code": "ALINK",
+  "Status": "C",
+  "Dest": "",
+  "Settings": "",
+  "Sort": 1
+ },
+ {
+  "Code": "CS",
+  "Status": "C",
+  "Dest": "",
+  "Settings": "",
+  "Sort": 2
+ },
+ {
+  "Code": "HR",
+  "Status": "C",
+  "Dest": "",
+  "Settings": "",
+  "Sort": 3
+ },
+ {
+  "Code": "SSO",
+  "Status": "C",
+  "Dest": "",
+  "Settings": "",
+  "Sort": 4
+ },
+ {
+  "Code": "MAIL",
+  "Status": "C",
+  "Dest": "",
+  "Settings": "",
+  "Sort": 5
+ },
+ {
+  "Code": "ESIGN",
+  "Status": "P",
+  "Dest": "",
+  "Settings": "",
+  "Sort": 6
+ },
+ {
+  "Code": "OCR",
+  "Status": "P",
+  "Dest": "",
+  "Settings": "",
+  "Sort": 7
+ },
+ {
+  "Code": "API",
+  "Status": "C",
+  "Dest": "",
+  "Settings": "",
+  "Sort": 8
+ },
+ {
+  "Code": "SCAN",
+  "Status": "C",
+  "Dest": "",
+  "Settings": "",
+  "Sort": 9
+ }
+]

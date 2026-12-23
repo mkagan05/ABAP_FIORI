@@ -1,0 +1,4 @@
+<core:FragmentDefinition xmlns:core="sap.ui.core" xmlns="sap.m">
+	<MessageStrip id="repoStorageWarning" type="Warning" showIcon="true" text="{i18n>dbStorageWarning}"
+		visible="{= %{StorageKind} === 'DB' }"/>
+</core:FragmentDefinition>

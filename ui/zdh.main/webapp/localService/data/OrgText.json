@@ -1,0 +1,290 @@
+[
+ {
+  "OrgId": "00000000-0000-0000-0007-000000000010",
+  "Lang": "tr",
+  "Text": "Enerji",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "OrgId": "00000000-0000-0000-0007-000000000010",
+  "Lang": "en",
+  "Text": "Enerji",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "OrgId": "00000000-0000-0000-0007-000000000011",
+  "Lang": "tr",
+  "Text": "İnşaat",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "OrgId": "00000000-0000-0000-0007-000000000011",
+  "Lang": "en",
+  "Text": "İnşaat",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "OrgId": "00000000-0000-0000-0007-000000000012",
+  "Lang": "tr",
+  "Text": "Tekstil",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "OrgId": "00000000-0000-0000-0007-000000000012",
+  "Lang": "en",
+  "Text": "Tekstil",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "OrgId": "00000000-0000-0000-0007-000000000013",
+  "Lang": "tr",
+  "Text": "Lojistik",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "OrgId": "00000000-0000-0000-0007-000000000013",
+  "Lang": "en",
+  "Text": "Lojistik",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "OrgId": "00000000-0000-0000-0007-000000000014",
+  "Lang": "tr",
+  "Text": "Merkez",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "OrgId": "00000000-0000-0000-0007-000000000014",
+  "Lang": "en",
+  "Text": "Merkez",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "OrgId": "00000000-0000-0000-0000-0000000000a1",
+  "Lang": "tr",
+  "Text": "Muhasebe",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "OrgId": "00000000-0000-0000-0000-0000000000a1",
+  "Lang": "en",
+  "Text": "Muhasebe",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "OrgId": "00000000-0000-0000-0007-000000000021",
+  "Lang": "tr",
+  "Text": "Satınalma",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "OrgId": "00000000-0000-0000-0007-000000000021",
+  "Lang": "en",
+  "Text": "Satınalma",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "OrgId": "00000000-0000-0000-0007-000000000022",
+  "Lang": "tr",
+  "Text": "Hukuk",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "OrgId": "00000000-0000-0000-0007-000000000022",
+  "Lang": "en",
+  "Text": "Hukuk",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "OrgId": "00000000-0000-0000-0007-000000000023",
+  "Lang": "tr",
+  "Text": "Satış",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "OrgId": "00000000-0000-0000-0007-000000000023",
+  "Lang": "en",
+  "Text": "Satış",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "OrgId": "00000000-0000-0000-0007-000000000024",
+  "Lang": "tr",
+  "Text": "İnsan kaynakları",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "OrgId": "00000000-0000-0000-0007-000000000024",
+  "Lang": "en",
+  "Text": "İnsan kaynakları",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "OrgId": "00000000-0000-0000-0007-000000000025",
+  "Lang": "tr",
+  "Text": "Proje ve teknik",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "OrgId": "00000000-0000-0000-0007-000000000025",
+  "Lang": "en",
+  "Text": "Proje ve teknik",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "OrgId": "00000000-0000-0000-0007-000000000026",
+  "Lang": "tr",
+  "Text": "Muhasebe",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "OrgId": "00000000-0000-0000-0007-000000000026",
+  "Lang": "en",
+  "Text": "Muhasebe",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "OrgId": "00000000-0000-0000-0007-000000000027",
+  "Lang": "tr",
+  "Text": "Hukuk",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "OrgId": "00000000-0000-0000-0007-000000000027",
+  "Lang": "en",
+  "Text": "Hukuk",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "OrgId": "00000000-0000-0000-0007-000000000028",
+  "Lang": "tr",
+  "Text": "Satınalma",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "OrgId": "00000000-0000-0000-0007-000000000028",
+  "Lang": "en",
+  "Text": "Satınalma",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "OrgId": "00000000-0000-0000-0007-000000000029",
+  "Lang": "tr",
+  "Text": "İnsan kaynakları",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "OrgId": "00000000-0000-0000-0007-000000000029",
+  "Lang": "en",
+  "Text": "İnsan kaynakları",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "OrgId": "00000000-0000-0000-0007-00000000002a",
+  "Lang": "tr",
+  "Text": "Finans",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "OrgId": "00000000-0000-0000-0007-00000000002a",
+  "Lang": "en",
+  "Text": "Finans",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "OrgId": "00000000-0000-0000-0007-00000000002b",
+  "Lang": "tr",
+  "Text": "Bilgi teknolojileri",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "OrgId": "00000000-0000-0000-0007-00000000002b",
+  "Lang": "en",
+  "Text": "Bilgi teknolojileri",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "OrgId": "00000000-0000-0000-0007-00000000002c",
+  "Lang": "tr",
+  "Text": "İç denetim",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "OrgId": "00000000-0000-0000-0007-00000000002c",
+  "Lang": "en",
+  "Text": "İç denetim",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ }
+]

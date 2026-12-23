@@ -1,0 +1,6 @@
+@EndUserText.label: 'DocHub integration call log access'
+@MappingRole: true
+define role ZC_DH_INTLOG {
+  grant select on ZC_DH_IntLog
+    where ( ) = aspect pfcg_auth( ZDH_APP, ACTVT = '02' );
+}

@@ -1,0 +1,6 @@
+@EndUserText.label: 'DocHub folder usage access'
+@MappingRole: true
+define role ZC_DH_FOLDERUSAGE {
+  grant select on ZC_DH_FolderUsage
+    where Uname = aspect user;
+}

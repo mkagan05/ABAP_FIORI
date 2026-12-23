@@ -1,0 +1,250 @@
+<mvc:View controllerName="zdh.main.screens.registry.Registry" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:f="sap.f"
+	xmlns:card="sap.f.cards" xmlns:grid="sap.ui.layout.cssgrid" xmlns:form="sap.ui.layout.form" xmlns:zdh="zdh.lib"
+	xmlns:core="sap.ui.core" displayBlock="true" height="100%">
+	<Page id="rgPage" showHeader="false" class="zdhScreen">
+		<VBox id="rgBox" class="zdhScreenBody">
+			<HBox id="rgHead" justifyContent="SpaceBetween" alignItems="Start" wrap="Wrap" class="zdhScreenHead">
+				<VBox id="rgHeadText">
+					<Title id="rgTitle" text="{i18n>navEvrak}" level="H2" titleStyle="H3"/>
+					<Text id="rgLead" text="{i18n>lead_evrak}" class="zdhLead"/>
+				</VBox>
+				<HBox id="rgHeadActs">
+					<Button id="rgLabel" text="{i18n>rgLabel}" icon="sap-icon://bar-code" press=".onLabel"
+						enabled="{= !!${rg>/sel/RegNo} }" class="sapUiTinyMarginEnd"/>
+					<Button id="rgTemplates" text="{i18n>rgTemplates}" icon="sap-icon://doc-attachment" press=".onTemplates"
+						visible="{= !!${view>/admin} }" class="sapUiTinyMarginEnd"/>
+					<Button id="rgNewOut" text="{i18n>rgNewOut}" icon="sap-icon://outbox" press=".onNewOut" class="sapUiTinyMarginEnd"/>
+					<Button id="rgNewIn" text="{i18n>rgNewIn}" icon="sap-icon://add" type="Emphasized" press=".onNewIn"/>
+				</HBox>
+			</HBox>
+
+			<grid:CSSGrid id="rgKpis" gridTemplateColumns="repeat(auto-fit, minmax(13rem, 1fr))" gridGap="1rem"
+				class="zdhGridRow" items="{rg>/kpis}">
+				<zdh:KpiTile id="rgKpi" label="{rg>label}" value="{rg>value}" note="{rg>note}" tone="{rg>tone}"/>
+			</grid:CSSGrid>
+
+			<grid:CSSGrid id="rgMain" gridTemplateColumns="2fr 1fr" gridGap="1rem" class="zdhGridRow zdhGridStack">
+				<f:Card id="rgTableCard">
+					<f:header>
+						<card:Header id="rgTableHeader" title="{i18n>navEvrak}"/>
+					</f:header>
+					<f:content>
+						<VBox id="rgTableBox" width="100%">
+							<SegmentedButton id="rgTabs" selectedKey="{rg>/tab}" selectionChange=".onTab" class="sapUiSmallMarginBeginEnd">
+								<items>
+									<SegmentedButtonItem id="rgTabIn" key="in" text="{i18n>rgTabIn}"/>
+									<SegmentedButtonItem id="rgTabOut" key="out" text="{i18n>rgTabOut}"/>
+									<SegmentedButtonItem id="rgTabAll" key="all" text="{i18n>rgTabAll}"/>
+								</items>
+							</SegmentedButton>
+							<Table id="rgTable" items="{rg>/rows}" width="100%" mode="SingleSelectMaster" contextualWidth="Auto"
+								popinLayout="GridSmall" busy="{rg>/busy}" busyIndicatorDelay="0" noDataText="{i18n>rgNone}"
+								selectionChange=".onSelect">
+								<columns>
+									<Column id="rgColNo" width="9rem"><Text id="rgColNoText" text="{i18n>rgColNo}"/></Column>
+									<Column id="rgColParty"><Text id="rgColPartyText" text="{i18n>rgColParty}"/></Column>
+									<Column id="rgColType" width="7.5rem" minScreenWidth="36rem" demandPopin="true">
+										<Text id="rgColTypeText" text="{i18n>rgColType}"/>
+									</Column>
+									<Column id="rgColUnit" width="7.5rem" minScreenWidth="32rem" demandPopin="true">
+										<Text id="rgColUnitText" text="{i18n>rgColUnit}"/>
+									</Column>
+									<Column id="rgColDue" width="6.5rem"><Text id="rgColDueText" text="{i18n>rgColDue}"/></Column>
+									<Column id="rgColStatus" width="8rem"><Text id="rgColStatusText" text="{i18n>rgColStatus}"/></Column>
+								</columns>
+								<ColumnListItem id="rgItem" type="Active" selected="{= ${rg>id} === ${rg>/selId} }">
+									<VBox id="rgRowNoBox">
+										<Text id="rgRowNo" text="{rg>no}" class="zdhMono"/>
+										<Text id="rgRowDate" text="{rg>date}" class="zdhSub"/>
+									</VBox>
+									<VBox id="rgRowPartyBox">
+										<Text id="rgRowParty" text="{rg>party}"/>
+										<Text id="rgRowSubj" text="{rg>subj}" class="zdhSub"/>
+									</VBox>
+									<VBox id="rgRowTypeBox">
+										<Text id="rgRowType" text="{rg>typeText}"/>
+										<Text id="rgRowCh" text="{rg>chText}" class="zdhSub"/>
+									</VBox>
+									<Text id="rgRowUnit" text="{rg>orgPath}"/>
+									<Text id="rgRowDue" text="{rg>due}"/>
+									<HBox id="rgRowStatusBox" wrap="Wrap">
+										<ObjectStatus id="rgRowStatus" text="{rg>statusText}" state="{rg>valueState}" inverted="true"
+											class="sapUiTinyMarginEnd"/>
+										<ObjectStatus id="rgRowConf" text="{rg>confPill}" visible="{= !!${rg>confPill} }" state="Indication06"
+											inverted="true"/>
+									</HBox>
+								</ColumnListItem>
+							</Table>
+						</VBox>
+					</f:content>
+				</f:Card>
+
+				<VBox id="rgSide">
+					<f:Card id="rgDetailCard" class="sapUiSmallMarginBottom">
+						<f:content>
+							<VBox id="rgDetail" class="sapUiSmallMargin" width="100%">
+								<Text id="rgNoSel" text="{i18n>rgNoSel}" visible="{= !${rg>/sel/RegId} }"/>
+								<VBox id="rgDetBody" visible="{= !!${rg>/sel/RegId} }">
+									<HBox id="rgDetHead" alignItems="Center" justifyContent="SpaceBetween">
+										<Title id="rgDetNo" text="{rg>/selRow/no}" level="H3" class="zdhMono"/>
+										<ObjectStatus id="rgDetStatus" text="{rg>/selRow/statusText}" state="{rg>/selRow/valueState}" inverted="true"/>
+									</HBox>
+									<form:SimpleForm id="rgDetForm" editable="false" layout="ResponsiveGridLayout" breakpointM="320"
+										labelSpanXL="4" labelSpanL="4" labelSpanM="4" labelSpanS="12" adjustLabelSpan="false"
+										columnsXL="1" columnsL="1" columnsM="1" emptySpanXL="0" emptySpanL="0" emptySpanM="0">
+										<Label id="rgDetPartyL" text="{= ${rg>/sel/Dir} === 'O' ? ${i18n>rgRecipient} : ${i18n>rgSender} }"/>
+										<Text id="rgDetParty" text="{rg>/sel/Party}"/>
+										<Label id="rgDetExtNoL" text="{i18n>rgExtNoL}" visible="{= !!${rg>/sel/ExtNo} }"/>
+										<Text id="rgDetExtNo" text="{rg>/sel/ExtNo}" visible="{= !!${rg>/sel/ExtNo} }"/>
+										<Label id="rgDetSubjL" text="{i18n>rgSubjectL}"/>
+										<Text id="rgDetSubj" text="{rg>/sel/Subject}"/>
+										<Label id="rgDetTypeL" text="{i18n>rgTypeL}" visible="{= ${rg>/sel/Dir} === 'I' }"/>
+										<Text id="rgDetType" text="{rg>/selRow/typeText} · {rg>/selRow/chText}" visible="{= ${rg>/sel/Dir} === 'I' }"/>
+										<Label id="rgDetUnitL" text="{i18n>rgUnitL}"/>
+										<Text id="rgDetUnit" text="{rg>/selUnit}"/>
+										<Label id="rgDetDueL" text="{i18n>rgDueL}" visible="{= ${rg>/sel/Dir} === 'I' }"/>
+										<Text id="rgDetDue" text="{rg>/selRow/due}" visible="{= ${rg>/sel/Dir} === 'I' }"/>
+										<Label id="rgDetConfL" text="{i18n>rgConfL}"/>
+										<Text id="rgDetConf" text="{rg>/selConf}"/>
+										<Label id="rgDetAttL" text="{i18n>rgAttL}"/>
+										<Text id="rgDetAtt" text="{rg>/selAtt}"/>
+										<Label id="rgDetRefL" text="{i18n>rgRefL}" visible="{= !!${rg>/sel/RefNo} }"/>
+										<Text id="rgDetRef" text="{rg>/sel/RefNo}" visible="{= !!${rg>/sel/RefNo} }"/>
+										<Label id="rgDetCabL" text="{i18n>rgCabinetL}" visible="{= !!${rg>/sel/FolderPath} }"/>
+										<Text id="rgDetCab" text="{rg>/sel/FolderPath}" visible="{= !!${rg>/sel/FolderPath} }"/>
+									</form:SimpleForm>
+									<List id="rgDocs" items="{rg>/docs}" showNoData="false" class="sapUiTinyMarginBottom">
+										<StandardListItem id="rgDocItem" title="{rg>Title}" description="{rg>FileName}" type="Active" press=".onOpenDoc"
+											icon="{= ${rg>IsMain} ? 'sap-icon://document' : 'sap-icon://attachment' }"/>
+									</List>
+									<HBox id="rgDetActs" wrap="Wrap">
+										<Button id="rgRegister" text="{i18n>rgRegisterBtn}" type="Emphasized" press=".onRegister"
+											visible="{= ${rg>/sel/Status} === 'D' }" class="sapUiTinyMarginEnd sapUiTinyMarginBottom"/>
+										<Button id="rgEdit" text="{i18n>rgEditBtn}" press=".onEdit" visible="{= ${rg>/sel/Status} === 'D' }"
+											class="sapUiTinyMarginEnd sapUiTinyMarginBottom"/>
+										<Button id="rgDelete" text="{i18n>rgDeleteBtn}" type="Reject" press=".onDelete"
+											visible="{= ${rg>/sel/Status} === 'D' }" class="sapUiTinyMarginEnd sapUiTinyMarginBottom"/>
+										<Button id="rgRoute" text="{i18n>rgRouteBtn}" type="Emphasized" press=".onRoute"
+											visible="{= ${rg>/sel/Dir} === 'I' &amp;&amp; (${rg>/sel/Status} === 'H' || ${rg>/sel/Status} === 'W') }"
+											class="sapUiTinyMarginEnd sapUiTinyMarginBottom"/>
+										<Button id="rgSend" text="{i18n>rgSendBtn}" type="Emphasized" press=".onSend"
+											visible="{= ${rg>/sel/Dir} === 'O' &amp;&amp; ${rg>/sel/Status} === 'P' }"
+											class="sapUiTinyMarginEnd sapUiTinyMarginBottom"/>
+										<Button id="rgReply" text="{i18n>rgReplyBtn}" press=".onReply"
+											visible="{= ${rg>/sel/Dir} === 'I' &amp;&amp; (${rg>/sel/Status} === 'H' || ${rg>/sel/Status} === 'W') }"
+											class="sapUiTinyMarginEnd sapUiTinyMarginBottom"/>
+										<Button id="rgMail" text="{i18n>rgMailBtn}" type="Ghost" press=".onMail" enabled="{= !!${rg>/sel/MainDocId} }"
+											class="sapUiTinyMarginEnd sapUiTinyMarginBottom"/>
+										<Button id="rgFile" text="{i18n>rgFileBtn}" type="Ghost" press=".onFile"
+											visible="{= ${rg>/sel/Status} !== 'D' }" class="sapUiTinyMarginEnd sapUiTinyMarginBottom"/>
+										<Button id="rgAddFile" text="{i18n>rgAddFileBtn}" type="Ghost" icon="sap-icon://attachment" press=".onAddFile"
+											class="sapUiTinyMarginEnd sapUiTinyMarginBottom"/>
+										<Button id="rgClose" text="{i18n>rgCloseBtn}" type="Ghost" press=".onClose"
+											visible="{= ${rg>/sel/Dir} === 'I' &amp;&amp; 'HWA'.indexOf(${rg>/sel/Status}) >= 0 &amp;&amp; !!${rg>/sel/Status} }"
+											class="sapUiTinyMarginBottom"/>
+									</HBox>
+								</VBox>
+							</VBox>
+						</f:content>
+					</f:Card>
+					<f:Card id="rgTimelineCard" visible="{= !!${rg>/sel/RegId} }">
+						<f:header>
+							<card:Header id="rgTimelineHeader" title="{i18n>rgTimelineT}"/>
+						</f:header>
+						<f:content>
+							<zdh:Timeline id="rgTimeline" items="{rg>/timeline}" class="sapUiSmallMargin">
+								<zdh:TimelineItem id="rgTlItem" title="{rg>title}" text="{rg>sub}" state="{rg>state}"/>
+							</zdh:Timeline>
+						</f:content>
+					</f:Card>
+				</VBox>
+			</grid:CSSGrid>
+
+			<f:Card id="rgForm" class="zdhGridRow">
+				<f:header>
+					<card:Header id="rgFormHeader" title="{= ${rg>/form/Dir} === 'O' ? ${i18n>rgFormOut} : ${i18n>rgFormIn} }"
+						subtitle="{i18n>rgNoHint}" statusText="{rg>/form/previewNo}"/>
+				</f:header>
+				<f:content>
+					<VBox id="rgFormBox" class="sapUiSmallMargin" width="100%">
+						<grid:CSSGrid id="rgFormGrid" gridTemplateColumns="repeat(auto-fit, minmax(18rem, 1fr))" gridGap="0.75rem 1rem">
+							<VBox id="rgPartyBox">
+								<Label id="rgPartyL" required="true" labelFor="rgParty"
+									text="{= ${rg>/form/Dir} === 'O' ? ${i18n>rgPartyOut} : ${i18n>rgPartyIn} }"/>
+								<Input id="rgParty" value="{rg>/form/Party}" placeholder="{i18n>rgPartyPh}" maxLength="80"
+									valueState="{rg>/err/Party}" valueStateText="{i18n>rgRequired}" liveChange=".onFieldChange"/>
+							</VBox>
+							<VBox id="rgExtNoBox" visible="{= ${rg>/form/Dir} === 'I' }">
+								<Label id="rgExtNoL" text="{i18n>rgExtNoF}" labelFor="rgExtNo"/>
+								<Input id="rgExtNo" value="{rg>/form/ExtNo}" placeholder="{i18n>rgExtNoPh}" maxLength="40"/>
+							</VBox>
+							<VBox id="rgRefBox" visible="{= ${rg>/form/Dir} === 'O' }">
+								<Label id="rgRefL" text="{i18n>rgRefF}" labelFor="rgRefNo"/>
+								<Input id="rgRefNo" value="{rg>/form/RefNo}" editable="false"/>
+							</VBox>
+							<VBox id="rgSubjectBox">
+								<Label id="rgSubjectL" text="{i18n>rgSubjectF}" required="true" labelFor="rgSubject"/>
+								<Input id="rgSubject" value="{rg>/form/Subject}" maxLength="120" valueState="{rg>/err/Subject}"
+									valueStateText="{i18n>rgRequired}" liveChange=".onFieldChange"/>
+							</VBox>
+							<VBox id="rgTypeBox" visible="{= ${rg>/form/Dir} === 'I' }">
+								<Label id="rgTypeL" text="{i18n>rgTypeF}" labelFor="rgType"/>
+								<Select id="rgType" selectedKey="{rg>/form/Rtype}" width="100%" items="{rg>/types}">
+									<core:Item id="rgTypeItem" key="{rg>key}" text="{rg>text}"/>
+								</Select>
+							</VBox>
+							<VBox id="rgChannelBox" visible="{= ${rg>/form/Dir} === 'I' }">
+								<Label id="rgChannelL" text="{i18n>rgChannelF}" labelFor="rgChannel"/>
+								<Select id="rgChannel" selectedKey="{rg>/form/Channel}" width="100%" items="{rg>/channels}">
+									<core:Item id="rgChannelItem" key="{rg>key}" text="{rg>text}"/>
+								</Select>
+							</VBox>
+							<VBox id="rgUnitBox">
+								<Label id="rgUnitL" required="true" labelFor="rgUnit"
+									text="{= ${rg>/form/Dir} === 'O' ? ${i18n>rgUnitOut} : ${i18n>rgUnitF} }"/>
+								<Select id="rgUnit" selectedKey="{rg>/form/OrgId}" width="100%" items="{rg>/units}" forceSelection="false"
+									valueState="{rg>/err/OrgId}" valueStateText="{i18n>rgRequired}" change=".onFieldChange">
+									<core:Item id="rgUnitItem" key="{rg>OrgId}" text="{rg>Text}"/>
+								</Select>
+							</VBox>
+							<VBox id="rgConfBox">
+								<Label id="rgConfL" text="{i18n>rgConfF}" labelFor="rgConf"/>
+								<Select id="rgConf" selectedKey="{rg>/form/ConfLevel}" width="100%" items="{rg>/confs}">
+									<core:Item id="rgConfItem" key="{rg>key}" text="{rg>text}"/>
+								</Select>
+							</VBox>
+							<VBox id="rgDueBox" visible="{= ${rg>/form/Dir} === 'I' }">
+								<Label id="rgDueL" text="{i18n>rgDueF}" labelFor="rgDue"/>
+								<Select id="rgDue" selectedKey="{rg>/form/DueRule}" width="100%" items="{rg>/dues}">
+									<core:Item id="rgDueItem" key="{rg>key}" text="{rg>text}"/>
+								</Select>
+							</VBox>
+							<VBox id="rgTplBox" visible="{= ${rg>/form/Dir} === 'O' }">
+								<Label id="rgTplL" text="{i18n>rgTplF}" labelFor="rgTpl"/>
+								<Select id="rgTpl" selectedKey="{rg>/form/TplId}" width="100%" items="{rg>/tplOptions}" forceSelection="false"
+									tooltip="{i18n>rgTplHint}">
+									<core:Item id="rgTplItem" key="{rg>TplId}" text="{rg>Name}"/>
+								</Select>
+							</VBox>
+							<VBox id="rgFolderBox">
+								<Label id="rgFolderL" text="{i18n>rgFolderF}" labelFor="rgFolder"/>
+								<Input id="rgFolder" value="{rg>/form/folderText}" editable="false"/>
+							</VBox>
+						</grid:CSSGrid>
+						<Label id="rgFilesL" text="{i18n>rgFilesF}" class="sapUiSmallMarginTop"/>
+						<zdh:Uploader id="rgFiles" height="120px" filesReady=".onFiles" fileRejected=".onFileRejected"/>
+						<Text id="rgFilesN" text="{rg>/filesText}" visible="{= ${rg>/files}.length > 0 }"/>
+						<HBox id="rgFormActs" justifyContent="SpaceBetween" alignItems="Center" wrap="Wrap" class="sapUiSmallMarginTop">
+							<CheckBox id="rgPrint" text="{i18n>rgPrint}" selected="{rg>/form/printLabel}"/>
+							<HBox id="rgFormBtns">
+								<Button id="rgDraft" text="{i18n>rgDraft}" press=".onDraft" class="sapUiTinyMarginEnd" enabled="{= !${rg>/saving} }"/>
+								<Button id="rgSave" text="{= ${rg>/form/Dir} === 'O' ? ${i18n>rgSaveOut} : ${i18n>rgSaveIn} }" type="Emphasized"
+									press=".onSave" enabled="{= !${rg>/saving} }"/>
+							</HBox>
+						</HBox>
+					</VBox>
+				</f:content>
+			</f:Card>
+		</VBox>
+	</Page>
+</mvc:View>

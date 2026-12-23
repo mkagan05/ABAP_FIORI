@@ -1,0 +1,50 @@
+[
+ {
+  "DocId": "00000000-0000-0000-000e-000000000001",
+  "Title": "Fatura 2026-031",
+  "Doctype": "ZFI_INV",
+  "TrashedBy": "ARAKHIMOVA",
+  "TrashedAt": "2026-12-02T10:00:00.0000000Z",
+  "DaysLeft": 29
+ },
+ {
+  "DocId": "00000000-0000-0000-000e-000000000002",
+  "Title": "Ödeme talimatı 2026-114",
+  "Doctype": "ZFI_PAY",
+  "TrashedBy": "MAYDIN",
+  "TrashedAt": "2026-11-28T10:00:00.0000000Z",
+  "DaysLeft": 25
+ },
+ {
+  "DocId": "00000000-0000-0000-000e-000000000003",
+  "Title": "Satış sözleşmesi taslağı · Toshkent Savdo",
+  "Doctype": "ZSD_CTR",
+  "TrashedBy": "BTURSUNOV",
+  "TrashedAt": "2026-11-24T10:00:00.0000000Z",
+  "DaysLeft": 21
+ },
+ {
+  "DocId": "00000000-0000-0000-000e-000000000004",
+  "Title": "Sipariş eki PO-4500012",
+  "Doctype": "ZMM_PO",
+  "TrashedBy": "EPETROVA",
+  "TrashedAt": "2026-11-20T10:00:00.0000000Z",
+  "DaysLeft": 17
+ },
+ {
+  "DocId": "00000000-0000-0000-000e-000000000005",
+  "Title": "Kira sözleşmesi · depo 3",
+  "Doctype": "ZLG_CTR",
+  "TrashedBy": "ZKOC",
+  "TrashedAt": "2026-11-16T10:00:00.0000000Z",
+  "DaysLeft": 13
+ },
+ {
+  "DocId": "00000000-0000-0000-000e-000000000006",
+  "Title": "Kesit çizimi rev. B",
+  "Doctype": "ZDM_DRW",
+  "TrashedBy": "ARAKHIMOVA",
+  "TrashedAt": "2026-11-12T10:00:00.0000000Z",
+  "DaysLeft": 9
+ }
+]

@@ -1,0 +1,16 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+	<Dialog id="rgFileDialog" title="{i18n>rgFileTitle}" contentWidth="28rem">
+		<VBox id="rgFileBox" class="sapUiSmallMargin">
+			<Label id="rgFileFolderL" text="{i18n>rgFileFolder}" required="true" labelFor="rgFileFolder"/>
+			<Select id="rgFileFolder" selectedKey="{rg>/file/FolderId}" width="100%" items="{rg>/folders}" forceSelection="false">
+				<core:Item id="rgFileFolderItem" key="{rg>FolderId}" text="{rg>Text}"/>
+			</Select>
+		</VBox>
+		<beginButton>
+			<Button id="rgFileOk" text="{i18n>rgFileOk}" type="Emphasized" press=".onFileOk" enabled="{= !!${rg>/file/FolderId} }"/>
+		</beginButton>
+		<endButton>
+			<Button id="rgFileCancel" text="{i18n>rgCancel}" press=".onDialogCancel"/>
+		</endButton>
+	</Dialog>
+</core:FragmentDefinition>

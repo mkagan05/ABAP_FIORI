@@ -1,0 +1,54 @@
+[
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d1",
+  "CurVer": 2,
+  "VerLabel": "v2.0",
+  "CheckedOutBy": "",
+  "CheckedOutByName": "",
+  "FinalLocked": false,
+  "EditSession": false,
+  "FileKind": "PDF",
+  "PendingChanges": 0,
+  "CanEdit": true,
+  "InFinalFlow": false
+ },
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d2",
+  "CurVer": 1,
+  "VerLabel": "v1.0",
+  "CheckedOutBy": "",
+  "CheckedOutByName": "",
+  "FinalLocked": false,
+  "EditSession": false,
+  "FileKind": "PDF",
+  "PendingChanges": 0,
+  "CanEdit": true,
+  "InFinalFlow": false
+ },
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d3",
+  "CurVer": 1,
+  "VerLabel": "v1.0",
+  "CheckedOutBy": "SIVANOV",
+  "CheckedOutByName": "Sergey Ivanov",
+  "FinalLocked": false,
+  "EditSession": false,
+  "FileKind": "OTHER",
+  "PendingChanges": 0,
+  "CanEdit": true,
+  "InFinalFlow": false
+ },
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d5",
+  "CurVer": 4,
+  "VerLabel": "v0.4",
+  "CheckedOutBy": "",
+  "CheckedOutByName": "",
+  "FinalLocked": false,
+  "EditSession": false,
+  "FileKind": "DOCX",
+  "PendingChanges": 6,
+  "CanEdit": true,
+  "InFinalFlow": true
+ }
+]

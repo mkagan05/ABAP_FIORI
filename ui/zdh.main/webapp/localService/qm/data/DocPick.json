@@ -1,0 +1,62 @@
+[
+ {
+  "DocId": "00000000-0000-0000-0000-00000000125d",
+  "Title": "Doküman ve kayıtların kontrolü prosedürü",
+  "Doctype": "QM",
+  "OrgId": "00000000-0000-0000-0000-0000000008a0"
+ },
+ {
+  "DocId": "00000000-0000-0000-0000-000000001250",
+  "Title": "Satın alma ve tedarikçi değerlendirme prosedürü",
+  "Doctype": "QM",
+  "OrgId": "00000000-0000-0000-0000-0000000008a1"
+ },
+ {
+  "DocId": "00000000-0000-0000-0000-000000001270",
+  "Title": "Beton blok üretim hattı çalışma talimatı",
+  "Doctype": "QM",
+  "OrgId": "00000000-0000-0000-0000-0000000008a2"
+ },
+ {
+  "DocId": "00000000-0000-0000-0000-000000001255",
+  "Title": "Uygunsuzluk ve düzeltici faaliyet formu",
+  "Doctype": "QM",
+  "OrgId": "00000000-0000-0000-0000-0000000008a0"
+ },
+ {
+  "DocId": "00000000-0000-0000-0000-00000000122a",
+  "Title": "Kalite politikası",
+  "Doctype": "QM",
+  "OrgId": "00000000-0000-0000-0000-0000000008a0"
+ },
+ {
+  "DocId": "00000000-0000-0000-0000-000000001285",
+  "Title": "Depo kabul ve sevkiyat talimatı",
+  "Doctype": "QM",
+  "OrgId": "00000000-0000-0000-0000-0000000008a3"
+ },
+ {
+  "DocId": "00000000-0000-0000-0000-000000001132",
+  "Title": "İş sağlığı ve güvenliği politikası (2024)",
+  "Doctype": "QM",
+  "OrgId": "00000000-0000-0000-0000-0000000008a0"
+ },
+ {
+  "DocId": "00000000-0000-0000-0000-00000000127d",
+  "Title": "Pamuk iplik kalite şartnamesi",
+  "Doctype": "QM",
+  "OrgId": "00000000-0000-0000-0000-0000000008a4"
+ },
+ {
+  "DocId": "00000000-0000-0000-0000-000000001298",
+  "Title": "Ölçüm cihazları kalibrasyon talimatı",
+  "Doctype": "QM",
+  "OrgId": "00000000-0000-0000-0000-0000000008a0"
+ },
+ {
+  "DocId": "00000000-0000-0000-0000-000000001299",
+  "Title": "İç denetim prosedürü",
+  "Doctype": "QM",
+  "OrgId": "00000000-0000-0000-0000-0000000008a0"
+ }
+]

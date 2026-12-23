@@ -1,0 +1,18 @@
+@Metadata.layer: #CORE
+@UI.headerInfo: { typeName: 'Role permission', typeNamePlural: 'Role permission', title: { value: 'RoleId' } }
+annotate entity ZC_DH_RolePerm with
+{
+  @UI.facet: [
+    { id: 'General', purpose: #STANDARD, type: #IDENTIFICATION_REFERENCE, label: 'General', position: 10 }
+  ]
+  @UI.hidden: true
+  RoleId;
+
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZC_DH_DocType', element: 'Doctype' } }]
+  @UI: { lineItem: [{ position: 10 }], identification: [{ position: 10 }] }
+  Doctype;
+
+  @UI: { lineItem: [{ position: 20 }], identification: [{ position: 20 }] }
+  Action;
+
+}

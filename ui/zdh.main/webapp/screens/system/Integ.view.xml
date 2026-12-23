@@ -1,0 +1,65 @@
+<mvc:View controllerName="zdh.main.screens.system.Integ" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:f="sap.f"
+	xmlns:card="sap.f.cards" xmlns:grid="sap.ui.layout.cssgrid" xmlns:core="sap.ui.core" displayBlock="true" height="100%">
+	<Page id="inPage" showHeader="false" class="zdhScreen">
+		<VBox id="inBox" class="zdhScreenBody">
+			<HBox id="inHead" class="zdhScreenHead" justifyContent="SpaceBetween" alignItems="Start">
+				<VBox id="inHeadText">
+					<Title id="inTitle" text="{i18n>navInteg}" level="H2" titleStyle="H3"/>
+					<Text id="inLead" text="{i18n>lead_integ}" class="zdhLead"/>
+				</VBox>
+				<Button id="inMailRules" text="{i18n>inMailRules}" icon="sap-icon://email" press=".onMailRules"/>
+			</HBox>
+
+			<grid:CSSGrid id="inCards" items="{sys>/cards}" gridTemplateColumns="repeat(auto-fill, minmax(19rem, 1fr))"
+				gridGap="1rem" class="zdhGridRow">
+				<f:Card id="inCard">
+					<f:content>
+						<VBox id="inCardBody" class="sapUiSmallMargin" width="100%">
+							<HBox id="inCardHead" alignItems="Center">
+								<core:Icon id="inIcon" src="{sys>icon}" size="1.5rem" class="sapUiSmallMarginEnd"
+									color="{= ${sys>Status} === 'P' ? 'Neutral' : 'Default' }"/>
+								<Title id="inName" text="{sys>name}" level="H4" wrapping="true"/>
+								<ToolbarSpacer id="inHeadSpacer"/>
+								<ObjectStatus id="inStatus" text="{sys>statusText}" state="{sys>state}" inverted="true"
+									class="sapUiSmallMarginBegin"/>
+							</HBox>
+							<Text id="inDescr" text="{sys>descr}" class="sapUiSmallMarginTop zdhLead"/>
+							<HBox id="inButtons" class="sapUiSmallMarginTop">
+								<Button id="inTest" text="{= ${sys>Status} === 'P' ? ${i18n>intReady} : ${i18n>intTest} }"
+									icon="{= ${sys>Status} === 'P' ? 'sap-icon://pending' : 'sap-icon://connected' }" press=".onTest"
+									enabled="{= !${sys>testing} }" class="sapUiTinyMarginEnd"/>
+								<Button id="inConfigure" text="{i18n>intConfigure}" type="Transparent" icon="sap-icon://action-settings"
+									press=".onConfigure"/>
+							</HBox>
+						</VBox>
+					</f:content>
+				</f:Card>
+			</grid:CSSGrid>
+
+			<f:Card id="inLogCard" class="sapUiSmallMarginTop">
+				<f:header>
+					<card:Header id="inLogHead" title="{i18n>intLogTitle}"/>
+				</f:header>
+				<f:content>
+					<Table id="inLog" items="{sys>/log}" width="100%" busy="{sys>/busy}" busyIndicatorDelay="0"
+						noDataText="{i18n>adNoData}" contextualWidth="Auto" popinLayout="GridSmall">
+						<columns>
+							<Column id="inColTime" width="10rem"><Text id="inColTimeText" text="{i18n>intColTime}"/></Column>
+							<Column id="inColInt"><Text id="inColIntText" text="{i18n>intColInt}"/></Column>
+							<Column id="inColOp"><Text id="inColOpText" text="{i18n>intColOp}"/></Column>
+							<Column id="inColMs" width="7rem" hAlign="End"><Text id="inColMsText" text="{i18n>intColMs}"/></Column>
+							<Column id="inColResult" width="8rem"><Text id="inColResultText" text="{i18n>intColResult}"/></Column>
+						</columns>
+						<ColumnListItem id="inLogItem">
+							<Text id="inLogTime" text="{sys>time}"/>
+							<Text id="inLogInt" text="{sys>name}"/>
+							<Text id="inLogOp" text="{sys>Op}"/>
+							<Text id="inLogMs" text="{sys>ms}"/>
+							<ObjectStatus id="inLogResult" text="{sys>resultText}" state="{sys>resultState}" tooltip="{sys>Msg}"/>
+						</ColumnListItem>
+					</Table>
+				</f:content>
+			</f:Card>
+		</VBox>
+	</Page>
+</mvc:View>

@@ -1,0 +1,183 @@
+<mvc:View controllerName="zdh.main.screens.auth.Users" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:f="sap.f"
+	xmlns:card="sap.f.cards" xmlns:grid="sap.ui.layout.cssgrid" xmlns:core="sap.ui.core" displayBlock="true" height="100%">
+	<Page id="usPage" showHeader="false" class="zdhScreen">
+		<VBox id="usBox" class="zdhScreenBody">
+			<HBox id="usHead" class="zdhScreenHead" justifyContent="SpaceBetween" alignItems="Start">
+				<VBox id="usHeadText">
+					<Title id="usTitle" text="{i18n>navUsers}" level="H2" titleStyle="H3"/>
+					<Text id="usLead" text="{i18n>lead_users}" class="zdhLead"/>
+				</VBox>
+				<HBox id="usActions" class="sapUiTinyMarginTop">
+					<layoutData><FlexItemData id="usActionsFlex" shrinkFactor="0"/></layoutData>
+					<Button id="usSync" text="{i18n>usSync}" icon="sap-icon://synchronize" press=".onSync" enabled="{= !${au>/busy} }"/>
+				</HBox>
+			</HBox>
+
+			<f:Card id="usFilterCard" class="sapUiSmallMarginBottom">
+				<f:content>
+					<HBox id="usFilters" wrap="Wrap" alignItems="End" class="sapUiSmallMargin">
+						<VBox id="usFSearchBox" class="sapUiSmallMarginEnd">
+							<Label id="usFSearchLabel" text="{i18n>usSearch}" labelFor="usFSearch"/>
+							<SearchField id="usFSearch" value="{au>/filter/q}" placeholder="{i18n>usSearchPh}" width="16rem"
+								liveChange=".onFilter" search=".onFilter"/>
+						</VBox>
+						<VBox id="usFSectorBox" class="sapUiSmallMarginEnd">
+							<Label id="usFSectorLabel" text="{i18n>orgKind_S}" labelFor="usFSector"/>
+							<Select id="usFSector" selectedKey="{au>/filter/sector}" items="{au>/sectors}" change=".onFilter" width="12rem">
+								<core:Item id="usFSectorItem" key="{au>key}" text="{au>text}"/>
+							</Select>
+						</VBox>
+						<VBox id="usFRoleBox" class="sapUiSmallMarginEnd">
+							<Label id="usFRoleLabel" text="{i18n>auColRole}" labelFor="usFRole"/>
+							<Select id="usFRole" selectedKey="{au>/filter/role}" items="{au>/roleOpts}" change=".onFilter" width="14rem">
+								<core:Item id="usFRoleItem" key="{au>key}" text="{au>text}"/>
+							</Select>
+						</VBox>
+						<VBox id="usFStatusBox" class="sapUiSmallMarginEnd">
+							<Label id="usFStatusLabel" text="{i18n>auColStatus}" labelFor="usFStatus"/>
+							<Select id="usFStatus" selectedKey="{au>/filter/status}" change=".onFilter" width="9rem">
+								<core:Item id="usFStatusAll" key="" text="{i18n>usAll}"/>
+								<core:Item id="usFStatusA" key="A" text="{i18n>authStatusA}"/>
+								<core:Item id="usFStatusL" key="L" text="{i18n>authStatusL}"/>
+							</Select>
+						</VBox>
+					</HBox>
+				</f:content>
+			</f:Card>
+
+			<grid:CSSGrid id="usMain" gridTemplateColumns="minmax(0, 3fr) minmax(0, 2fr)" gridGap="1rem" class="zdhGridRow zdhGridStack">
+				<f:Card id="usTableCard">
+					<f:content>
+						<Table id="usTable" items="{au>/rows}" width="100%" contextualWidth="Auto" popinLayout="GridSmall"
+							busy="{au>/busy}" busyIndicatorDelay="0" mode="SingleSelectMaster" selectionChange=".onUserSelect">
+							<columns>
+								<Column id="usColUser"><Text id="usColUserText" text="{i18n>auColUser}"/></Column>
+								<Column id="usColOrg"><Text id="usColOrgText" text="{i18n>auColSectorUnit}"/></Column>
+								<Column id="usColRoles">
+									<Text id="usColRolesText" text="{i18n>auColRoles}"/>
+								</Column>
+								<Column id="usColLang" width="5.5rem"><Text id="usColLangText" text="{i18n>auColLang}"/></Column>
+								<Column id="usColStatus" width="6.5rem"><Text id="usColStatusText" text="{i18n>auColStatus}"/></Column>
+							</columns>
+							<ColumnListItem id="usItem">
+								<ObjectIdentifier id="usItemName" title="{au>Name}" text="{au>Uname}"/>
+								<Text id="usItemOrg" text="{au>path}"/>
+								<Text id="usItemRoles" text="{au>roles}"/>
+								<Text id="usItemLang" text="{au>lang}"/>
+								<ObjectStatus id="usItemStatus" text="{au>statusText}" state="{au>state}"/>
+							</ColumnListItem>
+						</Table>
+					</f:content>
+				</f:Card>
+
+				<VBox id="usRight">
+					<Text id="usNoSel" text="{i18n>usNoSelection}" visible="{= !${au>/sel/Uname} }"/>
+					<VBox id="usDetail" visible="{= !!${au>/sel/Uname} }">
+						<f:Card id="usProfileCard" class="sapUiSmallMarginBottom">
+							<f:content>
+								<VBox id="usProfile" class="sapUiSmallMargin" width="100%">
+									<HBox id="usProfileHead" alignItems="Center">
+										<Avatar id="usAvatar" initials="{au>/sel/initials}" displaySize="M" class="sapUiSmallMarginEnd"/>
+										<VBox id="usProfileName">
+											<Title id="usName" text="{au>/sel/Name}" level="H3"/>
+											<Text id="usJob" text="{au>/sel/Title}"/>
+										</VBox>
+										<ToolbarSpacer id="usProfileSpacer"/>
+										<ObjectStatus id="usStatus" text="{au>/sel/statusText}" state="{au>/sel/state}" inverted="true"
+											class="sapUiSmallMarginBegin"/>
+									</HBox>
+									<Text id="usLockInfo" text="{au>/sel/LockReason}" visible="{= !!${au>/sel/Locked} }"
+										class="sapUiTinyMarginTop zdhLead"/>
+									<VBox id="usFacts" items="{au>/sel/facts}" class="sapUiSmallMarginTop">
+										<HBox id="usFact" class="zdhKv">
+											<Text id="usFactLabel" text="{au>label}" width="10rem" class="zdhKvLabel"/>
+											<Text id="usFactValue" text="{au>value}"/>
+										</HBox>
+									</VBox>
+								</VBox>
+							</f:content>
+						</f:Card>
+
+						<f:Card id="usAssignCard" class="sapUiSmallMarginBottom">
+							<f:header>
+								<card:Header id="usAssignHead" title="{i18n>usAssignsTitle}"/>
+							</f:header>
+							<f:content>
+								<VBox id="usAssignBody" width="100%">
+									<HBox id="usAssignBar" justifyContent="End" class="sapUiTinyMargin">
+										<Button id="usAssign" text="{i18n>usAssign}" icon="sap-icon://add" press=".onAssign"/>
+									</HBox>
+									<Table id="usAssigns" items="{au>/sel/assigns}" width="100%" noDataText="{i18n>usNoAssign}" busy="{au>/saving}"
+										busyIndicatorDelay="0">
+										<columns>
+											<Column id="usAColRole"><Text id="usAColRoleText" text="{i18n>auColRole}"/></Column>
+											<Column id="usAColScope" width="11rem"><Text id="usAColScopeText" text="{i18n>auColScope}"/></Column>
+											<Column id="usAColValid">
+												<Text id="usAColValidText" text="{i18n>auColValidity}"/>
+											</Column>
+											<Column id="usAColAct" width="3rem" hAlign="End"/>
+										</columns>
+										<ColumnListItem id="usAItem">
+											<VBox id="usARoleBox">
+												<Text id="usARole" text="{au>roleText}"/>
+												<Text id="usAScopeText" text="{au>scopeText}" class="zdhLead"/>
+											</VBox>
+											<Select id="usAScope" selectedKey="{au>Scope}" change=".onScopeChange" width="100%">
+												<core:Item id="usAScopeO" key="O" text="{i18n>authScope_O}"/>
+												<core:Item id="usAScopeS" key="S" text="{i18n>authScope_S}"/>
+												<core:Item id="usAScopeB" key="B" text="{i18n>authScope_B}"/>
+												<core:Item id="usAScopeA" key="A" text="{i18n>authScope_A}"/>
+											</Select>
+											<Text id="usAValid" text="{au>validity}"/>
+											<Button id="usARemove" icon="sap-icon://decline" type="Transparent" tooltip="{i18n>auRemove}"
+												press=".onRemoveAssign"/>
+										</ColumnListItem>
+									</Table>
+								</VBox>
+							</f:content>
+						</f:Card>
+
+						<f:Card id="usSubstCard" class="sapUiSmallMarginBottom">
+							<f:header>
+								<card:Header id="usSubstHead" title="{i18n>usSubstTitle}"/>
+							</f:header>
+							<f:content>
+								<VBox id="usSubstBody" class="sapUiSmallMargin" width="100%">
+									<Text id="usSubstHint" text="{i18n>usSubstHint}" class="zdhLead"/>
+									<List id="usSubstList" items="{au>/sel/substs}" noDataText="{i18n>usSubstNone}" showSeparators="Inner"
+										class="sapUiTinyMarginTop">
+										<StandardListItem id="usSubstItem" title="{au>name}" description="{au>range}" icon="sap-icon://employee"/>
+									</List>
+									<HBox id="usSubstForm" wrap="Wrap" alignItems="End" class="sapUiTinyMarginTop">
+										<VBox id="usSubstUserBox" class="sapUiSmallMarginEnd">
+											<Label id="usSubstUserLabel" text="{i18n>usSubst}" labelFor="usSubstUser"/>
+											<Select id="usSubstUser" selectedKey="{au>/subst/user}" items="{au>/substUsers}" width="12rem"
+												forceSelection="false">
+												<core:Item id="usSubstUserItem" key="{au>key}" text="{au>text}"/>
+											</Select>
+										</VBox>
+										<VBox id="usSubstRangeBox" class="sapUiSmallMarginEnd">
+											<Label id="usSubstRangeLabel" text="{i18n>usSubstRange}" labelFor="usSubstRange"/>
+											<DateRangeSelection id="usSubstRange" dateValue="{au>/subst/from}" secondDateValue="{au>/subst/to}"
+												width="14rem"/>
+										</VBox>
+										<Button id="usSubstSave" text="{i18n>usSubstSave}" press=".onSubstSave"/>
+									</HBox>
+								</VBox>
+							</f:content>
+						</f:Card>
+
+						<HBox id="usButtons" justifyContent="End">
+							<Button id="usEffective" text="{i18n>usEffective}" icon="sap-icon://key" press=".onEffective"
+								class="sapUiTinyMarginEnd"/>
+							<Button id="usLock" text="{i18n>usLock}" icon="sap-icon://locked" type="Reject" press=".onLock"
+								visible="{= !${au>/sel/Locked} }"/>
+							<Button id="usUnlock" text="{i18n>usUnlock}" icon="sap-icon://unlocked" type="Accept" press=".onUnlock"
+								visible="{= !!${au>/sel/Locked} }"/>
+						</HBox>
+					</VBox>
+				</VBox>
+			</grid:CSSGrid>
+		</VBox>
+	</Page>
+</mvc:View>

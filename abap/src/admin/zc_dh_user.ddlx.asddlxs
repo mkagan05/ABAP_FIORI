@@ -1,0 +1,25 @@
+@Metadata.layer: #CORE
+@UI.headerInfo: { typeName: 'DocHub user', typeNamePlural: 'DocHub user', title: { value: 'Uname' } }
+annotate entity ZC_DH_User with
+{
+  @UI.facet: [
+    { id: 'General', purpose: #STANDARD, type: #IDENTIFICATION_REFERENCE, label: 'General', position: 10 },
+    { id: 'UserLock', purpose: #STANDARD, type: #LINEITEM_REFERENCE, label: 'User lock', position: 20, targetElement: '_UserLock' }
+  ]
+  @UI: { lineItem: [{ position: 10 }], identification: [{ position: 10 }], selectionField: [{ position: 10 }] }
+  Uname;
+
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZC_DH_Org', element: 'OrgId' } }]
+  @UI: { lineItem: [{ position: 20 }], identification: [{ position: 20 }] }
+  OrgId;
+
+  @UI: { lineItem: [{ position: 30 }], identification: [{ position: 30 }] }
+  Title;
+
+  @UI.hidden: true
+  LocalLastChanged;
+
+  @UI.hidden: true
+  LastChanged;
+
+}

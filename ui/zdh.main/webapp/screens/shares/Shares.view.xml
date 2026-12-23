@@ -1,0 +1,88 @@
+<mvc:View controllerName="zdh.main.screens.shares.Shares" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:f="sap.f"
+	xmlns:card="sap.f.cards" xmlns:grid="sap.ui.layout.cssgrid" xmlns:zdh="zdh.lib" xmlns:core="sap.ui.core"
+	displayBlock="true" height="100%">
+	<Page id="sharesPage" showHeader="false" class="zdhScreen">
+		<VBox id="sharesBox" class="zdhScreenBody">
+			<VBox id="sharesHead" class="zdhScreenHead">
+				<Title id="sharesTitle" text="{i18n>navShares}" level="H2" titleStyle="H3"/>
+				<Text id="sharesLead" text="{i18n>lead_shares}" class="zdhLead"/>
+			</VBox>
+
+			<grid:CSSGrid id="sharesKpis" gridTemplateColumns="repeat(auto-fit, minmax(13rem, 1fr))" gridGap="1rem"
+				class="zdhGridRow" items="{sh>/kpis}">
+				<zdh:KpiTile id="sharesKpi" label="{sh>label}" value="{sh>value}" note="{sh>note}" tone="{sh>tone}"/>
+			</grid:CSSGrid>
+
+			<grid:CSSGrid id="sharesMain" gridTemplateColumns="2fr 1fr" gridGap="1rem" class="zdhGridRow zdhGridStack">
+				<f:Card id="sharesTableCard">
+					<f:content>
+						<Table id="sharesTable" items="{sh>/rows}" width="100%" contextualWidth="Auto" popinLayout="GridSmall" busy="{sh>/busy}" busyIndicatorDelay="0"
+							noDataText="{i18n>shNone}">
+							<columns>
+								<Column id="shColTarget"><Text id="shColTargetText" text="{i18n>shColTarget}"/></Column>
+								<Column id="shColTo"><Text id="shColToText" text="{i18n>shColTo}"/></Column>
+								<Column id="shColKind" minScreenWidth="56rem" demandPopin="true">
+									<Text id="shColKindText" text="{i18n>shColKind}"/>
+								</Column>
+								<Column id="shColPerm" minScreenWidth="56rem" demandPopin="true">
+									<Text id="shColPermText" text="{i18n>shColPerm}"/>
+								</Column>
+								<Column id="shColExp" width="7rem"><Text id="shColExpText" text="{i18n>shColExp}"/></Column>
+								<Column id="shColViews" hAlign="End" width="4.5rem"><Text id="shColViewsText" text="{i18n>shColViews}"/></Column>
+								<Column id="shColStatus" width="7rem"><Text id="shColStatusText" text="{i18n>shColStatus}"/></Column>
+								<Column id="shColAct" hAlign="End" width="7.5rem"/>
+							</columns>
+							<ColumnListItem id="sharesItem">
+								<Link id="sharesTarget" text="{sh>target}" enabled="{= !!${sh>docId} }" press=".onOpenDoc" class="zdhMono"/>
+								<Text id="sharesTo" text="{sh>recipient}"/>
+								<Text id="sharesKind" text="{sh>kindText}"/>
+								<HBox id="sharesPermBox" alignItems="Center">
+									<Text id="sharesPerm" text="{sh>permText}"/>
+									<core:Icon id="sharesLock" src="sap-icon://locked" visible="{sh>locked}" size="0.75rem"
+										class="sapUiTinyMarginBegin" tooltip="{i18n>shLocked}"/>
+								</HBox>
+								<Text id="sharesExp" text="{sh>expires}"/>
+								<Text id="sharesViews" text="{sh>views}"/>
+								<ObjectStatus id="sharesStatus" text="{sh>statusText}" state="{sh>statusState}" inverted="true"/>
+								<HBox id="sharesActs" justifyContent="End">
+									<Button id="sharesApprove" text="{i18n>shApprove}" type="Accept" visible="{sh>canDecide}"
+										press=".onApprove" class="sapUiTinyMarginEnd"/>
+									<Button id="sharesReject" text="{i18n>shReject}" type="Reject" visible="{sh>canDecide}"
+										press=".onReject" class="sapUiTinyMarginEnd"/>
+									<Button id="sharesRevoke" text="{i18n>shRevoke}" type="Reject" visible="{sh>canRevoke}"
+										press=".onRevoke"/>
+								</HBox>
+							</ColumnListItem>
+						</Table>
+					</f:content>
+				</f:Card>
+				<f:Card id="sharesRulesCard">
+					<f:header>
+						<card:Header id="sharesRulesHeader" title="{i18n>shRules}"/>
+					</f:header>
+					<f:content>
+						<VBox id="sharesRulesBox" class="sapUiSmallMargin">
+							<VBox id="sharesRules" items="{sh>/rules}">
+								<VBox id="sharesRule" class="sapUiTinyMarginBottom">
+									<Label id="sharesRuleLabel" text="{sh>label}"/>
+									<Text id="sharesRuleValue" text="{sh>value}"/>
+								</VBox>
+							</VBox>
+							<Button id="sharesEditRules" text="{i18n>shEditRules}" press=".onEditRules" visible="{view>/admin}"
+								class="sapUiSmallMarginTop"/>
+						</VBox>
+					</f:content>
+				</f:Card>
+			</grid:CSSGrid>
+
+			<f:Card id="sharesChartCard" class="zdhGridRow">
+				<f:header>
+					<card:Header id="sharesChartHeader" title="{i18n>shOpens}" subtitle="{i18n>shOpensHint}"/>
+				</f:header>
+				<f:content>
+					<zdh:EChart id="sharesChart" option="{sh>/chart}" height="280px"/>
+				</f:content>
+			</f:Card>
+		</VBox>
+	</Page>
+</mvc:View>

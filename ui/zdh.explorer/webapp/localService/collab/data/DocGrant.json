@@ -1,0 +1,13 @@
+[
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d2",
+  "Uname": "SIVANOV",
+  "UserName": "Sergey Ivanov",
+  "Perm": "V",
+  "ValidTo": "2026-12-31",
+  "GrantedBy": "MAYDIN",
+  "GrantedByName": "Murat Aydın",
+  "GrantedAt": "2026-11-26T12:00:00.0000000Z",
+  "ShareId": "00000000-0000-0000-0000-0000000005a2"
+ }
+]

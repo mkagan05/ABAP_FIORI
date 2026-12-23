@@ -1,0 +1,35 @@
+[
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d1",
+  "Holder": "SIVANOV",
+  "HolderName": "Sergey Ivanov",
+  "StepName": "Müdür + finans direktörü",
+  "HoursInStep": 22,
+  "SlaHours": 24,
+  "CurVer": 2,
+  "CheckedOutBy": "",
+  "CheckedOutByName": ""
+ },
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d2",
+  "Holder": "",
+  "HolderName": "",
+  "StepName": "",
+  "HoursInStep": 0,
+  "SlaHours": 0,
+  "CurVer": 1,
+  "CheckedOutBy": "",
+  "CheckedOutByName": ""
+ },
+ {
+  "DocId": "00000000-0000-0000-0000-0000000000d3",
+  "Holder": "",
+  "HolderName": "",
+  "StepName": "",
+  "HoursInStep": 0,
+  "SlaHours": 0,
+  "CurVer": 1,
+  "CheckedOutBy": "",
+  "CheckedOutByName": ""
+ }
+]

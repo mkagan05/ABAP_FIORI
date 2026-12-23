@@ -1,0 +1,22 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:f="sap.ui.layout.form">
+	<Dialog id="subDialog" title="{i18n>rptSubTitle}" contentWidth="24rem">
+		<f:SimpleForm id="subForm" editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+			<Label id="subReportLabel" text="{i18n>navReports}"/>
+			<Text id="subReport" text="{rep>/title}"/>
+			<Label id="subDayLabel" text="{i18n>rptSubDay}" labelFor="subDay"/>
+			<Select id="subDay" selectedKey="{rep>/sub/day}" items="{rep>/sub/days}">
+				<core:Item key="{rep>key}" text="{rep>text}"/>
+			</Select>
+			<Label id="subHourLabel" text="{i18n>rptSubHour}" labelFor="subHour"/>
+			<Select id="subHour" selectedKey="{rep>/sub/hour}" items="{rep>/sub/hours}">
+				<core:Item key="{rep>key}" text="{rep>text}"/>
+			</Select>
+		</f:SimpleForm>
+		<beginButton>
+			<Button id="subSave" text="{i18n>rptSave}" type="Emphasized" press=".onSubscribeSave"/>
+		</beginButton>
+		<endButton>
+			<Button id="subCancel" text="{i18n>rptCancel}" press=".onSubscribeCancel"/>
+		</endButton>
+	</Dialog>
+</core:FragmentDefinition>

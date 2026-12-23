@@ -1,0 +1,618 @@
+{
+  "global": {
+    "files": "/abap/src/**/*.*",
+    "exclude": [
+      "/abap/src/doc/zcl_dh_mail_inbound.clas.abap"
+    ],
+    "noIssues": [],
+    "skipGeneratedBOPFInterfaces": false,
+    "skipGeneratedFunctionGroups": false,
+    "skipGeneratedGatewayClasses": false,
+    "skipGeneratedPersistentClasses": false,
+    "skipGeneratedProxyClasses": false,
+    "skipGeneratedProxyInterfaces": false,
+    "skipDependencyProcedures": true,
+    "skipDependencyTestclasses": true,
+    "useApackDependencies": false,
+    "skipIncludesWithoutMain": false,
+    "errorOnDuplicateFilenames": false
+  },
+  "dependencies": [
+    {
+      "url": "https://github.com/abaplint/deps",
+      "folder": "/deps",
+      "files": "/src/**/*.*"
+    }
+  ],
+  "syntax": {
+    "version": {
+      "release": "v757",
+      "language": "Normal"
+    },
+    "errorNamespace": "^(Z|LCL_|LTCL_|LTD_|LIF_|TY_)",
+    "globalConstants": [],
+    "ambigiousVoids": [],
+    "globalMacros": []
+  },
+  "rules": {
+    "7bit_ascii": false,
+    "abapdoc": false,
+    "abapdoc_html_tag": false,
+    "abapdoc_leading_at": false,
+    "abapdoc_parameter_names": false,
+    "abapdoc_short_link": false,
+    "abapdoc_shorttext_length": false,
+    "add_test_attributes": false,
+    "aff_and_xml": false,
+    "alias_never_reassigned": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "align_parameters": false,
+    "align_pseudo_comments": false,
+    "align_type_expressions": false,
+    "allowed_object_naming": false,
+    "allowed_object_types": false,
+    "ambiguous_statement": false,
+    "avoid_use": false,
+    "bdef_check_syntax": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "bdef_parser_error": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "begin_end_names": false,
+    "begin_single_include": false,
+    "boolean_flag_via_if": false,
+    "bound_check_after_create": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "call_transaction_authority_check": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "cast_via_generic_reference": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "catch_and_raise": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "cds_association_name": false,
+    "cds_check_syntax": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "cds_comment_style": false,
+    "cds_field_order": false,
+    "cds_legacy_view": false,
+    "cds_naming": false,
+    "cds_parser_error": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "chain_mainly_declarations": false,
+    "change_if_to_case": false,
+    "changing_sorted_line": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "character_field_literal_blanks": false,
+    "check_abstract": {
+      "exclude": [
+        "zbp_.*\\.clas\\.abap$"
+      ],
+      "severity": "Error"
+    },
+    "check_comments": false,
+    "check_ddic": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "check_include": false,
+    "check_subrc": false,
+    "check_syntax": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "check_text_elements": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "check_transformation_exists": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "class_attribute_names": false,
+    "classic_exceptions_overlap": false,
+    "clear_after_declaration": false,
+    "clear_before_overwrite": false,
+    "clear_exporting_parameters": {
+      "exclude": [],
+      "severity": "Error",
+      "skipNames": []
+    },
+    "cloud_types": false,
+    "colon_missing_space": false,
+    "commented_code": false,
+    "constant_classes": false,
+    "constant_condition": {
+      "exclude": [],
+      "severity": "Error",
+      "exclusiveValues": true
+    },
+    "constructor_visibility_public": false,
+    "contains_tab": false,
+    "copy_chain": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "copy_of_initial_variable": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "cyclic_oo": {
+      "exclude": [],
+      "severity": "Error",
+      "skip": [],
+      "skipSharedMemory": true,
+      "skipTestclasses": true
+    },
+    "cyclomatic_complexity": false,
+    "dangerous_statement": false,
+    "db_operation_in_loop": false,
+    "definitions_in_module": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "definitions_top": false,
+    "delete_index_in_loop": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "description_empty": false,
+    "double_space": false,
+    "downport": false,
+    "dynamic_where_empty": {
+      "exclude": [],
+      "severity": "Error",
+      "select": true,
+      "openCursor": true,
+      "deleteDatabase": true,
+      "updateDatabase": true,
+      "modifyDatabase": true,
+      "ignoreTables": [],
+      "skipUpTo": true
+    },
+    "dynpro_checks": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "easy_to_find_messages": false,
+    "else_after_all_returns": false,
+    "empty_event": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "empty_line_in_statement": false,
+    "empty_statement": false,
+    "empty_structure": false,
+    "exit_or_check": false,
+    "expand_macros": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "exporting": false,
+    "field_symbol_never_assigned": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "final_newline": false,
+    "fm_global_parameters_obsolete": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "forbidden_addition": {
+      "exclude": [],
+      "severity": "Error",
+      "additions": []
+    },
+    "forbidden_identifier": false,
+    "forbidden_kernel_write": {
+      "exclude": [],
+      "severity": "Error",
+      "allow": []
+    },
+    "forbidden_pseudo_and_pragma": {
+      "exclude": [],
+      "severity": "Error",
+      "pseudo": [
+        "\"#EC *"
+      ],
+      "pragmas": [],
+      "ignoreGlobalClassDefinition": false,
+      "ignoreGlobalInterface": false
+    },
+    "forbidden_statement": {
+      "exclude": [],
+      "severity": "Error",
+      "statements": []
+    },
+    "forbidden_types": {
+      "exclude": [],
+      "severity": "Error",
+      "check": []
+    },
+    "forbidden_void_type": false,
+    "form_tables_obsolete": false,
+    "fully_type_constants": false,
+    "fully_type_itabs": false,
+    "function_module_parameter_names": {
+      "exclude": [],
+      "severity": "Error",
+      "patternKind": "required",
+      "ignoreNames": [],
+      "ignorePatterns": [],
+      "importing": "^I._.+$",
+      "exporting": "^E._.+$",
+      "changing": "^C._.+$",
+      "tables": "^T._.+$"
+    },
+    "function_module_recommendations": false,
+    "functional_writing": false,
+    "generic_regex": {
+      "exclude": [],
+      "severity": "Error",
+      "regexes": []
+    },
+    "global_class": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "identical_conditions": {
+      "exclude": [],
+      "severity": "Error",
+      "selfComparison": true
+    },
+    "identical_contents": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "identical_descriptions": false,
+    "identical_form_names": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "identical_move": false,
+    "if_in_if": false,
+    "implement_methods": false,
+    "implicit_start_of_selection": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "in_statement_indentation": false,
+    "indentation": false,
+    "index_completely_contained": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "inline_data_old_versions": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "inline_generic_source": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "inline_packed_computation": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "intf_referencing_clas": {
+      "exclude": [],
+      "severity": "Error",
+      "allow": []
+    },
+    "invalid_table_index": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "is_assigned_in_loop": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "keep_single_parameter_on_one_line": false,
+    "keyword_case": false,
+    "line_break_multiple_parameters": false,
+    "line_break_style": false,
+    "line_length": {
+      "exclude": [],
+      "severity": "Error",
+      "length": 255
+    },
+    "line_only_punc": false,
+    "local_class_naming": false,
+    "local_testclass_consistency": false,
+    "local_variable_names": false,
+    "loop_target_misuse": {
+      "exclude": [],
+      "severity": "Error",
+      "nestedLoop": true,
+      "intoFieldSymbol": true,
+      "usedAfterLoop": true
+    },
+    "macro_naming": {
+      "exclude": [],
+      "severity": "Error",
+      "pattern": "^_.+$"
+    },
+    "main_file_contents": false,
+    "many_parentheses": false,
+    "max_one_method_parameter_per_line": false,
+    "max_one_statement": false,
+    "message_exists": {
+      "exclude": [],
+      "severity": "Error",
+      "checkPlaceholders": true
+    },
+    "method_implemented_twice": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "method_length": false,
+    "method_overwrites_builtin": false,
+    "method_parameter_names": false,
+    "mix_returning": false,
+    "modify_only_own_db_tables": false,
+    "msag_consistency": false,
+    "names_no_dash": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "nesting": false,
+    "newline_between_methods": false,
+    "no_aliases": false,
+    "no_chained_assignment": false,
+    "no_comments_between_methods": false,
+    "no_dynamic_stuff": false,
+    "no_exclamation_escape": false,
+    "no_external_form_calls": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "no_inline_in_optional_branches": false,
+    "no_macros": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "no_mandt_in_database_operations": false,
+    "no_prefixes": false,
+    "no_public_attributes": false,
+    "no_yoda_conditions": false,
+    "nrob_consistency": false,
+    "object_naming": {
+      "severity": "Error",
+      "patternKind": "required",
+      "ignoreNames": [
+        "PACKAGE"
+      ],
+      "ignorePatterns": [],
+      "clas": "^(ZC(L|X)_DH(_|$)|ZBP_(R|C)_DH_)",
+      "intf": "^ZIF_DH_",
+      "tabl": "^ZDH_",
+      "dtel": "^ZDH_",
+      "doma": "^ZDH_",
+      "msag": "^ZDH$",
+      "ddls": "^Z(I|C|R|A)_DH_",
+      "devc": "^ZDOCHUB",
+      "suso": "^ZDH_",
+      "prog": "^ZDH_",
+      "bdef": "^Z(R|C)_DH_",
+      "dcls": "^Z(R|C|I)_DH_",
+      "ddlx": "^Z(R|C)_DH_",
+      "srvd": "^ZUI_DH_",
+      "srvb": "^ZUI_DH_"
+    },
+    "obsolete_statement": false,
+    "omit_parameter_name": false,
+    "omit_preceding_zeros": false,
+    "omit_receiving": false,
+    "parser_702_chaining": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "parser_bad_exceptions": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "parser_error": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "parser_missing_space": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "pragma_style": false,
+    "prefer_abap_bool": false,
+    "prefer_abap_bool_values": false,
+    "prefer_corresponding": false,
+    "prefer_inline": false,
+    "prefer_inline_cast": false,
+    "prefer_insert_into_table": false,
+    "prefer_is_not": false,
+    "prefer_pragmas": false,
+    "prefer_raise_exception_new": false,
+    "prefer_raise_message": false,
+    "prefer_returning_to_exporting": false,
+    "prefer_string_template": false,
+    "prefer_xsdbool": false,
+    "preferred_compare_operator": false,
+    "preferred_parameter_ignored": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "prefix_is_current_class": false,
+    "range_row_values": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "reduce_procedural_code": false,
+    "reduce_string_templates": false,
+    "redundant_cast": false,
+    "redundant_conversion": false,
+    "release_idoc": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "remove_descriptions": false,
+    "rfc_error_handling": {
+      "exclude": [],
+      "severity": "Error",
+      "startingNewTask": true,
+      "errorMessage": true,
+      "requireMessage": false
+    },
+    "select_add_order_by": false,
+    "select_performance": false,
+    "select_single_full_key": false,
+    "selection_screen_naming": {
+      "exclude": [],
+      "severity": "Error",
+      "patternKind": "required",
+      "ignoreNames": [],
+      "ignorePatterns": [],
+      "parameter": "^P_.+$",
+      "selectOption": "^S_.+$",
+      "screenElement": "^SC_.+$"
+    },
+    "selection_screen_texts_missing": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "sequential_blank": false,
+    "sequential_read_sorted": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "short_case": false,
+    "sicf_consistency": false,
+    "single_use_expression_temp": false,
+    "slow_parameter_passing": false,
+    "smim_consistency": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "sort_empty_key": {
+      "exclude": [],
+      "severity": "Error",
+      "tableKeyAccess": true
+    },
+    "sort_required": {
+      "exclude": [],
+      "severity": "Error",
+      "binarySearch": true,
+      "adjacentDuplicates": true
+    },
+    "space_before_colon": false,
+    "space_before_dot": false,
+    "sql_escape_host_variables": false,
+    "sql_value_conversion": false,
+    "stale_subrc": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "start_at_tab": false,
+    "static_call_via_instance": false,
+    "strict_sql": false,
+    "subrc_after_assign": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "superclass_final": false,
+    "superfluous_value": false,
+    "suspicious_loop": {
+      "exclude": [],
+      "severity": "Error",
+      "unchangedCondition": true
+    },
+    "sy_modification": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "sy_read_restriction": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "tabl_enhancement_category": false,
+    "tables_declared_locally": false,
+    "try_cast_empty_catch": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "try_without_catch": false,
+    "type_form_parameters": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "types_naming": false,
+    "uncaught_exception": false,
+    "unhandled_classic_exception": {
+      "exclude": [],
+      "severity": "Error",
+      "missingOthers": true,
+      "missingExceptions": true,
+      "allowLiteralArguments": true,
+      "missingErrorMessage": false
+    },
+    "unit_test_assertions": {
+      "exclude": [],
+      "severity": "Error",
+      "cannotFail": true,
+      "assertStatement": true
+    },
+    "unknown_types": {
+      "severity": "Error"
+    },
+    "unnecessary_chaining": false,
+    "unnecessary_copy": false,
+    "unnecessary_loop_guard": false,
+    "unnecessary_pragma": false,
+    "unnecessary_return": false,
+    "unreachable_code": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "unsecure_fae": false,
+    "unused_ddic": false,
+    "unused_macros": {
+      "exclude": [],
+      "severity": "Error",
+      "skipNames": []
+    },
+    "unused_methods": false,
+    "unused_types": false,
+    "unused_variables": {
+      "severity": "Error",
+      "skipNames": [],
+      "skipAbstract": false
+    },
+    "use_bool_expression": false,
+    "use_class_based_exceptions": false,
+    "use_line_exists": false,
+    "use_message_class": false,
+    "use_new": false,
+    "when_others_last": {
+      "exclude": [],
+      "severity": "Error"
+    },
+    "whitespace_end": false,
+    "wrong_abapdoc_position": false,
+    "xml_bom": false,
+    "xml_consistency": false
+  }
+}

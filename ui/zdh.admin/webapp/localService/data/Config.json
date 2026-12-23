@@ -1,0 +1,30 @@
+[
+ {
+  "ConfKey": "MAX_FILE_MB",
+  "ConfValue": "100",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "ConfKey": "ALLOWED_EXTENSIONS",
+  "ConfValue": "pdf,tif,tiff,jpg,png",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "ConfKey": "TRASH_DAYS",
+  "ConfValue": "30",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "ConfKey": "STORAGE_CAP_GB",
+  "ConfValue": "3000",
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ }
+]

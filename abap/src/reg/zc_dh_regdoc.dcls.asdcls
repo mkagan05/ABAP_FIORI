@@ -1,0 +1,6 @@
+@EndUserText.label: 'DocHub correspondence files access'
+@MappingRole: true
+define role ZC_DH_REGDOC {
+  grant select on ZC_DH_RegDoc
+    where _Visible.Uname = aspect user;
+}

@@ -1,0 +1,24 @@
+managed implementation in class zbp_r_dh_favorite unique;
+strict ( 2 );
+
+define behavior for ZR_DH_Favorite alias Favorite
+persistent table zdh_fav
+lock master
+authorization master ( global, instance )
+{
+  create;
+  internal update;
+  delete;
+
+  field ( readonly ) CreatedAt;
+  field ( mandatory : create, readonly : update ) Uname, DocId;
+  determination setCreated on modify { create; }
+  validation validateOwn on save { create; }
+
+  mapping for zdh_fav
+    {
+      Uname            = uname;
+      DocId            = doc_id;
+      CreatedAt        = created_at;
+    }
+}

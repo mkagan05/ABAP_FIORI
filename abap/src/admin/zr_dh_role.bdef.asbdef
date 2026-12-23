@@ -1,0 +1,132 @@
+managed implementation in class zbp_r_dh_role unique;
+strict ( 2 );
+with draft;
+
+define behavior for ZR_DH_Role alias Role
+persistent table zdh_role
+with additional save
+draft table zdh_role_d
+lock master total etag LastChanged
+authorization master ( global )
+etag master LocalLastChanged
+{
+  create;
+  update;
+  delete ( precheck );
+
+  field ( numbering : managed, readonly ) RoleId;
+  field ( readonly ) LocalLastChanged, LastChanged;
+  association _RolePerm { create; with draft; }
+  association _RoleTx { create; with draft; }
+  association _RoleApp { create; with draft; }
+  association _FieldRule { create; with draft; }
+  factory action copy [1];
+
+  draft action Edit;
+  draft action Activate;
+  draft action Discard;
+  draft action Resume;
+  draft determine action Prepare;
+
+  mapping for zdh_role
+    {
+      RoleId           = role_id;
+      Code             = code;
+      LocalLastChanged = local_last_changed;
+      LastChanged      = last_changed;
+    }
+}
+
+define behavior for ZR_DH_RolePerm alias RolePerm
+persistent table zdh_role_perm
+with additional save
+draft table zdh_role_perm_d
+lock dependent by _Role
+authorization dependent by _Role
+etag dependent by _Role
+{
+  delete;
+
+  field ( readonly ) RoleId;
+  field ( mandatory : create, readonly : update ) Doctype, Action;
+  association _Role { with draft; }
+
+  mapping for zdh_role_perm
+    {
+      RoleId           = role_id;
+      Doctype          = doctype;
+      Action           = action;
+    }
+}
+
+define behavior for ZR_DH_RoleTx alias RoleTx
+persistent table zdh_rolet
+with additional save
+draft table zdh_rolet_d
+lock dependent by _Role
+authorization dependent by _Role
+etag dependent by _Role
+{
+  update;
+  delete;
+
+  field ( readonly ) RoleId;
+  field ( mandatory : create, readonly : update ) Lang;
+  association _Role { with draft; }
+
+  mapping for zdh_rolet
+    {
+      RoleId           = role_id;
+      Lang             = lang;
+      Text             = text;
+      Descr            = descr;
+    }
+}
+
+define behavior for ZR_DH_RoleApp alias RoleApp
+persistent table zdh_role_app
+with additional save
+draft table zdh_role_app_d
+lock dependent by _Role
+authorization dependent by _Role
+etag dependent by _Role
+{
+  update;
+  delete;
+
+  field ( readonly ) RoleId;
+  field ( mandatory : create, readonly : update ) Area, Code;
+  association _Role { with draft; }
+
+  mapping for zdh_role_app
+    {
+      RoleId           = role_id;
+      Area             = area;
+      Code             = code;
+      Value            = value;
+    }
+}
+
+define behavior for ZR_DH_FieldRule alias FieldRule
+persistent table zdh_fld_rule
+with additional save
+draft table zdh_fld_rule_d
+lock dependent by _Role
+authorization dependent by _Role
+etag dependent by _Role
+{
+  update;
+  delete;
+
+  field ( readonly ) RoleId;
+  field ( mandatory : create, readonly : update ) Doctype, Fieldname;
+  association _Role { with draft; }
+
+  mapping for zdh_fld_rule
+    {
+      RoleId           = role_id;
+      Doctype          = doctype;
+      Fieldname        = fieldname;
+      RuleCode         = fld_rule;
+    }
+}

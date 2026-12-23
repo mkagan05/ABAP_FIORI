@@ -1,0 +1,21 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+	<Dialog id="substDialog" title="{i18n>tkSubst}" contentWidth="26rem" class="sapUiContentPadding">
+		<form:SimpleForm id="substForm" editable="true" layout="ResponsiveGridLayout" labelSpanL="4" labelSpanM="4"
+			columnsL="1" columnsM="1">
+			<Label id="substUserLabel" text="{i18n>tkSubstUser}" required="true" labelFor="substUser"/>
+			<ComboBox id="substUser" selectedKey="{tk>/subst/user}" items="{path: 'tk>/users', templateShareable: false}" width="100%">
+				<core:ListItem id="substUserItem" key="{tk>Uname}" text="{tk>Name}" additionalText="{tk>Uname}"/>
+			</ComboBox>
+			<Label id="substFromLabel" text="{i18n>tkSubstFrom}" required="true" labelFor="substFrom"/>
+			<DatePicker id="substFrom" value="{tk>/subst/from}" valueFormat="yyyy-MM-dd"/>
+			<Label id="substToLabel" text="{i18n>tkSubstTo}" required="true" labelFor="substTo"/>
+			<DatePicker id="substTo" value="{tk>/subst/to}" valueFormat="yyyy-MM-dd"/>
+		</form:SimpleForm>
+		<beginButton>
+			<Button id="substSave" text="{i18n>tkSave}" type="Emphasized" press=".onSubstSave"/>
+		</beginButton>
+		<endButton>
+			<Button id="substCancel" text="{i18n>tkCancel}" press=".onDialogClose"/>
+		</endButton>
+	</Dialog>
+</core:FragmentDefinition>

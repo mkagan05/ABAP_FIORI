@@ -1,0 +1,188 @@
+/* Prototip düzeni (ui/prototype/index.html) SAP Horizon temasının üstünde */
+/* UI5 1.108 tema CSS değişkenlerini varsayılan olarak tanımlamaz (sap-ui-xx-cssVariables); var( ) ikinci değeri Horizon karşılığıdır. */
+.zdhLogo {
+	width: 2rem;
+	height: 2rem;
+	border-radius: 0.5rem;
+	background: #1D2D3E;
+	line-height: 2rem;
+	text-align: center;
+	margin: 0 0.5rem 0 0.25rem;
+}
+.zdhBrand.sapMTitle {
+	font-weight: 700;
+	font-size: 1.0625rem;
+}
+.zdhBrandSub.sapMText {
+	color: var(--sapContent_LabelColor, #556b82);
+	font-size: 0.8125rem;
+}
+/* Grup başlığı: küçük, büyük harf, gri; seçilemez görünür */
+.sapTntSideNavigation li[data-zdh-group="true"] {
+	pointer-events: none;
+}
+.sapTntSideNavigation li[data-zdh-group="true"] .sapTntNavLIGroup,
+.sapTntSideNavigation li[data-zdh-group="true"] > div {
+	min-height: 2rem;
+	background: transparent;
+	box-shadow: none;
+}
+.sapTntSideNavigation li[data-zdh-group="true"] .sapTntNavLIText {
+	font-size: 0.6875rem;
+	font-weight: 600;
+	color: var(--sapContent_LabelColor, #556b82);
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+}
+.sapTntSideNavigationNotExpanded li[data-zdh-group="true"] {
+	display: none;
+}
+.sapTntSideNavigation li[data-zdh-group="false"] .sapTntNavLIText {
+	font-weight: 400;
+}
+.sapTntSideNavigation li[data-zdh-group="false"] .sapTntNavLIItemSelected .sapTntNavLIText {
+	font-weight: 600;
+}
+.sapTntSideNavigation li[data-zdh-group="true"] .sapTntNavLIText {
+	margin-left: -1.75rem;
+}
+
+/* ---- Ekran sayfaları (gösterge paneli, raporlar …): prototipteki sayfa başlığı + kart ızgarası ---- */
+.zdhScreen .sapMPageEnableScrolling { background: var(--sapBackgroundColor, #f5f6f7); }
+.zdhScreenBody { padding: 1.25rem 1.5rem 2rem; box-sizing: border-box; }
+.zdhScreenHead { margin-bottom: 1rem; gap: 0.75rem; }
+.zdhScreenHeadText { max-width: 52rem; }
+.zdhLead { color: var(--sapContent_LabelColor, #556b82); margin-top: 0.25rem; }
+.zdhGridRow { margin-bottom: 1rem; }
+.zdhGridRow > .sapFCard { height: 100%; }
+@media (max-width: 1023px) {
+	.zdhGridStack { grid-template-columns: 1fr !important; }
+}
+.zdhActivityItem { width: 100%; gap: 0.75rem; padding: 0.25rem 0; }
+.zdhActivityIcon { color: var(--sapContent_IconColor, #1d2d3e); flex: none; }
+.zdhActivityText { flex: 1 1 auto; min-width: 0; }
+.zdhActivityTitle { font-weight: 600; }
+.zdhActivitySub { color: var(--sapContent_LabelColor, #556b82); font-size: var(--sapFontSmallSize, 0.75rem); }
+.zdhActivityTime { color: var(--sapContent_LabelColor, #556b82); font-size: var(--sapFontSmallSize, 0.75rem); flex: none; }
+.zdhFilterBar { background: var(--sapGroup_ContentBackground, #ffffff); border-radius: var(--sapElement_BorderCornerRadius, 0.5rem); padding: 0 0.5rem; }
+/* Görevlerim */
+.zdhAlignStart > .sapFCard { height: auto; }
+.zdhTaskColHead { color: var(--sapContent_LabelColor, #556b82); font-size: var(--sapFontSmallSize, 0.75rem); font-weight: 600; }
+.zdhTaskItem { width: 100%; gap: 0.75rem; padding: 0.5rem 0.75rem; box-sizing: border-box; }
+.zdhTaskItemText { min-width: 0; flex: 1 1 auto; }
+.zdhTaskItemTitle.sapMText { font-weight: 700; }
+.zdhTaskItemSub.sapMText { color: var(--sapContent_LabelColor, #556b82); font-size: var(--sapFontSmallSize, 0.75rem); }
+.zdhTaskItemDue { flex: none; gap: 0.125rem; }
+.zdhTaskBody { padding: 0 1rem 1rem; box-sizing: border-box; }
+.zdhTaskPreview { background: var(--sapGroup_ContentBackground, #ffffff); border: 1px solid var(--sapGroup_TitleBorderColor, #d9d9d9);
+	border-radius: var(--sapElement_BorderCornerRadius, 0.5rem); min-height: 12rem; overflow: hidden; }
+.zdhTaskSide { gap: 0.25rem; min-width: 0; }
+.zdhTaskIndex.sapFGridList { background: transparent; }
+.zdhTaskDecide { margin-top: 0.25rem; gap: 0.5rem; }
+.zdhAlignStart { align-items: start; }
+/* Sayı rozetleri (prototip nav.side .badge, .iconbtn .dot): data-zdh-badge boşsa gizli */
+.sapTntSideNavigation li[data-zdh-badge] { position: relative; }
+.sapTntSideNavigation li[data-zdh-badge]:not([data-zdh-badge=""])::after {
+	content: attr(data-zdh-badge); position: absolute; right: 0.75rem; top: 0.6rem; pointer-events: none;
+	background: #aa0808; color: #fff; border-radius: 0.625rem; font-size: 0.6875rem; font-weight: 700; line-height: 1rem;
+	padding: 0 0.4375rem;
+}
+.sapTntSideNavigationNotExpanded li[data-zdh-badge]:not([data-zdh-badge=""])::after {
+	content: ""; right: 0.375rem; top: 0.375rem; width: 0.5rem; height: 0.5rem; padding: 0; border-radius: 50%;
+}
+.zdhBadgeBtn[data-zdh-badge] { position: relative; overflow: visible; }
+.zdhBadgeBtn[data-zdh-badge]:not([data-zdh-badge=""])::after {
+	content: attr(data-zdh-badge); position: absolute; top: 0.125rem; right: 0.125rem; min-width: 1rem; height: 1rem;
+	box-sizing: border-box; padding: 0 0.25rem; border-radius: 0.5rem; background: #aa0808; color: #fff;
+	font-size: 0.625rem; font-weight: 700; line-height: 1rem; text-align: center; pointer-events: none;
+}
+
+/* Ortak küçük parçalar: çip, ipucu, eş aralıklı yazı, araç kartı */
+.zdhMono, .zdhMono .sapMText, .zdhMono input { font-family: "72Mono", ui-monospace, Menlo, Consolas, monospace; }
+.zdhHint, .zdhHint.sapMText { color: var(--sapContent_LabelColor, #556b82); font-size: 0.8125rem; }
+.zdhChip.sapMText { display: inline-block; padding: 0.125rem 0.625rem; margin-left: 0.5rem; border-radius: 1rem;
+	background: var(--sapNeutralBackground, #eff1f2); color: var(--sapTextColor, #1d2d3e); font-size: 0.8125rem; line-height: 1.25rem; }
+.zdhCardBar { background: var(--sapTile_Background, #fff); border-radius: var(--sapTile_BorderCornerRadius, 1rem);
+	box-shadow: var(--sapContent_Shadow0, 0 0 0.125rem rgba(34, 53, 72, 0.15), 0 0.125rem 0.5rem rgba(34, 53, 72, 0.15));
+	padding: 0.625rem 1rem; gap: 0.25rem; }
+.zdhCardBar > .sapMFlexItem:has(.zdhBarEnd) { margin-left: auto; }
+.zdhActions { gap: 0.5rem; }
+
+/* Akış tasarımcısı (prototip designer) */
+.zdhDesigner { align-items: start; }
+@media (max-width: 1200px) {
+	.zdhDesigner { grid-template-columns: minmax(0, 1fr) 18rem !important; }
+	.zdhDesigner > .zdhPaletteCard { grid-column: 1 / -1; }
+	.zdhPalette .sapMListItems { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+}
+@media (max-width: 1100px) { .zdhDesigner { grid-template-columns: 1fr !important; } }
+.zdhPalette .sapMLIB { border: 1px solid var(--sapList_BorderColor, #e5e5e5); border-radius: 0.625rem; margin: 0 0.75rem 0.375rem;
+	padding: 0.375rem 0.625rem; min-height: auto; cursor: grab; }
+.zdhPalette .sapMLIB:hover { border-color: var(--sapHighlightColor, #0064d9); }
+.zdhPaletteRow { gap: 0.625rem; }
+.zdhIco.sapUiIcon { width: 1.75rem; height: 1.75rem; border-radius: 0.5rem; flex: none; display: inline-flex; align-items: center;
+	justify-content: center; line-height: 1.75rem;
+	background: var(--sapInformationBackground, #e1f4ff); color: var(--sapInformativeElementColor, #0064d9); }
+.zdhIco[data-zdh-tone="g"] { background: var(--sapSuccessBackground, #f5fae5); color: var(--sapPositiveElementColor, #256f3a); }
+.zdhIco[data-zdh-tone="w"] { background: var(--sapWarningBackground, #fff8d6); color: var(--sapCriticalElementColor, #a93e00); }
+.zdhIco[data-zdh-tone="v"] { background: #f1ecff; color: #5d36ff; }
+.zdhIco[data-zdh-tone="n"] { background: var(--sapNeutralBackground, #eff1f2); color: #475e75; }
+.zdhCanvasCard .sapFCardContent { overflow-x: auto; }
+.zdhCanvas { padding: 0.5rem; margin: 0.5rem; border-radius: 0.5rem; border: 1px solid var(--sapList_BorderColor, #e5e5e5);
+	background-color: #fbfcfd; background-image: radial-gradient(#d5dadd 1px, transparent 1px); background-size: 18px 18px; }
+.zdhCanvas svg { display: block; }
+.zdhCanvas .zdhNode { cursor: move; outline: none; }
+.zdhCanvas .zdhNode:focus-visible rect, .zdhCanvas .zdhNode:focus-visible circle, .zdhCanvas .zdhNode:focus-visible polygon {
+	stroke: var(--sapContent_FocusColor, #0064d9); stroke-width: 3; }
+.zdhCanvas .zdhHandle { cursor: crosshair; opacity: 0; transition: opacity 0.15s; }
+.zdhCanvas .zdhNode:hover .zdhHandle, .zdhCanvas .zdhNodeSel .zdhHandle, .zdhCanvas .zdhNode:focus .zdhHandle { opacity: 1; }
+.zdhCanvas .zdhEdge { cursor: pointer; }
+.zdhLegend { gap: 1rem; padding: 0.5rem 1rem 0.75rem; }
+.zdhLegend .sapMText { font-size: 0.8125rem; color: var(--sapContent_LabelColor, #556b82); }
+.zdhLegend .zdhLegRet { color: #aa0808; }
+.zdhProps { padding: 1rem; }
+.zdhProps .sapMLabel { margin-top: 0.625rem; }
+.zdhProps .sapMCb { margin-left: -0.75rem; }
+.zdhPropsHead { gap: 0.625rem; margin-bottom: 0.25rem; }
+.zdhPropsFoot { margin-top: 1rem; }
+/* Eşleme, atama ve değişken satırları: ince ayraçla gruplanır */
+.zdhMapRow { padding: 0.375rem 0; border-bottom: 1px solid var(--sapList_BorderColor, #e5e5e5); gap: 0.25rem; }
+.zdhPropsTabs .sapMITBHead { padding: 0 0.5rem; }
+
+/* Zil: okunmamış bildirim kalın */
+.sapMLIB[data-zdh-unread="true"] .sapMSLITitleOnly, .sapMLIB[data-zdh-unread="true"] .sapMSLITitle { font-weight: 700; }
+
+/* Belge inceleme (M4): değişiklik izleme işaretleri, yazar renkleri, adım çubuğu, karşılaştırma */
+.zdhRvIns { text-decoration: underline; text-decoration-thickness: 2px; }
+.zdhRvA0 { color: #5D36FF; background: rgba(93, 54, 255, 0.08); }
+.zdhRvA1 { color: #00A3A3; background: rgba(0, 163, 163, 0.08); }
+.zdhRvA2 { color: #E9730C; background: rgba(233, 115, 12, 0.08); }
+.zdhRvDel { color: var(--sapNegativeTextColor, #AA0808); text-decoration: line-through; }
+.zdhDiffIns { color: var(--sapPositiveTextColor, #256F3A); text-decoration: underline; background: rgba(37, 111, 58, 0.08); }
+.zdhDiffDel { color: var(--sapNegativeTextColor, #AA0808); text-decoration: line-through; background: rgba(170, 8, 8, 0.06); }
+.zdhRvSteps { gap: 0.5rem; padding: 0.75rem 1rem; }
+.zdhRvStep { padding: 0.25rem 0.75rem; border-radius: 1rem; background: var(--sapNeutralBackground, #EFF1F2); }
+.zdhRvStep[data-state="done"] { background: var(--sapSuccessBackground, #F5FAE5); }
+.zdhRvStep[data-state="current"] { background: var(--sapInformationBackground, #E1F4FF); font-weight: bold; }
+.zdhRvStepNo { margin-right: 0.375rem; opacity: 0.7; }
+.zdhRvDoc .sapMFT { line-height: 1.6; }
+.zdhRvAuthor { font-weight: bold; }
+
+/* Kalite paneli: 6 KPI tek satır (prototip grid6); kutucuğun 10rem alt sınırı burada sütun genişliğine bırakılır. */
+.zdhKpiRow6 .zdhKpi {
+	min-width: 0;
+}
+/* Anahtar/değer satırları (kullanıcı profili, sunucu kartları) */
+.zdhKv { padding: 0.1875rem 0; }
+.zdhKvLabel, .zdhKvLabel.sapMText { color: var(--sapContent_LabelColor, #556b82); }
+/* Kabinet şablonu düzey zinciri: yatay kartlar, aralarında "›" */
+.zdhChain .sapMListUl { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; border: none; }
+.zdhChain .sapMLIB { position: relative; overflow: visible; min-width: 11rem; border: 1px solid var(--sapList_BorderColor, #e5e5e5);
+	border-radius: 0.75rem; height: auto; }
+.zdhChain .sapMLIB:not(:last-child)::after { content: "›"; position: absolute; right: -1.1rem; top: 50%; transform: translateY(-50%);
+	font-size: 1.25rem; color: var(--sapContent_LabelColor, #556b82); }
+.zdhChain .sapMLIBSelected { border-color: var(--sapSelectedColor, #0064d9); }
+/* Kabinetler (M7d): alt klasör kartları */
+.zdhSubCard { background: var(--sapTile_Background, #fff); border-radius: var(--sapTile_BorderCornerRadius, 1rem);
+	box-shadow: var(--sapContent_Shadow0, 0 0 0.125rem rgba(34, 53, 72, 0.15), 0 0.125rem 0.5rem rgba(34, 53, 72, 0.15));
+	padding: 0.75rem 1rem; min-width: 14rem; }

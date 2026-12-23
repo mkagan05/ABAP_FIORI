@@ -1,0 +1,42 @@
+managed implementation in class zbp_r_dh_share unique;
+strict ( 2 );
+
+// Paylaşım yalnız eylemlerle yazılır: createShare kuralları ZCL_DH_SHARE=>prepare ile etkileşimde denetler,
+// kayıtta persist (satır, iç izin, bildirim) ve e-posta. İptal/onay/ret de kayıtta ZCL_DH_SHARE ile.
+define behavior for ZR_DH_Share alias Share
+with unmanaged save
+lock master
+authorization master ( global, instance )
+{
+  internal create;
+  internal update;
+
+  static action createShare parameter ZA_DH_ShareCreate result [0..*] ZA_DH_ShareResult;
+  action revoke result [1] $self;
+  action approve result [1] $self;
+  action reject result [1] $self;
+
+  mapping for zdh_share
+    {
+      ShareId    = share_id;
+      TargetKind = target_kind;
+      TargetId   = target_id;
+      Kind       = kind;
+      Recipient  = recipient;
+      Perm       = perm;
+      ExpiresAt  = expires_at;
+      HasPassword = has_pw;
+      MaxViews   = max_views;
+      Views      = views;
+      Watermark  = watermark;
+      OtpReq     = otp_req;
+      NotifyRead = notify_read;
+      Status     = status;
+      Subject    = subject;
+      Message    = message;
+      CreatedBy  = created_by;
+      CreatedAt  = created_at;
+      DecidedBy  = decided_by;
+      DecidedAt  = decided_at;
+    }
+}

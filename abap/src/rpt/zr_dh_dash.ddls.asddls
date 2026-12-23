@@ -1,0 +1,8 @@
+@AccessControl.authorizationCheck: #CHECK
+@EndUserText.label: 'Dashboard layout'
+define root view entity ZR_DH_Dash
+  as select from zdh_dash
+{
+  key uname              as Uname,
+      hidden             as Hidden
+}

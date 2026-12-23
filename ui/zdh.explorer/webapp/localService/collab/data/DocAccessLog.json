@@ -1,0 +1,65 @@
+[
+ {
+  "LogId": "00000000-0000-0000-0000-000000000a10",
+  "DocId": "00000000-0000-0000-0000-0000000000d1",
+  "Ts": "2026-12-03T12:57:00.0000000Z",
+  "Uname": "JERGASHEV",
+  "UserName": "Jasur Ergashev",
+  "VerNo": 2,
+  "Action": "VIEW"
+ },
+ {
+  "LogId": "00000000-0000-0000-0000-000000000a11",
+  "DocId": "00000000-0000-0000-0000-0000000000d1",
+  "Ts": "2026-12-03T12:53:00.0000000Z",
+  "Uname": "ARAKHIMOVA",
+  "UserName": "Aziza Rakhimova",
+  "VerNo": 2,
+  "Action": "UPLOAD"
+ },
+ {
+  "LogId": "00000000-0000-0000-0000-000000000a12",
+  "DocId": "00000000-0000-0000-0000-0000000000d1",
+  "Ts": "2026-12-03T12:47:00.0000000Z",
+  "Uname": "SIVANOV",
+  "UserName": "Sergey Ivanov",
+  "VerNo": 2,
+  "Action": "DENY"
+ },
+ {
+  "LogId": "00000000-0000-0000-0000-000000000a13",
+  "DocId": "00000000-0000-0000-0000-0000000000d1",
+  "Ts": "2026-12-03T11:30:00.0000000Z",
+  "Uname": "JERGASHEV",
+  "UserName": "Jasur Ergashev",
+  "VerNo": 2,
+  "Action": "DENY"
+ },
+ {
+  "LogId": "00000000-0000-0000-0000-000000000a14",
+  "DocId": "00000000-0000-0000-0000-0000000000d1",
+  "Ts": "2026-12-03T11:49:00.0000000Z",
+  "Uname": "DKARIMOV",
+  "UserName": "Dilshod Karimov",
+  "VerNo": 2,
+  "Action": "PRINT"
+ },
+ {
+  "LogId": "00000000-0000-0000-0000-000000000a15",
+  "DocId": "00000000-0000-0000-0000-0000000000d1",
+  "Ts": "2026-12-03T10:01:00.0000000Z",
+  "Uname": "ZKOC",
+  "UserName": "Zeynep Koç",
+  "VerNo": 2,
+  "Action": "APPROVE"
+ },
+ {
+  "LogId": "00000000-0000-0000-0000-000000000a16",
+  "DocId": "00000000-0000-0000-0000-0000000000d1",
+  "Ts": "2026-12-03T10:33:00.0000000Z",
+  "Uname": "EPETROVA",
+  "UserName": "Elena Petrova",
+  "VerNo": 2,
+  "Action": "PRINT"
+ }
+]

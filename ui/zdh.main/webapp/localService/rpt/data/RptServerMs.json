@@ -1,0 +1,542 @@
+[
+ {
+  "StatDate": "2026-11-09",
+  "ServerId": "CS-PRD-01",
+  "AvgMs": 43,
+  "Calls": 917
+ },
+ {
+  "StatDate": "2026-11-09",
+  "ServerId": "CS-PRD-02",
+  "AvgMs": 65,
+  "Calls": 617
+ },
+ {
+  "StatDate": "2026-11-09",
+  "ServerId": "CS-DR-01",
+  "AvgMs": 111,
+  "Calls": 317
+ },
+ {
+  "StatDate": "2026-11-10",
+  "ServerId": "CS-PRD-01",
+  "AvgMs": 48,
+  "Calls": 904
+ },
+ {
+  "StatDate": "2026-11-10",
+  "ServerId": "CS-PRD-02",
+  "AvgMs": 51,
+  "Calls": 604
+ },
+ {
+  "StatDate": "2026-11-10",
+  "ServerId": "CS-DR-01",
+  "AvgMs": 129,
+  "Calls": 304
+ },
+ {
+  "StatDate": "2026-11-11",
+  "ServerId": "CS-PRD-01",
+  "AvgMs": 39,
+  "Calls": 1011
+ },
+ {
+  "StatDate": "2026-11-11",
+  "ServerId": "CS-PRD-02",
+  "AvgMs": 59,
+  "Calls": 711
+ },
+ {
+  "StatDate": "2026-11-11",
+  "ServerId": "CS-DR-01",
+  "AvgMs": 146,
+  "Calls": 411
+ },
+ {
+  "StatDate": "2026-11-12",
+  "ServerId": "CS-PRD-01",
+  "AvgMs": 44,
+  "Calls": 998
+ },
+ {
+  "StatDate": "2026-11-12",
+  "ServerId": "CS-PRD-02",
+  "AvgMs": 67,
+  "Calls": 698
+ },
+ {
+  "StatDate": "2026-11-12",
+  "ServerId": "CS-DR-01",
+  "AvgMs": 116,
+  "Calls": 398
+ },
+ {
+  "StatDate": "2026-11-13",
+  "ServerId": "CS-PRD-01",
+  "AvgMs": 50,
+  "Calls": 985
+ },
+ {
+  "StatDate": "2026-11-13",
+  "ServerId": "CS-PRD-02",
+  "AvgMs": 53,
+  "Calls": 685
+ },
+ {
+  "StatDate": "2026-11-13",
+  "ServerId": "CS-DR-01",
+  "AvgMs": 133,
+  "Calls": 385
+ },
+ {
+  "StatDate": "2026-11-14",
+  "ServerId": "CS-PRD-01",
+  "AvgMs": 40,
+  "Calls": 972
+ },
+ {
+  "StatDate": "2026-11-14",
+  "ServerId": "CS-PRD-02",
+  "AvgMs": 61,
+  "Calls": 672
+ },
+ {
+  "StatDate": "2026-11-14",
+  "ServerId": "CS-DR-01",
+  "AvgMs": 151,
+  "Calls": 372
+ },
+ {
+  "StatDate": "2026-11-15",
+  "ServerId": "CS-PRD-01",
+  "AvgMs": 46,
+  "Calls": 959
+ },
+ {
+  "StatDate": "2026-11-15",
+  "ServerId": "CS-PRD-02",
+  "AvgMs": 69,
+  "Calls": 659
+ },
+ {
+  "StatDate": "2026-11-15",
+  "ServerId": "CS-DR-01",
+  "AvgMs": 120,
+  "Calls": 359
+ },
+ {
+  "StatDate": "2026-11-16",
+  "ServerId": "CS-PRD-01",
+  "AvgMs": 36,
+  "Calls": 946
+ },
+ {
+  "StatDate": "2026-11-16",
+  "ServerId": "CS-PRD-02",
+  "AvgMs": 55,
+  "Calls": 646
+ },
+ {
+  "StatDate": "2026-11-16",
+  "ServerId": "CS-DR-01",
+  "AvgMs": 138,
+  "Calls": 346
+ },
+ {
+  "StatDate": "2026-11-17",
+  "ServerId": "CS-PRD-01",
+  "AvgMs": 41,
+  "Calls": 933
+ },
+ {
+  "StatDate": "2026-11-17",
+  "ServerId": "CS-PRD-02",
+  "AvgMs": 63,
+  "Calls": 633
+ },
+ {
+  "StatDate": "2026-11-17",
+  "ServerId": "CS-DR-01",
+  "AvgMs": 155,
+  "Calls": 333
+ },
+ {
+  "StatDate": "2026-11-18",
+  "ServerId": "CS-PRD-01",
+  "AvgMs": 47,
+  "Calls": 920
+ },
+ {
+  "StatDate": "2026-11-18",
+  "ServerId": "CS-PRD-02",
+  "AvgMs": 49,
+  "Calls": 620
+ },
+ {
+  "StatDate": "2026-11-18",
+  "ServerId": "CS-DR-01",
+  "AvgMs": 124,
+  "Calls": 320
+ },
+ {
+  "StatDate": "2026-11-19",
+  "ServerId": "CS-PRD-01",
+  "AvgMs": 37,
+  "Calls": 907
+ },
+ {
+  "StatDate": "2026-11-19",
+  "ServerId": "CS-PRD-02",
+  "AvgMs": 57,
+  "Calls": 607
+ },
+ {
+  "StatDate": "2026-11-19",
+  "ServerId": "CS-DR-01",
+  "AvgMs": 142,
+  "Calls": 307
+ },
+ {
+  "StatDate": "2026-11-20",
+  "ServerId": "CS-PRD-01",
+  "AvgMs": 43,
+  "Calls": 1014
+ },
+ {
+  "StatDate": "2026-11-20",
+  "ServerId": "CS-PRD-02",
+  "AvgMs": 65,
+  "Calls": 714
+ },
+ {
+  "StatDate": "2026-11-20",
+  "ServerId": "CS-DR-01",
+  "AvgMs": 111,
+  "Calls": 414
+ },
+ {
+  "StatDate": "2026-11-21",
+  "ServerId": "CS-PRD-01",
+  "AvgMs": 48,
+  "Calls": 1001
+ },
+ {
+  "StatDate": "2026-11-21",
+  "ServerId": "CS-PRD-02",
+  "AvgMs": 51,
+  "Calls": 701
+ },
+ {
+  "StatDate": "2026-11-21",
+  "ServerId": "CS-DR-01",
+  "AvgMs": 129,
+  "Calls": 401
+ },
+ {
+  "StatDate": "2026-11-22",
+  "ServerId": "CS-PRD-01",
+  "AvgMs": 39,
+  "Calls": 988
+ },
+ {
+  "StatDate": "2026-11-22",
+  "ServerId": "CS-PRD-02",
+  "AvgMs": 59,
+  "Calls": 688
+ },
+ {
+  "StatDate": "2026-11-22",
+  "ServerId": "CS-DR-01",
+  "AvgMs": 146,
+  "Calls": 388
+ },
+ {
+  "StatDate": "2026-11-23",
+  "ServerId": "CS-PRD-01",
+  "AvgMs": 44,
+  "Calls": 975
+ },
+ {
+  "StatDate": "2026-11-23",
+  "ServerId": "CS-PRD-02",
+  "AvgMs": 67,
+  "Calls": 675
+ },
+ {
+  "StatDate": "2026-11-23",
+  "ServerId": "CS-DR-01",
+  "AvgMs": 116,
+  "Calls": 375
+ },
+ {
+  "StatDate": "2026-11-24",
+  "ServerId": "CS-PRD-01",
+  "AvgMs": 50,
+  "Calls": 962
+ },
+ {
+  "StatDate": "2026-11-24",
+  "ServerId": "CS-PRD-02",
+  "AvgMs": 53,
+  "Calls": 662
+ },
+ {
+  "StatDate": "2026-11-24",
+  "ServerId": "CS-DR-01",
+  "AvgMs": 133,
+  "Calls": 362
+ },
+ {
+  "StatDate": "2026-11-25",
+  "ServerId": "CS-PRD-01",
+  "AvgMs": 40,
+  "Calls": 949
+ },
+ {
+  "StatDate": "2026-11-25",
+  "ServerId": "CS-PRD-02",
+  "AvgMs": 61,
+  "Calls": 649
+ },
+ {
+  "StatDate": "2026-11-25",
+  "ServerId": "CS-DR-01",
+  "AvgMs": 151,
+  "Calls": 349
+ },
+ {
+  "StatDate": "2026-11-26",
+  "ServerId": "CS-PRD-01",
+  "AvgMs": 46,
+  "Calls": 936
+ },
+ {
+  "StatDate": "2026-11-26",
+  "ServerId": "CS-PRD-02",
+  "AvgMs": 69,
+  "Calls": 636
+ },
+ {
+  "StatDate": "2026-11-26",
+  "ServerId": "CS-DR-01",
+  "AvgMs": 120,
+  "Calls": 336
+ },
+ {
+  "StatDate": "2026-11-27",
+  "ServerId": "CS-PRD-01",
+  "AvgMs": 36,
+  "Calls": 923
+ },
+ {
+  "StatDate": "2026-11-27",
+  "ServerId": "CS-PRD-02",
+  "AvgMs": 55,
+  "Calls": 623
+ },
+ {
+  "StatDate": "2026-11-27",
+  "ServerId": "CS-DR-01",
+  "AvgMs": 138,
+  "Calls": 323
+ },
+ {
+  "StatDate": "2026-11-28",
+  "ServerId": "CS-PRD-01",
+  "AvgMs": 41,
+  "Calls": 910
+ },
+ {
+  "StatDate": "2026-11-28",
+  "ServerId": "CS-PRD-02",
+  "AvgMs": 63,
+  "Calls": 610
+ },
+ {
+  "StatDate": "2026-11-28",
+  "ServerId": "CS-DR-01",
+  "AvgMs": 155,
+  "Calls": 310
+ },
+ {
+  "StatDate": "2026-11-29",
+  "ServerId": "CS-PRD-01",
+  "AvgMs": 47,
+  "Calls": 1017
+ },
+ {
+  "StatDate": "2026-11-29",
+  "ServerId": "CS-PRD-02",
+  "AvgMs": 49,
+  "Calls": 717
+ },
+ {
+  "StatDate": "2026-11-29",
+  "ServerId": "CS-DR-01",
+  "AvgMs": 124,
+  "Calls": 417
+ },
+ {
+  "StatDate": "2026-11-30",
+  "ServerId": "CS-PRD-01",
+  "AvgMs": 37,
+  "Calls": 1004
+ },
+ {
+  "StatDate": "2026-11-30",
+  "ServerId": "CS-PRD-02",
+  "AvgMs": 57,
+  "Calls": 704
+ },
+ {
+  "StatDate": "2026-11-30",
+  "ServerId": "CS-DR-01",
+  "AvgMs": 142,
+  "Calls": 404
+ },
+ {
+  "StatDate": "2026-12-01",
+  "ServerId": "CS-PRD-01",
+  "AvgMs": 43,
+  "Calls": 991
+ },
+ {
+  "StatDate": "2026-12-01",
+  "ServerId": "CS-PRD-02",
+  "AvgMs": 65,
+  "Calls": 691
+ },
+ {
+  "StatDate": "2026-12-01",
+  "ServerId": "CS-DR-01",
+  "AvgMs": 111,
+  "Calls": 391
+ },
+ {
+  "StatDate": "2026-12-02",
+  "ServerId": "CS-PRD-01",
+  "AvgMs": 48,
+  "Calls": 978
+ },
+ {
+  "StatDate": "2026-12-02",
+  "ServerId": "CS-PRD-02",
+  "AvgMs": 51,
+  "Calls": 678
+ },
+ {
+  "StatDate": "2026-12-02",
+  "ServerId": "CS-DR-01",
+  "AvgMs": 129,
+  "Calls": 378
+ },
+ {
+  "StatDate": "2026-12-03",
+  "ServerId": "CS-PRD-01",
+  "AvgMs": 39,
+  "Calls": 965
+ },
+ {
+  "StatDate": "2026-12-03",
+  "ServerId": "CS-PRD-02",
+  "AvgMs": 59,
+  "Calls": 665
+ },
+ {
+  "StatDate": "2026-12-03",
+  "ServerId": "CS-DR-01",
+  "AvgMs": 146,
+  "Calls": 365
+ },
+ {
+  "StatDate": "2026-12-04",
+  "ServerId": "CS-PRD-01",
+  "AvgMs": 44,
+  "Calls": 952
+ },
+ {
+  "StatDate": "2026-12-04",
+  "ServerId": "CS-PRD-02",
+  "AvgMs": 67,
+  "Calls": 652
+ },
+ {
+  "StatDate": "2026-12-04",
+  "ServerId": "CS-DR-01",
+  "AvgMs": 116,
+  "Calls": 352
+ },
+ {
+  "StatDate": "2026-12-05",
+  "ServerId": "CS-PRD-01",
+  "AvgMs": 50,
+  "Calls": 939
+ },
+ {
+  "StatDate": "2026-12-05",
+  "ServerId": "CS-PRD-02",
+  "AvgMs": 53,
+  "Calls": 639
+ },
+ {
+  "StatDate": "2026-12-05",
+  "ServerId": "CS-DR-01",
+  "AvgMs": 133,
+  "Calls": 339
+ },
+ {
+  "StatDate": "2026-12-06",
+  "ServerId": "CS-PRD-01",
+  "AvgMs": 40,
+  "Calls": 926
+ },
+ {
+  "StatDate": "2026-12-06",
+  "ServerId": "CS-PRD-02",
+  "AvgMs": 61,
+  "Calls": 626
+ },
+ {
+  "StatDate": "2026-12-06",
+  "ServerId": "CS-DR-01",
+  "AvgMs": 151,
+  "Calls": 326
+ },
+ {
+  "StatDate": "2026-12-07",
+  "ServerId": "CS-PRD-01",
+  "AvgMs": 46,
+  "Calls": 913
+ },
+ {
+  "StatDate": "2026-12-07",
+  "ServerId": "CS-PRD-02",
+  "AvgMs": 69,
+  "Calls": 613
+ },
+ {
+  "StatDate": "2026-12-07",
+  "ServerId": "CS-DR-01",
+  "AvgMs": 120,
+  "Calls": 313
+ },
+ {
+  "StatDate": "2026-12-08",
+  "ServerId": "CS-PRD-01",
+  "AvgMs": 36,
+  "Calls": 900
+ },
+ {
+  "StatDate": "2026-12-08",
+  "ServerId": "CS-PRD-02",
+  "AvgMs": 55,
+  "Calls": 600
+ },
+ {
+  "StatDate": "2026-12-08",
+  "ServerId": "CS-DR-01",
+  "AvgMs": 138,
+  "Calls": 300
+ }
+]

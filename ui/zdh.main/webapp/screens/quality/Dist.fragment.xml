@@ -1,0 +1,26 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+	<Dialog id="qdDistDialog" title="{i18n>qdDistTitle}" contentWidth="30rem">
+		<VBox id="qdDistBoxD" class="sapUiSmallMargin">
+			<Label id="qdDistKindL" text="{i18n>qdColKind}" labelFor="qdDistKind"/>
+			<SegmentedButton id="qdDistKind" selectedKey="{qd>/distForm/Kind}" selectionChange=".onDistKind" width="100%">
+				<items>
+					<SegmentedButtonItem id="qdDistKindR" key="R" text="{i18n>qdDistKindR}"/>
+					<SegmentedButtonItem id="qdDistKindU" key="U" text="{i18n>qdDistKindU}"/>
+					<SegmentedButtonItem id="qdDistKindK" key="K" text="{i18n>qdDistKindK}"/>
+				</items>
+			</SegmentedButton>
+			<Label id="qdDistWhoL" text="{i18n>qdColWho}" required="true" labelFor="qdDistWho" class="sapUiSmallMarginTop"/>
+			<ComboBox id="qdDistWho" selectedKey="{qd>/distForm/Who}" items="{qd>/whoOptions}" width="100%"
+				valueState="{qd>/err/Who}" valueStateText="{i18n>qdRequired}" selectionChange=".onFieldChange">
+				<core:Item id="qdDistWhoItem" key="{qd>key}" text="{qd>text}"/>
+			</ComboBox>
+			<CheckBox id="qdDistAckReq" text="{i18n>qdColAckReq}" selected="{qd>/distForm/AckReq}" class="sapUiSmallMarginTop"/>
+		</VBox>
+		<beginButton>
+			<Button id="qdDistOk" text="{i18n>qdDistAdd}" type="Emphasized" press=".onDistOk" enabled="{= !${qd>/saving} }"/>
+		</beginButton>
+		<endButton>
+			<Button id="qdDistCancel" text="{i18n>qpCancel}" press=".onDialogCancel"/>
+		</endButton>
+	</Dialog>
+</core:FragmentDefinition>

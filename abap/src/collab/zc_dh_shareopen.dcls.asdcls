@@ -1,0 +1,7 @@
+@EndUserText.label: 'DocHub share open access'
+@MappingRole: true
+define role ZC_DH_SHAREOPEN {
+  grant select on ZC_DH_ShareOpen
+    where _Share.CreatedBy = aspect user
+       or ( ) = aspect pfcg_auth( ZDH_APP, ACTVT = '02' );
+}

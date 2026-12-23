@@ -1,0 +1,668 @@
+[
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b1",
+  "Area": "APP",
+  "Code": "DTYPE",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b1",
+  "Area": "APP",
+  "Code": "REPO",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b1",
+  "Area": "APP",
+  "Code": "FLOW",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b1",
+  "Area": "APP",
+  "Code": "ROLE",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b1",
+  "Area": "APP",
+  "Code": "ORG",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b1",
+  "Area": "APP",
+  "Code": "AUDIT",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b1",
+  "Area": "APP",
+  "Code": "RPT",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b1",
+  "Area": "APP",
+  "Code": "BULK",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b1",
+  "Area": "APP",
+  "Code": "HOLD",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b1",
+  "Area": "SHARE",
+  "Code": "INT",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b1",
+  "Area": "SHARE",
+  "Code": "EXT",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b1",
+  "Area": "SHARE",
+  "Code": "LINK",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b1",
+  "Area": "SHARE",
+  "Code": "NOPW",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b1",
+  "Area": "SHARE",
+  "Code": "DL",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b1",
+  "Area": "SHARE",
+  "Code": "FOLDER",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b1",
+  "Area": "SHARE",
+  "Code": "REVOKE",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b1",
+  "Area": "SHARE",
+  "Code": "MAXDAYS",
+  "Value": 30,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b1",
+  "Area": "SHARE",
+  "Code": "MAXCONF",
+  "Value": 2,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b1",
+  "Area": "REG",
+  "Code": "I",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b1",
+  "Area": "REG",
+  "Code": "O",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b1",
+  "Area": "REG",
+  "Code": "H",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b1",
+  "Area": "REG",
+  "Code": "G",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b1",
+  "Area": "REG",
+  "Code": "X",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b1",
+  "Area": "REG",
+  "Code": "A",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b2",
+  "Area": "APP",
+  "Code": "DTYPE",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b2",
+  "Area": "APP",
+  "Code": "REPO",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b2",
+  "Area": "APP",
+  "Code": "RPT",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b2",
+  "Area": "APP",
+  "Code": "BULK",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b2",
+  "Area": "APP",
+  "Code": "HOLD",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b2",
+  "Area": "SHARE",
+  "Code": "INT",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b2",
+  "Area": "SHARE",
+  "Code": "EXT",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b2",
+  "Area": "SHARE",
+  "Code": "LINK",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b2",
+  "Area": "SHARE",
+  "Code": "NOPW",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b2",
+  "Area": "SHARE",
+  "Code": "DL",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b2",
+  "Area": "SHARE",
+  "Code": "FOLDER",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b2",
+  "Area": "SHARE",
+  "Code": "REVOKE",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b2",
+  "Area": "SHARE",
+  "Code": "MAXDAYS",
+  "Value": 30,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b2",
+  "Area": "SHARE",
+  "Code": "MAXCONF",
+  "Value": 2,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b2",
+  "Area": "REG",
+  "Code": "A",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Area": "SHARE",
+  "Code": "INT",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Area": "SHARE",
+  "Code": "EXT",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Area": "SHARE",
+  "Code": "LINK",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Area": "SHARE",
+  "Code": "DL",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Area": "SHARE",
+  "Code": "FOLDER",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Area": "SHARE",
+  "Code": "MAXDAYS",
+  "Value": 7,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Area": "SHARE",
+  "Code": "MAXCONF",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Area": "REG",
+  "Code": "H",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b3",
+  "Area": "REG",
+  "Code": "G",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Area": "SHARE",
+  "Code": "INT",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Area": "SHARE",
+  "Code": "LINK",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Area": "SHARE",
+  "Code": "MAXDAYS",
+  "Value": 7,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b4",
+  "Area": "SHARE",
+  "Code": "MAXCONF",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b5",
+  "Area": "SHARE",
+  "Code": "INT",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b5",
+  "Area": "SHARE",
+  "Code": "EXT",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b5",
+  "Area": "SHARE",
+  "Code": "LINK",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b5",
+  "Area": "SHARE",
+  "Code": "DL",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b5",
+  "Area": "SHARE",
+  "Code": "FOLDER",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b5",
+  "Area": "SHARE",
+  "Code": "MAXDAYS",
+  "Value": 7,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b5",
+  "Area": "SHARE",
+  "Code": "MAXCONF",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b6",
+  "Area": "SHARE",
+  "Code": "MAXDAYS",
+  "Value": 7,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b6",
+  "Area": "SHARE",
+  "Code": "MAXCONF",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b7",
+  "Area": "APP",
+  "Code": "AUDIT",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b7",
+  "Area": "APP",
+  "Code": "RPT",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b7",
+  "Area": "APP",
+  "Code": "BULK",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b7",
+  "Area": "SHARE",
+  "Code": "MAXDAYS",
+  "Value": 7,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b7",
+  "Area": "SHARE",
+  "Code": "MAXCONF",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b7",
+  "Area": "REG",
+  "Code": "A",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b8",
+  "Area": "SHARE",
+  "Code": "INT",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b8",
+  "Area": "SHARE",
+  "Code": "LINK",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b8",
+  "Area": "SHARE",
+  "Code": "MAXDAYS",
+  "Value": 7,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b8",
+  "Area": "SHARE",
+  "Code": "MAXCONF",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b9",
+  "Area": "APP",
+  "Code": "FLOW",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b9",
+  "Area": "SHARE",
+  "Code": "MAXDAYS",
+  "Value": 7,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ },
+ {
+  "RoleId": "00000000-0000-0000-0000-0000000000b9",
+  "Area": "SHARE",
+  "Code": "MAXCONF",
+  "Value": 1,
+  "IsActiveEntity": true,
+  "HasActiveEntity": false,
+  "HasDraftEntity": false
+ }
+]

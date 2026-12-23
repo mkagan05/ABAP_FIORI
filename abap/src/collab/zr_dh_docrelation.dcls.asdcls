@@ -1,0 +1,6 @@
+@EndUserText.label: 'Document relation base access'
+@MappingRole: true
+define role ZR_DH_DOCRELATION {
+  grant select on ZR_DH_DocRelation
+    where _Visible.Uname = aspect user;
+}

@@ -1,0 +1,10 @@
+<mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" displayBlock="true" height="100%">
+	<Page id="soonPage" showHeader="false" class="sapUiResponsivePadding--content">
+		<VBox id="soonBox" class="sapUiMediumMargin">
+			<Title id="soonHeading" text="{view>/soon/title}" level="H2" titleStyle="H2"/>
+			<Text id="soonLead" text="{view>/soon/lead}" class="sapUiSmallMarginTop"/>
+			<IllustratedMessage id="soonMessage" illustrationType="sapIllus-NoActivities" title="{i18n>soonTitle}"
+				description="{i18n>soonText}" enableVerticalResponsiveness="true"/>
+		</VBox>
+	</Page>
+</mvc:View>

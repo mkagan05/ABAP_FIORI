@@ -1,0 +1,15 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+	<Dialog id="qpAckDialog" title="{i18n>qpAck}" contentWidth="28rem" type="Message" state="Information">
+		<VBox id="qpAckBox" class="sapUiSmallMargin">
+			<Text id="qpAckDoc" text="{qp>/ackRow/QdocCode} · {qp>/ackRow/QdocTitle}" class="sapUiTinyMarginBottom"/>
+			<Text id="qpAckQ" text="{i18n>qpAckQ}"/>
+		</VBox>
+		<beginButton>
+			<Button id="qpAckOk" text="{i18n>qpAckOk}" type="Emphasized" icon="sap-icon://accept" press=".onAckConfirm"
+				enabled="{= !${qp>/saving} }"/>
+		</beginButton>
+		<endButton>
+			<Button id="qpAckCancel" text="{i18n>qpCancel}" press=".onDialogCancel"/>
+		</endButton>
+	</Dialog>
+</core:FragmentDefinition>

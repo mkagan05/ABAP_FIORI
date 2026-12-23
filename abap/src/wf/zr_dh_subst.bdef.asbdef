@@ -1,0 +1,24 @@
+managed implementation in class zbp_r_dh_subst unique;
+strict ( 2 );
+
+define behavior for ZR_DH_Subst alias Subst
+persistent table zdh_subst
+lock master
+authorization master ( global, instance )
+{
+  create;
+  update;
+  delete;
+
+  field ( mandatory : create, readonly : update ) Uname, DateFrom;
+  validation validateOwner on save { create; update; }
+  validation validateSubst on save { create; update; field Subst, DateFrom, DateTo; }
+
+  mapping for zdh_subst
+    {
+      Uname            = uname;
+      DateFrom         = date_from;
+      Subst            = subst;
+      DateTo           = date_to;
+    }
+}
