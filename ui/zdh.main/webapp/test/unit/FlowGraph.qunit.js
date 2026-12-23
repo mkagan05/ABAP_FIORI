@@ -386,4 +386,13 @@ sap.ui.define(["zdh/main/screens/designer/FlowGraph", "zdh/main/screens/designer
 		assert.deepEqual(j.out, oSet.out);
 		assert.deepEqual(SysPanel.toPanel("assign", { lines: ["A = 1"] }).lines, [{ text: "A = 1" }]);
 	});
+
+	QUnit.test("startValues: başlangıç değeri değişince pencere yenilenir, değişmezse girilen değer kalır", function (assert) {
+		var aFirst = FlowGraph.startValues([{ name: "D", type: "D", init: "21.12.2026" }], []);
+		assert.deepEqual(aFirst, [{ name: "D", value: "21.12.2026", init: "21.12.2026" }]);
+		aFirst[0].value = "20260101";
+		assert.equal(FlowGraph.startValues([{ name: "D", type: "D", init: "21.12.2026" }], aFirst)[0].value, "20260101");
+		assert.equal(FlowGraph.startValues([{ name: "D", type: "D", init: "20261223" }], aFirst)[0].value, "20261223");
+		assert.deepEqual(FlowGraph.startValues([{ name: "E" }], undefined), [{ name: "E", value: "", init: "" }]);
+	});
 });

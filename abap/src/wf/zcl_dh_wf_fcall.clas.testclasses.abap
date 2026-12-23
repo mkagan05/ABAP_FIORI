@@ -89,6 +89,7 @@ CLASS ltcl_fcall DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS
     METHODS not_allowed_rejected FOR TESTING.
     METHODS return_struct_and_table FOR TESTING.
     METHODS table_row_field_mapping FOR TESTING.
+    METHODS sy_field_type FOR TESTING.
     METHODS failure_hides_values FOR TESTING.
     METHODS return_var_error_keeps_bapi FOR TESTING.
     METHODS return_var_first_error_warning FOR TESTING.
@@ -112,7 +113,8 @@ CLASS ltcl_fcall IMPLEMENTATION.
                        ( funcname = 'Z_DH_RET_S' active = abap_true )
                        ( funcname = 'Z_DH_RET_T' active = abap_true )
                        ( funcname = 'Z_DH_NORET' active = abap_true )
-                       ( funcname = 'Z_DH_TAB' active = abap_true ) ).
+                       ( funcname = 'Z_DH_TAB' active = abap_true )
+                       ( funcname = 'Z_DH_DATE' active = abap_true ) ).
     go_env->insert_test_data( lt_func ).
     " CONVERSION_EXIT_ALPHA_INPUT'un parametreleri tipsizdir; okuyucu CHAR10 hedef verir.
     mo_reader = NEW #( ).
@@ -128,6 +130,8 @@ CLASS ltcl_fcall IMPLEMENTATION.
         params = VALUE #( ( name = `IV_NUM` kind = 'I' typename = `INT4` optional = abap_true ) ) )
       ( func   = 'Z_DH_TAB'
         params = VALUE #( ( name = `ITEMS` kind = 'T' typename = `BAPIRET2` optional = abap_true ) ) )
+      ( func   = 'Z_DH_DATE'
+        params = VALUE #( ( name = `DAY_IN` kind = 'I' typename = `SY-DATUM` ) ) )
       ( func   = 'Z_DH_OFF_LIST' ) ).
     zcl_dh_wf_iface=>set_test_reader( mo_reader ).
     mo_caller = NEW #( ).
@@ -164,6 +168,18 @@ CLASS ltcl_fcall IMPLEMENTATION.
                               out  = VALUE #( ( param = `OUTPUT` var = `X` ) ) ) ).
     cl_abap_unit_assert=>assert_true( act = ls-ok msg = ls-message ).
     cl_abap_unit_assert=>assert_equals( act = var( 'X' ) exp = `0000000123` ).
+  ENDMETHOD.
+
+  METHOD sy_field_type.
+    " Parametre LIKE SY-DATUM ile tanımlı (ör. RP_LAST_DAY_OF_MONTHS).
+    FIELD-SYMBOLS <lv_day> TYPE any.
+    DATA(ls) = call( VALUE #( func = 'Z_DH_DATE'
+                              in   = VALUE #( ( param = `DAY_IN` expr = `'20261223'` ) ) ) ).
+    cl_abap_unit_assert=>assert_true( act = ls-ok msg = ls-message ).
+    READ TABLE mo_caller->mt_ptab INTO DATA(ls_day) WITH KEY name = 'DAY_IN'.
+    cl_abap_unit_assert=>assert_subrc( ).
+    ASSIGN ls_day-value->* TO <lv_day>.
+    cl_abap_unit_assert=>assert_equals( act = <lv_day> exp = CONV d( '20261223' ) ).
   ENDMETHOD.
 
   METHOD not_allowed_rejected.

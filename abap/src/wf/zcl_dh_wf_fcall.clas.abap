@@ -299,6 +299,10 @@ CLASS zcl_dh_wf_fcall IMPLEMENTATION.
   METHOD new_data.
     DATA lo_type TYPE REF TO cl_abap_typedescr.
     DATA(lv_type) = to_upper( condense( is_param-typename ) ).
+    " LIKE SY-DATUM gibi başvurular: SY çalışma anında tip adı değildir, DDIC yapısı SYST'tir.
+    IF lv_type CP 'SY-*'.
+      lv_type = |SYST-{ substring( val = lv_type off = 3 ) }|.
+    ENDIF.
     TRY.
         IF is_param-kind = 'T'.
           IF lv_type IS INITIAL.

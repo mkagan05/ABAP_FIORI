@@ -767,10 +767,7 @@ sap.ui.define([
 			};
 			this._ds().setProperty("/sim", {
 				fields: aFields.map(function (f) { return { field: f, value: old(oSim.fields, "field", f) || "" }; }),
-				vars: g.vars.map(function (v) {
-					var s = old(oSim.vars, "name", v.name);
-					return { name: v.name, value: s === undefined ? v.init : s };
-				}),
+				vars: FlowGraph.startValues(g.vars, oSim.vars),
 				sys: oSim.sys || "ok", hasSys: bSys, real: !!oSim.real && bSys && !!this._isAdmin()
 			});
 			this._dialog("Simulate").then(function (oDialog) { oDialog.open(); });
@@ -883,14 +880,10 @@ sap.ui.define([
 		onTry: function () {
 			this._takePanel();
 			var oDs = this._ds(), p = oDs.getProperty("/p"), oOld = oDs.getProperty("/try") || {};
-			var mOld = {};
-			(oOld.vars || []).forEach(function (v) { mOld[v.name] = v.value; });
 			oDs.setProperty("/try", {
 				id: p.id, title: this._text("dsTryTitle", [this._stepName(p.id)]), dirty: this._bDirty, busy: false, done: false,
 				ok: false, strip: "", rows: [],
-				vars: this._g.vars.filter(function (v) { return String(v.name || "").trim(); }).map(function (v) {
-					return { name: v.name, value: mOld[v.name] === undefined ? v.init : mOld[v.name] };
-				})
+				vars: FlowGraph.startValues(this._g.vars.filter(function (v) { return String(v.name || "").trim(); }), oOld.vars)
 			});
 			this._dialog("Try").then(function (oDialog) { oDialog.open(); });
 		},

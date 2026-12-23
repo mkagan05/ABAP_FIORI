@@ -396,6 +396,21 @@ sap.ui.define(["./Expr"], function (Expr) {
 			return a;
 		},
 
+		/**
+		 * Dene/simülasyon penceresinin değişken satırları. Pencerede girilen eski değer, tanımdaki başlangıç
+		 * değeri değişmedikçe korunur; değiştiyse yeni başlangıç değeri gelir.
+		 * @param {object[]} aVars değişken tanımları
+		 * @param {Array<{name: string, value: string, init: string}>} aOld pencerenin önceki satırları
+		 * @returns {Array<{name: string, value: string, init: string}>} satırlar
+		 */
+		startValues: function (aVars, aOld) {
+			return (aVars || []).map(function (v) {
+				var sInit = str(v.init);
+				var o = (aOld || []).filter(function (x) { return x.name === v.name && x.init === sInit; })[0];
+				return { name: v.name, value: o ? o.value : sInit, init: sInit };
+			});
+		},
+
 		/** Başlangıç değerleri: tanımın INIT'i tipe göre; uymayan INIT boş (ZCL_DH_WF_VARS init). */
 		initVars: function (oGraph, mOver) {
 			var m = {};
