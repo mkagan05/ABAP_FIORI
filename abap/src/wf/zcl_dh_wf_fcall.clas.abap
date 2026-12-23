@@ -163,7 +163,7 @@ CLASS zcl_dh_wf_fcall IMPLEMENTATION.
           lv_kind = VALUE #( lt_params[ name = <ls_in>-param ]-kind OPTIONAL ).
           " Girdi yalnız fonksiyonun IMPORTING, CHANGING ya da TABLES parametresine yazılır.
           IF lv_kind IS INITIAL OR lv_kind = 'E'.
-            RAISE EXCEPTION failed( path( <ls_in> ) ).
+            RAISE EXCEPTION failed( |{ path( <ls_in> ) } (girdi parametresi yok)| ).
           ENDIF.
         ENDLOOP.
         LOOP AT lt_out ASSIGNING FIELD-SYMBOL(<ls_out>).
@@ -196,7 +196,7 @@ CLASS zcl_dh_wf_fcall IMPLEMENTATION.
               ls_val = zcl_dh_wf_expr=>eval( iv_expr = ls_in-expr io_env = io_env ).
             CATCH zcx_dh.
               " İfade hatası değer içerebilir; yalnız parametre adı.
-              RAISE EXCEPTION failed( path( ls_in ) ).
+              RAISE EXCEPTION failed( |{ path( ls_in ) } (ifade)| ).
           ENDTRY.
           lr_target = locate( ir_data = lt_ptab[ name = ls_in-param ]-value is_map = ls_in iv_grow = abap_true ).
           put( is_val = ls_val ir_target = lr_target iv_path = path( ls_in ) ).
@@ -306,14 +306,14 @@ CLASS zcl_dh_wf_fcall IMPLEMENTATION.
     TRY.
         IF is_param-kind = 'T'.
           IF lv_type IS INITIAL.
-            RAISE EXCEPTION failed( is_param-name ).
+            RAISE EXCEPTION failed( |{ is_param-name } (tip: { lv_type })| ).
           ENDIF.
           cl_abap_typedescr=>describe_by_name( EXPORTING  p_name         = lv_type
                                                RECEIVING  p_descr_ref    = lo_type
                                                EXCEPTIONS type_not_found = 1
                                                           OTHERS         = 2 ).
           IF sy-subrc <> 0.
-            RAISE EXCEPTION failed( is_param-name ).
+            RAISE EXCEPTION failed( |{ is_param-name } (tip: { lv_type })| ).
           ENDIF.
           " TABLES parametresi satır tipiyle (DBSTRUCT) ya da tablo tipiyle tanımlanır.
           IF lo_type->kind = cl_abap_typedescr=>kind_table.
@@ -328,7 +328,7 @@ CLASS zcl_dh_wf_fcall IMPLEMENTATION.
           CREATE DATA rr TYPE (lv_type).
         ENDIF.
       CATCH cx_sy_create_data_error.
-        RAISE EXCEPTION failed( is_param-name ).
+        RAISE EXCEPTION failed( |{ is_param-name } (tip: { lv_type })| ).
     ENDTRY.
   ENDMETHOD.
 

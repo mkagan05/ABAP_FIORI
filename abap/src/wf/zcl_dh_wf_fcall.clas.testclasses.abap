@@ -180,6 +180,13 @@ CLASS ltcl_fcall IMPLEMENTATION.
     cl_abap_unit_assert=>assert_subrc( ).
     ASSIGN ls_day-value->* TO <lv_day>.
     cl_abap_unit_assert=>assert_equals( act = <lv_day> exp = CONV d( '20261223' ) ).
+
+    " Boş ifade: ileti nedeni belirtir, çağrı yapılmaz.
+    CLEAR mo_caller->mv_called.
+    ls = call( VALUE #( func = 'Z_DH_DATE' in = VALUE #( ( param = `DAY_IN` expr = `` ) ) ) ).
+    cl_abap_unit_assert=>assert_false( ls-ok ).
+    cl_abap_unit_assert=>assert_false( mo_caller->mv_called ).
+    cl_abap_unit_assert=>assert_char_cp( act = ls-message exp = '*DAY_IN (ifade)*' ).
   ENDMETHOD.
 
   METHOD not_allowed_rejected.
